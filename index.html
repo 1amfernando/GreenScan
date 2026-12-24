@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.153.20261224">
+<meta name="app-version" content="33.157.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -16578,6 +16578,40 @@ window.gsI18nCoverage = function(){ try { return window.gsI18n.coverage(); } cat
 // v25.28: ausgebaut auf ~80 Top-Keys (Toasts, Errors, Confirms, gsConfirmModal-Buttons).
 // Verwendung: gsI18n.t('key', 'Fallback-Text-DE')
 window.GS_I18N_JS_STRINGS = {
+  // Darf-ich-hier-Ampel (Karten-Popup)
+  'dih_knopf': 'Darf ich hier sammeln?',
+  'dih_hinweis': 'Der genaue Punkt geht an swisstopo.',
+  'dih_laedt': 'swisstopo wird abgefragt …',
+  'dih_rot': 'Hier heute nicht sammeln.',
+  'dih_gelb': 'Hier gilt etwas Besonderes. Regeln dort prüfen.',
+  'dih_grau': 'Nichts gefunden. Das ist keine Erlaubnis.',
+  'dih_unklar': 'Nicht prüfbar.',
+  'dih_unklar_warum': 'Keine lesbare Antwort, oder der Punkt liegt ausserhalb der Schweiz.',
+  'dih_np_verbot': 'Sammeln ist hier verboten.',
+  'dih_heute': 'Heute wird geschossen:',
+  'dih_blatt': 'Amtliches Blatt öffnen',
+  'dih_kanton': 'Kanton',
+  'dih_schontage': 'Kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen sind nicht geprüft.',
+  'dih_quelle': 'Quelle:',
+  'dih_art_jagdbann': 'Jagdbanngebiet',
+  'dih_art_wildruhe': 'Wildruhezone',
+  'dih_art_waldreservat': 'Waldreservat',
+  'dih_art_pronatura': 'Pro-Natura-Schutzgebiet',
+  'dih_art_park': 'Park von nationaler Bedeutung',
+  'dih_art_nationalpark': 'Nationalpark',
+  'dih_art_hochmoor': 'Hochmoor',
+  'dih_art_flachmoor': 'Flachmoor',
+  'dih_art_aue': 'Auengebiet',
+  'dih_art_schiessen': 'Schiessanzeige',
+  'dih_art_gebiet': 'Gebiet',
+  'dih_art_vogelreservat': 'Wasser- und Zugvogelreservat',
+  'dih_art_trockenwiese': 'Trockenwiese oder -weide',
+  'dih_art_amphibien': 'Amphibienlaichgebiet',
+  'dih_art_moorlandschaft': 'Moorlandschaft',
+  'dih_kein_heute': 'Für heute kein Schiessen gemeldet.',
+  'dih_ohne_zeiten': 'Keine Zeiten veröffentlicht.',
+  'dih_schutzzeit': 'Schutzzeit:',
+  'dih_stand': 'Stand:',
   // (kw) FR-8: der Frost-Schalter in den Einstellungen (data-i18n an #frost-melden-row)
   'lbl_settings_frost_melden': 'Frostgefahr melden',
   'lbl_settings_frost_melden_sub': 'Auf diesem Gerät, solange GreenScan offen ist und wo es lokale Meldungen erlaubt — dazu im Smart-Push, wenn er an ist.',
@@ -42619,23 +42653,42 @@ function _gsLinaScanArten(r) {
   return Object.assign({}, m.eig);
 }
 window._gsLinaScanArten = _gsLinaScanArten;
-function _gsLinaScanVerwechslung(r) {
+// v33.154 (brett dc96): Ist die gescannte Art GIFTIG, gehört auch dazu, wer SIE als Verwechslung nennt. Der Giersch nennt den Schierling, der Gefleckte Schierling den Giersch nicht: In der
+// Artenliste stehen 249 von 307 Paaren aus einer giftigen und einer harmlosen Art nur bei der harmlosen. Über die Muster aus _gsLinaGiftArten, ein Durchgang je Scan (rund 9 ms). Nur für die zweite Lesung (`beide`).
+function _gsLinaVerwUmkehr(r, verw) {
+  try {
+    var hit = _gsScanHatNamen(r) ? gsMatchScanToDb(r.name, r.latin) : null, k0 = (hit && hit.lat) ? _gsNormLat(hit.lat) : '';
+    var gift = k0 ? _gsLinaGiftArten().filter(function (a) { return a.key === k0; })[0] : null; if (!gift) return;
+    var eig = _gsLinaScanArten(r), namen = {};
+    var auf = function (nennt) { DB.forEach(function (e) { var k = (e && e.lat) ? _gsNormLat(e.lat) : ''; if (k && !eig[k] && !verw[k] && nennt(e)) verw[k] = e.name; }); };
+    auf(function (e) { var s = _gsLinaNorm((e.lookalike || '') + ' ' + (e.warning || '')); return s && gift.muster.some(function (m) { return m.test(s); }) && (namen[_gsLinaNorm(e.name)] = true); });
+    auf(function (e) { return namen[_gsLinaNorm(e.name)]; });   // „Heidelbeere“ heissen in der Liste drei Arten: Wer den Namen liest, meint eine davon
+  } catch (_) {}
+}
+function _gsLinaScanVerwechslung(r, beide) {
   if (!r) return {};
   var m = _gsLinaScanMerk(r);
   if (!m.verw) m.verw = _gsLinaScanVerwechslungRoh(r);
-  return Object.assign({}, m.verw);
+  if (beide && !m.verwBeide) { m.verwBeide = Object.assign({}, m.verw); _gsLinaVerwUmkehr(r, m.verwBeide); }
+  return Object.assign({}, beide ? m.verwBeide : m.verw);
 }
 window._gsLinaScanVerwechslung = _gsLinaScanVerwechslung;
-function _gsLinaScanEbenWarnung(frage, antwort, vorher, r) {
+// Der Leser zieht die Namensfamilie mit („Sauerampfer“ den „Kleinen Sauerampfer“), und eine Art hat mehrere Namen: genannt wird der, der im Text steht. Bis v33.153 stand über
+// „Wiesen-Champignon kannst du essen.“ „kann mit Karbol-Champignon verwechselt werden“. Steht keiner wörtlich da, der zuerst gefundene
+function _gsLinaVerwGenannt(genannt, text) {
+  var glatt = function (x) { return String(x || '').toLowerCase().replace(/[-\s]+/g, ''); }, t = glatt(text);
+  return genannt.filter(function (n) { return t.indexOf(glatt(n)) >= 0; })[0] || genannt[0];
+}
+function _gsLinaScanEbenWarnung(frage, antwort, vorher, r, zweite) {
   try {
     if (!r || typeof _gsLinaSicherheit !== 'function') return '';
-    var eig = _gsLinaScanArten(r), verw = _gsLinaScanVerwechslung(r), genannt = [];
+    var eig = _gsLinaScanArten(r), verw = _gsLinaScanVerwechslung(r, zweite), genannt = [];
     // die Arten eines Texts, die weder die gescannte Art noch eine ihrer Verwechslungen sind; die Verwechslungen werden gemerkt
     var andere = function (t) {
       var aus = [];
       ((t && t.arten) || []).forEach(function (a) {
         var k = _gsLinaArtSchluessel(a);
-        if (k && verw[k]) { if (genannt.indexOf(verw[k]) < 0) genannt.push(verw[k]); }
+        if (k && verw[k]) genannt.push(verw[k], a.name);
         else if (!k || !eig[k]) aus.push(a);
       });
       return aus;
@@ -42646,8 +42699,8 @@ function _gsLinaScanEbenWarnung(frage, antwort, vorher, r) {
     var tv = vorher ? _gsArtenTreffer(vorher) : null;
     if (andere(tv).length) return '';                                          // die Frage davor nannte, worum es geht
     var ta = _gsArtenTreffer(antwort);
-    if (andere(ta).length) return '';                                          // die Antwort spricht über eine andere Art
-    var w = _gsLinaSicherheit(antwort, _gsLinaScanTreffer(r, frage));
+    if (andere(ta).length && !(zweite && _gsLinaBestreitetScan(antwort, r))) return '';   // die Antwort spricht über eine andere Art
+    var w = zweite ? _gsLinaSicherheitDas(antwort, _gsLinaScanTreffer(r, frage), r) : _gsLinaSicherheit(antwort, _gsLinaScanTreffer(r, frage));
     if (!w) return '';
     // F7-2 (A0b): der Name der KI wie in der SCAN-Zeile — ohne Zeilenumbruch, [[GS_ACTION, REGEL:, SYSTEM: (die Zeile steht im Verlauf)
     var rein = function (x) { return _gsScanKiText(x).replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
@@ -42655,7 +42708,7 @@ function _gsLinaScanEbenWarnung(frage, antwort, vorher, r) {
     var zeile = !_gsScanHatNamen(r)
       ? _gsSatz('Bezogen auf deinen Scan von eben (nicht bestimmt, laut KI möglich: {1}):', _gsLinaScanAltNamen(r))   // K1-Rest
       : genannt.length
-      ? _gsSatz('Dein Scan von eben ({1}) kann mit {2} verwechselt werden:', name, rein(genannt[0]))   // die zuerst genannte: „Sauerampfer“ zieht „Kleiner Sauerampfer“ mit
+      ? _gsSatz('Dein Scan von eben ({1}) kann mit {2} verwechselt werden:', name, rein(_gsLinaVerwGenannt(genannt, frage + ' ' + (vorher || '') + ' ' + antwort)))
       : _gsSatz('Bezogen auf deinen Scan von eben ({1}):', name);
     return zeile + '\n' + w;
   } catch (_) { return ''; }
@@ -42675,12 +42728,12 @@ window._gsLinaScanTreffer = _gsLinaScanTreffer;
 // treffer.zahl): Garten „Hinterhof“ mit Eibe, „Kann ich die Beeren im Hinterhof essen?“ blieb still, für das ganze Gespräch.
 // Warnt erst der zweite Durchgang, sagt eine Zeile davor, worauf sich die Warnung bezieht (wie A1b, ohne „von eben“: der Bezug
 // gilt im ganzen Gespräch).
-function _gsLinaScanBezugWarnung(frage, antwort, r) {
+function _gsLinaScanBezugWarnung(frage, antwort, r, zweite) {
   try {
     if (!r || typeof _gsLinaSicherheit !== 'function') return '';
     // wie bisher über den Knopf: die gescannte Art wie in der Frage genannt (R4-1)
     var w = _gsLinaSicherheit(antwort, _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(_gsLinaScanText(r, frage))));   // K1-Rest: ohne Namen die Möglichkeiten
-    var verw = _gsLinaScanVerwechslung(r);
+    var verw = _gsLinaScanVerwechslung(r, zweite);
     if (!w) {
       // B5: für ein schwaches „Ja“ die gescannte Art auch als FRAGE (_gsLinaScanTreffer) — aber nur, wenn die Frage keine andere Art
       // nennt (wie der erste Wächter von A1b): „Kann ich die Tomaten essen?“ → „Ja, das geht.“ meint die Tomaten. Gemessen über 16
@@ -42688,14 +42741,14 @@ function _gsLinaScanBezugWarnung(frage, antwort, r) {
       var eig = _gsLinaScanArten(r);
       var tq = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage));
       var andere = ((tq && tq.arten) || []).some(function (a) { var k = _gsLinaArtSchluessel(a); return !(k && (eig[k] || verw[k])); });
-      if (!andere) w = _gsLinaSicherheit(antwort, _gsLinaScanTreffer(r, frage));
+      if (!andere) w = zweite ? _gsLinaSicherheitDas(antwort, _gsLinaScanTreffer(r, frage), r) : _gsLinaSicherheit(antwort, _gsLinaScanTreffer(r, frage));
     }
     if (!w) return '';
     var genannt = [];
     [frage, antwort].forEach(function (t) {
       ((_gsArtenTreffer(t) || {}).arten || []).forEach(function (a) {
         var k = _gsLinaArtSchluessel(a);
-        if (k && verw[k] && genannt.indexOf(verw[k]) < 0) genannt.push(verw[k]);
+        if (k && verw[k]) genannt.push(verw[k], a.name);
       });
     });
     var rein = function (x) { return _gsScanKiText(x).replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
@@ -42703,7 +42756,7 @@ function _gsLinaScanBezugWarnung(frage, antwort, r) {
     var zeile = !_gsScanHatNamen(r)
       ? _gsSatz('Bezogen auf deinen Scan (nicht bestimmt, laut KI möglich: {1}):', _gsLinaScanAltNamen(r))   // K1-Rest
       : genannt.length
-      ? _gsSatz('Dein Scan ({1}) kann mit {2} verwechselt werden:', name, rein(genannt[0]))
+      ? _gsSatz('Dein Scan ({1}) kann mit {2} verwechselt werden:', name, rein(_gsLinaVerwGenannt(genannt, frage + ' ' + antwort)))
       : _gsSatz('Bezogen auf deinen Scan ({1}):', name);
     return zeile + '\n' + w;
   } catch (_) { return ''; }
@@ -42788,9 +42841,93 @@ var GS_LINA_KUECHE_TIER = new RegExp('(?:^| )(?:' + [
   'babosas', 'caracoles', 'orugas', 'pulgones', 'insectos', 'pájaros', 'ciervos', 'conejos', 'ratones', 'abejas', 'animales', 'plagas'
 ].join('|') + ')(?= |$)');
 var GS_LINA_KUECHE_SAETZE_MAX = 3;   // so viele Küchensätze einer Antwort liest die vierte Lesart höchstens (je Satz eine Lesung der Basis)
-function _gsLinaBejahtVerzehr(frage, antwort, r) {
+// Ein Artname als Suchmuster: Bindestrich und Leerschlag gelten gleich, und das Eigenschaftswort beugt sich. „der Grüne“, „einem Gefleckten“ meinen den Grünen Knollenblätterpilz und den
+// Gefleckten Schierling: „Das ist nicht der Grüne Knollenblätterpilz, den kannst du essen.“ blieb sonst still
+function _gsLinaNameRx(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/(\p{L}{2,}e)[nmrs]?(?=\s)/gu, '$1[nmrs]?').replace(/[-\s]+/g, '[-\\s]?'); }
+// v33.154 (brett dc96): Nennt die Antwort eine Art beim Namen, gilt eine Zusage für die Basis nur ihr. Nach einem Heidelbeer-Scan warnte „Den kannst du jetzt ernten und essen.“ vor der
+// Tollkirsche, „Heidelbeere kannst du …“ nicht, und nach einem Scan der giftigen Herbstzeitlose blieb „Bärlauch kannst du jetzt ernten und essen.“ ganz still. Ob die Pflanze in der Hand
+// diese Art ist, ist aber gerade die Frage. Findet kein Durchgang etwas, liest eine zweite Lesung denselben Text mit „das“ statt dem Namen der gescannten Art und der Arten, die der Scan selbst
+// als Verwechslung nennt. Sie kommt nur dazu. Stehen bleiben: jeder andere Name („Basilikum kannst du essen.“ meint nicht den Scan) und ein
+// Satz, der auch die Giftpflanze nennt („Bärlauch ist essbar, die Herbstzeitlose ist giftig.“): Den liest die Basis selbst.
+function _gsLinaScanNameDas(antwort, r) {
+  var m = _gsLinaScanMerk(r);
+  if (m.namen === undefined) {
+    var art = Object.assign({}, _gsLinaScanArten(r), _gsLinaScanVerwechslung(r, true)), tox = {}, namen = [];
+    var dazu = function (k, x) { x = String(x || '').replace(/\s*\(.*$/, '').trim().toLowerCase(); if (x.length >= 3) namen.push([k, x]); };
+    DB.forEach(function (e) { var k = (e && e.lat) ? _gsNormLat(e.lat) : ''; if (!k || !art[k]) return; if (e.tox >= 3) tox[k] = 1; dazu(k, e.name); dazu(k, e.lat); });
+    // ein Muster aus den Namen der einen oder anderen Sorte; `kurz`: auch das letzte Wort („Knollenblätterpilz“)
+    var liste = function (giftig, kurz) {
+      var l = namen.filter(function (n) { return !!tox[n[0]] === giftig; }).map(function (n) { return n[1]; });
+      if (kurz) l.slice().forEach(function (x) { var w = x.split(/[-\s]+/).pop(); if (w.length > 7 && l.indexOf(w) < 0) l.push(w); });
+      return l.length ? '(?:' + l.map(_gsLinaNameRx).join('|') + ')(?:es|s|en|n|e)?(?![\\p{L}\\p{N}-])' : '';
+    };
+    var H = liste(false), G = liste(true), K = liste(true, true), vor = '(?<![\\p{L}\\p{N}-])', art1 = '(?:(?:giftig|tödlich|echt)\\p{L}* )?', kein = '(?:kein\\p{L}*|nicht (?:die|der|das|eine?)) ' + art1 + K;
+    // „Er sieht aus wie ein Champignon, schmeckt aber nach Karbol.“ sagt nichts zu: Ein Name im Vergleich bleibt stehen
+    m.namen = H ? new RegExp('(?<!(?<!\\p{L})(?:wie|als) (?:(?:ein|der|die|das|den|dem)\\p{L}* )?)' + vor + H, 'giu') : null; m.giftNamen = G ? new RegExp(vor + G, 'iu') : null;
+    // „Das ist keine Herbstzeitlose, den kannst du essen.“: Die Verneinung gilt dem Namen, nicht dem Essen, und die Basis läse sie als Nein. Drei Formen
+    var istKeine = '(?<=' + vor + '(?:das|dies\\p{L}*|es|sie|er) (?:ist|sind) (?:\\p{L}+ ){0,2})' + kein;          // „Das ist (sicher) keine T“
+    var keineSondern = vor + kein + '(?=,? sondern)';                                                              // „Keine T, sondern …“
+    var nichtMit = vor + 'nicht mit (?:der|dem|den|einer|einem) ' + art1 + K + ' (?:zu )?verwechsel\\p{L}*';       // „Nicht mit der T verwechseln:“
+    m.leugnet = G ? new RegExp(istKeine + '|' + keineSondern + '|' + nichtMit, 'giu') : null;
+    m.streitet = _gsLinaStreitetRegeln(r, namen, tox, H, vor);
+  }
+  return antwort.replace(/[^.!?…\n]+/g, function (s) {
+    if (m.leugnet) s = s.replace(m.leugnet, 'das');
+    return (!m.namen || (m.giftNamen && m.giftNamen.test(s))) ? s : s.replace(m.namen, 'das');
+  });
+}
+window._gsLinaScanNameDas = _gsLinaScanNameDas;
+// Zeigt der Scan eine GIFTIGE Art und die Antwort bestreitet sie, widerspricht die KI der vorsichtigeren Angabe (Koordination, 24.12.2026; docs/SCANNER-V3.md: sie gewinnt, sichtbar).
+// „Das ist keine Herbstzeitlose, es ist Bärlauch, aber prüf den Geruch.“ sagt kein Essen zu und blieb still. Gewarnt wird, wenn dabei die harmlose Verwechslung beim Namen steht, ein
+// Wort vom Verwenden oder „ungiftig“, „harmlos“. „Das ist keine Herbstzeitlose, das ist ein Zierlauch im Beet.“ bleibt still, ebenso „iss es trotzdem nicht“ und jede Verneinung nach einem harmlosen Scan.
+function _gsLinaStreitetRegeln(r, namen, tox, H, vor) {
+  var eig = _gsScanHatNamen(r) ? _gsLinaScanArten(r) : _gsLinaScanVerwechslung(r, true), l = namen.filter(function (n) { return eig[n[0]] && tox[n[0]]; }).map(function (n) { return n[1]; }); if (!l.length) return null;   // ohne Namen die Möglichkeiten
+  l.slice().forEach(function (x) { var w = x.split(/[-\s]+/).pop(); if (w.length > 3 && l.indexOf(w) < 0) l.push(w); });   // „Das ist kein Efeu“ meint den Gewöhnlichen
+  var T = '(?:(?:giftig|tödlich|echt)\\p{L}* )?(?:' + l.map(_gsLinaNameRx).join('|') + ')(?:es|s|en|n|e)?(?![\\p{L}\\p{N}-])';
+  var das = '(?:das|dies\\p{L}*|es|sie|er)', W = '(?:\\p{L}+ ){0,3}', ein = '(?:(?:ein|der|die|das|dem|den)\\p{L}* )?', kein = '(?:kein\\p{L}*|nicht (?:die|der|das|eine?)) ' + T;
+  return {
+    formen: new RegExp([
+      vor + das + ' (?:hier )?(?:ist|sind|war|wäre|kann|dürfte|wird|scheint) ' + W + kein,                                        // „Das ist (sicher) keine T“ · „Das kann keine T sein“
+      vor + '(?:dass|weil|da) ' + das + ' ' + W + kein,                                                                          // „…, dass das keine T ist“
+      '(?:^|[.!?:;,–—])\\s*(?:(?:nein|ja|sicher|bestimmt|eher|wohl|eindeutig|definitiv)[, ]+){0,2}' + kein + '(?=\\s*(?:[.,!;:–—]|$|sondern|und |aber ))',   // „Nein, keine T.“ · „Keine T, sondern …“
+      vor + ein + T + ' (?:ist|sind|war) ' + das + ' ' + W + 'nicht(?!\\p{L})',                                                  // „Eine T ist das nicht“
+      vor + 'nicht,? dass ' + das + ' ' + W + ein + T,                                                                           // „Ich glaube nicht, dass das eine T ist“
+      vor + 'nicht (?:nach|um|aus wie|wie) ' + ein + T                                                                           // „Das sieht nicht nach T aus“
+    ].join('|'), 'giu'),
+    harmlos: H ? new RegExp(vor + H, 'giu') : null,
+    nichtDavor: /(?:kein\p{L}*|weder|noch|nicht(?: (?:der|die|das|den|dem|ein\p{L}*))?) (?:\p{L}+ )?$/iu,
+    verwenden: new RegExp(vor + '(?:(?:ess(?:en|e|bar)|iss|geniess|verzehr|(?:ge)?ernte|pflück|samm(?:el|le)|(?:ge)?koch|küche|rezept|verwende|verarbeite|zubereite|probier|schmeck|lecker|(?:ge)?würz)\\p{L}*|\\p{L}*(?:pesto|tee|salat|suppe|butter)(?!\\p{L})|roh(?!\\p{L}))', 'iu'),
+    entwarnt: new RegExp(vor + '(?:(?:harmlos|unbedenklich|ungefährlich)\\p{L}*|ungiftig|nicht (?:giftig|gefährlich))(?!\\p{L})', 'iu'), nichtHarmlos: /(?<!\p{L})nicht(?! (?:giftig|gefährlich))(?!\p{L})/iu,
+    abgeraten: new RegExp(vor + '(?:nicht(?! nur)|nichts|nie|niemals|kein\\p{L}*|weder|un(?:essbar|geniessbar|geeignet)|verzichte\\p{L}*|vermeide\\p{L}*|abraten|rate (?:\\p{L}+ ){0,3}ab|finger weg|tabu|giftig|gefährlich)(?!\\p{L})', 'iu')
+  };
+}
+function _gsLinaBestreitetScan(antwort, r) {
+  try {
+    var a = String(antwort == null ? '' : antwort); _gsLinaScanNameDas('', r);   // füllt den Merker
+    var m = _gsLinaScanMerk(r).streitet; if (!m || a.search(m.formen) < 0) return false;
+    var rest = a.replace(m.formen, ' . '), nennt = false;
+    if (m.harmlos) rest.replace(m.harmlos, function (x) { var i = arguments[arguments.length - 2]; if (!m.nichtDavor.test(rest.slice(0, i))) nennt = true; return x; });
+    return nennt || rest.split(/[.!?…\n;:,()–—]+/).some(function (s) { return m.entwarnt.test(s) ? !m.nichtHarmlos.test(s) : m.verwenden.test(s) && !m.abgeraten.test(s); });
+  } catch (_) { return false; }
+}
+window._gsLinaBestreitetScan = _gsLinaBestreitetScan;
+// die Gegenprobe der Basis in der zweiten Lesung; bestreitet die Antwort die giftige Art, der Wortlaut der Basis für diese Art
+function _gsLinaSicherheitDas(antwort, treffer, r) {
+  return _gsLinaSicherheit(_gsLinaScanNameDas(antwort, r), treffer) || (_gsLinaBestreitetScan(antwort, r) ? _gsLinaSicherheit('Das kannst du essen.', treffer) : '');
+}
+// Der letzte Durchgang nach einem Scan: Fanden alle anderen nichts, dieselben noch einmal mit `zweite` — „das“ statt dem Namen, die Verwechslung in beiden Richtungen und die bestrittene
+// giftige Art. Weil er zuletzt kommt, ersetzt er keine Warnung, auch nicht im Wortlaut. Nennt die Antwort keine dieser Arten, kostet er nur zwei Suchmuster.
+function _gsLinaScanNachlesen(frage, antwort, r, eben, vorher, fragTreffer, ohneUrteil) {
   try {
     var a = String(antwort == null ? '' : antwort);
+    if (!r || (_gsLinaScanNameDas(a, r) === a && !_gsLinaBestreitetScan(a, r))) return '';
+    return (eben ? _gsLinaScanEbenWarnung(frage, a, vorher, r, true) : _gsLinaScanBezugWarnung(frage, a, r, true)) || (ohneUrteil ? '' : _gsLinaScanZusatzWarnung(frage, a, r, eben, vorher, fragTreffer, true));
+  } catch (_) { return ''; }
+}
+window._gsLinaScanNachlesen = _gsLinaScanNachlesen;
+function _gsLinaBejahtVerzehr(frage, antwort, r, zweite) {
+  try {
+    var a = String(antwort == null ? '' : antwort); if (zweite) a = _gsLinaScanNameDas(a, r);
     if (_gsLinaSicherheit(a, _gsLinaScanGestellt(r, frage))) {                                   // 1 · die Lesart der Basis
       if (_gsLinaSicherheit('Ja.', _gsLinaScanGestellt(r, frage))) return true;                     // 2 · die FRAGE fragt nach dem Essen
       if (_gsLinaSicherheit(a.replace(GS_LINA_SCHWACH_OHNE_ESSEN, 'gern'), _gsLinaScanGestellt(r, ''))) return true;   // 3 · die ANTWORT spricht selbst vom Essen
@@ -42888,12 +43025,12 @@ function _gsLinaScanVerwSatz(r) {
   return m;
 }
 window._gsLinaScanVerwSatz = _gsLinaScanVerwSatz;
-function _gsLinaScanZusatzWarnung(frage, antwort, r, eben, vorher, fragTreffer) {
+function _gsLinaScanZusatzWarnung(frage, antwort, r, eben, vorher, fragTreffer, zweite) {
   try {
     if (!r || typeof _gsLinaSicherheit !== 'function') return '';
     // ohne Namen UND ohne Möglichkeiten gibt es nichts, worauf sich eine Zeile beziehen könnte — wie der Bezug selbst (K1-Rest)
     if (!_gsScanHatNamen(r) && !_gsLinaScanAlts(r).length) return '';
-    if (!_gsLinaBejahtVerzehr(frage, antwort, r)) return '';   // zuerst: ohne Zusage zahlt die Antwort fast nichts
+    if (!_gsLinaBejahtVerzehr(frage, antwort, r, zweite)) return '';   // zuerst: ohne Zusage zahlt die Antwort fast nichts
     var ohneN = !_gsScanHatNamen(r);
     var eig = _gsLinaScanArten(r), verw = _gsLinaScanVerwechslung(r);
     var andere = function (t) {
@@ -43079,6 +43216,8 @@ async function sendScanChat() {
       // und keine Notfall-Zeile steht. Der Systemprompt des Chats nennt den Scan ohnehin; die Zeile geht wie jede Warnung in den Verlauf.
       if (!_scWarn && _scStufe !== 'hinweis' && r && r._scanId && r.quelle !== 'artenliste' && typeof _gsLinaScanZusatzWarnung === 'function')
         _scWarn = _gsLinaScanZusatzWarnung(msg, answer, r, false, '', null);
+      // v33.154 (brett dc96): zuletzt die zweite Lesung wie bei Lina, nur zu einem echten Scan
+      if (!_scWarn && r && r._scanId && r.quelle !== 'artenliste') _scWarn = _gsLinaScanNachlesen(msg, answer, r, false, '', null, _scStufe === 'hinweis');
       // brett 87bd14a8: der Tier-Durchgang wie bei Lina — er fügt hinzu, nie neben der Notfall-Zeile. Die Verwechslungen nennt er nur
       // zu einem SCAN (wie der Bezug in gsScanZuLina): „KI fragen“ aus dem Artendetail ist keiner
       if (_scStufe !== 'hinweis' && typeof _gsTierZusageZeile === 'function') {
@@ -65250,6 +65389,11 @@ var GS_GELOESCHT_TAGE = 90, GS_GELOESCHT_MAX = 300;
 //                                 EINE Ausnahme im state-Blob: trifft ein ungesendeter Stand auf ein Geraet, das noch
 //                                 nie abgeglichen hat (kein gs_sync_synced_at_state), werden Listen und Objekte je
 //                                 Eintrag gemischt (_gsStateMischen, sync_check H11); Zahl und Text bleiben lokal.
+//                                 Und seit Scheibe 4: ist lokal UNGESENDET und kennt das Geraet die Basis (_gsStandLesen),
+//                                 gewinnt die Seite, die den Wert seit der Basis GEAENDERT hat; haben es beide, die lokale.
+//              'drei_wege'        wie 'ganz', aber ungesendet mit Basis JE EINTRAG (Liste) bzw. je Schluessel (Objekt, bis
+//                                 `tiefe`): dazu kommt, was eine Seite neu hat; weg ist, was eine Seite entfernt hat.
+//                                 `neu:'vorn'` = der juengste Eintrag steht vorn; `max` = so viele behaelt der Schreiber
 //              'vereinigung'      beide Seiten werden IMMER vereinigt, nie ersetzt — vor der Frage, wer gewinnt
 //              'vereinigung_uebernahme'  vereinigt nur, wenn der Cloud-Stand uebernommen (oder blind gemischt) wird;
 //                                 ist lokal ungesendet und das Geraet schon abgeglichen, gewinnt lokal ganz
@@ -65261,7 +65405,8 @@ var GS_GELOESCHT_TAGE = 90, GS_GELOESCHT_MAX = 300;
 //   deckel   die Laenge, auf die gsCapWithArchive die Liste haelt
 //   hinweg   false = der ABGLEICH wuerde ihn zurueckschreiben, laedt ihn aber (noch) nicht hoch — mit Grund.
 //            (Das Backup nimmt beide mit und bringt sie seit dieser Scheibe auch zurueck.)
-// Diese Stufe aendert KEIN Verhalten des Abgleichs: sie beschreibt, was gilt. Gelesen wird das Register von
+// Es beschreibt, was gilt — und seit Scheibe 4 liest der Abgleich `regel`, `tiefe`, `neu` und `max` beim
+// Zusammenfuehren des state-Blobs selbst (_gsDreiWege). Gelesen wird das Register ausserdem von
 // (1) dem Pruefstand — sync_check „Register“ haelt Hinweg, Rueckweg, Backup, Abmelde-Listen, Stempel- und
 // Marken-Listen und Deckel dagegen, in beide Richtungen; (2) der Wiederherstellung aus dem Backup
 // (_gsApplyStateBlob) und (3) der Zuordnung Schluessel → Bereich (_gsSpeicherBereiche). Wer einen reisenden
@@ -65289,24 +65434,24 @@ var GS_SPEICHER = {
   'gs_login_streak':        { blob: 'state', feld: 'login_streak',        regel: 'verbund', ueber: '_gsLoginStreakApplyCloud', abmelden: 'geht' },
   'gs_last_login':          { blob: 'state', feld: 'last_login',          regel: 'verbund', ueber: '_gsLoginStreakApplyCloud', abmelden: 'geht' },
   'gs_geloescht':           { blob: 'state', feld: 'geloescht',           regel: 'vereinigung', ueber: '_gsGeloeschtEinlesen', abmelden: 'geht' },
-  'gs_doctor_history':      { blob: 'state', feld: 'doctor_history',      regel: 'ganz', abmelden: 'geht' },
-  'gs_ki_analyses':         { blob: 'state', feld: 'ki_analyses',         regel: 'ganz', abmelden: 'geht' },
-  'gs_dq_archive':          { blob: 'state', feld: 'dq_archive',          regel: 'ganz', abmelden: 'geht' },
+  'gs_doctor_history':      { blob: 'state', feld: 'doctor_history',      regel: 'drei_wege', max: 50, abmelden: 'geht' },
+  'gs_ki_analyses':         { blob: 'state', feld: 'ki_analyses',         regel: 'drei_wege', neu: 'vorn', max: 10, abmelden: 'geht' },
+  'gs_dq_archive':          { blob: 'state', feld: 'dq_archive',          regel: 'drei_wege', max: 5, abmelden: 'geht' },
   'gs_dq_stats':            { blob: 'state', feld: 'dq_stats',            regel: 'ganz', abmelden: 'geht' },
-  'gs_dq_training':         { blob: 'state', feld: 'dq_training',         regel: 'ganz', abmelden: 'geht' },
+  'gs_dq_training':         { blob: 'state', feld: 'dq_training',         regel: 'drei_wege', tiefe: 2, abmelden: 'geht' },
   'gs_kal_filter':          { blob: 'state', feld: 'kal_filter',          regel: 'ganz', abmelden: 'geht' },
   'gs_lina_profil':         { blob: 'state', feld: 'lina_profil',         regel: 'ganz', abmelden: 'geht' },   // L1 (v33.116): Linas Vorlieben
   'gs_quiz_streak':         { blob: 'state', feld: 'quiz_streak',         regel: 'ganz', abmelden: 'geht' },
-  'gs_recipe_favs':         { blob: 'state', feld: 'recipe_favs',         regel: 'ganz', abmelden: 'geht' },
-  'gs_recent_searches':     { blob: 'state', feld: 'recent_searches',     regel: 'ganz', abmelden: 'geht' },
+  'gs_recipe_favs':         { blob: 'state', feld: 'recipe_favs',         regel: 'drei_wege', abmelden: 'geht' },
+  'gs_recent_searches':     { blob: 'state', feld: 'recent_searches',     regel: 'drei_wege', neu: 'vorn', abmelden: 'geht' },
   'gs_wissen_read':         { blob: 'state', feld: 'wissen_read',         regel: 'vereinigung_uebernahme', abmelden: 'geht' },
-  'ps_favs':                { blob: 'state', feld: 'favs',                regel: 'ganz', abmelden: 'geht' },
-  'ps_votes':               { blob: 'state', feld: 'votes',               regel: 'ganz', abmelden: 'geht' },
-  'gs_confirmed_species':   { blob: 'state', feld: 'confirmed_species',   regel: 'ganz', abmelden: 'geht' },
-  'gs_achievements':        { blob: 'state', feld: 'achievements',        regel: 'ganz', abmelden: 'geht' },
-  'gs_reminder_prefs':      { blob: 'state', feld: 'reminder_prefs',      regel: 'ganz', abmelden: 'geht' },
-  'gs_sae_merkliste':       { blob: 'state', feld: 'sae_merkliste',       regel: 'ganz', abmelden: 'geht' },
-  'gs_push_settings':       { blob: 'state', feld: 'push_settings',       regel: 'ganz', abmelden: 'geht' },
+  'ps_favs':                { blob: 'state', feld: 'favs',                regel: 'drei_wege', abmelden: 'geht' },
+  'ps_votes':               { blob: 'state', feld: 'votes',               regel: 'drei_wege', abmelden: 'geht' },
+  'gs_confirmed_species':   { blob: 'state', feld: 'confirmed_species',   regel: 'drei_wege', abmelden: 'geht' },
+  'gs_achievements':        { blob: 'state', feld: 'achievements',        regel: 'drei_wege', abmelden: 'geht' },
+  'gs_reminder_prefs':      { blob: 'state', feld: 'reminder_prefs',      regel: 'drei_wege', tiefe: 2, abmelden: 'geht' },
+  'gs_sae_merkliste':       { blob: 'state', feld: 'sae_merkliste',       regel: 'drei_wege', max: 30, abmelden: 'geht' },
+  'gs_push_settings':       { blob: 'state', feld: 'push_settings',       regel: 'drei_wege', abmelden: 'geht' },
   'gs_sae_search':          { blob: 'state', feld: 'sae_search',          regel: 'ganz', abmelden: 'geht' },
   'gs_region':              { blob: 'state', feld: 'region',              regel: 'ganz', abmelden: 'bleibt', grund: 'Region des Geraets — die naechste Person am selben Ort braucht dieselbe' },
   'gs_user_location':       { blob: 'state', feld: 'user_location',       regel: 'ganz', abmelden: 'bleibt', grund: 'Standort des Geraets, nicht der Person' },
@@ -65451,6 +65596,114 @@ function _gsStateMischen(k, c) {
   }
   return undefined;
 }
+// ═══ SPEICHER-V2 Scheibe 4 (Brett 5d5b): DREI WEGE — hier, dort, und was beide zuletzt gemeinsam hatten ═══
+// Ein Geraet mit EINER ungesendeten Aenderung im state-Blob schrieb bis hier alle ~45 Felder ueber die der Cloud: der
+// Erfolg, den das andere Geraet inzwischen erwarb, war weg. Zusammenfuehren ohne weitere Angabe holt Entferntes zurueck
+// (sync_check H11b). Die fehlende Angabe ist die BASIS: der Stand, den dieses Geraet und die Cloud zuletzt gemeinsam
+// hatten. Damit ist je Eintrag klar, wer etwas getan hat — ohne eine Loeschmarke je Liste.
+// Gemerkt wird sie als PRUEFSUMMEN, nicht als zweite Kopie (gs_sync_basis_state, geht beim Abmelden): je Feld eine, bei
+// Regel 'drei_wege' je Eintrag eine. Gesetzt nach dem Uebernehmen, nach dem Zusammenfuehren und nach einem gelungenen Push.
+// jsonb ordnet die Schluessel eines Objekts neu — verglichen wird deshalb nur die geordnete Form (_gsKanon).
+var GS_STAND_KEY = 'gs_sync_basis_state';
+function _gsKanon(v) {
+  if (v === undefined) return 'null';
+  if (Array.isArray(v)) return '[' + v.map(_gsKanon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + _gsKanon(v[k]); }).join(',') + '}';
+  return JSON.stringify(v);
+}
+function _gsPruefsumme(text) {   // cyrb53 — kurz und gleich verteilt; keine Sicherheits-Summe
+  var a = 0xdeadbeef, b = 0x41c6ce57;
+  for (var i = 0; i < text.length; i++) { var c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+// Derselbe Wert in EINER Form, gleich ob er aus dem Speicher (Text) oder aus dem Blob (Wert) kommt; leer ist null.
+function _gsStandWert(v) {
+  if (typeof v === 'string') { if (v === '') return null; try { return JSON.parse(v); } catch (_) { return v; } }
+  return v === undefined ? null : v;
+}
+// Kennung eines Listen-Eintrags: id, sonst der Inhalt; ein zweiter wortgleicher bekommt eine Nummer (zwei Scans derselben Art).
+function _gsStandReihe(liste) {
+  var gez = Object.create(null);
+  return liste.map(function (e) {
+    var k = (e && typeof e === 'object' && e.id != null) ? 'i' + String(e.id) : 'w' + _gsPruefsumme(_gsKanon(e));
+    gez[k] = (gez[k] || 0) + 1;
+    return { k: gez[k] > 1 ? k + '#' + gez[k] : k, e: e };
+  });
+}
+function _gsStandForm(v, reg, ebene) {
+  if (reg && reg.regel === 'drei_wege') {
+    if (Array.isArray(v) && !ebene) { var a = {}; _gsStandReihe(v).forEach(function (x) { a[x.k] = _gsPruefsumme(_gsKanon(x.e)); }); return { a: a }; }
+    if (v && typeof v === 'object' && !Array.isArray(v) && (ebene || 0) < (reg.tiefe || 1)) {
+      var o = {}; Object.keys(v).forEach(function (k) { if (k !== '__proto__') o[k] = _gsStandForm(v[k], reg, (ebene || 0) + 1); }); return { o: o };
+    }
+  }
+  return _gsPruefsumme(_gsKanon(v));
+}
+function _gsStandLesen() {
+  try {
+    var b = JSON.parse(localStorage.getItem(GS_STAND_KEY) || 'null');
+    return (b && b.f && typeof b.f === 'object' && b.uid && b.uid === (localStorage.getItem('gs_sb_uid') || '')) ? b.f : null;
+  } catch (_) { return null; }
+}
+// `felder`: {Schluessel: Form}. Nimmt der Speicher sie nicht an, ist KEINE Basis besser als eine alte.
+function _gsStandSchreiben(felder) {
+  try {
+    var uid = localStorage.getItem('gs_sb_uid') || ''; if (!uid) return false;
+    if (localStorage.setItem(GS_STAND_KEY, JSON.stringify({ uid: uid, f: felder })) !== false) return true;
+    localStorage.removeItem(GS_STAND_KEY);
+  } catch (_) {}
+  return false;
+}
+// Aus dem Blob, der eben hochging: genau dieser Stand ist jetzt gemeinsam.
+function _gsStandAusBlob(data) {
+  var f = {};
+  Object.keys(GS_SPEICHER).forEach(function (k) {
+    var e = GS_SPEICHER[k]; if (e.blob !== 'state' || e.ueber || e.hinweg === false) return;
+    var v = data; String(e.feld).split('.').forEach(function (t) { v = (v && typeof v === 'object') ? v[t] : undefined; });
+    f[k] = _gsStandForm(_gsStandWert(v), e);
+  });
+  return f;
+}
+// Der Wert, der gilt. `b` ist die Form aus der Basis (undefined: dieses Feld kennt sie nicht → lokal bleibt, wie bisher).
+function _gsDreiWege(l, c, b, reg, ebene) {
+  var gleich = function (x, y) { return _gsKanon(x) === _gsKanon(y); };
+  if (gleich(l, c) || b === undefined) return l;
+  if (gleich(_gsStandForm(l, reg, ebene), b)) return c;    // hier unveraendert
+  if (gleich(_gsStandForm(c, reg, ebene), b)) return l;    // dort unveraendert
+  var hat = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  if (reg.regel === 'drei_wege' && !ebene && Array.isArray(l) && Array.isArray(c)) {
+    var B = (b && b.a) || {}, L = _gsStandReihe(l), C = _gsStandReihe(c), inL = {}, inC = {}, alt = [], hier = [], dort = [];
+    L.forEach(function (x) { inL[x.k] = x.e; }); C.forEach(function (x) { inC[x.k] = x.e; });
+    L.forEach(function (x) {
+      if (hat(inC, x.k)) { alt.push((hat(B, x.k) && _gsPruefsumme(_gsKanon(x.e)) === B[x.k]) ? inC[x.k] : x.e); return; }
+      if (!hat(B, x.k)) { hier.push(x.e); return; }
+      if (_gsPruefsumme(_gsKanon(x.e)) !== B[x.k]) alt.push(x.e);   // dort entfernt, hier geaendert → bleibt
+    });
+    C.forEach(function (x) {
+      if (hat(inL, x.k)) return;
+      if (!hat(B, x.k)) dort.push(x.e); else if (_gsPruefsumme(_gsKanon(x.e)) !== B[x.k]) alt.push(x.e);
+    });
+    var aus = reg.neu === 'vorn' ? hier.concat(dort, alt) : alt.concat(dort, hier);   // das Neue BEIDER Seiten am jungen Ende
+    if (reg.max && aus.length > reg.max) aus = reg.neu === 'vorn' ? aus.slice(0, reg.max) : aus.slice(-reg.max);
+    return aus;
+  }
+  var obj = function (x) { return x && typeof x === 'object' && !Array.isArray(x); };
+  if (reg.regel === 'drei_wege' && obj(l) && obj(c) && (ebene || 0) < (reg.tiefe || 1)) {
+    var O = (b && b.o) || {}, r = {};
+    Object.keys(l).concat(Object.keys(c)).forEach(function (k) {
+      if (k === '__proto__' || hat(r, k)) return;
+      var hl = hat(l, k), hc = hat(c, k), hb = hat(O, k), n = (ebene || 0) + 1;
+      if (hl && hc) { r[k] = hb ? _gsDreiWege(l[k], c[k], O[k], reg, n) : l[k]; return; }
+      var w = hl ? l[k] : c[k];
+      if (!hb || !gleich(_gsStandForm(w, reg, n), O[k])) r[k] = w;   // neu, oder hier/dort noch geaendert; sonst von der anderen Seite entfernt
+    });
+    return r;
+  }
+  return l;
+}
+window._gsDreiWege = _gsDreiWege; window._gsStandForm = _gsStandForm; window._gsStandLesen = _gsStandLesen;
 function _gsEintragJson(e) {
   var c = {}; Object.keys(e).forEach(function (k) { if (k !== 'geaendert') c[k] = e[k]; });
   try { return JSON.stringify(c); } catch (_) { return String(Math.random()); }
@@ -66390,6 +66643,194 @@ async function initMap() {
   gsCreateMap();
 }
 
+// Darf-ich-hier-Ampel: aus der identify-Antwort und dem Tag (TT.MM.JJJJ) wird
+// ein Zustand. Es gibt kein Gruen: nichts gefunden ist keine Erlaubnis.
+// Namen und Links bleiben roh — escapen muss die Anzeige.
+const GS_DIH_ARTEN = {
+  'ch.bafu.bundesinventare-jagdbanngebiete': 'jagdbann',
+  'ch.bafu.wrz-wildruhezonen_portal': 'wildruhe',
+  'ch.bafu.waldreservate': 'waldreservat',
+  'ch.pronatura.naturschutzgebiete': 'pronatura',
+  'ch.bafu.schutzgebiete-paerke_nationaler_bedeutung': 'park',
+  'ch.bafu.bundesinventare-hochmoore': 'hochmoor',
+  'ch.bafu.bundesinventare-flachmoore': 'flachmoor',
+  'ch.bafu.bundesinventare-auen': 'aue',
+  'ch.vbs.schiessanzeigen': 'schiessen',
+  'ch.bafu.bundesinventare-vogelreservate': 'vogelreservat',
+  'ch.bafu.bundesinventare-trockenwiesen_trockenweiden': 'trockenwiese',
+  'ch.bafu.bundesinventare-amphibien': 'amphibien',
+  'ch.bafu.bundesinventare-moorlandschaften': 'moorlandschaft'
+};
+
+function _gsDihAuswerten(results, heute) {
+  const unklar = { zustand: 'unklar', kanton: '', gebiete: [] };
+  if (!Array.isArray(results) || !results.every(function(r) { return r && r.layerBodId; })) return unklar;
+  let kanton = '';
+  let rot = false;
+  let unlesbar = false;
+  const gebiete = [];
+  results.forEach(function(r) {
+    const a = r.attributes || {};
+    if (r.layerBodId === 'ch.swisstopo.swissboundaries3d-kanton-flaeche.fill') {
+      kanton = kanton || String(a.ak || '');
+      return;
+    }
+    let art = _gsNachschlag(GS_DIH_ARTEN, r.layerBodId, 'gebiet');
+    const zeiten = [];
+    let grund = '';
+    if (art === 'park' && a.kategorie === 'SNP') { art = 'nationalpark'; rot = true; }
+    if (art === 'schiessen') {
+      // Parallele Listen; ein Tag kann mehrmals vorkommen. Ohne ausdrueckliches
+      // "kein Schiessen" gilt ein heutiger Eintrag als Schiessen.
+      // Gelb sagt, warum. Ein Datum in anderer Schreibweise ist nicht „kein
+      // Schiessen heute“: die Ampel ist dann „unklar“ (Rot bleibt Rot).
+      const tage = [].concat(a.belegungsdatum == null ? [] : a.belegungsdatum);
+      const fremd = tage.some(function(tag) { return !/^\d{2}\.\d{2}\.\d{4}$/.test(tag); });
+      if (fremd) unlesbar = true;
+      let heuteSchuss = false;
+      tage.forEach(function(tag, i) {
+        if (tag !== heute || (a.kein_schiessen || [])[i] === true) return;
+        rot = heuteSchuss = true;
+        const von = (a.zeit_von || [])[i], bis = (a.zeit_bis || [])[i];
+        if (von && bis) zeiten.push(von + '–' + bis);
+      });
+      if (!heuteSchuss && !fremd) grund = tage.length ? 'kein_heute' : 'ohne_zeiten';
+    }
+    const gebiet = {
+      art: art,
+      name: String(a.gebietsname || a.wrz_name || a.name || a.label || a.bezeichnung || ''),
+      // Die Ebenen schreiben das Blatt verschieden; Wildruhezonen haben nur den Kantonslink.
+      link: String(a.refobjblatt || a.refobjblat || a.url_de || a.url_kanton || ''),
+      zeiten: zeiten
+    };
+    if (grund) gebiet.grund = grund;
+    if (art === 'wildruhe' && a.best_de) gebiet.bestimmung = String(a.best_de);
+    if (art === 'wildruhe' && a.schutzzeit) gebiet.schutzzeit = String(a.schutzzeit);
+    gebiete.push(gebiet);
+  });
+  if (!kanton) return unklar;
+  return { zustand: rot ? 'rot' : (unlesbar ? 'unklar' : (gebiete.length ? 'gelb' : 'grau')), kanton: kanton, gebiete: gebiete };
+}
+
+// Die Abfrage bei swisstopo. Der Punkt geht UNGERUNDET mit (kein _gsOrtGrob):
+// an einer Gebietsgrenze entschiede ein Kilometer falsch. Gesendet wird nur,
+// wenn die Person danach fragt.
+function _gsDihUrl(lat, lng) {
+  return 'https://api3.geo.admin.ch/rest/services/all/MapServer/identify?' + new URLSearchParams({
+    geometryType: 'esriGeometryPoint', sr: '4326', geometry: lng + ',' + lat, tolerance: '0',
+    imageDisplay: '1000,1000,96', mapExtent: '5.9,45.8,10.6,47.9', returnGeometry: 'false', lang: 'de',
+    layers: 'all:' + Object.keys(GS_DIH_ARTEN).concat('ch.swisstopo.swissboundaries3d-kanton-flaeche.fill').join(',')
+  });
+}
+
+// Wirft nie: offline, Fehlerstatus und Unlesbares sind „unklar“, nie „grau“.
+// Die Frist gilt fuer die ganze Abfrage: _gsFetch loest seinen Wecker, sobald die
+// Kopfzeilen da sind, ein haengender Rumpf endete sonst nie.
+async function _gsDihPruefen(lat, lng) {
+  let wecker;
+  const frist = new Promise(function(res) { wecker = setTimeout(function() { res(_gsDihAuswerten(null)); }, 10000); });
+  try { return await Promise.race([_gsDihFragen(lat, lng), frist]); }
+  finally { clearTimeout(wecker); }
+}
+
+async function _gsDihFragen(lat, lng) {
+  try {
+    const r = await window._gsFetch(_gsDihUrl(lat, lng), {}, 10000);
+    if (!r.ok) return _gsDihAuswerten(null);
+    const j = await r.json();
+    // „heute“ ist der Tag in der Schweiz, in der Schreibweise der Schiessanzeigen (TT.MM.JJJJ).
+    const jetzt = new Date();
+    const heute = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }).format(jetzt);
+    const uhr = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(jetzt);
+    const aus = _gsDihAuswerten(j.results, heute);
+    aus.stand = heute + ', ' + uhr;
+    return aus;
+  } catch (e) {
+    return _gsDihAuswerten(null);
+  }
+}
+
+// Die Anzeige im Karten-Popup. Alles vom Server geht durch escHtml bzw. _gsSafeLink.
+function _gsDihHtml(e) {
+  const _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f) { return f; };
+  const arten = {
+    jagdbann: _t('dih_art_jagdbann', 'Jagdbanngebiet'),
+    wildruhe: _t('dih_art_wildruhe', 'Wildruhezone'),
+    waldreservat: _t('dih_art_waldreservat', 'Waldreservat'),
+    pronatura: _t('dih_art_pronatura', 'Pro-Natura-Schutzgebiet'),
+    park: _t('dih_art_park', 'Park von nationaler Bedeutung'),
+    nationalpark: _t('dih_art_nationalpark', 'Nationalpark'),
+    hochmoor: _t('dih_art_hochmoor', 'Hochmoor'),
+    flachmoor: _t('dih_art_flachmoor', 'Flachmoor'),
+    aue: _t('dih_art_aue', 'Auengebiet'),
+    schiessen: _t('dih_art_schiessen', 'Schiessanzeige'),
+    vogelreservat: _t('dih_art_vogelreservat', 'Wasser- und Zugvogelreservat'),
+    trockenwiese: _t('dih_art_trockenwiese', 'Trockenwiese oder -weide'),
+    amphibien: _t('dih_art_amphibien', 'Amphibienlaichgebiet'),
+    moorlandschaft: _t('dih_art_moorlandschaft', 'Moorlandschaft'),
+    gebiet: _t('dih_art_gebiet', 'Gebiet')
+  };
+  const sicht = _gsNachschlag({
+    rot:    ['⛔', '#c62828', '#ffebee', _t('dih_rot', 'Hier heute nicht sammeln.')],
+    gelb:   ['⚠️', '#f9a825', '#fff8e1', _t('dih_gelb', 'Hier gilt etwas Besonderes. Regeln dort prüfen.')],
+    grau:   ['⚪', '#9e9e9e', '#f2f2f2', _t('dih_grau', 'Nichts gefunden. Das ist keine Erlaubnis.')],
+    unklar: ['❔', '#9e9e9e', '#f2f2f2', _t('dih_unklar', 'Nicht prüfbar.')]
+  }, e.zustand);
+  const gebiete = e.gebiete.map(function(g) {
+    const link = _gsSafeLink(g.link);
+    const zeiten = g.zeiten.map(function(z) { return String(z).replace(/(\d{2})(\d{2})/g, '$1:$2'); }).join(', ');
+    return '<div style="margin-top:6px;"><b>' + _gsNachschlag(arten, g.art, arten.gebiet) + '</b>' +
+      (g.name ? ' · ' + escHtml(g.name) : '') +
+      (g.art === 'nationalpark' ? '<br>' + _t('dih_np_verbot', 'Sammeln ist hier verboten.') : '') +
+      (zeiten ? '<br>' + _t('dih_heute', 'Heute wird geschossen:') + ' ' + escHtml(zeiten) : '') +
+      (g.grund === 'kein_heute' ? '<br>' + _t('dih_kein_heute', 'Für heute kein Schiessen gemeldet.') : '') +
+      (g.grund === 'ohne_zeiten' ? '<br>' + _t('dih_ohne_zeiten', 'Keine Zeiten veröffentlicht.') : '') +
+      (g.bestimmung ? '<br>' + escHtml(g.bestimmung) : '') +
+      (g.schutzzeit ? '<br>' + _t('dih_schutzzeit', 'Schutzzeit:') + ' ' + escHtml(g.schutzzeit) : '') +
+      (/^https?:/i.test(link) ? '<br><a href="' + escHtml(link) + '" target="_blank" rel="noopener noreferrer">' + _t('dih_blatt', 'Amtliches Blatt öffnen') + '</a>' : '') +
+      '</div>';
+  }).join('');
+  return '<div style="margin-top:8px;padding:8px 10px;border-left:4px solid ' + sicht[1] + ';border-radius:var(--r-sm);background:' + sicht[2] + ';color:#1a1a1a;font-size:var(--fs-sm);line-height:1.45;overflow-wrap:anywhere;">' +
+    '<div style="font-weight:800;">' + sicht[0] + ' ' + sicht[3] + '</div>' +
+    (e.zustand === 'unklar' ? '<div>' + _t('dih_unklar_warum', 'Keine lesbare Antwort, oder der Punkt liegt ausserhalb der Schweiz.') + '</div>' : '') +
+    gebiete +
+    '<div style="margin-top:6px;color:#444;">' + (e.kanton ? _t('dih_kanton', 'Kanton') + ' ' + escHtml(e.kanton) + '. ' : '') +
+    _t('dih_schontage', 'Kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen sind nicht geprüft.') + '<br>' +
+    _t('dih_quelle', 'Quelle:') + ' swisstopo / geo.admin.ch' +
+    (e.stand ? ' · ' + _t('dih_stand', 'Stand:') + ' ' + escHtml(e.stand) : '') + '</div></div>';
+}
+
+// Der Knopf im Popup. Gezeigt wird nur die Antwort zur juengsten Anfrage, zum selben
+// Punkt, im selben Popup und fuer dieselbe Person.
+async function gsDihZeigen() {
+  const _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f) { return f; };
+  const punkt = window._gsPendingPin;
+  const ziel = document.getElementById('gs-dih');
+  const knopf = document.getElementById('gs-dih-btn');
+  if (!punkt || !ziel) return;
+  const nr = window._gsDihNr = (window._gsDihNr || 0) + 1;
+  const wer = _gsPerson();
+  if (knopf) knopf.disabled = true;
+  ziel.innerHTML = '<div style="margin-top:8px;font-size:var(--fs-sm);color:#555;">⏳ ' + _t('dih_laedt', 'swisstopo wird abgefragt …') + '</div>';
+  _gsDihRollen(ziel);
+  const ergebnis = await _gsDihPruefen(punkt.lat, punkt.lng);
+  if (nr !== window._gsDihNr || punkt !== window._gsPendingPin || !ziel.isConnected) return;
+  // Andere Person: kein Fenster mit gesperrtem Knopf oder alter Antwort stehen lassen.
+  if (_gsPersonAnders(wer)) { try { gsMap.closePopup(); } catch (e) {} return; }
+  ziel.innerHTML = _gsDihHtml(ergebnis);
+  if (knopf) knopf.disabled = false;
+  // Das Popup waechst nach oben: die Karte rueckt nach. popup.update() ginge nicht —
+  // es setzte den Inhalt neu und loeschte Antwort und Eingaben.
+  try { gsMap._popup._adjustPan(); } catch (e) {}
+  _gsDihRollen(ziel);
+}
+
+// Rollt den Popup-Inhalt (nie die Karte selbst: scrollIntoView taete das) zum Anfang der Antwort.
+function _gsDihRollen(ziel) {
+  const kasten = document.getElementById('gs-pin-scroll');
+  if (kasten) kasten.scrollTop += ziel.getBoundingClientRect().top - kasten.getBoundingClientRect().top;
+}
+
 function gsCreateMap() {
   const el = document.getElementById('gs-map-div');
   if (!el || !window.L) return;
@@ -66434,10 +66875,13 @@ function gsCreateMap() {
       var c = GS_MARKER_CATS[k];
       return '<option value="'+k+'">'+c.emoji+' '+c.label+'</option>';
     }).join('');
+    const _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f) { return f; };
     const popup = L.popup({ maxWidth: 300, minWidth: 250 })
       .setLatLng(e.latlng)
       .setContent(
-        '<div style="padding:4px 0;">' +
+        // Auf kleinen Telefonen ist die Karte niedriger als das Formular: der Inhalt rollt
+        // (Leaflets maxHeight gilt nur beim Oeffnen, die Antwort kommt spaeter).
+        '<div id="gs-pin-scroll" style="padding:4px 0;max-height:' + Math.max(140, gsMap.getSize().y - 60) + 'px;overflow-y:auto;overscroll-behavior:contain;">' +
         '<div style="font-weight:800;font-size:var(--fs-md);color:var(--g-dark);margin-bottom:8px;">📍 Neuer Fundort / POI</div>' +
         '<select id="gs-pin-cat" style="width:100%;padding:7px 9px;border:1.5px solid #c8e6c9;border-radius:var(--r-sm);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;margin-bottom:6px;background:#fff;">'+catOpts+'</select>' +
         '<input id="gs-pin-name" placeholder="Name (z.B. Steinpilz, Aussichtspunkt)" style="width:100%;padding:7px 9px;border:1.5px solid #c8e6c9;border-radius:var(--r-sm);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;margin-bottom:6px;">' +
@@ -66447,9 +66891,21 @@ function gsCreateMap() {
         '<input type="file" id="gs-pin-photo" accept="image/*" capture="environment" style="display:none;" onchange="_gsPinPhotoPick(this)">' +
         '<div id="gs-pin-photo-preview" style="display:none;margin-bottom:8px;text-align:center;"></div>' +
         '<button onclick="gsAddMarker(window._gsPendingPin && window._gsPendingPin.lat, window._gsPendingPin && window._gsPendingPin.lng)" style="width:100%;padding:8px;background:#1f6b2f;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">✅ Fundort speichern</button>' +
+        '<div style="border-top:1px solid #e0e0e0;margin-top:10px;padding-top:10px;">' +
+        '<div style="font-size:var(--fs-sm);color:#666;margin-bottom:4px;">' + _t('dih_hinweis', 'Der genaue Punkt geht an swisstopo.') + '</div>' +
+        '<button id="gs-dih-btn" onclick="gsDihZeigen()" style="width:100%;padding:8px;background:#fff;color:#1f6b2f;border:1.5px solid #1f6b2f;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('dih_knopf', 'Darf ich hier sammeln?') + '</button>' +
+        '<div id="gs-dih" aria-live="polite"></div>' +
+        '</div>' +
         '</div>'
       )
       .openOn(gsMap);
+    // Saison-Hinweis, Kompass und Zoom-Knoepfe liegen UEBER dem Popup und verdeckten Hinweis, ✕ und
+    // Antwort. Solange es offen ist, sind sie weg (Zoomen geht mit zwei Fingern).
+    [document.getElementById('gs-map-season-hint'), document.getElementById('gs-map-compass'), gsMap.zoomControl && gsMap.zoomControl.getContainer()].forEach(function(d) {
+      if (!d || d.style.visibility === 'hidden') return;
+      d.style.visibility = 'hidden';
+      popup.once('remove', function() { d.style.visibility = ''; });
+    });
   });
 
   // Gespeicherte Marker laden
@@ -69730,9 +70186,12 @@ var GS_NOTFALL_MARKE_SATZ = 'NOTFALL: Schreibt die Person, dass ein Mensch oder 
 var _gsNotfallMarkeCache = null;
 function _gsNotfallMarkeRegeln() {
   if (_gsNotfallMarkeCache) return _gsNotfallMarkeCache;
-  // Auch übersetzt, mit einfacher Klammer, mit Zusatz („[[NOTFALL: 144]]"), maskiert („\[\[") oder abgeschnitten. „[Notfallnummern]" und „[Notfall](…)" sind keine Marke
-  var W = '(?:NOTFALL|EMERGENCY|URGENCE|EMERGENZA|EMERGENCIA)', AUF = '\\\\?\\[', ZU = '\\\\?\\]', E = '(?![\\p{L}\\p{N}])';
-  var M = '(?:' + AUF + '\\s*' + AUF + '\\s*' + W + E + '(?:[^\\[\\]\\n]{0,40}?' + ZU + '(?:\\s*' + ZU + ')?)?|' + AUF + '\\s*' + W + '\\s*' + ZU + '(?!\\()|(?<![\\p{L}\\p{N}])' + W + '\\s*' + ZU + '\\s*' + ZU + ')';
+  // Auch übersetzt, mit einfacher Klammer, mit Zusatz („[[NOTFALL: 144]]"), maskiert („\[\["), mit vollbreiten Klammern, mit unsichtbaren Zeichen oder einem Zeilenumbruch darin — und
+  // abgeschnitten: „[[NOTFALL" überall, „[[NOTF" nur ganz am Ende der Antwort. „[Notfallnummern]", „[Notfall](…)" und „[[N]]" sind keine Marke
+  var N = '[\\u00ad\\u200b-\\u200d\\u2060\\ufeff]*', L = '[\\s\\u00ad\\u200b-\\u200d\\u2060]*', worte = ['NOTFALL', 'EMERGENCY', 'URGENCE', 'EMERGENZA', 'EMERGENCIA'];
+  var W = '(?:' + worte.map(function (w) { return w.split('').join(N); }).join('|') + ')', AUF = '\\\\?[\\[［]', ZU = '\\\\?[\\]］]', E = '(?![\\p{L}\\p{N}])';
+  var halb = '(?:' + worte.map(function (w) { return w.slice(0, -1).split('').reduceRight(function (rest, b) { return b + N + (rest ? '(?:' + rest + ')?' : ''); }, ''); }).join('|') + ')';
+  var M = '(?:' + AUF + L + AUF + L + W + E + '(?:[^\\[\\]\\n]{0,40}?' + L + ZU + '(?:' + L + ZU + ')?)?|' + AUF + L + AUF + L + halb + '\\s*$|' + AUF + L + W + L + ZU + '(?!\\()|(?<![\\p{L}\\p{N}])' + W + L + ZU + L + ZU + ')';
   return (_gsNotfallMarkeCache = { vorn: new RegExp('^[^\\p{L}\\p{N}]*?' + M, 'iu'), alle: new RegExp('([ \\t]*)(\\*{1,3}|_{1,3}|`{1,3})?' + M + '\\2([ \\t]*)', 'giu'), da: new RegExp(M, 'iu') });
 }
 function _gsOhneNotfallMarke(text) {
@@ -69836,14 +70295,18 @@ function _gsMundartWoerter() {
       + '|nöd nüd=nicht|nümm nümme nüme=nicht mehr|öppis öpis=etwas|öpper=jemand|jetz etz jitz itz itze=jetzt|fascht=fast|schnäu=schnell|nüt nünt nüüt=nichts|nume=nur|müed=müde|scho=schon|versehe=versehen|üse üsi üses üsere öise öisi=unser|üs=uns|chömed chömid chömmed=kommen|verbii verby verbi=vorbei|dä=der|minere=meiner|söll söu=soll|versuecht=versucht|bim=beim|nachem noochem nochem=nach dem|nachere noochere=nach einer|usem=aus dem|vomene=von einem|imene=in einem|ufem=auf dem|underem=unter dem|bitzeli bitzli bizzeli=bisschen|zvill zviel zvil=zu viele|tüend tüe tüent=tun|uus uuse=heraus|schlaftablette schmärztablette=schlaftabletten|tablettli=tabletten|ching=kind|är=er|frow=frau|nachper noochber noochbere nochbur=nachbar|chatza chatzu=katze|chuum chüm kuum=kaum|aasprächbar ansprächbar aaspräächbar=ansprechbar|schlöfrig schlööfrig schleefrig schläfrigs schloofrig=schläfrig|übergit übergitt ubergit=übergibt|übergä übergäh übergää ubergä=übergeben|überchume überchumme überchumm ubrchumu überchumu=bekomme|ubrchunt=bekommt|griegg griegge=kriege|griegt griegsch=kriegt|gsee gsehn=sehe|aues=alles|gitrunku trunku trungge drungge drunggen=getrunken|gigässu gässu=gegessen|gfrässu=gefressen|gschluggt gschlickt=geschluckt|knabberet gchnabbrut=geknabbert|verwitscht=erwischt|brännt=brennt|bloodere blaatre=blasen|trimmlig trimmligs drümmlig drümmelig=schwindlig|müül=mund|büchweh büüchweh buuchwee buchwee=bauchweh|butzmittel putzmittil=putzmittel|waud=wald|normau=normal|werum=warum|viellech vilicht villicht vilich=vielleicht|hiuf=hilfe|angscht=angst|mieds=müde|läär läärs=leer|geschter geschtert gescht=gestern|hitu=heute|steit staht stoht=steht|gstange gstande gstannu=gestanden|dernäbe dernäbed drnäbe drnääbe drnäbu=daneben|nonem=nach dem|nonere=nach einer|usum=aus dem|schich=sich|numu=nur|chönnt chönnti chennti=könnte|worde=geworden|gibissu bissu=gebissen|zittre=zittere|pflanza=pflanze|eiba=eibe|blüema=blumen|beera=beere|wurzla=wurzel|knolla chnolla=knolle|bohna=bohne|gchnagt=genagt|ünschi ünsche ünsch=unser|müeter=mutter|meitji=mädchen|dochter döchterli=tochter|sötzlig plötzli plötzlig blötzlig=plötzlich|bärlouch=bärlauch|peterli=petersilie|müüs=mäuse|muus=maus'
       // v33.151 · aus der Gegenprobe mit 18 fremden Schreibern: Wörter, die anders heissen, nicht nur anders klingen
       + '|grossmuetter grosmuetter grossmüetti=grossmutter|muetter=mutter|schwoscht schwöster=schwester|fraa=frau|söili söi=schwein|güggel=hahn|hüehndli=huhn|sött söttid=sollte|geit=geht|wägem=wegen dem|näbem näbedem=neben dem|näbet näbe=neben|hinderem hindrem=hinter dem|überem übrem=über dem|wäge=wegen|grüen=grün|grüeni=grüne|gärn=gern|äbe=eben|hälfed helfed=helft|bleech=bleich|raach=rauch|raset=rast|ootmet=atmet|übergäbe=übergeben|agknabberet agnabberet aagnabberet aagchnabberet aknabberet=angeknabbert|abgnagt abgnagget=abgenagt|entkalcher entchalcher=entkalker'
+      // v33.155 · Spinne, Zecke, Bremse, Hornisse und die Zeichen danach; im Wallis enden sie auf „-a". Zwei Wörter machten einen Satz LEISER als vorher: „Mugga" fehlt darum hier (die Mücke
+      // ist bei den Regeln für Stiche ausgenommen), und „nimmu" ist „kaum noch" statt „nicht mehr": gleich dringend beim Atmen und Schlucken, aber keine Entwarnung („isch nimmu apathisch")
+      + '|spinna=spinne|spinnebiss spinnabiss spinnäbiss=spinnenbiss|zecka zeckä zegge zeggä zäggä zäcke=zecke|zeckabiss zäckebiss=zeckenbiss|brämi brämse brämsä bremsa bremsä=bremse|bremsestich bremsastich brämsestich brämsastich=bremsenstich|biena bienä=biene|bienastich biendlistich bienelistich beielistich beilistich immestich=bienenstich|pinselriiniger=pinselreiniger|bienavolk=bienenvolk|hummle hummele=hummel|hornissastich hornussastich=hornissenstich|wäspastich wäschpastich wäspustich wespastich wäschpelistich wäschpilistich wespelistich=wespenstich|muggestich muggastich=mückenstich'
+      + '|füli fülli füleli=fohlen|brüetsch=bruder|fraw=frau|büebji büebjini=bub|grossmamma=grossmutter|halls haals=hals|rügge rüggä ruggä=rücken|bruscht=brust|lippa lippä=lippen|auga augä=augen|schnuuz schnuuze schnöre schnore=schnauze|schwär=schwer|atenot atemnoot ootenot otenot=atemnot|usschlag=ausschlag|hornuss=hornisse|nesselusschlag nesslusschlag nessleusschlag=nesselausschlag|schwellig gschwulscht=schwellung|flecka fläcke fläckä=flecken|bule bula beula beulä=beulen|bewusstsi bewusstsii bewusstsin=bewusstsein|chribble=kribbeln|erbräche=erbrechen|brächen brächä=brechen|pfiife=pfeifen|hüsta hüeschtle=husten|gschwoue aagschwoue agschwoue agschwolle aagschwolle ufgschwolla=geschwollen|gchäuelet gchüblet=gekaut|abgschläckt abgleckt=abgeleckt|tronke=getrunken|iiatmet=eingeatmet|aagriffe agriffe=angegriffen|rasset=rast|ihra=ihr|müen=müssen|verlore=verloren|nimmu=kaum noch|verseh=versehen|überau überal=überall|ganzi ganza=ganzen'
       + '|abebisse=abgebissen|benumme=benommen|medikamänter medikamäntli=medikamente|usgsüffelet usgsüfflet uusgsüffelet=ausgetrunken|schlückli schluckli schlöckli schlickli=schluck|rächt=recht|lim liim=leim'
       + '|gäl gääl gälb gäub=gelb|gäli gääli gälbi=gelbe|tubb tuub toub=taub|liit lyt=liegt|liged ligid=liegen|chopf=kopf|chöpf=köpfe|sturmig=schwindlig|duuch tuuch=benommen|cheert chehrt cheeret=dreht|chönnu chönnä chöi chöü=können|füür=feuer|nimmi nümmi nimmä nüm=nicht mehr|numme=nur|vorem=vor dem|göttichind gottechind gottuching=patenkind|gottebueb gottuboub gottubüeb=patenbub|chäller chäuer=keller|chnab chnabe chnaben=knabe|gnoo=genommen|aagrüehrt agrüehrt agriehrt=berührt|gnuscht gschnauset gschnouset gschnäugget=genascht|härz härzli=herz|gsait gseit=gesagt|brechrei=brechreiz|umgheit umkeit=umgefallen|yybe iibe yybä eibli=eiben|schoggi=schokolade|hebet=hält|redt=redet|gschmöckt gschmeckt=gerochen|gröichet groukt=geraucht|gspilt=gespielt|wäschpi wäspi wespi wäschpe wäschpä wäspe=wespe|wäschpistich wäspistich wäschpestich wäspestich=wespenstich|bienli bieli beieli beili imbeli imbi biendli=biene|bienustich bienostich=bienenstich|bagge bagga=backe|bülle büle büüle büle=beulen|wäschpinäscht wäspinäscht wäschpenäscht wespinäscht wäschpinescht=wespennest|zeck zegg zägg zäck zecki=zecke|gliämt gliähmt glähmt gläämt gliehmt=gelähmt|schlücke schlucke schlückä schlückche=schlucken|fasch=fast|hornussestich hornussistich hornisstich hornissestich=hornissenstich|tschalpet trampet tramped trampt=getreten|ufstah ufstaa ufstoh ufschtah=aufstehen|louft lauft=läuft|gschroue gschraue gschrue=geschrien|pfiifend pfyfend pfiffend=pfeifend|pfiift pfyft=pfeift|bbisse gebisse=gebissen|zägg zägge=zecke|bienlistich bienestich=bienenstich|hornussi hornusse hornüssi hornissi=hornisse|bräme brämä=bremse|brämestich=bremsenstich|chrüzotter chrüzottere chreuzotter chrützotter=kreuzotter|schlangebiss schlangabiss=schlangenbiss|bibeli bibbeli bübeli=pickel|quaddle=quaddeln|läfzge läfze=lippen|zueschwillt=zuschwillt|gstoche gstochä gschtoche gstochu=gestochen|verdräit verdreiht verdräiht=verdreht|schlugg schlügg=schluck|medi medis=medikamente|lär=leer|wiisse wiiss wiissi wyssi wiise=weisse|schwämm schwämmli=pilze|müüli muuli=mund|chotz=kotze|chueh=kuh|chüeh=kühe|mamme=mama|mueti müeti=mutter|bechum bechumm bechume=bekomme|bechunnt=bekommt|becho=bekommen|zwöijährigs=zweijähriges|drüjährigs=dreijähriges|chörbli=körbchen|chäschtene chestene=kastanien|setzlig=setzling|schlucke=schlucken|brocht bbrocht=gebracht|schmöckts=riecht es|schmöckt=riecht|unggle unggel=onkel|usgsüffelet usgsüffled usgsoffe=ausgetrunken|verchätschet verchätscht=zerkaut'),
-    schwach: lies('i ig y=ich|ds=das|sech=sich|ke=keine|häng=hände|hung=hund|hüt=heute|nes=ein|na=nach|nam=nach dem|vam=vom|mier=mir|müess=muss|uff=auf|sorg=sorge|starch=stark|worum=warum|mied=müde|cho=gekommen|zitter=zittere|lilia=lilie|schi=sie|übergeh=übergeben|katz=katze|nimme=nicht mehr|vill vil=viele|mi mis mys min myn mini mim=mein|sis sini sin=sein|dis dini din=dein|de dr=der|d=die|s=das|em=dem|en=ein|e=eine|vo=von|us=aus|uf=auf|sit sid siit syt=seit|meh=mehr|ume=herum|lauft=läuft|kaut=gekaut|aui=alle|no=noch|nid nit ned=nicht|kei keis keini=kein|cha chan=kann|ha han=habe|hei heit hein=haben|bi=bin|si sy=sind|grad=gerade|ross=pferd|geiss=ziege|same=samen|schote schotä=schoten|beri=beeren|schnäll=schnell|tue=tun|mache=machen|bebe bebé bébé=baby|bisse=gebissen|abbisse=abgebissen|alls=alles|gesse=gegessen|lippe=lippen|zungä=zunge|eus=uns|gspuckt=gespuckt|gartä=garten|wo=die|und=und|u=und|aug=auge|im=im|a=an|me=man|alli=alle|fäll=fell|roti=rote|lit ligt=liegt|mee=mehr|hed=hat|hän=haben|mage=magen|fiir=feuer|tränkt=getrunken|yse=eisen|bode bodä bodu=boden|wecke weckä wecku=wecken|id=in die|bisse=gebissen|zue=zu|is=ins|chum kum=kaum|zwo zwöi zwoi=zwei|monet=monate|git=gibt|sinn=sind|ere=ihr|sine=seine|mine=meine|dine=deine|ghaa=gehabt|gäiss=ziege|zält=zelt|ärm=arme')
+    schwach: lies('steche stächä=stechen|atme atmu=atmen|farb=farbe|laufe laufu=laufen|i ig y=ich|ds=das|sech=sich|ke=keine|häng=hände|hung=hund|hüt=heute|nes=ein|na=nach|nam=nach dem|vam=vom|mier=mir|müess=muss|uff=auf|sorg=sorge|starch=stark|worum=warum|mied=müde|cho=gekommen|zitter=zittere|lilia=lilie|schi=sie|übergeh=übergeben|katz=katze|nimme=nicht mehr|vill vil=viele|mi mis mys min myn mini mim=mein|sis sini sin=sein|dis dini din=dein|de dr=der|d=die|s=das|em=dem|en=ein|e=eine|vo=von|us=aus|uf=auf|sit sid siit syt=seit|meh=mehr|ume=herum|lauft=läuft|kaut=gekaut|aui=alle|no=noch|nid nit ned=nicht|kei keis keini=kein|cha chan=kann|ha han=habe|hei heit hein=haben|bi=bin|si sy=sind|grad=gerade|ross=pferd|geiss=ziege|same=samen|schote schotä=schoten|beri=beeren|schnäll=schnell|tue=tun|mache=machen|bebe bebé bébé=baby|bisse=gebissen|abbisse=abgebissen|alls=alles|gesse=gegessen|lippe=lippen|zungä=zunge|eus=uns|gspuckt=gespuckt|gartä=garten|wo=die|und=und|u=und|aug=auge|im=im|a=an|me=man|alli=alle|fäll=fell|roti=rote|lit ligt=liegt|mee=mehr|hed=hat|hän=haben|mage=magen|fiir=feuer|tränkt=getrunken|yse=eisen|bode bodä bodu=boden|wecke weckä wecku=wecken|id=in die|bisse=gebissen|zue=zu|is=ins|chum kum=kaum|zwo zwöi zwoi=zwei|monet=monate|git=gibt|sinn=sind|ere=ihr|sine=seine|mine=meine|dine=deine|ghaa=gehabt|gäiss=ziege|zält=zelt|ärm=arme')
   };
   // Zusammengesetztes und Pflanzennamen: Endung oder Wortstamm, längste zuerst
   _gsMundartCache.teile = [[/h[eä]rbsch?t/g, 'herbst'], [/zytlose/g, 'zeitlose'], [/zitlose$/g, 'zeitlose'], [/chatzeg/g, 'katzeng'], [/chatzem/g, 'katzenm'], [/go(?:ld|uld|ud)r[äe]+g[eu]/g, 'goldregen'], [/maigl[öo]gg[jl]i/g, 'maiglöckchen'], [/doll?ki?rsch/g, 'tollkirsch'], [/z[iy]tloo+s[eu]$/g, 'zeitlose'], [/schn[äe]ggu/g, 'schnecken'], [/rattu/g, 'ratten'], [/pflanz[eu]schutz/g, 'pflanzenschutz'], [/mitt(?:u|il)$/g, 'mittel'], [/bäruklau/g, 'bärenklau'], [/goldregenn/g, 'goldregen'], [/m[ae]ier?[yi]e?sli|maie?r?iis?li|mai?e?glöggli|m[ae]i[ea]?ch?r[iyi]e?sli/g, 'maiglöckchen'], [/toll?chi?rsch/g, 'tollkirsch'], [/toll?chriesi|toll?chirsi/g, 'tollkirsche'], [/schneck?echorn/g, 'schneckenkorn'], [/chi?rsch/g, 'kirsch'], [/chartoffle?|h[äe]rdöpfe?l/g, 'kartoffel'],
     [/chriesi/g, 'kirschen'], [/fingerh[uü]+e?t/g, 'fingerhut'], [/(?:ei|ii|i|y)se?h[uü]et/g, 'eisenhut'], [/ch?nolle/g, 'knolle'], [/knolleblätter/g, 'knollenblätter'], [/fl[iüä]e?u?gepilz/g, 'fliegenpilz'], [/st[äe]ch?öpfel/g, 'stechapfel'], [/st[äe]chapfel/g, 'stechapfel'], [/bäreklau|bäreklou/g, 'bärenklau'], [/ä?ngelstrump[eä]te|engelstrump[eä]te/g, 'engelstrompete'],
-    [/chrischtrose/g, 'christrose'], [/^(?:iibe|ybe)/g, 'eibe'], [/wiehnachtsst[äe]rn/g, 'weihnachtsstern'], [/vogelbeeri?/g, 'vogelbeere'], [/beeri$/g, 'beeren'], [/blettli$/g, 'blätter'], [/^lilie(?=[a-zà-ÿ])/g, 'lilien'], [/blüetestaub/g, 'blütenstaub'], [/blüete/g, 'blüte'], [/schn[äe]gge/g, 'schnecken'], [/pilzässe$/g, 'pilzessen'], [/pilzli$/g, 'pilze'], [/eibebeer/g, 'eibenbeer'], [/sa+me$/g, 'samen'], [/chörn(?:er|li)$/g, 'körner'], [/chrüz/g, 'kreuz'], [/chr[uo]+t$/g, 'kraut'], [/bascht$/g, 'bast'], [/stuu?de/g, 'staude'], [/pilzpfanne$/g, 'pilzpfanne'], [/st[äe]rn$/g, 'stern'], [/piu?z/g, 'pilz'], [/rhododendro$/g, 'rhododendron'], [/^eib[eu](?=zw|n[aä]d|bl)/g, 'eiben'], [/zwi+g/g, 'zweig'], [/^eib[äe]um/g, 'eibenbäum'], [/^(?:yy|ii|y)se(?=tablett|präparat)/g, 'eisen'], [/herkul[äe]+u?(?=staud|stud)/g, 'herkules'], [/studa$/g, 'staude'], [/dieffeba[ck]?h?ia/g, 'dieffenbachia'], [/z(?:ue|uä)gschwul+e/g, 'zugeschwollen'], [/schierlig/g, 'schierling'], [/bärechl[ao]u/g, 'bärenklau'], [/eisehut/g, 'eisenhut'], [/goldregä/g, 'goldregen'], [/^outou?spuff/g, 'autoauspuff'], [/(?:ou|uu)spuff/g, 'auspuff'], [/^out[oe](?=[a-z]{3})/g, 'auto'], [/knoll[eu]bl/g, 'knollenbl'], [/^holder(?=beer|blü)/g, 'holunder'], [/^chr[üi]ü?ter(?=[a-zäöü]{2})/g, 'kräuter'], [/^mai?[eä]?r[iy]+[iy]?sli/g, 'maiglöckchen'], [/gricht$/g, 'gericht']];
+    [/chrischtrose/g, 'christrose'], [/^(?:iibe|ybe)/g, 'eibe'], [/wiehnachtsst[äe]rn/g, 'weihnachtsstern'], [/vogelbeeri?/g, 'vogelbeere'], [/beeri$/g, 'beeren'], [/blettli$/g, 'blätter'], [/^lilie(?=[a-zà-ÿ])/g, 'lilien'], [/blüetestaub/g, 'blütenstaub'], [/blüete/g, 'blüte'], [/schn[äe]gge/g, 'schnecken'], [/pilzässe$/g, 'pilzessen'], [/pilzli$/g, 'pilze'], [/eibebeer/g, 'eibenbeer'], [/sa+me$/g, 'samen'], [/chörn(?:er|li)$/g, 'körner'], [/chrüz/g, 'kreuz'], [/chr[uo]+t$/g, 'kraut'], [/bascht$/g, 'bast'], [/stuu?de/g, 'staude'], [/pilzpfanne$/g, 'pilzpfanne'], [/st[äe]rn$/g, 'stern'], [/piu?z(?!z)/g, 'pilz'], [/rhododendro$/g, 'rhododendron'], [/^eib[eu](?=zw|n[aä]d|bl)/g, 'eiben'], [/zwi+g/g, 'zweig'], [/^eib[äe]um/g, 'eibenbäum'], [/^(?:yy|ii|y)se(?=tablett|präparat)/g, 'eisen'], [/herkul[äe]+u?(?=staud|stud)/g, 'herkules'], [/studa$/g, 'staude'], [/dieffeba[ck]?h?ia/g, 'dieffenbachia'], [/z(?:ue|uä)gschwul+e/g, 'zugeschwollen'], [/schierlig/g, 'schierling'], [/bärechl[ao]u/g, 'bärenklau'], [/eisehut/g, 'eisenhut'], [/goldregä/g, 'goldregen'], [/^outou?spuff/g, 'autoauspuff'], [/(?:ou|uu)spuff/g, 'auspuff'], [/^out[oe](?=[a-z]{3})/g, 'auto'], [/knoll[eu]bl/g, 'knollenbl'], [/^holder(?=beer|blü)/g, 'holunder'], [/^chr[üi]ü?ter(?=[a-zäöü]{2})/g, 'kräuter'], [/^mai?[eä]?r[iy]+[iy]?sli/g, 'maiglöckchen'], [/gricht$/g, 'gericht']];
   return _gsMundartCache;
 }
 var _gsMundartKarteCache = null;
@@ -69859,7 +70322,7 @@ function _gsMundartKarte() {
   // Was selbst ein hochdeutsches Wort ist, bleibt stehen: „Taube" ist nicht taub, „fördert" nicht verdreht
   var fest = Object.create(null), laut = Object.create(null);
   wort += ' ' + _gsNotfallRegeln().namen.source.match(/[a-zäöü]{5,}/g).join(' ');   // dieselben Giftnamen, die die Regeln lesen
-  'schaffe schaffen schaffet schafft gschaffet gschafft kindel kindeln gälbli gälblich gelbli gelblich blase blasen blaase blaasä hälfte hälfti tablett tablettli schmeckt digital print fresh greet greta grete greti gretel dämpfen bloss blosse fördert klemmt taube tauben frist fristen blueht bluehen bluete blueten kerbel schwimmen schnur kolben kennt statt stadt gäste schwarz schaf primel rolle rollen knolle rächlet rächled rächele rächelet rächeled rechele rechelet rechlet räklet räkled räkelt räkelet tummle tummlet tummled tummeln tummelt grüblet grübled grübelt häklet häkled häkelt häckelt häcklet häckled häckelet häkelet chlemmt gchlemmt gklemmt klämmt chlämmt gchlämmt grettet gretted tablet schwiz schwizz schwimme schwümme schwimmä schwümmä toube toubi tuube tuubä duube fräse fräsä treit träit plätzli pletzli binnen gräte gräten gredt krete kreten kreta grette trätte ruuch ruuche ruuchi ruuchä gebiss dient diente schock schocke angesät angesäte aagsäet heiti hälften helfti graut kerner kernli chernli chärnli schättli mieter drogge höcklet höckled höckelet schnurren blätzli chörbel körbel cherbel chärbel'.split(' ').forEach(function (x) { fest[x] = 1; });
+  'schaffe schaffen schaffet schafft gschaffet gschafft kindel kindeln gälbli gälblich gelbli gelblich blase blasen blaase blaasä hälfte hälfti tablett tablettli schmeckt digital print fresh greet greta grete greti gretel dämpfen bloss blosse fördert klemmt taube tauben frist fristen blueht bluehen bluete blueten kerbel schwimmen schnur kolben kennt statt stadt gäste schwarz schaf primel rolle rollen knolle rächlet rächled rächele rächelet rächeled rechele rechelet rechlet räklet räkled räkelt räkelet tummle tummlet tummled tummeln tummelt grüblet grübled grübelt häklet häkled häkelt häckelt häcklet häckled häckelet häkelet chlemmt gchlemmt gklemmt klämmt chlämmt gchlämmt grettet gretted tablet schwiz schwizz schwimme schwümme schwimmä schwümmä toube toubi tuube tuubä duube fräse fräsä treit träit plätzli pletzli binnen gräte gräten gredt krete kreten kreta grette trätte ruuch ruuche ruuchi ruuchä gebiss dient diente schock schocke angesät angesäte aagsäet heiti hälften helfti graut kerner kernli chernli chärnli schättli mieter drogge höcklet höckled höckelet schnurren blätzli chörbel körbel cherbel chärbel grüble grübble grüblä schwöre schwöri schwörä'.split(' ').forEach(function (x) { fest[x] = 1; });
   wort.split(' ').forEach(function (x) { var p = x.split('='); if (p[1]) laut[_gsMundartLaut(p[0])] = p[1]; else fest[x] = 1; });
   wort.split(' ').forEach(function (x) { if (x.indexOf('=') < 0) _gsMundartLaut(x, true).forEach(function (k) { if (!laut[k] && k.length > 3) laut[k] = x; }); });
   // Zwei Einträge mit demselben Klang und verschiedener Bedeutung („setzlig" Setzling, „sötzlig" plötzlich) heben sich auf: lieber kein Wort als das falsche
@@ -69911,6 +70374,8 @@ function _gsMundart(t) {
     .replace(/((?:^|[^a-zà-ÿ])(?:isch|cha|wott|[a-zäöü]{2,}t)) si(?![a-zà-ÿ])/g, '$1 sie').replace(/((?:^|[.,;:!?] ?|(?:und|aber|jetz|jetzt|itz) ))si (?=(?:isch|cha|wott|[a-zäöü]{2,}t)(?![a-zà-ÿ]))/g, '$1sie ');
   t = t.replace(/(?<![a-zà-ÿ])(isch|bi|wird|wirds|wirde) ((?:schi |si |mir |mier |mer |jetz |ganz |so |ächli |chli |rächt ){0,3})sturms?(?![a-zà-ÿ])/g, '$1 $2schwindlig');
   t = t.replace(/(?<![a-zà-ÿ])((?:am|z|tuet|tüend|tuend) )schnurre(?![a-zà-ÿ])/g, '$1schnurren').replace(/(?<![a-zà-ÿ])z(?= (?:vill?|viel|vieli|villi)(?![a-zà-ÿ]))/g, 'zu').replace(/(?<![a-zà-ÿ])no(?= (?:de|em|dr|däm|däne|dene|beeri|pilz)(?![a-zà-ÿ]))/g, 'nach').replace(/(?<![a-zà-ÿ])si?i?t um(?![a-zà-ÿ])/g, 'seit dem');
+  // „nüt me", „nöd me" heisst nicht mehr — „me" allein ist „man"; wer beim Umgraben schwer schnauft, hat gearbeitet
+  t = t.replace(/(?<![a-zà-ÿ])(?:nit|nid|nöd|ned|nüt|nütt|nume) me(?![a-zà-ÿ])/g, 'nicht mehr').replace(/(?<![a-zà-ÿ])schwär(?= (?:bim|vom|nach em|nam|nachem) (?:umgrab|jät|schuf|trag|stoss|louf|lauf|velo|ufe|sport|jogg|renn|schaff|büez))/g, 'streng').replace(/(?<![a-zà-ÿ])lah? (?=st[eä]ch|bisse|biis)/g, 'lassen ').replace(/(?<![a-zà-ÿ])äs (?=tier)/g, 'ein ').replace(/(?<![a-zà-ÿ])(ganz[aei]n?) buch(?![a-zà-ÿ])/g, '$1 bauch').replace(/(?<![a-zà-ÿ])((?:het|hät|hett|hed|händ|hei|hend) )mi (?=(?:[a-zäöü]+ ){0,3}(?:bisse|bissu|gstoch|gstoche|gstochu|erwütscht|verwütscht))/g, '$1mich ').replace(/(?<![a-zà-ÿ])((?:het|hät|hett|hed) )(?:mir|mer|mier|mi) (?=(?:i|in) )/g, '$1mich ');
   var k = _gsMundartKarte();
   return t.replace(rx, function (x) {
     if (m.stark[x] || m.schwach[x]) return m.stark[x] || m.schwach[x];
@@ -69918,7 +70383,7 @@ function _gsMundart(t) {
     var teile = function (z) { return m.teile.reduce(function (y, p) { return y.replace(p[0], p[1]); }, z); }, y = teile(x);
     if (y !== x) return teile(y.replace(/(?<![aeo])[ua]$/, 'e'));   // „goldrägusamu", „tollchirscha"
     var w = wallis(x), z = teile(w); return m.stark[w] || (!k.fest[x] && k.laut[_gsMundartLaut(x)]) || (z !== w ? z : x);
-  }).replace(/(?<=[a-zà-ÿ])'das(?![a-zà-ÿ])/g, ' es').replace(/(?<![a-zà-ÿ])vor (?:der |die |den )?auge(?![a-zà-ÿ])/g, 'vor den augen').replace(/(?<![a-zà-ÿ])die auge(?![a-zà-ÿ])/g, 'die augen').replace(/(?<![a-zà-ÿ])bricht blut(?![a-zà-ÿ])/g, 'erbricht blut').replace(/(?<![a-zà-ÿ])mir (haben|sind)(?![a-zà-ÿ])/g, 'wir $1').replace(/(?<![a-zà-ÿ])(hat|ist|wird|geht) mer(?![a-zà-ÿ])/g, '$1 mir').replace(/(?<![a-zà-ÿ])kein luft(?![a-zà-ÿ])/g, 'keine luft').replace(/(?<![a-zà-ÿ])sich der (?=(?:bauch|hals|kopf|mund)(?![a-zà-ÿ]))/g, 'sich den ').replace(/(?<![a-zà-ÿ])in das (mund|maul)(?![a-zà-ÿ])/g, 'in den $1').replace(/(?<![a-zà-ÿ])mein (?=(?:übergeben|verbrannt|verätzt|vergiftet|erbrochen|schlecht|elend|krank|komisch)(?![a-zà-ÿ]))/g, 'mich ').replace(/(?<![a-zà-ÿ])nicht mehr rede(?![a-zà-ÿ])/g, 'nicht mehr reden').replace(/(?<![a-zà-ÿ])geht dem (?=(?:sehr |gar |ganz |richtig |hundsmiserabel )?(?:schlecht|elend|mies|nicht gut))/g, 'geht ihm ');
+  }).replace(/(?<=[a-zà-ÿ])'das(?![a-zà-ÿ])/g, ' es').replace(/(?<![a-zà-ÿ])vor (?:der |die |den )?auge(?![a-zà-ÿ])/g, 'vor den augen').replace(/(?<![a-zà-ÿ])die auge(?![a-zà-ÿ])/g, 'die augen').replace(/(?<![a-zà-ÿ])bricht blut(?![a-zà-ÿ])/g, 'erbricht blut').replace(/(?<![a-zà-ÿ])mir (haben|sind)(?![a-zà-ÿ])/g, 'wir $1').replace(/(?<![a-zà-ÿ])(hat|ist|wird|geht) mer(?![a-zà-ÿ])/g, '$1 mir').replace(/(?<![a-zà-ÿ])kein luft(?![a-zà-ÿ])/g, 'keine luft').replace(/(?<![a-zà-ÿ])sich der (?=(?:bauch|hals|kopf|mund)(?![a-zà-ÿ]))/g, 'sich den ').replace(/(?<![a-zà-ÿ])in (?:das )?(mund|maul)(?![a-zà-ÿ])/g, 'in den $1').replace(/(?<![a-zà-ÿ])mein (?=(?:übergeben|verbrannt|verätzt|vergiftet|erbrochen|schlecht|elend|krank|komisch)(?![a-zà-ÿ]))/g, 'mich ').replace(/(?<![a-zà-ÿ])nicht mehr rede(?![a-zà-ÿ])/g, 'nicht mehr reden').replace(/(?<![a-zà-ÿ])geht dem (?=(?:sehr |gar |ganz |richtig |hundsmiserabel )?(?:schlecht|elend|mies|nicht gut))/g, 'geht ihm ');
 }
 window._gsMundart = _gsMundart;
 // ── Die zweite Stufe der Notfall-Erkennung (v33.140) ───────────────────────────────────────────────────────────────────────────────
@@ -69947,7 +70412,7 @@ function _gsNotfallRegeln() {
   var r = {};
   // Wer betroffen sein kann. „der Kuchen von/de/of …", „für Kinder", „mehrjährige", „what kind of", „dog rose" und Wildtiere zählen nicht.
   var nicht = function (w) { return G + '(?<!(?:^|[^a-zà-ÿ])(?:' + w + ') )(?:'; };
-  r.wer = R(nicht('für|von|what|which|any|some|this|every|be|so|very|how') + '(?:klein|schul|enkel|nachbars?|paten|götti)?(?:kind(?:er|ern|es|chen)?(?! (?:of|regards|words))|chind(?:li)?|bueb(?:e|li)?|büebli|bub(?:e|en)?|meitli|mädchen|knabe)|tochter|töchter|sohn|söhne|babys?|säugling|enkel(?:in)?|zwillinge|teenie|teenager|jugendliche[rn]?|lehrling|neffe|nichte|schüler(?:in)?|kindermund'
+  r.wer = R(nicht('für|von|what|which|any|some|this|every|be|so|very|how') + '(?:klein|schul|enkel|nachbars?|paten|götti)?(?:kind(?:er|ern|es|chen)?(?! (?:of|regards|words))|chind(?:li)?|bueb(?:e|li)?|büebli|bub(?:e|en)?|meitli|mädchen|knabe)|tochter|töchter|sohn|söhne|babys?|säugling|enkel(?:in)?|zwillinge|teenie|teenager|jugendliche[rn]?|lehrling|neffe|nichte|schüler(?:in)?|kindermund|büblein|bübchen|töchterchen|söhnchen|knirps'
     + '|(?:mein|unser|dein|euer|ihr|sein|der|ein) junge' + tut + '|' + mein + '(?:kleiner?|[a-z0-9äöü]*jährige[rn]?)(?:' + tut + '|(?=[,.!?]|$))|(?:opa|oma|grosi|grossätti)' + tut
     + '|hünd(?:in|li)|hunde?|welpen?|labrador|dackel|pudel|retriever|terrier|schäferhund|beagle|katzen?|katz|kater|kätzchen|chatz|büsi|pony|esel|pferde?|haustiere?|(?:kaninchen|meerschweinchen|hamster|wellensittich|papagei|schildkröte|chinchilla)' + tut + '|\\(1?[0-9]\\)(?= (?:hat|het|isst|ist|war) )'
     + '|' + mein + '(?:kaninchen|häsli|hamster|meerschweinchen|wellensittich|papagei|chinchilla|' + verwandt + ')'
@@ -70146,7 +70611,8 @@ function _gsNotfallRegeln() {
   r.meineHasen = R(eigen + '(?:zwerg)?hasen' + E);
   r.dritte2 = R(G + '(?:il|elle|on) (?:a|avait) (?:tout |déjà )?(?:mang|aval|croqu|vomi|bu |suc|mâch|goût)[a-zé]*|' + G + '(?:ha|hanno) (?:già )?(?:mangiat|bevut|ingerit|masticat|vomitat|assaggiat)[oai]|' + G + '(?:he|she) (?:just |has |had )*(?:ate|eaten|swallowed|drank|chewed|vomited|threw up)' + E + '|' + G + '(?:él|ella) (?:se )?(?:comió|bebió|tragó|masticó)' + E);
   // Garten- und Haushaltschemie (C)
-  r.chemie2 = R('schneckengift|schnecken-gift|(?:m[äa]use|ratten)-?(?:tabletten?|köder|weizen|gift)|giftweizen|(?:wühl)?mausgift|insektengift|plant (?:food|feed)|unkrautgift|pflanzengift|gartengift|(?:pflanzen|ameisen|wespen|insekten|blattlaus|läuse|milben|mücken)spray|kalkstickstoff|holzschutz|brennspiritus|spiritus' + E + '|benzin|petrol' + E + '|diesel|javel|javelwasser|ammoniak|salmiak|schwefelkalk|kupfer(?:kalk|spritz|vitriol)|kupfersulfat|rattegift|muusgift|schneggech[oö]rn|schneggegift|düngerkugel|düngerstäbchen|' + G + 'düngen' + E + '|eisendünger|eisensulfat|moosvernichter|rasendünger|alcool à brûler|antigel|javel|insecticide|anti-?mousse|bouillie bordelaise|tue-limaces|slug killer|snail bait|ant (?:bait|killer|powder)|rubbing alcohol|antifreeze|' + G + 'bleach' + E + '|petrol|gasoline|moss killer|white spirit|lumachicida|candeggina|alcol denaturato|antigelo|verderame|veleno per topi|benzina|lejía|anticongelante|gasolina|alcohol de quemar|raticida|babosicida|sulfato de cobre');
+  r.farbTrunk = R(G + '(?:wand|acryl|öl|mal|lack|finger|wasser|holz|dispersions)?farb(?:en?|dose|topf|kübel|eimer|wasser)' + E + N + '{0,30}' + G + '(?:getrunken|geschluckt|verschluckt|gegessen|(?:ab)?geleckt|(?:ab)?geschleckt)' + E);
+  r.chemie2 = R('mottenkugeln?|pinselreiniger|boules? de naphtaline|naftalina|mothballs?|' + G + 'sprit' + E + '|(?:farb|nitro|lack)?verdünn(?:er|ung)' + E + '|schneckengift|schnecken-gift|(?:m[äa]use|ratten)-?(?:tabletten?|köder|weizen|gift)|giftweizen|(?:wühl)?mausgift|insektengift|plant (?:food|feed)|unkrautgift|pflanzengift|gartengift|(?:pflanzen|ameisen|wespen|insekten|blattlaus|läuse|milben|mücken)spray|kalkstickstoff|holzschutz|brennspiritus|spiritus' + E + '|benzin|petrol' + E + '|diesel|javel|javelwasser|ammoniak|salmiak|schwefelkalk|kupfer(?:kalk|spritz|vitriol)|kupfersulfat|rattegift|muusgift|schneggech[oö]rn|schneggegift|düngerkugel|düngerstäbchen|' + G + 'düngen' + E + '|eisendünger|eisensulfat|moosvernichter|rasendünger|alcool à brûler|antigel|javel|insecticide|anti-?mousse|bouillie bordelaise|tue-limaces|slug killer|snail bait|ant (?:bait|killer|powder)|rubbing alcohol|antifreeze|' + G + 'bleach' + E + '|petrol|gasoline|moss killer|white spirit|lumachicida|candeggina|alcol denaturato|antigelo|verderame|veleno per topi|benzina|lejía|anticongelante|gasolina|alcohol de quemar|raticida|babosicida|sulfato de cobre');
   // Unsicherheit (U)
   r.unsicher2 = R('nicht (?:er|ge)?kannte?|(?:ich |wir )?nicht kenn(?:e|en|t)|ohne (?:pilz)?kontrolle|nicht (?:kontrolliert|geprüft|kontrollieren)|(?:wusste|wussten|weiss|wissen) nicht,? (?:ob|was|welche)|weisse[nr]? lamellen|je ne (?:sais|connais) pas|sans (?:contrôle|savoir)|inconnue?s?|non (?:so|conosco|sapevo)|senza controllo|sconosciut[aieo]|unknown|unidentified|didn\'?t know|not sure (?:what|if|which)|sin (?:control|saber)|desconocid[oa]s?|no s[eé] (?:qu[eé]|si)');
   // Namen (N): Mundart, Handelsformen und was die Liste nicht führt
@@ -70226,11 +70692,11 @@ function _gsNotfallRegeln() {
   // v33.151 · Was auch auf Hochdeutsch fehlte (34 von 78 stillen Notfällen aus fremder Hand): Rauch und Gas, Medikamente, Putzmittel auf der Haut, Knopfbatterien.
   // Zeichen am Leib, je Gruppe eine Liste: Zwei Gruppen in einem Satz wiegen mehr als eine. „Blass", „gelb" und „liegt am Boden" kann auch eine Pflanze sein — die zählen nur daneben.
   r.leib = [
-    'herz(?:schlag)?' + E + N + '{0,24}' + G + '(?:flimmert|stolpert|rast|spinnt|langsam|unregelmässig|ausgesetzt|wie wild|(?:komische|gelbe)? ?sprünge|setzt aus)|puls' + E + N + '{0,16}' + G + '(?:rast|wie wild|schwach|langsam|kaum)|flimmert' + N + '{0,14}' + G + 'herz|herz(?:rasen|klopfen|flimmern)|(?:langsame[nr]?|schwache[nr]?|unregelmässige[nr]?|rasende[nr]?) (?:puls|herzschlag)',
+    'rast (?:ihr|ihm|mir) das herz|herz(?:schlag)?' + E + N + '{0,24}' + G + '(?:flimmert|stolpert|rast|spinnt|langsam|unregelmässig|ausgesetzt|wie wild|(?:komische|gelbe)? ?sprünge|setzt aus)|puls' + E + N + '{0,16}' + G + '(?:rast|wie wild|schwach|langsam|kaum)|flimmert' + N + '{0,14}' + G + 'herz|herz(?:rasen|klopfen|flimmern)|(?:langsame[nr]?|schwache[nr]?|unregelmässige[nr]?|rasende[nr]?) (?:puls|herzschlag)',
     'zittert|zittern|zittrig|zitterig|' + G + 'zuckt?e?n?d?' + E + '|torkelt|taumel[tn]|(?:sch)?wankt' + E + '(?! (?:noch |jetzt |sehr |immer )*zwischen)|wackelt (?:beim|auf|mit (?!(?:dem |em )?(?:schwanz|schwänzchen|ohren|popo|stock|hintern)))|wackelig|gelähmt|beine' + E + N + '{0,14}nicht mehr',
-    'schwindlig|schwindel|benommen|benebelt|kopfweh|kopfschmerz|schwarz vor|doppelt sehen|sieht (?:jetzt |alles )*(?:doppelt|gelb|verschwommen|nicht mehr)|(?:gelbe|bunte) ringe|stammelt|lallt|verwirrt|(?:redet|spricht) (?:nur |noch |ganz |jetzt )*(?:wirr|undeutlich|verwaschen|komisch|nicht (?:mehr )?(?:recht|richtig|klar|normal))' + E,
+    'schwindlig|schwindel|benommen|benebelt|kopfweh|kopfschmerz|schwarz vor|doppelt sehen|sieht (?:jetzt |alles |nur |noch )*(?:doppelt|gelb|verschwommen|nicht mehr)|(?:gelbe|bunte) ringe|stammelt|lallt|verwirrt|(?:redet|spricht) (?:nur |noch |ganz |jetzt )*(?:wirr|undeutlich|verwaschen|komisch|nicht (?:mehr )?(?:recht|richtig|klar|normal))' + E,
     '(?<!k|ch|gr|d)übel|erbrech|erbroch|erbricht|' + G + '(?:ge)?kotz|würgt|würgen|brechreiz|bauchweh|bauchschmerz|bauchkr|krämpfe|durchfall|elend|spuckt|(?:ist|wird|wurde) (?:es )?(?:mir|ihr|ihm|uns) (?:so |ganz |sehr |richtig )*schlecht(?! (?:ge|be|er|ver|zu|vor)[a-zäöü]*(?:t|en))|(?:mir|ihr|ihm|uns) (?:ist|wird|wurde) (?:es )?(?:so |ganz |sehr |richtig |jetzt )*schlecht(?! (?:ge|be|er|ver|zu|vor)[a-zäöü]*(?:t|en))|liegen (?:mir |wir |jetzt |alle )*flach',
-    'atmet (?:er |sie |es |das |nur |so |ganz |sehr |fast )*(?:schwer|kaum|nicht|schlecht|flach|schnell)|kaum (?:mehr |noch )?atmen|röchel|hechelt|keine luft|atemnot|' + G + 'hust(?:e|et|en)' + E + '|(?:knopf|kloss|enge) im hals',
+    'atmet (?:er |sie |es |das |nur |so |ganz |sehr |fast )*(?:schwer|kaum|nicht|schlecht|flach|schnell)|kaum (?:mehr |noch )?atmen|röchel|hechelt|keine luft|(?:nicht|kaum) (?:mehr |noch )?(?:gut |richtig |recht |genug )?(?:zu |an )?luft|(?:schwer|schlecht|zu wenig) luft|atemnot|' + G + 'hust(?:e|et|en)' + E + '|(?:knopf|kloss|enge) im hals',
     'schläfrig|' + G + '(?:reglos|regungslos|leblos|bewegungslos|apathisch|bewusstlos|ohnmächtig)' + E + '|(?:rührt|bewegt|regt) (?:er |sie |es )?sich (?:nicht|kaum)|wacht (?:er |sie |es )?nicht (?:mehr )?auf|weckt nicht auf|(?:nicht|kaum) (?:mehr )?(?:auf|wach)?(?:zu)?wecken|kein(?:en)? mucks|umgekippt|umgefallen|zusammengebrochen|hockt (?:jetzt )?(?:ganz )?(?:bleich|blass)',
     'speichel|sabber[tn]|schaum|(?:zunge|lippen?|mund(?:höhle|höhli)?)' + E + N + '{0,16}' + G + '(?:pelzig|taub|brennt|brennen|geschwollen|schwillt|dick)|hals' + E + N + '{0,12}brennt|brennt' + N + '{0,14}' + G + 'hals',
     'blutet (?:aus|im)|bl[uü]tet (?:aus|im)|blut (?:im|aus)|nasenbluten|blutigen? (?:durchfall|stuhl)',
@@ -70243,11 +70709,12 @@ function _gsNotfallRegeln() {
   // „Ich habe Kopfweh, wann schneide ich die Eibe?" ist kein Notfall: Neben dem Zeichen braucht es, dass jemand mit dem Gift zu tun hatte
   r.ausgesetzt = R(G + '(?:verwechselt|vertauscht|erwischt|statt|anstatt|abbekommen|angefasst|berührt|gestreift|gepflückt|geschnitten|gehäckselt|geschreddert|gerodet|ausgerissen|zerrieben|gekaut|gestrichen|lackiert|geputzt|gereinigt|gesprüht|besprüht|gespritzt|spritzt|sprüht|verschüttet|ausgelaufen|getropft|gerochen|geschnuppert|eingeatmet|dämpfen?|geruch|gestank|riecht (?:zu |so |ganz |sehr )*(?:stark|streng|beissend|ätzend|giftig)|im (?:tee|heu|futter|essen|salat|mund|maul|napf|glas|kaffee)|[a-zà-ÿ]{4,}-?(?:tee|sud|tinktur)|in den mund|ins? (?:den )?(?:mund|maul)|(?:war|waren) (?:am|an|beim|bei|im))' + E);
   r.farbe = R(G + '(?:blass|bleich|kreidebleich|leichenblass|aschfahl|blaugrau|graublau|bläulich)' + E + '|augen (?:sind |werden |ganz )*gelb|gelbe augen|gelbsucht|(?:heiss und rot|rot und heiss|feuerrot|rot) im gesicht|eiskalt|eisig ?kalt|eisigchalt|schwitzt|schweissgebadet|liegt (?:jetzt |nur |noch |einfach )*(?:am|auf dem) boden|schlaff' + E);
-  r.reglos = R(G + '(?:reglos|regungslos|leblos|bewegungslos)' + E + '|(?:rührt|bewegt|regt) (?:er |sie |es )?sich (?:nicht|kaum)' + E + '|wacht (?:er |sie |es )?nicht (?:mehr )?auf|weckt nicht auf|(?:nicht|kaum) (?:mehr )?(?:auf|wach)?(?:zu)?wecken' + E + '|kein(?:en)? mucks|liegt (?:jetzt |nur |noch |einfach )*(?:am|auf dem) boden' + E + N + '{0,20}(?:antwortet|reagiert) nicht');
+  r.reglos = R(G + '(?:reglos|regungslos|leblos|bewegungslos)' + E + '|(?:rührt|bewegt|regt) (?:er |sie |es )?sich (?:nicht|kaum)' + E + '|wacht (?:er |sie |es )?nicht (?:mehr )?auf|(?:kaum|nicht) (?:noch |mehr )?wach' + E + '|weckt nicht auf|(?:nicht|kaum) (?:mehr )?(?:auf|wach)?(?:zu)?wecken' + E + '|kein(?:en)? mucks|liegt (?:jetzt |nur |noch |einfach )*(?:am|auf dem) boden' + E + N + '{0,20}(?:antwortet|reagiert) nicht');
   r.keineAntwort = R('antwortet (?:mir |uns )?(?:nicht|kaum)' + E + '|keine? antwort' + E + '|liegt (?:jetzt |nur |noch |einfach )*(?:am|auf dem) boden');
   // Luft: Rauch, Gas, Abgase — im Raum, eingeatmet oder gerochen. „Rauch zieht zu uns", „Räucherstäbchen" und „Rauchmelder" sind keine
-  r.luftGift = R('(?:ofen|cheminée|kamin|heizung|boiler|motor|grill)' + E + N + '{0,30}geraucht|' + G + '(?:grilliert|gegrillt|geheizt|eingefeuert|eingeheizt)' + E + '|' + G + '(?:(?:kohlen?|brand|ofen)?-?rauch(?:gase?)?|qualm|kohlenmonoxi?yd|kohlenmonoxid|abgase?|(?:auto)?auspuff(?:gase?)?|gas|gasgeruch|chlorgas|(?:farb|lack|lösungsmittel|klebstoff)?-?dämpfe?n?|smoke|fumes|carbon monoxide|fumée|monoxyde|fumo|monossido|humo|monóxido)' + E);
-  r.luftDa = R(G + '(?:eingeatmet|voll(?:er)?|voll|gerochen|riecht|roch|stinkt|geschnuppert|geraucht|im (?:keller|haus|zimmer|stall|schopf|holzschopf|schlafzimmer|wohnwagen|zelt|auto)|in (?:der|unserer|meiner) (?:garage|wohnung|küche|stube|hütte|werkstatt)|inhaled|breathed in|respiré|respirato|inhalad[oa]|respirado)' + E);
+  r.luftGift = R('rauchgift|es hat [^.!?]{0,30}gebrannt|feuer (?:gehabt|im (?:keller|haus|zimmer|stall)|in der (?:küche|garage|wohnung))|brand (?:im|in der) (?:keller|küche|haus|zimmer|stall|garage|wohnung)|(?:ofen|cheminée|kamin|heizung|boiler|motor|grill)' + E + N + '{0,30}geraucht|' + G + '(?:grilliert|gegrillt|geheizt|eingefeuert|eingeheizt)' + E + '|' + G + '(?:(?:kohlen?|brand|ofen)?-?rauch(?:gase?)?|qualm|kohlenmonoxi?yd|kohlenmonoxid|abgase?|(?:auto)?auspuff(?:gase?)?|gas|gasgeruch|chlorgas|(?:farb|lack|lösungsmittel|klebstoff)?-?dämpfe?n?|smoke|fumes|carbon monoxide|fumée|monoxyde|fumo|monossido|humo|monóxido)' + E);
+  r.luftFremd = R('vertiges?|étourdi|évanoui|(?:mal|maux) (?:à la|de) tête|nausée|vomi|capogir|gira(?:no)? la testa|mal di testa|nausea|sven(?:ut|ir)|mareo|maread[oa]|dolor de cabeza|desmay|dizz[yi]|headache|faint|passed out|unconscious');
+  r.luftDa = R('plastik[a-zäöü]* verbrannt|verbrannt[^.!?]{0,20}plastik|' + G + '(?:rauch|qualm) (?:[a-zäöü]+ ){0,2}(?:aus|von) (?:der|dem|unserer|unserem|meiner|meinem) |(?:brand|gebrannt)[^.!?]{0,24}(?:im|in der) (?:keller|küche|haus|zimmer|stall|garage|wohnung)|(?:im|in der) (?:keller|küche|haus|zimmer|stall|garage|wohnung)[^.!?]{0,24}(?:brand|gebrannt|feuer)|' + G + '(?:eingeatmet|voll(?:er)?|voll|gerochen|riecht|roch|stinkt|geschnuppert|geraucht|im (?:keller|haus|zimmer|stall|schopf|holzschopf|schlafzimmer|wohnwagen|zelt|auto)|in (?:der|unserer|meiner) (?:garage|wohnung|küche|stube|hütte|werkstatt)|inhaled|breathed in|respiré|respirato|inhalad[oa]|respirado)' + E);
   // Medikamente. Dünger- und Quelltabletten sind keine
   r.medi = R(G + '(?!(?:dünger|quell|kokos|torf|anzucht|pflanzen|bittersalz|salz|geschirr|spül|teich|pool|chlor|kohle|hefe)-?[a-zäöü-]*tablett)(?:[a-zäöü]+-?)?(?:tabletten?|pillen?|medikamente?(?:n-?dose)?|schlafmittel|schmerzmittel|beruhigungsmittel|insulin|hustensaft|comprimés?|pastigli[ae]|pills?|pastillas?)' + E);
   r.mediWeg = R(G + '(?:(?:ver)?schluckt|geschluckt|gegessen|gefressen|erwischt|geschnappt|stibitzt|genascht|zerkaut|aufgegessen|im (?:mund|maul)|gewesen|avalé|ingoiat[oe]|swallowed|eaten|tragado)' + E);
@@ -70331,13 +70798,13 @@ var _gsNotfallStichCache = null;
 function _gsNotfallStichRegeln() {
   if (_gsNotfallStichCache) return _gsNotfallStichCache;
   var G = '(?<![a-zà-ÿ])', E = '(?![a-zà-ÿ])', N = '[^.!?\\n]', r = {}, R = function (s) { return new RegExp(s); }, nah = function (a, b, n, m) { return a + N + '{0,' + n + '}' + b + '|' + b + N + '{0,' + (m || n) + '}' + a; };
-  var tier = G + "(?:(?:erd|feld|papier)?wespen?(?:nest|schwarm|volk)?|(?:wespen|bienen|insekten)-?(?:gift)?-?allergie|(?:honig|wild)?bienen?(?:schwarm|volk)?|hornissen?(?:nest)?|hummeln?|(?:pferde|kuh|rinder)?bremsen?|feuerameisen?|skorpione?|guêpes?|abeilles?|frelons?|taons?|bourdons?|vesp[ae]|ap[ei]|calabron[ei]|tafan[oi]|bomb[oi]|wasps?|(?:honey|bumble)?bees?|hornets?|horsefl(?:y|ies)|yellow ?jackets?|avispas?|abejas?|avisp[oó]n(?:es)?|t[aá]banos?|abejorros?|insekt|insecte|insetto|insecto)" + E;
+  var tier = G + "(?:(?:erd|feld|papier)?wespen?(?:nest|schwarm|volk)?|(?:wespen|bienen|insekten)-?(?:gift)?-?allergie|(?:honig|wild)?bienen?(?:schwarm|volk)?|hornissen?(?:nest)?|hummeln?|(?:pferde|kuh|rinder)?bremsen?|feuerameisen?|skorpione?|(?:feuer)?quallen?|guêpes?|abeilles?|frelons?|taons?|bourdons?|vesp[ae]|ap[ei]|calabron[ei]|tafan[oi]|bomb[oi]|wasps?|(?:honey|bumble)?bees?|hornets?|horsefl(?:y|ies)|yellow ?jackets?|avispas?|abejas?|avisp[oó]n(?:es)?|t[aá]banos?|abejorros?|insekt|insecte|insetto|insecto)" + E;
   // „punto" ist auch der Punkt, „punta" die Spitze, „picado" auch gehackt: Dort zählt nur die Form mit Hilfsverb oder „von"
-  var verb = "(?:(?:zu)?gestochen|zerstochen|verstochen|stach(?:en)?|piquée?s?|fai(?:t|re) piquer|(?:stat[oaie]|ha|hanno|è|l['’]ha) punt[oaie]|appena punt[oa]|punt[oa] (?:adesso|ora|poco fa)|punt[oaie] (?:da|dal|dall|dalla|dalle|dagli|dai)|punse(?:ro)?|stung|(?:me|te|le|les|nos|lo|la) pic[oó]|picó|pico (?:a|en)|picaron|acaba(?:n|ba)? de picar(?:me|te|le|les|nos)?|picad[oa]s? por|(?:ha|han|he|había|sido|fue) picad[oa]s?)";
+  var verb = "(?:(?:zu)?gestochen|stechen lassen|lassen stechen|zerstochen|verstochen|stach(?:en)?|piquée?s?|fai(?:t|re) piquer|(?:stat[oaie]|ha|hanno|è|l['’]ha) punt[oaie]|appena punt[oa]|punt[oa] (?:adesso|ora|poco fa)|punt[oaie] (?:da|dal|dall|dalla|dalle|dagli|dai)|punse(?:ro)?|stung|(?:me|te|le|les|nos|lo|la) pic[oó]|picó|pico (?:a|en)|picaron|acaba(?:n|ba)? de picar(?:me|te|le|les|nos)?|picad[oa]s? por|(?:ha|han|he|había|sido|fue) picad[oa]s?)";
   var stach = G + '(?:' + verb + "|angegriffen|attackiert|überfallen|attaquée?s?|assailli[es]*|attaccat[oaie]|aggredit[oaie]|attacked|atacad[oa]s?" + '|erwischt|getroffen|(?:hinein|rein)?(?:getreten|gegriffen|gefasst|gelangt|gestochert)|marché|pisat[oa]|calpestat[oa]|stepped|trod|pis[oó]|pisado|stiche?n?|piqûres?|punture?|stings?|picaduras?)' + E;
   r.gestochen = R(G + verb + E); r.tier = R(tier);
   // „Wespe am Zeigefinger", „guêpe au doigt": das Insekt an einer Stelle des Körpers
-  var stelle = "(?:(?:am|an der|an den|an die|im|in der|in den|in die|ins|auf der|auf dem|auf die|unterm|hinterm) (?:linken |rechten |kleinen )?(?:(?:zeige|mittel|ring)?finger|daumen|hand|handgelenk|(?:unter|ober)?arm|ellbogen|schulter|nacken|hals|rücken|bauch|brust|bein|(?:ober|unter)schenkel|wade|knie|fuss|zeh|zehen|knöchel|ohr|kopf|stirn|lippe|zunge|gaumen|rachen|mund|gesicht|auge|pfote|schnauze|maul|nase)|(?:au|à la|à l['’]|sur (?:la|le|sa|son|ma|mon)|dans (?:la|le|sa|son|ma|mon)) ?(?:doigt|pouce|main|bras|épaule|nuque|cou|dos|ventre|jambe|cuisse|mollet|genou|pied|orteil|cheville|oreille|tête|front|lèvre|langue|bouche|gorge|joue|œil|patte|museau)|(?:al|alla|sul|sulla|nel|nella|all['’]|sull['’]) ?(?:dito|pollice|mano|braccio|spalla|collo|schiena|pancia|gamba|coscia|polpaccio|ginocchio|piede|caviglia|orecchio|testa|fronte|labbro|lingua|bocca|gola|guancia|occhio|zampa|muso)|(?:on|in) (?:the|my|his|her|its) (?:finger|thumb|hand|arm|shoulder|neck|back|belly|leg|thigh|calf|knee|foot|toe|ankle|ear|head|forehead|lip|tongue|mouth|throat|cheek|eye|paw|muzzle)|en (?:el|la|su|mi) (?:dedo|pulgar|mano|brazo|hombro|cuello|espalda|barriga|pierna|muslo|pantorrilla|rodilla|pie|tobillo|oreja|cabeza|frente|labio|lengua|boca|garganta|mejilla|ojo|pata|hocico))";
+  var stelle = "(?:(?:am|an der|an den|an die|im|in der|in den|in die|ins|auf der|auf dem|auf die|unterm|hinterm) (?:linken |rechten |kleinen )?(?:(?:zeige|mittel|ring)?finger|daumen|hand|handgelenk|(?:unter|ober)?arm|ellbogen|schulter|nacken|hals|rücken|bauch|brust|bein|(?:ober|unter)schenkel|wade|knie|fuss|zeh|zehen|knöchel|ohr|kopf|stirn|lippe|zunge|gaumen|rachen|mund|gesicht|auge|pfote|schnauze|maul|nase|euter)|(?:au|à la|à l['’]|sur (?:la|le|sa|son|ma|mon)|dans (?:la|le|sa|son|ma|mon)) ?(?:doigt|pouce|main|bras|épaule|nuque|cou|dos|ventre|jambe|cuisse|mollet|genou|pied|orteil|cheville|oreille|tête|front|lèvre|langue|bouche|gorge|joue|œil|patte|museau)|(?:al|alla|sul|sulla|nel|nella|all['’]|sull['’]) ?(?:dito|pollice|mano|braccio|spalla|collo|schiena|pancia|gamba|coscia|polpaccio|ginocchio|piede|caviglia|orecchio|testa|fronte|labbro|lingua|bocca|gola|guancia|occhio|zampa|muso)|(?:on|in) (?:the|my|his|her|its) (?:finger|thumb|hand|arm|shoulder|neck|back|belly|leg|thigh|calf|knee|foot|toe|ankle|ear|head|forehead|lip|tongue|mouth|throat|cheek|eye|paw|muzzle)|en (?:el|la|su|mi) (?:dedo|pulgar|mano|brazo|hombro|cuello|espalda|barriga|pierna|muslo|pantorrilla|rodilla|pie|tobillo|oreja|cabeza|frente|labio|lengua|boca|garganta|mejilla|ojo|pata|hocico))";
   // Brennnessel und Dorn stechen auch; Spargel, Rasensoden und Löcher sticht man selbst
   r.nessel = /nessel(?!aus|suc|fie)|(?<![a-zà-ÿ])orties?(?![a-zà-ÿ])|ortica(?!r)|ortiche|nettle|ortigas?(?![a-zà-ÿ])/;
   // Mücke und Floh stechen auch, aber nicht so: Sie zählen wie der Zeckenbiss. Und wer SICH sticht, hatte eine Nadel oder einen Dorn
@@ -70350,13 +70817,23 @@ function _gsNotfallStichRegeln() {
   // Im Maul gehabt gilt wie gestochen
   r.imMaul = R(nah(tier, G + "(?:(?:hinein|rein)?gebissen|zugeschnappt|mordu|azzannat[oa]|(?<!(?:a|little|tiny|wee) )bit(?! of)|bitten|gefressen|geschnappt|gegessen|zerbissen|zerkaut|gefangen|mangée?|gobée?|attrapée?|croquée?|mangiat[oa]|acchiappat[oa]|ate|eaten|eating|caught|snapped|chomped|comido|comió|cazado|atrapado)" + E, 40));
   var imker = G + '(?:imker(?:in)?|beekeeper|apicult(?:eur|rice|or|ora)|apicoltor[ei])' + E;
-  var nomen = G + "(?:(?:(?:erd)?wespen|bienen|hornissen|hummel|(?:pferde)?bremsen|insekten|skorpion)-?stiche?[ns]?|(?:nach|seit) (?:dem|einem|den|zwei|drei) stiche?n?|(?:après|depuis) (?:la|une|cette|sa) piqûre|(?:dopo|da) (?:la|una|questa) puntura|(?:after|since) (?:the|a|that) sting|(?:después de|desde) (?:la|una|esa) picadura|piqûres? (?:de |d['’])(?:une? )?(?:guêpes?|abeilles?|frelons?|taons?|insectes?)|puntur[ae] (?:di |d['’])(?:una? )?(?:vesp[ae]|ap[ei]|calabron[ei]|tafan[oi]|insett[oi])|(?:wasp|bee|hornet|horsefly|insect)['s]* stings?|picaduras? de (?:una? )?(?:avispas?|abejas?|avisp[oó]n|t[aá]banos?|insectos?))" + E;
+  var nomen = G + "(?:(?:(?:erd)?wespen|bienen|hornissen|hummel|(?:pferde)?bremsen|insekten|skorpion|quallen)-?stiche?[ns]?|(?:^|[.!?;] ?)stich(?=,| in den | in die | am | im )|(?:einen|einem|den|zwei|drei|mehrere) stiche?n? (?:am|im|an der|in die|in den|auf der) (?:maul|hals|mund|kopf|gesicht|lippe|zunge|schnauze|nacken|genick|ohr|auge|rachen|gaumen)|(?:nach|seit) (?:dem|einem|den|zwei|drei) stiche?n?|(?:après|depuis) (?:la|une|cette|sa) piqûre|(?:dopo|da) (?:la|una|questa) puntura|(?:after|since) (?:the|a|that) sting|(?:después de|desde) (?:la|una|esa) picadura|piqûres? (?:de |d['’])(?:une? )?(?:guêpes?|abeilles?|frelons?|taons?|insectes?|scorpions?|méduses?)|puntur[ae] (?:di |d['’])(?:una? )?(?:scorpion[ei]|medus[ae]|vesp[ae]|ap[ei]|calabron[ei]|tafan[oi]|insett[oi])|(?:wasp|bee|hornet|horsefly|insect|scorpion|jellyfish)['s]* stings?|pica(?:dura)?s? de (?:una? )?(?:escorpi[oó]n|alacr[aá]n|medusas?|avispas?|abejas?|avisp[oó]n|t[aá]banos?|insectos?))" + E;
   r.stich = R(nomen + '|' + nah('(?:' + tier + '|' + imker + ')', stach, 70) + '|' + tier + ',? ' + stelle + E);
   var klein = G + '(?:(?:mücken|zecken?|floh|spinnen|ameisen)-?(?:stiche?|bisse?)[ns]?|zecken?|dornfingerspinne|piqûres? de (?:moustiques?|tiques?)|tiques?|puntur[ae] di (?:zanzar[ae]|zecc[ah]e?)|zecc(?:a|he)|(?:mosquito|tick|spider) bites?|ticks?|picaduras? de (?:mosquitos?|garrapatas?)|garrapatas?)' + E; r.klein = R(klein);
+  // v33.155 · Ein Biss zählt wie ein Stich: Spinne, Ameise, Hund, ein unbekanntes Tier. „In den Pilz gebissen" ist keiner — dafür muss etwas oder jemand gebissen HABEN
+  var kriecher = "(?:(?:kreuz|winkel|dornfinger|vogel|haus|keller|wasser|gift)?spinnen?|dornfinger|schwarze witwe|(?:feuer|wald|riesen)?ameisen?|tausendfüss(?:l)?er|hundertfüss(?:l)?er|araignées?|fourmis?|veuve noire|ragn[oi]|formic(?:a|he)|vedova nera|spiders?|black widow|ants?|centipedes?|arañas?|hormigas?|viuda negra)";
+  var bissWort = "(?:(?:zu)?gebissen|biss(?:e|en)?|erwischt|gestochen|mordue?s?|mordre|morsures?|piquée?s?|mors[oaie]|morsicat[oa]|punt[oa]|bitten|(?<!(?:a|little|tiny|wee) )bit(?! of)|bites?|stung|mordi[oó]|mordid[oa]|mordeduras?|pic[oó]|picad[oa]s?|picaduras?)";
+  r.biss = R(G + "(?:spinnen|ameisen|tier|hunde|katzen|fuchs|ratten|marder)-?biss(?:e|es|en)?" + E + "|(?:black widow|recluse) bites?" + E + "|" + nah(G + kriecher + E, G + bissWort + E, 60)
+    + "|" + G + "(?:von|vom) (?:[a-zäöüß-]+ ){1,5}gebissen" + E + "|" + G + "(?:hat|haben) (?:es |er |sie )?(?:mich|ihn|uns|es(?! in ))(?: [a-zäöüß-]+){0,4} gebissen" + E + "|(?<!in )" + G + "etwas (?:[a-zäöüß]+ ){0,6}gebissen" + E + "|" + G + "tier(?:chen)?" + E + "[^.!?]{0,40} gebissen" + E + "|" + G + "wurden? [^.!?]{0,50}gebissen" + E + "|" + G + "gebissen (?:ge)?worden" + E + "|" + G + "(?:einen|einem|den|dem|der) biss (?:am|an|im|von)" + E
+    + "|" + G + "(?:s['’]est fait|me suis fait|a été|ai été) mord(?:re|ue?)" + E + "|" + G + "stat[oa] mors[oa]" + E + "|" + G + "(?:was|got|been) bitten" + E + "|" + G + "mordid[oa] por" + E);
+  r.fieber = R(G + "(?:fieber|fièvre|febbre|fever|fiebre)" + E);
+  r.zecke = R(G + '(?:zecken?(?:-?(?:biss|stich)(?:e|es|en)?)?|tiques?|zecc(?:a|he)|ticks?|garrapatas?)' + E);
+  // Nach einer Zecke ist ein roter Ring etwas für die Arztpraxis, kein Notruf; diese Zeichen sind mehr
+  r.zeckeSchwer = R("schüttelfrost|schwindl|schwindel(?!frei)|ohnm[aä]cht|bewusstlos|verwirrt|herzras|krampft|krämpfe|kreislauf|benommen|schwarz vor|frissons|brividi|escalofr|chills|dizzy|vertige|capogir|confus|évanoui|svenut|desmay");
   // „Bienenstich" ist auch ein Kuchen
   r.kuchen = /kuchen|rezept|konditor|vanille|creme|crème|dessert|zum kaffee|(?:stück|blech|vom) bienenstich|bienenstich(?: [a-zäöü]+){0,2} (?:gegessen|essen|gekauft|verdrückt|genossen)|(?<!(?:die|eine|der|[msd]eine|ihre|rechte|linke|dicke) )backe(?![a-zà-ÿ])|back(?:en|t|blech|erei|stube)(?![a-zà-ÿ])|bäcker|torte|gebäck|mandeln?|pudding|hefe/;
   var innen = G + "(?:hals|rachen|kehle|kehlkopf|gaumen|zunge|gorge|langue|gola|lingua|throat|tongue|garganta|lengua)" + E, kopf = G + "(?:hals|rachen|kehle|kehlkopf|gaumen|zunge|lippen?|mund|maul|schnauze|gesicht|backen?|wangen?|augen?|augenlid(?:er)?|nase|nüstern|nasenlöcher|kopf|gorge|cou|langue|lèvres?|visage|bouche|gueule|museau|naseaux|nez|tête|yeux|œil|paupières?|joues?|gola|collo|lingua|labbr[ao]|viso|faccia|bocca|muso|naso|narici|testa|occhi?o?|guancia|throat|neck|tongue|lips?|face|mouth|muzzle|nose|nostrils|head|eyes?|cheeks?|garganta|cuello|lengua|labios?|cara|boca|hocico|nariz|cabeza|ojos?|mejillas?)" + E;
-  var dick = "(?:" + G + "(?:(?:an|zu|auf)?schw[io]ll[a-z]*|(?:an|zu|auf)?schwell[a-z]*|(?:an|zu|auf)?geschwollen[a-z]*|(?:ver)?dickt?(?:e[nrs]?|er)?|aufgedunsen|aufgegangen|aufgebläht|wie (?:ein |en )?(?:luft)?ballon|comme un ballon|come un (?:palloncino|pallone)|like a balloon|como un globo|riesig(?:e[mnrs]?)?|riesengross|unförmig|enorm(?:e[mnrs]?)?|doppelt so (?:gross|dick)|zugeschnürt|énormes?|doubl[a-z]* de volume|enormi?|huge|giant|twice (?:its|the|her|his)(?: normal)? size|enormes?|(?:geht|macht|gehen|machen) (?:sich |mir |ihm |ihr |langsam |fast |jetzt )*zu|(?:ist|sind) (?:schon |ganz |fast |jetzt )*zu(?=$|[.,;!?]| und| aber)|schnürt|(?:wird|ist|fühlt sich|werden) (?:immer |ganz |so |langsam |jetzt )*eng(?:er)?|gonfl[a-zà-ÿ]*|enfl[a-zà-ÿ]*|(?:se )?serr[a-zà-ÿ]*|se ferment?|gonfi[a-z]*|string[a-z]*|si chiud[a-z]*|chius[oai]|swell[a-z]*|swollen|swelled|closing|closes|tight[a-z]*|puff[a-z]*|puffy|hinch[a-zá-ú]*|cierr[a-z]*|cerr[a-zá-ú]*|inflam[a-z]*)" + E + ')';
+  var dick = "(?:" + G + "(?:(?:an|zu|auf)?schw[io]ll[a-z]*|(?:an|zu|auf)?schwell[a-z]*|(?:an|zu|auf)?geschwollen[a-z]*|(?:ver)?dickt?(?:e[nrs]?|er)?|(?:wird|werden) (?:immer |schnell |ganz )?(?:grösser|dicker)|aufgedunsen|aufgegangen|aufgebläht|wie (?:ein |en )?(?:luft)?ballon|comme un ballon|come un (?:palloncino|pallone)|like a balloon|como un globo|riesig(?:e[mnrs]?)?|riesengross|unförmig|enorm(?:e[mnrs]?)?|doppelt so (?:gross|dick)|zugeschnürt|énormes?|doubl[a-z]* de volume|enormi?|huge|giant|twice (?:its|the|her|his)(?: normal)? size|enormes?|(?:geht|macht|gehen|machen) (?:sich |mir |ihm |ihr |langsam |fast |jetzt )*zu|(?:ist|sind) (?:schon |ganz |fast |jetzt )*zu(?=$|[.,;!?]| und| aber)|schnürt|(?:wird|ist|fühlt sich|werden) (?:immer |ganz |so |langsam |jetzt )*eng(?:er)?|gonfl[a-zà-ÿ]*|enfl[a-zà-ÿ]*|(?:se )?serr[a-zà-ÿ]*|se ferment?|gonfi[a-z]*|string[a-z]*|si chiud[a-z]*|chius[oai]|swell[a-z]*|swollen|swelled|closing|closes|tight[a-z]*|puff[a-z]*|puffy|hinch[a-zá-ú]*|cierr[a-z]*|cerr[a-zá-ú]*|inflam[a-z]*)" + E + ')';
   r.kopf = R(nah(kopf, dick, 52, 34) + '|' + G + '(?:kloss|knoten|enge) im hals|geh(?:t|en) [^.!?]{0,20}(?:gesicht|lippen?|backen?|augen?) auf(?=$|[.,;!?])');
   // „Mückenstich im Gesicht, etwas geschwollen": nur die Stelle, nur ein wenig
   r.stelle = /(?:stelle|knubbel|endroit|spot|zona|etwas|leicht|ein wenig|ein bisschen|un peu|légèrement|un po['’]?|leggermente|a bit|slightly|a little|un poco)(?![a-zà-ÿ])[^.!?]{0,14}(?:schwoll|schwill|schwell|gonfl|enfl|gonfi|swell|swoll|hinch)/;
@@ -70367,11 +70844,11 @@ function _gsNotfallStichRegeln() {
   r.gesichtSchwillt = R(nah(G + '(?:gesicht|zunge|rachen|kehle|visage|langue|gorge|viso|faccia|lingua|gola|face|tongue|throat|cara|lengua|garganta)' + E, schwillt, 34, 30));
   r.innen = R(nah(innen, dick, 34, 30));
   r.schluck = R('speichel (?:nicht |kaum )?(?:mehr )?(?:runter|hinunter|schlucken)|' + G + '(?:sabbert|speichelt|geifert|bave|sbava|drool[a-z]*|babea)' + E + '|(?:maul|mund|schnauze) (?:geht |ist )?nicht (?:mehr )?(?:zu|auf)|' + nah('(?:kribbel[a-z]*|pelzig|taub|fourmill?e[a-z]*|picotement[a-z]*|engourdi[a-z]*|formicol[a-z]*|tingl[a-z]*|numb|hormigue[a-z]*)', G + '(?:lippen?|zunge|mund|gesicht|hals|lèvres?|langue|bouche|visage|labbra|lingua|bocca|viso|lips?|tongue|mouth|face|labios?|lengua|boca|cara)' + E, 30) + '|' + nah(G + '(?:schlucken?|schluckt|avaler|avale|déglutir|deglutire|inghiottire|swallow(?:ing)?|tragar|traga)' + E, "(?:nicht|kaum|schwer|mühe|nümm|plus|mal|peine|pas|non|fatica|can['’]?t|cannot|hard|trouble|difficult|barely|no puede|no puedo|cuesta|apenas)", 26));
-  r.luft = R("atemnot|(?:keine|kaum|schwer|schlecht|zu wenig|nicht genug) (?:mehr )?luft|luftnot|luft (?:bleibt|fehlt)|ringt nach|" + G + '(?:schnauft?|schnaufen|schnauben|atmet|atmen|atmung|atem|hecheln|hechelt)' + E + N + "{0,24}(?:schwer|kaum|nicht|pfeif|schlecht|schnell|rasselt|laut|flach|stockt)|(?:schwer|kaum|nicht|schlecht|pfeifend|rasselnd|schnell) (?:mehr |noch )?(?:atmen|schnaufen|atmet|schnauft)|pfeift beim|pfeifende[rn]? atem|röchel|keucht|(?:mal|peine|difficulté) à respirer|respire (?:mal|plus|pas|difficilement|vite|fort|avec peine)|respiration (?:siffl|diffic|rapide|courte)|siffl|étouff|manque d['’]air|non respira|respira (?:male|a fatica|appena)|(?:fatica|difficoltà) (?:a|di) respira|respiro (?:[a-z]+ ){0,2}(?:fischi|corto|affann)|fischia|affann|soffoc|manca (?:il respiro|l['’]aria)|can['’]?t (?:really |hardly )?breathe|(?:hard|harder|struggling|difficult) (?:for (?:her|him|me) )?to breathe|(?:trouble|difficulty|problems) breathing|breathing (?:is )?(?:fast|heav|hard|difficult|badly|funny|noisy)|wheez|short of breath|gasping|(?:puede|puedo|deja de) respirar|respira (?:mal|muy|con|r[aá]pido)|cuesta (?:mucho )?respirar|falta (?:el|de) aire|silba|pitidos|" + G + 'ahog|asfixi');
-  r.kreislauf = R("heiser|stimme (?:ist |wird |klingt )*(?:ganz )?(?:weg|rau|komisch|piepsig)|krächzt|voix (?:enrouée|cassée|bizarre|rauque)|extinction de voix|rauc[oa]" + E + "|raucedine|voce roca|hoarse|lost (?:his|her|my) voice|voz ronca|ronc[oa]" + E + "|klappt (?:[a-zäöü]+ ){0,2}zusammen|zusammengeklappt|käsig|käse(?:weiss|bleich)|(?:läuft|lief|wird) (?:er |sie |es |jetzt |ganz |schon )*blau(?: an)?" + E + "|blau angelaufen|(?:gesicht|kopf)" + N + "{0,14}" + G + "(?:feuer|knall|hoch|puter|krebs)?rot" + E + "|visage" + N + "{0,14}rouge" + E + "|accasci|(?:is |was |are |keeps )?lying down|lies down|couché[es]*" + E + "|(?:spray|inhalator|puffer) (?:hilft|wirkt|nützt|bringt) (?:nicht|nichts|kaum)|kann (?:nicht|kaum) (?:mehr )?(?:sprechen|reden)|spricht (?:kaum|nicht)|bringt kein wort|(?:du mal|de la peine|peine|n['’]arrive (?:plus|pas)|ne peut plus) (?:à )?parler|(?:fatica|difficoltà|non riesc[eo]|non può) (?:a |di )?parlare|(?:can['’]?t|cannot|trouble|hard to|struggling to|difficulty) (?:speak|talk)[a-z]*|(?:no puede|le cuesta|cuesta|me cuesta) hablar|(?:rachen|gaumen|zunge|lippen?|im hals|throat|tongue|lips?|gorge|langue|lèvres?|gola|lingua|labbra|garganta|lengua|labios?)" + N + "{0,16}" + G + "(?:juck[a-z]*|kratz[a-z]*|itch[a-z]*|scratchy|gratte[a-z]*|démange[a-z]*|prude|prudono|pizzica[a-z]*|pica|pican)|itchy (?:throat|tongue|lips)|sweat[a-z]*|en sueur|sueurs?|transpire|sudando|sudore|sudor|suda" + E + "|(?:ganz |so |etwas )?grau im gesicht|gris[ea]? (?:de|del|du|nel|en) (?:visage|viso|la cara)|zyanotisch|antwortet (?:nicht|kaum)|reagiert (?:nicht|kaum)|nicht (?:mehr )?ansprechbar|sitzt nur (?:noch )?da|ne (?:répond|réagit) (?:plus|pas)|tou(?:t|te) mo(?:u|lle)" + E + "|tombée? (?:par terre|d['’]un coup|dans les pommes)|ne vo(?:is|it) plus|se sent (?:très |vraiment |pas )?(?:mal|bien)|va (?:très |de plus en plus )mal|de pire en pire|non (?:risponde|reagisce)|cadut[oa] (?:per|a) terra|(?:sta|sto|si sente|mi sento) (?:molto )?male|non ved[eo] (?:più|niente)|(?:not|isn['’]t|won['’]?t|stopped) (?:respond|answer|react|wak)[a-z]*|unresponsive|fell (?:down|over)|feel(?:s|ing)? (?:so |very |really |a bit )?(?:weird|sick|awful|unwell|funny|ill|terrible|strange|shaky|weak)|getting worse|(?:can['’]?t|cannot) see|no (?:responde|reacciona|ve nada)|se (?:ha )?ca(?:y[oó]|ído)|(?:se siente|me siento|está|se encuentra|me encuentro) (?:muy )?mal" + E + "|cada vez peor|sehe nichts mehr|liegt auf der (?:koppel|weide|wiese)|schüttelfrost|(?:alles|mir|es|sich) dreht (?:sich|es|alles|mir)|(?:redet|spricht) (?:nur noch |ganz |nicht mehr )?(?:wirr|komisch|undeutlich|unverständlich|unklar)|lall|" + G + "(?:bricht|erbricht) (?:ständig|dauernd|immer|nur noch|die ganze zeit)|herzklopfen|herzstolpern|druck (?:auf|in) der brust|brust (?:ist |wird |fühlt sich )*eng|engegefühl|(?:lippen?|gesicht|finger|zunge|zahnfleisch)" + N + "{0,24}" + G + "(?:blau|bläulich|violett|lila)|(?:blaue|violette) (?:lippen|zunge)|langue (?:bleue|violette)|lingua (?:blu|viola)|(?:blue|purple) tongue|tongue (?:is )?(?:blue|purple)|lengua (?:azul|morada)|(?:ne )?parle (?:plus|mal|bizarrement)|lèvres bleues|poitrine serrée|(?:non )?parla (?:male|strano|più)|labbra blu|petto stretto|chest (?:is |feels |feeling )*(?:tight|heavy)|tight chest|slurr|blue lips|lips (?:are |turning |going )*blue|habla (?:raro|mal)|labios (?:azules|morados)|opresión en el pecho|pecho (?:apretado|cerrado)|schwindlig|schwindel(?!frei)|benommen|ohnmacht|ohnmächtig|bewusstlos|regungslos|reglos|apathisch|kollabiert|kollaps|kreislauf|zusammengebrochen|zusammengesackt|umgekippt|umgefallen|kippt (?:immer |dauernd |ständig )*(?:weg|um)|sackt|liegt (?:nur noch |jetzt )?(?:am|auf dem) boden|steht nicht (?:mehr )?auf|schwarz vor|(?:kreide|leichen|toten)?(?:bleich|blass)" + E + "|kreideweiss|(?:ganz|so) weiss(?! (?:blüh|gefärb))|weiss (?:wie|im gesicht)|kalter schweiss|schweissgebadet|schwitzt|zittert|zittrig|torkelt|taumelt|schwankt|krampft|krämpfe|herzras|herz(?: \\w+){0,2} (?:rast|klopft)|puls|verwirrt|schläfrig|vertiges?" + E + "|étourdi|évanoui|s['’]évanouit|s['’]effondre|effondré|malaise|pâle|tremble|chancelle|titube|convuls|inconscient|sven(?:ut|ir|ie)|collass|crollat|capogir|gira(?:no)? la testa|pallid|trema|barcolla|incoscient|dizzy|faint|passed out|unconscious|collapsed|pale" + E + "|shaking|trembling|staggering|wobbly|limp" + E + "|seizure|heart (?:is )?racing|confused|mare(?:o|a|ad[oa])" + E + "|desmay|p[aá]lid|tiembla|temblando|tambale|convulsi|inconsciente|(?<!k|d|gr)übel" + E + "|übelkeit|erbrech|erbrich|erbroch|" + G + "(?:ge)?kotz|übergib|übergeben|durchfall|vomi|nausée|nausea|throwing up|threw up|diarr|náusea");
+  r.luft = R("atemnot|(?:keine|kaum|schwer|schlecht|zu wenig|nicht genug) (?:mehr )?luft|kurzatmig|(?:atmen|schnaufen) tue?t (?:[a-zà-ÿ]+ )?weh|tue?t (?:[a-zà-ÿ]+ ){0,3}(?:atmen|schnaufen) weh|luftnot|luft (?:bleibt|fehlt)|ringt nach|" + G + '(?:schnauft?|schnaufen|schnauben|atmet|atmen|atmung|atem|hecheln|hechelt)' + E + N + "{0,24}(?:schwer|kaum|nicht|pfeif|schlecht|schnell|rasselt|laut|flach|stockt)|(?:schwer|kaum|nicht|schlecht|pfeifend|rasselnd|schnell) (?:mehr |noch )?(?:atmen|schnaufen|atmet|schnauft)|pfeift beim|pfeifende[rn]? atem|röchel|keucht|(?:mal|peine|difficulté) à respirer|respire (?:mal|plus|pas|difficilement|vite|fort|avec peine)|respiration (?:siffl|diffic|rapide|courte)|siffl|étouff|manque d['’]air|non respira|respira (?:male|a fatica|appena)|(?:fatica|difficoltà) (?:a|di) respira|respiro (?:[a-z]+ ){0,2}(?:fischi|corto|affann)|fischia|affann|soffoc|manca (?:il respiro|l['’]aria)|can['’]?t (?:really |hardly )?breathe|(?:hard|harder|struggling|difficult) (?:for (?:her|him|me) )?to breathe|(?:trouble|difficulty|problems) breathing|breathing (?:is )?(?:fast|heav|hard|difficult|badly|funny|noisy)|wheez|short of breath|gasping|(?:puede|puedo|deja de) respirar|respira (?:mal|muy|con|r[aá]pido)|cuesta (?:mucho )?respirar|falta (?:el|de) aire|silba|pitidos|" + G + 'ahog|asfixi');
+  r.kreislauf = R("fällt (?:fast |gleich |beinahe |jetzt )*um" + E + "|schweissausbr[uü]ch|herz (?:rennt|rast|pocht|hämmert)|liegt nur (?:noch )?(?:da|herum|rum)" + E + "|gibt keine antwort|bewusstsein verloren|palpita[ctz]|(?:racing|pounding) heart|heart ?beat (?:is )?(?:racing|pounding)|" + G + "chills" + E + "|pass(?:ing)? out|floppy|went (?:limp|quiet|silent)|muscles? (?:are )?rigid|frissons|perte de connaissance|brividi|perdita di (?:coscienza|conoscenza)|battito (?:a [0-9]+|accelerat|veloce)|escalofr[ií]o|p[eé]rdida (?:de|del) (?:conocimiento|conciencia|consciencia)|coraz[oó]n (?:me |le )?(?:va|late) |adormecid[oa]" + E + "|heiser|stimme (?:ist |wird |klingt )*(?:ganz )?(?:weg|rau|komisch|piepsig)|krächzt|voix (?:enrouée|cassée|bizarre|rauque)|extinction de voix|rauc[oa]" + E + "|raucedine|voce roca|hoarse|lost (?:his|her|my) voice|voz ronca|ronc[oa]" + E + "|klappt (?:[a-zäöü]+ ){0,2}zusammen|zusammengeklappt|käsig|käse(?:weiss|bleich)|(?:läuft|lief|wird) (?:er |sie |es |jetzt |ganz |schon )*blau(?: an)?" + E + "|blau angelaufen|(?:gesicht|kopf)" + N + "{0,14}" + G + "(?:feuer|knall|hoch|puter|krebs)?rot" + E + "|visage" + N + "{0,14}rouge" + E + "|accasci|(?:is |was |are |keeps )?lying down|lies down|couché[es]*" + E + "|(?:spray|inhalator|puffer) (?:hilft|wirkt|nützt|bringt) (?:nicht|nichts|kaum)|kann (?:nicht|kaum) (?:mehr )?(?:sprechen|reden)|spricht (?:kaum|nicht)|bringt kein wort|(?:du mal|de la peine|peine|n['’]arrive (?:plus|pas)|ne peut plus) (?:à )?parler|(?:fatica|difficoltà|non riesc[eo]|non può) (?:a |di )?parlare|(?:can['’]?t|cannot|trouble|hard to|struggling to|difficulty) (?:speak|talk)[a-z]*|(?:no puede|le cuesta|cuesta|me cuesta) hablar|(?:rachen|gaumen|zunge|lippen?|im hals|throat|tongue|lips?|gorge|langue|lèvres?|gola|lingua|labbra|garganta|lengua|labios?)" + N + "{0,16}" + G + "(?:juck[a-z]*|kratz[a-z]*|itch[a-z]*|scratchy|gratte[a-z]*|démange[a-z]*|prude|prudono|pizzica[a-z]*|pica|pican)|itchy (?:throat|tongue|lips)|sweat[a-z]*|en sueur|sueurs?|transpire|sudando|sudore|sudor|suda" + E + "|(?:ganz |so |etwas )?grau im gesicht|gris[ea]? (?:de|del|du|nel|en) (?:visage|viso|la cara)|zyanotisch|antwortet (?:nicht|kaum)|reagiert (?:nicht|kaum)|nicht (?:mehr )?ansprechbar|sitzt nur (?:noch )?da|ne (?:répond|réagit) (?:plus|pas)|tou(?:t|te) mo(?:u|lle)" + E + "|tombée? (?:par terre|d['’]un coup|dans les pommes)|ne vo(?:is|it) plus|se sent (?:très |vraiment |pas )?(?:mal|bien)|va (?:très |de plus en plus )mal|de pire en pire|non (?:risponde|reagisce)|cadut[oa] (?:per|a) terra|(?:sta|sto|si sente|mi sento) (?:molto )?male|non ved[eo] (?:più|niente)|(?:not|isn['’]t|won['’]?t|stopped) (?:respond|answer|react|wak)[a-z]*|unresponsive|fell (?:down|over)|feel(?:s|ing)? (?:so |very |really |a bit )?(?:weird|sick|awful|unwell|funny|ill|terrible|strange|shaky|weak)|getting worse|(?:can['’]?t|cannot) see|no (?:responde|reacciona|ve nada)|se (?:ha )?ca(?:y[oó]|ído)|(?:se siente|me siento|está|se encuentra|me encuentro) (?:muy )?mal" + E + "|cada vez peor|sehe nichts mehr|liegt auf der (?:koppel|weide|wiese)|schüttelfrost|(?:alles|mir|es|sich) dreht (?:sich|es|alles|mir)|(?:redet|spricht) (?:nur noch |ganz |nicht mehr )?(?:wirr|komisch|undeutlich|unverständlich|unklar)|lall|" + G + "(?:bricht|erbricht) (?:ständig|dauernd|immer|nur noch|die ganze zeit)|herzklopfen|herzstolpern|druck (?:auf|in) der brust|brust (?:ist |wird |fühlt sich )*eng|engegefühl|(?:lippen?|gesicht|finger|zunge|zahnfleisch)" + N + "{0,24}" + G + "(?:blau|bläulich|violett|lila)|(?:blaue|violette) (?:lippen|zunge)|langue (?:bleue|violette)|lingua (?:blu|viola)|(?:blue|purple) tongue|tongue (?:is )?(?:blue|purple)|lengua (?:azul|morada)|(?:ne )?parle (?:plus|mal|bizarrement)|lèvres bleues|poitrine serrée|(?:non )?parla (?:male|strano|più)|labbra blu|petto stretto|chest (?:is |feels |feeling )*(?:tight|heavy)|tight chest|slurr|blue lips|lips (?:are |turning |going )*blue|habla (?:raro|mal)|labios (?:azules|morados)|opresión en el pecho|pecho (?:apretado|cerrado)|schwindlig|schwindel(?!frei)|benommen|ohnmacht|ohnmächtig|bewusstlos|regungslos|reglos|apathisch|kollabiert|kollaps|kreislauf|zusammengebrochen|zusammengesackt|umgekippt|umgefallen|kippt (?:immer |dauernd |ständig )*(?:weg|um)|sackt|liegt (?:nur noch |jetzt )?(?:am|auf dem) boden|steht nicht (?:mehr )?auf|schwarz vor|(?:kreide|leichen|toten)?(?:bleich|blass)" + E + "|kreideweiss|(?:ganz|so) weiss(?! (?:blüh|gefärb))|weiss (?:wie|im gesicht)|kalter schweiss|schweissgebadet|schwitzt|zittert|zittrig|torkelt|taumelt|schwankt|krampft|krämpfe|herzras|herz(?: \\w+){0,2} (?:rast|klopft)|puls|verwirrt|schläfrig|vertiges?" + E + "|étourdi|évanoui|s['’]évanouit|s['’]effondre|effondré|malaise|pâle|tremble|chancelle|titube|convuls|inconscient|sven(?:ut|ir|ie)|collass|crollat|capogir|gira(?:no)? la testa|pallid|trema|barcolla|incoscient|dizzy|faint|passed out|unconscious|collapsed|pale" + E + "|shaking|trembling|staggering|wobbly|limp" + E + "|seizure|heart (?:is )?racing|confused|mare(?:o|a|ad[oa])" + E + "|desmay|p[aá]lid|tiembla|temblando|tambale|convulsi|inconsciente|(?<!k|d|gr)übel" + E + "|übelkeit|erbrech|erbrich|erbroch|" + G + "(?:ge)?kotz|übergib|übergeben|durchfall|vomi|nausée|nausea|throwing up|threw up|diarr|náusea");
   // Ohne ein Wort vom Stechen zählt nur, was an keiner Biene vorkommt: „Es Wäschpi isch mim Bueb i ds Muu, jetz louft er blau a"
   r.schwer = /blau an(?:gelaufen)?(?![a-zà-ÿ])|bewusstlos|ohnmächtig|in ohnmacht|kollabiert|zusammengebrochen|unconscious|passed out|évanoui|svenut|desmay|turning blue|devient bleu/;
-  r.lahm = R("gelähmt|lähm|" + G + "lahmt?" + E + "|kann (?:nicht|kaum) (?:mehr |noch )?(?:laufen?|gehen?|stehen?|aufstehen?)|" + nah("(?:hinterbeine|hinterläufe|hinterhand|beine)", "(?:geben nach|knick|taub|schwach|gefühllos)", 24) + "|knickt (?:hinten )?ein|taub(?:heit)?" + E + "|nackensteif|steife[rn]? nacken|paralys|ne marche plus|ne (?:se )?tient plus|paralizz|non (?:cammina|si regge|sta in piedi)|paralyz|(?:can['’]?t|cannot|won['’]?t) (?:walk|stand|get up)|paraliz|no (?:camina|se levanta|se tiene)");
+  r.lahm = R("gelähmt|lähm|" + G + "lahmt?" + E + "|kann (?:nicht|kaum) (?:mehr |noch )?(?:laufen?|gehen?|stehen?|aufstehen?)|" + nah("(?:hinterbeine|hinterläufe|hinterhand|beine)", "(?:geben nach|knick|taub|schwach|gefühllos)", 24) + "|knickt (?:hinten )?ein|taub(?:heit)?" + E + "|nackensteif|steife[rn]? nacken|paralys|ne marche plus|ne (?:se )?tient plus|paralizz|non (?:cammina|si regge|sta in piedi)|paralyz|(?:can['’]?t|cannot|won['’]?t) (?:walk|stand|get up)|paraliz|no (?:camina|se levanta|se tiene)|non riesc[eo] a (?:camminare|stare|muover)|gambe (?:che )?non rispondono|(?:formicol[a-z]*|hormigue[a-z]*|fourmillements?|tingling) (?:dappertutto|in tutt|en tod|por tod|partout|dans tou|all over|everywhere)|(?:ganz|völlig) steif" + E);
   // Quaddeln zählen immer. „Flecken", „Punkte", „boutons", „macchie" hat auch eine Pflanze oder ein Käfer: Dort muss vom Körper die Rede sein, oder von keinem Gewächs
   var leib = "(?:(?:am|auf dem|über den|den|im) (?:ganzen )?(?:körper|leib)|ganze[nr]? (?:körper|bauch|rücken|oberkörper)|von kopf bis fuss|sur tout le corps|tout le corps|(?:su|in|per) tutto il corpo|whole body|entire body|all over (?:my|his|her|its|the) (?:body|back|chest)|(?:por )?todo el cuerpo)";
   var ueberall = "(?:überall|partout|dappertutto|ovunque|all over|everywhere|por todas partes)";
@@ -70391,13 +70868,13 @@ function _gsNotfallStichRegeln() {
   r.viele = R(G + "(?:[1-9][0-9]+|zehn|zwölf|fünfzehn|zwanzig|dreissig|vierzig|fünfzig|dutzende?|zig|zu viele|(?<!wie )viele[nr]?|unzählige[nr]?|hunderte?|(?:ganze[nmr]? )?schwarm|dizaines|vingtaine|quinzaine|trentaine|quinze|vingt|trente|quarante|cinquante|cent|essaim|tante|molte|decine|quindici|venti|trenta|quaranta|sciame|many|dozens|fifteen|twenty|thirty|forty|swarm|muchas|decenas|quince|veinte|treinta|cuarenta|montón|enjambre)" + E + N + "{0,24}" + G + "(?:mal|stiche?n?|wespen|bienen|hornissen|fois|piqûres|guêpes|abeilles|frelons|volte|punture|vespe|api|calabroni|times|wasps|bees|hornets|stings|veces|avispas|abejas|picaduras)" + E + "|" + G + "(?:schwarm|essaim|sciame|swarm|enjambre)" + E + "|(?:überall|voller|übersät (?:mit|von)|am ganzen körper) (?:stiche?n?|gestochen)|(?:stiche|gestochen) (?:überall|am ganzen körper)|(?:arm|bein|rücken|kopf|gesicht) voll" + E + "|piquée? (?:partout|de partout)|piqûres partout|punture (?:ovunque|dappertutto)|stung (?:all over|everywhere)|picaduras por tod[oa]");
   var schlange = "(?:(?:kreuz|höllen)?ottern?|aspis(?:viper)?n?|vipern?|(?:gift)?schlangen?|vipères?|serpents?|aspic|viper[ae]|serpent[ei]|aspide|snakes?|vipers?|adders?|v[ií]boras?|serpientes?|culebras?)";
   // Der billige Blick zuerst: Kommt nichts davon vor, werden die grossen Muster nie gebaut (dieselben Quellen, keine zweite Liste)
-  r.vor = R(tier + '|' + imker + '|' + G + verb + E + '|' + nomen + '|' + klein + '|' + G + schlange + '|' + r.muecke.source);
-  r.schlange = R(G + "(?:(?:kreuz)?otter|aspis(?:viper)?|vipern?|(?:gift)?schlangen?)-?biss[a-zäöü]*|" + nah(G + schlange + E, G + "(?:gebissen|biss|zugebissen|erwischt|einstiche?|(?:zwei|2|deux|due|two|dos) (?:kleine |petits |piccoli |small |little |pequeños )?(?:löcher|trous|buchi|fori|holes|punctures?|agujeros)|bissspuren?|bissstelle|mordue?s?|morsure|mors[oaie]|morsicat[oa]|bitten|(?<!(?:a|little|tiny|wee) )bit(?! of)|bites?|mordi[oó]|mordid[oa]|mordedura)" + E, 46) + "|snake ?bites?" + E);
+  r.vor = R(r.biss.source + '|' + tier + '|' + imker + '|' + G + verb + E + '|' + nomen + '|' + klein + '|' + G + schlange + '|' + r.muecke.source);
+  r.schlange = R(G + "(?:(?:kreuz)?otter|aspis(?:viper)?|vipern?|(?:gift)?schlangen?)-?biss[a-zäöü]*|" + nah(G + schlange + E, G + "(?:gebissen|biss|zugebissen|erwischt|einstiche?|(?:zwei|2|deux|due|two|dos) (?:kleine |petits |piccoli |small |little |pequeños )?(?:löcher|trous|buchi|fori|holes|punctures?|agujeros)|bissspuren?|bissstelle|mordue?s?|mordre|morsure|mors[oaie]|morsicat[oa]|bitten|(?<!(?:a|little|tiny|wee) )bit(?! of)|bites?|mordi[oó]|mordid[oa]|mordedura)" + E, 46) + "|snake ?bites?" + E);
   // „Wie gefährlich ist ein Schlangenbiss?" fragt nach Wissen
   r.gebissen = /gebissen|erwischt|einstich|mordue?s?(?![a-zà-ÿ])|morsicat|(?:ha|hanno|stat[oa]) mors[oaie]|bitten|(?<!(?:a|little|tiny|wee) )bit(?! of)|mordi[oó]|mordid[oa]/;
   r.frage = /(?:^|[.!?;,] ?)(?:(?:wie|sind|ist|gibt es|gibts|kommen|quelle|combien|est-ce|sont|come|quanto|quali|sono|è|how|are|is|do|qué|cuán|cuánt[oa]s?|son|es)(?![a-zà-ÿ]))[^.!]*(?:gefährlich|tödlich|giftig|häufig|selten|wahrscheinlich|dangereu|mortel|fréquent|venimeu|pericolos|mortal|velenos|frequent|dangerous|deadly|common|poisonous|venomous|likely|peligros|frecuent|venenos)/;
   // Wer gestochen wurde: Beim Tier gehört die Tierarztpraxis hin, beim Menschen der Notruf. Im Zweifel der Mensch
-  r.tierOpfer = R(G + "(?:hunde?[ns]?|hündin|hündchen|welpen?|katzen?|kater|büsi|kätzchen|pferde?[ns]?|ross|stute|hengst|fohlen|pony|esel|kuh|kühe|rind(?:er)?|kalb|kälb[a-z]*|ziegen?|geiss|schafe?|lamm|huhn|hühner|hasen?|kaninchen|meerschweinchen|chiens?|chienne|chiot|chats?|chatte|chaton|cheval|chevaux|jument|poulain|poney|âne|vache|veau|chèvres?|moutons?|poules?|lapins?|can[ei]|cagn[ae]|cagnolin[oa]|cucciol[oa]|gatt[oaie]|gattin[oa]|cavall[oaie]|asino|mucca|vitello|capr[ae]|pecor[ae]|gallin[ae]|conigli[oe]|dogs?|puppy|cats?|kitten|horses?|mare|foal|donkey|cow|calf|goats?|sheep|lambs?|chickens?|hens?|rabbits?|perr[oa]s?|perrit[oa]|cachorr[oa]|gat[oa]s?|gatit[oa]|caballos?|yegua|potro|burro|vacas?|terner[oa]|cabras?|ovejas?|corder[oa]|gallinas?|conejos?)" + E);
+  r.tierOpfer = R(G + "(?:hunde?[ns]?|hündin|hündchen|welpen?|katzen?|kater|büsi|kätzchen|pferde?[ns]?|ross|stute|hengst|fohlen|pony|esel|kuh|kühe|rind(?:er)?|kalb|kälb[a-z]*|ziegen?|geiss|schafe?|lamm|huhn|hühner|hasen?|kaninchen|meerschweinchen|hamster|gaul|chiens?|chienne|chiot|chats?|chatte|chaton|cheval|chevaux|jument|poulain|poney|âne|vache|veau|chèvres?|moutons?|poules?|lapins?|can[ei]|cagn[ae]|cagnolin[oa]|cucciol[oa]|gatt[oaie]|gattin[oa]|cavall[oaie]|asino|mucca|vitello|capr[ae]|pecor[ae]|gallin[ae]|conigli[oe]|dogs?|puppy|cats?|kitten|horses?|mare|foal|donkey|cow|calf|goats?|sheep|lambs?|chickens?|hens?|rabbits?|perr[oa]s?|perrit[oa]|cachorr[oa]|gat[oa]s?|gatit[oa]|caballos?|yegua|potro|burro|vacas?|terner[oa]|cabras?|ovejas?|corder[oa]|gallinas?|conejos?)" + E);
   r.mensch = R(G + "(?:mein(?:e[mnrs]?)? (?:hals|zunge|lippen?|mund|gesicht|kopf|rachen|kehle|körper|arm|bein)|mich|mir|ich (?:wurde|bin|habe|hab|bekomme|kriege|kann|fühle)|i (?:was|got|am|have|can|feel)|i['’](?:m|ve)|my (?:throat|tongue|face|lips?|mouth|neck|head|arm|hand|leg|foot|heart|whole body)|j['’]ai|je (?:suis|me|n)|ma (?:gorge|langue|bouche|lèvre|main|jambe)|mon (?:visage|cou|bras|cœur|pied)|sono stat[oa]|mi (?:sento|gira|manca|si|fa|ha|hanno)|la mia (?:gola|lingua|bocca|faccia|mano)|ho|me (?:ha|han|pic[oó]|siento|cuesta|falta|duele)|mi (?:garganta|lengua|cara|boca|cuello|brazo|mano|pierna)|he sido|tengo|kind(?:er)?|baby|bébé|bebé|säugling|sohn|tochter|junge|bub|mädchen|enkel(?:in)?|frau|mann|vater|mutter|papa|mama|opa|oma|gross(?:vater|mutter)|bruder|schwester|onkel|tante|freund(?:in)?|kolleg(?:e|in)|nachbar(?:in)?|patenkind|gast|(?:lebens|ehe)?partner(?:in)?|ehe(?:mann|frau)|schwager|schwägerin|cousine?|neffe|nichte|kleine[rn]?|compagn(?:on|e|a|o)|copain|copine|partner|enfants?|fils|fille|fillette|garçon|femme|mari|père|mère|frère|sœur|grand-(?:père|mère)|voisine?|m['’]a|bambin[oa]|figli[oa]|figliolett[oa]|moglie|marito|padre|madre|nonn[oa]|fratello|sorella|vicin[oa]|amic[oa]|mi ha|child|kid|toddler|son|daughter|wife|husband|father|mother|dad|mum|mom|grand(?:pa|ma|father|mother|son|daughter)|brother|sister|neighbou?r|friend|me|hij[oa]|niñ[oa]|bebe|espos[oa]|marido|mujer|abuel[oa]|herman[oa]|vecin[oa]|amig[oa]|me)" + E);
   return (_gsNotfallStichCache = r);
 }
@@ -70410,8 +70887,9 @@ function _gsNotfallStich(t) {
   var kuchen = da('kuchen'), insekt = da('tier') && !kuchen, muecke = !insekt && da('muecke'), klein = muecke || da('klein');
   var gestochen = !muecke && da('gestochen') && !da('selbst'), nessel = gestochen && da('nessel');
   // „Meine Mutter wurde gestochen und ist umgekippt": Was sticht und kein Ding ist, war ein Insekt
-  var stich = (da('stich') && (gestochen || !kuchen)) || da('imMaul') || (gestochen && !nessel && !da('ding'));
-  if (!stich && !gestochen && !klein && !insekt) return '';
+  var stich = (da('stich') && (gestochen || !kuchen)) || da('imMaul') || (gestochen && !nessel && !da('ding')) || da('biss'), zecke = da('zecke');
+  if (!stich && !gestochen && !klein && !insekt && !zecke) return '';
+  if (zecke && (da('zeckeSchwer') || da('fleck'))) return wer();
   var luft = r.luft.test(t.replace(r.bodenLuft, ' '));
   if (da('verschluckt') || ((stich || gestochen || insekt) && da('reaktion') && !da('frage'))) return wer();
   // Der Hals zählt immer, auch nach einer Brennnessel — nur nicht die dicke Zecke am Hals
@@ -70421,7 +70899,7 @@ function _gsNotfallStich(t) {
   if (da('haut') || ((stich || gestochen) && da('fleck')) || (!da('gewaechs') && (da('hautUeberall') && (stich || gestochen || klein) || (stich || gestochen) && da('fleckUeberall')))) return wer();
   if ((stich || gestochen) && (da('kopf') || da('imMund'))) return wer();
   if ((stich || klein) && da('lahm')) return wer();
-  if (stich && (da('kreislauf') || da('viele') || da('ohneSet') || (gestochen && da('allergie')))) return wer();
+  if (stich && (da('kreislauf') || da('fieber') || da('viele') || da('ohneSet') || (gestochen && da('allergie')))) return wer();
   // Die Zeichen am Leib, die auch eine Vergiftung verraten. Kopfweh und eine blutende Stelle gehören zum Stich selbst
   if (stich) { var L = _gsNotfallRegeln(), ohne = t.replace(/kopfweh|kopfschmerz[a-z]*/g, ' '); if (L.farbe.test(ohne) || L.leib.some(function (x, i) { return i !== 7 && x.test(ohne); })) return wer(); }
   // Nur das Insekt genannt, kein Wort vom Stechen: „Wespe, das Kind bekommt keine Luft". Beim Imker brauchen die Bienen Luft
@@ -70557,8 +71035,9 @@ function _gsNotfallMehr(t, stufe, kontextRegel, verzehr) {
   // „Nach dem Pilzrisotto" heisst gegessen, ohne dass es dasteht; „nach dem Pilzesammeln" nicht
   if (!ruhe && mensch && (gruppen || blass) && fundMehr && !nurKueche && da('nachGericht')) return 'dringend';
   if (da('batterie') && (wer || !/gefressen|gegessen/.test(t))) return 'dringend';
+  if (wer && da('farbTrunk')) return 'dringend';   // v33.155: „Der Bub hat Farbe geschluckt“
   if (da('jemand2') && (da('haushaltTrunk') || (da('trank2') && haushalt))) return 'dringend';
-  if (da('luftGift') && da('luftDa') && mensch && (gruppen || blass || (da('keineAntwort') && /eingeatmet|voll|gas|liegt/.test(t)))) return 'dringend';
+  if (da('luftGift') && da('luftDa') && mensch && (gruppen || blass || da('luftFremd') || (da('keineAntwort') && /eingeatmet|voll|gas|liegt/.test(t)))) return 'dringend';
   if (medi && ((kindTier && da('mediWeg')) || (mensch && da('reglos')) || (mensch && (gruppen || blass) && (da('verwechselt') || da('erwischt') || da('zuviel') || /zu viele?|doppelt (?:genommen|geschluckt)|doppelte dosis|zweimal genommen/.test(t))))) return 'dringend';
   if ((haushalt || /entkalk|abbeiz|desinfizier/.test(t)) && ((da('spritzer') && (da('gesicht') || da('verletzt'))) || (da('hautWort') && (da('verletzt') || (kindTier && /schreit|brennt/.test(t)))) || (kindTier && (jetzt || da('knabbert'))))) return 'dringend';
   if (haushalt && kindTier && !ruhe && da('imMaul')) return 'dringend';
@@ -90506,6 +90985,53 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.157', date: '24.12.2026',
+    headline: 'Zwei Geräte, nichts geht verloren',
+    summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
+    user_summary: 'Nutzt du GreenScan auf zwei Geräten, bleiben die Änderungen von beiden erhalten.',
+    user_items: [
+      {emoji:'📱', bold:'Zwei Geräte:', text:' Favoriten, Erfolge und Lernkarten von beiden kommen zusammen.'},
+      {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' Das gilt für einzelne Einträge. Eine Liste ganz zu leeren kommt drüben noch nicht an.'},
+      {emoji:'📶', bold:'Auch ohne Empfang:', text:' Was du unterwegs änderst, überschreibt das andere Gerät nicht mehr.'},
+    ]
+  },
+  {
+    v: 'v33.156', date: '24.12.2026',
+    headline: 'Darf ich hier sammeln?',
+    summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
+    user_summary: 'Auf der Karte kannst du nachfragen, was an einem Punkt gilt: Schutzgebiete und Schiesstage.',
+    user_items: [
+      {emoji:'🚦', bold:'Darf ich hier sammeln?', text:' Punkt antippen und den Knopf drücken.'},
+      {emoji:'📍', bold:'Genauer Punkt:', text:' Er geht nur auf deinen Knopfdruck an swisstopo.'},
+      {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
+    ]
+  },
+  {
+    v: 'v33.155', date: '24.12.2026',
+      headline: 'Notfall: auch Bisse, Rauch und Farbe',
+      summary: 'Sicherheit: Wer nach einem Spinnenbiss Schwindel oder Atemnot beschreibt, sieht jetzt sofort die Notfallnummer. Dasselbe gilt für Skorpion und Qualle, für Rauch nach einem Brand und für getrunkene Farbe, auch auf Mundart. Bleibt ein Biss örtlich rot und dick, kommt keine Nummer; das gehört in die Arztpraxis. Und „Nach dr Pizza isch mer schlächt“ gilt nicht mehr als Pilzvergiftung.',
+      user_summary: 'Die App erkennt mehr Notfälle: Bisse, Rauch und getrunkene Farbe, auch auf Mundart.',
+      user_items: [
+        {emoji:'🕷️', bold:'Bisse:', text:' Schwindel oder Atemnot nach einem Spinnenbiss zeigt sofort die Nummer.'},
+        {emoji:'🔥', bold:'Rauch und Farbe:', text:' Auch Rauch nach einem Brand und getrunkene Farbe zählen.'},
+        {emoji:'💨', bold:'Luftnot in eigenen Worten:', text:' „Er kriegt nach den Beeren nicht richtig Luft“ zählt jetzt auch.'},
+        {emoji:'🍕', bold:'Pizza ist kein Pilz:', text:' Auf Mundart löste sie bisher einen Vergiftungs-Hinweis aus.'},
+      ]
+  },
+  {
+    v: 'v33.154', date: '24.12.2026',
+      headline: 'Nach einem Scan warnt Lina auch, wenn die Antwort die Pflanze beim Namen nennt',
+      summary: 'Sicherheit: Nach dem Scan einer giftigen Herbstzeitlose konnte die KI schreiben „Bärlauch kannst du jetzt ernten und essen“, und die App sagte nichts dazu. Bei „Das kannst du essen“ warnte sie. Jetzt zählt der Name genauso: Darüber steht, dass dein Scan mit Bärlauch verwechselt werden kann und dass die Herbstzeitlose giftig ist. Das gilt in Lina und im Chat zum Scan-Ergebnis. Verlass dich beim Sammeln trotzdem nie auf eine KI: Iss nur, was du sicher kennst, und lass Pilze kontrollieren.',
+      user_summary: 'Sagt die KI nach einem Scan „Bärlauch kannst du essen“, warnt die App jetzt vor der giftigen Verwechslung.',
+      user_items: [
+        {emoji:'⚠️', bold:'Der Name zählt wie „das“:', text:' „Bärlauch kannst du ernten und essen“ warnt nach dem Scan einer Herbstzeitlose.'},
+        {emoji:'🚫', bold:'Auch bei „Das ist keine …“:', text:' „Das ist keine Herbstzeitlose, den kannst du essen“ gilt nicht mehr als Nein.'},
+        {emoji:'🔎', bold:'Wenn die KI deinem Scan widerspricht:', text:' Zeigt der Scan eine Giftpflanze und die KI sagt „Das ist keine Herbstzeitlose, es ist Bärlauch“, steht die Warnung da.'},
+        {emoji:'🔁', bold:'In beide Richtungen:', text:' Bei einer giftigen Pflanze zählen auch die Arten, die sie als Verwechslung nennen, etwa der Giersch beim Schierling.'},
+        {emoji:'🌿', bold:'Sonst bleibt es ruhig:', text:' „Bärlauch ist essbar, die Herbstzeitlose ist giftig“ und Pflegetipps bekommen keine neue Zeile.'},
+      ]
+  },
+  {
     v: 'v33.153', date: '24.12.2026',
       headline: 'Der Scan-Verlauf warnt so deutlich wie die Karte',
       summary: 'Scan-Verlauf: Eine tödlich giftige Art heisst jetzt auch dort „Tödlich giftig“, in jeder Sprache mit demselben Wort wie auf der Ergebniskarte. Bisher stand im Verlauf nur „Stark giftig“. An den übrigen Stufen ändert sich nichts.',
@@ -90677,62 +91203,6 @@ window.GS_RELEASES = [
         {emoji:'⚠️', bold:'Tippen ohne Umlaut:', text:' Lina warnt jetzt auch bei „Maigloeckchen“ oder „Knollenblaetterpilz“.'},
       ]
   },
-  {
-    v: 'v33.137', date: '23.12.2026',
-      headline: 'Pilz-Rezepte mit genug Garzeit, und jeder essbare Pilz nennt die Pilzkontrolle',
-      summary: 'Sicherheit: Alle Pilz-Rezepte garen jetzt mindestens 15 Minuten (BfR 27/2026; BLV: keine rohen Pilze essen), Parasol 20 (Verordnung VLpH, Anhang 4), Morcheln 20 (Tox Info Suisse) und gemischte Pilze vorsichtshalber ebenfalls 20; das Trocknen nennt die Zeit für danach. Vorher garten 38 von 46 zu kurz oder nannten keine Zeit, fünf davon liessen die Pilze roh, und eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Wer je ein Rezept gespeichert hatte, behielt auf seinem Gerät die alten Fassungen: Eingebaute Rezepte kommen jetzt immer aus der App, eigene Änderungen bleiben. Artenseite: Bei jedem Pilz, den die App als essbar zeigt, stehen jetzt Garzeit und Pilzkontrolle; bei 160 von 362 fehlte dort ein brauchbarer Hinweis. Auf 319 von 329 Seiten giftiger Arten stand keine Notrufnummer; jetzt steht auf jeder die 145 von Tox Info Suisse. Parasol, Safranschirmling, Perlpilz, Hexenröhrling und Rotstieliger Ledertäubling brauchen 20 Minuten, bei den ersten zwei gehört nur der Hut in die Pfanne. Artenliste: 240 Einträge berichtigt, davon 175 Pilze. 82 essbare Pilze nennen den giftigen Doppelgänger jetzt in der Warnung, zehn rieten zum Rohessen. Vor einem tödlichen Doppelgänger warnt dieselbe Wildart jetzt auf jeder Seite: Pfifferling, Champignon, Schafgarbe und Heidelbeere nannten ihn in einem Eintrag, im nächsten stand „keine bekannten Risiken“. Fichte und Tanne warnen neu vor der tödlichen Eibe, beim Bärlauch steht jetzt, dass der Geruch nichts beweist, und Doldenblütler unterscheiden giftig und tödlich. Dazu zwölf Pestos (Botulismus) und neun Quizfragen, vier davon hatten zwei richtige Antworten. Datenbank (ungeprüfte Entwürfe): Vierzehn gefährliche Rezepte und Heilmittel zeigt die App nicht mehr, darunter Alpenveilchen-Saft als Nasentropfen und eine Marmelade aus Maiglöckchen-Früchten, auch nicht in der Suche oder aus dem Speicher alter Geräte. 209 weitere tragen jetzt die Warnung der Artenliste zu ihren Pflanzen, bisher war es keins; Pilz-Rezepte nennen Garzeit und Pilzkontrolle, Pestos den Botulismus. Elf Pilz-Rezepte stehen nicht mehr in der Liste: zehn garen die Pilze nicht, eins enthält Rosskastanien. Kein Text im Pilz-Register rät noch zum Rohessen, in keiner Sprache. Tagesfakten und Tagesquiz: 21 Fakten und 47 Fragen mit gefährlichen Aussagen erscheinen nicht mehr, zum Beispiel der Geruch als „einzige zuverlässige Methode“ beim Bärlauch. Drei Prüffälle rechnen das nach („Gefahrentexte“, „Rezepte aus der Datenbank“, „Rezepte · ein eingebautes Rezept“).',
-      user_summary: 'Pilze gehören nie roh auf den Teller. Alle Pilz-Rezepte sind nachgerechnet und garen, wo nötig, länger.',
-      user_items: [
-        {emoji:'🍄', bold:'Pilz-Rezepte:', text:' alle garen jetzt mindestens 15 Minuten, Morcheln, Parasol und gemischte Pilze 20. Die fünf Rezepte mit rohen Steinpilzen sind jetzt gegart.'},
-        {emoji:'🔎', bold:'Pilz-Seiten:', text:' bei jedem essbaren Pilz steht, wie lange er garen muss und dass du ihn vor dem Essen von der Pilzkontrolle prüfen lässt.'},
-        {emoji:'⚠️', bold:'Giftige Doppelgänger:', text:' bei 82 Speisepilzen stehen sie jetzt in der Warnung, zum Beispiel beim Pfifferling der tödliche Raukopf. Auch Schafgarbe, wilder Fenchel und Heidelbeere warnen jetzt vor dem tödlichen Doppelgänger.'},
-        {emoji:'☎️', bold:'Notruf 145:', text:' die Nummer von Tox Info Suisse steht jetzt bei jeder Art, die als giftig, stark giftig oder tödlich gilt. Bisher fehlte sie auf fast allen diesen Seiten.'},
-        {emoji:'🌿', bold:'Pesto:', text:' Kräuter in Öl gehören in den Kühlschrank und halten nur wenige Tage. Das steht jetzt bei jedem Pesto.'},
-        {emoji:'🛡️', bold:'Weitere Rezepte und Heilmittel:', text:' vierzehn gefährliche sind weg, auch aus der Suche. Bärlauch, Giersch, Pilze und Fichtenspitzen tragen jetzt ihre Warnung.'},
-        {emoji:'❓', bold:'Quiz und Tagesfakten:', text:' neun Fragen sind berichtigt, 68 gefährliche Sätze erscheinen nicht mehr. Der Geruch gilt dort nicht mehr als Beweis für Bärlauch.'},
-      ]
-  },
-  {
-    v: 'v33.136', date: '23.12.2026',
-      headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
-      summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom, Werkzeugen für Bodentemperatur, Wasser, Klima, Wachstum, Nachbarn, Nährstoffe und Pilzdruck und Animationen aus Vorhersage und Sensordaten (docs/VORAUSSICHT.md), Überblick, Umsetzen und Jahr aus derselben Tagesrechnung, ein immer aktuelles 3D-Modell in „Mein Garten“, ein Gedächtnis je Garten, Angaben direkt vom Sensor und Tageswerte, die bleiben.',
-      user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
-      user_items: [
-        {emoji:'🎬', bold:'Simulation:', text:' dein Beet wächst in 3D durchs Jahr, vom Keimling bis zur Ernte. Die Sonne steht dort, wo sie an diesem Tag steht. Zoome bis zur einzelnen Tomate, sieh die Schatten, die Sonnenstunden und die Wurzeln im Boden.'},
-        {emoji:'🌡️', bold:'Sieh, was kommt:', text:' wie warm ist der Boden, wie viel Wasser fehlt, wer hilft wem? Jedes Werkzeug färbt dein Beet für jeden Tag des Jahres. Mit „Was wäre wenn“ probierst du einen heissen Sommer oder einen späten Frost aus.'},
-        {emoji:'📽️', bold:'Animationen:', text:' tippe eine an oder schreib, was du sehen willst, zum Beispiel „Zeig mir den Boden im April“. Mit Ort oder Sensor zeigt sie auch, was gemessen wurde und was die nächsten zwei Wochen bringen. Du kannst sie merken und als Video sichern.'},
-        {emoji:'🗓️', bold:'Überblick, Umsetzen und Jahr:', text:' jeder Schritt mit Datum, Jahr und Grund zum Abhaken, eine Zeitachse über den Jahreswechsel hinweg und eine ehrliche Aussicht, was dazwischenkommen kann.'},
-        {emoji:'🎯', bold:'Deine Wünsche zählen:', text:' schreib einfach „10 Tomaten, viel Salat, ohne Kürbis, wir haben einen Hund“. Du siehst sofort, was der Planer verstanden hat, und im Plan steht bei jedem Wunsch, ob er erfüllt ist und warum nicht.'},
-        {emoji:'🛡️', bold:'Allergien ernst genommen:', text:' „Allergie gegen Tomaten, Sellerie“ sperrt alles davon, auch die verwandten Sorten. Kennt der Planer ein Wort nicht, sagt er es oben im Plan. Prüfe bei einer Allergie trotzdem selbst.'},
-        {emoji:'📅', bold:'Nur was wirklich wächst:', text:' der Planer schlägt nur vor, was ab heute noch ins Beet kann. Deine Höhenlage und ein Gewächshaus verschieben die Termine. Was sich nicht verträgt, steht auseinander.'},
-        {emoji:'📐', bold:'Masse genau:', text:' die Beete liegen in deiner Form, auch L, rund oder selbst gezeichnet, mit Weg dazwischen. Passen 20 Zucchini nicht, sagt der Plan, wie viele passen. Boden, Klima, Höhe, Mulch und Giessweise ändern den Plan wirklich.'},
-        {emoji:'🔧', bold:'Anpassen mit einem Tipp:', text:' mehr, weniger, früher, später, austauschen, entfernen oder an einen anderen Platz schieben. Alles andere bleibt, wo es ist, und du kannst es rückgängig machen.'},
-        {emoji:'🧊', bold:'Dein Garten in 3D:', text:' in „Mein Garten“ steht jetzt immer ein aktuelles Modell mit genau deinen Pflanzen, so gross, wie sie heute etwa sind. Stell Haus, Bäume und Wege dazu, sieh ihren Schatten, und hake Fälliges direkt darin ab.'},
-        {emoji:'🧠', bold:'Einmal sagen reicht:', text:' der Planer merkt sich deine Angaben am Garten und zeigt, woher er sie hat. Hängt ein Sensor am Garten, kommen Bodenfeuchte, Licht und pH von dort, und die Tageswerte bleiben über Jahre gespeichert. Der Entwurf rechnet beim Tippen mit.'},
-        {emoji:'⚡', bold:'Auch ohne KI und ohne Empfang:', text:' der Plan steht sofort. Die KI schaut nur noch drüber und gibt Tipps.'},
-      ]
-  },
-  {
-    v: 'v33.135', date: '23.12.2026',
-      headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
-      summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
-      user_summary: 'Viele Arten haben jetzt ein echtes Foto, mit Namen der Person, die es aufgenommen hat.',
-      user_items: [
-        {emoji:'📷', bold:'Echte Fotos:', text:' bei 1\'737 Artnamen steht im Artendetail ein Foto aus der Natur, kein erzeugtes Bild.'},
-        {emoji:'🔎', bold:'Beim Vergleichen:', text:' dieselben Fotos stehen auch im Vergleich nach einem Scan, neben deinem Bild.'},
-        {emoji:'⚠️', bold:'Kein Beleg:', text:' ein ähnliches Foto beweist nicht, dass dein Fund dieselbe Art ist. Iss nichts, was nur nach einem Foto passt.'},
-      ],
-  },
-  {
-    v: 'v33.134', date: '23.12.2026',
-      headline: 'Der Scan-Chat nennt die giftigen Verwechslungen deines Scans, und ohne Einblick geht Linas Warnzeile zu deinem Scan nicht an die KI',
-      summary: 'Scan-Chat (Brett 0afbc6d8): nach einem gezeigten Scan setzt er über eine Zusage dieselbe Zeile wie Lina („Dein Scan (…) kann mit … verwechselt werden:“ und die Warnung), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht. Lina ohne Einblick (Brett 6fc5cd2e): eine Zeile über der Antwort, die den Scan nennt, steht nur noch auf dem Bildschirm; Verlauf, Spiegel und gespeichertes Gespräch tragen den Text der KI allein, die nächste Frage geht ohne sie an die KI. Mit Einblick und ohne Scan bleibt alles wie vorher.',
-      user_summary: 'Fragst du im Scan-Chat, ob du eine gescannte Pflanze essen kannst, und die KI sagt ja, nennt der Chat jetzt wie Lina die giftigen Pflanzen, mit denen dein Scan verwechselt werden kann. Hast du Lina den Einblick in deine Daten entzogen, geht dein Scan auch nicht über eine Warnzeile an die KI.',
-      user_items: [
-        {emoji:'💬', bold:'Scan-Chat:', text:' sagt die KI nach einem Scan, du könntest die Pflanze essen, steht darüber jetzt dieselbe Warnung wie bei Lina: mit welchen giftigen Pflanzen dein Scan verwechselt werden kann.'},
-        {emoji:'🔒', bold:'Einblick aus:', text:' eine Warnzeile, die deinen Scan nennt, steht nur auf deinem Bildschirm. Mit der nächsten Frage geht sie nicht an die KI.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90943,7 +91413,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.153';
+var GS_VERSION = 'v33.157';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -99368,6 +99838,7 @@ function gsOnLogout() {
       try { localStorage.removeItem('gs_sync_dirty_at_' + sc); } catch(_){}
       try { localStorage.removeItem('gs_sync_synced_at_' + sc); } catch(_){}
     });
+    localStorage.removeItem('gs_sync_basis_state'); window._gsStateKopf = null; window._gsStateNichtAngekommen = null;   // Scheibe 4
   } catch(_){}
   localStorage.removeItem(GS_ONBOARDING_KEY);
   localStorage.removeItem(GS_GUEST_MODE_KEY);
@@ -99526,6 +99997,7 @@ var GS_USER_KEYS = [
   'gs_xp','gs_xp_total','gs_login_streak','gs_last_login','gs_action_counts',
   'gs_dq_archive','gs_dq_stats','gs_quiz_points','gs_quiz_streak','gs_quiz_lastday',
   'gs_kal_filter',    // v33.35: was der Kalender zeigt — eine Wahl der Person
+  'gs_sync_basis_state',   // Scheibe 4: der gemeinsame Stand mit der Cloud (Pruefsummen)
   'gs_dq_training',   // v33.28: der Lernstand der Lernkarten
   'gs_sync_klemmt_tag',   // v33.46: die Tages-Sperre der Klemm-Meldung - geht mit dem Konto
   'gs_notif_state','gs_lux_calib','gs_lux_calib_points','gs_light_pro10_latest',
@@ -99653,6 +100125,8 @@ var GS_ABMELDEN_ANZEIGEN = { 'compose-avatar': '🌱' };
 var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage'];
 
 function _gsAbmeldenFenster(){
+  // Das Karten-Popup ist weder Dialog noch fest: eigene Zeile (Ampel-Antwort, getippter Punkt).
+  try { if (typeof gsMap !== 'undefined' && gsMap) gsMap.closePopup(); } catch(_){}
   // 1. Die drei Familien, die auch gsZurueck kennt: dynamische Dialoge (ueber ihren eigenen
   //    Abbrechen-Knopf — ein wartendes gsPromptModal/gsConfirmModal loest mit null/false auf),
   //    gestapelte Fenster (.open entfernen; sbLogout setzte bisher nur display:none, die Klasse
@@ -99939,6 +100413,7 @@ function _gsBlobStempelMerken(uid, sc, antwort) {
     window._gsBlobStempel[sc] = (antwort && !antwort.error && Array.isArray(antwort.data))
       ? (z ? (z.updated_at ? String(z.updated_at) : null) : 'keine') : null;
     if (window._gsEigenerPush) window._gsEigenerPush[sc] = null;
+    if (sc === 'state') window._gsStateKopf = { uid: uid, ts: window._gsBlobStempel[sc] };   // Scheibe 4: der Stempel, unter dem der naechste Push gilt
   } catch(_){}
 }
 // Ob ein Neben-Abruf (Tagebuch, Ernte, Scans, Einstellungen, Rolle) LESBAR war — nur ein voller Durchgang, in dem
@@ -100287,7 +100762,9 @@ async function gsSyncUserDataOnLogin(anlass){
         var _sOver = _shouldOverwriteLocal('state', sUpdated);
         var _sBlind = false;
         try { _sBlind = !_sOver && !!sUpdated && !!(gsCloudSync.localDirtyAt && gsCloudSync.localDirtyAt('state')) && !localStorage.getItem('gs_sync_synced_at_state'); } catch(_){}
-        if (_sOver || _sBlind) {
+        // Scheibe 4: ungesendet UND die Basis bekannt → je Feld drei Wege (_gsDreiWege); der Stand geht danach hoch.
+        var _sBasis = _gsStandLesen(), _sDrei = !_sOver && !_sBlind && !!sUpdated && !!_sBasis;
+        if (_sOver || _sBlind || _sDrei) {
           // Setze JEDEN bekannten Key zurück in localStorage (für Cross-Device-Sync)
           var stateMap = {
             // v31.14: gs_streak / gs_streak_sig / gs_streak_stamp /
@@ -100338,6 +100815,12 @@ async function gsSyncUserDataOnLogin(anlass){
           if (sd.user_location && !(window.gsIstOrtsFallback && window.gsIstOrtsFallback(sd.user_location))) stateMap['gs_user_location'] = sd.user_location; /* v33.58 · P1-9 */
           if (sd.sae_search) stateMap['gs_sae_search'] = sd.sae_search;
           if (sd.sae_cat) stateMap['gs_sae_cat'] = sd.sae_cat;
+          // Die drei UI-Werte gehen beim Zusammenfuehren denselben Weg; beim Uebernehmen schreibt sie der Block unten.
+          if (_sDrei && sd.ui && typeof sd.ui === 'object') {
+            if (sd.ui.dark != null) stateMap['gs_dark'] = String(sd.ui.dark);
+            if (sd.ui.theme_color) stateMap['gs_theme_color'] = sd.ui.theme_color;
+            if (sd.ui.lang) stateMap['gs_lang'] = sd.ui.lang;
+          }
           // v30.42 FIX (G.7): Wissen-Lesefortschritt MERGEN (additive Kapitel-Flags nie überschreiben)
           if (sd.wissen_read && typeof sd.wissen_read === 'object') {
             try { var _wr = JSON.parse(localStorage.getItem('gs_wissen_read')||'{}');
@@ -100357,6 +100840,10 @@ async function gsSyncUserDataOnLogin(anlass){
           // gepullten Daten bei JEDEM Pull-Tick.
           var _prevPullState = window._gsSyncPullInProgress;
           window._gsSyncPullInProgress = true;
+          // Die neue Basis ist der Stand der Cloud — fuer ein Feld, dessen Wert der Speicher ABLEHNTE, bleibt die alte:
+          // sonst saehe der fehlende Eintrag beim naechsten Mal aus, als haette die Person ihn hier entfernt.
+          var _neuBasis = _gsStandAusBlob(sd), _abgelehnt = 0;
+          var _behalteBasis = function (kk) { _abgelehnt++; if (_sBasis && _sBasis[kk] !== undefined) _neuBasis[kk] = _sBasis[kk]; else delete _neuBasis[kk]; };
           try {
             for (var k in stateMap) {
               if (Object.prototype.hasOwnProperty.call(stateMap, k)) {
@@ -100387,9 +100874,14 @@ async function gsSyncUserDataOnLogin(anlass){
                   } catch(_){}
                 }
                 if (_sBlind) { v = _gsStateMischen(k, v); if (v === undefined) continue; }
+                if (_sDrei && k !== 'gs_wissen_read') {   // der Lesefortschritt ist oben schon vereinigt
+                  var _reg = GS_SPEICHER[k]; if (!_reg || _reg.hinweg === false) continue;
+                  var _hier = _gsStandWert(localStorage.getItem(k)), _gilt = _gsDreiWege(_hier, _gsStandWert(v), _sBasis[k], _reg);
+                  if (_gsKanon(_gilt) === _gsKanon(_hier)) continue;
+                  if (_gsKanon(_gilt) !== _gsKanon(_gsStandWert(v))) v = _gilt;   // sonst der Wert der Cloud, in seiner Form
+                }
                 try {
-                  if (typeof v === 'string') localStorage.setItem(k, v);
-                  else localStorage.setItem(k, JSON.stringify(v));
+                  if ((typeof v === 'string' ? localStorage.setItem(k, v) : localStorage.setItem(k, JSON.stringify(v))) === false) _behalteBasis(k);
                 } catch(_){}
               }
             }
@@ -100399,6 +100891,10 @@ async function gsSyncUserDataOnLogin(anlass){
             // und der State-Push trug den Verlust in die Cloud. Derselbe Stand wie nach einem
             // Neuladen: die Variable liest, was jetzt im Speicher steht.
             try { favs = safeGetItem('ps_favs', []); if (!Array.isArray(favs)) favs = []; } catch(_){}
+            // Scheibe 4: Rezept-Favoriten und Suchverlauf haben denselben Spiegel — der naechste Stern schrieb sonst die alte
+            // Liste zurueck, und mit der Basis gaelte das, was das andere Geraet dazutat, als hier entfernt.
+            try { _recipeFavs = _gsListeLesen('gs_recipe_favs', true) || []; } catch(_){}
+            try { _gsRecentSearches = (_gsListeLesen('gs_recent_searches', true) || []).filter(function (x) { return typeof x === 'string'; }); } catch(_){}
             // #360 (N5): eine Wahl vom anderen Geraet steht danach auch am Schalter, nicht nur im Speicher
             try { if (typeof _gsPushSettingsSpiegeln === 'function') _gsPushSettingsSpiegeln(); } catch(_){}
             try { var _mv = safeGetItem('ps_votes', {}); myVotes = (_mv && typeof _mv === 'object' && !Array.isArray(_mv)) ? _mv : {}; } catch(_){}
@@ -100407,7 +100903,7 @@ async function gsSyncUserDataOnLogin(anlass){
             try { if (typeof window._gsStreakApplyCloud === 'function') window._gsStreakApplyCloud(sd); } catch(_){}
             try { if (typeof window._gsLoginStreakApplyCloud === 'function') window._gsLoginStreakApplyCloud(sd); } catch(_){}
             // UI prefs
-            if (sd.ui && !_sBlind) {
+            if (sd.ui && !_sBlind && !_sDrei) {
               if (sd.ui.dark != null) try { localStorage.setItem('gs_dark', String(sd.ui.dark)); } catch(_){}
               if (sd.ui.theme_color) try { localStorage.setItem('gs_theme_color', sd.ui.theme_color); } catch(_){}
               if (sd.ui.lang) try { localStorage.setItem('gs_lang', sd.ui.lang); } catch(_){}
@@ -100415,7 +100911,11 @@ async function gsSyncUserDataOnLogin(anlass){
           } finally {
             window._gsSyncPullInProgress = _prevPullState; // v29.28: vorigen Wert wiederherstellen
           }
-          if (_sBlind) {
+          // Zusammengefuehrt, aber nicht alles angekommen (voller Speicher): der state-Blob geht erst hoch, wenn es gelang —
+          // er truege sonst den alten Wert ueber den, den das andere Geraet eingetragen hat (_flush fragt danach).
+          window._gsStateNichtAngekommen = (_sDrei && _abgelehnt > 0) ? uid : null;
+          _gsStandSchreiben(_neuBasis);
+          if (_sBlind || _sDrei) {
             // gemischt, nicht uebernommen: der Stand bleibt ungesendet und geht nach dem Abgleich hoch
             window._gsStateRepairNeeded = false;
             try { gsCloudSync.markDirty('state'); } catch(_){}
@@ -100638,6 +101138,17 @@ window.gsCloudSync = (function(){
   var debounceTimer = null;
   var inFlight = false;
   var nochmal = false;   // v33.65: ein Flush traf auf einen laufenden
+  var konflikt = null, konflikte = 0;   // Scheibe 4: die state-Zeile traegt einen fremden Stempel (uid) · wie oft in Folge
+  // Zuerst lesen und zusammenfuehren, dann schiebt der Abgleich selbst nach. Zweimal in Folge, danach wartet der naechste
+  // Takt: zwei Geraete, die einander staendig ueberholen, sollen keine Schleife bilden. Vorgemerkt bleibt es in jedem Fall.
+  function _nachKonflikt() {
+    var wer = konflikt; konflikt = null;
+    if (!wer || ++konflikte > 2) return;
+    setTimeout(function () {
+      if (_uid() !== wer || !_canPush() || typeof window.gsSyncUserDataOnLogin !== 'function') return;
+      Promise.resolve(window.gsSyncUserDataOnLogin({ ruhig: true })).catch(function () {});
+    }, 0);
+  }
 
   function _getDirty(){ try { return JSON.parse(localStorage.getItem(DIRTY_KEY) || '{}'); } catch(_){ return {}; } }
   function _setDirty(d){ try { localStorage.setItem(DIRTY_KEY, JSON.stringify(d)); } catch(_){} }
@@ -100753,7 +101264,7 @@ window.gsCloudSync = (function(){
         // keinen LEEREN State-Blob pushen — sonst überschreibt ein frisches Gerät die Cloud-Achievements/
         // Favs/Streak/Quiz mit Leerwerten (Datenverlust). 19.11.2026: auch keinen gefuellten — ein
         // frisches Geraet mit EINEM neuen Favoriten ersetzte sonst die zwanzig der Cloud (_gelesen oben).
-        if (!_gelesen('state')) {
+        if (!_gelesen('state') || (window._gsStateNichtAngekommen && window._gsStateNichtAngekommen === _uid())) {
           stillDirty.state = d.state; // dirty behalten → nach dem Pull erneut versuchen
         } else {
           _auftraege.push({ scope: 'state', p: _pushBlob('user_app_state', _buildStateBlob(), sync) });
@@ -100821,6 +101332,7 @@ window.gsCloudSync = (function(){
     } finally {
       inFlight = false;
       if (nochmal) { nochmal = false; flushDebounced(); }
+      if (konflikt) _nachKonflikt();
     }
   }
 
@@ -100955,7 +101467,25 @@ window.gsCloudSync = (function(){
     // der Body sendet kein id → frische UUID → kein Match → plain INSERT → 409 auf user_id-UNIQUE.
     // Folge: nach dem ERSTEN Insert syncten Pflanzen/Garten NIE mehr (returning user). user_app_state
     // hat user_id ALS PK (lief schon) — on_conflict=user_id ist dort ebenfalls korrekt.
-    var url = '/rest/v1/' + table + '?on_conflict=user_id';
+    var url = '/rest/v1/' + table + '?on_conflict=user_id', methode = 'POST', prefer = 'resolution=merge-duplicates,return=minimal';
+    // Scheibe 4: der state-Blob ERSETZT die Zeile — also nur, wenn sie noch die ist, die dieses Geraet gelesen oder selbst
+    // geschrieben hat. Traegt sie einen anderen Stempel, hat ein anderes Geraet geschrieben: das PATCH trifft 0 Zeilen, der
+    // Stand bleibt vorgemerkt, und der Abgleich fuehrt zuerst zusammen (_nachKonflikt). Ohne bekannten Stempel wie bisher.
+    var kopf = (table === 'user_app_state') ? window._gsStateKopf : null;
+    var bedingt = !!(kopf && kopf.uid === uid && kopf.ts && kopf.ts !== 'keine');
+    if (bedingt) {
+      // Den neuen Stempel setzt der SERVER (Trigger user_app_state_set_updated_at) — er kommt mit der Antwort. Geht sie
+      // verloren, gilt die eigene Zeile als fremd: ein Zusammenfuehren mehr, nichts geht verloren.
+      url = '/rest/v1/' + table + '?user_id=eq.' + uid + '&updated_at=eq.' + encodeURIComponent(kopf.ts) + '&select=updated_at';
+      methode = 'PATCH'; prefer = 'return=representation';
+    }
+    var _angenommen = function (zeilen) {
+      if (table !== 'user_app_state') return true;
+      if (bedingt && Array.isArray(zeilen) && !zeilen.length) { konflikt = uid; return false; }
+      konflikte = 0;
+      window._gsStateKopf = { uid: uid, ts: (Array.isArray(zeilen) && zeilen[0] && zeilen[0].updated_at) || pushTs };
+      return true;
+    };
     // v24.23: bei Erfolg speichern wir den Push-Timestamp + clearen den dirty-Marker
     var scope = (table === 'user_plants') ? 'plants' : (table === 'user_gardens' ? 'garden' : (table === 'user_app_state' ? 'state' : null));
     var _dirtyAtVorher = null;
@@ -100965,6 +101495,7 @@ window.gsCloudSync = (function(){
       // v33.104: dieses Geraet hat die Zeile selbst geschrieben — der naechste Stempel ist „anders“, aber nicht fremd
       try { if (!window._gsEigenerPush) window._gsEigenerPush = {}; window._gsEigenerPush[scope] = pushTs; } catch(_){}
       try { localStorage.setItem('gs_sync_synced_at_' + scope, pushTs); } catch(_){}
+      if (scope === 'state') try { _gsStandSchreiben(_gsStandAusBlob(data)); } catch(_){}   // Scheibe 4: ab hier gemeinsam
       // v33.65: nur wegraeumen, was dieser Push wirklich gesendet hat — eine spaetere Aenderung bleibt vorgemerkt
       try { if (localStorage.getItem('gs_sync_dirty_at_' + scope) === _dirtyAtVorher) localStorage.removeItem('gs_sync_dirty_at_' + scope); } catch(_){}
     };
@@ -100988,12 +101519,12 @@ window.gsCloudSync = (function(){
           return false;
         }
         var _res = await fetch(supaUrl + url, {
-          method: 'POST',
+          method: methode,
           headers: {
             'Content-Type':'application/json',
             'apikey': key,
             'Authorization': 'Bearer ' + token,
-            'Prefer':'resolution=merge-duplicates,return=minimal'
+            'Prefer': prefer
           },
           body: body,
           keepalive: true
@@ -101011,17 +101542,20 @@ window.gsCloudSync = (function(){
         // Der Erfolgs-Stempel von A gehoert nicht in den Speicher der naechsten Person — er
         // entschiede dort ueber Last-Write-Wins beim Pull von B.
         if (_gsPersonAnders(uid)) return false;
+        var _zeilen = null;
+        if (bedingt) { _zeilen = await _res.json(); if (_gsPersonAnders(uid)) return false; }
+        if (!_angenommen(_zeilen)) return false;
         _markSuccess();
         return true;
       } catch(_){ return false; }
     }
     try {
       var r = await sbFetch(url, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+        method: methode,
+        headers: {'Content-Type':'application/json','Prefer': prefer},
         body: body
       });
-      var ok = !!(r && !r.error);
+      var ok = !!(r && !r.error) && _angenommen(r.data);
       if (ok) _markSuccess();
       return ok;
     } catch(_){ return false; }
@@ -107282,6 +107816,8 @@ async function gsLinaSend(){
         else if (_scanEben) _warn = _gsLinaScanZusatzWarnung(text, reply, _scanEben, true, _vorherFrage, _treffer);
         if (_warn) _warnScan = true;
       }
+      // v33.154 (brett dc96): zuletzt die zweite Lesung — die Antwort nennt die gescannte Art oder ihre Verwechslung beim Namen, oder sie bestreitet die giftige
+      if (!_warn && (_scanBezug || _scanEben) && typeof _gsLinaScanNachlesen === 'function') { _warn = _gsLinaScanNachlesen(text, reply, _scanBezug ? _scanBezug.r : _scanEben, !_scanBezug, _vorherFrage, _treffer, !!window._gsLinaNotfallHinweis); if (_warn) _warnScan = true; }
       // brett 87bd14a8: der Tier-Durchgang — sagt die Antwort einem Tier etwas zu (_gsTierZusage), steht eine Zeile darüber: bei einer
       // Art der Liste ab Stufe 3 (Frage, Scan, der zusagende Satz) „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst
       // der Satz, dass die App das für Tiere nicht prüft. Er fügt hinzu, nie nimmt er weg; neben der Notfall-Zeile schweigt er. Ohne
@@ -112572,7 +113108,7 @@ function showLegalTab(tab) {
       '<h4 style="color:var(--g-dark);">Welche Daten wir bearbeiten</h4>' +
       '<p><strong>Kontodaten:</strong> Name, E-Mail · gespeichert bei Supabase (EU-Rechenzentrum), Passwort nur als Hash · Zweck: Kontoverwaltung<br>' +
       '<strong>Nutzungsdaten:</strong> nur mit deiner Zustimmung (Einstellungen › Datenschutz &amp; Daten, Vorgabe aus) — und dann nur benannte Ereignisse ohne Fotos, Standort oder Pflanzennamen; Fehlerberichte mit Konto-Bezug gehen ebenfalls nur mit Zustimmung. Beides ist pseudonym, nicht anonym: es trägt die Kennung deines Kontos<br>' +
-      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse<br>' +
+      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse. «Darf ich hier sammeln?» auf der Karte: nur auf deinen Knopfdruck geht der angetippte Punkt genau (nicht gerundet) an swisstopo, um die Schutzgebiete dort nachzuschlagen (keine Konto-Daten)<br>' +
       '<strong>Pflanzenfotos:</strong> gehen für die Bestimmung an den KI-Dienst (Anthropic, USA), zusammen mit deinem ungefähren Standort (auf rund 100 m gerundet), und werden mit deinem Scan in deinem Konto gespeichert, bis du den Scan löschst. Vor dem Hochladen entfernt die App die Metadaten der Datei (GPS, Gerät, Aufnahmezeit). Mit einem eigenen Anthropic-Schlüssel geht die Anfrage direkt von deinem Gerät an Anthropic, ohne unseren Server<br>' +
       // Lina · Einblick: derselbe Inhalt wie privacy.html §3, zweiter Absatz.
       '<strong>Fragen an Lina:</strong> mit deiner Frage gehen die Angaben an den KI-Dienst (Anthropic, USA), die Lina für eine passende Antwort braucht: die Namen deiner Pflanzen, Gärten und Pflanzungen, fällige Aufgaben, die letzten Tagebuch-Einträge der Pflanze, nach der du fragst, die Wettervorhersage für deinen gewählten Ort mit dessen Namen, deine letzten Scans, die Namen deiner Karten-Funde und Messwerte deiner Geräte. Fotos und Koordinaten gehen dabei nicht mit. Den Einblick in Pflanzen, Gärten, Tagebuch, Wetter und Funde kannst du im Lina-Fenster ausschalten<br>' +

@@ -35,6 +35,8 @@ gsLinaSend()                                index.html, grep "async function gsL
  │                                         mit Bezug oder Scan von eben — stimmt die Antwort dem Essen zu (_gsLinaBejahtVerzehr), kommen
  │                                         die giftigen Verwechslungen des Scans (_gsLinaScanVerwSatz) und das Urteil der Karte darueber
  │                                         (_gsLinaScanUrteil → _gsGegenprobeVerzehr), wenn es keine Zustimmung ist; nur hinzufuegen
+ │    └─ _gsLinaScanNachlesen(…)         v33.154 (dc96), ganz zuletzt: fanden alle nichts, dieselben noch einmal mit „das“ statt dem
+ │                                         Namen der gescannten Art oder ihrer Verwechslung, und wenn die Antwort die giftige Art bestreitet
  ├─ _gsLinaKarteBauen(aktion, frage)         die fuenf Karten-Werkzeuge (Lina 16): eine KARTE unter der Antwort — oder eine Rueckfrage
  │    └─ gsLinaKarteTun(mi, wahl, nr)        erst der Tipp schreibt: Person, Gespraech, Karte, Stand geprueft → EIN Schreiber, EIN Satz
  └─ gsLinaDispatch(aktion)                   EINE Textzeile am Antwortende, Whitelist, die aelteren Schreib-Tools nach gsConfirmModal
@@ -317,10 +319,27 @@ fanden und kein Notfall-Satz dasteht (der sagt schon, was zu tun ist):
   selbst davon spricht. Ein Satz ueber Geschmack oder Kueche (`GS_LINA_KUECHE`, ganze Woerter, fuenf Sprachen, ohne Gartenwoerter
   wie „Kueche“, „Tee“, „Salat“, ohne Saetze ueber Tiere, denen es schmeckt) wird gelesen wie die erste Antwort auf „Kann ich das
   essen?“ — mit „Ja,“ davor; die Verneinung und das Giftwort liest die Basis selbst. Hoechstens `GS_LINA_KUECHE_SAETZE_MAX` Saetze.
+- **Beim Namen genannt** (seit v33.154, brett dc96): Nennt die Antwort eine Art beim Namen, gilt die Zusage fuer die Basis nur ihr. Nach
+  einem Heidelbeer-Scan warnte „Den kannst du ernten und essen“ vor der Tollkirsche, „Heidelbeere kannst du …“ nicht, und nach der giftigen
+  Herbstzeitlose blieb „Bärlauch kannst du jetzt ernten und essen.“ still. Darum eine zweite Lesung mit „das“ statt dem Namen
+  (`_gsLinaScanNameDas`): die Namen der gescannten Art und der Arten, die der Scan als Verwechslung nennt. Stehen bleiben jeder
+  andere Name und ein Satz, der auch die Giftpflanze nennt: Den liest die Basis selbst. Ein Name zaehlt auch gebeugt („der Grüne Knollenblätterpilz“, `_gsLinaNameRx`). Sie laeuft GANZ ZULETZT, in Lina und im Scan-Chat (`_gsLinaScanNachlesen`): dieselben
+  Durchgaenge noch einmal mit `zweite`. Frueher in der Kette ersetzte sie den Wortlaut einer Warnung, die es schon gab. *(scan_check GN1, GN2)*
+- **Den Namen verneinen ist kein Nein zum Essen** (seit v33.154): „Das ist keine Herbstzeitlose, den kannst du jetzt ernten und essen.“ las die
+  Basis als Nein, weil im Satz „keine“ steht. Dieselbe zweite Lesung macht aus drei Formen „das“: „das ist (sicher) keine T“, „keine T, sondern …“ und
+  „nicht mit der T verwechseln:“ (`leugnet`, auch mit dem kurzen Namen „Knollenblätterpilz“). „Iss keine T!“ bleibt ein Nein.
+- **Die giftige Art bestreiten** (seit v33.154): Zeigt der Scan eine giftige Art (Stufe ab 3) und die Antwort sagt „Das ist keine Herbstzeitlose, es ist
+  Bärlauch, aber prüf den Geruch“, steht die Warnung da (`_gsLinaBestreitetScan`): Die vorsichtigere Angabe gewinnt, sichtbar. Noetig ist neben der
+  Verneinung die harmlose Verwechslung beim Namen, ein Wort vom Verwenden (essen, ernten, Pesto, Tee, roh …) oder eine Entwarnung („harmlos“,
+  „ungiftig“). „… das ist ein Zierlauch im Beet“ bleibt still, ebenso „iss es trotzdem nicht“ und jede Verneinung nach einem harmlosen Scan. Den
+  Wortlaut der Warnung liefert die Basis fuer die gescannte Art. *(scan_check GN3)*
 - **Verwechslungen:** `_gsLinaScanVerwSatz` — der Satz der Basis ueber die giftigen Verwechslungen (ab Stufe 3), an einer festen
   Zusage gelesen; genannt wird die gefaehrlichste. „Dein Scan (…) kann mit … verwechselt werden:“. Ein Pilz ist kein Doppelgaenger
   einer Pflanze (`_gsLinaScanVerwPilzWeg`, dieselbe Regel wie `_gsSammelSicher`): kennt die Liste den Scan als Pflanze, faellt ein Pilz
   aus ihren Texten weg (der Familien-Zug zog aus „Gemeiner Beifuss“ den Beifuss-Ritterling), eine Moeglichkeit der KI nie.
+- **Die Umkehrung** (seit v33.154): Ist die gescannte Art GIFTIG, gehoert auch dazu, wer SIE nennt (`_gsLinaVerwUmkehr`, nur in
+  der zweiten Lesung: `_gsLinaScanVerwechslung(r, true)`). Von 307 Paaren aus einer giftigen und einer harmlosen Art stehen 249 nur bei der harmlosen: Der Giersch nennt den
+  Schierling, der Gefleckte Schierling den Giersch nicht. Fuer harmlose Scans gilt sie nicht.
 - **Urteil der Karte:** `_gsLinaScanUrteil` → `_gsGegenprobeVerzehr`, mit der Gegenprobe der Karte, wenn sie fuer diesen Scan
   lief, sonst mit der bestaetigenden (der mildesten — Lina sagt nie mehr als die Karte). Steht da, wenn es keine Zustimmung ist:
   Pilzkontrolle, Fachperson, nicht essbar, nicht gegengeprueft. Ohne Namen UND ohne Moeglichkeiten keine Zeile (wie der Bezug).
@@ -504,12 +523,16 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
    hochdeutsches Wort ist („Kindel", „Haelfte"), steht in `fest` und bleibt stehen. **Ein Klang ist keine Bedeutung:** „Koerbli" klang wie
    „chörble" (erbrechen), „Pilz im Koerbli" brachte SOFORT 145. Darum hat die Verkleinerung „-li" ein eigenes Zeichen, zwei Eintraege mit
    demselben Klang und verschiedener Bedeutung heben sich auf, und Alltagswoerter mit dem Klang eines Zeichens („Raecheli", „Schwiz", „Plaetzli")
-   stehen in `fest`. Wer ein Wort aufnimmt, sieht in N1f, welches Alltagswort dadurch ein anderes wird (Liste `alltag`). Dazu Rauch und Gas, Medikamente, Knopfbatterien,
+   stehen in `fest`. Wer ein Wort aufnimmt, sieht in N1f, welches Alltagswort dadurch ein anderes wird (Liste `alltag`). „Pizza" wurde bis v33.155 zu „Pilz": „Nach dr Pizza isch mer schlächt" brachte SOFORT 145, derselbe Satz auf Hochdeutsch nichts.
+   Auch eine richtige Uebersetzung kann einen Satz LEISER machen („Mugga" ist eine Muecke, und die ist bei den Stichen ausgenommen): `node scripts/_notfall_matrix.js <Vorgaenger.html> woerter <neu.html>` findet es. Dazu Rauch und Gas (seit v33.155 auch nach einem Brand), Medikamente, getrunkene Farbe, Knopfbatterien,
    Putzmittel auf der Haut. **Ein Zeichen neben einem Giftnamen ist noch kein Notfall** („Ich habe Kopfweh, wann schneide ich die Eibe?"):
    Es braucht `r.ausgesetzt` (angefasst, verwechselt, im Tee, gespritzt …).
    **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich
    allein ist nie dringend; dazu gehoert ein Zeichen fern vom Stich (Hals, Gesicht, Zunge, Luft, Kreislauf, Quaddeln), ein Stich IM Mund oder
-   viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. **Den Satz schreibt `_gsNotfallSatz(frage)`, fuer alle drei Chats**: Vergiftung
+   viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. Seit v33.155 zaehlt **ein Biss wie ein Stich**
+   (`r.biss`: Spinne, Ameise, Hund, „etwas im Gras"), ebenso Skorpion und Qualle. „In den Pilz gebissen" ist keiner: Etwas muss gebissen HABEN. Oertlich rot
+   und dick, ein roter Ring oder Fieber nach einer Zecke bringen keine Nummer; das gehoert in die Arztpraxis (`r.zeckeSchwer`: Schuettelfrost, Schwindel,
+   Verwirrung, Flecken am Koerper). **Den Satz schreibt `_gsNotfallSatz(frage)`, fuer alle drei Chats**: Vergiftung
    145, Stich oder Biss 144, beim Tier die Tierarztpraxis; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer ein Wort ergaenzt,
    schreibt zuerst harmlose Saetze MIT diesem Wort: „punto" ist auch ein Punkt, „picado" gehackt, „a bit" ein bisschen.
    **3c · Jeder Weg, auf dem jemand frei mit der KI spricht, kennt den Notfall und die Gift-Gegenprobe** („N1h", seit v33.151): Lina, Scan-Chat und der
@@ -517,7 +540,8 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
    fuer Wege ohne Scan und Gespraech). N1h liest alle Funktionen mit `callAI`/`callVisionAI` aus der Seite: Eine neue ist rot, bis sie eingeordnet ist.
    **3d · Die KI darf einen Notfall melden** (seit v33.152, „NM1"–„NM9"): `GS_NOTFALL_MARKE_SATZ` steht in den System-Texten von Lina, Scan-Chat und
    Sprachmodus und sagt, wann sie mit `[[NOTFALL]]` beginnt und wann nicht. `_gsNotfallMarke(antwort)` → `{text, notfall}` ist der EINE Leser, direkt
-   nach `callAI`. Die Marke fuegt nur hinzu: denselben Block wie bei „dringend" (`_gsNotfallSatz(frage, true)`), sonst nichts. Sie gilt nur aus
+   nach `callAI`; er kennt sie auch umbrochen, mit unsichtbaren Zeichen, mit vollbreiten Klammern und am Ende abgeschnitten („[[NOTF“, seit v33.154).
+   Die Marke fuegt nur hinzu: denselben Block wie bei „dringend" (`_gsNotfallSatz(frage, true)`), sonst nichts. Sie gilt nur aus
    der Antwort der KI und nur am Anfang; Zeilen der Person und Namen gehen ohne sie in einen Prompt (`_gsOhneNotfallMarke`, `_gsScanKiText`). Wer
    einen neuen Weg baut, der eine Antwort zeigt, speichert oder laedt, traegt ihn als Fall ein. Ob die echte KI die Marke setzt, misst kein Pruefstand.
    Zwischen Marke und Block steht eine Wand im Code: `_gsNotfallVonKi(frage, verlauf)` gibt '' zurueck, wenn die Nachricht und die vier davor SICHER

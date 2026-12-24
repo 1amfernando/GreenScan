@@ -30,6 +30,62 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.137', date: '23.12.2026',
+      headline: 'Pilz-Rezepte mit genug Garzeit, und jeder essbare Pilz nennt die Pilzkontrolle',
+      summary: 'Sicherheit: Alle Pilz-Rezepte garen jetzt mindestens 15 Minuten (BfR 27/2026; BLV: keine rohen Pilze essen), Parasol 20 (Verordnung VLpH, Anhang 4), Morcheln 20 (Tox Info Suisse) und gemischte Pilze vorsichtshalber ebenfalls 20; das Trocknen nennt die Zeit für danach. Vorher garten 38 von 46 zu kurz oder nannten keine Zeit, fünf davon liessen die Pilze roh, und eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Wer je ein Rezept gespeichert hatte, behielt auf seinem Gerät die alten Fassungen: Eingebaute Rezepte kommen jetzt immer aus der App, eigene Änderungen bleiben. Artenseite: Bei jedem Pilz, den die App als essbar zeigt, stehen jetzt Garzeit und Pilzkontrolle; bei 160 von 362 fehlte dort ein brauchbarer Hinweis. Auf 319 von 329 Seiten giftiger Arten stand keine Notrufnummer; jetzt steht auf jeder die 145 von Tox Info Suisse. Parasol, Safranschirmling, Perlpilz, Hexenröhrling und Rotstieliger Ledertäubling brauchen 20 Minuten, bei den ersten zwei gehört nur der Hut in die Pfanne. Artenliste: 240 Einträge berichtigt, davon 175 Pilze. 82 essbare Pilze nennen den giftigen Doppelgänger jetzt in der Warnung, zehn rieten zum Rohessen. Vor einem tödlichen Doppelgänger warnt dieselbe Wildart jetzt auf jeder Seite: Pfifferling, Champignon, Schafgarbe und Heidelbeere nannten ihn in einem Eintrag, im nächsten stand „keine bekannten Risiken“. Fichte und Tanne warnen neu vor der tödlichen Eibe, beim Bärlauch steht jetzt, dass der Geruch nichts beweist, und Doldenblütler unterscheiden giftig und tödlich. Dazu zwölf Pestos (Botulismus) und neun Quizfragen, vier davon hatten zwei richtige Antworten. Datenbank (ungeprüfte Entwürfe): Vierzehn gefährliche Rezepte und Heilmittel zeigt die App nicht mehr, darunter Alpenveilchen-Saft als Nasentropfen und eine Marmelade aus Maiglöckchen-Früchten, auch nicht in der Suche oder aus dem Speicher alter Geräte. 209 weitere tragen jetzt die Warnung der Artenliste zu ihren Pflanzen, bisher war es keins; Pilz-Rezepte nennen Garzeit und Pilzkontrolle, Pestos den Botulismus. Elf Pilz-Rezepte stehen nicht mehr in der Liste: zehn garen die Pilze nicht, eins enthält Rosskastanien. Kein Text im Pilz-Register rät noch zum Rohessen, in keiner Sprache. Tagesfakten und Tagesquiz: 21 Fakten und 47 Fragen mit gefährlichen Aussagen erscheinen nicht mehr, zum Beispiel der Geruch als „einzige zuverlässige Methode“ beim Bärlauch. Drei Prüffälle rechnen das nach („Gefahrentexte“, „Rezepte aus der Datenbank“, „Rezepte · ein eingebautes Rezept“).',
+      user_summary: 'Pilze gehören nie roh auf den Teller. Alle Pilz-Rezepte sind nachgerechnet und garen, wo nötig, länger.',
+      user_items: [
+        {emoji:'🍄', bold:'Pilz-Rezepte:', text:' alle garen jetzt mindestens 15 Minuten, Morcheln, Parasol und gemischte Pilze 20. Die fünf Rezepte mit rohen Steinpilzen sind jetzt gegart.'},
+        {emoji:'🔎', bold:'Pilz-Seiten:', text:' bei jedem essbaren Pilz steht, wie lange er garen muss und dass du ihn vor dem Essen von der Pilzkontrolle prüfen lässt.'},
+        {emoji:'⚠️', bold:'Giftige Doppelgänger:', text:' bei 82 Speisepilzen stehen sie jetzt in der Warnung, zum Beispiel beim Pfifferling der tödliche Raukopf. Auch Schafgarbe, wilder Fenchel und Heidelbeere warnen jetzt vor dem tödlichen Doppelgänger.'},
+        {emoji:'☎️', bold:'Notruf 145:', text:' die Nummer von Tox Info Suisse steht jetzt bei jeder Art, die als giftig, stark giftig oder tödlich gilt. Bisher fehlte sie auf fast allen diesen Seiten.'},
+        {emoji:'🌿', bold:'Pesto:', text:' Kräuter in Öl gehören in den Kühlschrank und halten nur wenige Tage. Das steht jetzt bei jedem Pesto.'},
+        {emoji:'🛡️', bold:'Weitere Rezepte und Heilmittel:', text:' vierzehn gefährliche sind weg, auch aus der Suche. Bärlauch, Giersch, Pilze und Fichtenspitzen tragen jetzt ihre Warnung.'},
+        {emoji:'❓', bold:'Quiz und Tagesfakten:', text:' neun Fragen sind berichtigt, 68 gefährliche Sätze erscheinen nicht mehr. Der Geruch gilt dort nicht mehr als Beweis für Bärlauch.'},
+      ]
+  },
+  {
+    v: 'v33.136', date: '23.12.2026',
+      headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
+      summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom, Werkzeugen für Bodentemperatur, Wasser, Klima, Wachstum, Nachbarn, Nährstoffe und Pilzdruck und Animationen aus Vorhersage und Sensordaten (docs/VORAUSSICHT.md), Überblick, Umsetzen und Jahr aus derselben Tagesrechnung, ein immer aktuelles 3D-Modell in „Mein Garten“, ein Gedächtnis je Garten, Angaben direkt vom Sensor und Tageswerte, die bleiben.',
+      user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
+      user_items: [
+        {emoji:'🎬', bold:'Simulation:', text:' dein Beet wächst in 3D durchs Jahr, vom Keimling bis zur Ernte. Die Sonne steht dort, wo sie an diesem Tag steht. Zoome bis zur einzelnen Tomate, sieh die Schatten, die Sonnenstunden und die Wurzeln im Boden.'},
+        {emoji:'🌡️', bold:'Sieh, was kommt:', text:' wie warm ist der Boden, wie viel Wasser fehlt, wer hilft wem? Jedes Werkzeug färbt dein Beet für jeden Tag des Jahres. Mit „Was wäre wenn“ probierst du einen heissen Sommer oder einen späten Frost aus.'},
+        {emoji:'📽️', bold:'Animationen:', text:' tippe eine an oder schreib, was du sehen willst, zum Beispiel „Zeig mir den Boden im April“. Mit Ort oder Sensor zeigt sie auch, was gemessen wurde und was die nächsten zwei Wochen bringen. Du kannst sie merken und als Video sichern.'},
+        {emoji:'🗓️', bold:'Überblick, Umsetzen und Jahr:', text:' jeder Schritt mit Datum, Jahr und Grund zum Abhaken, eine Zeitachse über den Jahreswechsel hinweg und eine ehrliche Aussicht, was dazwischenkommen kann.'},
+        {emoji:'🎯', bold:'Deine Wünsche zählen:', text:' schreib einfach „10 Tomaten, viel Salat, ohne Kürbis, wir haben einen Hund“. Du siehst sofort, was der Planer verstanden hat, und im Plan steht bei jedem Wunsch, ob er erfüllt ist und warum nicht.'},
+        {emoji:'🛡️', bold:'Allergien ernst genommen:', text:' „Allergie gegen Tomaten, Sellerie“ sperrt alles davon, auch die verwandten Sorten. Kennt der Planer ein Wort nicht, sagt er es oben im Plan. Prüfe bei einer Allergie trotzdem selbst.'},
+        {emoji:'📅', bold:'Nur was wirklich wächst:', text:' der Planer schlägt nur vor, was ab heute noch ins Beet kann. Deine Höhenlage und ein Gewächshaus verschieben die Termine. Was sich nicht verträgt, steht auseinander.'},
+        {emoji:'📐', bold:'Masse genau:', text:' die Beete liegen in deiner Form, auch L, rund oder selbst gezeichnet, mit Weg dazwischen. Passen 20 Zucchini nicht, sagt der Plan, wie viele passen. Boden, Klima, Höhe, Mulch und Giessweise ändern den Plan wirklich.'},
+        {emoji:'🔧', bold:'Anpassen mit einem Tipp:', text:' mehr, weniger, früher, später, austauschen, entfernen oder an einen anderen Platz schieben. Alles andere bleibt, wo es ist, und du kannst es rückgängig machen.'},
+        {emoji:'🧊', bold:'Dein Garten in 3D:', text:' in „Mein Garten“ steht jetzt immer ein aktuelles Modell mit genau deinen Pflanzen, so gross, wie sie heute etwa sind. Stell Haus, Bäume und Wege dazu, sieh ihren Schatten, und hake Fälliges direkt darin ab.'},
+        {emoji:'🧠', bold:'Einmal sagen reicht:', text:' der Planer merkt sich deine Angaben am Garten und zeigt, woher er sie hat. Hängt ein Sensor am Garten, kommen Bodenfeuchte, Licht und pH von dort, und die Tageswerte bleiben über Jahre gespeichert. Der Entwurf rechnet beim Tippen mit.'},
+        {emoji:'⚡', bold:'Auch ohne KI und ohne Empfang:', text:' der Plan steht sofort. Die KI schaut nur noch drüber und gibt Tipps.'},
+      ]
+  },
+  {
+    v: 'v33.135', date: '23.12.2026',
+      headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
+      summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
+      user_summary: 'Viele Arten haben jetzt ein echtes Foto, mit Namen der Person, die es aufgenommen hat.',
+      user_items: [
+        {emoji:'📷', bold:'Echte Fotos:', text:' bei 1\'737 Artnamen steht im Artendetail ein Foto aus der Natur, kein erzeugtes Bild.'},
+        {emoji:'🔎', bold:'Beim Vergleichen:', text:' dieselben Fotos stehen auch im Vergleich nach einem Scan, neben deinem Bild.'},
+        {emoji:'⚠️', bold:'Kein Beleg:', text:' ein ähnliches Foto beweist nicht, dass dein Fund dieselbe Art ist. Iss nichts, was nur nach einem Foto passt.'},
+      ],
+  },
+  {
+    v: 'v33.134', date: '23.12.2026',
+      headline: 'Der Scan-Chat nennt die giftigen Verwechslungen deines Scans, und ohne Einblick geht Linas Warnzeile zu deinem Scan nicht an die KI',
+      summary: 'Scan-Chat (Brett 0afbc6d8): nach einem gezeigten Scan setzt er über eine Zusage dieselbe Zeile wie Lina („Dein Scan (…) kann mit … verwechselt werden:“ und die Warnung), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht. Lina ohne Einblick (Brett 6fc5cd2e): eine Zeile über der Antwort, die den Scan nennt, steht nur noch auf dem Bildschirm; Verlauf, Spiegel und gespeichertes Gespräch tragen den Text der KI allein, die nächste Frage geht ohne sie an die KI. Mit Einblick und ohne Scan bleibt alles wie vorher.',
+      user_summary: 'Fragst du im Scan-Chat, ob du eine gescannte Pflanze essen kannst, und die KI sagt ja, nennt der Chat jetzt wie Lina die giftigen Pflanzen, mit denen dein Scan verwechselt werden kann. Hast du Lina den Einblick in deine Daten entzogen, geht dein Scan auch nicht über eine Warnzeile an die KI.',
+      user_items: [
+        {emoji:'💬', bold:'Scan-Chat:', text:' sagt die KI nach einem Scan, du könntest die Pflanze essen, steht darüber jetzt dieselbe Warnung wie bei Lina: mit welchen giftigen Pflanzen dein Scan verwechselt werden kann.'},
+        {emoji:'🔒', bold:'Einblick aus:', text:' eine Warnzeile, die deinen Scan nennt, steht nur auf deinem Bildschirm. Mit der nächsten Frage geht sie nicht an die KI.'},
+      ],
+    },
+  {
     v: 'v33.133', date: '23.12.2026',
       headline: 'Heute, Pflanzenprofil, 3D-Modelle und ein ruhigerer Scanner — alles Fertige in einem Update',
       summary: 'Sammelstand aus den fertigen Arbeiten #405, #404, #398, #383, #380, #376 und #410. „Heute“: alle Pflege-Aufgaben an einem Ort, gruppiert nach überfällig, heute und diese Woche, mit derselben Zahl wie die Kachel. Pflanzenprofil: die aufgeklappte Karte hat fünf Abschnitte (Pflege, Verlauf, Standort, Notizen, Fotos). Aufgaben folgen der Saison, im Winter ruht das Düngen draussen. Mond: eine Rechnung für alle Anzeigen, als Tradition benannt. Region: folgt dem Standort oder fragt nach. Scanner: Zoom und Objektive so, wie das Gerät sie meldet; vor einem Wechsel wird die laufende Kamera geschlossen. 3D-Modelle: Bauplan der Gattung, kein Abbild der Art, mit Giftstufe und Verwechslungen auf jeder Karte und ohne Aussage zur Essbarkeit. 554 lateinische Namen, die GBIF nicht kennt, tragen einen Hinweis. Pflanzen-Stimme: die Pflanze sagt, was der Sensor heute gemessen hat, nie einen Befehl. „Mehr“ und die Seitenköpfe sind geordnet. Der Abgleich zwischen zwei Geräten verliert die Plan-Karte nicht mehr. Nicht geprüft: echte Telefone, die Baupläne durch eine Fachperson.',

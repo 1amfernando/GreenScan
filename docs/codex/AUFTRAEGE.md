@@ -115,6 +115,7 @@ dann Fachliteratur, Floren und Giftnotrufe in mehreren Sprachen. Neu je Eintrag:
 `kein_beleg`. Ohne diese Liste weiss niemand, was „kein Beleg“ wert ist. Dateien `docs/codex/ungeprueft/tief-001.json`.
 
 ## 23 · Notfälle, die Lina nicht erkennt (Spur C, zuerst)
+**Code erst nach v33.155 auf `main`**, danach gehört `_gsNotfallStufe`, `_gsNotfallMehr` und `_gsMundart` dieser Spur allein.
 Deine Messung aus Auftrag 2 stimmt, nachgemessen auf v33.152: 286 von 500 Notfällen ohne Reaktion, zwei Fehlalarme. Behebe das in `_gsNotfallStufe`
 und dem, was dazugehört. Seit v33.152 kann auch die KI einen Notfall melden (`[[NOTFALL]]`), aber erst nach ihrer Antwort und nur mit
 Empfang; die Erkennung im Gerät bleibt die erste Wand.
@@ -134,6 +135,7 @@ Regeln darum in eine eigene Funktion mit genau einem Aufruf in `_gsNotfallStufe`
    weggelegte Sätze getrennt.
 
 ## 24 · Lina schweigt bei zwei Arten (Spur C)
+**Code erst nach v33.154 auf `main`.**
 Deine Klassen 1 bis 3 aus Auftrag 1, Klasse 1 ist nachgestellt: „Maiglöckchen nein, die sind giftig. Tollkirsche ja.“ bleibt ohne
 Warnung. Behebe 1 bis 3 in `_gsLinaSicherheit` und `_gsLinaZusageMehr`: eine Warnung in der Antwort gilt nur für die Art, zu der sie gehört.
 Es darf nur mehr gewarnt werden, nie weniger, gemessen an allen Paaren aus `scripts/` und deinen 162. Klassen 4 und 5 (unnötige
@@ -144,14 +146,15 @@ Warnungen) baust du nicht; schreib dafür einen Vorschlag mit Zahlen, Fernando e
 Aus `giftpflanzen.json` und deinem Befund `2026-12-24-19d61f6c`. Tabak, Rosskastanie, Kaiserkrone, Gelbe Narzisse und die übrigen belegten
 Einträge zeigen auf der Karte heute „nicht geprüft“ und zugleich „Junge Blätter … verwendbar“. Baue:
 1. (Entfällt: Den Verwendungssatz bei ungeprüften Arten nimmt die Sitzung G-04 heraus. Sie geht vor.)
-2. Belegte Arten bekommen Stufe, Warnung, Teile und Quelle in `data/plants.v1.js`; fehlende wie Rizinus, Engelstrompete, Paternostererbse,
-   Ruhmeskrone, Zimmerkalla, Kermesbeere, Lorbeerrose kommen neu hinein. Lies vorher `docs/ARTEN-DATEN.md`. Stufen nur nach oben. Wo Quellen
+**Keine neuen Einträge ohne Fernandos Ja:** Fehlende Arten kommen mit Quelle in `docs/codex/neue-giftarten.json`. Gebaut werden nur Stufenerhöhungen bestehender Einträge.
+2. Belegte Arten bekommen Stufe, Warnung, Teile und Quelle in `data/plants.v1.js`. Lies vorher `docs/ARTEN-DATEN.md`. Stufen nur nach oben. Wo Quellen
    sich widersprechen, gilt die strengere. Leite die Zahl aus dem Wortlaut nach EINER Tabelle ab, die im PR steht.
 3. (Entfällt vorerst: Giftige Teile essbarer Pflanzen sind bei Gift-Lina eingeplant, `aac3959c`. Fehlende Giftpilze ergänzt eine eigene Sitzung.)
 Neue Adresse der Datei nicht vergessen (`?v=`, in `index.html` und `sw.js`, Prüfsumme in `robust_check`). Je Stufe eine Gegenprobe: Was sagt Lina
 vorher und nachher? Kein Rezept und keine Sammelzeit darf dadurch etwas Giftiges neu zeigen.
 
 ## 26 · Gefahr für Tiere (Spur C)
+**Nur Vorschlag:** Tabelle mit Quellen als Datei unter `docs/codex/`. Gebaut wird erst nach Fernandos Ja.
 `docs/BAUAUFTRAG-TIERGEFAHR.md` ist der Bauplan, deine 40 Angaben aus `tiergefahr.json` sind die Daten. Sieh zuerst mit `wer` und auf dem
 Brett (`zeige 2026-12-23-634aa7b0`) nach, ob schon jemand baut; dann baue nur, was fehlt. „Giftig ohne Angabe zur Schwere“ heisst auf dem
 Bildschirm nie „leicht“. Für Pflanzen ohne Angabe bleibt der heutige Satz, dass die Liste nichts über Tiere weiss.
