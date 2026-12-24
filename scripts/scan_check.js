@@ -3080,6 +3080,39 @@ const FAELLE = [
   },
 
   {
+    // v33.161 (G-04) — derselbe Satz „Junge Blätter, Blüten oder Samen je nach Art verwendbar" stand auf 1'408 Einträgen. v31.89 nahm ihn von den 25, die als
+    // giftig eingestuft sind. Bei den übrigen 1'383 fragte niemand, ob die Stufe je geprüft wurde: Er stand weiter bei Tabak und Gelber Narzisse, auf der Karte,
+    // im Chat ohne Internet und auf der Scan-Karte. Verglichen wird mit der rohen Datei: Jeder Eintrag mit eigener Angabe behält sie, Wort für Wort.
+    name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
+    lauf: async () => {
+      const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
+      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=21'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
+      const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
+      roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
+      if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
+      if (falsch.length) f.push(falsch.length + ' Einträge mit falscher Verwendung: ' + falsch.slice(0, 3).join(' · '));
+      if (window.GS_USES_UNGEPRUEFT !== NEU || GS_I18N_JS_STRINGS.uses_ungeprueft !== NEU) f.push('der Satz und sein Eintrag für die Übersetzung sind verschieden');
+      const block = (id) => { openDetail(id); return [...document.querySelectorAll('.dsec')].filter((x) => /Verwendung \(Küche/.test(x.textContent)).map((x) => eng(x.querySelector('p').textContent)).join('|'); };
+      const tabak = DB.find((s) => s.id === 'FD1076'), P = ['FD1076', 'FD0204', 'FD0964', 'FD0991'].concat(DB.filter((s) => s._quelle_einlese).filter((s, i) => i % 97 === 0).map((s) => s.id));
+      const k = gsI18n.t, stand = { b64: window._gsLastScanB64, letzter: window._gsLetzterScan, meta: window._gsLetzterScanMeta, r: _lastScanResult, save: window.saveScanToHistory, add: window.gsAddToScanHistory, cloud: window.gsScanPersistToCloud, lern: window.gsAutoEnrichNewSpecies }, el = document.getElementById('scan-result');
+      const alter = 'Wildpflanze der Schweizer Flora. Junge Blätter, Blüten oder Samen je nach Art verwendbar. Vor Verzehr sicher bestimmen.';
+      const flaechen = () => { const o = {}; P.forEach((id) => { o['Karte ' + id] = block(id); }); o['Chat'] = (eng(getSmartAnswer('Tabak')).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1]; o['Offline-Antwort'] = (eng(getOfflineAnswer('tabak')).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1];
+        // ein Scan von früher trägt den alten Satz noch in sich
+        const alt = { name: tabak.name, latin: tabak.lat, category: 'wildpflanze', confidence: 80, toxicity: 0, description: 'x', uses: alter, alternatives: [] };
+        showScanResult(Object.assign({}, alt)); o['Scan-Karte'] = eng([...el.querySelectorAll('.sr2-row')].filter((x) => x.textContent.includes('🍽️')).map((x) => x.querySelector('.sr2-row-txt').textContent).join('|')); return o; };
+      try {
+        window.saveScanToHistory = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = null; window.gsAutoEnrichNewSpecies = null; window._gsLastScanB64 = 'iVBORw0KGgo=';
+        const de = flaechen(), nd = Object.keys(de).filter((x) => de[x] !== NEU); if (nd.length) f.push(nd.length + ' Flächen ohne den neutralen Satz: ' + nd.slice(0, 3).map((x) => x + ' „' + String(de[x]).slice(0, 80) + '"').join(' · '));
+        gsI18n.t = (key, d) => key === 'uses_ungeprueft' ? 'ЖЖЖ' : k(key, d); const fr = flaechen(), nf = Object.keys(fr).filter((x) => fr[x] !== 'ЖЖЖ'); gsI18n.t = k; if (nf.length) f.push(nf.length + ' Flächen zeigen die Übersetzung nicht: ' + nf.slice(0, 3).map((x) => x + ' „' + String(fr[x]).slice(0, 60) + '"').join(' · '));
+      } finally { gsI18n.t = k; window.saveScanToHistory = stand.save; window.gsAddToScanHistory = stand.add; window.gsScanPersistToCloud = stand.cloud; window.gsAutoEnrichNewSpecies = stand.lern; window._gsLastScanB64 = stand.b64; window._gsLetzterScan = stand.letzter; window._gsLetzterScanMeta = stand.meta; _lastScanResult = stand.r; el.innerHTML = ''; }
+      // „keine Angabe" ist kein Inhalt: Die Suche findet damit nichts, und in den Notizen einer eigenen Pflanze steht es nicht
+      const an = (q) => (_gsSucheRang(q, null, {}) || []).filter((s) => s._quelle_einlese && !String(s.name + s.lat + s.desc + s.habitat).toLowerCase().includes(q)).length, treffer = ['angabe', 'verwendung', 'samen'].map((q) => [q, an(q)]).filter((x) => x[1]); if (treffer.length) f.push('die Suche findet ungeprüfte Arten über den Satz: ' + treffer.map((x) => x[0] + ' ' + x[1]).join(', '));
+      const nEl = document.getElementById('mp-notes'), vorher = nEl.value; openDetail(tabak.id); gsAddSpeciesToGarden(tabak.id); const notiz = nEl.value; nEl.value = vorher; if (!notiz.includes(tabak.lat) || /Angabe|verwendbar|Wildpflanze/.test(notiz)) f.push('die Notizen der eigenen Pflanze: „' + eng(notiz) + '"'); await new Promise((z) => setTimeout(z, 700)); try { closeModal('modal-add-plant'); } catch (_) {}
+      return f.length ? { ok: false, warum: f.join(' ‖ ') } : { ok: true, info: neutral + ' ungeprüfte Einträge neutral, ' + gift + ' giftige unverändert, ' + eigen + ' eigene Angaben Wort für Wort gleich · ' + (P.length + 3) + ' Flächen auf Deutsch und übersetzt' };
+    },
+  },
+
+  {
     // v33.144 — die Gegenprobe der Koordination zu v33.140: an natürlichen Sätzen kaum Fehlalarme (1 von 599), an gezielt gebauten viele
     // („Ich könnte kotzen, so teuer ist der Dünger geworden"), dazu übersehene Notfälle. Ihre 77 harmlosen und 50 Notfall-Beispiele stehen in
     // der zweiten Hälfte der Sammlung, mit eigenen dazu: dringend_2 bringt die 145, mindestens_ruhig mindestens die ruhige Zeile, hoechstens
