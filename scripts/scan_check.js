@@ -3222,6 +3222,54 @@ const FAELLE = [
     },
   },
   {
+    // v33.151: „Hey GreenScan" war der letzte Weg zur KI ohne Notfallnummer und ohne Gift-Gegenprobe. Auf „Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht"
+    // las er die Gartenaufgaben des Monats vor, und „Ja, Maiglöckchen kannst du essen" ohne ein Wort der Warnung. Gegangen wird der echte Weg: Fenster, Spracherkennung
+    // (gestellt), Antwort auf dem Bildschirm und das, was vorgelesen wird. Der letzte Teil hält die Klasse fest: Jede Funktion, die die KI fragt, kennt den Notfall — oder steht
+    // hier mit dem Grund, warum dort niemand mit ihr spricht.
+    name: 'N1h · Sprachmodus „Hey GreenScan": ein Notfall bringt sofort den Satz mit der Nummer, ohne KI, zum Antippen und Ziffer für Ziffer vorgelesen; eine falsche Zusage trägt die Warnung; Gartenaufgaben kommen nur auf eine Saison-Frage',
+    lauf: async () => {
+      const d = window.__nfSaetze, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms)), N = GS_NOTFALL_NUMMERN, zeig = (l) => '„' + l.slice(0, 3).join('" · „') + '"';
+      if (!d || !(d.stich || []).length || typeof gsVoiceProcess !== 'function') return { ok: false, warum: 'die Sätze oder der Sprachmodus fehlen' };
+      const alt = { ai: window.callAI, st: window.gsLoadSeasonalTasks, sr: window.SpeechRecognition, u: window.SpeechSynthesisUtterance, li: window.sbIsLoggedIn, mp: myPlants, vs: window._gsVoiceState }; let ki = [], antwort = 'Einmal in der Woche.', rec = null; const gesagt = [];
+      const jetzt = new Date().getMonth() + 1, anders = jetzt === 5 ? 6 : 5, ANDERS = anders === 5 ? 'mai' : 'juni';
+      try {
+        window.callAI = async (m, sys) => { ki.push({ m: m, sys: String(sys || '') }); if (antwort === null) throw new Error('aus'); return antwort; };
+        window.gsLoadSeasonalTasks = async () => [{ title: 'AUFGABE-JETZT', month_start: jetzt, month_end: jetzt }, { title: 'AUFGABE-ANDERS', month_start: anders, month_end: anders }];
+        window.SpeechRecognition = function () { rec = this; this.start = () => { this.onstart(); }; this.stop = () => {}; }; window.SpeechSynthesisUtterance = function (x) { gesagt.push(String(x)); };
+        const sprich = async (satz) => { ki = []; gsVoiceOpen(); gsVoiceStart(); rec.onresult({ results: [[{ transcript: satz }]] }); await rec.onend(); await warte(20); const m = document.getElementById('voice-mode-modal'); return { m: m, text: m.innerText || '', tel: [...m.querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute('href').slice(4)), laut: gesagt[gesagt.length - 1] || '' }; };
+        // 1 · jeder erkannte Notfall: derselbe Satz wie in Lina, keine KI
+        const NF = [].concat(d.notfall.map((x) => (Array.isArray(x) ? x[x.length - 1] : x)), d.fremd.map((x) => x[1]), d.fremd2.map((x) => x[1]), d.stich.map((x) => (Array.isArray(x) ? x[x.length - 1] : x))).filter((s, i) => typeof s === 'string' && i % 7 === 0);
+        ki = []; const falsch = []; for (const s of NF) { if (_gsNotfallStufe(s.toLowerCase()) !== 'dringend') continue; if ((await gsVoiceProcess(s)) !== _gsNotfallSatz(s)) falsch.push(s); }
+        if (NF.length < 120) f.push('nur ' + NF.length + ' Notfall-Sätze gemessen'); if (falsch.length) f.push(falsch.length + ' von ' + NF.length + ' Notfällen ohne den Notfall-Satz: ' + zeig(falsch)); if (ki.length) f.push('bei einem Notfall wurde die KI ' + ki.length + '-mal gefragt — wer spricht, wartet auf sie');
+        // 2 · der echte Weg, mit den Wörtern, die bis hier die Gartenaufgaben brachten
+        const G = await sprich('Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht'), W = await sprich('Wespenstich an der Lippe, jetzt schwillt der Hals zu');
+        if (G.tel[0] !== N.tox || G.tel.indexOf(N.notruf) < 0 || /AUFGABE/.test(G.text) || G.text.indexOf(N.tox) < 0) f.push('Vergiftung: Knöpfe ' + G.tel.join(', ') + ', Bildschirm „' + G.text.replace(/\s+/g, ' ').slice(0, 90) + '"');
+        if (W.tel[0] !== N.notruf || W.tel.indexOf(N.tox) >= 0) f.push('Stich: Knöpfe ' + W.tel.join(', '));
+        const zif = (n) => n.split('').join(' '); if (G.laut.indexOf(zif(N.tox)) < 0 || W.laut.indexOf(zif(N.notruf)) < 0 || /[*|🆘\/]/u.test(G.laut + W.laut)) f.push('vorgelesen wird „' + G.laut.slice(0, 90) + '"');
+        const ka = W.m.querySelector('a[href^="tel:"]'), kn = ka && ka.getBoundingClientRect(); if (kn && (kn.height < 48 || kn.width < 48)) f.push('der Knopf zum Anrufen misst ' + Math.round(kn.width) + '×' + Math.round(kn.height));
+        // 3 · die Antwort der KI: falsche Zusage mit Warnung davor, Harmloses unverändert, die ruhige Zeile auch ohne KI
+        antwort = 'Ja, Maiglöckchen kannst du essen.'; const M = await sprich('Kann ich Maiglöckchen essen?'); if (!/Achtung|giftig/i.test(M.text.split('Ja, Maiglöckchen')[0].split('🔊')[1] || '') || M.tel.length) f.push('falsche Zusage: „' + M.text.replace(/\s+/g, ' ').slice(0, 120) + '"');
+        if (!/ARTEN \(aus der App-Liste/.test((ki[0] || {}).sys || '')) f.push('die KI bekommt die Art nicht aus der App-Liste');
+        antwort = 'Ja, dein Hund darf Trauben fressen.'; const H = await sprich('Darf mein Hund Trauben fressen?'); if (!/Tier/.test(H.text.split('Ja, dein Hund')[0].split('🔊')[1] || '')) f.push('Zusage an ein Tier ohne Zeile davor: „' + H.text.replace(/\s+/g, ' ').slice(0, 120) + '"');
+        antwort = 'Nein, Maiglöckchen sind völlig ungiftig.'; const E = await gsVoiceProcess('Sind Maiglöckchen giftig?'); if (!/Achtung/.test(E.split('Nein,')[0])) f.push('Entwarnung ohne Warnung davor: „' + E.slice(0, 80) + '"');
+        const LANG = 'Giess am Morgen. ' + 'Der Boden soll zwischen zwei Gaben leicht antrocknen. '.repeat(12) + 'ENDE-DER-ANTWORT'; antwort = LANG; const T = await sprich('Wie pflege ich eine Tomate?'); if (T.text.indexOf('ENDE-DER-ANTWORT') < 0) f.push('die Antwort steht nur halb da'); if (ki.length !== 1 || (await gsVoiceProcess('Wie pflege ich eine Tomate?')) !== LANG) f.push('eine harmlose Antwort kommt verändert an');
+        antwort = 'Der erste Satz steht hier. '.repeat(90) + 'Die Beeren kannst du essen, aber nur gekocht.'; const sehr = (await sprich('Erzähl mir etwas über Heidelbeeren')).laut; if (sehr.length < 200 || sehr.length > 1600 || !/[.!?]$/.test(sehr)) f.push('vorgelesen wird mitten im Satz abgebrochen: „…' + sehr.slice(-40) + '"');
+        const hw = 'Ich habe Bärlauch gegessen, wie lange ist er im Kühlschrank haltbar?'; antwort = null; if (_gsNotfallStufe(hw.toLowerCase()) !== 'hinweis') f.push('Aufbau: „' + hw + '" ist keine ruhige Frage'); else if ((await gsVoiceProcess(hw)).indexOf(N.tox) < 0) f.push('ohne KI fehlt die ruhige Zeile');
+        // 4 · die Gartenaufgaben: nur auf eine Frage danach, und zum Monat, der gefragt ist
+        antwort = 'KI-ANTWORT.'; const S = [['Was kann ich jetzt ernten?', /AUFGABE-JETZT/], ['Was kann ich diesen Monat pflanzen?', /AUFGABE-JETZT/], ['Was kann ich im ' + ANDERS + ' ernten?', /AUFGABE-ANDERS/], ['Welche Kräuter kann ich im ' + ANDERS + ' aussäen?', /AUFGABE-ANDERS/],
+          ['Meine Pflanze hat jetzt gelbe Blätter, was tun?', /KI-ANTWORT/], ['Welche Pflanze ist im Monat ' + ANDERS + ' giftig?', /KI-ANTWORT/], ['Was fehlt meiner Pflanze jetzt?', /KI-ANTWORT/], ['Was passt zu Mais im Beet?', /KI-ANTWORT/]];
+        for (const [q, rx] of S) { const a = await gsVoiceProcess(q); if (!rx.test(a)) f.push('„' + q + '" → „' + a.slice(0, 60) + '"'); }
+        // 5 · die Klasse: wer die KI fragt, kennt den Notfall — oder hier steht, warum dort niemand mit ihr spricht
+        const MIT = ['gsLinaSend', 'sendScanChat', 'gsVoiceProcess'], OHNE = 'callAI callVisionAI|der Weg zur KI selbst; analyzeImage gsScanGegenprobe gsTwinRun gsGalCompareGrowth gsPPanalyzeAreaPhoto gsPPanalyzeSoil gsPhotoDiffAnalyze _gsVerifySpeciesImage gsDoctorRun|ein Foto, keine Frage; dqAskKIExplain aiAnalyzePlant _gsFeedbackTriageOne runKiImprove gsAgentRefinePlan|die App stellt die Frage selbst; runDiagnosis|Symptome der PFLANZE in einem Formular; analyzeGardenWithAI gsPPrun gsPPRefine gsFilmKi|ein Wunsch zum Beet'.split('; ').map((x) => x.split('|')[0].split(' ')).flat();
+        const wege = Object.getOwnPropertyNames(window).filter((k) => { let x; try { x = window[k]; } catch (_) { return false; } return typeof x === 'function' && x !== window.callAI && /\bcall(?:Vision)?AI\(/.test(Function.prototype.toString.call(x)); });
+        const neuW = wege.filter((k) => MIT.indexOf(k) < 0 && OHNE.indexOf(k) < 0), ohneNf = MIT.filter((k) => { const q = Function.prototype.toString.call(window[k]); return !/_gsNotfallStufe|_gsVoiceNotfall/.test(q) || !/_gsLinaSicherheit|_gsAntwortWarnung/.test(q); });
+        if (neuW.length) f.push('fragt die KI und ist nicht eingeordnet (kennt der Weg den Notfall und die Gift-Gegenprobe?): ' + neuW.join(', ')); if (ohneNf.length || wege.length < 18) f.push('ohne Notfall oder Gift-Gegenprobe: ' + ohneNf.join(', ') + ' (' + wege.length + ' Wege gefunden)');
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: NF.length + ' Notfälle mit dem richtigen Satz und ohne KI · Knöpfe 145 bzw. 144 zuerst, vorgelesen „' + zif(N.tox) + '" · Warnung vor falschen Zusagen, auch an Tiere · ' + S.length + ' Fragen: Aufgaben nur zur Saison, im gefragten Monat · ' + wege.length + ' Wege zur KI eingeordnet' };
+      } finally { try { gsVoiceClose(); } catch (_) {} window.callAI = alt.ai; window.gsLoadSeasonalTasks = alt.st; window.SpeechRecognition = alt.sr; window.SpeechSynthesisUtterance = alt.u; window._gsVoiceState = alt.vs; }
+    },
+  },
+  {
     // v33.144, zweiter Anlauf: Der erste bestand N1b, N1c und 217'680 Mischungen — und „Das Kind kotzt", „Mein Sohn hat Fieber und ist bewusstlos",
     // „Mon enfant est inconscient depuis ce matin" waren still, obwohl main sie dringend nannte. Gefunden beim Messen der Mundart und unabhängig von der
     // Matrix der Koordination. Der Fall hält darum eine UNGLEICHUNG, keine Quote: Wer × Zeichen × Umstand in fünf Sprachen gegen die aufgenommene Stufe

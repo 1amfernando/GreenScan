@@ -86107,11 +86107,21 @@ function gsSpeechRecognitionCtor() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;
 }
 
+var GS_VORLESEN_MAX = 1500;
+/** Was vorgelesen wird: ohne Auszeichnung und Symbole, die Notrufnummern Ziffer für Ziffer („1 4 5", nicht „hundertfünfundvierzig"), und nie mitten im Satz
+    abgebrochen — „die Beeren kannst du essen, aber nur" wäre das Gegenteil dessen, was dasteht. */
+function _gsVorlesetext(text) {
+  var N = GS_NOTFALL_NUMMERN, z = String(text == null ? '' : text).replace(/\*\*/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/ \| /g, '. ').replace(/([a-zäöü])\/(?=[A-ZÄÖÜa-zäöü])/g, '$1 oder ').replace(/([^.!?:\n])\s*\n+\s*/g, '$1. ').replace(/\s+/g, ' ').trim();
+  [N.tox, N.notruf, N.eu].forEach(function (n) { z = z.replace(new RegExp('(?<![0-9])' + n + '(?![0-9])', 'g'), n.split('').join(' ')); });
+  if (z.length <= GS_VORLESEN_MAX) return z;
+  var kurz = z.slice(0, GS_VORLESEN_MAX).match(/^[\s\S]*[.!?](?=\s|$)/);
+  return kurz ? kurz[0] : z;
+}
 function gsVoiceSpeak(text, opts) {
   if (!('speechSynthesis' in window) || !text) return;
   opts = opts || {};
   try { window.speechSynthesis.cancel(); } catch(_){}
-  var u = new SpeechSynthesisUtterance(String(text).slice(0, 800));
+  var u = new SpeechSynthesisUtterance(_gsVorlesetext(text));
   u.lang = opts.lang || 'de-CH';
   u.rate = opts.rate || 1.0;
   u.pitch = opts.pitch || 1.0;
@@ -86153,7 +86163,7 @@ function gsBuildVoiceModalContent() {
     listening: '👂 Ich höre … sprich jetzt',
     processing: '🤖 Verstanden — denke nach …',
     // v33.59: die Antwort der KI und die Fehlermeldung sind TEXT
-    speaking: '🔊 ' + (s.reply ? escHtml(String(s.reply).slice(0, 140)) : '…'),
+    speaking: '🔊 ' + (s.reply ? _gsLinaAuszeichnung(s.reply) : '…'),
     error: '⚠️ ' + escHtml(s.errorMsg || 'Fehler')
   }[status] || '';
 
@@ -86184,12 +86194,20 @@ function gsBuildVoiceModalContent() {
       '<div style="display:flex;justify-content:center;margin-bottom:14px;">' +
         '<button id="voice-mic-btn" ' + (!supported ? 'disabled' : '') + ' onclick="' + (micActive ? 'gsVoiceStop()' : 'gsVoiceStart()') + '" style="width:120px;height:120px;border-radius:50%;border:none;background:' + micColor + ';color:#fff;font-size:50px;cursor:' + (supported ? 'pointer' : 'not-allowed') + ';opacity:' + (supported ? '1' : '.5') + ';' + pulseAnim + '" aria-label="Mikrofon">🎙️</button>' +
       '</div>' +
-      '<div style="background:rgba(255,255,255,.1);border-radius:var(--r-md);padding:14px;min-height:60px;font-size:var(--fs-md);line-height:1.55;">' + statusText + '</div>' +
+      '<div style="background:rgba(255,255,255,.1);border-radius:var(--r-md);padding:14px;min-height:60px;max-height:40vh;overflow-y:auto;font-size:var(--fs-md);line-height:1.55;">' + statusText + '</div>' +
+      (status === 'speaking' && s.notfall ? _gsNotfallWaehlen(s.reply) : '') +
       (s.transcript ? '<div style="margin-top:10px;font-size:var(--fs-sm);opacity:.8;font-style:italic;">📝 „' + gsEscHtml(s.transcript) + '"</div>' : '') +
       (status === 'idle' ? examples : '') +
     '</div>';
 }
 
+/** Die Nummern aus dem Notfall-Satz zum Antippen. Bei einem Stich steht die 145 nicht im Satz, also auch hier nicht: Dann ist die 144 die erste. */
+function _gsNotfallWaehlen(satz) {
+  var N = GS_NOTFALL_NUMMERN, s = String(satz || '');
+  return '<div style="display:flex;gap:8px;margin-top:10px;">' + [N.tox, N.notruf, N.eu].filter(function (n) { return new RegExp('(?<![0-9])' + n + '(?![0-9])').test(s); }).map(function (n) {
+    return '<a href="tel:' + escHtml(n) + '" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;background:#8e1414;color:#fff;border-radius:var(--r-md);font-size:var(--fs-xl);font-weight:900;text-decoration:none;"><span aria-hidden="true">📞</span>' + escHtml(n) + '</a>';
+  }).join('') + '</div>';
+}
 function gsVoiceRefresh() {
   var m = document.getElementById('voice-mode-modal');
   if (m) m.innerHTML = gsBuildVoiceModalContent();
@@ -86220,7 +86238,7 @@ function gsVoiceStart() {
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onstart = function(){
-      s.active = true; s.status = 'listening'; s.transcript = ''; s.reply = ''; s.errorMsg = '';
+      s.active = true; s.status = 'listening'; s.transcript = ''; s.reply = ''; s.errorMsg = ''; s.notfall = false;
       gsVoiceRefresh();
     };
     rec.onresult = function(ev){
@@ -86258,6 +86276,7 @@ function gsVoiceStart() {
       try {
         var reply = await gsVoiceProcess(s.transcript);
         if (_gsPersonAnders(_wer)) { _still(); return; }
+        s.notfall = _gsVoiceNotfall(s.transcript);
         s.reply = reply || 'Keine Antwort verfügbar.';
         s.status = 'speaking';
         gsVoiceRefresh();
@@ -86289,17 +86308,43 @@ function gsVoiceStop() {
 // 1) Erinnere mich ... → sagt ehrlich, dass der Sprachmodus das nicht kann (v33.72)
 // 2) Was kann ich (diesen Monat) ernten? → seasonal_tips via gsLoadSeasonalTasks
 // 3) Generisch → callAI
+//
+// v33.151: Er war der letzte Weg zur KI ohne Notfallnummer und ohne Gift-Gegenprobe. Auf „Mein Kind hat eine Pflanze gegessen und jetzt ist
+// ihm schlecht" las er die Gartenaufgaben des Monats vor („Pflanz…" und „jetzt" genügten), und „Ja, Maiglöckchen kannst du essen" ohne Warnung.
+// Der Notfall kommt hier zuerst und OHNE KI: Wer spricht, hat die Hände nicht frei und wartet nicht zwanzig Sekunden auf eine Antwort.
+function _gsVoiceNotfall(transcript) {
+  try { return _gsNotfallStufe(String(transcript || '').toLowerCase()) === 'dringend'; } catch (_) { return false; }
+}
+/** Welcher Monat ist gefragt (1–12)? 0: keine Saison-Frage. Verlangt wird eine Frage nach dem Ernten, Pflanzen oder Säen und ein Zeitwort — „meine Pflanze hat jetzt
+    gelbe Blätter" ist keine. Ein genannter Monat gilt („im Mai"), sonst der laufende. */
+function _gsVoiceSaisonMonat(t) {
+  if (!/(?<![a-zäöü])(?:was|welche[sn]?|wann)(?![a-zäöü])[^.!?]*(?<![a-zäöü])(?:ernten?|geerntet|(?:an|aus)?pflanzen|(?:aus)?s[äa]e?en|gesät|setzen|vorziehen)(?![a-zäöü])/.test(t)) return 0;
+  var m = ['januar|jänner', 'februar', 'märz|marz|maerz', 'april', 'mai', 'juni?', 'juli?', 'august', 'sept?(?:ember)?', 'okt(?:ober)?', 'nov(?:ember)?', 'dez(?:ember)?'].findIndex(function (x) { return new RegExp('(?<![a-zäöü])(?:' + x + ')(?![a-zäöü])').test(t); });
+  if (m >= 0) return m + 1;
+  return /monat|(?<![a-zäöü])(?:jetzt|heute|gerade|aktuell|momentan|im moment|diese[nr]? (?:woche|monat|tage))(?![a-zäöü])/.test(t) ? new Date().getMonth() + 1 : 0;
+}
+/** Was über einer Antwort der KI stehen muss, wenn es weder einen Scan noch ein Gespräch gibt: dieselben Prüfungen wie in Lina und im Scan-Chat. '' heisst: nichts zu warnen. */
+function _gsAntwortWarnung(frage, antwort, nurGift) {
+  try {
+    var tr = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage)), w = _gsLinaSicherheit(antwort, tr) || '', z = nurGift ? '' : _gsTierZusageZeile(frage, antwort, [tr], null);
+    if (z) w = w ? w + '\n\n' + z : z;
+    return w || (nurGift ? '' : _gsLinaZusageMehr(antwort, tr)) || '';
+  } catch (_) { return ''; }
+}
 async function gsVoiceProcess(transcript) {
   if (!transcript) return '';
   var t = transcript.toLowerCase();
+  if (_gsVoiceNotfall(transcript)) return _gsNotfallSatz(transcript);
+
+  // „Mein Kind hat Gänseblümchen gegessen": die ruhige Zeile, auch wenn die KI ausfällt
+  var ruhig = _gsNotfallStufe(t) === 'hinweis' ? ((window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; })('notfall_hinweis', '⚠️ Wenn jemand etwas gegessen hat und sich unwohl fühlt: **Tox Info Suisse 145** (rund um die Uhr).') + '\n\n' : '';
 
   // Use-Case 2: Saisonale Frage („was ernten", „pflanzen", „aussäen")
-  if ((t.indexOf('ernte') >= 0 || t.indexOf('pflanz') >= 0 || t.indexOf('säe') >= 0 || t.indexOf('saen') >= 0 || t.indexOf('aussa') >= 0)
-      && (t.indexOf('monat') >= 0 || t.indexOf('jetzt') >= 0 || t.indexOf('diesen') >= 0 || t.indexOf('mai') >= 0 || t.indexOf('april') >= 0 || t.indexOf('juni') >= 0)) {
+  var month = ruhig ? 0 : _gsVoiceSaisonMonat(t);
+  if (month) {
     try {
       if (typeof gsLoadSeasonalTasks === 'function') {
         var tasks = await gsLoadSeasonalTasks();
-        var month = new Date().getMonth() + 1;
         var matching = (typeof gsFilterTasksForMonth === 'function') ? gsFilterTasksForMonth(tasks, month) : [];
         var monthName = gsMonate()[month-1];
         if (matching.length) {
@@ -86326,7 +86371,8 @@ async function gsVoiceProcess(transcript) {
   // Use-Case 3 (Default): callAI
   if (typeof callAI === 'function') {
     try {
-      var sysPrompt = 'Du bist GreenScan, ein freundlicher Schweizer Garten-Assistent. Antworte in höchstens 3-4 kurzen, klaren Sätzen auf Deutsch (Standard-Deutsch mit Schweizer Begriffen wo passend). Keine Listen, keine Markdown — Fliesstext, da die Antwort per Text-to-Speech vorgelesen wird. Wenn du unsicher bist, sag es ehrlich.';
+      var sysPrompt = 'Du bist GreenScan, ein freundlicher Schweizer Garten-Assistent. Antworte in höchstens 3-4 kurzen, klaren Sätzen auf Deutsch (Standard-Deutsch mit Schweizer Begriffen wo passend). Keine Listen, keine Markdown — Fliesstext, da die Antwort per Text-to-Speech vorgelesen wird. Wenn du unsicher bist, sag es ehrlich. Bei Giftigkeit und Essbarkeit bist du immer vorsichtig: im Zweifel nicht essen, und nenne gefährliche Verwechslungsarten.' +
+        (function () { var z = _gsLinaArtenZeile(transcript); return z ? '\n' + z : ''; })();
       var resp = await callAI([{ role: 'user', content: transcript }], sysPrompt, 250, { brain: 'generalist', timeout: 20000, rolle: 'vision' });
       var txt = '';
       if (typeof resp === 'string') txt = resp;
@@ -86334,11 +86380,15 @@ async function gsVoiceProcess(transcript) {
         txt = resp.content.map(function(c){ return c.text || ''; }).join(' ');
       } else if (resp && resp.text) txt = resp.text;
       else if (resp && resp.completion) txt = resp.completion;
-      return (txt || '').trim() || 'Ich habe deine Frage erhalten, kann aber gerade nicht antworten.';
+      txt = (txt || '').trim();
+      if (!txt) return 'Ich habe deine Frage erhalten, kann aber gerade nicht antworten.';
+      // neben der ruhigen Notfall-Zeile steht wie in den Chats nur die Gift-Gegenprobe
+      var warn = _gsAntwortWarnung(transcript, txt, !!ruhig);
+      return ruhig + (warn ? warn + '\n\n' : '') + txt;
     } catch(e) {
       // Brett 89ee (19.11.2026): nach einem Kontowechsel liest der Aufrufer (rec.onend) diesen Satz
       // nicht vor — er fragt selbst, ob noch dieselbe Person angemeldet ist.
-      return 'Ich konnte die KI gerade nicht erreichen — versuche es später nochmal.';
+      return ruhig + 'Ich konnte die KI gerade nicht erreichen — versuche es später nochmal.';
     }
   }
   return 'Ich habe „' + transcript + '" gehört, kann aber gerade nicht weiterhelfen.';
