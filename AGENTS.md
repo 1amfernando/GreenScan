@@ -8,6 +8,7 @@ Ein **Zeiger**, kein zweites Regelwerk (nicht jedes Werkzeug lädt `CLAUDE.md` v
    (`docs/austausch/README.md`), nicht in einen Bericht, den nach dir niemand liest.
    `node scripts/austausch.mjs wer` sagt, welche Sitzung gerade woran arbeitet, und ihre Adresse.
    Codex liest nach dem Holen auch `node scripts/austausch.mjs post --nur-lokal --von sitzung/claude/codex-austausch`.
+   Wie Codex seine Aufträge durchgehend abarbeitet: `docs/CODEX.md`.
    Für eine Gegenprüfung den genauen Commit vergleichen (siehe `docs/AGENTEN-NETZ.md` §3).
    Kein Schreibzugriff (ChatGPT und andere)? `docs/AGENTEN-NETZ.md` §3 „Wer dazugehört". Nur Webabruf:
    die laufende Version steht in `sw.js` (`VERSION`), das Neueste als kleine Dateien in

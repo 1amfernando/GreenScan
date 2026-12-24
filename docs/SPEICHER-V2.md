@@ -68,6 +68,14 @@ Eine Scheibe ist ein PR und eine Version. Reihenfolge: Datenverlust → falsche 
 
 **Stand Scheibe 5 (v33.104, gebaut):** der Takt fragt drei Stempel, die Glocke und die Einstellungen (4–5 Anfragen); ein Blob kommt bei einem anderen Stempel sofort und ohne neuen Stempel spätestens 15 Minuten plus höchstens ein Takt nach seinem letzten vollständigen Lesen — **solange die App sichtbar ist und Empfang hat**. Daraus folgt eine Regel für den Betrieb: **wer eine der drei Blob-Zeilen (`user_plants`, `user_gardens`, `user_app_state`) von Hand in der Datenbank ändert, setzt `updated_at` mit** (`updated_at = now()`). Ohne neuen Stempel sieht ein offenes Gerät die Änderung erst nach bis zu 17 Minuten, und schiebt es in der Zwischenzeit seinen eigenen Stand hoch, ersetzt es die Zeile (Brett, Befund D-1).
 
+**Stand Scheibe 4, erster PR (gebaut am 23.12.2026, state-Blob):** das Gerät merkt sich den Stand, den es und die Cloud zuletzt gemeinsam hatten (`gs_sync_basis_state`, nur Prüfsummen, geht beim Abmelden). Ist hier etwas ungesendet und dort etwas Neues, gilt je Feld die Seite, die seit diesem Stand etwas geändert hat; bei Regel `drei_wege` je Eintrag. Eine Löschmarke je Liste braucht es dafür nicht: „war gemeinsam, fehlt hier" heisst „hier entfernt". Der Push geht nur noch auf die Zeile, die das Gerät gelesen hat (`PATCH … updated_at=eq.<Stempel>`); hat ein anderes Gerät geschrieben, wird zuerst zusammengeführt. Prüfstand: `sync_check` H16. Grenzen:
+
+- Ändern beide denselben Einzelwert (Quiz-Statistik, Region), gewinnt das Gerät, das zuletzt abgleicht. Ohne Basis (erster Start mit dieser Fassung) gilt bis zum ersten Abgleich die alte Regel.
+- Eine Liste ganz zu leeren kommt auf dem anderen Gerät weiter nicht an („leer überschreibt gefüllt nicht").
+- Ein Gerät mit einer älteren App-Fassung überschreibt weiter ohne Bedingung.
+- Geht die Antwort auf einen Push verloren und wird genau der eben gesendete Eintrag danach entfernt, kommt er einmal zurück.
+- **Offen, zweiter PR:** Tagebuch, Friedhof, Saatgut, Geräte und Sensor-Regeln je Eintrag; Pflanzen- und Garten-Blob gehen weiter ohne Bedingung hoch.
+
 ### Scheibe 1 — was sie nach zwei Gegenprüfungen enthält, und ihre Grenzen
 
 Zwei Prüfungen haben den ersten Stand der Scheibe korrigiert (ein Gegenprüfer am Diff, eine Lese-Prüfung des
@@ -86,7 +94,7 @@ Koordinators an v33.69). Eingebaut, je mit einem Fall, der vorher rot war (`sync
 
 Bewusst offen (steht auf dem Brett bzw. in Scheibe 4):
 
-- Ein schon abgeglichenes Gerät mit ungesendetem state überschreibt weiter, was ein anderes Gerät eintrug.
+- ~~Ein schon abgeglichenes Gerät mit ungesendetem state überschreibt weiter, was ein anderes Gerät eintrug.~~ Behoben mit Scheibe 4.
 - Nach einer Track-Aufzeichnung gilt der ganze Garten-Bereich als ungesendet; ein älterer offener Plan
   (`current`) gewinnt dann gegen den neueren der Cloud.
 - App-Stände vor v33.69 kennen die zwei neuen Marken-Listen nicht und lassen sie beim Schreiben fallen; das
