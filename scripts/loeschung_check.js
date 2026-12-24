@@ -108,6 +108,9 @@ const ROOT = path.resolve(__dirname, '..');
       : (uidOffen.length || ungeklaert.length) ? 'nicht geraeumt: ' + ungeklaert.map(b => b.bucket + (b.uid_ordner ? ' (uid-Ordner' + (b.public ? ', oeffentlich' : '') + ')' : '')).join(', ')
       : alle.length + ' Buckets: ' + R.BUCKETS.length + ' geraeumt, ' + Object.keys(BEW).length + ' bewusst (' + Object.keys(BEW).join(', ') + ')');
   const bekannt = new Set(alle.map(b => b.bucket));
+  // Ein Bucket, dessen Migration im Repo liegt und noch nicht angewandt ist, ist vorbereitet, nicht erfunden.
+  const mig = fs.readdirSync(path.join(__dirname, '..', 'supabase', 'migrations')).filter(f => /bucket/.test(f)).map(f => fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', f), 'utf8')).join('\n');
+  Object.keys(BEW).filter(b => mig.indexOf("values ('" + b + "'") >= 0).forEach(b => bekannt.add(b));
   const tot2 = R.BUCKETS.concat(Object.keys(BEW)).filter(b => !bekannt.has(b));
   const bewUid = Object.keys(BEW).filter(b => alle.some(x => x.bucket === b && x.uid_ordner));
   melde('BUCKETS / BUCKETS_BEWUSST nennen nur Buckets, die es gibt — und BEWUSST keinen mit uid-Ordner',

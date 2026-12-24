@@ -354,8 +354,9 @@ vor, ihn auf „Messwerte" umzuleiten — sag Ja, dann mache ich es.
 
 ## 7 · Migration `20260907_quiz_antwort_formate.sql` — die Quiz-Rangliste zählt wieder
 
-> **Stand 22.12.2026: weiter nicht angewandt, Frist 31.12.2026, 23:00 UTC.** Die Anleitung mit
-> Vorher-/Nachher-Abfrage steht in [`docs/QUIZ-EINSPIELEN.md`](QUIZ-EINSPIELEN.md).
+> **ERLEDIGT am 23.12.2026: beide Quiz-Dateien sind live eingespielt** (mit deinem Ja). Falsch gewertet
+> 27 · 19 · 3 → überall 0, Rangliste 4 · 6 · 6 → 30 · 25 · 9. Belege:
+> [`docs/QUIZ-EINSPIELEN.md`](QUIZ-EINSPIELEN.md). Alles darunter ist der Stand davor.
 >
 > **Nachtrag v33.59:** die Datei hat einen Wächter bekommen, damit sie die Tagesbindung
 > aus `20261110_sicherheit_quiz_punkte.sql` nicht rückgängig macht. Empfohlen: zuerst
@@ -1084,6 +1085,28 @@ steht in `android/README.md` unter „2 · Damit bauen“.
 aus dem Play Store kommt. Der Bau nennt dir den **SHA-256 der Signatur**;
 schreib ihn daneben, dann kann jeder prüfen, dass die Datei von dir ist.
 
+### Seit 23.12.2026: GitHub baut die APK selbst — du hinterlegst den Schlüssel einmal
+
+Schritt 2 und 3 oben macht jetzt `.github/workflows/apk-ausliefern.yml` bei jeder neuen Version auf `main`.
+Die neuste Datei liegt immer unter
+`https://github.com/1amfernando/GreenScan/releases/latest/download/greenscan.apk`.
+
+1. Schlüssel anlegen wie in Schritt 1 (er braucht den Namen `greenscan`), zweimal sichern.
+2. Den Schlüssel als Text in die Zwischenablage (Mac):
+
+   ```bash
+   base64 -i ~/greenscan-release.keystore | pbcopy
+   ```
+
+3. GitHub → Repo → **Settings → Environments → `apk`** (fehlt sie: **New environment**, Name `apk`).
+   - **Deployment branches and tags** → „Selected branches and tags“ → nur `main`. Damit kommt kein anderer Branch
+     an den Schlüssel.
+   - **Environment secrets** → `GS_APK_KS_B64` (die Zwischenablage) und `GS_APK_KS_PASS` (das Passwort).
+4. **Actions → „APK ausliefern“ → Run workflow.** Nach etwa fünf Minuten liegt die Datei da.
+
+Ein Lauf mit einem anderen Schlüssel als dem der letzten Fassung liefert nichts aus und wird rot. Der Knopf auf
+`install.html` kommt, wenn die erste APK auf einem Telefon geprüft ist.
+
 ### Was du beim ersten Start prüfen musst — und nur du kannst
 
 **Hier läuft kein Android.** Der Prüfstand prüft den Bau, die Rechnung und die
@@ -1586,6 +1609,9 @@ Stripe-Functions hat #331 (v33.63) danach noch einmal geändert — live läuft 
 KI-Functions an — weder ein Erfolg noch ein Fehler; **ein Scan oder eine Frage an Lina mit deinem
 Konto** zeigt, ob das Tor live richtig zählt (`feature_usage` bekommt dann eine Zeile `ki:…`).
 
+**Nachtrag vom 23.12.2026:** `…_quiz_punkte` ist seither live, zusammen mit `20260907_quiz_antwort_formate.sql`
+(§7). Offen bleiben die vier anderen.
+
 **Und v33.68 (Platzhalter) ist reine App-Arbeit — nichts für den Server:** eine Antwort, die nach
 dem Abmelden ankommt, landet nie mehr im Konto der nächsten Person (ein Tor in `sbFetch` und in der
 KI, dazu die Wege daneben), Abmelden leert auch den Bildschirm, und ein gescheitertes Lesen beim
@@ -1651,7 +1677,7 @@ Widerspruch geprüft. Jede Migration ist idempotent (zweimal eingespielt schadet
    Empfohlen: Schritt 6 zuerst oder im selben Zug (die Schlussprüfung hat gezeigt, dass
    ein offener Umschreib-Weg für Stimmen erst mit dem neuen Zähler Wirkung bekommt; Schritt 6
    schliesst ihn).
-8. **`20260907_quiz_antwort_formate.sql` (§7), danach `20261110_sicherheit_quiz_punkte.sql`.**
+8. **ERLEDIGT 23.12.2026:** **`20260907_quiz_antwort_formate.sql` (§7), danach `20261110_sicherheit_quiz_punkte.sql`.**
    Beide Reihenfolgen sind nachgespielt (`scripts/rls/20_quiz.js`), empfohlen ist diese.
    **Spätestens vor dem 31.12.2026, 23:00 UTC** — dann vergibt der Cron
    `quiz-top3-yearend` ein Jahr Pro an die drei Ersten, und erst mit dieser Migration
@@ -1748,7 +1774,7 @@ live stand. Hier nur, was du wissen musst.
   `public.fn_handle_new_user` ruft (die Momentaufnahme kennt nur die Funktion); danach
   die 20 Trigger `trg_gs_…` aus der Datei, `authenticated` darf nicht mehr in `marketplace_sellers` schreiben.
 
-**`20261110_sicherheit_quiz_punkte.sql`**
+**`20261110_sicherheit_quiz_punkte.sql`** — **live seit 23.12.2026**
 - *Schliesst:* Antworten auf beliebige (auch vergangene) Fragen, `fn_add_xp` bis 50'000
   je Aufruf, Erfolge per Zahl vom Client, Serien und Rangliste vom Client, Battles per
   direktem INSERT gegen ein Opfer, das nie gespielt hat, unlösbare Battle-Fragen.
@@ -1758,8 +1784,7 @@ live stand. Hier nur, was du wissen musst.
 - *Nachgespielt:* `scripts/rls/20_quiz.js` (beide Reihenfolgen mit 20260907).
 - *Danach prüfen:* die Trigger `trg_quiz_answers_tagesfrage` und
   `trg_profiles_showcase_pruefen` existieren; die neue Tabelle `punkte_tageszuwachs` gibt
-  es. Danach müssen `docs/loeschung-inventar.json` und `docs/backend-inventar.json` nachgezogen
-  werden (mache ich).
+  es (beides geprüft am 23.12.2026, die Inventare sind nachgezogen).
 - *Löst NICHT:* der Antwortschlüssel bleibt öffentlich lesbar, der Battle-Herausforderer
   liefert Fragen UND Lösungen — beides Entscheidungen (30f).
 
@@ -2274,16 +2299,21 @@ nie ein Befehl. Er stammt von der zweiten Koordinations-Sitzung und wartet auf d
 
 ## 35 · Artenfotos und unbestätigte Artnamen — zwei Entscheidungen (22.12.2026)
 
-**a) Ein echtes Foto je Art.** Gemessen: für 2'304 von 2'499 bestätigten Arten gibt es bei GBIF/iNaturalist ein Foto unter CC0 oder CC BY,
-also frei nutzbar mit Namensnennung. Heute lädt die App beim Öffnen einer Art ein Bild von Wikipedia. Zu entscheiden ist der Ort:
-
-| Weg | Dafür | Dagegen |
-|---|---|---|
-| **Eigener Speicher (Empfehlung)** | kein neuer Empfänger in der Datenschutzerklärung, Bilder bleiben, auch ohne Wikipedia | rund 60 MB Speicher (geschätzt, 25 KB je Bild), einmaliger Upload in einen öffentlichen Bucket |
-| Direkt von iNaturalist laden | nichts zu speichern | neuer Empfänger: CSP und beide Datenschutztexte ändern, Bilder können verschwinden |
-
-Auch diese Fotos sind von einer Gemeinschaft bestimmt, nicht amtlich. Giftige Arten und ihre Doppelgänger sollte vor der Freigabe ein Mensch ansehen.
+**a) Ein echtes Foto je Art — erledigt (dein Ja vom 22.12.2026).** Der öffentliche Speicher `art-fotos` ist in deinem Supabase angelegt, 1'737 Fotos
+liegen darin (173 MB, mehr als die 60 MB, die hier geschätzt waren: im Mittel 100 KB je Bild). Hochladen kann nur noch der Betreiber. Die Auswahl hat
+keine Fachperson geprüft; wer giftige Arten und ihre Doppelgänger ansehen will, findet zu jedem Foto den Link zur Beobachtung in der App.
 
 **b) 554 Einträge mit einem lateinischen Namen, den GBIF nicht kennt.** Liste: `docs/arten-namen-gbif.csv`. Seit v33.133 tragen sie einen Hinweis.
 **Empfehlung:** aus der Artenliste nehmen, denn auch ihr Text ist abgeschnittener Einlese-Text. Dagegen spricht nur, dass Favoriten auf so einen Eintrag
 verloren gehen. Nichts ist gelöscht, bis du Ja sagst.
+
+## 36 · Sensordaten dauerhaft speichern — erst wenn das erste Gerät da ist (23.12.2026)
+
+Heute musst du nichts tun. Die App bewahrt die Tageswerte je Sensor schon jetzt auf dem Gerät. Damit sie auch in der Cloud liegen und auf
+einem neuen Telefon wieder da sind, braucht es in dieser Reihenfolge:
+
+1. Die Geräte-Migrationen aus §6 in der dort genannten Reihenfolge anwenden.
+2. `20261223_device_daily_nur_plausibel.sql` anwenden: ein Ausreisser verschiebt kein Tagesmittel mehr, und die App bekommt die Tageswerte.
+3. Die Function `device-ingest` ausliefern, danach ein Testgerät anmelden und in „Meine Geräte“ nachsehen, ob der Wert ankommt.
+
+Lokal lief Schritt 2 zweimal mit richtigem Ergebnis. Mit einem echten Gerät hat es noch niemand geprüft.

@@ -105,6 +105,9 @@ final class AssetServer {
           kopfzeilenDerAnfrage, SystemClock.elapsedRealtime()));
     }
 
+    // Die eine Ausnahme: „welche Fassung liegt auf green-scan.ch?" geht ins Netz.
+    if (Pfade.liveStand(methode, hauptRahmen, roh, u.getEncodedQuery())) return null;
+
     String pfad = pfadNormieren(u.getPath());
     if (pfad == null) return vierNullVier();   // Pfad wollte aus dem Paket heraus
 

@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-23-b520a232",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "19:51:24",
+  "von": "sitzung/lokal/ungeprueft",
+  "stand": "v33.139",
+  "titel": "Bekannte Giftpflanzen stehen ungeprüft oder gar nicht in der Artenliste: Tabak, Kaiserkrone, Gelbe Narzisse — Rizinus und Engelstrompete fehlen",
+  "an": "koordinator",
+  "beleg": [
+    "Gemessen am 23.12.2026 auf v33.139: 1'383 von 4'570 Einträgen kommen aus der Buch-Einlese mit tox 0, die niemand geprüft hat. 142 davon gehören zu einer Gattung, in der die Liste eine geprüfte Art mit Stufe 3 oder mehr führt. Namentlich: FD1075–FD1077 Tabak (drei Nicotiana, kein geprüfter Eintrag der Gattung), FD1379/FD1380 Kaiserkrone (Fritillaria, ebenso), FD1397 Narzisse (Narcissus pseudonarcissus; der geprüfte Eintrag Narzisse hat Stufe 3), FD0561/FD0562 Aronstab (Arum palustris und Arum calamus; die geprüften Aronstäbe haben Stufe 4). „Arum calamus“ ist vermutlich ein Lesefehler für Acorus calamus, den Kalmus: nicht geprüft. Kein Eintrag gefunden für die Gattungen Ricinus (Rizinus), Brugmansia (Engelstrompete), Abrus, Gloriosa und Zantedeschia. Die Anzeige sagt seit der Scheibe „Nicht geprüft heisst nicht ungiftig“ überall „nicht geprüft“; die Stufe selbst braucht eine Flora oder eine Giftpflanzen-Quelle, keinen Code."
+  ],
+  "stichworte": [
+    "artenliste",
+    "gift",
+    "daten",
+    "einlese"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "id:'FD1075'"
+    }
+  ]
+}

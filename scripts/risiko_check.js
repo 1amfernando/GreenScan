@@ -40,6 +40,46 @@ const GS_JAHR_FEST = [
     grund: 'Zitierter Bericht mit seinem Titel. Erscheint alle 4 Jahre; der Titel gehört dazu.' },
 ];
 
+// ── R1b ─ Brett bf2f und 6f1a0b06: Text und Woche passen zusammen, und jeder Text steht EINMAL.
+// Bis v33.146 waren 180 von 521 Zeilen Kopien der Vorwoche, und die Bloecke von Mai bis September standen in den
+// Wochen 11 bis 17. Welche Woche ohne eigene Eintraege was zeigt, entscheidet allein _gsWochenFakten.
+const GS_MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+// Texte, die einen fernen Monat nennen und trotzdem stimmen: erklaert, nicht gerechnet.
+const GS_MONAT_FERN = [
+  { titel: 'Wildtierschutz Frühling', grund: 'Im Februar um Ruhe bitten, weil die Setzzeit im Mai beginnt — ein Ausblick.' },
+  { titel: 'Reptilien in der Sonne', grund: '„ab April" — gilt den ganzen Sommer.' },
+  { titel: 'Winterakonit: Fast-Frühblüher', grund: 'Keimt im Herbst, blüht im Februar — der Satz nennt beides.' },
+];
+function wochenfakten(quelle) {
+  const a = quelle.indexOf('const WEEKLY_SEASONAL_FACTS = '), e = quelle.indexOf('\n];', a);
+  return new Function('return ' + quelle.slice(a + 'const WEEKLY_SEASONAL_FACTS = '.length, e + 2))();
+}
+function r1b() {
+  const F = wochenfakten(QUELLE), klagen = [], gesehen = new Map();
+  F.forEach(f => {
+    const k = f.title + '|' + f.text;
+    if (gesehen.has(k)) klagen.push('KW ' + f.kw + ' „' + f.title + '" steht schon in KW ' + gesehen.get(k));
+    gesehen.set(k, f.kw);
+  });
+  const a = QUELLE.indexOf('function _gsWochenFakten('), e = QUELLE.indexOf('\n}', a) + 2;
+  const zeige = new Function('WEEKLY_SEASONAL_FACTS', 'window', QUELLE.slice(a, e) + '; return _gsWochenFakten;')(F, {});
+  const erreicht = new Set();
+  for (let kw = 1; kw <= 53; kw++) {
+    const w = zeige(kw), monat = (Math.min(kw, 52) - 1) * 7 / 30.44;      // 0 = Anfang Januar
+    if (w.length < 10) klagen.push('KW ' + kw + ' zeigt nur ' + w.length + ' Fakten');
+    w.forEach(f => {
+      erreicht.add(f);
+      const nennt = GS_MONATE.map((m, i) => new RegExp('(^|[^A-Za-zäöüÄÖÜ])' + m + '(?![a-zäöü])').test(f.title + ' ' + f.text) ? i : -1).filter(i => i >= 0);
+      if (!nennt.length || GS_MONAT_FERN.some(x => x.titel === f.title)) return;
+      const ab = Math.min(...nennt.map(i => { const d = Math.abs(i + 0.5 - monat); return Math.min(d, 12 - d); }));
+      if (ab > 2.5) klagen.push('KW ' + kw + ' „' + f.title + '" spricht von ' + nennt.map(i => GS_MONATE[i]).join('/'));
+    });
+  }
+  if (erreicht.size !== F.length) klagen.push((F.length - erreicht.size) + ' Einträge werden in keiner Woche gezeigt');
+  if (klagen.length) return { ok: false, warum: klagen.length + ' Fehler: ' + klagen.slice(0, 6).join(' · ') };
+  return { ok: true, info: F.length + ' Einträge, jeder einmal · 53 Wochen mit je mindestens 10 Fakten · kein genannter Monat weit neben der Woche' };
+}
+
 function r1() {
   const z = QUELLE.split('\n');
   const start = z.findIndex(l => /const WEEKLY_SEASONAL_FACTS = \[/.test(l));
@@ -246,6 +286,7 @@ async function r4() {
 
 const FAELLE = [
   { name: 'R1 · Kein „dieses Jahr" in einem Text, der jedes Jahr wiederkehrt', lauf: r1 },
+  { name: 'R1b · Wochenfakten: jeder Text einmal, und Woche und genannter Monat passen zusammen', lauf: r1b },
   { name: 'R2 · Jede Listen-Abfrage ohne limit= ist eingeordnet — Katalog, Einzelzeile oder wächst-mit-der-Person', lauf: r2 },
   { name: 'R3 · Was docs/RISIKEN.md als Zahl nennt, steht so auch im Quelltext', lauf: r3 },
   { name: 'R4 · Jede Frist steht nicht nur in der Liste, sondern auf dem Bildschirm — mit Zustand und Grund', lauf: r4 },

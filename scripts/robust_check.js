@@ -694,6 +694,19 @@ const FAELLE = [
       DB.filter(x => /^(tussilago farfara|echium vulgare)\b/i.test(x.lat || '') && x.edible === true).forEach(x => f.push(x.id + ' ' + x.name + ': ' + x.lat + ' ist als essbar eingetragen (Pyrrolizidinalkaloide)'));
       DB.filter(x => /\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test(x.name || '')).forEach(x => f.push(x.id + ' „' + x.name + '“: der Name trägt eine Aussage zu Essbarkeit oder Giftigkeit'));
       if (!/\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test('Perlpilz (Essbar)') || /\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test('Giftiger Häubling')) f.push('Gegenprobe Namen: die Regel erkennt „Perlpilz (Essbar)“ nicht oder meldet „Giftiger Häubling“');
+      // Brett a24a (23.12.2026): diese Arten fuehrt das Pilz-Register als giftig, die Liste stand darunter — der Birken-Dachpilz auf
+      // „Ungiftig“, der Erdritterling auf „essbar“. JEDER Eintrag der Art zaehlt: er wird einzeln angezeigt (Quiz, Suche, Lina).
+      const REGISTER_GIFTIG = ['Boletus calopus', 'Caloboletus calopus', 'Clitocybe phyllophila', 'Chlorophyllum molybdites', 'Gymnopus peronatus', 'Hapalopilus nidulans',
+        'Hygrophoropsis aurantiaca', 'Mycena pura', 'Tricholoma equestre', 'Tricholoma terreum', 'Pluteus salicinus'];
+      const zuMild = (x) => !(x.tox >= 3) || x.toxic !== true || x.edible !== false;
+      REGISTER_GIFTIG.forEach(lat => { const e = DB.filter(x => x.lat === lat); if (!e.length) f.push(lat + ' fehlt — der Fall misst nichts'); e.filter(zuMild).forEach(x => f.push(x.id + ' ' + x.name + ' (' + lat + '): Stufe ' + x.tox + ', toxic ' + x.toxic + ', edible ' + x.edible + ' — das Register sagt giftig')); });
+      if (!zuMild({ tox: 2, toxic: true, edible: false }) || zuMild({ tox: 3, toxic: true, edible: false })) f.push('Gegenprobe Register: die Regel trennt Stufe 2 nicht von 3');
+      // Brett a3c5: Ginkgo-Samen (Ginkgotoxin) loesen Kraempfe aus — nie essbar, und die Warnung nennt die Samen giftig.
+      DB.filter(x => /^ginkgo\b/i.test(x.lat || '')).forEach(x => { if (x.edible || !x.toxic || !(x.tox >= 2) || !/samen[^.]*giftig/i.test(x.warning || '')) f.push(x.id + ' ' + x.name + ': Samen giftig, der Eintrag sagt es nicht'); });
+      // Brett e6f8d174 / 09f5: eine Gattung, die die Liste bei den Pilzen fuehrt, steht nirgends unter Baum oder Pflanze.
+      const gatt = (x) => String(x.lat || '').trim().split(/\s+/)[0].toLowerCase();
+      const pilzGatt = new Set(DB.filter(x => x.cat === 'pilz').map(gatt).filter(Boolean));
+      DB.filter(x => x.cat !== 'pilz' && pilzGatt.has(gatt(x))).forEach(x => f.push(x.id + ' ' + x.name + ' (' + x.lat + ') steht unter „' + x.cat + '“, die Gattung ist ein Pilz'));
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: DB.filter(x => x.tox >= 3).length + ' Eintraege ab Stufe 3 gelesen, 0 mit Zubereitung ohne Warnung · 1 Ausnahme mit Grund (W845) · Gegenprobe: die drei alten Texte loesen die Regel aus' };
     },
@@ -715,7 +728,8 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '7844308ea002a025', 'data/plants.v1.js?v=19'],
+        ['data/plants.v1.js', '32d54d60e4b938d6', 'data/plants.v1.js?v=21'],
+        ['data/artfotos.v1.js', 'fe72d7502d054177', 'data/artfotos.v1.js?v=1'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
@@ -1516,23 +1530,57 @@ const FAELLE = [
     },
   },
   {
-    name: 'Gefahrentexte · kein Geruch, Ring oder Haustest trennt essbar von tödlich; jedes Bärlauch-Rezept warnt gleich; rohes Kraut in Öl nie auf Vorrat; wer einen tödlichen Doppelgänger hat, sagt es in der Warnung',
+    name: 'Gefahrentexte · kein Geruch, Ring oder Haustest trennt essbar von tödlich; jedes Bärlauch-Rezept warnt gleich; rohes Kraut in Öl nie auf Vorrat; jedes Pilz-Rezept gart mindestens 15 Minuten, Parasol, Morcheln und Mischpilze 20, keins rät zu rohen Pilzen; wer einen giftigen Doppelgänger hat, sagt es in der Warnung',
     lauf: async () => {
       // v33.126. Gemessen auf main: „Knoblauchgeruch = Bärlauch“ (der Geruch haftet nach dem ersten Blatt an den Fingern), „Der Geruch ist
       // der beste Test“ beim Knollenblätterpilz, „kein Ring am Stiel = Gifthäubling“ (er trägt einen), „Daumentest“ bei Täublingen.
+      // v33.137: 38 von 46 Pilz-Rezepten garten die Pilze zu kurz oder nannten keine Zeit, fünf davon gar nicht (BfR, BLV: „Keine rohen Pilze essen“);
+      // eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Viele essbare Pilze nannten den giftigen Doppelgänger nicht in der Warnung.
       // Von 26 Bärlauch-Rezepten nannten 21 die Herbstzeitlose nicht; „2 Wochen bei Zimmertemperatur“ für Knoblauch in Öl (Botulismus).
       const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
       const f = [];
       [/Dann ist es Bärlauch/, /Knoblauch(?:geruch|duft) ?= ?Bärlauch/, /bestätigt Bärlauch/, /ist sicherstes Merkmal/, /mit dem Daumentest/, /kein Ring am Stiel = /, /Geruch ist der beste Test/,
-        /riechen immer (?:leicht nach Mehl|mehlartig)/, /Erkennbar am süssen Mandelgeruch/, /ein zuverlässiges Erkennungsmerkmal/, /Winterwanderwege sind blau-weiss/]
+        /riechen immer (?:leicht nach Mehl|mehlartig)/, /Erkennbar am süssen Mandelgeruch/, /ein zuverlässiges Erkennungsmerkmal/, /beim Schnitt \(dann giftig/, /Winterwanderwege sind blau-weiss/]
         .forEach(r => { const m = idx.match(r); if (m) f.push('„' + m[0] + '“'); });
       const r = await __seite.evaluate(() => {
         const baer = recipesData.filter(x => (x.plantIds || []).indexOf('P001') >= 0);
-        const oel = recipesData.filter(x => x.type === 'recipes' && (x.cat === 'oel' || /öl(?![a-zäöü])|in Öl/i.test(x.title)) && /öl/i.test(JSON.stringify(x.ingredients)));
+        // Öl-Rezept ist auch, was ein Glas mit Öl auffüllt, ohne „Öl“ im Titel („Eingelegte Pilze“)
+        const oel = recipesData.filter(x => x.type === 'recipes' && (x.cat === 'oel' || /öl(?![a-zäöü])|in Öl/i.test(x.title) || (/gl[aä]s/i.test(JSON.stringify(x.steps)) && /öl[^.\n"]{0,30}(?:auffüllen|bedecken|übergiessen)/i.test(JSON.stringify(x.steps)))) && /öl/i.test(JSON.stringify([x.ingredients, x.steps])));
         const pesto = recipesData.filter(x => /pesto/i.test(x.title));
         const wochen = x => /Wochen?|Monate?|Zimmertemperatur|Raumtemperatur/.test(JSON.stringify([x.time, x.steps, x.tip]).replace(/Eingefroren mehrere Monate haltbar/, ''));
         const art = id => DB.find(x => x.id === id) || {};
+        // Pilz-Rezept: ein Pilzwort in Titel, Pflanze oder Zutat, oder eine Pilz-Kennung. Nur am `plantIds` hingen 15 von 46 nicht.
+        const pilz = recipesData.filter(x => x.type === 'recipes' && (GS_REZ_PILZ_WORT.test([x.title, x.plant, JSON.stringify(x.ingredients)].join(' ')) || (x.plantIds || []).concat(x.plantIdsBlocked || []).some(i => /^(?:F\d|PI)/.test(i))));
+        // Garzeit: ab dem ersten Schritt mit dem Pilz die Minuten aller Schritte mit Hitze; „10–12 Min.“ zählt 10, „je Seite“ doppelt, „Nach 18 Min.“ nicht.
+        const schritte = x => (Array.isArray(x.steps) ? x.steps : String(x.steps || '').split(/\n/)).map(String);
+        const garzeit = x => { const s = schritte(x); const ab = s.findIndex(t => GS_REZ_PILZ_WORT.test(t) || /H[uü]te?(?![a-zäöü])/.test(t)); let m = 0;
+          const guss = /Eimasse|Rahmguss|verquirl/i.test(s.join(' '));   // Pilze in kalter Eimasse: der Ofen macht sie erst am Schluss heiss, das zählt nicht
+          s.slice(Math.max(0, ab)).filter(t => !(guss && /°C/.test(t))).forEach(t => t.split(/\. (?=[A-ZÄÖÜ])/).forEach(u => { if (!/brat|koch|köchel|dünst|schmor|back|°C|garen|gegart|grill/i.test(u) || /auskühlen|einweichen/i.test(u) && !/brat|koch|dünst/i.test(u)) return;
+            const z = u.replace(/nach (?:etwa |ca\. ?)?\d+ Min\.?/gi, '').match(/(\d+)(?:\s*(?:–|-|bis)\s*\d+)?\s*(Min|Std|Stunde|h\b)/i);
+            if (z) m += (+z[1]) * (/min/i.test(z[2]) ? 1 : 60) * (/je Seite|pro Seite/i.test(u) ? 2 : 1); })); return m; };
+        // 20 Minuten: Morcheln (Tox Info Suisse) und die Pilze aus VLpH Anhang 4; in „gemischten Pilzen“ kann jeder davon stecken
+        const soll = x => /morchel|parasol|perlpilz|hexenr|safranschirm|ledert[äa]ub/i.test([x.title, x.plant, JSON.stringify(x.ingredients)].join(' ')) || /mischpilz|waldpilze|frische pilze|gemischte[nr]? (?:\w+ )?pilz/i.test(JSON.stringify(x.ingredients)) ? 20 : 15;
+        const raet = t => /(?:^|[^a-zäöüß])(?:roh(?:e[rnsm]?|kost|verzehr)?|ungekocht(?:e[rnsm]?)?|ungegart(?:e[rnsm]?)?|frischverzehr)(?![a-zäöüß])(?! ?(?:und halbgar )?(?:giftig|unverträglich))/i.test(String(t || '').replace(/(?:nie|nicht) roh/gi, ''));
         return {
+          pilz: pilz.length, kurz: pilz.filter(x => !/getrocknet|trocknen/i.test(x.title) && garzeit(x) < soll(x)).map(x => x.id + ' ' + garzeit(x)),
+          pilzOhne: pilz.filter(x => !/nie roh/i.test(x.warning || '') || !new RegExp('mindestens ' + (soll(x) > 15 ? 20 : '(?:15|20)') + ' Minuten').test(x.warning || '')).map(x => x.id + ' ' + soll(x)),
+          rohRez: pilz.filter(x => raet(JSON.stringify([x.title, x.ingredients, x.steps, x.tip, x.notes]))).map(x => x.id),
+          rohArt: DB.filter(x => x.cat === 'pilz' && x.edible && (raet(x.uses) || raet(x.desc) || raet(x.medicinalUse))).map(x => x.id),
+          zwilling: (() => { const g = {}, aus = [], w = x => /tödlich|lebensgef/i.test(x.warning || '') && /verwechs/i.test(x.warning || ''); DB.forEach(x => { const b = _gsBinom(x.lat); if (b) (g[b] = g[b] || []).push(x); });
+            Object.keys(g).forEach(b => { if (g[b].some(w)) g[b].forEach(x => { if ((x.edible || x.medicinal) && !/^(?:gemuese|hauspflanze)$/.test(x.cat) && !w(x)) aus.push(x.id); }); }); return aus; })(),
+          geruch: baer.filter(x => /geruch und|geruch.{0,3}UND /i.test(JSON.stringify([x.warning, x.steps, x.ingredients, x.tip, x.notes]))).map(x => x.id).concat(DB.filter(x => /allium ursinum/i.test(x.lat || '') && /geruch und/i.test(x.desc || '')).map(x => x.id)),
+          // … und bei Pilzen auch vor dem nur giftigen: „Echter Steinpilz“ sagte „Keine bekannten Risiken“, „Steinpilz“ nannte den Satanspilz
+          zwillingPilz: (() => { const g = {}, aus = [], w = x => /verwechs/i.test(x.warning || '') && /gift|tödlich|lebensgef/i.test(x.warning || ''); DB.filter(x => x.cat === 'pilz' && x.edible).forEach(x => { const b = _gsBinom(x.lat); if (b) (g[b] = g[b] || []).push(x); });
+            Object.keys(g).forEach(b => { if (g[b].some(w)) g[b].forEach(x => { if (!w(x)) aus.push(x.id); }); }); return aus; })(),
+          // eine Seite, die „nicht essbar“ zeigt (vorsichtigste Angabe der Art), rät nicht zum Essen; eine essbare sagt nicht „kein Speisepilz“
+          streit: DB.filter(x => { const a = _gsArtAnzeige(x) || x, u = [x.uses, x.desc, x.medicinalUse].join(' '); if (x.cat === 'pilz' && x.edible && /kein speisepilz/i.test(u)) return true;
+            return !(a.edible) && (a.tox | 0) >= 2 && (x.edible || x.cat === 'pilz' || x.cat === 'heilpflanze') && /^(?:salat|suppe|speisepilz|bratpilz|gemüse|kräuterbutter|essbar|gut essbar)/i.test(String(x.uses || '').trim()); }).map(x => x.id),
+          // Nennt die Warnung einen tödlichen Doppelgänger, muss die App ihn auch erkennen (Linas Hinweis nach dem Scan, die Achtung-Zeile im Rezept).
+          // Das gelingt mit dem Namen der Liste oder dem lateinischen, nicht mit „junge Rauköpfe“.
+          unerkannt: DB.filter(x => x.cat === 'pilz' && x.edible && /tödliche verwechs|verwechslung mit [^.]*tödlich/i.test(x.warning || '')).filter(x => { const b = _gsBinom(x.lat), t = _gsArtenTreffer([x.lookalike, x.warning].join(' ')); return !((t && t.arten) || []).some(y => (y.tox | 0) >= 4 && _gsBinom(y.lat) !== b); }).map(x => x.id),
+          // Ein Satz, der mitten drin aufhört, lässt die Warnung offen (Heidelbeere X316, Wiesen-Champignon X309). Die Einlese-Rümpfe FD… sind bekannt unvollständig.
+          offen: DB.filter(x => !/^FD/.test(x.id) && ['warning', 'lookalike', 'desc', 'uses', 'medicinalUse'].some(k => { const t = String(x[k] || '').trim(); return /[,(:]$/.test(t) || t.split('(').length !== t.split(')').length; })).map(x => x.id),
+          stumm: DB.filter(x => x.cat === 'pilz' && x.edible && /gift|satan|krempling/i.test(x.lookalike || '') && !/tödlich|lebensgef|gift/i.test(x.warning || '')).map(x => x.id),
           baer: baer.length, ohne: baer.filter(x => !/Herbstzeitlose \(tödlich\)/.test(x.warning || '') || !/Maiglöckchen/.test(x.warning) || !/Stiel pro Blatt/.test(x.warning)).map(x => x.id),
           oel: oel.length, lang: oel.filter(x => wochen(x) || !/Botulismus/.test(x.warning || '')).map(x => x.id), pesto: pesto.filter(wochen).map(x => x.id),
           ring: ['F061', 'PI010', 'PI_K003', 'PI_K005'].filter(id => !/Gifthäubling/.test(art(id).lookalike || '') || /ohne (?:Stiel)?ring/i.test(art(id).lookalike)),
@@ -1544,7 +1592,37 @@ const FAELLE = [
           nase: baer.filter(x => /Geruchsprobe|\(Geruch(?: prüfen)?!\)/.test(JSON.stringify(x.steps))).map(x => x.id),
         };
       });
-      if (r.baer < 20 || r.oel < 10) return { ok: false, warum: 'nur ' + r.baer + ' Bärlauch- und ' + r.oel + ' Öl-Rezepte gelesen — das Muster greift nicht mehr' };
+      const seite = await __seite.evaluate(async () => {
+        const aus = {};
+        const tot = (DB.find(x => /^Amanita phalloides/.test(x.lat || '')) || {}).id;
+        for (const [k, id] of [['stein', 'F001'], ['morchel', 'F003'], ['parasol', 'F013'], ['perl', 'F015'], ['baum', 'T039'], ['tot', tot], ['kraut', 'P001']]) { openDetail(id); await new Promise(w => setTimeout(w, 250)); const p = document.querySelector('#detail-modal .gs-pilz-satz'); aus[k] = p ? p.textContent : ''; }
+        // die Notrufnummer: auf jeder giftigen Seite (Stichprobe jede zwölfte), und dort, wo eine eigene Warnung den Satz „Nicht essen … 145“ ersetzt hat
+        aus.ohne145 = DB.filter(x => (+x.tox) >= 3).filter((x, i) => i % 12 === 0).map(x => x.id).concat(['F016', 'F043', 'F044', 'F125', 'F139', 'PI012', 'PI075', 'P025', 'T017']).filter(id => { openDetail(id); return !/\D145/.test(document.getElementById('modal-content').textContent); });
+        openDetail('F125'); aus.erdritter = /Nicht essen/.test(document.getElementById('modal-content').textContent);
+        closeModal('detail-modal'); return aus;
+      });
+      if (r.baer < 20 || r.oel < 10 || r.pilz < 40) return { ok: false, warum: 'nur ' + r.baer + ' Bärlauch-, ' + r.oel + ' Öl- und ' + r.pilz + ' Pilz-Rezepte gelesen — das Muster greift nicht mehr' };
+      if (r.kurz.length) f.push('Pilz-Rezept unter der Garzeit (15 Minuten, Morcheln, Parasol und Mischpilze 20): ' + r.kurz.join(', '));
+      if (r.pilzOhne.length) f.push('Pilz-Rezept ohne „nie roh“ oder ohne die richtige Zeit in der Warnung: ' + r.pilzOhne.join(', '));
+      if (r.rohRez.length) f.push('Pilz-Rezept mit rohen Pilzen: ' + r.rohRez.join(', '));
+      if (r.rohArt.length) f.push('Pilz roh empfohlen: ' + r.rohArt.join(', '));
+      if (r.zwilling.length) f.push('dieselbe Art warnt an anderer Stelle vor dem tödlichen Doppelgänger, hier nicht: ' + r.zwilling.join(', '));
+      if (!/15 Minuten/.test(seite.baum) || !/Pilzkontroll/.test(seite.baum)) f.push('Lärchen-Röhrling (steht bei den Bäumen) ohne Garzeit oder Pilzkontrolle');
+      if (r.zwillingPilz.length) f.push('ein anderer Eintrag derselben Pilz-Art warnt vor dem giftigen Doppelgänger, dieser nicht: ' + r.zwillingPilz.join(', '));
+      if (r.geruch.length) f.push('Bärlauch: der Geruch gilt als Merkmal (er haftet an den Fingern): ' + r.geruch.join(', '));
+      if (r.streit.length) f.push('die Seite widerspricht sich (essbar und doch kein Speisepilz, oder umgekehrt): ' + r.streit.join(', '));
+      if (r.offen.length) f.push('ein Satz bricht mitten drin ab: ' + r.offen.join(', '));
+      if (r.unerkannt.length) f.push('tödlicher Doppelgänger, den die App nicht erkennt (lateinischen Namen dazuschreiben): ' + r.unerkannt.join(', '));
+      const lina = await __seite.evaluate(() => String(_gsLinaScanZusatzWarnung('Kann ich das essen?', 'Ja, das kannst du essen.', { name: 'Echter Pfifferling', latin: 'Cantharellus cibarius', category: 'pilz', edible: true, toxicity: 0, alternatives: [] })));
+      if (!/verwechselt werden/.test(lina)) f.push('Lina nennt beim Pfifferling keinen giftigen Doppelgänger: „' + lina.slice(0, 80) + '“');
+      if (r.stumm.length) f.push('giftiger Doppelgänger, die Warnung nennt ihn nicht: ' + r.stumm.join(', '));
+      if (!/15 Minuten/.test(seite.stein) || !/Pilzkontroll/.test(seite.stein)) f.push('Artenseite Steinpilz ohne Garzeit oder Pilzkontrolle');
+      if (/15 Minuten/.test(seite.morchel) || !/Pilzkontroll/.test(seite.morchel)) f.push('Artenseite Morchel: ihre eigene Zeit (20 Minuten) muss gelten');
+      if (!/mindestens 20 Minuten/.test(seite.parasol) || !/Nur den Hut/.test(seite.parasol)) f.push('Artenseite Parasol ohne „20 Minuten“ oder „nur den Hut“ (VLpH, Anhang 4)');
+      if (!/mindestens 20 Minuten/.test(seite.perl) || /Nur den Hut/.test(seite.perl)) f.push('Artenseite Perlpilz ohne „20 Minuten“ (VLpH, Anhang 4)');
+      if (seite.tot || seite.kraut) f.push('Garsatz bei Giftpilz oder Pflanze');
+      if (seite.ohne145.length) f.push('giftige Art ohne Notrufnummer: ' + seite.ohne145.join(', '));
+      if (!seite.erdritter) f.push('Artenseite Erdritterling ohne „Nicht essen“');
       if (r.ohne.length) f.push('Bärlauch ohne volle Warnung: ' + r.ohne.join(', '));
       if (r.lang.length) f.push('Öl auf Vorrat oder ohne Botulismus-Warnung: ' + r.lang.join(', '));
       if (r.pesto.length) f.push('Pesto wochenlang: ' + r.pesto.join(', '));
@@ -1554,7 +1632,7 @@ const FAELLE = [
       if (r.riecht.length) f.push('Art nur mit der Nase geprüft: ' + r.riecht.join(', '));
       if (r.quiz.length) f.push('Quiz lehrt den Geruch als Merkmal: ' + r.quiz.join(', '));
       if (f.length) return { ok: false, warum: f.length + ' Befunde: ' + f.join(' · ') };
-      return { ok: true, info: r.baer + ' Bärlauch-Rezepte, ' + r.oel + ' Öl-Rezepte, keine essbare Art mit tödlichem Doppelgänger ohne Warnung' };
+      return { ok: true, info: r.baer + ' Bärlauch-Rezepte, ' + r.oel + ' Öl-, ' + r.pilz + ' Pilz-Rezepte, keine essbare Art mit giftigem Doppelgänger ohne Warnung' };
     },
   },
   {
@@ -2606,6 +2684,185 @@ const FAELLE = [
       const s = await __seite.evaluate(() => ({ tok: localStorage.getItem('gs_sb_token'), uid: localStorage.getItem('gs_sb_uid'), drin: typeof sbIsLoggedIn === 'function' ? !!sbIsLoggedIn() : null }));
       if (!s.tok || !s.uid || s.drin !== true) return { ok: false, warum: 'die Sitzung aus _seed.js ist nach dem Start weg: ' + JSON.stringify(s) };
       return { ok: true, info: stellen.length + ' Stellen in ' + new Set(stellen.map(x => x.split(':')[0])).size + ' Dateien setzen den Token, alle in JWT-Form · Sitzung aus _seed.js steht nach 4 s, sbIsLoggedIn = true' };
+    },
+  },
+  {
+    name: 'Rezepte · ein eingebautes Rezept kommt immer aus der App, auch wenn das Gerät eine alte Fassung gespeichert hat; was jemand selbst geändert hat, bleibt (v33.137)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const f = [], id = 'r_parasol_schnitzel', d = _gsRecipeDefaultsById[id], alt = localStorage.getItem('gs_recipes'), fremd = _gsRezepteFremd.gs_recipes;
+        if (!d) return ['nicht gemessen: ' + id + ' fehlt'];
+        const laden = x => { localStorage.setItem('gs_recipes', JSON.stringify([].concat(x))); return _gsLoadRecipeStore('gs_recipes', false); }, eins = x => laden(x).find(y => y.id === id) || {}, alte = { steps: '4: In heissem Öl je 3 Min goldgelb braten.', warning: 'Nur Kappen verwenden.', time: '20 Min' };
+        try {
+          // so schrieb jede Fassung bis v33.128 den ganzen Bestand
+          let x = eins(Object.assign({}, d, alte)); if (x.steps !== d.steps || x.warning !== d.warning || x.time !== d.time) f.push('die alte Fassung auf dem Gerät gewinnt: „' + String(x.steps).slice(0, 60) + '“');
+          x = eins(Object.assign({}, d, alte, { title: 'Mein Parasol', geaendert: ['title'] })); if (x.title !== 'Mein Parasol' || x.steps !== d.steps) f.push('eigener Titel oder neue Schritte fehlen: ' + x.title + ' · ' + String(x.steps).slice(0, 40));
+          x = eins(Object.assign({}, d, { title: 'Vor der Marke', warning: 'alt', likes: 0 })); if (x.title !== 'Vor der Marke') f.push('eine Änderung von früher geht verloren'); if (x.warning !== d.warning) f.push('die Warnung kommt nicht aus der App');
+          x = laden({ id: 'r_1700000000009', type: 'recipes', title: 'Omas Suppe', steps: 'roh', likes: 0 }).find(y => y.id === 'r_1700000000009'); if (!x || x.title !== 'Omas Suppe' || x.steps !== 'roh') f.push('ein eigenes Rezept wird verändert');
+        } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
+        finally {
+          _gsRezepteFremd.gs_recipes = fremd; if (alt === null) localStorage.removeItem('gs_recipes'); else localStorage.setItem('gs_recipes', alt);
+        }
+        return f;
+      });
+      return r.length ? { ok: false, warum: r.join(' · ') } : { ok: true, info: 'die alte Kopie zählt nicht · eigener Titel, frühere Änderung und eigenes Rezept bleiben · die Warnung kommt aus der App' };
+    },
+  },
+  {
+    name: 'Rezepte aus der Datenbank · eine giftige Pflanze wird nicht angezeigt, Bärlauch, Giersch und Pilze bekommen ihre Warnung, ein Pilz-Rezept ohne Hitze steht nicht in der Liste, kein Tagesfakt und keine Quizfrage nennt den Geruch als Beweis (v33.137)',
+    lauf: async () => {
+      // Gemessen am 23.12.2026: 432 veröffentlichte Rezepte und Heilmittel und 103 Pilz-Rezepte ohne Gegenlesen. Darunter: Saft der
+      // Alpenveilchen-Knolle ins Nasenloch, Arnika-Tee (2–3 Tassen), acht Bärlauch-Rezepte ohne ein Wort zur Herbstzeitlose, „Morchel-Butter“ ohne Hitze.
+      const r = await __seite.evaluate(async () => {
+        const echt = window.sbFetch, rez0 = recipesData.slice(), heil0 = remediesData.slice(), f = [];
+        const z = (slug, title, zutat, schritte, mehr) => Object.assign({ id: slug, slug, title, ingredients: [{ name: zutat, qty: '20 g' }], steps: schritte, is_published: true }, mehr || {});
+        const daten = {
+          recipes: [z('t-baer', 'Bärlauch-Butter', 'Bärlauch', ['Hacken', 'Mit Butter mischen']), z('t-pesto', 'Giersch-Pesto', 'Giersch-Blätter', ['Mixen', 'In ein Glas füllen']),
+            z('t-pilz', 'Blätterpilz-Risotto', 'Blätterpilze', ['Anbraten', 'Reis dazu']), z('t-arnika', 'Arnika-Tee', 'Arnika-Blüten', ['Übergiessen', 'Mit Honig servieren']), z('t-suppe', 'Kürbis-Suppe', 'Kürbis', ['Kochen']), z('t-kamille', 'Kamillen-Tee', 'Kamillenblüten', ['Übergiessen']),
+            z('t-fichte', 'Fichtenspitzen-Sirup', 'junge Fichtenspitzen', ['Kochen']), z('t-pest', 'Knoblauchsrauke-Pest', 'Knoblauchsrauke', ['Mixen']),
+            z('t-kerbel', 'Wiesenkerbel-Butter', 'Wiesenkerbel', ['Hacken', 'Mit Brot servieren']), z('t-schaf', 'Schafgarben-Salat', 'Junge Schafgarben-Blätter', ['Waschen', 'Mischen']),
+            z('t-fenchel', 'Fenchel-Tee', 'Fenchelsamen', ['Übergiessen']), z('t-heidel', 'Heidelbeer-Kompott', 'Heidelbeeren', ['Sammeln und waschen', 'Kochen']), z('t-pfann', 'Wildkräuter-Pfannkuchen', 'Wildkräuter, gemischt', ['Hacken', 'Backen'], { species_refs: ['Allium ursinum', 'Urtica dioica', 7, 'Gibt es-nicht'] }), z('t-fuchsie', 'Fuchsientrauben-Marmelade', 'Fuchsientrauben', ['Kochen'])],
+          remedies: [z('h-veilchen', 'Alpenveilchen-Tropfen', 'Alpenveilchenknolle', null, { preparation: 'Saft auspressen', dosage: '1 Tropfen in jedes Nasenloch' }),
+            z('h-kraeuter', 'Alpenkräuter-Tee', 'Arnika', null, { preparation: 'Übergiessen', dosage: '2–3 Tassen täglich' }),
+            z('h-salbe', 'Arnika-Salbe', 'Arnika', null, { preparation: 'Mit Fett mischen', dosage: 'dünn auftragen', warning: 'Innerlich giftig, nur äusserlich verwenden' }),
+            z('h-huf', 'Huflattich-Tee', 'Huflattichblätter', null, { preparation: 'Übergiessen', dosage: '1 Tasse' }), z('h-salbei', 'Salbei-Gurgellösung', 'Salbeiblätter', null, { preparation: 'Übergiessen', dosage: 'gurgeln' }), z('h-hopfen', 'Hopfen-Tee', 'Hopfenzapfen', null, { preparation: 'Übergiessen', dosage: '1 Tasse' }),
+            z('h-fichte', 'Fichtennadel-Tee', 'Fichtennadeln', null, { preparation: 'Übergiessen', dosage: '1 Tasse' }),
+            z('h-oregano', 'Oregano-Öl', 'Oregano', null, { preparation: 'Kraut in Olivenöl ansetzen, 2 Wochen ziehen lassen', dosage: '3 Tropfen in Wasser oder auf Brot' })],
+          mushroom_recipes: [z('p-roh', 'Morchel-Butter', 'Morcheln', ['Morcheln hacken', 'Mit Butter mischen'], { primary_mushroom_slugs: ['t-art'] }),
+            z('p-kurz', 'Steinpilz-Pfanne', 'Steinpilze', ['4 Minuten braten'], { primary_mushroom_slugs: ['t-art'] }),
+            z('p-dorr', 'Steinpilze trocknen', 'Steinpilze', ['In Scheiben schneiden', '6 Stunden trocknen'], { primary_mushroom_slugs: ['t-art'] }),
+            z('p-oel', 'Pilze eingelegt', 'Pilze', ['5 Min köcheln', 'In Gläser füllen, mit Olivenöl bedecken'], { primary_mushroom_slugs: ['t-art'] }),
+            z('p-gold', 'Parasol paniert', 'Parasol', ['In Butterschmalz goldgelb ausbacken'], { primary_mushroom_slugs: ['t-art'], warning: 'Stiel nicht verwenden (zäh)' }),
+            z('p-risotto', 'Steinpilz-Risotto', 'Steinpilze', ['Zwiebel in Olivenöl glasig dünsten', 'Reis 18 Minuten kochen'], { primary_mushroom_slugs: ['t-art'] }),
+            z('p-ross', 'Waldpilzsuppe mit Kastanien', 'Rosskastanien', ['20 Minuten kochen'], { primary_mushroom_slugs: ['t-art'] }),
+            z('p-morchel', 'Morchel-Pasta', 'Morcheln', ['Mit Weisswein ablöschen', '10 Minuten kochen'], { primary_mushroom_slugs: ['t-art'], description: 'Feiner Salat mit rohen und gegrillten Morcheln.', alcohol_pairing: 'Pinot Grigio', swiss_tradition: true, region: 'Jura' }),
+            z('p-kaiser', 'Kaiserlinge Gratin', 'Kaiserlinge', ['20 Minuten backen'], { primary_mushroom_slugs: ['t-art'] }),
+            z('p-halli', 'Pilze im Sud', 'Hallimasch', ['15 Minuten kochen, Wasser weggiessen', '10 Minuten im Sud garen'], { primary_mushroom_slugs: ['t-art'] })],
+          mushroom_register_i18n: [{ slug: 'x-de', cooking_preparation: 'Young raw as carpaccio. Remove the volva first.' }]
+        };
+        const text = x => { const d = document.createElement('div'); d.innerHTML = _gsRezeptWarnungHtml(x); return String(x.warning || '') + ' ' + d.textContent; };
+        try {
+          window.sbFetch = async u => { const t = (String(u).match(/rest\/v1\/([a-z0-9_]+)/) || [])[1], m = String(u).match(/slug=eq\.([^&]+)/); const d = daten[t] || []; return { data: m ? d.filter(x => x.slug === decodeURIComponent(m[1])) : d }; };
+          await gsLoadCloudRecipes(); await gsLoadCloudRemedies();
+          const da = recipesData.concat(remediesData).filter(x => x._cloud), hat = s => da.find(x => x._slug === s);
+          ['t-arnika', 'h-veilchen', 'h-kraeuter', 't-kerbel', 't-fuchsie', 'h-oregano'].forEach(s => { if (hat(s)) f.push(s + ' wird angezeigt'); });
+          ['t-baer', 't-pesto', 't-pilz', 't-suppe', 't-fichte', 't-pest', 't-schaf', 't-fenchel', 't-heidel', 't-pfann', 't-kamille', 'h-salbe', 'h-huf', 'h-fichte', 'h-salbei', 'h-hopfen'].forEach(s => { if (!hat(s)) f.push(s + ' fehlt'); });
+          const soll = [['t-baer', /Herbstzeitlose/], ['t-pesto', /Schierling/], ['t-pesto', /Botulismus/], ['t-pilz', /mindestens 15 Minuten/], ['t-pilz', /Pilzkontroll/], ['h-salbe', /äusserlich/], ['h-huf', /Pyrrolizidin/], ['t-fichte', /Eibe/], ['h-fichte', /Eibe/], ['t-pest', /Botulismus/], ['t-schaf', /Schierling/], ['t-fenchel', /Schierling/], ['t-heidel', /Tollkirsche/], ['t-pfann', /Herbstzeitlose/], ['t-kamille', /Hundskamille/], ['h-hopfen', /Zaunrübe/], ['h-salbei', /Schwangerschaft/]];
+          soll.forEach(([s, re]) => { if (hat(s) && !re.test(text(hat(s)))) f.push(s + ' ohne ' + re.source); });
+          if (hat('t-suppe') && text(hat('t-suppe')).trim()) f.push('Kürbis-Suppe trägt eine Warnung: ' + text(hat('t-suppe')).slice(0, 80));
+          const spitzen = recipesData.find(x => x.id === 'r_fichtenspros_sirup');
+          if (!spitzen || !/Eibe/.test(text(spitzen))) f.push('eingebauter Fichtenspitzen-Sirup nennt die Eibe nicht');
+          // ein Datenbank-Eintrag, den das Gerät früher gespeichert hat, kommt nicht ungeprüft zurück
+          const alt = localStorage.getItem('gs_recipes'), fremd = _gsRezepteFremd.gs_recipes;
+          try {
+            localStorage.setItem('gs_recipes', JSON.stringify([{ id: 'cloud_recipe_t-arnika', type: 'recipes', title: 'Arnika-Tee', _cloud: true }]));
+            if (_gsLoadRecipeStore('gs_recipes', false).some(x => x._cloud)) f.push('gespeicherter Arnika-Tee kommt ungeprüft vom Gerät zurück');
+          } finally { if (alt === null) localStorage.removeItem('gs_recipes'); else localStorage.setItem('gs_recipes', alt); _gsRezepteFremd.gs_recipes = fremd; }
+          // Wissenssuche, „Neu“ und „Gespeichert“: was gesperrt ist, steht auch dort nicht, mit und ohne Netz. Der Treffer trägt nur Titel und Textanfang;
+          // beim Wiesenkerbel sagt der nichts Gefährliches, den kennt nur die volle Zeile im Wissens-Speicher.
+          const speicher = window.gsKnowledgeGetAll, wo = document.getElementById('wissen-global-results'), feld = document.getElementById('wissen-global-search');
+          try {
+            window.gsKnowledgeGetAll = async n => daten[n] || [];
+            const treffer = (id, title, body) => ({ source_type: /^h/.test(id) ? 'remedies' : 'recipes', source_id: id, title, body, similarity: 0.9 });
+            daten.rpc = [treffer('x1', 'Arnika-Tee', 'Beruhigender Tee.'), treffer('x2', 'Herbst-Marmelade', 'Aus den Früchten der Maiglöckchen-Trauben.'), treffer('t-kerbel', 'Kräuter-Butter', 'Mild-würzig.'), treffer('h-oregano', 'Oregano-Auszug', 'Altbewährt.'), treffer('t-suppe', 'Kürbis-Suppe', 'Cremig.'), { source_type: 'species', source_id: 's1', title: 'Arnika', body: 'Eine Bergpflanze.' }];
+            const wege = [['Suche', () => gsKnowledgeGlobalSearch('arnika')], ['Neu', () => gsKnRenderDiscover()], ['Gespeichert', () => gsKnShowBookmarks()]];
+            for (const [n, ruf] of (wo && feld ? wege : [])) {
+              await ruf(); const x = wo.textContent;
+              if (/Arnika-Tee|Herbst-Marmelade|Kräuter-Butter|Oregano-Auszug/.test(x)) f.push('Wissen „' + n + '“ zeigt gesperrte Einträge: ' + x.trim().slice(0, 120));
+              if (!/Kürbis-Suppe/.test(x) || !/Arnika/.test(x.replace(/Arnika-Tee/g, ''))) f.push('Wissen „' + n + '“ versteckt harmlose Treffer: ' + x.trim().slice(0, 120));
+            }
+            if (!wo || !feld) f.push('nicht gemessen: Wissenssuche fehlt');
+            const lokal = async q => (await gsKnowledgeSearch(q, 20)).map(h => h.item.title);
+            if ((await lokal('arnika-tee')).length || (await lokal('wiesenkerbel')).length || !(await lokal('kürbis')).length) f.push('Suche ohne Netz: ' + JSON.stringify([await lokal('arnika-tee'), await lokal('wiesenkerbel'), await lokal('kürbis')]));
+            // beim ersten Start ist der Speicher noch leer: die vierzehn sind an ihrer Kennung bekannt
+            window.gsKnowledgeGetAll = async () => []; daten.rpc = [treffer('8468b445-dc91-4a61-ac22-8292f7add7eb', 'Wiesenkerbel-Butter', 'Mild-würzig.'), treffer('t-suppe', 'Kürbis-Suppe', 'Cremig.')];
+            if (wo && feld) { await gsKnowledgeGlobalSearch('butter'); if (/Wiesenkerbel/.test(wo.textContent)) f.push('Wissenssuche beim ersten Start: Wiesenkerbel-Butter erscheint'); if (!/Kürbis/.test(wo.textContent)) f.push('Wissenssuche beim ersten Start: der harmlose Treffer fehlt'); }
+          } finally { window.gsKnowledgeGetAll = speicher; delete daten.rpc; if (wo) { wo.innerHTML = ''; wo.style.display = 'none'; } }
+          // Tagesfakten und Quiz: das Gefährliche erscheint nicht, das Übrige schon
+          const kiste = document.getElementById('fact-text'), alles = window._dynF, tagF = window._gsFaktenTag, quizV = window._gsTodayQuiz;
+          daten.did_you_know_facts = [{ title: 'Bärlauch erkennt man am Geruch', body: 'Die einzige zuverlässige Methode.', icon: 'x', kw: null }, { title: 'Föhren trotzen dem Frost', body: 'Ein Satz.', icon: 'y', kw: null }];
+          daten.v_today_quiz = [{ id: 'q1', question: 'Welche Pflanze wird mit Bärlauch verwechselt?', options: [{ label: 'Maiglöckchen', is_correct: true, explanation: 'Bärlauch duftet nach Knoblauch.' }, { label: 'Giersch', is_correct: false }] }];
+          try {
+            window._gsFaktenTag = null; await gsLoadSupabaseDailyContent();
+            const fakten = (window._dynF || []).join(' ');
+            if (kiste && /am Geruch/.test(fakten)) f.push('Tagesfakt: Bärlauch am Geruch erkennen');
+            if (kiste && !/Föhren/.test(fakten)) f.push('Tagesfakt: der harmlose fehlt');
+            if (window._gsTodayQuiz && window._gsTodayQuiz.id === 'q1') f.push('Startseite zeigt die Geruchs-Frage');
+          } finally { window._dynF = alles; window._gsFaktenTag = tagF; window._gsTodayQuiz = quizV; }
+          const fr = (q, a, e) => _gsQuizToSupaShape({ id: 'x', question: q, options: { answers: a, correct: 0, explanation: e } });
+          [['Welche Pflanze riecht nach Knoblauch?', ['Bärlauch', 'Aronstab'], 'Der einzige sichere Test.'], ['Wie erkennt man einen essbaren Fliegenpilz?', ['Weisse Punkte', 'Knolle'], ''],
+           ['Welcher Pilz ist jung essbar?', ['Perlpilz', 'Tintling'], 'Als Speisepilz geeignet.'], ['Welches Wildkraut ist roh essbar?', ['Wiesenkerbel', 'Giersch'], 'Mild-würzig.']]
+            .forEach(x => { if (fr(x[0], x[1], x[2])) f.push('Quizfrage erscheint: ' + x[0]); });
+          if (!fr('Wann blüht der Bärlauch?', ['April', 'August'], 'April bis Mai.') || !fr('Wer gleicht dem Pantherpilz?', ['Perlpilz', 'Tintling'], 'Der Pantherpilz ist giftig.')) f.push('harmlose Quizfrage fehlt');
+          // die Stufe im Code folgt der Liste: „nie“ heisst dort giftig (ab 3), „nur äusserlich“ ab 3, oder die Liste sagt es selbst
+          GS_WOLKE_ARTEN.filter(a => a[2]).forEach(a => {
+            const e = gsMatchScanToDb('', a[0]), g = e ? [e].concat(_gsArtGruppe(e, e.lat) || []) : [];
+            const stufe = Math.max(0, ...g.map(x => x.tox | 0)), sagt = g.some(x => /äusserlich|nicht essen|giftig|nur pa-freie/i.test(x.warning || ''));
+            if (!e || !(a[2] === 2 ? stufe >= 3 : (stufe >= 3 || sagt))) f.push(a[0] + ': Stufe ' + a[2] + ' im Code, ' + stufe + ' in der Liste');
+          });
+          GS_WOLKE_ARTEN.forEach(a => { if (!gsMatchScanToDb('', a[0])) f.push(a[0] + ' kennt die Liste nicht'); });
+          // Pilz-Rezepte: Liste auf der Artenseite und das Rezept selbst
+          const box = document.createElement('div'); box.innerHTML = '<div id="gs-mushroom-recipes-t-art"></div><div id="gs-mushroom-lookalikes-t-art"></div>'; document.body.appendChild(box);
+          await _gsMushroomLoadDetailExtras('t-art', true);
+          const liste = document.getElementById('gs-mushroom-recipes-t-art').textContent; box.remove();
+          if (/Morchel-Butter/.test(liste)) f.push('Liste zeigt ein Rezept ohne Hitze');
+          if (!/Steinpilze trocknen/.test(liste)) f.push('Liste zeigt das Trocknen nicht');
+          if (!/Parasol paniert/.test(liste)) f.push('Liste versteckt ein gebackenes Gericht (goldgelb)');
+          if (/mit Kastanien/.test(liste)) f.push('Liste zeigt ein Pilz-Rezept mit giftigen Rosskastanien');
+          const kultur = _gsWave9RenderMushroom({ slug: 'fistulina_hepatica', edibility: 'bedingt_essbar', common_name_de: 'Leberreischling', cultural_notes: 'Der Name spielt auf das Aussehen an. Er wird meist jung und oft roh in Salaten verwendet. Roh giftig ist die Lorchel.' }, s => gsHTMLEscape(_gsKbText(s)));
+          if (/in Salaten/.test(kultur) || !/Aussehen an/.test(kultur) || !/Lorchel/.test(kultur)) f.push('Kultur-Text rät zu rohem Pilz oder verliert harmlose Sätze');
+          // eigene Rezepte nennen keine Art: die Garzeit kommt aus den Wörtern
+          [['Morcheln in Rahm', /20 Minuten/], ['Hallimasch-Pfanne', /vorkochen/], ['Parasol-Schnitzel', /20 Minuten.*Nur den Hut.*Pilzkontroll/], ['Perlpilz gebraten', /diesen hier immer mindestens 20/], ['Mischpilz-Pfanne', /Mischpilze nie roh/], ['Gulasch mit gemischten Waldpilzen', /Mischpilze nie roh/], ['Champignon-Rahm', /mindestens 15 Minuten/]].forEach(([t, re]) => {
+            const x = text({ id: 'r_1700000000008', type: 'recipes', title: t, ingredients: 'Butter, Salz', steps: 'Braten' }); if (!re.test(x)) f.push('eigenes Rezept „' + t + '“: ' + (x.trim().slice(0, 90) || 'keine Garzeit')); });
+          const steck = _gsWave9RenderMushroom({ slug: 'amanita_caesarea', edibility: 'speisepilz', common_name_de: 'Kaiserling', cooking_preparation: 'jung roh als Carpaccio oder Salat' }, s => gsHTMLEscape(_gsKbText(s)));
+          if (/Carpaccio/.test(steck) || !/mindestens 15 Minuten/.test(steck)) f.push('Pilz-Steckbrief rät zu rohem Pilz oder nennt keine Garzeit');
+          // Zubereitung im Register: eigene Regel für Morcheln und Hallimasch, nur der Satz mit dem Roh-Rat fällt weg, auch in der Übersetzung
+          const zub = (t, lat, de) => _gsPilzZubereitung(t, { scientific_name: lat, _cooking_de: de });
+          const mor = zub('Mindestens 15 Min kochen ODER mehrere Monate trocknen', 'Morchella elata'), hal = zub('15+ min niemals roh', 'Armillaria mellea');
+          if (!/20 Minuten/.test(mor) || /15|trocknen/.test(mor)) f.push('Morchel im Register: „' + mor.slice(0, 80) + '“');
+          if (!/vorkochen/.test(hal) || !/20 Minuten/.test(hal)) f.push('Hallimasch im Register: „' + hal.slice(0, 80) + '“');
+          const hex = zub('Weissen Kern roh oder gebraten verzehren. Vor dem Verzehr das Ei längs durchschneiden (giftiges Wulstlings-Ei).', 'Phallus impudicus');
+          if (/roh oder/.test(hex) || !/längs durchschneiden/.test(hex) || !/15 Minuten/.test(hex)) f.push('Hexenei im Register: „' + hex.slice(0, 80) + '“');
+          const kais = zub('Hochgeschätzter Speisepilz; jung roh als Carpaccio oder Salat, sonst gebraten. Vorsicht: Volva und Eihülle vor Zubereitung entfernen. Selten.', 'Amanita caesarea');
+          if (/Eihülle|Carpaccio/.test(kais) || !/Nie als geschlossenes Ei/.test(kais) || !/Selten/.test(kais)) f.push('Kaiserling im Register: „' + kais + '“');
+          const warnt = 'Wie alle Rötelritterlinge sollte er nur gut durchgegart verzehrt werden, da er roh unverträglich ist.';
+          if (_gsPilzOhneRohRat('Der Name ist alt. ' + warnt + ' Oft roh in Salaten.') !== 'Der Name ist alt. ' + warnt) f.push('der Roh-Filter streicht eine Warnung oder lässt den Rat stehen');
+          if (/8 Min/.test(zub('Immer gut durchgaren (mindestens ca. 8 Minuten, besser länger).', 'Chroogomphus rutilus'))) f.push('Register nennt 8 Minuten');
+          // 20 Minuten nach VLpH, Anhang 4: Parasol (nur der Hut), Hexenröhrling, Perlpilz
+          const par = zub('wie Schnitzel paniert braten', 'Macrolepiota procera'), hexe = zub('MUSS gekocht werden 15+ min roh leichte Vergiftung', 'Neoboletus erythropus'), netz = zub('NUR durcherhitzt geniessbar: mind. 15-20 Min gut durchgaren (kein Rohverzehr).', 'Suillellus luridus'), perl = zub('Niemals roh; gründlich durchgaren.', 'Amanita rubescens');
+          if (!/20 Minuten/.test(par) || !/Nur den Hut/.test(par)) f.push('Parasol im Register: „' + par + '“');
+          if (!/20 Minuten/.test(hexe) || /15/.test(hexe)) f.push('Hexenröhrling im Register: „' + hexe + '“');
+          if (!/20 Min/.test(netz) || /15/.test(netz)) f.push('Netzstieliger Hexenröhrling im Register: „' + netz + '“');
+          if (!/20 Minuten/.test(perl)) f.push('Perlpilz im Register: „' + perl + '“');
+          const spr = gsI18n.getLang; let en;
+          try { gsI18n.getLang = () => 'en'; en = await _gsMergeMushI18n({ slug: 'x-de', cooking_preparation: 'jung roh als Carpaccio' }); } finally { gsI18n.getLang = spr; }
+          const enT = _gsPilzZubereitung(en.cooking_preparation, en);
+          if (/\braw\b/.test(enT) || !/volva/.test(enT)) f.push('Übersetzung rät zu rohem Pilz: „' + enT.slice(0, 80) + '“');
+          if (!/Steinpilz-Pfanne/.test(liste)) f.push('Liste zeigt das gegarte Rezept nicht: „' + liste.slice(0, 60) + '“');
+          const kasten = async s => { await gsMushroomRecipeOpen(s); const k = document.querySelector('#detail-modal [data-pilzrezept="warnung"]'); return k ? k.textContent : ''; };
+          const kurz = await kasten('p-kurz'), roh = await kasten('p-roh'), oel = await kasten('p-oel');
+          const gold = await kasten('p-gold'), ris = await kasten('p-risotto'), halli = await kasten('p-halli');
+          const mor2 = await kasten('p-morchel'), ganz = document.getElementById('modal-content').textContent;
+          if (!/Keinen Alkohol dazu trinken/.test(mor2) || /Pinot/.test(ganz)) f.push('Morchel-Rezept: Wein empfohlen oder kein Wort zum Alkohol: „' + mor2.slice(0, 120) + '“');
+          if (/mit rohen/.test(ganz)) f.push('Kopf des Rezepts nennt rohe Pilze');
+          if (!/20 g Morcheln/.test(ganz)) f.push('Pilz-Rezept ohne Mengen: „' + ganz.replace(/\s+/g, ' ').slice(ganz.indexOf('Zutaten'), ganz.indexOf('Zutaten') + 60) + '“');
+          if (/: true/.test(ganz) || !/Region: Jura/.test(ganz)) f.push('„Tradition: true“ steht im Rezept, oder die Region fehlt');
+          if (!/Nie als geschlossenes Ei/.test(await kasten('p-kaiser'))) f.push('Kaiserling-Rezept ohne den Satz zum Ei');
+          if (!/mindestens 15 Minuten/.test(kurz) || !/Pilzkontroll/.test(kurz)) f.push('Pilz-Rezept ohne Garzeit oder Pilzkontrolle: „' + kurz.slice(0, 80) + '“');
+          if (!/nicht gegart/.test(roh) || !/20 Minuten/.test(roh)) f.push('Rezept ohne Hitze ohne Verbot: „' + roh.slice(0, 80) + '“');
+          if (!/Botulismus/.test(oel)) f.push('Pilze in Öl ohne Botulismus');
+          if (/Botulismus/.test(ris)) f.push('„glasig dünsten“ löst die Botulismus-Warnung aus');
+          if (!/mindestens 20 Minuten/.test(gold)) f.push('Parasol-Rezept ohne „20 Minuten“: „' + gold.slice(0, 90) + '“');
+          if (!/\(zäh\)\. Pilze nie roh/.test(gold)) f.push('Warnung und Hinweis laufen ineinander: „' + gold.slice(0, 80) + '“');
+          if (!/vorkochen/.test(halli) || /mindestens 15 Minuten/.test(halli)) f.push('Hallimasch-Rezept nennt die falsche Zeit: „' + halli.slice(0, 90) + '“');
+        } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
+        finally {
+          window.sbFetch = echt; recipesData.length = 0; rez0.forEach(x => recipesData.push(x)); remediesData.length = 0; heil0.forEach(x => remediesData.push(x));
+          try { closeModal('detail-modal'); } catch (_) {}
+        }
+        return f;
+      });
+      return r.length ? { ok: false, warum: r.join(' · ') } : { ok: true, info: '6 gefährliche Einträge weg (auch aus der Wissenssuche), 13 bleiben, Warnungen da (auch Eibe, Schierling, Tollkirsche), Register ohne Roh-Rat in jeder Sprache, kein Wein zu Morcheln, Tagesfakten und Quiz ohne Geruchs-Test' };
     },
   },
 ];

@@ -142,6 +142,9 @@ Tagebuch in `CLAUDE.md`.
    (`_shared/modelle.mjs`); die Antwort liest `_gsAiText(data)`, nie
    `content[0].text`; ein neues Modell braucht seinen Zusatz (`modellZusatz` /
    `_gsModellZusatz`) — Sonnet 5.5 und 5 denken sonst von sich aus nach (v33.58).
+   Ein Verlauf geht durch `_gsKiVerlauf` und endet mit einer Zeile der PERSON:
+   Claude 4.6 und neuer lehnen ihn sonst ab (400) — nach jeder Notfallnummer
+   blieb Lina darum stumm (v33.151).
    Serverseitig steht seit v33.59 vor jeder KI-Edge-Function dasselbe Tor
    (`kiTor` in `_shared/ki_tor.mjs`, Grenzen in `KI_GRENZEN`): Plan mit dem
    Token der Person, Reservierung VOR dem Aufruf, Rueckgabe, wenn der Anbieter
@@ -154,9 +157,14 @@ Tagebuch in `CLAUDE.md`.
 
 8. **Texte in vier Sprachen.** `_t(key, 'Deutsch')` mit Eintrag in
    `GS_I18N_JS_STRINGS` (derselbe deutsche Text an beiden Orten); ganze Saetze
-   ueber `_gsSatz('… {1} …', wert)`; Datum mit `gsLocale()`, nie `'de-CH'`;
+   ueber `_gsSatz('… {1} …', wert)`, in `innerHTML` ueber `_gsSatzHtml` (die
+   Vorlage wird escaped, `**fett**` wird `<b>`, die Werte sind fertiges HTML),
+   und was der Bildschirm zeigt UND an die KI geht, ueber `_gsSatzZwei`
+   (`{text, de}` — die KI bekommt `de`). Der Satz steht als Literal direkt im
+   Aufruf: `_gsSatz(x ? 'A' : 'B')` sieht kein Uebersetzer. Ein Wort zur Giftstufe
+   zeigt `_gsToxWort(t)`, nie `t.label`; Datum mit `gsLocale()`, nie `'de-CH'`;
    Monate/Wochentage aus `gsMonate()` / `gsWochentage()`. `_t` ist NICHT
-   global — jede Funktion bindet `gsI18n.t` selbst. *(i18n_check)*
+   global — jede Funktion bindet `gsI18n.t` selbst. *(i18n_check, scan_check SP1)*
 
 9. **Jede gedeckelte Liste sagt „+N weitere".** Ein `slice(0, 3)` ohne
    Hinweis liest sich als vollstaendig. Ein Deckel schneidet an einer
@@ -166,8 +174,8 @@ Tagebuch in `CLAUDE.md`.
     Standort, Alter am Ereignis (`quelle`, `grund`). Eine Vorhersage bleibt
     eine Vorhersage; eine Schaetzung sagt „Schaetzung". *(§4a.3, KALENDER-V1)*
 
-11. **Bei mehrdeutigen Arten gewinnt die Vorsicht.** Die Artenliste fuehrt 657
-    Arten mehrfach; `_gsVorsichtigste(_gsArtGruppe(hit))` statt `DB.find`.
+11. **Bei mehrdeutigen Arten gewinnt die Vorsicht.** Fuer Arten mit mehreren
+    Eintraegen gilt `_gsVorsichtigste(_gsArtGruppe(hit))` statt `DB.find`.
     Was WERTET (Quiz, Sammlung, Zaehler) geht durch `_gsArtAnzeige`. Freitext
     (Lina) erdet ueber `_gsArtenTreffer(text)` — nie ueber ein einzelnes Wort.
     *(scan_check D1, sensor_check „Lina · Arten")*

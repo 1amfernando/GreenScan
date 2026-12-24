@@ -30,6 +30,222 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.129', date: '23.12.2026',
+      headline: 'Fragst du nach deinem Haustier, gibt Lina keine Zusage weiter, die nur für Menschen gilt',
+      summary: 'Tier-Zusage (Brett 87bd14a8 und cce38b58): sagt die KI bei einer Frage zu einem Tier etwas zu („darf … fressen“, „schadet … nicht“), steht in Lina und im Scan-Chat eine Zeile darüber — bei einer giftigen Art der Liste „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „diese Antwort prüft die App für Tiere nicht“. Linas SCAN-Zeile nach „Lina fragen“ nennt bei einer Tierfrage keine Stufe 0 und kein „essbar“ der Liste mehr. Ohne Tierfrage bleibt alles wie vorher.',
+      user_summary: 'Unsere Artenliste weiss, was für Menschen giftig ist, aber nichts über Tiere. Sagt die KI deinem Hund oder deiner Katze etwas zu, steht jetzt ein Hinweis darüber.',
+      user_items: [
+        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' sagt die KI, dein Tier dürfe eine Pflanze fressen, steht ein Hinweis darüber. Ist die Pflanze für Menschen giftig, sagt er das; sonst, dass die App das für Tiere nicht prüft.'},
+        {emoji:'🔍', bold:'Nach einem Scan:', text:' fragst du Lina zu einer gescannten Pflanze, ob dein Tier sie fressen darf, bekommt die KI kein „nicht giftig“ und kein „essbar“ mehr mit, denn diese Angaben gelten für Menschen.'},
+      ],
+    },
+  {
+    v: 'v33.128', date: '23.12.2026',
+      headline: 'Huflattich und Natternkopf sind nicht essbar — und ein Pilzname sagt nicht mehr „Essbar“',
+      summary: 'Giftlinie (Koordination 2, Brett 3ba5; Brett f82001e0): Huflattich (P016, H033) und Natternkopf (P118) enthalten Pyrrolizidinalkaloide und stehen jetzt in jedem Eintrag als nicht essbar, mit Warnung statt Verwendungsvorschlag; die beiden anderen Huflattich- und Natternkopf-Einträge taten das schon. Der Perlpilz-Eintrag PI446 hiess „Perlpilz (Essbar)“ — ein Name mit Zusage, obwohl der Pilz roh giftig ist — und heisst jetzt „Rötender Perlpilz“. Nur die vorsichtige Richtung: drei Einträge weniger essbar, keine Giftstufe gesenkt, keine Id entfällt. Eigenes Wissen, nicht von einer Fachperson geprüft.',
+      user_summary: 'Huflattich und Natternkopf sind nicht zum Essen gedacht, sie enthalten Stoffe, die die Leber schädigen können. Und der Perlpilz heisst nicht mehr „Perlpilz (Essbar)“.',
+      user_items: [
+        {emoji:'🌼', bold:'Huflattich und Natternkopf:', text:' nicht essen. Beide enthalten Pyrrolizidinalkaloide, die die Leber schädigen können; die Einträge sagen es jetzt überall.'},
+        {emoji:'🍄', bold:'Perlpilz:', text:' roh ist er giftig, nur gut gekocht essbar. Der Eintrag heisst nicht mehr „Perlpilz (Essbar)“, sondern „Rötender Perlpilz“.'},
+      ],
+    },
+  {
+    v: 'v33.127', date: '23.12.2026',
+      headline: 'Die Weissfichte ist neu in der Artenliste — die Art hinter der Zuckerhutfichte',
+      summary: 'Die Zuckerhutfichte ist die Sorte „Conica“ der Weissfichte (Picea glauca); die Liste führt Arten, keine Sorten, deshalb steht jetzt die Weissfichte drin und nennt die Zuckerhutfichte in der Beschreibung. Hoya compacta kommt nicht dazu: es ist eine Sorte der Wachsblume (Hoya carnosa), die schon dreimal in der Liste steht. Jetzt 3\u2019369 Arten in 4\u2019570 Einträgen. Nicht giftig, nicht essbar; Angaben aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
+      user_summary: 'Die Weissfichte, zu der die beliebte kleine Zuckerhutfichte gehört, ist neu in der Artenliste.',
+      user_items: [
+        {emoji:'🌲', bold:'Weissfichte:', text:' die Art hinter der Zuckerhutfichte (Sorte „Conica“) steht jetzt in der Artenliste, mit Pflegehinweis. Sie ist nicht essbar.'},
+      ],
+    },
+  {
+    v: 'v33.126', date: '22.12.2026',
+      headline: 'Flüssiger durch die App: ruhige Übergänge, ein Zurück, das immer wirkt, und Fenster, die vorn aufgehen',
+      summary: 'Navigation: ein Bildschirmwechsel hat eine Bewegung (.2 s) statt 3 bis 18 zugleich. Zurück: je offener Schicht ein Eintrag im Verlauf, angelegt nur nach einem echten Tipp (Chrome überspringt Einträge ohne Tipp, deshalb schloss der zweite Druck die App); eigene Schritte gehen über die Navigation-API an ein festes Ziel. Fenster: eine Reihenfolge (_gsNachVorn) statt fester Ebenen, 16 Fenster am body sind der Zurück-Regel bekannt. Kamera: sie geht mit ihrem Bildschirm oder Fenster aus. Adressen: /privacy, /install und /datenschutz leiten nicht mehr im Kreis, falsche Adressen sind 404. Fehler: Meldungen kommen nur auf dem eigenen Bildschirm, zerlegte Kopfzeilen, Felder ohne Namen, Tipps ohne Wirkung, „Mein Plan“ ohne Verbindung. Texte: keine Versprechen ohne Beleg, überall 3368 Arten, die Tagesgrenze statt „unbegrenzt“. Sicherheit: 266 von 521 Wochenfakten, 132 Artentexte, 26 Bärlauch- und 12 weitere Öl-Rezepte berichtigt (Geruch, Ring oder Haustest als Beweis, wochenlange Lagerung von Knoblauch und Kräutern in Öl).',
+      user_summary: 'Du kommst ruhiger und ohne Sackgassen durch die App. Dazu sind viele kleine Fehler behoben, und die Texte versprechen nur noch, was die App kann.',
+      user_items: [
+        {emoji:'⬅️', bold:'Zurück wirkt immer:', text:' jeder Druck schliesst genau ein Fenster oder geht einen Schritt zurück. Auf Android schloss der zweite Druck hintereinander bisher die ganze App.'},
+        {emoji:'🪟', bold:'Fenster liegen vorn:', text:' nach „Ähnliche Arten“ blieb ein unsichtbares Fenster stehen, das jeden Tipp abfing. Die App wirkte eingefroren. Jetzt liegt vorn, was du zuletzt geöffnet hast.'},
+        {emoji:'📷', bold:'Kamera:', text:' sie geht aus, sobald du den Scanner oder die Diagnose verlässt.'},
+        {emoji:'🎓', bold:'Üben und Galerie:', text:' „Üben“ im Tagesquiz ging unsichtbar auf und fing jeden Tipp ab. Und nach dem Löschen eines Scans öffneten die Fotos den falschen. Beides stimmt jetzt.'},
+        {emoji:'👆', bold:'Ein Tipp genügt:', text:' Pflanzenkarten klappen beim ersten Tipp auf, „Heute fällig“ führt zu den Aufgaben, und im Notfall-Kasten rufst du 145 und 144 direkt an.'},
+        {emoji:'⚠️', bold:'Bärlauch, Pilze, Kräuteröl:', text:' falsche Faustregeln sind weg. Der Geruch allein beweist nichts, jedes Bärlauch-Rezept warnt vor Herbstzeitlose und Maiglöckchen, und Kräuter in Öl gehören in den Kühlschrank und nicht auf Vorrat.'},
+        {emoji:'🍄', bold:'Pilz-Steckbrief:', text:' führt die Artenliste einen Pilz als giftig, steht ihre Warnung jetzt auch dort, zum Beispiel bei der Speise-Morchel: roh giftig.'},
+        {emoji:'📚', bold:'Wissen:', text:' Pilze, Wassergarten, Vögel, Alpen, Zimmer und Besucher waren leer. Die sechs Reiter sind weg, bis ihre Inhalte geprüft sind.'},
+        {emoji:'✍️', bold:'Klare Worte:', text:' bei den Preisen steht die Tagesgrenze statt „unbegrenzt“, und die Wochenfakten nennen Hausmittel „traditionell“, wo ein Beleg fehlt.'},
+        {emoji:'💾', bold:'Meine Daten als Datei:', text:' alle können jetzt ihre eigenen Daten herunterladen, ohne die Daten anderer und ohne Schlüssel.'},
+      ]
+  },
+  {
+    v: 'v33.125', date: '22.12.2026',
+      headline: 'Der Scan-Chat gibt bei einer Frage zu einem Tier keine Entwarnung für Menschen mehr mit',
+      summary: 'Brett f6fbeb84: Im Scan-Chat bekam die KI die Giftstufe und die Essbarkeit der Liste, gleich welche Frage. Auf „Darf mein Hund das fressen?“ ging zum Bärlauch „Toxizität: 0/5, Essbar: ja“ hinaus, und Lauch ist für Hunde giftig. Jetzt entscheidet die Frage, wie bei Linas ARTEN-Zeile seit v33.122: gilt sie einem Tier, steht im Systemprompt kein „0/5“, kein „Essbar“ und kein „nicht giftig“. Eine Warnung bleibt als Angabe für Menschen („TÖDLICH giftig für Menschen“), und ein Satz sagt der KI, dass die Liste für Tiere keine Stufen führt. Das Wort einer Stufe kommt für Lina und den Scan-Chat aus einem Helfer. Ohne Tierfrage ist der Systemprompt Zeichen für Zeichen derselbe, gemessen über alle 4569 Einträge der Liste mit vier Fragen.',
+      user_summary: 'Fragst du im Scan-Chat, ob dein Hund oder deine Katze eine Pflanze fressen darf, gibt die App der KI kein „ungiftig“ und kein „essbar“ aus unserer Artenliste mehr mit. Diese Angaben gelten für Menschen. Eine Warnung bleibt stehen, als Warnung für Menschen.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' bei einer Frage zu einem Tier bekommt die KI im Scan-Chat keine Entwarnung aus unserer Liste mehr, denn die Liste führt Giftstufen für Menschen.'},
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' ist eine Pflanze für Menschen giftig, steht das weiter da, als Angabe für Menschen.'},
+        {emoji:'🐈', bold:'Katzenminze bleibt eine Pflanze:', text:' eine Frage nach der Katzenminze oder der Hundsrose gilt nicht als Frage zu einem Tier.'}
+      ]
+  },
+  {
+    v: 'v33.124', date: '22.12.2026',
+      headline: 'Siebzehn Nutzpflanzen sind neu in der Artenliste — Süsskartoffel, Kaki, Avocado, Physalis und mehr, mit Warnung, wo roh oder unreif ein Problem ist',
+      summary: 'Nutzpflanzen (Auftrag Fernando, 02.12. und „Ja, essbare“ vom 22.12.): 7 Gemüse (Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo, Feuerbohne) und 10 Obstarten (Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne, Mini-Kiwi); G036–G041 tragen jetzt eine Unterkategorie. Jetzt 3\u2019368 Arten in 4\u2019569 Einträgen. Wo roh oder unreif ein Problem ist (Feuerbohne, Physalis, Tomatillo, Papaya, Süsskartoffel, Avocado), steht es in der Warnung; keine Art ab Giftstufe 3. Die Angaben stammen aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
+      user_summary: 'Siebzehn Pflanzen, die man kaufen und essen kann, sind neu in der Artenliste — mit Hinweis, wo man sie nicht roh oder unreif essen darf.',
+      user_items: [
+        {emoji:'🍠', bold:'Gemüse:', text:' Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo und Feuerbohne. Die Feuerbohne nur gekocht essen, Physalis und Tomatillo nur reif.'},
+        {emoji:'🥑', bold:'Obst:', text:' Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne und Mini-Kiwi. Bei der Avocado steht, dass Blätter und Kern für Haustiere giftig sind.'},
+      ],
+    },
+  {
+    v: 'v33.123', date: '22.12.2026',
+      headline: 'Rezepte und Heilmittel zeigen, was unsere Artenliste über ihre Pflanzen sagt',
+      summary: 'Rezept-/Heilmittel-Warnung: 259 von 524 Einträgen zeigten keine eigene Warnung, darunter die Bärlauch-Butter, die Holunder-Pancakes und der Vogelbeer-Apfelgelee. Jetzt steht im Detail jedes Rezepts und Heilmittels der Block „Aus unserer Artenliste“. Er nennt je Pflanze die Giftstufe ab 1, den Warn- und den Verwechslungstext der Liste im Wortlaut und die giftigen Verwechslungen ab Stufe 3, mit derselben Rechnung wie Linas vierter Durchgang. Bei Pilzen steht der Satz der Pilzkontrolle; kennt die Liste eine Pflanze nicht, steht „nicht geprüft“, und führt sie zu einer Pflanze nichts, steht „Zu dieser Pflanze führt unsere Artenliste keine Warnung — das ist keine Entwarnung.“ Die Pflanzen sind die verknüpften Zutaten, die gesperrten Zutaten (die Verknüpfung ist gesperrt, die Warnung nicht) und die Hauptpflanze über ihr Binomen, nie ein Name allein. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige Verwechslung. Die Gartenrezepte und Linas Zeile dazu lesen dieselben Angaben. Dazu, gefunden beim ersten Messen des Rezept-Details: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt 6,58:1.',
+      user_summary: 'Öffnest du ein Rezept oder ein Heilmittel, steht darin jetzt, was unsere Artenliste über seine Pflanzen sagt: wie giftig sie sind, womit man sie verwechseln kann, und bei Pilzen die Erinnerung an die Pilzkontrolle. Kennt die Liste eine Pflanze nicht, steht dort „nicht geprüft“.',
+      user_items: [
+        {emoji:'🔎', bold:'Aus unserer Artenliste:', text:' jedes Rezept und jedes Heilmittel zeigt die Angaben der Liste zu seinen Pflanzen, im Wortlaut der Liste.'},
+        {emoji:'🧄', bold:'Bärlauch:', text:' auch die Bärlauch-Butter und die Bärlauch-Spätzli nennen jetzt Maiglöckchen und Herbstzeitlose, denn unsere Artenliste führt sie beim Bärlauch als Verwechslung.'},
+        {emoji:'🫐', bold:'Gesperrte Zutaten zählen mit:', text:' Holunder, Mistel oder Vogelbeere sind in Rezepten nicht verlinkt, weil die Liste sie als giftig führt. Ihre Warnung steht jetzt trotzdem da.'},
+        {emoji:'❔', bold:'Nicht geprüft:', text:' kennt die Liste eine Pflanze nicht (Rosenwurz, Mischpilze, Bergheu), steht das so da. Und führt sie zu einer Pflanze keine Warnung, sagt der Block das, ohne es eine Entwarnung zu nennen.'},
+        {emoji:'🍲', bold:'Gartenrezepte und Lina:', text:' die Rezepte aus deinem Garten und Linas Hinweise dazu nehmen dieselben Angaben.'},
+        {emoji:'🌙', bold:'Dunkelmodus:', text:' die verlinkten Zutaten im Rezept sind jetzt gut lesbar.'}
+      ]
+  },
+  {
+    v: 'v33.122', date: '22.12.2026',
+      headline: 'Lina nennt nach einem Scan die giftigen Doppelgänger — und sagt zum Essen dasselbe wie die Scan-Karte',
+      summary: 'Fund 1 von (kia): Nach „🌿 Lina fragen“ blieb „Kann ich das essen?“ → „Ja, das geht.“ bei 0 von 18 Zusagen still, sobald die gescannte Art laut Liste essbar ist, auch neben dem Knollenblätterpilz oder der Tollkirsche als Möglichkeit der KI. Ein vierter Durchgang der Gift-Gegenprobe (_gsLinaScanZusatzWarnung) prüft, wenn die drei anderen nichts fanden, ob die Antwort dem Essen zustimmt. Dann stehen darüber die giftigen Verwechslungen des Scans (ab Stufe 3) und das Urteil der Scan-Karte, wenn es keine Zustimmung ist, im Wortlaut der Karte. Geschmack und Küche („eignet sich für Saucen“) zählen als Zusage. Verwechslungen und Lesart werden je Scan einmal gerechnet. Die Karte erkennt einen Pilz auch über die Gattung (Lärchen-Röhrling, in der Liste unter „baum“). Fund 2 von (kia): Auf „Ist die Lilie giftig für Katzen?“ bekam die KI „3 Arten in der Liste, alle nicht giftig“ und den Satz „nicht raten, nicht ergänzen“ — die Giftstufen der Liste gelten für Menschen. Bei einer Frage zu einem Tier nennt die ARTEN-Zeile die Arten jetzt ohne „nicht giftig“ und ohne „essbar“; eine Warnung bleibt als Angabe für Menschen, und eine Zeile sagt der KI, dass die Liste für Tiere nichts führt. Ein Tier erkennt eine geschlossene Liste ganzer Wörter in fünf Sprachen; ein Pflanzenname mit Tierwort (Katzenminze, Hühner-Porling, Kirsche (Wild/Vogel)) macht keine Tierfrage.',
+      user_summary: 'Fragst du Lina nach einem Scan, ob du die Pflanze oder den Pilz essen kannst, und sie sagt ja, nennt sie jetzt die giftigen Doppelgänger des Scans und erinnert an die Pilzkontrolle, mit denselben Worten wie die Scan-Karte. Und bei einer Frage zu einem Tier gibt die App ihr kein „nicht giftig“ aus der Artenliste mehr mit, denn die Liste gilt für Menschen.',
+      user_items: [
+        {emoji:'🍄', bold:'Giftige Doppelgänger:', text:' sagt Lina nach einem Scan ja zum Essen, steht darüber, womit der Scan verwechselt werden kann, etwa der Grüne Knollenblätterpilz beim Wiesenchampignon oder die Tollkirsche bei der Heidelbeere.'},
+        {emoji:'🔎', bold:'Dasselbe wie die Scan-Karte:', text:' bei Pilzen erinnert Lina an die Pilzkontrolle, bei nicht essbaren Arten sagt sie es, und hat die Gegenprobe widersprochen, sagt sie „Nicht verzehren.“'},
+        {emoji:'🍳', bold:'Auch bei Küchentipps:', text:' rät Lina über Geschmack oder Zubereitung zum Essen („schmeckt mild und eignet sich für Saucen“), gilt das als Zusage. Fragen zu Pflege, Standort oder Schnecken bleiben ohne Zeile.'},
+        {emoji:'🌲', bold:'Lärchen-Röhrling:', text:' die Scan-Karte erkennt ihn als Pilz, auch wenn die Bestimmung ihn nicht so einordnet.'},
+        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' fragst du, ob eine Pflanze für Katze, Hund oder Pferd giftig ist, bekommt Lina aus unserer Artenliste kein „nicht giftig“ mehr mit — die Liste gilt für Menschen. Eine Warnung der Liste bleibt, und „Wie pflege ich Katzenminze?“ ist keine Frage zu einer Katze.'},
+      ]
+  },
+  {
+    v: 'v33.121', date: '22.12.2026',
+      headline: 'Eibe: kein Text nennt mehr einen Teil ungiftig — und 43 falsche Verwechslungs-Hinweise der Reihe P008–P050 sind weg',
+      summary: 'Giftlinie (A-06, A-06b): Vier Eiben-Einträge (T017, T088, T118, BA040) sagten, der rote Samenmantel sei ungiftig oder essbar; jetzt steht dort bei allen „nicht probieren, alle Teile tödlich giftig“, die Stufe bleibt 5. In P008–P050 trug fast jeder Eintrag das Verwechslungs-Feld einer anderen Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Die falschen Texte sind entfernt, die App zeigt dann ihren allgemeinen Hinweis; Maiglöckchen und Herbstzeitlose nennen den Bärlauch, der Gelbe Enzian den Weissen Germer. Keine Giftstufe geändert, `_gsArtAnzeige` für alle 4552 Einträge gleich ausser den vier Eibe-Sätzen. Nicht von einer Fachperson geprüft.',
+      user_summary: 'Bei der Eibe steht jetzt überall: nicht probieren, alle Teile sind tödlich giftig, auch die roten Früchte. Und bei vielen Pflanzen (z. B. Herbstzeitlose, Maiglöckchen, Gelber Enzian) steht unter „Verwechslungsgefahr“ nicht mehr die falsche Art.',
+      user_items: [
+        {emoji:'☠️', bold:'Eibe:', text:' kein Eintrag nennt mehr den roten Samenmantel ungiftig. Alle Teile sind tödlich giftig, auch die roten Früchte — nicht probieren.'},
+        {emoji:'⚠️', bold:'Verwechslungsgefahr:', text:' bei den Pflanzen P008 bis P050 stand die Verwechslungsart eines anderen Eintrags. Die falschen Hinweise sind weg; bei Herbstzeitlose und Maiglöckchen steht der Bärlauch, beim Gelben Enzian der Weisse Germer.'},
+      ],
+    },
+  {
+    v: 'v33.120', date: '22.12.2026',
+      headline: 'Kalender und Gartenrezepte erkennen ein giftiges Latein auch im Sortenfeld — keine Ernte-Schätzung, keine Rezepte',
+      summary: 'Giftlinie (Brett 865e4e4c): Die Übernahme eines KI-Plans legt das Latein der KI in variety ab. _gsPflanzeArt liest dort ein Binomen der Artenliste, aber nur als Einschränkung: zu gift oder widerspruch, nie eine Art, wo vorher keine war, und nie weg von gift (gezählt über die Liste: 4552 Einträge mit eigenem Latein, 41 Kulturen × 3353 Binomen — keine Antwort in die andere Richtung). Der Kalender (R3) schätzt keine Ernte für eine Pflanzung, deren Art die App als giftig kennt (_gsPflanzeGiftig), und ohne Artenliste keine — das sagt er dann mit Grund. „Mir fällt auf“ liest nur noch den Kalender. _gsPflanzeGiftig liest jedes Latein-Feld und auch beim Pilz den Namen. _gsNamensArten liest über einen Namens-Index statt je Pflanze über die ganze Liste (gleiche Antwort für 7066 Namen; Jahr im Kalender 15 ms wie vorher statt 55). Ein Datum am Satzende trägt einen Punkt (Befund ae52f7ce, 7 Vorlagen).',
+      user_summary: 'Trägt eine Pflanzung im Garten den lateinischen Namen einer giftigen Art, etwa weil ein KI-Plan ihn so vorgeschlagen hat, schätzt der Kalender keine Ernte mehr, und die Gartenrezepte schlagen nichts vor.',
+      user_items: [
+        {emoji:'🧺', bold:'Keine Ernte-Schätzung bei giftigem Latein:', text:' heisst eine Pflanzung „Petersilie“, trägt aber das Latein des Schierlings, sagt der Kalender nicht mehr „Ernte voraussichtlich“, und auch Lina nennt sie nicht.'},
+        {emoji:'🍲', bold:'Gartenrezepte:', text:' sie lesen jetzt auch das Latein, das ein KI-Plan im Sortenfeld hinterlegt hat. Ein giftiges Latein sperrt die Rezepte, ein Sortenname wie „Cherry Bomb“ ändert nichts.'},
+        {emoji:'ℹ️', bold:'Ohne Artenliste:', text:' kann die App die Art nicht prüfen, schätzt der Kalender keine Ernte und sagt, warum.'},
+        {emoji:'✏️', bold:'Kleinigkeit:', text:' Sätze, die mit einem Datum enden, tragen keinen doppelten Punkt mehr.'},
+      ]
+  },
+  {
+    v: 'v33.119', date: '22.12.2026',
+      headline: 'Der Anmeldebildschirm ist lesbar — und eine Notiz zu v33.104 wird berichtigt',
+      summary: 'Nachlese zu Scheibe 5 (kia). Auf dem Anmeldebildschirm stand getippter Text im hellen Modus fast schwarz auf Dunkelgrün (gemessen 1,5 bis 1,9 zu 1): eine allgemeine Regel für Eingabefelder schlug das Weiss der fünf Felder. Jetzt setzt der Anmeldebildschirm seine Schriftfarbe selbst; Platzhalter, die Passwort-Stärke und „← Zurück“ sind ebenfalls lesbar. Der Kontrast-Prüfstand misst den Anmeldebildschirm jetzt ohne Sitzung, in elf Zuständen, zwei Breiten und beiden Modi — bis dahin hat ihn kein Prüfstand gesehen. Weisse Schrift auf hellem Orange ist an dreizehn Stellen dunkler unterlegt (Hinweis zur Zahlung, Ende der Testphase, drei Arten-Dossiers, zwei Abzeichen, das Ernteformular), der Kopf der Bestäuber-Ansicht trägt dunkle Schrift. Ernte: die Einheit „Tasse“ ist aus der Auswahl entfernt, denn die App rechnete sie still als Kilogramm. Gespeicherte Ernten schreibt diese Version nicht um: ein Eintrag, der beim Speichern schon mit dem Konto abgeglichen wurde, steht deshalb weiter als Kilogramm da und sollte von Hand berichtigt werden; nur ein Eintrag, der das Gerät nie verlassen hat, zeigt noch „Tasse“ und zählt dann nicht mehr als Kilogramm. Der Planer liest für die Fruchtfolge jetzt auch Ernten, die du von Hand eingetragen hast (er las drei Felder, die diese Ernten nicht tragen). Als Vorgänger gilt, was vor der frühesten Aussaat des Plans geerntet wurde; der Satz dazu sagt „geerntet“ und nicht „in deinem Beet“, denn das Ernte-Buch nennt kein Beet. Berichtigung: die Notiz zu v33.104 sagte, alles vom anderen Gerät komme wie bisher an. Das stimmt für Pflanzen, Gärten, Favoriten und Einstellungen. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht seit v33.104 länger; die Notiz dort ist korrigiert. Die Admin-Anmeldung liest eine Antwort des Servers ohne klares Ja oder Nein nicht mehr als Antwort. Nicht gemessen: ein echtes zweites Gerät, Safari und Firefox.',
+      user_summary: 'Der Anmeldebildschirm ist im hellen Modus wieder lesbar, und eine Notiz zu v33.104 wird berichtigt.',
+      user_items: [
+        {emoji:'🔑', bold:'Anmelden und Registrieren:', text:' was du eintippst, steht jetzt weiss auf dem dunklen Grund. Im hellen Modus war es fast schwarz und kaum zu lesen. Auch Platzhalter, die Passwort-Stärke und „← Zurück“ sind besser lesbar.'},
+        {emoji:'🟠', bold:'Orange Hinweise:', text:' weisse Schrift auf hellem Orange war schwer zu lesen, etwa beim Hinweis zur Zahlung und zum Ende der Testphase. Die Flächen sind jetzt dunkler.'},
+        {emoji:'🧺', bold:'Ernte-Einheit:', text:' „Tasse“ gibt es in der Auswahl nicht mehr, weil die App sie still als Kilogramm gespeichert hat. Hast du früher eine Ernte in Tassen eingetragen, steht sie wahrscheinlich als Kilogramm da — bitte sieh nach und berichtige die Menge.'},
+        {emoji:'🔁', bold:'Fruchtfolge im Planer:', text:' der Planer kennt jetzt auch Ernten, die du von Hand eingetragen hast.'},
+        {emoji:'📝', bold:'Berichtigung zu v33.104:', text:' Ernten und Scans von deinem anderen Gerät kommen seither später an als Pflanzen und Gärten: meist, sobald du die App wieder nach vorn holst. Die Notiz von damals sagte „wie bisher“; das war zu viel versprochen.'},
+      ]
+  },
+  {
+    v: 'v33.118', date: '22.12.2026',
+      headline: 'Lina sagt von selbst, was ansteht: Frost, notierte Schädlinge, Ernte und Muster — gerechnet, ohne KI',
+      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte, nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest dafür _gsPflanzeArt und ein Binomen der Liste in variety) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
+      user_summary: 'Wenn du Lina öffnest, sagt sie von selbst, was gerade ansteht: Frost für Pflanzen draussen, einen notierten Schädling, eine voraussichtliche Ernte oder eine Pflege, die oft später kam. Alles gerechnet aus deinen Daten, und nur, wenn es wirklich etwas gibt.',
+      user_items: [
+        {emoji:'❄️', bold:'Frost, mit Quelle und Stand:', text:' kommt Frost für eine Pflanze, die draussen steht, sagt Lina wann und wie kalt, und von wann die Vorhersage ist. Eine alte Vorhersage meldet nichts.'},
+        {emoji:'🐛', bold:'Was du notiert hast:', text:' einen Schädling oder eine Krankheit der letzten zwei Wochen zeigt sie mit dem Tag, an dem du ihn notiert hast.'},
+        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen — und nie für eine Pflanzung, deren Art die App als giftig kennt.'},
+        {emoji:'🌿', bold:'Lina fragen:', text:' der Knopf schreibt dir eine passende Frage ins Feld. Abgeschickt wird sie erst, wenn du sendest.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
+      ]
+  },
+  {
+    v: 'v33.117', date: '22.12.2026',
+      headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
+      summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
+      user_summary: 'Lina sieht jetzt, welche Pflege bei welcher Pflanze oft später kam als geplant — gerechnet aus dem, was du abgehakt hast. Sie spricht es nur an, wenn es zu deiner Frage passt, und nie als Vorwurf.',
+      user_items: [
+        {emoji:'📈', bold:'Muster aus deinem Pflegeverlauf:', text:' aus deinen abgehakten Aufgaben rechnet die App, was in den letzten Malen oft später kam als geplant, zum Beispiel „Düngen kam 4 von 5 Mal später“.'},
+        {emoji:'🗓️', bold:'In deinen Tagen gezählt:', text:' auch um Mitternacht und beim Wechsel der Sommerzeit stimmt der Abstand.'},
+        {emoji:'🤔', bold:'Ehrlich, wo sie nichts weiss:', text:' ohne Intervall, mit zu wenigen Erledigungen oder beim Giessen draussen, wo der Regen mithilft, sagt die App „nicht prüfbar“ statt ein Muster zu erfinden.'},
+        {emoji:'💬', bold:'Später, nicht vergessen:', text:' ein Verschieben sieht die App nicht, darum sagt Lina „später als geplant“ und nie „vergessen“.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
+      ]
+  },
+  {
+    v: 'v33.116', date: '22.12.2026',
+      headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
+      summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',
+      user_summary: 'Lina kann sich merken, wie du gärtnerst: bio oder konventionell, wie viel Zeit du hast und wie viel Erfahrung. Du stellst es selbst ein, und Warnungen bleiben immer dieselben.',
+      user_items: [
+        {emoji:'👤', bold:'Dein Profil für Lina:', text:' unter „👤 Profil" im Lina-Fenster wählst du Anbau, Zeit pro Woche und Erfahrung. Jede Angabe lässt sich ändern, auf „Ohne Angabe" stellen oder ganz löschen.'},
+        {emoji:'🌿', bold:'Lina passt sich an:', text:' sie erklärt so ausführlich, wie es zu deiner Erfahrung passt, und schlägt vor, was zu deiner Zeit und deiner Art zu gärtnern passt. Das gilt nur, solange der Einblick an ist.'},
+        {emoji:'🛡️', bold:'Sicherheit bleibt gleich:', text:' Warnungen, Giftstufen und ob etwas essbar ist, ändern sich durch dein Profil nie.'},
+        {emoji:'💬', bold:'Merken mit einem Tipp:', text:' erzählst du Lina davon, schlägt sie es auf einer Karte vor. Gespeichert wird erst, wenn du auf „Merken" tippst.'},
+        {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
+      ]
+  },
+  {
+    v: 'v33.115', date: '22.12.2026',
+      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
+      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
+      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
+      user_items: [
+        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
+        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
+        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
+        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
+      ]
+  },
+  {
+    v: 'v33.114', date: '22.12.2026',
+      headline: 'Giftige Pflanzen nennen keine Zubereitung mehr — Eibe, Schneeball und Trauben-Holunder',
+      summary: 'Arten-Daten, Giftlinie. Drei giftige Arten standen mit einer Verwendung in der Liste, die nach einer Zubereitung klang: die Gemeine Eibe mit „Rotes Fruchtfleisch (ohne Samen)“ und „essbar“ in der Beschreibung, der Gemeine Schneeball mit „Beeren nach intensivem Kochen“ und der Trauben-Holunder mit „Rote Beeren gekocht essbar (Gelee)“. Jetzt steht bei allen dreien „GIFTIG – nicht essen“, und bei der Eibe fehlt das Wort „essbar“. Die Giftstufen sind unverändert. Ein Prüfstand achtet künftig darauf, dass keine Art ab Stufe 3 eine Zubereitung ohne Warnung nennt.',
+      user_summary: 'Eibe, Gemeiner Schneeball und Trauben-Holunder nennen keine Zubereitung mehr, sondern: giftig, nicht essen.',
+      user_items: [
+        {emoji:'⚠️', bold:'Eibe:', text:' die Beschreibung nennt das rote Fruchtfleisch nicht mehr essbar; bei der Gemeinen Eibe ist alles giftig, auch ohne die Samen.'},
+        {emoji:'🍒', bold:'Schneeball und Trauben-Holunder:', text:' stehen nicht mehr mit gekochten Beeren da, sondern mit „GIFTIG – nicht essen“.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, die Giftstufen sind unverändert, deine Favoriten und Sammlungen bleiben.'},
+      ]
+  },
+  {
+    v: 'v33.113', date: '21.12.2026',
+      headline: 'Scanner aufgeräumt — nichts liegt mehr übereinander, das Bild bleibt gross, die Ergebniskarte hält den Fokus',
+      summary: 'Scheibe B. Der Tipp steht unter der oberen Leiste, die Statuszeile ist für jeden Text eine dunkle Pille (leer oder nur aus Leerraum ist sie unsichtbar). Zoom, Objektive, Statuszeile, gesammelte Fotos und die Bedienleiste stehen unten in einer Spalte übereinander; quer teilen sich Objektive, Statuszeile und Zoom eine Zeile. Vorher lagen auf dem iPhone alle drei Objektiv-Knöpfe unter Statuszeile und Leiste. Nach einem Ergebnis mit ✕ schrumpfte das Kamerabild von 859 auf 309 px, jetzt bleibt es gleich hoch. Das ✕ an einem gesammelten Foto ist 24 × 24 statt 15 × 15 px. Auf kurzen Bildschirmen wird das Foto der Wartefläche kleiner, damit Abbrechen den Sekundenzähler nicht verdeckt. Solange die Ergebniskarte steht, ist alles dahinter für Tastatur und Vorleser gesperrt, und der Fokus steht auf dem Artnamen; geht sie zu, kehrt er zum Auslöser zurück.',
+      user_summary: 'Der Scanner ist aufgeräumt: Knöpfe und Hinweise liegen nicht mehr übereinander, und das Kamerabild bleibt nach einem Ergebnis so gross wie vorher.',
+      user_items: [
+        {emoji:'📷', bold:'Nichts liegt mehr übereinander:', text:' Zoom, Objektive, Hinweise, gesammelte Fotos und die Knöpfe unten stehen sauber untereinander, auch quer und auf kleinen Bildschirmen.'},
+        {emoji:'🖼️', bold:'Das Bild bleibt gross:', text:' nach einem Ergebnis schrumpfte das Kamerabild bisher auf ein Drittel, darunter blieb es schwarz. Jetzt bleibt es so gross wie vorher.'},
+        {emoji:'💬', bold:'Hinweise gut lesbar:', text:' jeder Hinweis über dem Kamerabild steht auf einer dunklen Fläche, im hellen wie im dunklen Modus.'},
+        {emoji:'🗑️', bold:'Gesammelte Fotos verwerfen:', text:' das ✕ an einem Foto ist grösser und leichter zu treffen.'},
+        {emoji:'⌨️', bold:'Mit Tastatur und Vorleser:', text:' nach einem Scan steht der Fokus auf dem Namen der Art, und die Tastatur springt nicht mehr auf verdeckte Knöpfe hinter der Ergebniskarte.'},
+      ]
+  },
+  {
+    v: 'v33.112', date: '18.12.2026',
+      headline: 'Lina kann den Scanner vorschlagen — ein Knopf unter ihrer Antwort öffnet ihn',
+      summary: 'A3. Lina sieht keine Fotos. Fragt jemand, was eine Pflanze oder ein Pilz ist, kann sie jetzt den Scanner vorschlagen: unter ihrer Antwort steht „📷 Mit dem Scanner bestimmen“. Erst der Tipp schliesst Lina und öffnet den Scanner, und erst dort startet die Kamera. Nichts geht dabei an die KI, und Lina bekommt kein Foto. Den Knopf gibt es nur, wenn Lina ihn vorschlägt — nie, weil eine Frage oder eine Antwort das Wort „Scanner“ enthält, und nie aus dem Text eines Scans. Zurück geht es wie bisher über „🌿 Lina fragen“ unter dem Ergebnis: Lina öffnet das letzte Gespräch mit dem Scan als Bezug und sendet nichts von selbst. Ein Knopf unter einer älteren Antwort öffnet nichts mehr, wenn inzwischen ein anderes Konto angemeldet ist oder niemand. Dazu: ein Name in einer anderen Schrift, etwa „Зверобой“ oder „蒲公英“, gilt wieder als Name und nicht als „nicht bestimmt“.',
+      user_summary: 'Lina kann dir den Scanner vorschlagen — ein Tipp auf den Knopf unter ihrer Antwort öffnet ihn.',
+      user_items: [
+        {emoji:'📷', bold:'Mit dem Scanner bestimmen:', text:' fragst du Lina, was eine Pflanze oder ein Pilz ist, kann sie den Scanner vorschlagen. Der Knopf unter ihrer Antwort öffnet ihn, erst dann startet die Kamera. Lina selbst sieht kein Foto.'},
+        {emoji:'🌿', bold:'Zurück zu Lina:', text:' mit „🌿 Lina fragen“ unter dem Ergebnis geht es im selben Gespräch weiter, mit dem Scan als Bezug.'},
+        {emoji:'🔤', bold:'Namen in jeder Schrift:', text:' ein Name wie „Зверобой“ oder „蒲公英“ gilt wieder als Name, nicht als „nicht bestimmt“.'},
+      ]
+  },
+  {
     v: 'v33.111', date: '17.12.2026',
       headline: 'Lina kennt auch einen Scan ohne Namen — mit den Möglichkeiten, die die KI genannt hat',
       summary: 'K1-Rest (Brett 7588). Kann der Scanner ein Foto nicht bestimmen, nennt die KI oft trotzdem Möglichkeiten. Bisher bekam Lina dann gar nichts: keinen Bezug zum Scan und keine Prüfung, auch wenn eine Möglichkeit tödlich giftig ist. Jetzt gibt „🌿 Lina fragen“ diese Möglichkeiten mit, mit der Giftigkeit aus unserer Artenliste, und die Prüfung von Linas Antwort rechnet mit ihnen — über den Knopf, nach einem Scan von eben und im Scan-Chat. Die Zeile über einer Warnung nennt sie mit den Namen aus unserer Artenliste, nie mit dem Text oder einer Giftstufe der KI. Über den Knopf kennt die Prüfung die Möglichkeiten der KI jetzt auch bei einem bestimmten Scan („Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“). Und die App erkennt mehr Namen, die keine sind, in fünf Sprachen („Pilz (unbestimmt)“, „Plante inconnue“, „Mushroom“) — aber nur, wenn sie keine Art nennen.',

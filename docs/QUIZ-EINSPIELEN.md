@@ -1,5 +1,12 @@
 # Quiz-Rangliste reparieren: Anleitung zum Einspielen
 
+> **ERLEDIGT: am 23.12.2026 live eingespielt, mit Fernandos Ja.** Beide Dateien ohne Fehler, in der
+> Reihenfolge unten. Kontrollabfrage nachher: `falsch_gewertet` überall 0, `server_sagt_richtig` = `soll` =
+> `rangliste` = 30 · 25 · 9 · 0 · 0 · 1. Für das Jahr Pro zählen 28 · 21 · 6. Die 16 Funktionen stimmen Rumpf
+> für Rumpf (md5) mit den Dateien überein. Probe als angemeldete Person, zurückgerollt: die Antwort auf die
+> heutige Frage zählt (Rangliste +1), eine andere Frage wird abgelehnt (`quiz_nicht_heute`), direktes
+> Schreiben in die Rangliste ebenso. **Nichts mehr zu tun;** der Rest ist die Anleitung von damals.
+
 **Für Fernando · vor dem 31.12.2026, 23:00 UTC (1. Januar, 00:00 Uhr Schweizer Zeit) · rund 5 Minuten**
 
 Um diese Zeit vergibt die Datenbank von selbst je ein Jahr Pro an die drei Besten im Quiz. Heute rechnet
@@ -64,8 +71,6 @@ nicht, welche Option gewählt wurde (Altbestand, abgelaufene Zeit). Sie behalten
   wird beim Einfügen abgelehnt. Alle 238 heutigen Fragen erfüllen die Regel.
 - Es zählen nur Antworten auf die Frage des Tages, die App kann sich keine Punkte mehr selbst gutschreiben:
   höchstens 1'000 XP je Tag, Erfolge höchstens +50 je Art und Tag.
-- Bitte kurz sagen, dass es eingespielt ist. Dann werden `docs/backend-inventar.json` und
-  `docs/loeschung-inventar.json` nachgezogen.
 
 ## Für die nächste KI: was am 22.12.2026 gegengelesen wurde
 
@@ -76,4 +81,4 @@ nicht, welche Option gewählt wurde (Altbestand, abgelaufene Zeit). Sie behalten
   Bestand einmal und nimmt dem Client die Schreibrechte. Danach kommt jeder Wert aus der Zählung des Servers,
   ein zu hoher kann nicht mehr entstehen. Heute ist auch keiner zu hoch (4 · 6 · 6 gegen 30 · 25 · 9). Ausnahme: jemand löscht
   Antworten von Hand; dann muss die Zeile in `quiz_leaderboard` mit.
-- Nicht geprüft: das Einspielen selbst auf der Live-Datenbank.
+- Das Einspielen selbst: siehe oben, 23.12.2026.

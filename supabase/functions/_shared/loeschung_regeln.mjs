@@ -96,6 +96,7 @@ export const BUCKETS = [
 
 // Buckets, die beim Konto-Loeschen bewusst NICHT nach <uid>/ durchsucht werden.
 export const BUCKETS_BEWUSST = {
+  'art-fotos':       'keine Policy, kein uid-Ordner — nur der Betreiber schreibt (freie Artenfotos, docs/ARTENFOTOS-V1.md; Gemeingut)',
   'books-raw':       'keine Policy, kein uid-Ordner — nur der Service-Schluessel schreibt (Roh-PDFs des Buch-Ingest, Gemeingut)',
   'plant-3d-models': 'keine uid-Ordner-Policy, kein Schreiber in der App — 3D-Katalog (Gemeingut)',
 };
