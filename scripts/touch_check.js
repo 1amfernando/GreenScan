@@ -18,7 +18,8 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 // v33.60: nur die drei Helfer zum Anmeldebildschirm — die Beispieldaten dieses
 // Pruefstands bleiben seine eigenen (SEED unten).
 const { anmeldebildWeg, ANMELDEBILD_STEHT, ANMELDEBILD_SATZ } = require('./_seed.js');
-const TABS=['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner'];
+const TABS=['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner','scanner-nein'];
+const TAB_OEFFNEN=require('./_tab_oeffnen.js');
 // v33.59: die gemeinsamen Beispieldaten. Bis hierher stand ein EIGENER Seed da — mit
 // einem Token ohne drei Teile (gsSecurityInit raeumte ihn nach 500 ms ab, gemessen
 // wurde eine ABGEMELDETE App), der Pflanze unter 'myPlants' (die App liest
@@ -261,7 +262,7 @@ const BREITEN = [412, 320];
   await p.waitForTimeout(3500);
   // v33.60: erst wegblenden, wenn der Anmeldebildschirm DA ist (scripts/_seed.js).
   await anmeldebildWeg(p);
-  for(const t of TABS){ try{await p.evaluate(t=>switchTab(t),t)}catch(e){}
+  for(const t of TABS){ await p.evaluate(TAB_OEFFNEN,t);
     await p.waitForTimeout(600);
     await p.evaluate(() => document.getAnimations().forEach(a => { try { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish(); } catch (_) {} }));   // v33.126: Ruhelage, wie in render_check
     const rT = await p.evaluate(SCAN);

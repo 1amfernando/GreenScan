@@ -172,7 +172,7 @@ module.exports = [
         const altGum = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
         const altToast = window.showProfileToast;
         const toasts = [];
-        window.showProfileToast = function (m) { toasts.push(String(m)); };
+        window.showProfileToast = function (m) { toasts.push(m && typeof m === 'object' ? m.title + ' — ' + m.body : String(m)); };   // seit v33.163 Titel und Rat, wie auf jedem Weg zur Kamera
         const md = navigator.mediaDevices;
         const stub = async () => { throw new DOMException('Permission denied by system', 'NotAllowedError'); };
         try { Object.defineProperty(md, 'getUserMedia', { value: stub, configurable: true, writable: true }); } catch (e) { md.getUserMedia = stub; }
@@ -189,9 +189,10 @@ module.exports = [
         const leer = _gsFehlerText(new DOMException('', 'NotAllowedError'));
         return { toasts, zeile, leer };
       });
-      const t = r.toasts.find(x => /Lichtmessung/.test(x));
+      const t = r.toasts.find(x => /^Kamera-Zugriff verweigert — \S/.test(x));
       if (!t) return { ok: false, warum: 'kein Toast: ' + JSON.stringify(r.toasts) };
       if (/Permission|denied|NotAllowed|Server/i.test(t)) return { ok: false, warum: 'Toast zeigt die rohe Ausnahme: ' + JSON.stringify(t) };
+      if (!/Kamera-Zugriff verweigert/.test(r.zeile)) return { ok: false, warum: 'die Statuszeile nennt den Grund nicht: ' + JSON.stringify(r.zeile) };
       if (/Permission|denied|NotAllowed|Server/i.test(r.zeile)) return { ok: false, warum: 'Statuszeile roh oder falscher Satz: ' + JSON.stringify(r.zeile) };
       if (!/Zugriff nicht erlaubt/.test(r.leer)) return { ok: false, warum: 'NotAllowedError ohne Meldung → ' + JSON.stringify(r.leer) };
       return { ok: true, info: 'Toast „' + t + '" · ohne Meldung ebenso' };

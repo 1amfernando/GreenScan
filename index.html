@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.162.20261224">
+<meta name="app-version" content="33.163.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -1178,8 +1178,9 @@ input[type=range].gs-regler::-moz-range-thumb {
   background: linear-gradient(135deg, #e8f5e9, #d8ead8);
 }
 .uz-icon { font-size: 56px; margin-bottom: 12px; }
-.uz-title { font-size: var(--fs-lg); font-weight: 800; color: var(--g-dark); margin-bottom: 6px; }
-.uz-sub { font-size: var(--fs-md); color: var(--muted); line-height: 1.55; }
+/* v33.163: Die Fläche ist in beiden Modi hell, also braucht sie eine feste Schrift. Mit var(--g-dark) und var(--muted) standen im Dunkelmodus 1,5 : 1 und 2,1 : 1 */
+.uz-title { font-size: var(--fs-lg); font-weight: 800; color: #1a3d1a; margin-bottom: 6px; }
+.uz-sub { font-size: var(--fs-md); color: #454545; line-height: 1.55; }
 
 
 .search-bar{padding:12px 16px 6px;}
@@ -3842,7 +3843,9 @@ window.gsArtenKorrigieren();
   </div>
 
   <!-- UPLOAD-FALLBACK (Kamera nicht verfügbar) — v23.67: warmer Ton -->
-  <div id="upload-section" style="display:none;padding:40px 20px;">
+  <div id="upload-section" style="display:none;padding:12px 20px 40px;">
+    <!-- v33.163: Die Tab-Leiste ist auf dem Scanner ausgeblendet, und das ✕ der Kamera verschwindet mit ihr. Ohne dieses hier gab es auf dem Fehlerbild keinen sichtbaren Weg zurück. -->
+    <button class="sr-topbtn" onclick="stopCamera();switchTab('home',document.getElementById('tab-home'));" aria-label="Scanner schliessen" style="padding:8px 12px;margin-bottom:14px;" title="Schliessen"><span class="sr-ico" aria-hidden="true">✕</span></button>
     <div class="upload-zone" onclick="uploadImage()" style="cursor:pointer;">
       <div class="uz-icon">🌿</div>
       <div class="uz-title" data-i18n="uz_title" data-i18n-fallback="Foto aus Galerie wählen">Foto aus Galerie wählen</div>
@@ -36400,11 +36403,15 @@ function initScanner(){
   // Ist der Schalter AN, fragt stattdessen das Tor an `getUserMedia` — sonst
   // kaemen zwei Nachfragen hintereinander.
   if (!granted && !alwaysAsk) {
+    var genErst = _gsKamGen;
     showCameraPermDialog(tryStartCamera, {
       icon: '📷',
       title: 'Kamera starten',
       text: 'GreenScan braucht Kamera-Zugriff um Arten direkt zu bestimmen.',
-      nochDa: function () { return _gsCurrentTab === 'scanner'; }
+      nochDa: function () { return _gsCurrentTab === 'scanner'; },
+      // v33.163: Ein Nein auf die allererste Frage (und auf jede danach, solange nie ein Ja kam) endete in einem kurzen Hinweis;
+      // im Scanner stand weiter „Kamera wird gestartet…“. Das Fehlerbild gab es — nur für die, die schon einmal erlaubt hatten.
+      fehler: function (err) { _gsKamFehlerZeigen(err, genErst); }
     });
     return;
   }
@@ -36578,38 +36585,29 @@ async function _gsKamStarten(gen){
 // v33.133 · Das EINE Fehlerbild der Kamera: Grund, „Foto hochladen", „Kamera erneut öffnen" — fuer den Start,
 // fuer einen Objektiv- oder Seitenwechsel, bei dem gar keine Kamera mehr aufgeht, und fuer eine Kamera, die von
 // aussen endet. Jeder Satz ist ein eigenes _gsSatz-Literal (der Uebersetzungs-Sammler nimmt nur Literale).
+// v33.163 · Der EINE Satz zu einer Kamera, die nicht will — für das Fehlerbild und für jeden anderen Weg zur Kamera (Pflanzendoktor, Garten-Scan, die drei
+// Lichtmessungen). Dort stand bisher der Text des Browsers („Requested device not found“) oder „Kein Stream“. Jeder Satz ist ein eigenes _gsSatz-Literal
+// (der Übersetzungs-Sammler nimmt nur Literale). `nochmal`: ein weiterer Versuch kann gelingen.
+function _gsKamGrund(err){
+  var n = (err && err.name) || '', g = function(titel, rat, nochmal){ return { titel: titel, rat: rat, nochmal: nochmal !== false }; };
+  if (n === 'NotAllowedError' || n === 'PermissionDeniedError') return g(_gsSatz('Kamera-Zugriff verweigert'), gsAndroidHuelle()
+    ? _gsSatz('Öffne die Telefon-Einstellungen: Apps › GreenScan › Berechtigungen › Kamera erlauben.') : _gsSatz('Browser-Einstellungen öffnen und Kamera für diese Seite erlauben.'));
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return g(_gsSatz('Keine Kamera gefunden'), _gsSatz('Dein Gerät hat keine zugängliche Kamera — bitte Foto hochladen.'), false);
+  if (n === 'NotReadableError' || n === 'TrackStartError') return g(_gsSatz('Kamera wird bereits verwendet'), _gsSatz('Andere App nutzt die Kamera — bitte dort schliessen.'));
+  if (n === 'OverconstrainedError') return g(_gsSatz('Kamera-Einstellungen nicht unterstützt'), _gsSatz('Bitte Foto hochladen.'));
+  // Die Kamera lief und endete von aussen (Erlaubnis entzogen, andere App, abgesteckt).
+  if (n === 'GsKameraWeg') return g(_gsSatz('Die Kamera wurde unterbrochen'), _gsSatz('Öffne sie erneut oder lade ein Foto hoch.'));
+  // K4: ein Objektiv- oder Seitenwechsel hat in GS_KAM_WECHSEL_FRIST_MS keine Antwort der Kamera bekommen.
+  if (n === 'GsKameraHaengt') return g(_gsSatz('Die Kamera antwortet nicht'), _gsSatz('Öffne sie erneut oder lade ein Foto hoch.'));
+  if (location.protocol === 'file:' || location.protocol === 'http:') return g(_gsSatz('HTTPS erforderlich'), _gsSatz('Kamera funktioniert nur über HTTPS oder localhost.'));
+  // Kein getUserMedia: meist der eingebaute Browser einer anderen App (Link aus einem Chat).
+  if (n === 'GsKameraFehlt') return g(_gsSatz('Dieser Browser gibt die Kamera nicht frei'), _gsSatz('Öffne GreenScan in Chrome oder Safari, oder lade ein Foto hoch.'), false);
+  return g(_gsSatz('Kamera nicht verfügbar'), _gsSatz('Du kannst stattdessen ein Foto hochladen.'));
+}
 function _gsKamFehlerZeigen(err, gen){
   if (typeof gen === 'number' && gen !== _gsKamGen) return;      // ein ueberholter Vorgang zeichnet nichts ueber eine laufende Kamera
   try { if (window.gsKam && gsKam.ruhe) gsKam.ruhe(); } catch(_){}
-  // v23.65: Präzise Fehler-Diagnose
-  var errName = err && err.name || '';
-  var errMsg  = err && err.message || '';
-  var friendly = _gsSatz('Kamera nicht verfügbar');
-  var subMsg   = _gsSatz('Du kannst stattdessen ein Foto hochladen.');
-  if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError'){
-    friendly = _gsSatz('Kamera-Zugriff verweigert');
-    subMsg   = _gsSatz('Browser-Einstellungen öffnen und Kamera für diese Seite erlauben.');
-  } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError'){
-    friendly = _gsSatz('Keine Kamera gefunden');
-    subMsg   = _gsSatz('Dein Gerät hat keine zugängliche Kamera — bitte Foto hochladen.');
-  } else if (errName === 'NotReadableError' || errName === 'TrackStartError'){
-    friendly = _gsSatz('Kamera wird bereits verwendet');
-    subMsg   = _gsSatz('Andere App nutzt die Kamera — bitte dort schliessen.');
-  } else if (errName === 'OverconstrainedError'){
-    friendly = _gsSatz('Kamera-Einstellungen nicht unterstützt');
-    subMsg   = _gsSatz('Bitte Foto hochladen.');
-  } else if (errName === 'GsKameraWeg'){
-    // Die Kamera lief und endete von aussen (Erlaubnis entzogen, andere App, abgesteckt).
-    friendly = _gsSatz('Die Kamera wurde unterbrochen');
-    subMsg   = _gsSatz('Öffne sie erneut oder lade ein Foto hoch.');
-  } else if (errName === 'GsKameraHaengt'){
-    // K4: ein Objektiv- oder Seitenwechsel hat in GS_KAM_WECHSEL_FRIST_MS keine Antwort der Kamera bekommen.
-    friendly = _gsSatz('Die Kamera antwortet nicht');
-    subMsg   = _gsSatz('Öffne sie erneut oder lade ein Foto hoch.');
-  } else if (location.protocol === 'file:' || location.protocol === 'http:'){
-    friendly = _gsSatz('HTTPS erforderlich');
-    subMsg   = _gsSatz('Kamera funktioniert nur über HTTPS oder localhost.');
-  }
+  var errName = err && err.name || '', errMsg = err && err.message || '', grund = _gsKamGrund(err), friendly = grund.titel, subMsg = grund.rat;
   _gsSrLoadingError(friendly);
   try {
     var sub = document.getElementById('sr-loading-sub');
@@ -36624,7 +36622,7 @@ function _gsKamFehlerZeigen(err, gen){
   // bleibt er.
   try {
     var _retry = document.getElementById('sr-retry-cam');
-    if (_retry) _retry.style.display = (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') ? 'none' : 'block';
+    if (_retry) _retry.style.display = grund.nochmal ? 'block' : 'none';
   } catch (_) {}
   // Upload-Section Text updaten
   try {
@@ -47954,11 +47952,11 @@ let useLidar = false;
 // nackte Browser-Abfrage, ohne zu wissen, wofuer. Jetzt kommt die Begruendung
 // als kurzer Hinweis, BEVOR der Browser fragt. Wer weiss, warum gefragt wird,
 // entscheidet anders.
+function _gsKamHinweis(err) { var g = _gsKamGrund(err); gsToast({ title: g.titel, body: g.rat, type: 'error', duration: 6000 }); }
 function showCameraPermDialog(actionFn, opts = {}) {
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
-    if (typeof gsToast === 'function') gsToast('Dieses Geraet hat keine nutzbare Kamera.', 'error');
-    return;
-  }
+  // v33.163: Wer ein eigenes Fehlerbild hat (`fehler`), zeigt es; sonst ein Hinweis mit demselben Satz
+  var nein = function (err) { if (opts.fehler) opts.fehler(err); else _gsKamHinweis(err); };
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { nein({ name: 'GsKameraFehlt' }); return; }
   var grund = opts.text || '';
   if (grund && typeof gsToast === 'function') {
     try { gsToast((opts.icon || '📷') + ' ' + grund, 'info'); } catch (_) {}
@@ -47975,11 +47973,7 @@ function showCameraPermDialog(actionFn, opts = {}) {
         try { localStorage.setItem('gs_cam_perm', 'granted'); } catch (e) {}
         if (typeof actionFn === 'function') setTimeout(function () { if (da()) actionFn(); }, 100);
       })
-      .catch(function (err) {
-        if (typeof showProfileToast === 'function') {
-          showProfileToast(_gsSatz('Kamera-Zugriff: {1}', (err.name === 'NotAllowedError' ? 'verweigert' : err.message)), 'error');
-        }
-      });
+      .catch(function (err) { console.warn('[Kamera]', err && err.name, err && err.message); if (da()) nein(err); });
   };
   // Kurz warten, damit der Hinweis gelesen werden kann, bevor der
   // Browser-Dialog darueberlegt.
@@ -48781,9 +48775,7 @@ async function startLightMeasurement() {
     }
     if (btn) { btn.textContent = '💡 Messung starten'; btn.disabled = false; }
     if (catEl) {
-      catEl.textContent = err.name === 'NotAllowedError' 
-        ? '❌ Kamera-Zugriff verweigert' 
-        : '❌ ' + (err.message || 'Kamera-Fehler');
+      catEl.textContent = '❌ ' + _gsKamGrund(err).titel;
     }
     console.warn('[Lichtmessung]', err);
   }
@@ -49052,7 +49044,7 @@ async function gsLightPro10Measure() {
     if (typeof gsHaptic === 'function') gsHaptic('tick');
     gsLightPro10Render();
   } catch(err) {
-    if (statusEl) statusEl.innerHTML = '<span style="color:var(--c-danger);">❌ ' + (err.name === 'NotAllowedError' ? 'Kamera verweigert' : (err.message || 'Fehler')) + '</span>';
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--c-danger);">❌ ' + escHtml(_gsKamGrund(err).titel) + '</span>';
     try { if (lightStream) { lightStream.getTracks().forEach(function(t){t.stop();}); lightStream = null; } } catch(e){}
   }
 }
@@ -50434,11 +50426,12 @@ async function openDiagCamera() {
       { video: { facingMode:'environment' } },
       { video: true }
     ];
+    let nein = null;
     for (const opt of camOptions) {
       try { diagStream = await navigator.mediaDevices.getUserMedia(opt); break; }
-      catch(e) { continue; }
+      catch(e) { nein = e; }
     }
-    if (!diagStream) throw new Error('Kein Stream');
+    if (!diagStream) throw nein;
     if (!nochDa()) { diagStream.getTracks().forEach(tr => tr.stop()); diagStream = null; return; }
     video.srcObject = diagStream;
     video.style.display = 'block';
@@ -50446,7 +50439,7 @@ async function openDiagCamera() {
     if (placeholder) placeholder.style.display = 'none';
     if (controls) controls.style.display = 'flex';
   } catch(e) {
-    gsToast(_gsSatz('Kamera nicht verfügbar: {1}', e.message), 'error');
+    if (nochDa()) _gsKamHinweis(e);
   }
 }
 
@@ -73380,10 +73373,11 @@ async function openGardenScanCamera() {
   }
   try {
     const opts = [{video:{facingMode:'environment',width:{ideal:1280}}},{video:{facingMode:'environment'}},{video:true}];
+    let nein = null;
     for (const o of opts) {
-      try { gardenScanStream = await navigator.mediaDevices.getUserMedia(o); break; } catch(e){}
+      try { gardenScanStream = await navigator.mediaDevices.getUserMedia(o); break; } catch(e){ nein = e; }
     }
-    if (!gardenScanStream) throw new Error('Kein Stream');
+    if (!gardenScanStream) throw nein;
     const video = document.getElementById('gs-scan-video');
     video.srcObject = gardenScanStream;
     video.style.display = 'block';
@@ -73395,7 +73389,7 @@ async function openGardenScanCamera() {
     const btn = document.getElementById('gs-capture-btn');
     btn.disabled = false; btn.style.opacity = '1';
   } catch(e) {
-    gsToast(_gsSatz('Kamera nicht verfügbar: {1}', e.message), 'error');
+    _gsKamHinweis(e);
   }
 }
 
@@ -75004,8 +74998,8 @@ async function gsPPmeasureLuxInline() {
     if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('☀️ Lichtmessung übernommen: {1} lx', lux.toLocaleString(gsLocale())));
   } catch(e) {
     try { if (stream) stream.getTracks().forEach(function(t){ t.stop(); }); } catch(_){}
-    if (txt) txt.textContent = '❌ Messung fehlgeschlagen: ' + (_gsFehlerText(e) || 'Kamera-Zugriff verweigert');   // v33.59
-    if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('❌ Lichtmessung: {1}', (_gsFehlerText(e) || 'Kamera nicht verfügbar')), 'error');   // v33.59: wie die Zeile darueber
+    if (txt) txt.textContent = '❌ ' + _gsKamGrund(e).titel;
+    _gsKamHinweis(e);
   }
 }
 
@@ -91181,6 +91175,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.163', date: '24.12.2026',
+      headline: 'Der Scanner erklärt, wenn die Kamera nicht will',
+      summary: 'Scanner: Wer die Kamera beim ersten Mal nicht erlaubte, sah nur „Kamera wird gestartet…“, ohne Ende. Dasselbe geschah, wenn keine Kamera da war oder eine andere App sie gerade benutzte. Jetzt steht der Grund da, mit einem Rat, „Foto hochladen“ und einem Knopf für den nächsten Versuch. Oben links führt ein ✕ zurück zur Startseite, und im Dunkelmodus ist der Text gut lesbar. Pflanzendoktor, Garten-Scan und Lichtmessung nennen denselben Grund statt eines englischen Satzes des Browsers.',
+      user_summary: 'Wenn die Kamera nicht startet, sagt dir der Scanner jetzt, warum, und was du tun kannst.',
+      user_items: [
+        {emoji:'📷', bold:'Kamera blockiert oder belegt?', text:' Der Scanner nennt den Grund und bietet dir an, ein Foto hochzuladen oder es noch einmal zu versuchen.'},
+        {emoji:'↩️', bold:'Ein Weg zurück:', text:' Oben links schliesst du den Scanner, auch wenn die Kamera nicht läuft.'},
+      ]
+  },
+  {
     v: 'v33.162', date: '24.12.2026',
       headline: 'Im Notfall die richtige Nummer zuerst',
       summary: 'Sicherheit: Wer in der Menü-Suche „Wespenstich, der Hals schwillt zu“ eintippte, bekam ein Fenster für Vergiftungen, mit der 145 zuoberst. Jetzt steht bei einem Stich oder Biss der Notruf 144 oben, bei einem gestochenen Tier die Tierarztpraxis. Bei einer Vergiftung bleibt es bei der 145. Auch die Arten-Suche kennt den Notfall jetzt: Bei „Tollkirsche gegessen“ stand dort „Keine Einträge gefunden“, jetzt steht zuerst die Nummer da.',
@@ -91384,18 +91388,6 @@ window.GS_RELEASES = [
         {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' zum Beispiel „Mein Kind erstickt“, „Er ist bewusstlos“ oder „Meine Tochter ass drei rote Beeren“, und mehr Giftpflanzen mit ihrem Namen auf Französisch, Italienisch, Englisch und Spanisch.'},
         {emoji:'🌳', bold:'Weniger Fehlalarme:', text:' „Ich könnte kotzen, so teuer ist der Dünger“ löst keinen Alarm mehr aus.'},
         {emoji:'🔍', bold:'Menü-Suche:', text:' der Notfall-Eintrag blitzt beim Tippen nicht mehr kurz auf.'},
-      ]
-  },
-  {
-    v: 'v33.143', date: '23.12.2026',
-      headline: 'Dein Beet von oben, bessere Wege und ein schönerer Garten in 3D',
-      summary: 'KI-Planer: Beetplan im Massstab mit Tagesregler und „Warum hier?“, gerechnet aus demselben Plan wie die 3D-Ansicht. „Andere Wege“ rechnet sechs Pläne mit anderem Schwerpunkt durch und zeigt nur, was gemessen besser ist. Die 3D-Ansicht füllt den freien Platz, mit Himmel, Hügeln und Wiese, läuft weicher und braucht rund 60 % weniger Dreiecke. Behoben: Kulturen nebeneinander auf demselben Platz endeten zu früh und bekamen fremden Stickstoff.',
-      user_summary: 'Schieb dein Beet durchs Jahr, vergleiche andere Wege und sieh dir den Garten in 3D an.',
-      user_items: [
-        {emoji:'📐', bold:'Beetplan:', text:' dein Beet von oben im Massstab. Schieb den Regler durchs Jahr und tippe eine Pflanze an: Dann steht da, warum sie dort steht.'},
-        {emoji:'🧭', bold:'Andere Wege:', text:' auf Knopfdruck rechnet der Planer sechs weitere Pläne durch und zeigt nur die, die mehr bringen oder weniger Arbeit oder Wasser brauchen.'},
-        {emoji:'🏡', bold:'3D-Ansicht:', text:' der Garten passt ganz ins Bild, mit Himmel, Hügeln und Wiese. Drehen und Zoomen laufen weicher.'},
-        {emoji:'🧹', bold:'Überblick:', text:' kürzer und klarer. Fruchtfolge steht jetzt bei „Jahr“, Düngen bei „Pflege“.'},
       ]
   },
 ];
@@ -91608,7 +91600,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.162';
+var GS_VERSION = 'v33.163';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.143', date: '23.12.2026',
+      headline: 'Dein Beet von oben, bessere Wege und ein schönerer Garten in 3D',
+      summary: 'KI-Planer: Beetplan im Massstab mit Tagesregler und „Warum hier?“, gerechnet aus demselben Plan wie die 3D-Ansicht. „Andere Wege“ rechnet sechs Pläne mit anderem Schwerpunkt durch und zeigt nur, was gemessen besser ist. Die 3D-Ansicht füllt den freien Platz, mit Himmel, Hügeln und Wiese, läuft weicher und braucht rund 60 % weniger Dreiecke. Behoben: Kulturen nebeneinander auf demselben Platz endeten zu früh und bekamen fremden Stickstoff.',
+      user_summary: 'Schieb dein Beet durchs Jahr, vergleiche andere Wege und sieh dir den Garten in 3D an.',
+      user_items: [
+        {emoji:'📐', bold:'Beetplan:', text:' dein Beet von oben im Massstab. Schieb den Regler durchs Jahr und tippe eine Pflanze an: Dann steht da, warum sie dort steht.'},
+        {emoji:'🧭', bold:'Andere Wege:', text:' auf Knopfdruck rechnet der Planer sechs weitere Pläne durch und zeigt nur die, die mehr bringen oder weniger Arbeit oder Wasser brauchen.'},
+        {emoji:'🏡', bold:'3D-Ansicht:', text:' der Garten passt ganz ins Bild, mit Himmel, Hügeln und Wiese. Drehen und Zoomen laufen weicher.'},
+        {emoji:'🧹', bold:'Überblick:', text:' kürzer und klarer. Fruchtfolge steht jetzt bei „Jahr“, Düngen bei „Pflege“.'},
+      ]
+  },
+  {
     v: 'v33.142', date: '23.12.2026',
       headline: 'Ungeprüfte Arten heissen nicht mehr „ungiftig“',
       summary: 'Sicherheit: 1383 der 4570 Einträge der Artenliste stammen aus einem Buch-Import, und niemand hat ihre Giftigkeit geprüft. Trotzdem stand in der Trefferliste ein grüner Haken, zum Beispiel beim Tabak. Lina bekam „nicht giftig“ gesagt, und im Quiz galt „Nicht giftig“ als richtige Antwort. Die Seite der Art sagte schon „Noch nicht geprüft“. Jetzt sagen es alle Stellen. Warnungen bleiben, wie sie waren, geprüfte Arten auch.',
