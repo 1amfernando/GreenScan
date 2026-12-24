@@ -3654,7 +3654,7 @@ const FAELLE = [
         var _eig = (typeof currentProp !== 'undefined' && currentProp) ? currentProp : currentFilter;
         if (_eig !== 'giftig') return { ok: false, warum: 'Filter steht auf „' + _eig + '"' };
         if (inp && inp.value) return { ok: false, warum: 'im Suchfeld steht „' + inp.value + '"' };
-        var liste = (window._lastSearchResults || []);
+        var liste = __trefferListe();
         if (!liste.length) return { ok: false, warum: 'die Liste ist leer' };
         var harmlos = liste.filter(function (sp) { var a = _gsArtAnzeige(sp); return !(a.toxic || a.tox >= 2); });
         if (harmlos.length) return { ok: false, warum: harmlos.length + ' nicht giftige Arten in der Liste, z.B. ' + harmlos[0].name };
@@ -3685,7 +3685,7 @@ const FAELLE = [
           var fehler = null;
           try { (new Function(m.action))(); } catch (e) { fehler = String(e && e.message || e); }
           await warte(250);
-          var liste = window._lastSearchResults || [];
+          var liste = __trefferListe();
           var soll = DB.filter(function (s) { return s && s.id && s.cat === m.cat; }).length;
           var aktiv = [].slice.call(document.querySelectorAll('.sf-btn.active'));
           var kat = aktiv.filter(function (b) { return b.getAttribute('data-group') === 'cat'; });
@@ -3719,7 +3719,7 @@ const FAELLE = [
         // 1 · Pilze, dann Giftig: beide gelten
         knopf('cat', 'pilz').click(); await warte(150);
         knopf('prop', 'giftig').click(); await warte(150);
-        var l1 = window._lastSearchResults || [];
+        var l1 = __trefferListe();
         var soll1 = DB.filter(function (s) { return s && s.id && s.cat === 'pilz' && giftig(s); }).length;
         if (l1.length !== soll1) f.push('Pilze + Giftig: ' + l1.length + ' Einträge statt ' + soll1 + (l1.some(function (s) { return s.cat !== 'pilz'; }) ? ' (auch Nicht-Pilze)' : ''));
         if (markiert() !== 'giftig+pilz') f.push('markiert: ' + markiert());
@@ -3727,7 +3727,7 @@ const FAELLE = [
         if (!/Pilze/.test(st) || !/Giftig/.test(st)) f.push('die Statuszeile nennt nicht beide Filter: „' + st + '"');
         // 2 · ein Wort dazu: der Filter bleibt, das Wort gilt mit
         doSearch('knollenbl'); await warte(250);
-        var l2 = window._lastSearchResults || [];
+        var l2 = __trefferListe();
         if (!l2.length) f.push('Pilze + Giftig + „knollenbl": leer');
         if (l2.some(function (s) { return s.cat !== 'pilz' || !giftig(s); })) f.push('mit Suchwort fallen Kategorie oder Eigenschaft weg');
         // 3 · eine Kategorie tippen löscht das Wort NICHT
@@ -3740,13 +3740,13 @@ const FAELLE = [
         if (markiert() !== 'baum') f.push('„Giftig" ein zweites Mal: markiert ' + markiert());
         // 5 · das ✕ im Suchfeld räumt das WORT — der Filter bleibt und bleibt markiert
         gsClearSearch(); await warte(150);
-        var l5 = window._lastSearchResults || [];
+        var l5 = __trefferListe();
         var soll5 = DB.filter(function (s) { return s && s.id && s.cat === 'baum'; }).length;
         if (searchText) f.push('✕ lässt das Wort stehen');
         if (markiert() !== 'baum' || l5.length !== soll5) f.push('nach ✕: markiert ' + markiert() + ', Liste ' + l5.length + ' statt ' + soll5 + ' Bäume');
         // 6 · Reset räumt alles
         gsResetFilter(); await warte(150);
-        if ((window._lastSearchResults || []).length !== DB.filter(function (s) { return s && s.id; }).length || markiert() !== 'alle') f.push('Reset: markiert ' + markiert() + ', Liste ' + (window._lastSearchResults || []).length);
+        if (__trefferListe().length !== DB.filter(function (s) { return s && s.id; }).length || markiert() !== 'alle') f.push('Reset: markiert ' + markiert() + ', Liste ' + __trefferListe().length);
       } finally { try { gsResetFilter(); } catch (_) {} }
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: 'Pilze + Giftig, mit Wort, Kategorie wechselt ohne das Wort zu löschen, Eigenschaft ab, ✕ räumt nur das Wort, Reset alles' };
@@ -7253,6 +7253,10 @@ const FAELLE = [
     window.gsScanPersistToCloud = () => Promise.resolve(true);
     window.gsAddToScanHistory = () => {};
     window.gsHaptic = () => {};
+    // F2, SU4 und SU5 warten zwischen Antippen und Messen. Baut ein Abgleich in dieser Zeit die eigenen Arten um (eine, die ein
+    // früherer Fall hinterliess), verwirft _gsArtenListeNeu die gemerkte Trefferliste: null. Die App rechnet dann neu (loadMoreList),
+    // also auch hier — F2 stand unter Last einmal rot („die Liste ist leer"). Wurde nie gezeichnet (undefined), bleibt sie leer.
+    window.__trefferListe = () => { if (window._lastSearchResults === null) renderList(); return window._lastSearchResults || []; };
     window.__QUELLE = jetzt.quelle;
     // HOME-2: dieselben Wetterwerte in BEIDEN Formaten von Open-Meteo — `current` (loadHomeWeather)
     // und `current_weather` (Zwischenspeicher, gsApplyWeatherToWidget). Stunden ab heute 00:00
