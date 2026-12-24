@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.156.20261224">
+<meta name="app-version" content="33.157.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90983,6 +90983,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.157', date: '24.12.2026',
+    headline: 'Zwei Geräte, nichts geht verloren',
+    summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
+    user_summary: 'Nutzt du GreenScan auf zwei Geräten, bleiben die Änderungen von beiden erhalten.',
+    user_items: [
+      {emoji:'📱', bold:'Zwei Geräte:', text:' Favoriten, Erfolge und Lernkarten von beiden kommen zusammen.'},
+      {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' Das gilt für einzelne Einträge. Eine Liste ganz zu leeren kommt drüben noch nicht an.'},
+      {emoji:'📶', bold:'Auch ohne Empfang:', text:' Was du unterwegs änderst, überschreibt das andere Gerät nicht mehr.'},
+    ]
+  },
+  {
     v: 'v33.156', date: '24.12.2026',
     headline: 'Darf ich hier sammeln?',
     summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
@@ -91188,21 +91199,6 @@ window.GS_RELEASES = [
         {emoji:'🍄', bold:'Giftige Pilze:', text:' Grünling, Erdritterling, Birken-Dachpilz und acht weitere Arten stehen jetzt klar als giftig und nicht essbar da.'},
         {emoji:'🌳', bold:'Ginkgo:', text:' gilt nicht mehr als essbar. Die Samen sind giftig und können Krämpfe auslösen.'},
         {emoji:'⚠️', bold:'Tippen ohne Umlaut:', text:' Lina warnt jetzt auch bei „Maigloeckchen“ oder „Knollenblaetterpilz“.'},
-      ]
-  },
-  {
-    v: 'v33.137', date: '23.12.2026',
-      headline: 'Pilz-Rezepte mit genug Garzeit, und jeder essbare Pilz nennt die Pilzkontrolle',
-      summary: 'Sicherheit: Alle Pilz-Rezepte garen jetzt mindestens 15 Minuten (BfR 27/2026; BLV: keine rohen Pilze essen), Parasol 20 (Verordnung VLpH, Anhang 4), Morcheln 20 (Tox Info Suisse) und gemischte Pilze vorsichtshalber ebenfalls 20; das Trocknen nennt die Zeit für danach. Vorher garten 38 von 46 zu kurz oder nannten keine Zeit, fünf davon liessen die Pilze roh, und eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Wer je ein Rezept gespeichert hatte, behielt auf seinem Gerät die alten Fassungen: Eingebaute Rezepte kommen jetzt immer aus der App, eigene Änderungen bleiben. Artenseite: Bei jedem Pilz, den die App als essbar zeigt, stehen jetzt Garzeit und Pilzkontrolle; bei 160 von 362 fehlte dort ein brauchbarer Hinweis. Auf 319 von 329 Seiten giftiger Arten stand keine Notrufnummer; jetzt steht auf jeder die 145 von Tox Info Suisse. Parasol, Safranschirmling, Perlpilz, Hexenröhrling und Rotstieliger Ledertäubling brauchen 20 Minuten, bei den ersten zwei gehört nur der Hut in die Pfanne. Artenliste: 240 Einträge berichtigt, davon 175 Pilze. 82 essbare Pilze nennen den giftigen Doppelgänger jetzt in der Warnung, zehn rieten zum Rohessen. Vor einem tödlichen Doppelgänger warnt dieselbe Wildart jetzt auf jeder Seite: Pfifferling, Champignon, Schafgarbe und Heidelbeere nannten ihn in einem Eintrag, im nächsten stand „keine bekannten Risiken“. Fichte und Tanne warnen neu vor der tödlichen Eibe, beim Bärlauch steht jetzt, dass der Geruch nichts beweist, und Doldenblütler unterscheiden giftig und tödlich. Dazu zwölf Pestos (Botulismus) und neun Quizfragen, vier davon hatten zwei richtige Antworten. Datenbank (ungeprüfte Entwürfe): Vierzehn gefährliche Rezepte und Heilmittel zeigt die App nicht mehr, darunter Alpenveilchen-Saft als Nasentropfen und eine Marmelade aus Maiglöckchen-Früchten, auch nicht in der Suche oder aus dem Speicher alter Geräte. 209 weitere tragen jetzt die Warnung der Artenliste zu ihren Pflanzen, bisher war es keins; Pilz-Rezepte nennen Garzeit und Pilzkontrolle, Pestos den Botulismus. Elf Pilz-Rezepte stehen nicht mehr in der Liste: zehn garen die Pilze nicht, eins enthält Rosskastanien. Kein Text im Pilz-Register rät noch zum Rohessen, in keiner Sprache. Tagesfakten und Tagesquiz: 21 Fakten und 47 Fragen mit gefährlichen Aussagen erscheinen nicht mehr, zum Beispiel der Geruch als „einzige zuverlässige Methode“ beim Bärlauch. Drei Prüffälle rechnen das nach („Gefahrentexte“, „Rezepte aus der Datenbank“, „Rezepte · ein eingebautes Rezept“).',
-      user_summary: 'Pilze gehören nie roh auf den Teller. Alle Pilz-Rezepte sind nachgerechnet und garen, wo nötig, länger.',
-      user_items: [
-        {emoji:'🍄', bold:'Pilz-Rezepte:', text:' alle garen jetzt mindestens 15 Minuten, Morcheln, Parasol und gemischte Pilze 20. Die fünf Rezepte mit rohen Steinpilzen sind jetzt gegart.'},
-        {emoji:'🔎', bold:'Pilz-Seiten:', text:' bei jedem essbaren Pilz steht, wie lange er garen muss und dass du ihn vor dem Essen von der Pilzkontrolle prüfen lässt.'},
-        {emoji:'⚠️', bold:'Giftige Doppelgänger:', text:' bei 82 Speisepilzen stehen sie jetzt in der Warnung, zum Beispiel beim Pfifferling der tödliche Raukopf. Auch Schafgarbe, wilder Fenchel und Heidelbeere warnen jetzt vor dem tödlichen Doppelgänger.'},
-        {emoji:'☎️', bold:'Notruf 145:', text:' die Nummer von Tox Info Suisse steht jetzt bei jeder Art, die als giftig, stark giftig oder tödlich gilt. Bisher fehlte sie auf fast allen diesen Seiten.'},
-        {emoji:'🌿', bold:'Pesto:', text:' Kräuter in Öl gehören in den Kühlschrank und halten nur wenige Tage. Das steht jetzt bei jedem Pesto.'},
-        {emoji:'🛡️', bold:'Weitere Rezepte und Heilmittel:', text:' vierzehn gefährliche sind weg, auch aus der Suche. Bärlauch, Giersch, Pilze und Fichtenspitzen tragen jetzt ihre Warnung.'},
-        {emoji:'❓', bold:'Quiz und Tagesfakten:', text:' neun Fragen sind berichtigt, 68 gefährliche Sätze erscheinen nicht mehr. Der Geruch gilt dort nicht mehr als Beweis für Bärlauch.'},
       ]
   },
 ];
@@ -91415,7 +91411,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.156';
+var GS_VERSION = 'v33.157';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
