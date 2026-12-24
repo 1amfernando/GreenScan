@@ -4605,7 +4605,7 @@ const FAELLE = [
       const nameEl = document.getElementById('season-tip-name');
       if (!karte || !nameEl || typeof initHomeBoard !== 'function') return { ok: false, warum: 'Saison-Karte oder initHomeBoard fehlt — der Fall misst nichts' };
       const FREMD = 'Zzz-Fremder Tagestipp';
-      const eSb = window.sbFetch, eWx = window.loadHomeWeather, eGw = window.loadGardenWeather, eOd = window.openDetail, eMn = window.menuNav;
+      const eSb = window.sbFetch, eWx = window.loadHomeWeather, eGw = window.loadGardenWeather, eOd = window.openDetail, eMn = window.menuNav, eFz = window._gsFaktenTag;
       let faktenGefragt = 0, geoeffnet = null;
       const f = [];
       try {
@@ -4617,7 +4617,7 @@ const FAELLE = [
           if (/did_you_know_facts/.test(p)) { faktenGefragt++; return { data: [], error: null }; }
           return { data: [], error: null };
         };
-        nameEl.textContent = '';
+        nameEl.textContent = ''; window._gsFaktenTag = null;   // Der Lader fragt einmal je Tag. Hat ein Fall davor die Startseite schon mit einem gestellten Server geöffnet, fragt er hier nicht mehr
         initHomeBoard();
         await new Promise((r) => setTimeout(r, 1500));   // der Server-Lader laeuft 300 ms danach
         if (!faktenGefragt) f.push('der Server-Lader lief nicht — der Fall misst den fremden Tagestipp nicht');
@@ -4642,7 +4642,7 @@ const FAELLE = [
           if (!sp || sp.name !== teile[0]) f.push('Antippen öffnet „' + (sp ? sp.name : geoeffnet.art) + '", die Karte zeigt „' + teile[0] + '"');
         }
       } finally {
-        window.sbFetch = eSb; window.loadHomeWeather = eWx; window.loadGardenWeather = eGw; window.openDetail = eOd; window.menuNav = eMn;
+        window.sbFetch = eSb; window.loadHomeWeather = eWx; window.loadGardenWeather = eGw; window.openDetail = eOd; window.menuNav = eMn; window._gsFaktenTag = eFz;
       }
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: '„' + nameEl.textContent.trim().slice(0, 40) + '" · Server-Lader lief, Karte blieb · Antippen öffnet dieselbe Art' };
@@ -7229,6 +7229,11 @@ const FAELLE = [
   const br = await chromium.launch();
   const ctx = await br.newContext({ viewport: { width: 412, height: 915 } });
   const p = await ctx.newPage();
+  // Jeder Block mit eigener Seite (HK2, S2, S1, NL, SL) bekommt einen eigenen KONTEXT, also einen eigenen Gerätespeicher. Bis 23.12.2026
+  // teilten sie ihn mit der ersten Seite und den Seiten davor. Einige Fälle melden für einen Moment ein anderes Konto an; fiel der
+  // Abgleich einer noch offenen Seite in diesen Moment, stand danach dieses Konto in gs_last_active_uid, und die nächste Seite räumte
+  // beim Start ihre eigenen Beispieldaten (gsClearUserDataKeys, „anderes Konto"). Einmal gesehen, unter Last: NL-5 bis A0-4 rot.
+  const eigeneSeite = async () => (await br.newContext({ viewport: { width: 412, height: 915 } })).newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
   await p.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
@@ -7282,8 +7287,10 @@ const FAELLE = [
   await p.evaluate((d) => { window.__nfSaetze = d; }, JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '_notfall_saetze.json'), 'utf8')));   // N1b
   await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ, koord: m.koordination(), basisKoord: m.basisKoordination(), mundart: m.mundartPaare(), basisMundart: m.basisMundart(), stiche: m.stiche(), still: m.stilleStiche() }; })());   // N1e
   await p.evaluate(require('./_notfall_marke.js'));   // NM1–NM8
+  await p.evaluate(require('./_saat.js'));   // jeder Fall beginnt mit den Beispieldaten, auch nach einem, der abmeldet (SC3)
   for (const f of FAELLE) {
     let r;
+    if (await p.evaluate(() => { __saat.zurueck(); return __saat.fehlt(); })) { kaputt++; console.log('  !!   Aufbau: Vor „' + f.name.slice(0, 60) + '“ fehlen die Beispieldaten'); }
     try { r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); }
     catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
     if (r && r.ok) console.log('  ok   ' + f.name + (r.info ? '   [' + r.info + ']' : ''));
@@ -7296,7 +7303,7 @@ const FAELLE = [
     const name = 'HK2 · Kartenreihe: die zuletzt gezeigte Karte kommt nach dem Neuladen wieder — auch wenn sie erst nach dem Bau der Reihe gefüllt wird';
     let r;
     try {
-      const p2 = await ctx.newPage();
+      const p2 = await eigeneSeite();
       await p2.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p2.addInitScript(SEED);
       await p2.addInitScript(() => {
@@ -7316,7 +7323,7 @@ const FAELLE = [
         if (aktiv !== 3) return { ok: false, warum: 'gemerkt war Karte 4 (Index 3), beim Bau gab es ' + nBau + ' Karten, jetzt ' + n + ' — gezeigt wird Index ' + aktiv };
         return { ok: true, info: 'gemerkt Index 3 · beim Bau ' + nBau + ' Karten, jetzt ' + n + ' · gezeigt Index ' + aktiv };
       });
-      await p2.close();
+      await p2.context().close();
     } catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
     if (r && r.ok) console.log('  ok   ' + name + (r.info ? '   [' + r.info + ']' : ''));
     else { kaputt++; console.log('  !!   ' + name + '\n         → ' + ((r && r.warum) || 'unbekannt')); }
@@ -7351,7 +7358,7 @@ const FAELLE = [
     ];
     let p3 = null;
     try {
-      p3 = await ctx.newPage();
+      p3 = await eigeneSeite();
       p3.on('pageerror', e => errs.push('S2: ' + e.message.split('\n')[0]));
       await p3.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p3.addInitScript(SEED);
@@ -7731,10 +7738,10 @@ const FAELLE = [
       });
       fall(namen[11], aus);
       fall(namen[12], wech);
-      await p3.close(); p3 = null;
+      await p3.context().close(); p3 = null;
     } catch (e) {
       for (let i = extra - 1; i < namen.length - 1; i++) fall(namen[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p3) { try { await p3.close(); } catch (_) {} }
+      if (p3) { try { await p3.context().close(); } catch (_) {} }
     }
     // S2-11 · Quelltext (ohne Seite)
     {
@@ -7830,7 +7837,7 @@ const FAELLE = [
     ];
     let p4 = null;
     try {
-      p4 = await ctx.newPage();
+      p4 = await eigeneSeite();
       p4.on('pageerror', e => errs.push('S1: ' + e.message.split('\n')[0]));
       await p4.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p4.addInitScript(SEED);
@@ -8367,10 +8374,10 @@ const FAELLE = [
         }
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Abbrechen und Kontowechsel: nichts weg · voller Speicher: „konnte nicht entfernt werden“, Art bleibt · entfernt aus beiden Ablagen, das fremde Konto bleibt, markDirty, Suche leer, Verlauf bleibt · Liste unberührt' };
       }));
-      await p4.close(); p4 = null;
+      await p4.context().close(); p4 = null;
     } catch (e) {
       for (let i = gemeldet; i < namenS1.length - 1; i++) fall(namenS1[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p4) { try { await p4.close(); } catch (_) {} }
+      if (p4) { try { await p4.context().close(); } catch (_) {} }
     }
     // S1-8 · Quelltext
     {
@@ -8445,7 +8452,7 @@ const FAELLE = [
     ];
     let p5 = null;
     try {
-      p5 = await ctx.newPage();
+      p5 = await eigeneSeite();
       p5.on('pageerror', e => errs.push('NL: ' + e.message.split('\n')[0]));
       await p5.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p5.addInitScript(SEED);
@@ -8472,6 +8479,8 @@ const FAELLE = [
       await p5.evaluate(() => {
         document.documentElement.classList.remove('gs-preauth');
         window.gsRequire = () => true;
+        // einen gemerkten Wert zurückstellen: null heisst „gab es nicht“ — setItem(k, null) legte den TEXT „null“ ab, und JSON.parse('null').forEach warf in NL-5
+        window.__zurueck = (k, v) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); };
         window.__nlToasts = [];
         window.gsToast = (m) => { window.__nlToasts.push(String((m && m.title) || m)); };
         window.showProfileToast = (m) => { window.__nlToasts.push(typeof m === 'string' ? m : String((m && ((m.title || '') + ' ' + (m.body || ''))) || m)); };
@@ -8541,7 +8550,7 @@ const FAELLE = [
             if (!Array.isArray(window._lastSearchResults)) f.push('Scrollen: die Suche wurde nicht neu gerechnet');
           }
         } finally {
-          localStorage.setItem('gs_confirmed_species', sc);
+          __zurueck('gs_confirmed_species', sc);
           gsEigeneArtenLaden('test-zurueck');
           if (scr) scr.scrollTop = 0;
           doSearch('');
@@ -8567,7 +8576,7 @@ const FAELLE = [
           if (DB.some(s => s && s._eigen)) f.push('eigene Einträge stehen noch in der Liste');
         } finally {
           window._gsNormLat = echt;
-          localStorage.setItem('gs_confirmed_species', sc); localStorage.setItem('gs_user_species_db', us);
+          __zurueck('gs_confirmed_species', sc); __zurueck('gs_user_species_db', us);
           sitz.forEach(x => _gsEigeneSitzung.push(x));
         }
         // Gegenrichtung: mit eigenen Einträgen wird gerechnet — sonst misst der Fall nichts
@@ -8882,7 +8891,7 @@ const FAELLE = [
           if (_gsUnsafeBinomCache !== null || _gsUnsafeBinomLen !== -1) f.push('der Speicher der giftigen Binome blieb stehen');
           if (Object.keys(_gsWissenLinkCache).length) f.push('der Speicher der Wissen-Verweise blieb stehen');
           if (_gsFundArtMerker.schluessel !== '') f.push('der Fund-Merker blieb stehen');
-        } finally { localStorage.setItem('gs_confirmed_species', sc); gsEigeneArtenLaden('test-zurueck'); }
+        } finally { __zurueck('gs_confirmed_species', sc); gsEigeneArtenLaden('test-zurueck'); }
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: 'giftige Binome, Wissen-Verweise und Fund-Merker geleert' };
       }));
@@ -9566,10 +9575,10 @@ const FAELLE = [
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: '„giftig“ ohne Stufe: „Giftig (Stufe unbekannt)“ oben · ohne Angabe: „Noch nicht geprüft“ · „KI-Antwort“ und der neue Satz beim Sammler' };
       }));
-      await p5.close(); p5 = null;
+      await p5.context().close(); p5 = null;
     } catch (e) {
       for (let i = gemeldet; i < namenNL.length; i++) fall(namenNL[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p5) { try { await p5.close(); } catch (_) {} }
+      if (p5) { try { await p5.context().close(); } catch (_) {} }
     }
   }
 
@@ -9635,16 +9644,18 @@ const FAELLE = [
       'SL47 · Scan-Chat · Tierfrage (brett f6fbeb84, v33.125): gilt die Frage einem Tier, trägt der Systemprompt keine „0/5“, kein „Essbar“ und kein „nicht giftig“; eine Warnung bleibt als „… für Menschen“ (aus EINEM Helfer mit Linas ARTEN-Zeile), auch eine der KI, dahinter der Satz TIERE; die Menschenfrage bleibt, wie sie war; Katzenminze, Hundsrose und „Gans“ sind keine Tierfrage',
       'SL48 · Zusage an ein Tier und Linas SCAN-Zeile (brett 87bd14a8, cce38b58): nach „Lina fragen“ und im Scan-Chat steht über einer Zusage an ein Tier eine Zeile — giftig für Menschen, für Tiere keine Angaben; bei einer giftigen Verwechslung mit der Kopfzeile des vierten Durchgangs; sonst „die App prüft das für Tiere nicht“ — und die SCAN-Zeile einer Tierfrage nennt Stufen für Menschen, ohne „nicht giftig“, „essbar“ und „0 von 5“',
       'SL49 · Scan-Chat mit dem vierten Durchgang, und ohne Einblick nennt keine Zeile den Scan im Verlauf (brett 0afbc6d8, 6fc5cd2e): nach einem gezeigten Scan bekommt eine Zusage an einen Menschen im Scan-Chat dieselbe Zeile wie bei Lina — nicht, wenn die Gegenprobe schon warnte, neben der Notfall-Zeile oder ohne Scan; bei Mensch und Tier steht die Kopfzeile einmal. Ohne Einblick steht Linas Zeile aus dem Scan nur auf dem Bildschirm: Verlauf, Spiegel und coach_messages tragen den Text der KI allein, der Bildschirm ist derselbe',
+      'SL50 · Aufbau: Person A hat ihre Beispieldaten in jedem dieser Fälle — nach einem Abmelden kommen Pflanzen, Gärten, Pflanzungen und Geräte mit ihr zurück, eine andere Person sieht sie nie',
     ];
     let p5 = null;
     try {
-      p5 = await ctx.newPage();
+      p5 = await eigeneSeite();
       p5.on('pageerror', e => errs.push('SL: ' + e.message.split('\n')[0]));
       await p5.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p5.addInitScript(SEED);
       await p5.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
       await p5.waitForFunction(() => typeof DB !== 'undefined' && Array.isArray(DB) && DB.length > 4000, null, { timeout: 60000 });
       await p5.waitForTimeout(4000);
+      await p5.evaluate(require('./_saat.js'));
       await p5.evaluate(() => {
         document.documentElement.classList.remove('gs-preauth');
         window.gsRequire = () => true;
@@ -9664,8 +9675,9 @@ const FAELLE = [
         window.callAI = (h, s) => { sl.sys.push(String(s)); const a = sl.antwort; return sl.warten ? new Promise(r => setTimeout(() => r(a), sl.warten)) : Promise.resolve(a); };
         sl.ctx = (s) => (typeof LINA_SYSTEM === 'string' && String(s).indexOf(LINA_SYSTEM) === 0) ? String(s).slice(LINA_SYSTEM.length) : String(s);
         sl.warte = (ms) => new Promise(r => setTimeout(r, ms));
-        sl.anmelden = (u) => { sl.angemeldet = true; gsStore.set('gs_sb_uid', u); };
-        sl.abmelden = () => { sl.angemeldet = false; try { gsOnLogout(); } catch (_) {} try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} };
+        // Die Beispieldaten gehören Person A: Beim Abmelden gehen sie, und mit ihr kommen sie zurück, wie im Betrieb beim Anmelden (_saat.js, SL50)
+        sl.anmelden = (u) => { sl.angemeldet = true; gsStore.set('gs_sb_uid', u); if (u === 'uid-A') __saat.zurueck(); };
+        sl.runden = 0; sl.abmelden = () => { sl.angemeldet = false; sl.runden++; try { gsOnLogout(); } catch (_) {} try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} };
         sl.zu = () => { try { closeModal('gs-nl-modal'); } catch (_) {} };
         sl.kopie = (r) => JSON.parse(JSON.stringify(r));
         // Ergebnisse: eine harmlose Art der Liste mit giftigen Doppelgängern (die KI nennt das Maiglöckchen „0“), eine giftige
@@ -12887,11 +12899,23 @@ const FAELLE = [
           : { ok: true, info: 'Scan-Chat nach dem Scan: dieselbe Zeile wie Lina; still, wenn die Gegenprobe warnte, neben der Notfall-Zeile und ohne Scan; eine Kopfzeile bei Mensch und Tier · ohne Einblick steht Linas Zeile nur auf dem Bildschirm (derselbe Bildschirm, ' + kartenMit + ' Artenkarten wie mit Einblick); Verlauf, Spiegel und coach_messages ohne den Scan; „Erneut senden“ zeigt sie für die neue Antwort; der Scan-Chat behält sie · Grenze: ' + grenze };
       }));
 
+      fallA(namenSL[49], await p5.evaluate(() => {
+        const sl = window.__sl, f = [], zahl = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]').length; } catch (_) { return -1; } };
+        const LISTEN = ['ps_myplants', 'gs_gardens', 'gs_plantings', 'gs_geraete'], soll = LISTEN.map((k) => JSON.parse(__saat.stand[k] || '[]').length), ist = () => LISTEN.map(zahl);
+        if (soll.some((n) => n < 1)) return { ok: false, warum: 'Aufbau: Die Beispieldaten selbst fehlen (' + soll.join('/') + ')' };
+        if (sl.runden < 4) f.push('nur ' + sl.runden + ' Abmeldungen im Block — der Fall misst nichts');
+        sl.anmelden('uid-A'); if (String(ist()) !== String(soll) || myPlants.length !== soll[0] || gardens.length !== soll[1]) f.push('Person A nach dem letzten Fall: ' + ist().join('/') + ' statt ' + soll.join('/'));
+        sl.abmelden(); if (ist().some((n) => n > 0) || myPlants.length) f.push('abgemeldet: noch ' + ist().join('/'));
+        sl.anmelden('uid-B'); if (ist().some((n) => n > 0) || myPlants.length) f.push('Person B sieht ' + ist().join('/'));
+        sl.abmelden(); sl.anmelden('uid-A'); if (String(ist()) !== String(soll) || myPlants.length !== soll[0]) f.push('Person A wieder da: ' + ist().join('/') + ' statt ' + soll.join('/'));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll[0] + ' Pflanzen, ' + soll[1] + ' Garten, ' + soll[2] + ' Pflanzungen, ' + soll[3] + ' Gerät nach ' + sl.runden + ' Abmeldungen; Person B sieht nichts davon' };
+      }));
+
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall
-      await p5.close(); p5 = null;
+      await p5.context().close(); p5 = null;
     } catch (e) {
       for (let i = gemeldetSL; i < namenSL.length; i++) fallA(namenSL[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p5) { try { await p5.close(); } catch (_) {} }
+      if (p5) { try { await p5.context().close(); } catch (_) {} }
     }
   }
   console.log('  ---');

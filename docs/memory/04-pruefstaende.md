@@ -13,7 +13,9 @@ GS_PG_URL=postgresql://postgres@127.0.0.1:54329/postgres bash scripts/pruefstaen
 ```
 
 Siebzehn der Playwright-Pruefstaende teilen die Beispieldaten in
-`scripts/_seed.js` — dort aendern, nie im einzelnen Pruefstand.
+`scripts/_seed.js` — dort aendern, nie im einzelnen Pruefstand. Wer viele Faelle auf
+EINER Seite faehrt, laedt dazu `scripts/_saat.js` und ruft vor jedem Fall `__saat.zurueck()`:
+Ein Fall, der abmeldet, raeumt sie sonst fuer alle folgenden (scan_check, sensor_check).
 
 | Pruefstand | Die Frage, die er stellt |
 |---|---|

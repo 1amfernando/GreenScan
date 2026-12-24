@@ -1114,6 +1114,10 @@ Schluessel.
 > faellige Aufgabe geben. **Beispieldaten sind die Messgrundlage von allem:
 > sind sie falsch, misst jeder Pruefstand etwas anderes als die Sache und
 > meldet dabei gruen.**
+>
+> **Und sie muessen beim LETZTEN Fall noch da sein** (24.12.2026, brett 27f30859). Ein Fall, der abmeldet, raeumt sie, wie er soll, und alle Faelle danach auf derselben Seite
+> laufen ohne: in `scan_check` 51 von 171 der Hauptliste und 43 von 47 des SL-Blocks, in `sensor_check` 35 von 99, jeder davon gruen. Mit den Daten blieben alle gruen; die Luecke
+> hatte also nichts verdeckt, aber gemessen war es nicht. `scripts/_saat.js` stellt sie seither vor jedem Fall wieder her, und eine fehlende Liste ist rot.
 
 > **Und dieselbe Frage stellt sich an JEDER Anzeige** (v32.87). Nach der
 > Reparatur der Startkarte stand derselbe Fehler noch auf „Meine Pflanzen":

@@ -8808,8 +8808,10 @@ const FAELLE = [
 
   console.log('\n=== sensor_check — funktioniert das Messwerte-Dashboard, bevor es ein Gerät gibt?');
   let kaputt = 0;
+  await p.evaluate(require('./_saat.js'));   // jeder Fall beginnt mit den Beispieldaten, auch nach einem, der abmeldet (Lina L10)
   for (const f of FAELLE) {
     let r;
+    if (await p.evaluate(() => { __saat.zurueck(); return __saat.fehlt(); })) { kaputt++; console.log('  !!   Aufbau: Vor „' + f.name.slice(0, 60) + '“ fehlen die Beispieldaten'); }
     // v33.61: Lina spiegelt ihr Gespräch (gs_lina_verlauf) und zeigt es beim Öffnen, wenn die Cloud
     // nichts Neueres hat — jeder Fall beginnt deshalb ohne den Spiegel des vorigen.
     try { await p.evaluate(() => { try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} }); } catch (_) {}
