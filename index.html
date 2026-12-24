@@ -33999,10 +33999,17 @@ var _GS_DP_KAL_ARTEN = { aussaat: 1, ernte: 1, erinnerung: 1, alarm: 1, wetter: 
 // Admin-Sektionen (v33.42).
 //
 // `gsSyncStand()` ist die EINE Rechnung mit vier Zustaenden. „Klemmt" verlangt
-// alle drei Teile: es ist etwas offen, die App KOENNTE senden (angemeldet und
-// online), und die letzte vollstaendige Uebertragung ist aelter als
-// GS_SYNC_KLEMMT_H. Wer schlicht offline ist, klemmt nicht — das ist der
-// Normalfall, fuer den die Warteschlange gebaut wurde.
+// alle vier Teile: es ist etwas offen, die App KOENNTE senden (angemeldet und
+// online), die AELTESTE offene Aenderung wartet seit GS_SYNC_KLEMMT_H, und in
+// dieser Sitzung wurde etwas gesendet, das nicht ankam. Wer schlicht offline
+// ist, klemmt nicht — das ist der Normalfall, fuer den die Warteschlange gebaut wurde.
+//
+// v33.164: Bis dahin zaehlte die letzte vollstaendige Uebertragung, und „noch nie" galt als
+// klemmt. Damit stand „2 Änderungen sind seit über 24 Stunden nicht gesichert" bei jedem neuen
+// Konto nach vier Sekunden und bei jedem, der nach mehr als einem Tag wiederkam: die erste
+// Änderung der Sitzung war eine Sekunde alt, die letzte Übertragung zwei Tage. Gemessen hat es
+// kein Fall — `sync_check` stellt `status()`, und in jedem anderen Pruefstand antwortet kein
+// Server; dort sah die Zeile aus wie die Umgebung.
 // Pruefstand: scripts/sync_check.js (Faelle „Klemmt").
 // ═══════════════════════════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════════════════════════
@@ -34083,9 +34090,10 @@ function gsArtenNeuLaden() {
 window.gsArtenNeuLaden = gsArtenNeuLaden;
 
 var GS_SYNC_KLEMMT_H = 24;
+var GS_SYNC_ANLAUF_MS = 60000;   // so lange darf der Start brauchen (zuerst lesen, dann senden); danach zählt auch, was gar nie hinausging
 
 function gsSyncStand() {
-  var e = { zustand: 'nicht_bekannt', offen: 0, stunden: null, grund: '' };
+  var e = { zustand: 'nicht_bekannt', offen: 0, stunden: null, seit: null, alt: 0, grund: '' };   // seit: Stunden der ältesten offenen Änderung · alt: wie viele so lange warten
   try {
     if (!window.gsCloudSync || typeof gsCloudSync.status !== 'function') {
       e.grund = _gsSatz('Der Cloud-Abgleich ist auf diesem Gerät nicht geladen.');
@@ -34095,6 +34103,9 @@ function gsSyncStand() {
     if (!s) { e.grund = _gsSatz('Der Cloud-Abgleich sagt nichts.'); return e; }
     e.offen = (s.dirty ? s.dirty.length : 0) + (s.pendingOps || 0);
     e.stunden = (s.lastPushAgeSec == null) ? null : Math.floor(s.lastPushAgeSec / 3600);
+    var alter = (s.offenAlterSec || []).map(function (z) { return Math.floor(z / 3600); });
+    if (alter.length) e.seit = Math.max.apply(null, alter);
+    e.alt = alter.filter(function (h) { return h >= GS_SYNC_KLEMMT_H; }).length;
     if (!s.canPush) {
       // Kein Fehler: abgemeldet oder ohne Netz. Die Warteschlange ist genau
       // dafuer da, und die Einstellungen sagen es bereits.
@@ -34104,8 +34115,9 @@ function gsSyncStand() {
       return e;
     }
     if (!e.offen) { e.zustand = 'ok'; return e; }
-    // Offen UND koennte senden. Wie lange schon?
-    var lange = (e.stunden === null) || (e.stunden >= GS_SYNC_KLEMMT_H);
+    // Offen UND koennte senden. Wie lange wartet die AELTESTE Änderung schon? Wer die App gleich nach einer Änderung schliesst, findet sie beim nächsten Start
+    // noch vorgemerkt: das ist erst dann eine Warnung, wenn der Server sie auch jetzt nicht nimmt.
+    var lange = e.alt > 0 && (s.gescheitert > 0 || performance.now() > GS_SYNC_ANLAUF_MS);
     e.zustand = lange ? 'klemmt' : 'unterwegs';
     e.grund = (e.stunden === null)
       ? _gsSatz('Noch nie vollständig übertragen.')
@@ -34125,13 +34137,20 @@ function _gsDayPlanSync(esc) {
     var st = gsSyncStand();
     if (st.zustand !== 'klemmt') return '';
     _gsSyncKlemmtMelden(st);
-    var txt = (st.offen === 1)
+    var txt = (st.alt === 1)   // v33.164: gezählt wird, was so lange wartet — nicht, was gerade dazukam
       ? _gsSatz('1 Änderung ist seit über {1} Stunden nicht gesichert', GS_SYNC_KLEMMT_H)
-      : _gsSatz('{1} Änderungen sind seit über {2} Stunden nicht gesichert', st.offen, GS_SYNC_KLEMMT_H);
+      : _gsSatz('{1} Änderungen sind seit über {2} Stunden nicht gesichert', st.alt, GS_SYNC_KLEMMT_H);
     return '<button type="button" class="gs-dp-sync" onclick="gsSyncJetztAusDayPlan()" aria-label="' + esc(txt) + '">' +
       '<span class="gs-dp-woche-txt"><span aria-hidden="true">⚠️</span> ' + esc(txt) + '</span>' +
       '<span class="gs-dp-sync-tun">' + esc(_gsSatz('Jetzt sichern')) + '</span></button>';
   } catch (_) { return ''; }
+}
+
+// v33.164: Die Zeile folgt dem Stand. Nach einer Übertragung geht sie, nach einem gescheiterten Versuch kommt sie; vorher blieb sie stehen, bis etwas anderes den
+// Tagesplan zeichnete. Gerufen am Ende jedes Versuchs (gsCloudSync._flush), gezeichnet nur, wenn sich etwas ändert.
+function _gsDayPlanSyncNachziehen() {
+  var el = document.getElementById('home-dayplan'); if (!el || typeof gsRenderDayPlan !== 'function') return;
+  if (!!el.querySelector('.gs-dp-sync') !== (gsSyncStand().zustand === 'klemmt')) gsRenderDayPlan();
 }
 
 async function gsSyncJetztAusDayPlan() {
@@ -34159,7 +34178,7 @@ function _gsSyncKlemmtMelden(st) {
     if (localStorage.getItem('gs_sync_klemmt_tag') === tag) return;
     localStorage.setItem('gs_sync_klemmt_tag', tag);
     if (typeof gsTrackEvent === 'function') {
-      gsTrackEvent('sync_stuck', { stunden: (st.stunden === null ? -1 : st.stunden), offen: st.offen });
+      gsTrackEvent('sync_stuck', { stunden: (st.seit === null ? -1 : st.seit), offen: st.offen });   // v33.164: Alter der ältesten offenen Änderung
     }
   } catch (_) {}
 }
@@ -100189,6 +100208,7 @@ var GS_USER_KEYS = [
   'gs_sync_basis_state',   // Scheibe 4: der gemeinsame Stand mit der Cloud (Pruefsummen)
   'gs_dq_training',   // v33.28: der Lernstand der Lernkarten
   'gs_sync_klemmt_tag',   // v33.46: die Tages-Sperre der Klemm-Meldung - geht mit dem Konto
+  'gs_sync_offen_seit',   // v33.164: seit wann eine Änderung auf die Cloud wartet
   'gs_notif_state','gs_lux_calib','gs_lux_calib_points','gs_light_pro10_latest',
   'gs_dead_plants','gs_social_posts','gs_my_bids','gs_purchases',
   'gs_garden_sync_queue','gs_garden_sync_last',
@@ -101324,6 +101344,8 @@ window.gsCloudSync = (function(){
   var DIRTY_KEY = 'gs_sync_dirty';
   var QUEUE_KEY = 'gs_sync_queue';
   var LAST_PUSH_KEY = 'gs_sync_last_push';
+  var SEIT_KEY = 'gs_sync_offen_seit';   // v33.164: je Bereich, seit wann eine Änderung darin wartet (ms)
+  var gescheitert = 0;                   // v33.164: was in dieser Sitzung gesendet wurde und nicht ankam
   var debounceTimer = null;
   var inFlight = false;
   var nochmal = false;   // v33.65: ein Flush traf auf einen laufenden
@@ -101340,7 +101362,17 @@ window.gsCloudSync = (function(){
   }
 
   function _getDirty(){ try { return JSON.parse(localStorage.getItem(DIRTY_KEY) || '{}'); } catch(_){ return {}; } }
-  function _setDirty(d){ try { localStorage.setItem(DIRTY_KEY, JSON.stringify(d)); } catch(_){} }
+  function _setDirty(d, oben){ try { localStorage.setItem(DIRTY_KEY, JSON.stringify(d)); } catch(_){} _seitPflegen(d, oben); }
+  // v33.164: Seit wann wartet eine Änderung? `d[scope]` trägt die LETZTE Vormerkung, `gs_sync_offen_seit` die erste, die noch nicht oben ist. Sie geht mit dem
+  // Bereich, sobald er übertragen ist (`oben`); was währenddessen dazukam, beginnt neu. Fehlt sie, gilt die letzte Vormerkung: so alt ist die Änderung mindestens.
+  // `gs_sync_dirty` wird auch ausserhalb geändert, darum gleicht status() ab.
+  function _seitPflegen(d, oben){
+    var alt = {}, neu = {}, jetzt = Date.now(), gilt = function(z){ return typeof z === 'number' && z > 0 && z <= jetzt; };
+    try { alt = JSON.parse(localStorage.getItem(SEIT_KEY) || '{}') || {}; } catch(_){}
+    Object.keys(d).forEach(function(sc){ var s = (oben && oben[sc]) ? 0 : alt[sc]; neu[sc] = gilt(s) ? s : (gilt(d[sc]) ? d[sc] : jetzt); });
+    try { if (JSON.stringify(neu) !== JSON.stringify(alt)) localStorage.setItem(SEIT_KEY, JSON.stringify(neu)); } catch(_){}
+    return neu;
+  }
   function _getQueue(){ try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch(_){ return []; } }
   function _setQueue(q){ try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q.slice(-200))); } catch(_){} } // max 200
 
@@ -101413,6 +101445,7 @@ window.gsCloudSync = (function(){
       var d = _getDirty();
       var stillDirty = {};
       var _gepusht = 0;   // v33.59: was in DIESEM Lauf wirklich hinausging (siehe Stempel unten)
+      var _oben = {};     // v33.164: welche Bereiche
       // v33.65: Beim Schliessen (sync) gehen die drei Blobs GLEICHZEITIG los. Bis v33.64 wartete der
       // Garten-Blob auf die Antwort des Pflanzen-Blobs — nach dem Verbergen der App kommt die nie, und
       // der zweite und dritte Blob blieben ungesendet. Jeder Push laeuft bis zu seinem fetch
@@ -101462,7 +101495,8 @@ window.gsCloudSync = (function(){
       for (var _ai = 0; _ai < _auftraege.length; _ai++) {
         var _okA = false;
         try { _okA = await _auftraege[_ai].p; } catch(_){ _okA = false; }
-        if (!_okA) stillDirty[_auftraege[_ai].scope] = d[_auftraege[_ai].scope]; else _gepusht++;
+        if (!_okA) { stillDirty[_auftraege[_ai].scope] = d[_auftraege[_ai].scope]; if (!konflikt) gescheitert++; }   // ein Konflikt ist kein Nein: zuerst zusammenführen (_nachKonflikt)
+        else { _gepusht++; _oben[_auftraege[_ai].scope] = true; }
       }
       if (_weg()) return;   // Tor (19.11.2026): nach dem Wechsel nichts von A in den geräumten Speicher (71_person „Tor f")
       // Drain Pending-Queue (granulare Operationen: harvest_add/del, tb_add/del)
@@ -101472,7 +101506,7 @@ window.gsCloudSync = (function(){
         var op = q[i];
         if (_weg()) return;
         var done = await _runOp(op, sync);
-        if (done) { _erledigt[JSON.stringify(op)] = true; _gepusht++; }
+        if (done) { _erledigt[JSON.stringify(op)] = true; _gepusht++; } else gescheitert++;
       }
       if (_weg()) return;
       // Scheibe 5: die Warteschlange NEU lesen und nur herausnehmen, was in diesem Lauf erledigt wurde. Bis hierher
@@ -101490,7 +101524,7 @@ window.gsCloudSync = (function(){
       // sie ging beim naechsten Anmelden an die Cloud verloren.
       var _jetztDirty = _getDirty();
       Object.keys(_jetztDirty).forEach(function(sc){ if (_jetztDirty[sc] !== d[sc]) stillDirty[sc] = _jetztDirty[sc]; });
-      _setDirty(stillDirty);
+      _setDirty(stillDirty, _oben);
       // v31.02: Den Zeitstempel NUR bei vollstaendigem Erfolg setzen. Vorher stand
       // er hier bedingungslos — auch wenn jeder Push in einen 401 lief und
       // `stillDirty` randvoll blieb. Die Statuszeile meldete daraufhin „gerade
@@ -101522,6 +101556,7 @@ window.gsCloudSync = (function(){
       inFlight = false;
       if (nochmal) { nochmal = false; flushDebounced(); }
       if (konflikt) _nachKonflikt();
+      try { _gsDayPlanSyncNachziehen(); } catch(_){}   // v33.164: die Zeile auf der Startseite folgt dem Stand
     }
   }
 
@@ -101964,7 +101999,12 @@ window.gsCloudSync = (function(){
     var canPush = _canPush();
     var dirtyScopes = Object.keys(d);
     var ageMs = lastPush ? (Date.now() - new Date(lastPush).getTime()) : null;
+    // v33.164: wie lange jede Änderung schon wartet — Bereiche und Warteschlange
+    var seit = _seitPflegen(d), jetzt = Date.now(), alter = dirtyScopes.map(function(sc){ return seit[sc]; }).concat(q.map(function(op){ return op && op.ts; }))
+      .filter(function(z){ return typeof z === 'number' && z > 0 && z <= jetzt; }).map(function(z){ return Math.round((jetzt - z) / 1000); });
     return {
+      offenAlterSec: alter,
+      gescheitert: gescheitert,
       ok: dirtyScopes.length === 0 && q.length === 0,
       dirty: dirtyScopes,
       pendingOps: q.length,
