@@ -21404,6 +21404,7 @@ window.gsTutorial = {
     try { if (window.gsTutorial._onKey) { document.removeEventListener('keydown', window.gsTutorial._onKey, true); window.gsTutorial._onKey = null; } } catch(_){}
     try { var ov=document.getElementById('gs-tutorial'); if (ov){ if (typeof gsReleaseFocusTrap==='function') gsReleaseFocusTrap(ov); ov.remove(); } } catch(_){}
     try { if (typeof gsStore!=='undefined' && gsStore.set) gsStore.set(GS_TUTORIAL_KEY, '1'); else localStorage.setItem(GS_TUTORIAL_KEY,'1'); } catch(_){}
+    try { loadHomeWeather(); } catch(_){}   // v33.165: Unter der Tour wurde nicht nach dem Standort gefragt
     // v32.39: Kein Sprung auf die Startseite mehr. Die Tour wechselt keinen
     // Tab mehr, also hat sie auch keinen zurückzugeben — wer sie aus den
     // Einstellungen startet, will danach wieder in den Einstellungen sein.
@@ -27146,12 +27147,23 @@ async function loadHomeWeather() {
     // Vorher: stiller Zürich-Default. Jetzt: aktive GPS-Anfrage + IP-Fallback + nur dann Default.
     var locResolved = false;
     // Stufe 1: GPS — aktiv anfordern (auch wenn noch nicht granted)
+    // v33.165: Gefragt wird, wenn die Person die Startseite sieht. Vorher waren es vier Fragen in den ersten vier Sekunden, drei davon hinter dem Startbild, auch auf dem
+    // Anmeldebildschirm und beim Start im Scanner: Dort weiss niemand, wozu, und ein „Blockieren“ gilt im Browser für immer. Nach Anmeldung und Tour lädt das Wetter neu
+    // (gsOnboardingHide, gsTutorial._close) und fragt dann. Und je Start einmal: Nach einem Nein fragte jeder Wechsel auf die Startseite neu. Hat der Browser die
+    // Erlaubnis, erscheint keine Frage; dann holt die App den Ort so früh wie bisher, auch auf einem anderen Bildschirm. Vor der Anmeldung nie.
+    var fragen = !_gsAnmeldungSteht() && (gsGetCachedPermission('geolocation') === 'granted' || (!window._gsLocFallback && _gsStartseiteZuSehen()));
     try {
-      if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      if (fragen && typeof navigator !== 'undefined' && navigator.geolocation) {
         const pos = await new Promise((res, rej) => {
-          const timer = setTimeout(() => rej(new Error('timeout')), 8000);
+          let spaet = false;
+          const timer = setTimeout(() => { spaet = true; rej(new Error('timeout')); }, 8000);
           navigator.geolocation.getCurrentPosition(
-            function(p){ clearTimeout(timer); res({lat:p.coords.latitude, lon:p.coords.longitude}); },
+            function(p){
+              clearTimeout(timer);
+              if (!spaet) return res({lat:p.coords.latitude, lon:p.coords.longitude});
+              // Wer länger als acht Sekunden überlegt und dann „Zulassen“ tippt, behielt bis zum nächsten Wechsel das Wetter von Zürich
+              if (!window._gsLocSpaet) { window._gsLocSpaet = true; if (window.gsPermState) window.gsPermState.location = 'granted'; loadHomeWeather(); }
+            },
             function(e){ clearTimeout(timer); rej(new Error(e.message || 'gps_denied')); },
             { timeout: 7000, maximumAge: 600000, enableHighAccuracy: false }
           );
@@ -27189,7 +27201,7 @@ async function loadHomeWeather() {
     // v33.58 · P1-9: Gespeichert wird NUR ein echter GPS-Treffer. Der Zuerich-
     // Notbehelf lebt nur zur Laufzeit (window._gsLocFallback) — gespeichert
     // haette er beim naechsten Start als „gewaehlter Ort" das GPS blockiert.
-    if (!locResolved) { try { window._gsLocFallback = { lat: lat, lon: lon, name: locName, source: 'fallback' }; } catch(_){} }
+    if (!locResolved && fragen) { try { window._gsLocFallback = { lat: lat, lon: lon, name: locName, source: 'fallback' }; } catch(_){} }   // v33.165: zugleich die Marke „gefragt, ohne Ort“
     if (locResolved && lat && lon) {
       try {
         localStorage.setItem('gs_home_weather_loc', JSON.stringify({lat, lon, name:locName, source:'gps'}));
@@ -99835,6 +99847,7 @@ function gsOnboardingHide() {
   if (!el) return;
   el.style.opacity = '0';
   el.style.transition = 'opacity .35s';
+  setTimeout(loadHomeWeather, 2000);   // v33.165: jetzt ist die Startseite zu sehen. Zwei Sekunden, damit die Tour einer neuen Person schon steht (sie fragt danach)
   setTimeout(function(){
     el.style.display = 'none';
     el.style.opacity = '';
