@@ -581,6 +581,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     „Junge Blätter, Blüten oder Samen je nach Art verwendbar“, auch beim Tabak (Eilauftrag G-04 der Koordination). Jetzt steht dort „Zur Verwendung liegt keine geprüfte
     Angabe vor.“, auf der Artenseite, im Chat ohne Internet und auf der Scan-Karte. Dieselbe Korrektur läuft jetzt auch, wenn die Liste erst im zweiten Versuch lädt. 10
     Gegenproben, jede einzeln rot. Rest: vier Buch-Beschreibungen nennen eine Gemüse- oder Salatpflanze, die eine andere Art meint (FD0013, FD0014, FD0098, FD0543).
+20v9. ✅ v33.162 — Im Notfall die richtige Nummer zuerst (`nutzersicht_check` E24) — Eintrag und Fenster der Menü-Suche nennen je Treffer dasselbe wie der Satz der
+    Chats: 145 bei Vergiftung, 144 bei Stich oder Biss, beim gestochenen Tier die Tierarztpraxis. Dieselbe Zeile steht jetzt über der Arten-Suche; „Tollkirsche gegessen“
+    ergab dort „Keine Einträge gefunden“. Kein Artname und kein Anfang eines Artnamens löst sie aus. 18 Gegenproben rot.
 
 ## Offen — Suche
 

@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.142', date: '23.12.2026',
+      headline: 'Ungeprüfte Arten heissen nicht mehr „ungiftig“',
+      summary: 'Sicherheit: 1383 der 4570 Einträge der Artenliste stammen aus einem Buch-Import, und niemand hat ihre Giftigkeit geprüft. Trotzdem stand in der Trefferliste ein grüner Haken, zum Beispiel beim Tabak. Lina bekam „nicht giftig“ gesagt, und im Quiz galt „Nicht giftig“ als richtige Antwort. Die Seite der Art sagte schon „Noch nicht geprüft“. Jetzt sagen es alle Stellen. Warnungen bleiben, wie sie waren, geprüfte Arten auch.',
+      user_summary: 'Hat niemand die Giftigkeit einer Art geprüft, sagt die App das jetzt überall, statt einen grünen Haken zu zeigen.',
+      user_items: [
+        {emoji:'❔', bold:'Noch nicht geprüft:', text:' steht jetzt auch in der Trefferliste, beim Eingrenzen, in der Menü-Suche und auf den Artkarten bei Lina. Bisher stand dort „Ungiftig“, zum Beispiel beim Tabak.'},
+        {emoji:'🌿', bold:'Lina:', text:' erfährt, welche Arten nicht geprüft sind, und soll sie nie harmlos nennen.'},
+        {emoji:'🎓', bold:'Quiz und Üben:', text:' stellen neue Fragen nur noch zu geprüften Arten. Deine geübten Karten bleiben, ausser denen zu Giftigkeit und Essbarkeit ungeprüfter Arten.'},
+      ]
+  },
+  {
     v: 'v33.141', date: '23.12.2026',
       headline: 'Der Planer versteht deine Wünsche noch genauer',
       summary: 'KI-Planer: giftige Namensvettern (Eselsgurke, Zwergholunder, Paternostererbse) gelten nicht mehr als Kultur, der Planer sagt „nicht verstanden“. Gerichte und Getränke („für Ratatouille“, „für Tee“), Mengen hinter dem Namen („Kartoffeln einlagern, 20 kg“), Monate als Abwesenheit und „für den Winter“ gehen ohne KI. Zwei Überschriften im Prüfblatt versprachen mehr, als gerechnet wird; sie heissen jetzt „Hund und Katze“ und „Kinder“. Prüfstand planer_check T17, T18.',

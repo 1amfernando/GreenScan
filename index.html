@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.161.20261224">
+<meta name="app-version" content="33.162.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91181,6 +91181,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.162', date: '24.12.2026',
+      headline: 'Im Notfall die richtige Nummer zuerst',
+      summary: 'Sicherheit: Wer in der Menü-Suche „Wespenstich, der Hals schwillt zu“ eintippte, bekam ein Fenster für Vergiftungen, mit der 145 zuoberst. Jetzt steht bei einem Stich oder Biss der Notruf 144 oben, bei einem gestochenen Tier die Tierarztpraxis. Bei einer Vergiftung bleibt es bei der 145. Auch die Arten-Suche kennt den Notfall jetzt: Bei „Tollkirsche gegessen“ stand dort „Keine Einträge gefunden“, jetzt steht zuerst die Nummer da.',
+      user_summary: 'Die Suche zeigt im Notfall die richtige Nummer zuerst: 145 bei Vergiftungen, 144 bei Stichen und Bissen.',
+      user_items: [
+        {emoji:'🔍', bold:'Auch in der Arten-Suche:', text:' „Tollkirsche gegessen“ zeigt die Notfallnummer statt „Keine Einträge gefunden“.'},
+        {emoji:'🐝', bold:'Stich oder Biss:', text:' Der Notruf 144 steht zuoberst, bei einem Tier die Tierarztpraxis.'},
+      ]
+  },
+  {
     v: 'v33.161', date: '24.12.2026',
       headline: 'Was niemand geprüft hat, wird nicht zum Essen empfohlen',
       summary: 'Sicherheit: Bei mehr als 1300 Arten, die aus einem Buch eingelesen und nie geprüft wurden, stand unter „Verwendung“ derselbe Satz: „Junge Blätter, Blüten oder Samen je nach Art verwendbar“. Er stand auch beim Tabak und bei der Gelben Narzisse. Jetzt steht dort: „Zur Verwendung liegt keine geprüfte Angabe vor.“ Arten mit einer eigenen Angabe bleiben, wie sie waren.',
@@ -91386,17 +91396,6 @@ window.GS_RELEASES = [
         {emoji:'🧭', bold:'Andere Wege:', text:' auf Knopfdruck rechnet der Planer sechs weitere Pläne durch und zeigt nur die, die mehr bringen oder weniger Arbeit oder Wasser brauchen.'},
         {emoji:'🏡', bold:'3D-Ansicht:', text:' der Garten passt ganz ins Bild, mit Himmel, Hügeln und Wiese. Drehen und Zoomen laufen weicher.'},
         {emoji:'🧹', bold:'Überblick:', text:' kürzer und klarer. Fruchtfolge steht jetzt bei „Jahr“, Düngen bei „Pflege“.'},
-      ]
-  },
-  {
-    v: 'v33.142', date: '23.12.2026',
-      headline: 'Ungeprüfte Arten heissen nicht mehr „ungiftig“',
-      summary: 'Sicherheit: 1383 der 4570 Einträge der Artenliste stammen aus einem Buch-Import, und niemand hat ihre Giftigkeit geprüft. Trotzdem stand in der Trefferliste ein grüner Haken, zum Beispiel beim Tabak. Lina bekam „nicht giftig“ gesagt, und im Quiz galt „Nicht giftig“ als richtige Antwort. Die Seite der Art sagte schon „Noch nicht geprüft“. Jetzt sagen es alle Stellen. Warnungen bleiben, wie sie waren, geprüfte Arten auch.',
-      user_summary: 'Hat niemand die Giftigkeit einer Art geprüft, sagt die App das jetzt überall, statt einen grünen Haken zu zeigen.',
-      user_items: [
-        {emoji:'❔', bold:'Noch nicht geprüft:', text:' steht jetzt auch in der Trefferliste, beim Eingrenzen, in der Menü-Suche und auf den Artkarten bei Lina. Bisher stand dort „Ungiftig“, zum Beispiel beim Tabak.'},
-        {emoji:'🌿', bold:'Lina:', text:' erfährt, welche Arten nicht geprüft sind, und soll sie nie harmlos nennen.'},
-        {emoji:'🎓', bold:'Quiz und Üben:', text:' stellen neue Fragen nur noch zu geprüften Arten. Deine geübten Karten bleiben, ausser denen zu Giftigkeit und Essbarkeit ungeprüfter Arten.'},
       ]
   },
 ];
@@ -91609,7 +91608,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.161';
+var GS_VERSION = 'v33.162';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
