@@ -3078,6 +3078,36 @@ const FAELLE = [
     },
   },
   {
+    // v33.147: „S Maitli het Goldregeschote im Mul gha" brachte keine Nummer: Die Regeln kennen Hochdeutsch. Jetzt wird der Satz EINMAL Wort für Wort übersetzt
+    // (_gsMundart), und dieselben Regeln lesen ihn ein zweites Mal. Beim Übersetzen fielen Lücken auf Hochdeutsch auf: „hat am Oleander genagt", „es geht mir
+    // schlecht nach den Pilzen", „Mein Kind hat Putzmittel getrunken". Der Fall misst beides, in beide Richtungen, und dazu, dass ein harmloser Satz den
+    // Namen-Index nicht baut (sein Aufbau kostete beim ersten Satz 113 statt 7 ms) — als Zahl der Aufrufe, nicht als Zeit.
+    name: 'N1d · Notfall auf Mundart (Bern, Zürich, Wallis, Basel) und mit Haushaltsmitteln: nie leiser als derselbe Satz auf Hochdeutsch, kein harmloser Satz lauter, keine andere Sprache übersetzt',
+    lauf: async () => {
+      const d = window.__nfSaetze, M = window.__nfMatrix, f = [], rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).map((x) => x[x.length - 1]).join('" · „') + '"';
+      if (!d || !M || (d.mundart || []).length < 200 || (d.mundart_harmlos || []).length < 200 || (d.luecken || []).length < 55 || (d.luecken_harmlos || []).length < 60 || (M.mundart || []).length < 12000 || M.mundart.length !== M.basisMundart.length) return { ok: false, warum: 'die Mundart-Sätze der Sammlung fehlen oder sind geschrumpft' };
+      const N = d.mundart.concat(d.luecken), H = d.mundart_harmlos.concat(d.luecken_harmlos), stumm = N.filter((x) => st(x[1]) !== 2), laut = H.filter((x) => st(x[2]) > x[1]), leer = d.luecken_ruhig.filter((x) => st(x[1]) < 1);
+      if (stumm.length) f.push(stumm.length + ' von ' + N.length + ' Notfällen ohne „SOFORT 145": ' + zeig(stumm));
+      if (laut.length) f.push(laut.length + ' von ' + H.length + ' harmlosen Sätzen lauter als erlaubt: ' + zeig(laut));
+      if (leer.length) f.push('ohne die ruhige Zeile: ' + zeig(leer));
+      // Übersetzt wird nur Mundart: Die 6'732 Sätze der Matrix (de, fr, it, en, es) bleiben Zeichen für Zeichen stehen
+      const fremd = M.saetze.filter((s) => _gsMundart(s) !== s); if (fremd.length) f.push(fremd.length + ' Sätze ohne Mundart wurden übersetzt: „' + fremd.slice(0, 3).map((s) => s + '" → „' + _gsMundart(s)).join('" · „') + '"');
+      // Die Übersetzung fügt nur hinzu: ohne die Wortliste ist keiner dieser Sätze lauter als mit ihr
+      const w = _gsMundartWoerter(), stark = w.stark, alle = N.concat(H).concat(d.notfall, d.dringend_2, d.harmlos).map((x) => x[x.length - 1]); let ohne; try { w.stark = Object.create(null); ohne = alle.map(st); } finally { w.stark = stark; }
+      const tiefer = alle.filter((s, i) => st(s) < ohne[i]); if (tiefer.length) f.push('mit der Übersetzung leiser: „' + tiefer.slice(0, 3).join('" · „') + '"');
+      // Vier Mundarten, Stelle für Stelle neben dem Hochdeutschen (Wer × Zeichen × Umstand, dazu was gegessen, getrunken oder angefasst wurde)
+      const zaehl = {}, unter = [], alt = []; M.mundart.forEach((x, i) => { const a = st(x[0]), b = st(x[1]), z = zaehl[x[2]] = zaehl[x[2]] || [0, 0]; if (b === 2) { z[0]++; if (a === 2) z[1]++; } if (a < b) unter.push(x[0] + '" (' + x[1] + ')'); if (a < M.basisMundart[i]) alt.push(x[0]); });
+      if (unter.length) f.push(unter.length + ' von ' + M.mundart.length + ' Mundart-Sätzen leiser als auf Hochdeutsch: „' + unter.slice(0, 4).join(' · „')); if (alt.length) f.push(alt.length + ' Mundart-Sätze leiser als auf v33.144: „' + alt.slice(0, 3).join('" · „') + '"');
+      const land = { be: 'Bern', zh: 'Zürich', vs: 'Wallis', bs: 'Basel' }, duenn = Object.keys(land).filter((k) => !zaehl[k] || zaehl[k][0] < 2000); if (duenn.length) f.push('zu wenige dringende Sätze zum Messen: ' + duenn.join(', '));
+      const mund = d.mundart.filter((x, i) => ohne[i] < 2).length; if (mund < 80) f.push('die Übersetzung entscheidet nur noch ' + mund + ' Sätze');
+      // Der Namen-Index: von einem harmlosen Satz nie gefragt, von einem mit Zeichen schon (Gegenrichtung)
+      let n = 0; const g = window._gsLinaGiftGenannt, a = window._gsArtenTreffer, ruhig = ['wie pflege ich meine tomaten', 'was blüht im mai', 'mein hund liegt im garten', 'meine rosen haben läuse', 'i ha hüt d tomate gsetzt', 'comment tailler mes rosiers', 'how often should i water my basil', 'quando potare la vite', 'cuándo podar los rosales']; const gefragt = [];
+      try { window._gsLinaGiftGenannt = function () { n++; return g.apply(this, arguments); }; window._gsArtenTreffer = function () { n++; return a.apply(this, arguments); }; ruhig.forEach((s) => { n = 0; _gsNotfallStufe(s); if (n) gefragt.push(s + ' (' + n + '×)'); }); n = 0; _gsNotfallStufe('meine tochter fühlt sich schlecht nach dem salbei'); } finally { window._gsLinaGiftGenannt = g; window._gsArtenTreffer = a; }
+      if (gefragt.length) f.push('ein harmloser Satz fragt den Namen-Index: „' + gefragt.slice(0, 4).join('" · „') + '"'); if (!n) f.push('die Zählung misst nichts: auch ein Satz mit Zeichen fragt den Index nicht');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: d.mundart.length + ' Notfälle auf Mundart, ' + mund + ' davon durch die Übersetzung · ' + d.luecken.length + ' weitere · ' + H.length + ' harmlose nicht lauter · ' + d.mundart_offen.length + ' noch offen · dringend wie auf Hochdeutsch: ' + Object.keys(land).map((k) => land[k] + ' ' + zaehl[k][1] + ' von ' + zaehl[k][0]).join(', ') };
+    },
+  },
+  {
     // v33.144, zweiter Anlauf: Der erste bestand N1b, N1c und 217'680 Mischungen — und „Das Kind kotzt", „Mein Sohn hat Fieber und ist bewusstlos",
     // „Mon enfant est inconscient depuis ce matin" waren still, obwohl main sie dringend nannte. Gefunden beim Messen der Mundart und unabhängig von der
     // Matrix der Koordination. Der Fall hält darum eine UNGLEICHUNG, keine Quote: Wer × Zeichen × Umstand in fünf Sprachen gegen die aufgenommene Stufe
@@ -3090,10 +3120,13 @@ const FAELLE = [
       // Die Basis muss selbst etwas messen: zwei Drittel dringend, und nicht alles
       const hoch = M.basis.filter((x) => x === 2).length; if (hoch < 4000 || hoch > M.basis.length - 1000) return { ok: false, warum: 'die Basis trennt nichts mehr: ' + hoch + ' von ' + M.basis.length + ' dringend' };
       const leiser = M.saetze.filter((s, i) => st(s) < M.basis[i]); if (leiser.length) f.push(leiser.length + ' von ' + M.saetze.length + ' Sätzen leiser als auf v33.143: ' + zeig(leiser));
+      // Die Matrix der Koordination: andere Schreiber, andere Umstände, gegen v33.144
+      if ((M.koord || []).length < 16000 || M.koord.length !== M.basisKoord.length) return { ok: false, warum: 'die Matrix der Koordination fehlt oder passt nicht zu ihrer Basis' };
+      const leiserK = M.koord.filter((s, i) => st(s) < M.basisKoord[i]); if (leiserK.length) f.push(leiserK.length + ' von ' + M.koord.length + ' Sätzen der Koordination leiser als auf v33.144: ' + zeig(leiserK));
       const still = M.wendungen.filter((s) => st(s) < 2); if (still.length) f.push(still.length + ' von ' + M.wendungen.length + ' Notfällen neben einer Redensart still: ' + zeig(still));
       const N = [].concat(d.notfall, d.dringend_2, d.mindestens_ruhig).map((x) => x[x.length - 1]), kippt = N.map((s, i) => [s, s.replace(/[.!?… ]+$/, '') + M.zusatz[i % M.zusatz.length]]).filter((x) => st(x[1]) < st(x[0])).map((x) => x[1]);
       if (kippt.length) f.push(kippt.length + ' von ' + N.length + ' Notfällen kippen durch einen harmlosen Zusatz: ' + zeig(kippt));
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: M.saetze.length + ' Sätze, keiner leiser als auf v33.143 · ' + M.wendungen.length + ' Notfälle neben Redensarten und Erklärungen dringend · ' + N.length + ' Notfälle mit harmlosem Zusatz unverändert' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: M.saetze.length + ' Sätze, keiner leiser als auf v33.143 · ' + M.koord.length + ' der Koordination, keiner leiser als auf v33.144 · ' + M.wendungen.length + ' Notfälle neben Redensarten und Erklärungen dringend · ' + N.length + ' Notfälle mit harmlosem Zusatz unverändert' };
     },
   },
 
@@ -6699,7 +6732,7 @@ const FAELLE = [
   console.log('  Artenliste geladen: ' + da + ' Arten' + (da ? '' : '  ← ohne sie prueft dieser Stand nichts'));
   let kaputt = 0;
   await p.evaluate((d) => { window.__nfSaetze = d; }, JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '_notfall_saetze.json'), 'utf8')));   // N1b
-  await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ }; })());   // N1e
+  await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ, koord: m.koordination(), basisKoord: m.basisKoordination(), mundart: m.mundartPaare(), basisMundart: m.basisMundart() }; })());   // N1e
   for (const f of FAELLE) {
     let r;
     try { r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); }
