@@ -58,6 +58,7 @@
 | Abhaken („erledigt") | `p.tasks[key].lastDone` UND ein Eintrag in `p.diary` mit `source` — geschrieben von `gsQuickDone(id, key)` (dorthin gehen auch `doneTask`, die Fällig-Karte und der Kalender) und von `gsDoneAllDue()`; gelesen über `_gsTbAbgehakt(e)` (beide Merker) und `_gsTbTitel(e)` | nie `lastDone` setzen ohne Verlaufseintrag (der Knopf auf der Pflanzenkarte tat das bis v33.59), nie `e.source === 'quick_done'` an einer neuen Stelle, nie `e.title` roh anzeigen |
 | Notfall-Nummern | `GS_NOTFALL_NUMMERN` (145 · Ausland · 144 · 112, mit Prüfdatum; Quelle Tox Info Suisse) — gezeigt von `gsNotfallOeffnen()`, gefunden über `_gsMenuNotfallTrifft(q, tags)` | keine Nummer als Literal an einer neuen Stelle; kein Erste-Hilfe-Satz ohne Quelle; `_gsNotfallStufe` sagt Nein mit dem WORT `'keiner'` — den Zustand vergleichen, nicht die Wahrheit; seit v33.140 zwei Stufen, die zweite (`_gsNotfallMehr`) fügt nur hinzu — ein neues Wort nie ohne harmlose Sätze dazu in allen fünf Sprachen (`scan_check` N1b); was einen Alarm zurückhält, gilt für seine Wendung oder seinen Teilsatz, nie für den ganzen Satz (N1c, v33.144); eine fremde Verneinung gilt nur vor einem Wort derselben Sprache |
 | Der Satz bei „dringend“ (seit v33.151) | `_gsNotfallSatz(frage)` — Vergiftung: `notfall_sofort` (145 und 144); Stich oder Biss: Notruf 144; beim Tier die Tierarztpraxis und daneben 144, falls doch ein Mensch gemeint ist; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer gemeint ist, sagt `_gsNotfallStich(t)` | den Text an einer neuen Stelle selbst schreiben; eine Nummer ohne `GS_NOTFALL_NUMMERN`; „dringend“ mit „145“ gleichsetzen |
+| Ein Notfall, den die KI meldet (seit v33.152) | `_gsNotfallMarke(antwort)` → `{text, notfall}` — `[[NOTFALL]]` am Anfang einer Antwort in Lina, Scan-Chat oder Sprachmodus; `text` ist die Antwort ohne jede Schreibweise der Marke. Wann die KI sie setzen soll, steht in EINEM Satz (`GS_NOTFALL_MARKE_SATZ`); ob der Block erscheint, entscheidet `_gsNotfallVonKi(frage, verlauf)` | die Marke an einer zweiten Stelle suchen; den Block ohne `_gsNotfallVonKi` zeigen; sie mehr bewirken lassen als den Block aus `_gsNotfallSatz(frage, true)`; eine Antwort zeigen, speichern oder weiterreichen, bevor sie durch den Leser ging; sie aus dem Text der Person gelten lassen |
 | Messgrössen-Katalog | Supabase `metric_catalog` → `gs_metric_catalog` (nur bei Erfolg ersetzt, `gsMetricKatalogLaden`), Rückfall `GS_METRIC_KATALOG_START` | kein `if (metric === …)` im Code (OEKOSYSTEM-V1 §9) |
 | KI-Grenzen je Plan und Function (seit v33.59) | `KI_GRENZEN` in `supabase/functions/_shared/ki_tor.mjs` — Tageslimit je Plan, Gesamt- und Bilddeckel, Texte, `max_tokens`; gebucht über `kiTor` → `fn_ai_kontingent_reservieren` (Migration `20261110_sicherheit_ki_kontingent.sql`), zurück über `kiFreigeben`, wenn der Anbieter nicht gerechnet hat (`kiFreigabeNoetig`) | keine Zahl in einer `index.ts`; der Plan wird mit dem TOKEN der Person gelesen (mit Service-Role sieht `v_user_entitlements` keine Zeile — alles wäre still `free`); ein bezahlter Plan bekommt nie weniger als vorher (§3.4) |
 | Feste Fehlersätze des KI-Proxys (seit v33.59) | `KI_SAETZE` / `kiFehlerCode` in `ki_tor.mjs`; die App kennt die Typen in `GS_KI_PROXY_SAETZE` und zeigt den Satz des Servers (`_gsAiProxySatz`) | keinen Satz aus dem HTTP-Status raten („API Key ungültig" für ein gesperrtes Konto); ein neuer Typ steht in BEIDEN Listen — `sicherheit_check` 98_schluss_b hält sie gegeneinander |
@@ -3552,6 +3553,27 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 >
 > Die ehrliche Zahl: Fünf Blöcke mit 131 neuen Notfällen, jeder vor dem Messen geschrieben, waren zu 66 % dringend (auf v33.147 zu 19 %), der letzte zu
 > 75 %. Eine Wortliste holt nicht jeden Satz ein; darum sagt die App im Zweifel, dass man anrufen soll.
+>
+> **Wo eine Wortliste endet, darf die KI melden — und sonst nichts** (v33.152). Von 131 neuen Stich-Sätzen, die vor dem Messen geschrieben waren,
+> erkannten die Regeln 86. Die KI liest jeden dieser Sätze ohnehin. Seither darf sie ihre Antwort mit `[[NOTFALL]]` beginnen, und die App stellt den
+> bekannten Block davor. Fünf Regeln für jedes Zeichen, das eine KI der App gibt:
+> 1. **Ein Zeichen in einem Text hat EINEN Leser, direkt hinter dem Aufruf.** Danach kennt es niemand mehr. Und jeder Weg, auf dem der Text weitergeht,
+>    bekommt seinen Fall: drei Bildschirme, die Cloud, der Spiegel, die nächste Anfrage, ein geladenes Gespräch, der Text einer Aktion. Ohne den Leser
+>    waren alle acht Fälle rot; das Vorlesen (NM3) hätte ohne eigenen Fall niemand bemerkt.
+> 2. **Es darf nur hinzufügen, und gemessen wird der schlimmste Fall:** eine KI, die es bei JEDER Frage setzt. Dann steht höchstens ein Block zu viel da,
+>    und Speichern, Anfragen, Warnungen, Tab und Aktionen bleiben Zeichen für Zeichen, wie sie waren (NM7).
+> 3. **Zwischen dem Zeichen und seiner Wirkung steht eine Rechnung, kein Satz im Prompt.** Die Koordination fragte, welche Wand das sei; es gab keine. Der
+>    erste Entwurf liess den Block nur zu, wenn ein bekanntes Zeichen oder jemand Betroffenes im Satz steht. Alle Notfälle der Sammlung kamen
+>    durch — die Listen waren ja aus ihnen gebaut. Von 62 Notfällen ohne Signalwort, geschrieben VOR dem Messen, blieben 26 still („Wir sitzen alle vier auf
+>    dem Badezimmerboden“). Jetzt schliesst die Wand nur, wo es sicher ist: eine blosse Frage, ein Satz über eine Pflanze (`_gsNotfallVonKi`, NM9). **Eine
+>    Sperre misst man an Sätzen, die ihre eigenen Listen nicht kennen — und im Zweifel schliesst sie in die ungefährliche Richtung nicht.**
+> 4. **Gerechnet wird mit der Schreibweise, die eine KI wirklich liefert:** klein, übersetzt (`[[EMERGENCY]]`), fett, mit einfacher Klammer, doppelt,
+>    abgeschnitten. Entfernt wird jede, gelten darf sie nur am Anfang der Antwort.
+> 5. **Was die Person schreibt, ist keine Meldung der KI.** Tippt jemand selbst „[[NOTFALL]]“, erscheint die Nummer trotzdem — wegen des Wortes „Notfall“, das die
+>    erste Stufe seit v32.98 kennt, nicht wegen der Marke. Der erste Entwurf des Falls verlangte Stille; das wäre die leisere App gewesen.
+>
+> Die Grenze: Ob die echte KI die Marke setzt, und wie oft zu viel, misst von hier aus niemand. Bei einem Beinahe-Notfall („Mein Kind hat Apfelmus gegessen“)
+> kann die Wand nicht wissen, was die KI weiss; dort steht im Irrtum ein Block zu viel. Die Regeln bleiben, wie sie sind, und die Marke kommt dazu.
 >
 > **„Gilt für jeden künftigen Weg“ heisst: Zuerst die vorhandenen zählen** (v33.151). Seit v33.30 steht hier, die Regeln für Lina gälten „für jeden künftigen
 > Freitext-Weg“. Den vorhandenen hat niemand gezählt: Der Sprachmodus „Hey GreenScan“ (v25.24) fragte die KI ohne Notfallnummer und ohne Gegenprobe, und seine

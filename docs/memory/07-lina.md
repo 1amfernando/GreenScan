@@ -17,6 +17,9 @@ gsLinaSend()                                index.html, grep "async function gsL
  │    └─ _gsLinaArtenZeile(text)              die Arten aus der FRAGE, geerdet ueber _gsArtenTreffer + _gsArtAnzeige
  ├─ callAI(_gsKiVerlauf(letzte 16), LINA_SYSTEM + ctx, 900)   kein Tool-Use; beginnt und endet mit einer Zeile der PERSON — der Nummern-Block
  │                                         hinter der Frage machte jede Notfall-Anfrage zum Fehler 400 (v33.151, Lina 32)
+ ├─ _gsNotfallMarke(antwort)                 v33.152: beginnt die Antwort mit [[NOTFALL]], steht der Block von „dringend" davor; die Marke
+ │                                         selbst verschwindet ueberall, bevor jemand die Antwort zeigt oder speichert (Regel 3d, NM1–NM9)
+ ├─ _gsNotfallVonKi(frage, verlauf)          die Wand dahinter: '' (kein Block) bei einer blossen Frage oder einem Satz ueber eine Pflanze
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
  │    ├─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
  │    ├─ _gsLinaScanBezugWarnung(…)        nach „🌿 Lina fragen“: fand die Basis (nur die Frage) nichts, ein ZWEITER Durchgang mit
@@ -509,9 +512,17 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
    viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. **Den Satz schreibt `_gsNotfallSatz(frage)`, fuer alle drei Chats**: Vergiftung
    145, Stich oder Biss 144, beim Tier die Tierarztpraxis; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer ein Wort ergaenzt,
    schreibt zuerst harmlose Saetze MIT diesem Wort: „punto" ist auch ein Punkt, „picado" gehackt, „a bit" ein bisschen.
-   **3b · Jeder Weg, auf dem jemand frei mit der KI spricht, kennt den Notfall und die Gift-Gegenprobe** („N1h", seit v33.151): Lina, Scan-Chat und der
+   **3c · Jeder Weg, auf dem jemand frei mit der KI spricht, kennt den Notfall und die Gift-Gegenprobe** („N1h", seit v33.151): Lina, Scan-Chat und der
    Sprachmodus („Hey GreenScan", `gsVoiceProcess`; dort kommt der Notfall ohne KI, und `_gsAntwortWarnung(frage, antwort)` buendelt die Pruefungen
    fuer Wege ohne Scan und Gespraech). N1h liest alle Funktionen mit `callAI`/`callVisionAI` aus der Seite: Eine neue ist rot, bis sie eingeordnet ist.
+   **3d · Die KI darf einen Notfall melden** (seit v33.152, „NM1"–„NM9"): `GS_NOTFALL_MARKE_SATZ` steht in den System-Texten von Lina, Scan-Chat und
+   Sprachmodus und sagt, wann sie mit `[[NOTFALL]]` beginnt und wann nicht. `_gsNotfallMarke(antwort)` → `{text, notfall}` ist der EINE Leser, direkt
+   nach `callAI`. Die Marke fuegt nur hinzu: denselben Block wie bei „dringend" (`_gsNotfallSatz(frage, true)`), sonst nichts. Sie gilt nur aus
+   der Antwort der KI und nur am Anfang; Zeilen der Person und Namen gehen ohne sie in einen Prompt (`_gsOhneNotfallMarke`, `_gsScanKiText`). Wer
+   einen neuen Weg baut, der eine Antwort zeigt, speichert oder laedt, traegt ihn als Fall ein. Ob die echte KI die Marke setzt, misst kein Pruefstand.
+   Zwischen Marke und Block steht eine Wand im Code: `_gsNotfallVonKi(frage, verlauf)` gibt '' zurueck, wenn die Nachricht und die vier davor SICHER
+   nur Fragen oder Saetze ueber eine Pflanze sind (`_gsNotfallNurFrage`). Im Zweifel ist sie offen. Nie umdrehen („nur mit einem erkannten Zeichen"):
+   Das liess 26 von 62 Notfaellen ohne Signalwort still. Die Listen sind die der Erkennung — waechst dort eine, oeffnet sie auch hier.
    Erwachsene mit einem harmlos klingenden Fund: „Mein Mann hat Pilze gegessen" bleibt dringend (seit v33.140), „Mein Mann ass Pilze"
    bekommt die ruhige Zeile (vorher nichts). Ob beides gleich sein soll, entscheidet Fernando; bis dahin nichts daran aendern.
    **3b · „Nicht geprueft" ist keine Stufe 0** (v33.142). Fuer eine Art, die nur ungepruefte Buch-Eintraege kennt, sagt die ARTEN-Zeile
