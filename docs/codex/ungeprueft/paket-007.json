@@ -1,0 +1,726 @@
+[
+  {
+    "id": "FD0007",
+    "lat": "Loranthus album",
+    "name": "Riemenblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0009",
+    "lat": "Thesium",
+    "name": "Leinblatt",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0010",
+    "lat": "Callitriche autumnalis",
+    "name": "Wasserstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0011",
+    "lat": "Callitriche hamulata",
+    "name": "Wasserstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0012",
+    "lat": "Callitriche verna",
+    "name": "Wasserstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0013",
+    "lat": "Portulaca sativa",
+    "name": "Portulak",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0014",
+    "lat": "Portulaca minor",
+    "name": "Portulak",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0015",
+    "lat": "Portulaca rivularis",
+    "name": "Portulak",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0016",
+    "lat": "Rumex ucranicus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20ucranicus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex ucranicus Fisch.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0017",
+    "lat": "Rumex maritimus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20maritimus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex maritimus L.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0018",
+    "lat": "Rumex pulcher",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20pulcher",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex pulcher L.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0019",
+    "lat": "Rumex conglomeratus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20conglomeratus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex conglomeratus Murray\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0020",
+    "lat": "Rumex sanguineus",
+    "name": "Ampfer",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Low",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Rumex sanguineus",
+        "url": "https://plants.ces.ncsu.edu/plants/rumex-sanguineus/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: May cause mild stomach upset or irritate skin in those sensitive or if eaten in large quantities. Oxalic acid can bind to nutrients if ingested, preventing absorption. The oxalic acid content will be reduced"
+      },
+      {
+        "name": "NC State Extension · Rumex sanguineus",
+        "url": "https://plants.ces.ncsu.edu/plants/rumex-sanguineus/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Bark Flowers Fruits Leaves Roots Sap/Juice Seeds Stems"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "hinweis": "Betrifft empfindliche Personen oder grosse Mengen.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD0021",
+    "lat": "Rumex nemorosus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20nemorosus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex nemorosus Steven ex Meisn., 1856\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0022",
+    "lat": "Rumex alpinus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20alpinus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex alpinus L.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0023",
+    "lat": "Rumex aquaticus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20aquaticus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex aquaticus L.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0024",
+    "lat": "Rumex maximus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0025",
+    "lat": "Rumex scutatus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20scutatus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex scutatus L.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0026",
+    "lat": "Rumex arifolius",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20arifolius",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex arifolius All.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0027",
+    "lat": "Rumex thyrsiflorus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20thyrsiflorus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex thyrsiflorus Fingerh.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0028",
+    "lat": "Rumex bistorta",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0029",
+    "lat": "Rumex viviparum",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0030",
+    "lat": "Rumex amphibium",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0031",
+    "lat": "Rumex lapathifolium",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0032",
+    "lat": "Rumex tomentosum",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0033",
+    "lat": "Rumex danubiale",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0034",
+    "lat": "Rumex nodosum",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0035",
+    "lat": "Rumex persicaria",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Rumex%20persicaria",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Rumex persicaria Clem. & E.G.Clem.\",\"canonicalName\":\"Rumex"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0036",
+    "lat": "Rumex hydropiper",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0037",
+    "lat": "Rumex mite",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0038",
+    "lat": "Rumex minus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0039",
+    "lat": "Rumex raji",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0040",
+    "lat": "Rumex aviculare",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0041",
+    "lat": "Rumex tataricum",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0042",
+    "lat": "Rumex convolvulus",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0043",
+    "lat": "Rumex dumetorum",
+    "name": "Ampfer",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Rumex (dock/sorrel) - harmful if eaten in large amounts"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0044",
+    "lat": "Matthiola annua",
+    "name": "Levkoje",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0045",
+    "lat": "Matthiola officinale",
+    "name": "Levkoje",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0046",
+    "lat": "Matthiola palustre",
+    "name": "Levkoje",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0047",
+    "lat": "Matthiola pyrenaicum",
+    "name": "Levkoje",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  }
+]
