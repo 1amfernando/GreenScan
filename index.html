@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.163.20261224">
+<meta name="app-version" content="33.164.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91194,6 +91194,15 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.164', date: '24.12.2026',
+      headline: 'Keine falsche Warnung mehr auf der Startseite',
+      summary: 'Auf der Startseite stand „Änderungen sind seit über 24 Stunden nicht gesichert“, obwohl alles gesichert war: bei jedem neuen Konto kurz nach dem ersten Start und bei allen, die nach mehr als einem Tag wiederkamen. Jetzt steht die Warnung nur noch da, wenn eine Änderung wirklich so lange wartet und der Server sie nicht annimmt. Sobald alles gesichert ist, verschwindet sie von selbst.',
+      user_summary: 'Die Warnung „nicht gesichert“ erscheint nur noch, wenn wirklich etwas nicht gesichert ist.',
+      user_items: [
+        {emoji:'☁️', bold:'Sicherung:', text:' Kein Fehlalarm mehr nach dem ersten Start oder nach ein paar Tagen Pause.'},
+      ]
+  },
+  {
     v: 'v33.163', date: '24.12.2026',
       headline: 'Der Scanner erklärt, wenn die Kamera nicht will',
       summary: 'Scanner: Wer die Kamera beim ersten Mal nicht erlaubte, sah nur „Kamera wird gestartet…“, ohne Ende. Dasselbe geschah, wenn keine Kamera da war oder eine andere App sie gerade benutzte. Jetzt steht der Grund da, mit einem Rat, „Foto hochladen“ und einem Knopf für den nächsten Versuch. Oben links führt ein ✕ zurück zur Startseite, und im Dunkelmodus ist der Text gut lesbar. Pflanzendoktor, Garten-Scan und Lichtmessung nennen denselben Grund statt eines englischen Satzes des Browsers.',
@@ -91396,17 +91405,6 @@ window.GS_RELEASES = [
       user_items: [
         {emoji:'📲', bold:'Android-App:', text:' Ein Hinweis zeigt dir die neue Version, ein Tipp auf „Herunterladen“ holt sie.'},
         {emoji:'🤫', bold:'Ohne zu stören:', text:' Tippst du den Hinweis weg, bleibt er einen Tag still. Über eine laufende Arbeit legt er sich nicht.'},
-      ]
-  },
-  {
-    v: 'v33.144', date: '23.12.2026',
-      headline: 'Die Notfall-Erkennung irrt sich seltener',
-      summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen mehr echte Notfälle und schlagen seltener falsch an. Neu erkannt werden unter anderem „Mein Kind erstickt“, „Er ist bewusstlos“, „Mein Kind hat Krämpfe“, „Meine Tochter ass drei rote Beeren“, Mundart und Stichworte wie „Kind Tollkirsche 2 Jahre“, dazu die üblichen Namen vieler Giftpflanzen auf Französisch, Italienisch, Englisch und Spanisch. Redensarten („Ich könnte kotzen, so teuer ist der Dünger“) lösen keinen Alarm mehr aus, und „Wir haben unter der Eibe zu Mittag gegessen“ bekommt nur noch den ruhigen Hinweis. Steht in einem Satz beides, zählt der Notfall. Die Menü-Suche wartet mit dem Notfall-Eintrag, bis der Satz fertig getippt ist.',
-      user_summary: 'Bei einem echten Notfall steht die 145 öfter zuoberst, bei einem harmlosen Satz seltener.',
-      user_items: [
-        {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' zum Beispiel „Mein Kind erstickt“, „Er ist bewusstlos“ oder „Meine Tochter ass drei rote Beeren“, und mehr Giftpflanzen mit ihrem Namen auf Französisch, Italienisch, Englisch und Spanisch.'},
-        {emoji:'🌳', bold:'Weniger Fehlalarme:', text:' „Ich könnte kotzen, so teuer ist der Dünger“ löst keinen Alarm mehr aus.'},
-        {emoji:'🔍', bold:'Menü-Suche:', text:' der Notfall-Eintrag blitzt beim Tippen nicht mehr kurz auf.'},
       ]
   },
 ];
@@ -91619,7 +91617,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.163';
+var GS_VERSION = 'v33.164';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

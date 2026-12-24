@@ -2088,6 +2088,18 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > offline ist, klemmt nicht, dafuer gibt es die Warteschlange. Eine Warnung,
 > die im Normalzustand aufleuchtet, ist die Zahl, die man zu ignorieren lernt
 > (v32.21). Pruefstand: `sync_check` (Faelle „Klemmt").
+>
+> **Genau diese Warnung leuchtete im Normalzustand** (v33.164). „2 Änderungen sind seit über 24 Stunden nicht gesichert“ stand auf der Startseite jedes
+> neuen Kontos, vier Sekunden nach dem ersten Start, und bei jedem, der nach mehr als einem Tag wiederkam. Sie blieb stehen, als eine Sekunde später alles
+> oben war. `gsSyncStand` hatte „alt“ aus der letzten vollständigen Übertragung gerechnet, und „noch nie“ galt als alt. Vier Lehren:
+> 1. **Ein Satz mit einer Zeitangabe rechnet mit genau der Zeit, die er nennt.** Es zählt die älteste Änderung, die noch nicht oben ist (`gs_sync_offen_seit`), und
+>    die Zahl davor zählt nur, was so lange wartet, nicht was gerade dazukam.
+> 2. **In jedem Prüfstand antwortet kein Server; dort klemmt der Abgleich wirklich.** Die Zeile stand darum auf jedem Bildschirmfoto der Startseite und sah aus
+>    wie die Umgebung. Der Fall dazu stellte `status()`: Er mass die Rechnung, nicht, ob die App die Zahl überhaupt kennt. Jetzt starten vier Fälle die App
+>    gegen einen Server, der Ja sagt, und gegen einen, der Nein sagt.
+> 3. **Eine Zeile, die einen Zustand nennt, folgt ihm.** Gezeichnet wurde sie mit dem Tagesplan, weggenommen von niemandem (`_gsDayPlanSyncNachziehen`).
+> 4. **„Ein Versuch ist vorbei“ heisst nicht „gescheitert“.** Der erste Versuch nach dem Start sendet noch nichts, weil ein Blob zuerst gelesen wird (v33.68). Die
+>    erste Fassung der Reparatur zeigte die Warnung deshalb für einen Augenblick, gefunden vom Start-Fall. Gezählt wird, was gesendet wurde und nicht ankam.
 
 > **Und „niemand widerspricht" ist nicht „niemand konnte etwas sagen"**
 > (v33.47). Im Scan-Pruefwerk gab es keinen Zweig fuer `ok === 0` — beide
