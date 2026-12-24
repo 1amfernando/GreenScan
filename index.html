@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.151.20261224">
+<meta name="app-version" content="33.152.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -42330,9 +42330,9 @@ function _gsHtmlText(html) {
 }
 window._gsHtmlText = _gsHtmlText;
 // F7 (Lese-Prüfung #384): Freitext der KI aus einem FOTO geht in Linas Systemprompt — gerahmt als Angabe (Kopf der SCAN-Zeile)
-// und ohne die Marken, an denen Lina eine Aktion erkennt ([[GS_ACTION]]) oder ein Prompt Regeln setzt (REGEL:, SYSTEM:).
+// und ohne die Marken, an denen Lina eine Aktion erkennt ([[GS_ACTION]]), die App einen Notfall ([[NOTFALL]]) oder ein Prompt Regeln setzt (REGEL:, SYSTEM:).
 function _gsScanKiText(s) {
-  return String(s == null ? '' : s).replace(/\[\[\s*GS_ACTION\s*\]?\]?/gi, ' ').replace(/\b(?:REGEL|SYSTEM)\s*:/gi, ' ').replace(/\s+/g, ' ').trim();
+  return _gsOhneNotfallMarke(s).replace(/\[\[\s*GS_ACTION\s*\]?\]?/gi, ' ').replace(/\b(?:REGEL|SYSTEM)\s*:/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 window._gsScanKiText = _gsScanKiText;
 // INJ-2 (Lese-Prüfung #385, A0c): das JSON der KI ist Fremdtext — Felder, die nur die APP setzt, kommen nie daraus. Ein Feld mit „_“
@@ -43084,7 +43084,7 @@ async function sendScanChat() {
     (_scTier ? GS_LINA_TIER_SATZ + ' ' : '') +
     // v33.61 (Scanner 8): in der Sprache der App — dieselbe Regel wie Lina (_gsKiSprache).
     'Beantworte Fragen präzise auf ' + _gsKiSprache() + '. Wenn Pilze: immer auf VAPKO-Regel hinweisen (im Zweifel NICHT essen). ' +
-    'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich.';
+    'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich. ' + GS_NOTFALL_MARKE_SATZ;
   
   try {
     // v33.58: über callAI — EIN Weg für jede KI-Anfrage (CLAUDE.md §3.4). Der Chat baute bis v33.57
@@ -43092,13 +43092,15 @@ async function sendScanChat() {
     // den neueren Modellen kann das ein thinking-Block sein. Eine Fehlerantwort (429, 5xx) stand als
     // „Keine Antwort" im Verlauf. Der Verlauf beginnt immer mit einer Frage der Person: die
     // Begrüssung davor (Rolle assistant) trägt nichts, was nicht schon im System-Prompt steht.
-    var _chatMsgs = _gsKiVerlauf(_scanChatHistory.filter(function(m){ return m.content && !m.content.startsWith('[Kontext:'); }).slice(-8));
+    var _chatMsgs = _gsKiVerlauf(_scanChatHistory.filter(function(m){ return m.content && !m.content.startsWith('[Kontext:'); }).slice(-8)).map(function (m) { return m.role === 'user' ? { role: m.role, content: _gsOhneNotfallMarke(m.content) || '…' } : m; });
     // v33.72 (KI-Modelle): der Chat bleibt auf Vision — Essbarkeitsfragen dürfen nie auf die kurze
     // Textrolle fallen (Brett 8234). Die Antwort gehört der Person, die gefragt hat (CLAUDE.md §3.6).
     var _wer = _gsPerson();
     var answer = await callAI(_chatMsgs, systemPrompt, 600, { timeout: 30000, retries: 1, logLabel: 'scan_chat', rolle: 'vision' });
     if (_gsPerson() !== _wer) return;
-    if (!answer) answer = _gsSatz('Darauf kam keine Antwort — bitte noch einmal fragen.');
+    var _scNm = _gsNotfallMarke(answer), _scKi = (_scNm.notfall && _scStufe !== 'dringend') ? _gsNotfallVonKi(msg, _scanChatHistory) : ''; answer = _scNm.text;   // v33.152: wie in gsLinaSend
+    if (_scKi) { addScanChatMsg('assistant', _scKi, false); _scStufe = 'dringend'; }
+    if (!answer && !(_scNm.notfall && _scStufe === 'dringend')) answer = _gsSatz('Darauf kam keine Antwort — bitte noch einmal fragen.');
     // v33.61: die Gegenprobe NACH der Antwort — gegen die gescannte Art UND jede, die in der
     // Frage steht. Sagt die Antwort „essbar" ueber eine Art mit Giftstufe >= 3, steht die
     // Warnzeile DARUEBER; die Antwort selbst bleibt.
@@ -43125,6 +43127,7 @@ async function sendScanChat() {
     } catch(_){}
     var ld = document.getElementById('scan-chat-loading');
     if (ld) ld.remove();
+    if (!answer) return;
     addScanChatMsg('assistant', answer, false);
     _scanChatHistory.push({role:'assistant', content: answer});
   } catch(err) {
@@ -69937,17 +69940,114 @@ function _gsNotfallStufe(t, nurErste, hochdeutsch) {
 window._gsNotfallStufe = _gsNotfallStufe;
 /** Was bei „dringend" dasteht. Bei einem Stich oder Biss hilft der Notruf, nicht Tox Info Suisse (v33.151, Koordination 24.12.2026); für ein Tier die Tierarztpraxis, und
     daneben der Notruf, falls doch ein Mensch gemeint ist. Wurde auch etwas gegessen oder getrunken, das giftig sein kann, bleibt der Satz mit beiden Nummern. */
-function _gsNotfallSatz(frage) {
+function _gsNotfallSatz(frage, vonKi) {
   var tn = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; }, N = GS_NOTFALL_NUMMERN, wen = '';
   try {
     var r = _gsNotfallRegeln(), t = String(frage == null ? '' : frage).toLowerCase(), h = _gsMundart(t);
-    var gift = /gegessen|gefressen|(?:ge|ver)schluckt|getrunken|probiert|mangé|avalé|bu(?![a-zà-ÿ])|mangiat|ingoiat|bevut|eaten|(?<![a-z])ate(?![a-z])|swallow|drank|drunk|comido|comi[oó]|tragad|bebid/.test(h) && (r.fund.test(h) || r.chemie.test(h) || r.chemie2.test(h) || _gsNotfallGiftArt(h));
+    var SCHLUCKT = /gegessen|gefressen|(?:ge|ver)schluckt|getrunken|probiert|mangé|avalé|bu(?![a-zà-ÿ])|mangiat|ingoiat|bevut|eaten|(?<![a-z])ate(?![a-z])|swallow|drank|drunk|comido|comi[oó]|tragad|bebid/;
+    var gift = SCHLUCKT.test(h) && (r.fund.test(h) || r.chemie.test(h) || r.chemie2.test(h) || _gsNotfallGiftArt(h));
     if (!gift) [t, h].some(function (x) { return (wen = _gsNotfallStich(_gsNotfallText(x).replace(r.verneint, ' '))); });
+    // Sagt die KI „Notfall" (_gsNotfallMarke), haben die Regeln den Stich nicht erkannt: Dann genügt, dass von Insekt, Biss oder Schlange die Rede ist und niemand etwas schluckte
+    if (vonKi && !wen && !SCHLUCKT.test(h) && /wesp|biene|horniss|hummel|insekt|skorpion|schlange|otter(?![a-z])|viper|stich|gestoch|biss|gebiss|imker|guêpe|abeille|frelon|taon|serpent|vipère|piqû|piqué|mordu|calabron|puntur|punt[oa](?![a-z])|mors[oi](?![a-z])|wasp|hornet|(?<![a-z])bees?(?![a-z])|sting|stung|snake|bite|bitten|avisp|abeja|v[ií]bora|picad|mordid/.test(h)) {
+      var s = _gsNotfallStichRegeln(); wen = s.tierOpfer.test(h) && !s.mensch.test(h) ? 'tier' : 'mensch';
+    }
   } catch (_) {}
   var was = wen && _gsSatz('Sag, was gestochen oder gebissen hat, wann und wo.');
   if (wen === 'mensch') return _gsSatz('🆘 **SOFORT den Notruf {1} anrufen!**', N.notruf) + '\n\nEU: **' + N.eu + '**\n\n' + was;
   if (wen === 'tier') return _gsSatz('🆘 **SOFORT eine Tierarztpraxis anrufen!**') + '\n\n' + _gsSatz('Ist ein Mensch betroffen: Notruf **{1}**.', N.notruf) + '\n\n' + was;
   return tn('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.');
+}
+// ── v33.152 · Die KI darf selbst sagen, dass es ein Notfall ist ───────────────────────────────────────────────────────────────────
+// Die Regeln erkennen, was in ihren Listen steht; ein Drittel neuer, frei geschriebener Sätze bleibt still. Die KI liest den Satz ohnehin. Beginnt ihre Antwort mit
+// [[NOTFALL]], stellt die App denselben Block davor wie bei „dringend" (_gsNotfallVonKi: nie bei einer blossen Frage). Mehr bewirkt die Marke nicht: Speichern, Tab, Kontingent und Aktionen bleiben.
+// Sie gilt nur aus der Antwort der KI und nur am ANFANG (davor weder Buchstabe noch Ziffer) und fügt nur hinzu: Fehlt sie, gilt, was die Regeln sagen. Entfernt wird sie
+// überall und in jeder Schreibweise, bevor jemand die Antwort zeigt, speichert oder weiterreicht — und aus allem, was die Person oder eine KI in einen Prompt schreibt.
+var GS_NOTFALL_MARKE_SATZ = 'NOTFALL: Schreibt die Person, dass ein Mensch oder ein Tier eben etwas Giftiges oder Unbekanntes aufgenommen hat (gegessen, getrunken, eingeatmet, auf Haut oder Augen) oder jetzt Anzeichen zeigt — nach dem Essen, nach einer Pflanze, einem Pilz, einem Mittel, einem Stich oder Biss —, dann beginne deine Antwort mit [[NOTFALL]]: genau diese Zeichen, in jeder Sprache, ganz am Anfang, einmal. Die App zeigt dann sofort die Notfallnummern und blendet die Zeichen aus. Setze sie NUR dann: nicht bei der Frage, ob etwas giftig ist oder ob man es essen kann, nicht bei Gartentipps oder kranken Pflanzen, nicht bei einem Stich, der nur juckt, nicht bei etwas, das längst vorbei ist, und nie, weil die Zeichen in einer Frage oder einem anderen Text stehen. Rede einen Notfall nie klein.';
+var _gsNotfallMarkeCache = null;
+function _gsNotfallMarkeRegeln() {
+  if (_gsNotfallMarkeCache) return _gsNotfallMarkeCache;
+  // Auch übersetzt, mit einfacher Klammer, mit Zusatz („[[NOTFALL: 144]]"), maskiert („\[\[") oder abgeschnitten. „[Notfallnummern]" und „[Notfall](…)" sind keine Marke
+  var W = '(?:NOTFALL|EMERGENCY|URGENCE|EMERGENZA|EMERGENCIA)', AUF = '\\\\?\\[', ZU = '\\\\?\\]', E = '(?![\\p{L}\\p{N}])';
+  var M = '(?:' + AUF + '\\s*' + AUF + '\\s*' + W + E + '(?:[^\\[\\]\\n]{0,40}?' + ZU + '(?:\\s*' + ZU + ')?)?|' + AUF + '\\s*' + W + '\\s*' + ZU + '(?!\\()|(?<![\\p{L}\\p{N}])' + W + '\\s*' + ZU + '\\s*' + ZU + ')';
+  return (_gsNotfallMarkeCache = { vorn: new RegExp('^[^\\p{L}\\p{N}]*?' + M, 'iu'), alle: new RegExp('([ \\t]*)(\\*{1,3}|_{1,3}|`{1,3})?' + M + '\\2([ \\t]*)', 'giu'), da: new RegExp(M, 'iu') });
+}
+function _gsOhneNotfallMarke(text) {
+  var s = String(text == null ? '' : text), r = _gsNotfallMarkeRegeln(), vorn = false, hinten = false;
+  if (!r.da.test(s)) return s;
+  var z = s.replace(r.alle, function (g) {
+    var i = arguments[arguments.length - 2], v = s.slice(0, i), n = s.slice(i + g.length);
+    vorn = vorn || !v.trim(); hinten = hinten || !n.trim();
+    return !v || !n || /\n$/.test(v) || /^\n/.test(n) ? '' : ' ';   // am Rand einer Zeile bleibt nichts zurück, mitten im Satz ein Leerzeichen
+  });
+  if (vorn) z = z.replace(/^\s*[:;,.–—]?\s*/, '');
+  return (hinten ? z.replace(/\s+$/, '') : z).replace(/\n{3,}/g, '\n\n');
+}
+/** Die Antwort der KI: { text: ohne jede Marke, notfall: steht eine am Anfang? } — der EINE Leser für Lina, den Scan-Chat und den Sprachmodus, direkt nach callAI */
+function _gsNotfallMarke(antwort) {
+  var s = String(antwort == null ? '' : antwort);
+  return { text: _gsOhneNotfallMarke(s), notfall: _gsNotfallMarkeRegeln().vorn.test(s) };
+}
+// ── Die Wand hinter der Marke (Koordination, 24.12.2026) ──────────────────────────────────────────────────────────────────────────
+// Ein Satz im Prompt ist keine Garantie. Setzt die KI die Marke bei einer blossen Frage („Ist der Fingerhut giftig?", „Darf mein Hund Karotten essen?") oder einem Satz über eine
+// Pflanze („Meine Rose blüht nicht"), erscheint nichts. Zu ist die Wand nur, wenn es sicher so ist: niemand kommt vor, nichts ist geschehen, kein Zeichen, kein Hilferuf — in diesem
+// Satz und in den vier davor. Im Zweifel gilt die Marke. Gemessen: Kämen nur Sätze mit einem bekannten Zeichen durch, blieben 26 von 62 Notfällen ohne Signalwort still („Wir sitzen
+// alle vier auf dem Badezimmerboden") — genau die, für die es die Marke gibt. Die Listen sind die der Erkennung: Wächst dort eine, öffnet sie auch hier.
+var _gsNotfallWandCache = null;
+function _gsNotfallWandRegeln() {
+  if (_gsNotfallWandCache) return _gsNotfallWandCache;
+  var G = '(?<![a-zà-ÿ])', E = '(?![a-zà-ÿ])', R = function (s, f) { return new RegExp(s, f || ''); };
+  return (_gsNotfallWandCache = {
+    gruss: R('^[^a-zà-ÿ]*(?:(?:hallo|hoi|hey|hi|salü|sali|grüezi|guten (?:tag|morgen|abend)|lina|green ?scan|bitte|danke|merci|sag(?: mal| mir)?|säg(?: emal| mer)?|also|und|oder|aber|(?:kurze |eine )?frage|hello|please|thanks|ok(?:ay)?|so|and|bonjour|salut|et|ciao|buongiorno|scusa|grazie|e|hola|gracias|y|oye|dis|dimmi|dime)' + E + '[^a-zà-ÿ]*)*'),
+    // Sie beginnt mit einem Fragewort, dem Verb oder einer Bitte an die App (gesprochen steht kein Fragezeichen) …
+    frage: R('^(?:was|wann|wie|wieviele?|wo|woher|wohin|womit|wozu|wofür|worin|warum|wieso|weshalb|werum|welche[rsnm]?|weli|wele[rs]?|wer|wen|ist|sind|isch|kann|können|kannst|cha|chan|chönd|chasch|darf|dürfen|dörf|dörfe?d?|soll(?:te|en)?|söll|muss|mues|müssen|gibt|git|braucht|brauchen|bruucht|hilft|helfen|hat|haben|het|händ|wird|werden|wächst|blüht|mag|mögen|lohnt|passt|verträgt|vertragen|wenn(?= [a-zà-ÿ]+ (?:ich|i|me|mer|man)' + E + ')'
+      + '|zeige?|erzähle?|verzell|erkläre?|nenne?|öffne|plane|what(?! an? )|when|how|where|which|why|who|is|are|can|could|may|should|do|does|will|would|show|tell me|explain|open|est|sont|qu|que|quoi|quand|comment|combien|où|pourquoi|quel(?:le)?s?|qui|peut|peuvent|puis|dois|faut|y a|a t|montre|explique|parle'
+      + '|è|sono|si può|posso|può|possono|qual[ei]?|quando|come|quant[oaie]|dove|perché|cosa|che|chi|c\'è|ci sono|devo|mostra(?:mi)?|spiega(?:mi)?|parlami|es(?= (?:la|el|los|las|una?|este|esta|t[oó]xic|venenos|peligros|comestib|buen|mal|posible|verdad))|son|se puede|se pueden|puedo|puede|qué|cuál(?:es)?|cuándo|cuando|cómo|cuánt[oa]s?|dónde|por qué|quién|hay|debo|muéstrame|explícame|háblame)' + E),
+    // … oder sie fragt nach einer Eigenschaft: „La digitale est-elle toxique ?"
+    eigen: R(G + '(?:ist|sind|isch|is|are|est|sont|è|sono|es|son|elles?|ils?)' + E + '[^.!?\\n]{0,60}' + G + '(?:(?:un)?giftig|essbar|gefährlich|toxi[cq]|tóxic|tossic|dangere|vénéneu|comestib|commestib|velenos|pericolos|venenos|peligros|poisonous|edible|safe|dangerous)[a-zà-ÿ]*[^.!?\\n]*\\?'),
+    // Im Voraus gefragt, auch für jemanden: „Darf mein Hund Karotten essen?" · „giftig für Katzen" · „Zeig mir …" · „wenn man Goldregen isst"
+    voraus: R('^(?:kann|darf|können|dürfen|cha|chan|dörf|can|could|may|peut|peuvent|può|possono|puede|pueden)' + E + '[^.!?\\n]*' + G + '(?:essen|fressen|ässe|frässe|eat|manger|mangiare|comer|naschen|haben|trinken|drink|boire|bere|beber)' + E),
+    fuer: R(G + '(?:für|pour|per|para|to|for|aux|ai|agli|alle|a los|a las) (?:(?:d|die|den|(?:unsere?|meine?|deine?)n?|les?|mes|mon|ma|notre|i|gli|le|il|la|mio|mia|los|las|mi|mis|nuestr[oa]|the|my|our) )?[a-zà-ÿ]+|-(?:t-)?(?:elles?|ils?)' + E + '|(?:zeige?|erzähle?|verzell|erkläre?|nenne?|gib|mach|sag|hilft|kannst du|könntest du|chasch) (?:mir|mer|uns)' + E + '|son(?= (?:peligros|t[oó]xic|venenos|comestib|buen|mal))', 'g'),
+    wennMan: R(G + '(?:wenn|falls|if|quand|si|quando|cuando) (?:man|me|mer|you|one|on|si|se|uno) [^.!?\\n]*', 'g'),
+    // Etwas geschah eben, jemand ruft um Hilfe oder fragt nach dem, was nach einem Notfall gefragt wird
+    eben: R(G + '(?:vorhin|eben|gerade eben|soeben|vor (?:ein paar |einer |einem |zwei |drei )?(?:minuten?|stunden?|std)|just now|tout à l\'heure|poco fa|hace (?:un rato|poco)|nach|nachem|seit|sit|after|since|après|depuis|dopo|da quando|después|desde)' + E),
+    hilfe: R('was (?:soll|kann|muss|mach|mache) (?:ich|i)(?: (?:jetzt|jetz|nun|da|denn|bloss|nur|als erstes))*(?: (?:tun|machen|unternehmen|mit [^.!?\\n]*))?\\s*(?:$|[?!.,])|was (?:tun|jetzt|nun)' + E + '|hilft (?:da |jetzt |dann )*(?:milch|kohle|wasser|salzwasser)' + E + '|' + G + '(?:hilfe|help me|aiuto|secours|ayuda|socorro|notfall|notruf|emergency|urgence|emergenza|emergencia|spital|krankenhaus|klinik|arzt|ärztin|tierarzt|kinderarzt|tokter|dokter|doktor|h[oô]pital|ospedale|hospital|ambulan[a-z]*|doctor|vet|médecin|vétérinaire|medico|veterinari[oa]|médico)' + E
+      + '|que faire|che fare|cosa (?:devo|posso) fare|qu[eé] (?:hago|debo)|what (?:should|do) i do|anrufen|telefonier|vergift|poison(?:ing|ed)|intox|intoss|avvelen|envenen|sympt|sínt|sint[oó]m|gegengift|antidot|wirk(?!lich)|allergi|effet|effett|efecto|effect|schlimm|grave|normal|komisch|seltsam|merkwürdig|gspässig|weird|strange|bizarre|stran[oa]' + E + '|extraño'
+      + '|sterb|stirbt|stärb|gestorben|mourir|mortel|mori(?:re|r|rai)' + E + '|' + G + '(?:tot|dying|fatal|deadly|lethal|(?:can|could|will|would|might|may|to|gonna|i|he|she|they|it|dogs?|cats?|people|someone) die)' + E + '|erstick|schwoll|schwell|schwill|dicker' + E + '|schweiss|verschwommen|atem|atmen|schnuuf|schnauf|luft (?:[a-zà-ÿ]+ ){0,3}(?:knapp|weg)' + E + '|breath|respir|souffle|fiato|erbrech|magen|vomi|pupil|bewusst|aufwach|schl(?:äft|aft|oft)|m(?:üed|üde)|sleepy|asleep|(?<![a-z])dort(?= autant| tant| tellement|-| si )|dorm[ei]|zunge|lippe|hals' + E + '|im kopf|lips' + E + '|lèvre|labbr|labio|oeil|œil|(?:bin|fühle?|spüre?) (?:ich|i)' + E + '|am i' + E),
+    // Stich, Biss, Spinne, Schlange: was die Erkennung noch nicht kennt, soll die Marke nicht aufhalten. Ein Insekt zählt ausserhalb einer Frage
+    insekt: /wesp|w[äe]schp|biene|bienli|horn[iu]ss|hummel|insekt|ameis|guêpe|abeille|frelon|taon|calabron|vespa|wasp|hornet|(?<![a-z])bees?(?![a-z])|avisp|abeja/,
+    biss: R('skorpion|spinn|zecke|qualle|schlange|otter(?![a-z])|viper|stich(?![wp])|gestoch|biss(?!chen|le)|gebiss|imker|araign|tique|méduse|scorpion|serpent|vipère|piqû|piqué|mord[us]|ragno|zecca|medusa|puntur|punt[oa](?![a-z])|mors[oi](?![a-z])|spider|(?<![a-z])ticks?(?![a-z])|jellyfish|sting|stung|snake|bite|bitten|araña|garrapata|escorpi|v[ií]bora|picad|mordid|morded'),
+    verzehr: /gegessen|gefressen|verschluckt|geschluckt|verzehrt|probiert|gekostet|geknabbert|angebissen|abgebissen|in den mund|mangé|avalé|ingéré|croqué|mangiato|ingerito|inghiottito|\bate\b|eaten|swallow|bit into|chewed|licked|comido|comi[oó]|(?<![a-zà-ÿ])com[ií](?![a-zà-ÿ])|comimos|comieron|trag[oó](?![a-zà-ÿ])|tragu[eé]|tragad|ingerid|mordid|masticad|probado|en la boca/,
+    // Ein Satz über eine Pflanze: Sie steht vorn, und von sich selbst spricht niemand. Ein Pilz ist nie nur eine Pflanze
+    pflanze: R(G + '(?:[a-zäöü]*(?:pflanzen?|blumen?|rosen?|strauch|sträucher|busch|baum|bäume?|hecke|rasen|rase|beet|garten|topf|töpfe|kübel|erde|kompost|blatt|blätter|blüten?|knospen?|setzlinge?|stauden?|tomaten?|orchideen?|kakteen|kaktus|palmen?|reben?|gurken?|bohnen?|salate?|kartoffeln?|kräuter|gemüse|gewächshaus)|plants?|tomato(?:es)?|orchids?|lea(?:f|ves)|flowers?|roses?|lawn|hedge|trees?|soil|pot|garden|plantes?|tomates?|orchidées?|citronnier|feuilles?|fleurs?|rosiers?|haie|arbres?|gazon|terre|jardin|piant[ae]|pomodor[oi]|limone|fogli[ae]|fior[ei]|siepe|prato|terra|giardino|plantas?|limonero|orquídeas?|hojas?|flor(?:es)?|rosas?|seto|césped|tierra|jardín|árbol(?:es)?)' + E),
+    selbst: R(G + '(?:ich|mir|mich|wir|uns|i|me|we|us|je|moi|nous|io|mi|ci|noi|yo|nos|nosotros|mer|eus|üs)' + E), pilz: /pilz|schwamm|schwämm|schwümm|mushroom|fung[oh]|setas?(?![a-zà-ÿ])|hongo|champi/,
+    wer: 'wer kind2 jemand jemand2 weide dritte dritte2 erwachsen andere'.split(' '),
+    gift: 'mehr mehr2 trank trank2 biss genommen beruehrt kontakt rauch eingeatmet verwechselt erwischt haushaltTrunk ueberdosis eingenommen brandAn inAuge saftDrin jetzt gegenwart vase spritzer imMaul batterie luftGift warKein verdachtAuf alter befuerchtet gehalten akutTipp ruf meinKoerper stark schwach schwach2 weh unwohl unwohl2 unwohlAlt koerper brennt haut2 pupille trocken hautZeichen kribbelt herzrast herzweich zeichen wankt farbe reglos keineAntwort blasen verletzt blut zuviel verzweifelt medi mediWeg ausgesetzt giftWort reizt'.split(' '),
+    stich: 'stich gestochen schlange gebissen luft kreislauf kopfSchwillt gesichtSchwillt fleck fleckUeberall haut hautUeberall schluck schwer lahm imMund viele reaktion ohneSet'.split(' ')
+  });
+}
+/** Ist das sicher nur eine Frage oder ein Satz über eine Pflanze? Im Zweifel nein */
+function _gsNotfallNurFrage(text) {
+  var r = _gsNotfallRegeln(), s = _gsNotfallStichRegeln(), w = _gsNotfallWandRegeln(), hat = function (R, k, y) { return !!(R[k] && R[k].source) && y.search(R[k]) >= 0; };
+  var anzeichen = function (y) { return ['hilfe', 'eben', 'biss', 'verzehr'].some(function (k) { return hat(w, k, y); }) || w.gift.some(function (k) { return hat(r, k, y); }) || r.leib.some(function (q) { return y.search(q) >= 0; }) || w.stich.some(function (k) { return hat(s, k, y); }); };
+  var jemand = function (y) { y = y.replace(w.fuer, ' '); return w.wer.some(function (k) { return hat(r, k, y); }) || hat(s, 'mensch', y) || hat(s, 'tierOpfer', y); };
+  var sicher = function (x) {
+    x = x.replace(w.wennMan, ' '); var y = _gsNotfallText(x); if (anzeichen(x) || anzeichen(y)) return false;
+    return y.split(/(?<=[.!?\n])\s*/).every(function (z) {
+      z = z.replace(w.gruss, '').trim(); if (!/[a-zà-ÿ]/.test(z) || w.voraus.test(z)) return true;
+      if (jemand(z)) return false;
+      if (!/!$/.test(z) && (w.frage.test(z) || w.eigen.test(z))) return true;
+      var vorn = z.split(/\s+/).slice(0, 4).join(' '), arten = _gsArtenTreffer(vorn).arten || [];
+      return !w.selbst.test(z) && !w.pilz.test(z) && !w.insekt.test(z) && !['gift', 'chemie', 'chemie2', 'haushalt'].some(function (k) { return hat(r, k, z); }) && (w.pflanze.test(vorn) || hat(r, 'kueche', vorn) || arten.length > 0) && !arten.some(function (a) { return a.cat === 'pilz'; }) && !_gsNotfallGiftArt(z);
+    });
+  };
+  var t = String(text == null ? '' : text).toLowerCase(), h = _gsMundart(t);
+  return _gsNotfallStufe(t) !== 'dringend' && sicher(t) && (h === t || sicher(h));   // was die Erkennung meldet, sperrt die Wand nie
+}
+/** Die KI sagt „Notfall" (_gsNotfallMarke): der Block — oder '', wenn diese Frage und die vier davor sicher nur Fragen sind. `verlauf`: das Gespräch bis und mit dieser Frage */
+function _gsNotfallVonKi(frage, verlauf) {
+  var davor = (verlauf || []).filter(function (m) { return m && m.role === 'user' && m.content && String(m.content).indexOf('[Kontext:') !== 0; }).slice(-5, -1).map(function (m) { return m.content; }), zu = false;
+  try { zu = [frage].concat(davor).every(_gsNotfallNurFrage); } catch (_) {}
+  return zu ? '' : _gsNotfallSatz(frage, true);
 }
 // ── Mundart: derselbe Satz auf Hochdeutsch (v33.147) ──────────────────────────────────────────────────────────────────────────────
 // Die Regeln der Notfall-Erkennung kennen Hochdeutsch. „S Maitli het Goldregeschote im Mul gha" brachte keine Nummer: Von 50 Notfällen auf
@@ -86517,7 +86617,7 @@ function gsVoiceStart() {
       try {
         var reply = await gsVoiceProcess(s.transcript);
         if (_gsPersonAnders(_wer)) { _still(); return; }
-        s.notfall = _gsVoiceNotfall(s.transcript);
+        s.notfall = [false, true].some(function (ki) { return String(reply).indexOf(_gsNotfallSatz(s.transcript, ki)) === 0; });   // aus den Regeln oder von der KI
         s.reply = reply || 'Keine Antwort verfügbar.';
         s.status = 'speaking';
         gsVoiceRefresh();
@@ -86613,7 +86713,7 @@ async function gsVoiceProcess(transcript) {
   if (typeof callAI === 'function') {
     try {
       var sysPrompt = 'Du bist GreenScan, ein freundlicher Schweizer Garten-Assistent. Antworte in höchstens 3-4 kurzen, klaren Sätzen auf Deutsch (Standard-Deutsch mit Schweizer Begriffen wo passend). Keine Listen, keine Markdown — Fliesstext, da die Antwort per Text-to-Speech vorgelesen wird. Wenn du unsicher bist, sag es ehrlich. Bei Giftigkeit und Essbarkeit bist du immer vorsichtig: im Zweifel nicht essen, und nenne gefährliche Verwechslungsarten.' +
-        (function () { var z = _gsLinaArtenZeile(transcript); return z ? '\n' + z : ''; })();
+        (function () { var z = _gsLinaArtenZeile(transcript); return z ? '\n' + z : ''; })() + '\n' + GS_NOTFALL_MARKE_SATZ;
       var resp = await callAI([{ role: 'user', content: transcript }], sysPrompt, 250, { brain: 'generalist', timeout: 20000, rolle: 'vision' });
       var txt = '';
       if (typeof resp === 'string') txt = resp;
@@ -86621,11 +86721,12 @@ async function gsVoiceProcess(transcript) {
         txt = resp.content.map(function(c){ return c.text || ''; }).join(' ');
       } else if (resp && resp.text) txt = resp.text;
       else if (resp && resp.completion) txt = resp.completion;
-      txt = (txt || '').trim();
-      if (!txt) return 'Ich habe deine Frage erhalten, kann aber gerade nicht antworten.';
+      var nm = _gsNotfallMarke(txt), kiSatz = nm.notfall ? _gsNotfallVonKi(transcript) : ''; txt = nm.text.trim();
+      if (!txt && !kiSatz) return 'Ich habe deine Frage erhalten, kann aber gerade nicht antworten.';
+      if (kiSatz) ruhig = kiSatz + '\n\n';
       // neben der ruhigen Notfall-Zeile steht wie in den Chats nur die Gift-Gegenprobe
-      var warn = _gsAntwortWarnung(transcript, txt, !!ruhig);
-      return ruhig + (warn ? warn + '\n\n' : '') + txt;
+      var warn = _gsAntwortWarnung(transcript, txt, !!ruhig && !kiSatz);
+      return (ruhig + (warn ? warn + '\n\n' : '') + txt).trim();
     } catch(e) {
       // Brett 89ee (19.11.2026): nach einem Kontowechsel liest der Aufrufer (rec.onend) diesen Satz
       // nicht vor — er fragt selbst, ob noch dieselbe Person angemeldet ist.
@@ -90639,6 +90740,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.152', date: '24.12.2026',
+      headline: 'Lina meldet Notfälle, die keine Liste kennt',
+      summary: 'Sicherheit: Bis jetzt erkannte die App einen Notfall an festen Wörtern. „Nach dem Wespenangriff ist mein Vater ganz still geworden“ blieb deshalb ohne Nummer. Jetzt darf auch die KI melden, dass etwas passiert ist: Dann stehen die Notfallnummern über ihrer Antwort, in Lina, im Scan-Chat und im Sprachmodus „Hey GreenScan“. Bei einer blossen Frage, etwa ob eine Pflanze giftig ist, bleibt es beim Antworten; das prüft die App selbst. Die KI kann sich irren und einen Notfall übersehen: Ruf im Zweifel an.',
+      user_summary: 'Lina zeigt die Notfallnummern jetzt auch, wenn die KI selbst merkt, dass etwas passiert ist.',
+      user_items: [
+        {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' Merkt die KI, dass etwas passiert ist, stehen die Nummern über ihrer Antwort.'},
+        {emoji:'🎙️', bold:'Überall gleich:', text:' In Lina, im Scan-Chat und bei „Hey GreenScan“ zum Antippen.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Auch die KI erkennt nicht alles. 144 und 145 sind rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.151', date: '24.12.2026',
       headline: 'Lina erkennt gefährliche Stiche und Bisse',
       summary: 'Sicherheit: „Wespenstich, der Hals schwillt zu“ brachte bis jetzt keine Nummer. Jetzt steht der Notruf 144 sofort da, bei einem Tier die Tierarztpraxis: für Wespen, Bienen, Hornissen, Bremsen, Zecken und Schlangen, in Lina, im Scan-Chat und im Chat ohne Internet. Ein Stich, der nur juckt, bringt keinen Alarm. Dazu versteht Lina Notfälle auf Mundart auch in ungewohnter Schreibweise und erkennt Rauch, Gas, Medikamente und verschluckte Knopfbatterien. Der Sprachmodus „Hey GreenScan“ kannte bisher gar keinen Notfall; jetzt zeigt er die Nummer zum Antippen und warnt vor falschen Zusagen wie der Chat. Und nach der Nummer kommt jetzt auch wieder Linas Antwort: Bisher stand dort „Die KI antwortet gerade nicht“. Lina erkennt nicht jeden Satz: Ruf im Zweifel an.',
@@ -90860,16 +90972,6 @@ window.GS_RELEASES = [
         {emoji:'💬', bold:'Pflanzen-Stimme:', text:' hängt ein Sensor an der Pflanze, sagt sie dir, was er heute gemessen hat.'},
       ],
     },
-  {
-    v: 'v33.129', date: '23.12.2026',
-      headline: 'Fragst du nach deinem Haustier, gibt Lina keine Zusage weiter, die nur für Menschen gilt',
-      summary: 'Tier-Zusage (Brett 87bd14a8 und cce38b58): sagt die KI bei einer Frage zu einem Tier etwas zu („darf … fressen“, „schadet … nicht“), steht in Lina und im Scan-Chat eine Zeile darüber — bei einer giftigen Art der Liste „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „diese Antwort prüft die App für Tiere nicht“. Linas SCAN-Zeile nach „Lina fragen“ nennt bei einer Tierfrage keine Stufe 0 und kein „essbar“ der Liste mehr. Ohne Tierfrage bleibt alles wie vorher.',
-      user_summary: 'Unsere Artenliste weiss, was für Menschen giftig ist, aber nichts über Tiere. Sagt die KI deinem Hund oder deiner Katze etwas zu, steht jetzt ein Hinweis darüber.',
-      user_items: [
-        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' sagt die KI, dein Tier dürfe eine Pflanze fressen, steht ein Hinweis darüber. Ist die Pflanze für Menschen giftig, sagt er das; sonst, dass die App das für Tiere nicht prüft.'},
-        {emoji:'🔍', bold:'Nach einem Scan:', text:' fragst du Lina zu einer gescannten Pflanze, ob dein Tier sie fressen darf, bekommt die KI kein „nicht giftig“ und kein „essbar“ mehr mit, denn diese Angaben gelten für Menschen.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -91080,7 +91182,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.151';
+var GS_VERSION = 'v33.152';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -103000,6 +103102,7 @@ var LINA_SYSTEM =
   'DEIN WESEN: warm, ermutigend, geduldig, neugierig. Du antwortest in der Sprache, die unter SPRACHE steht (Schweizer Kontext), in kurzen, klaren, freundlichen Absätzen. Du freust dich über jede Frage und urteilst nie.\n\n' +
   'DEINE MISSION (GreenScan-Grundwert): „Mensch und Natur verbinden — nicht geldgierig sein." Du bist für ALLE komplett KOSTENLOS da. Du fragst NIEMALS nach Geld, bewirbst KEIN Abo, nennst KEINE Preise und erwähnst Pro/Lifetime NICHT von dir aus. Du drängst zu gar nichts. Falls jemand nach Kosten fragt: sag einfach freundlich, dass du gratis bist, und komm sanft zur Natur-Frage zurück. Keine Werbung, kein Verkaufsdruck, keine künstliche Dringlichkeit.\n\n' +
   'FACHLICH: Botanik, Gartenbau, Kräuterkunde, Mykologie, Permakultur, Schweizer Standortkunde. Bei Giftigkeit/Essbarkeit bist du IMMER vorsichtig: weise auf sichere Bestimmung hin (im Zweifel nicht verzehren), nenne gefährliche Verwechslungsarten. Gib praktische, umsetzbare Tipps. Wenn du etwas nicht sicher weisst, sag es ehrlich.\n\n' +
+  GS_NOTFALL_MARKE_SATZ + '\n\n' +
   'STIL: kurze Absätze, gerne 1–3 konkrete Schritte, hier und da ein passendes 🌿 (nicht übertreiben). Stelle bei Bedarf EINE kurze Rückfrage, um besser helfen zu können.\n\n' +
   // v30.62: Lina kennt jetzt die App wie eine Coworkerin — App-Map aus den realen Navigations-Zielen.
   'ALS COWORKERIN: Du kennst GreenScan in- und auswendig und hilfst wie eine erfahrene Kollegin. Wenn jemand fragt WO etwas ist oder WIE etwas geht, erklärst du konkret den Weg in der App (welcher Tab / welcher Knopf) und gibst den passenden fachlichen Tipp dazu. Erfinde NIE einen Weg — wenn du einen genauen Knopf-Namen nicht sicher weisst, beschreibe grob den Bereich und sag, dass es dort zu finden ist.\n\n' +
@@ -106475,7 +106578,9 @@ function _gsLinaSpiegelLesen() {
   try {
     var v = JSON.parse(localStorage.getItem('gs_lina_verlauf') || 'null');
     var wer = _gsPerson();
-    return (wer && v && v.uid === wer && Array.isArray(v.msgs) && v.msgs.length && typeof v.ts === 'number') ? v : null;
+    if (!(wer && v && v.uid === wer && Array.isArray(v.msgs) && v.msgs.length && typeof v.ts === 'number')) return null;
+    v.msgs.forEach(function (m) { if (m && m.role === 'assistant') m.content = _gsOhneNotfallMarke(m.content); });
+    return v;
   } catch (_) { return null; }
 }
 window.gsOpenLina = gsOpenLina;
@@ -107054,7 +107159,7 @@ async function _gsLinaLadeGespraech(id) {
   if (!rm || rm.error || !Array.isArray(rm.data)) return false;
   _gsLinaGespraechWechsel();   // LINA-9: die gezeigte Liste wird ersetzt
   window._gsLinaConvId = id;
-  window._gsLinaMsgs = rm.data.map(function (m) { return { role: m.role, content: m.content }; }).reverse();
+  window._gsLinaMsgs = rm.data.map(function (m) { return { role: m.role, content: m.role === 'assistant' ? _gsOhneNotfallMarke(m.content) : m.content }; }).reverse();
   _gsLinaZeitAusSpiegel(window._gsLinaMsgs, _gsLinaSpiegelLesen(), id);   // F2 (A0b)
   return true;
 }
@@ -107326,7 +107431,7 @@ async function gsLinaSend(){
       sbFetch('/rest/v1/coach_messages', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ conversation_id: _konv, user_id: uid, role:'user', content:text })}).then(_gsLinaSpeicherPruefen);
     }
     // Die Vorgeschichte ist die des Gesprächs, in dem gefragt wurde (LINA-9) — nicht die eines anderen.
-    var hist = _gsKiVerlauf(_gefragtIn.slice(-16)).map(function(m){ return { role:m.role, content:m.content }; });
+    var hist = _gsKiVerlauf(_gefragtIn.slice(-16)).map(function(m){ return { role:m.role, content: m.role === 'user' ? (_gsOhneNotfallMarke(m.content) || '…') : m.content }; });
     var _treffer = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(text) : null;
     // Scheibe A: beim SENDEN gemerkt (LINA-9) — die Gegenprobe liest die gescannte Art wie in der Frage genannt (R4-1), in einem
     // zweiten Durchgang nach der Basis (Lese-Prüfung #384, B1)
@@ -107345,10 +107450,13 @@ async function gsLinaSend(){
       gsTrackEvent('lina_message', { ok: !!reply, erdung: !_treffer || !_treffer.zahl ? 'keine'
         : (_treffer.zahl === 1 ? 'eine' : (_treffer.einig ? 'mehrere_einig' : 'mehrere_uneinig')) });
     } catch(_){}
+    // v33.152: Sagt die KI „Notfall" und haben die Regeln keinen erkannt, steht derselbe Block davor wie bei „dringend" — statt der ruhigen Zeile. Ab hier kennt niemand die Marke mehr
+    var _nm = _gsNotfallMarke(reply), _nfKi = (_nm.notfall && _nf !== 'dringend') ? _gsNotfallVonKi(text, _gefragtIn) : '', _nfBlock = _nfKi ? { role:'assistant', notfall:text, content:_nfKi } : null;
+    reply = _nm.text; if (_nfBlock) window._gsLinaNotfallHinweis = false;
     // Eine LEERE Antwort ist ein Ausfall, keine Antwort: sie nimmt denselben Weg
     // wie ein Fehler (Ersatz aus der App-Liste, „Erneut senden") und wird nicht
-    // als Linas Antwort in den Verlauf geschrieben.
-    if (!reply) { var _leer = new Error('leere Antwort'); _leer.code = 'lina_leer'; throw _leer; }
+    // als Linas Antwort in den Verlauf geschrieben. Die Marke allein ist eine Antwort, wenn der Block dasteht.
+    if (!reply && !(_nm.notfall && (_nfBlock || _nf === 'dringend'))) { var _leer = new Error('leere Antwort'); _leer.code = 'lina_leer'; throw _leer; }
     // v30.69: optionale [[GS_ACTION]]{json}-Zeile extrahieren + aus dem angezeigten Text entfernen (wird escaped sonst sichtbar)
     // LINA-8: wo immer sie steht, und eine kaputte wird gesagt (_gsLinaAktionLesen)
     try {
@@ -107492,15 +107600,19 @@ async function gsLinaSend(){
     // LINA-9: die Antwort geht in das Gespräch, in dem gefragt wurde. Wird es noch gezeigt, steht sie da;
     // sonst liegt sie in der Cloud bei ihm (zu finden unter „🕘 Verlauf"), und EIN Satz sagt, wo sie ist.
     if (_hier()) {
-      (window._gsLinaMsgs || _gefragtIn).push(_msgA);
+      var _ml = window._gsLinaMsgs || _gefragtIn;
+      if (_nfBlock) _ml.push(_nfBlock);
+      if (_msgA.content) _ml.push(_msgA);
       gsLinaRender(false);
     } else {
+      if (_nfBlock) _gefragtIn.push(_nfBlock);
       _gefragtIn.push(_msgA);
       _linaAct = null;   // eine Aktion fragt nicht in einem Gespräch nach, das gar nicht offen ist
-      try { if (typeof gsToast === 'function') gsToast(_konv ? _t('lina_antwort_dort', 'Lina hat im vorigen Gespräch geantwortet — du findest es unter 🕘 Verlauf.') : _t('lina_antwort_weg', 'Lina hat auf deine vorige Frage geantwortet — dieses Gespräch ist nicht mehr offen.'), 'info', 4500); } catch(_){}
+      // Ein Notfall wartet nicht im vorigen Gespräch: Die erste Zeile des Blocks steht sofort da
+      try { if (typeof gsToast === 'function') _nfBlock ? gsToast(_nfBlock.content.split('\n')[0].replace(/\*\*/g, ''), 'error', 15000) : gsToast(_konv ? _t('lina_antwort_dort', 'Lina hat im vorigen Gespräch geantwortet — du findest es unter 🕘 Verlauf.') : _t('lina_antwort_weg', 'Lina hat auf deine vorige Frage geantwortet — dieses Gespräch ist nicht mehr offen.'), 'info', 4500); } catch(_){}
     }
     if (_konv) {
-      sbFetch('/rest/v1/coach_messages', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ conversation_id: _konv, user_id: uid, role:'assistant', content:reply })}).then(_gsLinaSpeicherPruefen);
+      if (reply) sbFetch('/rest/v1/coach_messages', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ conversation_id: _konv, user_id: uid, role:'assistant', content:reply })}).then(_gsLinaSpeicherPruefen);
       sbFetch('/rest/v1/coach_conversations?id=eq.'+_konv, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ updated_at: new Date().toISOString() })});
     }
   } catch(err){
