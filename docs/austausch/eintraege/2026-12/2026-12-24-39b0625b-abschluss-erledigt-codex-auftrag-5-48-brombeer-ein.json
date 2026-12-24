@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-24-39b0625b",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "10:31:45",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.152",
+  "titel": "erledigt: Codex-Auftrag 5: 48 Brombeer-Einträge ohne richtige Gattung an einer Flora prüfen",
+  "ergebnis": "erledigt",
+  "wohin": "Branch claude/codex-daten-2412, docs/codex/einlese-namen.json (87 Namen, 6 sicher); weiter in Codex-Auftrag 14",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-24-af306b81"
+    }
+  ]
+}

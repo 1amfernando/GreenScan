@@ -30,6 +30,20 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.133', date: '23.12.2026',
+      headline: 'Heute, Pflanzenprofil, 3D-Modelle und ein ruhigerer Scanner — alles Fertige in einem Update',
+      summary: 'Sammelstand aus den fertigen Arbeiten #405, #404, #398, #383, #380, #376 und #410. „Heute“: alle Pflege-Aufgaben an einem Ort, gruppiert nach überfällig, heute und diese Woche, mit derselben Zahl wie die Kachel. Pflanzenprofil: die aufgeklappte Karte hat fünf Abschnitte (Pflege, Verlauf, Standort, Notizen, Fotos). Aufgaben folgen der Saison, im Winter ruht das Düngen draussen. Mond: eine Rechnung für alle Anzeigen, als Tradition benannt. Region: folgt dem Standort oder fragt nach. Scanner: Zoom und Objektive so, wie das Gerät sie meldet; vor einem Wechsel wird die laufende Kamera geschlossen. 3D-Modelle: Bauplan der Gattung, kein Abbild der Art, mit Giftstufe und Verwechslungen auf jeder Karte und ohne Aussage zur Essbarkeit. 554 lateinische Namen, die GBIF nicht kennt, tragen einen Hinweis. Pflanzen-Stimme: die Pflanze sagt, was der Sensor heute gemessen hat, nie einen Befehl. „Mehr“ und die Seitenköpfe sind geordnet. Der Abgleich zwischen zwei Geräten verliert die Plan-Karte nicht mehr. Nicht geprüft: echte Telefone, die Baupläne durch eine Fachperson.',
+      user_summary: 'Deine Aufgaben stehen jetzt an einem Ort, jede Pflanze hat ein Profil, und viele Arten kannst du als 3D-Modell drehen.',
+      user_items: [
+        {emoji:'📋', bold:'„Heute“:', text:' alle Pflege-Aufgaben an einem Ort, nach überfällig, heute und diese Woche. Tippe auf „Heute fällig“.'},
+        {emoji:'🌱', bold:'Pflanzenprofil:', text:' Pflege, Verlauf, Standort, Notizen und Fotos in eigenen Abschnitten auf der Pflanzenkarte.'},
+        {emoji:'🧊', bold:'3D-Modelle:', text:' drehe den Bauplan vieler Arten und tippe auf einen Teil. Das Modell zeigt die Gattung, nicht genau deine Art — zum Bestimmen reicht es nicht.'},
+        {emoji:'📷', bold:'Scanner:', text:' Zoom und Objektive so, wie dein Gerät sie meldet, und ein Objektivwechsel, der wirklich wechselt.'},
+        {emoji:'❄️', bold:'Aufgaben nach Saison:', text:' im Winter ruht das Düngen draussen.'},
+        {emoji:'💬', bold:'Pflanzen-Stimme:', text:' hängt ein Sensor an der Pflanze, sagt sie dir, was er heute gemessen hat.'},
+      ],
+    },
+  {
     v: 'v33.129', date: '23.12.2026',
       headline: 'Fragst du nach deinem Haustier, gibt Lina keine Zusage weiter, die nur für Menschen gilt',
       summary: 'Tier-Zusage (Brett 87bd14a8 und cce38b58): sagt die KI bei einer Frage zu einem Tier etwas zu („darf … fressen“, „schadet … nicht“), steht in Lina und im Scan-Chat eine Zeile darüber — bei einer giftigen Art der Liste „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „diese Antwort prüft die App für Tiere nicht“. Linas SCAN-Zeile nach „Lina fragen“ nennt bei einer Tierfrage keine Stufe 0 und kein „essbar“ der Liste mehr. Ohne Tierfrage bleibt alles wie vorher.',
