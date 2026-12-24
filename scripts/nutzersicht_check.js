@@ -1053,6 +1053,77 @@ const FAELLE = [
     }),
   },
   {
+    // v33.162: Das Fenster nannte bei JEDEM Notfall die 145 zuerst, auch bei einem Wespenstich mit geschwollenem Hals. Und wer „Tollkirsche gegessen" in die Arten-Suche tippte, las
+    // „Keine Einträge gefunden". Geprüft wird das Angezeigte: der Eintrag in beiden Suchen, das Fenster nach dem Antippen (erste Zeile, Reihenfolge der Nummern) und ob beide dasselbe
+    // sagen wie der Satz der Chats (_gsNotfallSatz). Gegenrichtung: kein Artname und kein Anfang eines Artnamens zeigt die Zeile.
+    name: 'E24 · Notfall je Treffer: Vergiftung 145, Stich und Biss 144, ein gestochenes Tier zuerst die Tierarztpraxis — Eintrag, Fenster und Chat-Satz sagen dasselbe, die Arten-Suche zeigt ihn über der Liste und bei keinem Artnamen',
+    lauf: async () => __seite.evaluate(async () => {
+      const klagen = [], N = GS_NOTFALL_NUMMERN, warte = (ms) => new Promise((r) => setTimeout(r, ms)), glatt = (e) => ((e && e.textContent) || '').replace(/\s+/g, ' ').trim();
+      const SAETZE = [['mein kind hat tollkirschen gegessen', ''], ['hund hat pilz gefressen', ''], ['wespenstich, der hals schwillt zu', 'mensch'], ['kreuzotter hat meinen sohn gebissen', 'mensch'],
+        ['hund von wespe gestochen, schnauze schwillt an', 'tier'], ['unsere katze wurde von einer schlange gebissen', 'tier']];
+      const ERST = { '': 'tel:' + N.tox, mensch: 'tel:' + N.notruf, tier: 'tel:' + N.notruf };
+      const leer = document.createElement('div'), box = () => document.getElementById('search-notfall') || leer, sichtbar = (e) => !!(e && e.getClientRects().length && e.getBoundingClientRect().height >= 44);
+      const zu = async () => { try { closeModal('gs-nl-modal'); } catch (_) {} await warte(60); };
+      // (a) das Fenster nach dem Antippen
+      const fenster = async (knopf, q, wen, wo) => {
+        await zu(); knopf.click(); await warte(350);
+        const f = document.getElementById('gs-notfall'), offen = f && f.getClientRects().length;
+        if (!offen) { klagen.push(wo + ' „' + q + '": angetippt, kein Fenster'); return; }
+        const tel = [...f.querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute('href')), txt = glatt(f);
+        if (tel[0] !== ERST[wen]) klagen.push(wo + ' „' + q + '": zuerst ' + tel[0] + ' statt ' + ERST[wen]);
+        [N.tox, N.notruf, N.eu].forEach((n) => { if (tel.indexOf('tel:' + n) < 0) klagen.push(wo + ' „' + q + '": die ' + n + ' fehlt'); });
+        const praxis = txt.search(/Tierarztpraxis/), ersteNr = Math.min(...[N.tox, N.notruf, N.eu].map((n) => { const k = txt.indexOf(n); return k < 0 ? 1e9 : k; }));
+        if ((wen === 'tier') !== (praxis >= 0 && praxis < ersteNr)) klagen.push(wo + ' „' + q + '": Tierarztpraxis ' + (praxis < 0 ? 'fehlt' : 'steht da') + ' (' + txt.slice(0, 60) + ')');
+        if (wen && /welche Pflanze oder welcher Pilz/.test(txt)) klagen.push(wo + ' „' + q + '": das Fenster fragt nach Pflanze oder Pilz');
+        if (/erbrechen|Milch|Kohle|trinken lassen|hinlegen|Seitenlage|kühlen|abbinden|aussaugen/i.test(txt)) klagen.push(wo + ' „' + q + '": Erste-Hilfe-Rat im Fenster');
+        // derselbe Anfang wie der Satz der Chats
+        const satz = _gsNotfallSatz(q).split('\n')[0]; if ((/Tierarztpraxis/.test(satz) ? 'tier' : satz.indexOf(N.tox) >= 0 ? '' : 'mensch') !== wen) klagen.push('der Chat-Satz zu „' + q + '" sagt anderes: ' + satz);
+        await zu();
+      };
+      const stil = document.createElement('style'); stil.textContent = '*{animation:none!important;transition:none!important}'; document.head.appendChild(stil);
+      const tabVor = (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab) || 'home', sucheVor = searchText;
+      try {
+        for (const [q, wen] of SAETZE) {
+          searchMenu(q, true);
+          const r = document.querySelector('#menu-search-results .menu-search-result'), was = glatt(r);
+          if (!r || !/Notfall/.test(was)) { klagen.push('Menü „' + q + '": kein Eintrag (' + was.slice(0, 30) + ')'); continue; }
+          if (!(wen === 'tier' ? /Stich oder Biss.*Tierarztpraxis/ : wen ? new RegExp('Stich oder Biss.*' + N.notruf) : new RegExp('Vergiftung.*' + N.tox)).test(was)) klagen.push('Menü „' + q + '": der Eintrag sagt „' + was + '"');
+          await fenster(r, q, wen, 'Menü');
+        }
+        clearMenuSearch();
+        // (b) die Nummern kommen aus der EINEN Tabelle
+        const alt = N.notruf; N.notruf = '9990'; searchMenu(SAETZE[2][0], true); const probe = glatt(document.querySelector('#menu-search-results .menu-search-result')); gsNotfallOeffnen('mensch'); const f9 = glatt(document.getElementById('gs-notfall')); N.notruf = alt; await zu(); clearMenuSearch();
+        if (probe.indexOf('9990') < 0 || f9.indexOf('9990') < 0 || f9.indexOf('144') >= 0) klagen.push('eine Nummer steht als Text da statt aus GS_NOTFALL_NUMMERN (' + probe + ' · ' + f9.slice(0, 80) + ')');
+        // (c) die Arten-Suche: der Eintrag steht über der Liste, auch ohne Treffer
+        switchTab('search'); await warte(250);
+        const zeig = async (q) => { searchText = q; renderList(); const sofort = glatt(box()); for (let i = 0; i < 40 && !glatt(box()); i++) await warte(50); return sofort; };
+        for (const [q, wen] of SAETZE) {
+          await zeig(q); const k = box().querySelector('button');
+          if (!sichtbar(k)) { klagen.push('Arten-Suche „' + q + '": keine Zeile (' + glatt(document.getElementById('search-status')) + ')'); continue; }
+          if (k.getBoundingClientRect().bottom > document.getElementById('results-list').getBoundingClientRect().top + 1) klagen.push('Arten-Suche „' + q + '": die Zeile steht nicht über der Liste');
+          await fenster(k, q, wen, 'Arten-Suche');
+        }
+        // rot bei „dringend", ruhig bei „hinweis" — wie in den Chats
+        await zeig('mein kind hat tollkirschen gegessen'); const rot = getComputedStyle(box().querySelector('button') || document.body).backgroundColor;
+        await zeig('habe bärlauch gegessen'); const ruhig = getComputedStyle(box().querySelector('button') || document.body).backgroundColor;
+        if (rot !== 'rgb(142, 20, 20)' || ruhig === rot) klagen.push('dringend ' + rot + ', hinweis ' + ruhig);
+        // beim Tippen wartet die zweite Stufe auf die Pause; wer weitertippt, behält die Zeile; ein leeres Feld räumt sie
+        searchText = ''; renderList(); if (glatt(box())) klagen.push('leeres Feld, die Zeile bleibt: ' + glatt(box()));
+        const sofort = await zeig('wespenstich, der hals schwillt zu'); if (sofort) klagen.push('ein halb getippter Satz zeigt die Zeile sofort');
+        const knopf = box().querySelector('button'); searchText = 'wespenstich, der hals schwillt zu und'; renderList(); if (!knopf || box().querySelector('button') !== knopf) klagen.push('beim Weitertippen wird die Zeile weggenommen oder neu gebaut');
+        searchText = 'mein kind hat tollkirschen gegessen'; renderList(); const k1 = box().querySelector('button'); searchText += ' und'; renderList(); if (!k1 || box().querySelector('button') !== k1) klagen.push('dieselbe Zeile wird beim Weitertippen neu gebaut');
+        searchText = 'tomate'; renderList(); if (glatt(box())) klagen.push('„tomate" zeigt die Zeile weiter');
+        // (d) kein Artname, kein Anfang eines Artnamens
+        const namen = [...new Set(DB.flatMap((s) => [s.name, s.lat]).filter(Boolean).map((x) => String(x).toLowerCase()))], teile = new Set(), laut = []; namen.forEach((x) => { for (let i = 3; i < x.length; i++) teile.add(x.slice(0, i)); });
+        // jede Eingabe geht durch die Funktion selbst: Eine Vorauswahl mit _gsMenuNotfallTrifft sah nicht, wenn die Suchwörter des Menüs („gift") auch hier galten
+        const pruef = (x, pause) => { searchText = x; _gsSucheNotfall(pause); if (box().firstChild) { laut.push(x); searchText = ''; _gsSucheNotfall(); } };
+        if (typeof _gsSucheNotfall === 'function') { teile.forEach((x) => pruef(x, false)); namen.forEach((x) => pruef(x, true)); ['gift', 'giftig', 'essbar', 'essen', 'schluck', 'wespenstich', 'beeren'].forEach((x) => pruef(x, true)); searchText = ''; _gsSucheNotfall(); }
+        if (namen.length < 5000 || laut.length) klagen.push(laut.length + ' Namen oder Anfänge zeigen die Zeile (von ' + namen.length + '): ' + laut.slice(0, 5).join(', '));
+        return { ok: !klagen.length, warum: klagen.length + ' Klagen · ' + klagen.slice(0, 6).join(' · '), info: SAETZE.length + ' Sätze in beiden Suchen, Fenster und Chat-Satz einig; ' + namen.length + ' Namen und ' + teile.size + ' Anfänge ohne Zeile' };
+      } finally { stil.remove(); await zu(); try { clearMenuSearch(); } catch (_) {} searchText = sucheVor; try { renderList(); switchTab(tabVor); } catch (_) {} }
+    }),
+  },
+  {
     // v33.60 · der Menue-Eintrag „Premium freischalten" versprach „TWINT · Karte · IBAN". Welche
     // Zahlungsarten im Checkout erscheinen, entscheidet seit v33.60 das Stripe-Dashboard (keine feste
     // Zahlungsart im Aufruf) — die App kann es nicht wissen. Ob TWINT im Abo-Checkout erscheint, ist

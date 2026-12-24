@@ -3914,6 +3914,7 @@ window.gsArtenKorrigieren();
 </div>
 
 <!-- ── ERGEBNIS-INFO (nur 1x, kompakt) ─────────────── -->
+<div id="search-notfall" aria-live="assertive" style="flex-shrink:0;"></div>
 <div id="search-status" style="padding:4px 16px 2px;font-size:var(--fs-sm);font-weight:700;color:var(--muted);flex-shrink:0;"></div>
 
 <!-- ── ARTENLISTE ──────────────────────────────────── -->
@@ -44357,6 +44358,7 @@ function renderList(){
   // SUCHE-1: die Knoepfe zeigen, was gilt — hier, weil JEDER Weg zur Liste hier vorbeikommt
   // (auch einer, der currentFilter direkt setzt).
   _gsSucheKnoepfe();
+  _gsSucheNotfall();
   const res = getFiltered();
   const total = res.length;
   const validRes = res.filter(sp=>sp&&sp.id);
@@ -44408,6 +44410,25 @@ function renderList(){
 
 }
 
+// v33.162: „Tollkirsche gegessen" ergab hier nur „Keine Einträge gefunden". Jetzt steht der Eintrag der Menü-Suche darüber: dieselbe Regel ohne ihre Suchwörter („essen" steckt
+// in „gegessen"), rot bei „dringend", ruhig bei „hinweis". Beim Tippen fragt nur die erste Stufe, die zweite in der Pause (GS_MENU_PAUSE_MS). Der Anfang eines Artnamens ist kein
+// Notfall („trago" → Tragopogon), und wer weitertippt, behält die Zeile bis zur Pause.
+var _gsSuchePause = null;
+function _gsSucheNotfall(pauseVorbei) {
+  clearTimeout(_gsSuchePause);
+  var box = document.getElementById('search-notfall'), q = searchText;
+  if (!box) return;
+  if (q && !pauseVorbei) _gsSuchePause = setTimeout(function () { if (searchText === q) _gsSucheNotfall(true); }, GS_MENU_PAUSE_MS);
+  if (!q || !_gsMenuNotfallTrifft(q, [], !pauseVorbei) || DB.some(function (s) { return (' ' + s.name + ' ' + s.lat).toLowerCase().indexOf(' ' + q) >= 0; })) {
+    if (pauseVorbei || q.indexOf(box._q) !== 0) { box.innerHTML = ''; box._q = box._h = ''; }
+    return;
+  }
+  var e = _gsNotfallEintrag(q), tx = (window.gsI18n && typeof gsI18n.tText === 'function') ? gsI18n.tText : function (x) { return x; }, rot = _gsNotfallStufe(q, !pauseVorbei) === 'dringend';
+  var h = '<button type="button" onclick="' + escAttr(e.action) + '" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);min-height:56px;margin:10px 16px 4px;padding:10px 14px;' + (rot ? 'background:#8e1414;color:#fff;border:2px solid #8e1414;' : 'background:var(--card);color:var(--c-danger-d);border:2px solid var(--c-danger-d);') + 'border-radius:var(--r-md);text-align:left;font-family:inherit;cursor:pointer;">' +
+    '<span aria-hidden="true" style="font-size:var(--fs-2xl);">🆘</span><span><span style="display:block;font-size:var(--fs-md);font-weight:800;">' + escHtml(tx(e.label.slice(e.label.indexOf(' ') + 1))) + '</span><span style="display:block;font-size:var(--fs-sm);">' + escHtml(tx(e.sub)) + '</span></span></button>';
+  box._q = q;
+  if (box._h !== h) { box._h = h; box.innerHTML = h; }   // dieselbe Zeile nicht neu bauen: ein Vorleseprogramm läse sie bei jedem Buchstaben
+}
 function loadMoreList() {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   var list = document.getElementById('results-list');
@@ -66313,28 +66334,40 @@ window._gsMenuSub = _gsMenuSub;
 // Wer eine Nummer aendert, aendert sie HIER, liest sie vorher bei der Quelle nach
 // und traegt das Datum ein — es steht im Fenster.
 var GS_NOTFALL_NUMMERN = { tox: '145', tox_ausland: '+41 44 251 51 51', notruf: '144', eu: '112', stand: '11.11.2026' };
-function gsNotfallOeffnen() {
-  var N = GS_NOTFALL_NUMMERN;
+// v33.162: Das Fenster nannte bei jedem Notfall die 145 zuerst. Bei einem Stich hilft der Notruf, beim Tier die Tierarztpraxis — `wen` kommt aus _gsNotfallWen.
+function gsNotfallOeffnen(wen) {
+  var N = GS_NOTFALL_NUMMERN, stich = wen === 'mensch' || wen === 'tier';
   var tel = function (n) { return 'tel:' + String(n).replace(/[^0-9+]/g, ''); };
-  var knopf = 'display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 12px;border:2px solid var(--c-danger-d);color:var(--c-danger-d);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;text-decoration:none;';
+  // feste dunkle Flaeche, feste weisse Schrift (9,29:1) — in beiden Modi gleich
+  var rot = 'display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:12px 16px;background:#8e1414;color:#fff;border-radius:var(--r-lg);font-weight:900;text-decoration:none;margin-bottom:8px;';
+  var gross = function (nr, bild, name) {
+    return '<a href="' + tel(nr) + '" style="' + rot + '"><span aria-hidden="true" style="font-size:var(--fs-3xl);">' + bild + '</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;"><span style="font-size:var(--fs-md);font-weight:700;">' + escHtml(name) + '</span><span style="font-size:var(--fs-3xl);letter-spacing:1px;">' + escHtml(nr) + '</span></span></a>';
+  };
+  var klein = function (nr, bild, name) {
+    return '<a href="' + tel(nr) + '" style="display:flex;flex:1 1 40%;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 12px;border:2px solid var(--c-danger-d);color:var(--c-danger-d);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;text-decoration:none;">' + (bild ? '<span aria-hidden="true">' + bild + '</span>' : '') + '<span>' + escHtml(name) + ' ' + escHtml(nr) + '</span></a>';
+  };
+  var ruf = [N.notruf, '🚑', _gsSatz('Notruf')], tox = [N.tox, '☎️', _gsSatz('Tox Info Suisse')], eu = [N.eu, '', _gsSatz('EU-Notruf')], f = function (g, x) { return g(x[0], x[1], x[2]); };
+  var zeile = function (txt, st) { return '<div style="font-size:var(--fs-md);color:var(--text2);text-align:center;line-height:1.5;margin-bottom:' + (st || '14px') + ';">' + escHtml(txt) + '</div>'; };
   var h =
-    '<div id="gs-notfall" style="padding:2px 2px 4px;">' +
+    '<div id="gs-notfall" data-notfall-wen="' + (stich ? wen : '') + '" style="padding:2px 2px 4px;">' +
       // links und rechts 44 px frei: oben rechts sitzt der Schliessen-Knopf des Fensters — ohne den Rand lag er auf dem Titel
-      '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--text);text-align:center;line-height:1.25;margin:0 44px 6px;"><span aria-hidden="true">🆘 </span>' + escHtml(_gsSatz('Vergiftung oder Verdacht?')) + '</div>' +
-      '<div style="font-size:var(--fs-md);color:var(--text2);text-align:center;line-height:1.5;margin-bottom:14px;">' + escHtml(_gsSatz('Ruf sofort Tox Info Suisse an — rund um die Uhr.')) + '</div>' +
-      // feste dunkle Flaeche, feste weisse Schrift (9,29:1) — in beiden Modi gleich
-      '<a href="' + tel(N.tox) + '" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:12px 16px;background:#8e1414;color:#fff;border-radius:var(--r-lg);font-weight:900;text-decoration:none;margin-bottom:8px;"><span aria-hidden="true" style="font-size:var(--fs-3xl);">☎️</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;"><span style="font-size:var(--fs-md);font-weight:700;">' + escHtml(_gsSatz('Tox Info Suisse')) + '</span><span style="font-size:var(--fs-3xl);letter-spacing:1px;">' + escHtml(N.tox) + '</span></span></a>' +
-      '<div style="font-size:var(--fs-sm);color:var(--text2);text-align:center;line-height:1.5;margin-bottom:14px;">' + escHtml(_gsSatz('Aus dem Ausland oder wenn 145 nicht geht:')) +
-        ' <a href="' + tel(N.tox_ausland) + '" style="display:inline-block;min-height:24px;padding:3px 2px;color:var(--text);font-weight:800;white-space:nowrap;">' + escHtml(N.tox_ausland) + '</a></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">' +
-        '<a href="' + tel(N.notruf) + '" style="' + knopf + '"><span aria-hidden="true">🚑</span><span>' + escHtml(_gsSatz('Notruf')) + ' ' + escHtml(N.notruf) + '</span></a>' +
-        '<a href="' + tel(N.eu) + '" style="' + knopf + '"><span>' + escHtml(_gsSatz('EU-Notruf')) + ' ' + escHtml(N.eu) + '</span></a>' +
-      '</div>' +
-      '<div style="background:var(--surface2);border-radius:var(--r-md);padding:11px 13px;font-size:var(--fs-sm);color:var(--text);line-height:1.55;margin-bottom:10px;">' + escHtml(_gsSatz('Sag am Telefon: welche Pflanze oder welcher Pilz, wann und wie viel.')) + '</div>' +
-      '<div style="font-size:var(--fs-xs);color:var(--muted);line-height:1.5;text-align:center;">' + escHtml(_gsSatz('Eine Bestimmung per Foto kann falsch sein — im Zweifel anrufen.')) + '<br>' +
+      '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--text);text-align:center;line-height:1.25;margin:0 44px ' + (wen === 'tier' ? 18 : 6) + 'px;"><span aria-hidden="true">🆘 </span>' + escHtml(stich ? _gsSatz('Stich oder Biss?') : _gsSatz('Vergiftung oder Verdacht?')) + '</div>' +
+      (wen === 'tier' ? '<div style="' + rot + 'font-size:var(--fs-lg);text-align:center;margin-bottom:14px;">' + escHtml(_gsSatz('Ruf sofort eine Tierarztpraxis an.')) + '</div>' + zeile(_gsSatz('Ist ein Mensch betroffen, ruf hier an:'), '8px')
+        : wen === 'mensch' ? zeile(_gsSatz('Ruf sofort den Notruf an — rund um die Uhr.')) + f(gross, ruf)
+        : zeile(_gsSatz('Ruf sofort Tox Info Suisse an — rund um die Uhr.')) + f(gross, tox) +
+          '<div style="font-size:var(--fs-sm);color:var(--text2);text-align:center;line-height:1.5;margin-bottom:14px;">' + escHtml(_gsSatz('Aus dem Ausland oder wenn 145 nicht geht:')) +
+            ' <a href="' + tel(N.tox_ausland) + '" style="display:inline-block;min-height:24px;padding:3px 2px;color:var(--text);font-weight:800;white-space:nowrap;">' + escHtml(N.tox_ausland) + '</a></div>') +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">' + (wen === 'tier' ? [ruf, tox, eu] : wen === 'mensch' ? [tox, eu] : [ruf, eu]).map(function (x) { return f(klein, x); }).join('') + '</div>' +
+      '<div style="background:var(--surface2);border-radius:var(--r-md);padding:11px 13px;font-size:var(--fs-sm);color:var(--text);line-height:1.55;margin-bottom:10px;">' + escHtml(stich ? _gsSatz('Sag, was gestochen oder gebissen hat, wann und wo.') : _gsSatz('Sag am Telefon: welche Pflanze oder welcher Pilz, wann und wie viel.')) + '</div>' +
+      '<div style="font-size:var(--fs-xs);color:var(--muted);line-height:1.5;text-align:center;">' + (stich ? '' : escHtml(_gsSatz('Eine Bestimmung per Foto kann falsch sein — im Zweifel anrufen.')) + '<br>') +
         escHtml(_gsSatz('Nummern: Tox Info Suisse (toxinfo.ch), geprüft am {1}.', N.stand)) + '</div>' +
     '</div>';
   _gsNlOpen(h);
+}
+/** Der Notfall-Eintrag für eine Eingabe — derselbe in der Menü-Suche und in der Arten-Suche */
+function _gsNotfallEintrag(q) {
+  var N = GS_NOTFALL_NUMMERN, wen = _gsNotfallWen(q), e = MENU_ITEMS.filter(function (x) { return x.vorrang; })[0];
+  return !wen ? e : Object.assign({}, e, { label: '🆘 ' + _gsSatz('Notfall: Stich oder Biss'), sub: wen === 'tier' ? _gsSatz('Zuerst eine Tierarztpraxis anrufen') : _gsSatz('Notruf {1} · rund um die Uhr', N.notruf), action: wen === 'tier' ? "closeMainMenu();gsNotfallOeffnen('tier')" : "closeMainMenu();gsNotfallOeffnen('mensch')" });
 }
 window.gsNotfallOeffnen = gsNotfallOeffnen;
 // Der Notfall-Eintrag der Menue-Suche hat eine EIGENE, engere Trefferregel — und steht
@@ -66477,7 +66510,7 @@ function searchMenu(query, pauseVorbei) {
     const sub = (item.sub + ' ' + _tx(item.sub)).toLowerCase();
     const tags = item.tags || [];
     // v33.60: der Notfall-Eintrag — trifft er, steht er zuerst; trifft er nicht, steht er nicht da.
-    if (item.vorrang) return {item, score: _gsMenuNotfallTrifft(q, tags, !pauseVorbei) ? 1000 : 0, dbMatch: []};
+    if (item.vorrang) { const trifft = _gsMenuNotfallTrifft(q, tags, !pauseVorbei); return {item: trifft ? _gsNotfallEintrag(q) : item, score: trifft ? 1000 : 0, dbMatch: []}; }
     
     if (label.includes(q)) score += 10;
     if (sub.includes(q)) score += 5;
@@ -70227,7 +70260,16 @@ window._gsNotfallStufe = _gsNotfallStufe;
 /** Was bei „dringend" dasteht. Bei einem Stich oder Biss hilft der Notruf, nicht Tox Info Suisse (v33.151, Koordination 24.12.2026); für ein Tier die Tierarztpraxis, und
     daneben der Notruf, falls doch ein Mensch gemeint ist. Wurde auch etwas gegessen oder getrunken, das giftig sein kann, bleibt der Satz mit beiden Nummern. */
 function _gsNotfallSatz(frage, vonKi) {
-  var tn = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; }, N = GS_NOTFALL_NUMMERN, wen = '';
+  var tn = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; }, N = GS_NOTFALL_NUMMERN, wen = _gsNotfallWen(frage, vonKi);
+  var was = wen && _gsSatz('Sag, was gestochen oder gebissen hat, wann und wo.');
+  if (wen === 'mensch') return _gsSatz('🆘 **SOFORT den Notruf {1} anrufen!**', N.notruf) + '\n\nEU: **' + N.eu + '**\n\n' + was;
+  if (wen === 'tier') return _gsSatz('🆘 **SOFORT eine Tierarztpraxis anrufen!**') + '\n\n' + _gsSatz('Ist ein Mensch betroffen: Notruf **{1}**.', N.notruf) + '\n\n' + was;
+  return tn('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.');
+}
+/** Wen ruft man an? '' Tox Info Suisse (Vergiftung, die Vorgabe) · 'mensch' der Notruf · 'tier' die Tierarztpraxis (beides bei Stich oder Biss). EINE Antwort für den Satz
+    in den Chats, das Fenster gsNotfallOeffnen und den Eintrag der zwei Suchen. */
+function _gsNotfallWen(frage, vonKi) {
+  var wen = '';
   try {
     var r = _gsNotfallRegeln(), t = String(frage == null ? '' : frage).toLowerCase(), h = _gsMundart(t);
     var SCHLUCKT = /gegessen|gefressen|(?:ge|ver)schluckt|getrunken|probiert|mangé|avalé|bu(?![a-zà-ÿ])|mangiat|ingoiat|bevut|eaten|(?<![a-z])ate(?![a-z])|swallow|drank|drunk|comido|comi[oó]|tragad|bebid/;
@@ -70238,10 +70280,7 @@ function _gsNotfallSatz(frage, vonKi) {
       var s = _gsNotfallStichRegeln(); wen = s.tierOpfer.test(h) && !s.mensch.test(h) ? 'tier' : 'mensch';
     }
   } catch (_) {}
-  var was = wen && _gsSatz('Sag, was gestochen oder gebissen hat, wann und wo.');
-  if (wen === 'mensch') return _gsSatz('🆘 **SOFORT den Notruf {1} anrufen!**', N.notruf) + '\n\nEU: **' + N.eu + '**\n\n' + was;
-  if (wen === 'tier') return _gsSatz('🆘 **SOFORT eine Tierarztpraxis anrufen!**') + '\n\n' + _gsSatz('Ist ein Mensch betroffen: Notruf **{1}**.', N.notruf) + '\n\n' + was;
-  return tn('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.');
+  return wen;
 }
 // ── v33.152 · Die KI darf selbst sagen, dass es ein Notfall ist ───────────────────────────────────────────────────────────────────
 // Die Regeln erkennen, was in ihren Listen steht; ein Drittel neuer, frei geschriebener Sätze bleibt still. Die KI liest den Satz ohnehin. Beginnt ihre Antwort mit
