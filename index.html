@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.151.20261224">
+<meta name="app-version" content="33.152.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90503,6 +90503,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.152', date: '24.12.2026',
+      headline: 'Lina meldet Notfälle, die keine Liste kennt',
+      summary: 'Sicherheit: Bis jetzt erkannte die App einen Notfall an festen Wörtern. „Nach dem Wespenangriff ist mein Vater ganz still geworden“ blieb deshalb ohne Nummer. Jetzt darf auch die KI melden, dass etwas passiert ist: Dann stehen die Notfallnummern über ihrer Antwort, in Lina, im Scan-Chat und im Sprachmodus „Hey GreenScan“. Bei einer blossen Frage, etwa ob eine Pflanze giftig ist, bleibt es beim Antworten; das prüft die App selbst. Die KI kann sich irren und einen Notfall übersehen: Ruf im Zweifel an.',
+      user_summary: 'Lina zeigt die Notfallnummern jetzt auch, wenn die KI selbst merkt, dass etwas passiert ist.',
+      user_items: [
+        {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' Merkt die KI, dass etwas passiert ist, stehen die Nummern über ihrer Antwort.'},
+        {emoji:'🎙️', bold:'Überall gleich:', text:' In Lina, im Scan-Chat und bei „Hey GreenScan“ zum Antippen.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Auch die KI erkennt nicht alles. 144 und 145 sind rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.151', date: '24.12.2026',
       headline: 'Lina erkennt gefährliche Stiche und Bisse',
       summary: 'Sicherheit: „Wespenstich, der Hals schwillt zu“ brachte bis jetzt keine Nummer. Jetzt steht der Notruf 144 sofort da, bei einem Tier die Tierarztpraxis: für Wespen, Bienen, Hornissen, Bremsen, Zecken und Schlangen, in Lina, im Scan-Chat und im Chat ohne Internet. Ein Stich, der nur juckt, bringt keinen Alarm. Dazu versteht Lina Notfälle auf Mundart auch in ungewohnter Schreibweise und erkennt Rauch, Gas, Medikamente und verschluckte Knopfbatterien. Der Sprachmodus „Hey GreenScan“ kannte bisher gar keinen Notfall; jetzt zeigt er die Nummer zum Antippen und warnt vor falschen Zusagen wie der Chat. Und nach der Nummer kommt jetzt auch wieder Linas Antwort: Bisher stand dort „Die KI antwortet gerade nicht“. Lina erkennt nicht jeden Satz: Ruf im Zweifel an.',
@@ -90724,16 +90735,6 @@ window.GS_RELEASES = [
         {emoji:'💬', bold:'Pflanzen-Stimme:', text:' hängt ein Sensor an der Pflanze, sagt sie dir, was er heute gemessen hat.'},
       ],
     },
-  {
-    v: 'v33.129', date: '23.12.2026',
-      headline: 'Fragst du nach deinem Haustier, gibt Lina keine Zusage weiter, die nur für Menschen gilt',
-      summary: 'Tier-Zusage (Brett 87bd14a8 und cce38b58): sagt die KI bei einer Frage zu einem Tier etwas zu („darf … fressen“, „schadet … nicht“), steht in Lina und im Scan-Chat eine Zeile darüber — bei einer giftigen Art der Liste „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „diese Antwort prüft die App für Tiere nicht“. Linas SCAN-Zeile nach „Lina fragen“ nennt bei einer Tierfrage keine Stufe 0 und kein „essbar“ der Liste mehr. Ohne Tierfrage bleibt alles wie vorher.',
-      user_summary: 'Unsere Artenliste weiss, was für Menschen giftig ist, aber nichts über Tiere. Sagt die KI deinem Hund oder deiner Katze etwas zu, steht jetzt ein Hinweis darüber.',
-      user_items: [
-        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' sagt die KI, dein Tier dürfe eine Pflanze fressen, steht ein Hinweis darüber. Ist die Pflanze für Menschen giftig, sagt er das; sonst, dass die App das für Tiere nicht prüft.'},
-        {emoji:'🔍', bold:'Nach einem Scan:', text:' fragst du Lina zu einer gescannten Pflanze, ob dein Tier sie fressen darf, bekommt die KI kein „nicht giftig“ und kein „essbar“ mehr mit, denn diese Angaben gelten für Menschen.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90944,7 +90945,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.151';
+var GS_VERSION = 'v33.152';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

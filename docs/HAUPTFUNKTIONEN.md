@@ -566,6 +566,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Notfall zuerst und ohne KI: derselbe Satz wie in Lina, die Nummern zum Antippen, vorgelesen Ziffer für Ziffer. Die Antwort der KI geht durch dieselben Prüfungen
     wie in den Chats (`_gsAntwortWarnung`), steht ganz da statt nach 140 Zeichen abgeschnitten, und Gartenaufgaben gibt es nur auf eine Saison-Frage, zum gefragten
     Monat. 15 Gegenproben rot. N1h führt die Liste aller 23 Funktionen, die die KI fragen.
+20v6. ✅ v33.152 — Die KI darf einen Notfall melden (`scan_check` NM1–NM9) — die Regeln erkennen von neuen, frei geschriebenen Stich-Sätzen rund zwei Drittel. Beginnt die
+    Antwort der KI mit `[[NOTFALL]]`, stellt die App denselben Block davor wie bei einem erkannten Notfall: in Lina, im Scan-Chat und im Sprachmodus. Die Marke steht nie
+    auf dem Bildschirm und in keinem Speicher (je Weg ein Fall). Eine Wand im Code hält sie bei blossen Fragen und Sätzen über eine Pflanze zurück; kein bekannter Notfall
+    bleibt daran hängen. 63 Gegenproben rot. Offen: ob die echte KI sie setzt — Fernando probiert sechs Sätze.
 
 ## Offen — Suche
 
