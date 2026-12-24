@@ -1,0 +1,322 @@
+[
+  {
+    "paket": 1,
+    "anzahl": 40,
+    "giftig": [
+      "FD0204"
+    ],
+    "uses_gefaehrlich": [
+      "FD0204"
+    ],
+    "kein_beleg": 39
+  },
+  {
+    "paket": 2,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 3,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 4,
+    "anzahl": 40,
+    "giftig": [
+      "FD1397",
+      "FD1402",
+      "FD0599"
+    ],
+    "uses_gefaehrlich": [
+      "FD1397",
+      "FD1401",
+      "FD1402",
+      "FD1403",
+      "FD1404",
+      "FD1405",
+      "FD1406",
+      "FD1407",
+      "FD0599",
+      "FD0946",
+      "FD0947"
+    ],
+    "kein_beleg": 37
+  },
+  {
+    "paket": 5,
+    "anzahl": 40,
+    "giftig": [
+      "FD0957",
+      "FD0964"
+    ],
+    "uses_gefaehrlich": [
+      "FD0957",
+      "FD0964",
+      "FD0985",
+      "FD0986",
+      "FD0987"
+    ],
+    "kein_beleg": 38
+  },
+  {
+    "paket": 6,
+    "anzahl": 40,
+    "giftig": [
+      "FD0991",
+      "FD1011",
+      "FD1076",
+      "FD1077"
+    ],
+    "uses_gefaehrlich": [
+      "FD0990",
+      "FD0991",
+      "FD0992",
+      "FD0993",
+      "FD0995",
+      "FD0996",
+      "FD0998",
+      "FD1011",
+      "FD1075",
+      "FD1076",
+      "FD1077"
+    ],
+    "kein_beleg": 36
+  },
+  {
+    "paket": 7,
+    "anzahl": 40,
+    "giftig": [
+      "FD0020"
+    ],
+    "uses_gefaehrlich": [
+      "FD0016",
+      "FD0017",
+      "FD0018",
+      "FD0019",
+      "FD0020",
+      "FD0021",
+      "FD0022",
+      "FD0023",
+      "FD0025",
+      "FD0026",
+      "FD0027",
+      "FD0035"
+    ],
+    "kein_beleg": 39
+  },
+  {
+    "paket": 8,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 9,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 10,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 11,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 12,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 13,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 14,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 15,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 16,
+    "anzahl": 40,
+    "giftig": [
+      "FD0515"
+    ],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 39
+  },
+  {
+    "paket": 17,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 18,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 19,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 20,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 21,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 22,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 23,
+    "anzahl": 40,
+    "giftig": [
+      "FD0842"
+    ],
+    "uses_gefaehrlich": [
+      "FD0842"
+    ],
+    "kein_beleg": 39
+  },
+  {
+    "paket": 24,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 25,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 26,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 27,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 28,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 29,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 30,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 31,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 32,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 33,
+    "anzahl": 40,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 40
+  },
+  {
+    "paket": 34,
+    "anzahl": 40,
+    "giftig": [
+      "FD1367",
+      "FD1380",
+      "FD1381"
+    ],
+    "uses_gefaehrlich": [
+      "FD1367",
+      "FD1380",
+      "FD1381"
+    ],
+    "kein_beleg": 37
+  },
+  {
+    "paket": 35,
+    "anzahl": 23,
+    "giftig": [],
+    "uses_gefaehrlich": [],
+    "kein_beleg": 23
+  }
+]
