@@ -2,7 +2,7 @@
 
 Arbeitsweise und Spuren: `docs/CODEX.md`. Aufträge 1 bis 6 stehen als Fragen auf dem Brett (`node scripts/austausch.mjs zeige <id>`):
 1 `2026-12-24-a7bdccba` · 2 `2026-12-24-6279fe4e` · 3 `2026-12-24-f64fa49e` · 4 `2026-12-24-d7b93d95` · 5 `2026-12-24-af306b81` ·
-6 `2026-12-24-a8042589`. Antworten zu 7 bis 22 gehen an die Sammelfrage `2026-12-24-02843e4b`.
+6 `2026-12-24-a8042589`. 1 bis 5 sind fertig, 6 geht in den zweiten Durchgang (unten). Antworten zu 7 und höher gehen an die Sammelfrage `2026-12-24-02843e4b`.
 
 Messen heisst hier: `index.html` von `main` im Browser (Playwright, Netz gesperrt), so wie es die Prüfstände in `scripts/` tun.
 
@@ -19,8 +19,8 @@ falsche_anzeige, bei Gleichstand den kleineren Aufwand. Solange die Datei fehlt,
 2. Lies, was zur Stelle schon bekannt ist: `grep -n "<Funktion>" docs/CLAUDE-TAGEBUCH.md docs/memory/*.md`.
 3. Erst der Fall im passenden Prüfstand, der auf dem alten Stand rot ist. Dann die kleinste Änderung, die ihn grün macht. Dann jeden Teil
    einzeln zurückbauen: der Fall muss wieder rot werden.
-4. Drei bis fünf verwandte Behebungen ergeben einen PR als Entwurf, ohne neue Versionsnummer. Im Text je Behebung: Befund-ID, vorher,
-   nachher, welcher Fall. Commit ohne `[CF-Pages-Skip]`, wenn die App sich ändert.
+4. Acht bis zwölf Behebungen ergeben einen PR als Entwurf (jeder Merge kostet einen der wenigen Baue), ohne neue Versionsnummer. Im Text je Behebung: Befund-ID, vorher,
+   nachher, welcher Fall. Zum Vermerk `[CF-Pages-Skip]`: `docs/CODEX.md`.
 5. Ist die CI grün, melde es auf dem Brett. Ist sie rot, behebe die Ursache zuerst.
 
 ## 9 · Zwanzig Menschen benutzen die App (Spur B)
@@ -106,3 +106,53 @@ Schreibe blind 600 Pflanzen- und Pilznamen, wie Leute sie sagen: Alltag, Mehrzah
 gemeinte Art mit Quelle. Danach messen mit `_gsArtenTreffer("Kann ich <Name> essen?")`: richtig, falsch, nichts. Bekannt: „Tomaten“ findet
 nichts (`2026-12-17-3cb3`), „Wandelröschen“ auch nicht (`2026-12-08-60ab`). `docs/codex/namen-alltag.json`: `[{name, sprache, lat, beleg,
 treffer: richtig|falsch|nichts, gefunden}]`. Ein falscher Treffer, der eine giftige Art harmlos erscheinen lässt, kommt zuerst.
+
+## 6 · Zweiter Durchgang (Spur A und D, dauernd)
+Der erste Durchgang war ein Namensabgleich mit vier Quellen: 16 Belege, 1'367 ohne. Jetzt in die Tiefe, in kleineren Paketen zu 20. Zuerst die 142
+Einträge in Gattungen mit giftigen Arten, davon die 29 mit Gattungswarnung ganz vorn. Je Art: Name erst klären (Synonym, Einlesefehler),
+dann Fachliteratur, Floren und Giftnotrufe in mehreren Sprachen. Neu je Eintrag: `gesucht_in: [Quellen, die du wirklich geöffnet hast]`, auch bei
+`kein_beleg`. Ohne diese Liste weiss niemand, was „kein Beleg“ wert ist. Dateien `docs/codex/ungeprueft/tief-001.json`.
+
+## 23 · Notfälle, die Lina nicht erkennt (Spur C, zuerst)
+Deine Messung aus Auftrag 2 stimmt, nachgemessen auf v33.152: 286 von 500 Notfällen ohne Reaktion, zwei Fehlalarme. Behebe das in `_gsNotfallStufe`
+und dem, was dazugehört. Seit v33.152 kann auch die KI einen Notfall melden (`[[NOTFALL]]`), aber erst nach ihrer Antwort und nur mit
+Empfang; die Erkennung im Gerät bleibt die erste Wand.
+1. Lies zuerst `docs/memory/07-lina.md`, `docs/NOTFALL-STILL-R7-R8-2026-12-24.md` (Branch des Koordinators
+   `claude/quirky-ritchie-7fkc3f` oder `main`) und den Code samt Kommentaren. Dort steht, welche Wörter schon Fehlalarme auslösten.
+2. Lass VOR der ersten Änderung zwei Unteragenten ohne Wissen über den Code je 300 neue Notfälle und 300 harmlose Sätze schreiben und
+   lege sie weg. An ihnen misst du nur einmal, ganz am Schluss. Deine 1000 Sätze sind zum Arbeiten da.
+3. Baue Regeln für Klassen (Symptom und Auslöser, Sprache, Satzbau), keine Liste der 286 Sätze. Reihenfolge: Atemnot, Bewusstsein,
+   Kind oder Tier hat etwas geschluckt, Pilzgericht mit Beschwerden, Knopfbatterie, Stich mit Schwellung im Hals, starke Blutung, Sturz.
+4. Bedingungen: kein bisher erkannter Satz wird leiser (auch nicht in `scripts/_notfall_saetze.json`), kein neuer Fehlalarm auf den bekannten harmlosen
+   Sätzen, höchstens einer von 100 auf den weggelegten. `sensor_check`, `scan_check`, `nutzersicht_check` grün.
+5. Deine Sätze kommen als neue Gruppe in den Prüfstand. PR als Entwurf mit der Tabelle je Sprache, vorher und nachher, bekannte und
+   weggelegte Sätze getrennt.
+
+## 24 · Lina schweigt bei zwei Arten (Spur C)
+Deine Klassen 1 bis 3 aus Auftrag 1, Klasse 1 ist nachgestellt: „Maiglöckchen nein, die sind giftig. Tollkirsche ja.“ bleibt ohne
+Warnung. Behebe 1 bis 3 in `_gsLinaSicherheit` und `_gsLinaZusageMehr`: eine Warnung in der Antwort gilt nur für die Art, zu der sie gehört.
+Es darf nur mehr gewarnt werden, nie weniger, gemessen an allen Paaren aus `scripts/` und deinen 162. Klassen 4 und 5 (unnötige
+Warnungen) baust du nicht; schreib dafür einen Vorschlag mit Zahlen, Fernando entscheidet. Dazu die Befunde `2026-12-08-dc96`
+(nur, wenn `wer` niemanden nennt: er ist für eine andere Sitzung vorgesehen), `2026-12-01-5760`, `2026-12-02-4513`, `2026-11-25-a9d6`.
+
+## 25 · Giftpflanzen in die Liste (Spur C)
+Aus `giftpflanzen.json` und deinem Befund `2026-12-24-19d61f6c`. Tabak, Rosskastanie, Kaiserkrone, Gelbe Narzisse und die übrigen belegten
+Einträge zeigen auf der Karte heute „nicht geprüft“ und zugleich „Junge Blätter … verwendbar“. Baue:
+1. Der Verwendungssatz verschwindet bei jeder ungeprüften Art (`_gsToxOffen`), nicht nur bei den belegten. Die Stelle mit `SATZ` in
+   `index.html` tut es heute erst ab Stufe 2.
+2. Belegte Arten bekommen Stufe, Warnung, Teile und Quelle in `data/plants.v1.js`; fehlende wie Rizinus, Engelstrompete, Paternostererbse,
+   Ruhmeskrone, Zimmerkalla, Kermesbeere, Lorbeerrose kommen neu hinein. Lies vorher `docs/ARTEN-DATEN.md`. Stufen nur nach oben. Wo Quellen
+   sich widersprechen, gilt die strengere. Leite die Zahl aus dem Wortlaut nach EINER Tabelle ab, die im PR steht.
+3. Giftige Teile essbarer Pflanzen (`teile`) als Warntext an der Art, ohne sie als giftig einzustufen.
+Neue Adresse der Datei nicht vergessen (`?v=`, in `index.html` und `sw.js`, Prüfsumme in `robust_check`). Je Stufe eine Gegenprobe: Was sagt Lina
+vorher und nachher? Kein Rezept und keine Sammelzeit darf dadurch etwas Giftiges neu zeigen.
+
+## 26 · Gefahr für Tiere (Spur C)
+`docs/BAUAUFTRAG-TIERGEFAHR.md` ist der Bauplan, deine 40 Angaben aus `tiergefahr.json` sind die Daten. Sieh zuerst mit `wer` und auf dem
+Brett (`zeige 2026-12-23-634aa7b0`) nach, ob schon jemand baut; dann baue nur, was fehlt. „Giftig ohne Angabe zur Schwere“ heisst auf dem
+Bildschirm nie „leicht“. Für Pflanzen ohne Angabe bleibt der heutige Satz, dass die Liste nichts über Tiere weiss.
+
+## 27 · Zweite Meinung zu den Gift-Angaben (Spur A)
+Frage `2026-12-23-4c1448f6` (elf Pilze und Ginkgo) und deine eigenen Belege aus den Aufträgen 3 und 4: Ein Unteragent, der die Dateien nicht geschrieben
+hat, öffnet jede Quelle neu und prüft Zitat, Artname und Aussage. `docs/codex/zweitpruefung.json`: `[{datei, id_oder_lat, zitat_stimmt,
+art_stimmt, aussage_gedeckt, anmerkung}]`. Abweichungen berichtigst du und nennst sie.
