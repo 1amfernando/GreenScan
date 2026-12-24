@@ -1,0 +1,1777 @@
+[
+  {
+    "id": "FD0852",
+    "gruppe": "Rubus",
+    "lat_alt": "Candicantes thyrsoideus",
+    "lat_neu": "Rubus thyrsoideus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus thyrsoideus Wimm.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20thyrsoideus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7811388,\"acceptedUsageKey\":2990278,\"scientificName\":\"Rubus thyrsoideus Wimm.\",\"canonicalName\":\"Rubus thyrsoideus\",\"rank\":\"SPECIES\",\"status\":\"HETEROTYPIC_SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0853",
+    "gruppe": "Rubus",
+    "lat_alt": "Candicantes candicans",
+    "lat_neu": "Rubus candicans",
+    "name_de_neu": null,
+    "name_quelle": "Rubus candicans Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20candicans",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":9702549,\"acceptedUsageKey\":2994589,\"scientificName\":\"Rubus candicans Weihe\",\"canonicalName\":\"Rubus candicans\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0854",
+    "gruppe": "Rubus",
+    "lat_alt": "Candicantes grabowskii",
+    "lat_neu": "Rubus grabowskii",
+    "name_de_neu": null,
+    "name_quelle": "Rubus grabowskii Weihe ex Günther, Grab. & Wimm.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20grabowskii",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8181078,\"scientificName\":\"Rubus grabowskii Weihe ex Günther, Grab. & Wimm.\",\"canonicalName\":\"Rubus grabowskii\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0855",
+    "gruppe": "Rubus",
+    "lat_alt": "Candicantes phyllostachys",
+    "lat_neu": "Rubus phyllostachys",
+    "name_de_neu": null,
+    "name_quelle": "Rubus phyllostachys P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20phyllostachys",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2995030,\"scientificName\":\"Rubus phyllostachys P.J.Müll.\",\"canonicalName\":\"Rubus phyllostachys\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99"
+    },
+    "sicher": true,
+    "hinweis": "Eindeutiger akzeptierter Namensvorschlag. Originalbeleg für die Bestimmung fehlt.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus phyllostachys",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0856",
+    "gruppe": "Rubus",
+    "lat_alt": "Candicantes silesiacus",
+    "lat_neu": "Rubus silesiacus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus silesiacus Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20silesiacus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2994589,\"scientificName\":\"Rubus silesiacus Weihe\",\"canonicalName\":\"Rubus silesiacus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99"
+    },
+    "sicher": true,
+    "hinweis": "Eindeutiger akzeptierter Namensvorschlag. Originalbeleg für die Bestimmung fehlt.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus silesiacus",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0857",
+    "gruppe": "Rubus",
+    "lat_alt": "Sprengeliani cimbricus",
+    "lat_neu": "Rubus cimbricus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus cimbricus Focke",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20cimbricus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2991692,\"scientificName\":\"Rubus cimbricus Focke\",\"canonicalName\":\"Rubus cimbricus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99"
+    },
+    "sicher": true,
+    "hinweis": "Eindeutiger akzeptierter Namensvorschlag. Originalbeleg für die Bestimmung fehlt.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus cimbricus",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0858",
+    "gruppe": "Rubus",
+    "lat_alt": "Sprengeliani leyii",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20leyii",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2988638,\"scientificName\":\"Rubus L.\",\"canonicalName\":\"Rubus\",\"rank\":\"GENUS\",\"status\":\"ACCEPTED\",\"confidence\":92,\"note\":\"nextMatch=0\",\"matchType\":\"HIGHERRANK\",\"alternatives\":[{\"usageKey\":2999996"
+    },
+    "sicher": false,
+    "hinweis": "Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0859",
+    "gruppe": "Rubus",
+    "lat_alt": "Sprengeliani echinocalyx",
+    "lat_neu": "Rubus echinocalyx",
+    "name_de_neu": null,
+    "name_quelle": "Rubus echinocalyx (Erichsen)",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20echinocalyx",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3853035,\"scientificName\":\"Rubus echinocalyx (Erichsen)\",\"canonicalName\":\"Rubus echinocalyx\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99"
+    },
+    "sicher": true,
+    "hinweis": "Eindeutiger akzeptierter Namensvorschlag. Originalbeleg für die Bestimmung fehlt.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus echinocalyx",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0860",
+    "gruppe": "Rubus",
+    "lat_alt": "Sprengeliani scanicus",
+    "lat_neu": "Rubus scanicus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus scanicus F.Aresch.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20scanicus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2992594,\"acceptedUsageKey\":2992592,\"scientificName\":\"Rubus scanicus F.Aresch.\",\"canonicalName\":\"Rubus scanicus\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus axillaris",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0861",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti pyramidalis",
+    "lat_neu": "Rubus pyramidalis",
+    "name_de_neu": null,
+    "name_quelle": "Rubus pyramidalis Kaltenb.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20pyramidalis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2991733,\"acceptedUsageKey\":8674642,\"scientificName\":\"Rubus pyramidalis Kaltenb.\",\"canonicalName\":\"Rubus pyramidalis\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0862",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti vestitus",
+    "lat_neu": "Rubus vestitus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus vestitus Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20vestitus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8289268,\"scientificName\":\"Rubus vestitus Weihe\",\"canonicalName\":\"Rubus vestitus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0863",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti lasioclados",
+    "lat_neu": "Rubus lasioclados",
+    "name_de_neu": null,
+    "name_quelle": "Rubus lasioclados Focke, 1877",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20lasioclados",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":10689171,\"scientificName\":\"Rubus lasioclados Focke, 1877\",\"canonicalName\":\"Rubus lasioclados\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0864",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti conspicuus",
+    "lat_neu": "Rubus conspicuus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus conspicuus P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20conspicuus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2989165,\"scientificName\":\"Rubus conspicuus P.J.Müll.\",\"canonicalName\":\"Rubus conspicuus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0865",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti festivus",
+    "lat_neu": "Rubus festivus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus festivus P.J.Müll. & Wirtg.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20festivus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7578399,\"scientificName\":\"Rubus festivus P.J.Müll. & Wirtg.\",\"canonicalName\":\"Rubus festivus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0866",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti lejeunii",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20lejeunii",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2988740,\"scientificName\":\"Rubus lejeunei Weihe & Nees ex Bluff & Fingerh., 1825\",\"canonicalName\":\"Rubus lejeunei\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":95"
+    },
+    "sicher": false,
+    "hinweis": "Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0867",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti obscurus",
+    "lat_neu": "Rubus obscurus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus obscurus P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20obscurus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7598243,\"acceptedUsageKey\":11637694,\"scientificName\":\"Rubus obscurus P.J.Müll.\",\"canonicalName\":\"Rubus obscurus\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0868",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti inscricatus",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20inscricatus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2997383,\"scientificName\":\"Rubus insericatus P.J.Müll. ex Wirtg.\",\"canonicalName\":\"Rubus insericatus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":93"
+    },
+    "sicher": false,
+    "hinweis": "Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0869",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti rubicundus",
+    "lat_neu": "Rubus rubicundus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus rubicundus P.J.Müll. & Wirtg. ex Focke, 1877",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20rubicundus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8343753,\"scientificName\":\"Rubus rubicundus P.J.Müll. & Wirtg. ex Focke, 1877\",\"canonicalName\":\"Rubus rubicundus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0870",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti decorus",
+    "lat_neu": "Rubus decorus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus × decorus P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20decorus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7707511,\"acceptedUsageKey\":7910635,\"scientificName\":\"Rubus × decorus P.J.Müll.\",\"canonicalName\":\"Rubus decorus\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0871",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti cruentatus",
+    "lat_neu": "Rubus cruentatus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus cruentatus P.J.Müll. ex Focke",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20cruentatus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2990929,\"scientificName\":\"Rubus cruentatus P.J.Müll. ex Focke\",\"canonicalName\":\"Rubus cruentatus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0872",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti fusco-ater",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20fusco-ater",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2988875,\"scientificName\":\"Rubus fuscoater Weihe ex Bluff & Fingerh., 1825\",\"canonicalName\":\"Rubus fuscoater\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":95"
+    },
+    "sicher": false,
+    "hinweis": "Kein exakter Arttreffer. Schreibweise und Buchseite prüfen. Gleicher Namensrest fusco-ater bei FD0872 und FD0890. Nur unscharfer Treffer, nicht zusammenführen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0873",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti teretiusculus",
+    "lat_neu": "Rubus teretiusculus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus teretiusculus Kaltenb.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20teretiusculus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2990855,\"scientificName\":\"Rubus teretiusculus Kaltenb.\",\"canonicalName\":\"Rubus teretiusculus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0874",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti hirsutus",
+    "lat_neu": "Rubus hirsutus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus hirsutus Thunb.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20hirsutus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2989128,\"scientificName\":\"Rubus hirsutus Thunb.\",\"canonicalName\":\"Rubus hirsutus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 7,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0875",
+    "gruppe": "Rubus",
+    "lat_alt": "Vestiti suavifolius",
+    "lat_neu": "Rubus suavifolius",
+    "name_de_neu": null,
+    "name_quelle": "Rubus suavifolius Gremli",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20suavifolius",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2989624,\"scientificName\":\"Rubus suavifolius Gremli\",\"canonicalName\":\"Rubus suavifolius\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99"
+    },
+    "sicher": true,
+    "hinweis": "Eindeutiger akzeptierter Namensvorschlag. Originalbeleg für die Bestimmung fehlt.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus suavifolius",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0876",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae rudis",
+    "lat_neu": "Rubus rudis",
+    "name_de_neu": null,
+    "name_quelle": "Rubus rudis Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20rudis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7621087,\"scientificName\":\"Rubus rudis Weihe\",\"canonicalName\":\"Rubus rudis\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 6,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0877",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae scaber",
+    "lat_neu": "Rubus scaber",
+    "name_de_neu": null,
+    "name_quelle": "Rubus scaber Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20scaber",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7879643,\"scientificName\":\"Rubus scaber Weihe\",\"canonicalName\":\"Rubus scaber\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0878",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae tereticaulis",
+    "lat_neu": "Rubus tereticaulis",
+    "name_de_neu": null,
+    "name_quelle": "Rubus tereticaulis P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20tereticaulis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2991290,\"scientificName\":\"Rubus tereticaulis P.J.Müll.\",\"canonicalName\":\"Rubus tereticaulis\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0879",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae radula",
+    "lat_neu": "Rubus radula",
+    "name_de_neu": null,
+    "name_quelle": "Rubus radula Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20radula",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7550643,\"scientificName\":\"Rubus radula Weihe\",\"canonicalName\":\"Rubus radula\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0880",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae echinatus",
+    "lat_neu": "Rubus echinatus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus echinatus Lindl.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20echinatus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2997155,\"scientificName\":\"Rubus echinatus Lindl.\",\"canonicalName\":\"Rubus echinatus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0881",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae indusiatus",
+    "lat_neu": "Rubus indusiatus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus indusiatus Focke",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20indusiatus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2990518,\"scientificName\":\"Rubus indusiatus Focke\",\"canonicalName\":\"Rubus indusiatus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99"
+    },
+    "sicher": true,
+    "hinweis": "Eindeutiger akzeptierter Namensvorschlag. Originalbeleg für die Bestimmung fehlt.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus indusiatus",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0882",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae macrostachys",
+    "lat_neu": "Rubus macrostachys",
+    "name_de_neu": null,
+    "name_quelle": "Rubus macrostachys P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20macrostachys",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2997879,\"scientificName\":\"Rubus macrostachys P.J.Müll.\",\"canonicalName\":\"Rubus macrostachys\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0883",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae foliosus",
+    "lat_neu": "Rubus foliosus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus foliosus Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20foliosus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7880586,\"scientificName\":\"Rubus foliosus Weihe\",\"canonicalName\":\"Rubus foliosus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 7,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0884",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae saltuum",
+    "lat_neu": "Rubus saltuum",
+    "name_de_neu": null,
+    "name_quelle": "Rubus saltuum Focke ex Gremli",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20saltuum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2990614,\"scientificName\":\"Rubus saltuum Focke ex Gremli\",\"canonicalName\":\"Rubus saltuum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0885",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae corymbosus",
+    "lat_neu": "Rubus corymbosus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus corymbosus P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20corymbosus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2992883,\"acceptedUsageKey\":7880586,\"scientificName\":\"Rubus corymbosus P.J.Müll.\",\"canonicalName\":\"Rubus corymbosus\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 3,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0886",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae babingtonii",
+    "lat_neu": "Rubus babingtonii",
+    "name_de_neu": null,
+    "name_quelle": "Rubus babingtonii T.B.Salter",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20babingtonii",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2992876,\"scientificName\":\"Rubus babingtonii T.B.Salter\",\"canonicalName\":\"Rubus babingtonii\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 3,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0887",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae pallidus",
+    "lat_neu": "Rubus pallidus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus pallidus Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20pallidus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7391303,\"scientificName\":\"Rubus pallidus Weihe\",\"canonicalName\":\"Rubus pallidus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0888",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae fuscus",
+    "lat_neu": "Rubus fuscus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus fuscus Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20fuscus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8128432,\"scientificName\":\"Rubus fuscus Weihe\",\"canonicalName\":\"Rubus fuscus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 3,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0889",
+    "gruppe": "Rubus",
+    "lat_alt": "Radulae thyrsiflorus",
+    "lat_neu": "Rubus thyrsiflorus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus thyrsiflorus Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20thyrsiflorus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7609505,\"scientificName\":\"Rubus thyrsiflorus Weihe\",\"canonicalName\":\"Rubus thyrsiflorus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0890",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani fusco-ater",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20fusco-ater",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2988875,\"scientificName\":\"Rubus fuscoater Weihe ex Bluff & Fingerh., 1825\",\"canonicalName\":\"Rubus fuscoater\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":95"
+    },
+    "sicher": false,
+    "hinweis": "Kein exakter Arttreffer. Schreibweise und Buchseite prüfen. Gleicher Namensrest fusco-ater bei FD0872 und FD0890. Nur unscharfer Treffer, nicht zusammenführen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0891",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani rosaceus",
+    "lat_neu": "Rubus rosaceus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus rosaceus Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20rosaceus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8248614,\"scientificName\":\"Rubus rosaceus Weihe\",\"canonicalName\":\"Rubus rosaceus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0892",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani pygmaeopsis",
+    "lat_neu": "Rubus pygmaeopsis",
+    "name_de_neu": null,
+    "name_quelle": "Rubus pygmaeopsis Focke",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20pygmaeopsis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2991651,\"scientificName\":\"Rubus pygmaeopsis Focke\",\"canonicalName\":\"Rubus pygmaeopsis\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0893",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani bavaricus",
+    "lat_neu": "Rubus bavaricus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus bavaricus (Focke) Utsch",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20bavaricus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7753571,\"scientificName\":\"Rubus bavaricus (Focke) Utsch\",\"canonicalName\":\"Rubus bavaricus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 6,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0894",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani hostilis",
+    "lat_neu": "Rubus hostilis",
+    "name_de_neu": null,
+    "name_quelle": "Rubus hostilis P.J.Müll. & Wirtg. ex Focke",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20hostilis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7507986,\"scientificName\":\"Rubus hostilis P.J.Müll. & Wirtg. ex Focke\",\"canonicalName\":\"Rubus hostilis\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0895",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani apricus",
+    "lat_neu": "Rubus apricus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus apricus Wimm.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20apricus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2994002,\"scientificName\":\"Rubus apricus Wimm.\",\"canonicalName\":\"Rubus apricus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 4,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0896",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani mikanii",
+    "lat_neu": "Rubus mikanii",
+    "name_de_neu": null,
+    "name_quelle": "Rubus mikanii Köhler ex Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20mikanii",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7753542,\"acceptedUsageKey\":7458375,\"scientificName\":\"Rubus mikanii Köhler ex Weihe\",\"canonicalName\":\"Rubus mikanii\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus koehleri",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0897",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani hystrix",
+    "lat_neu": "Rubus hystrix",
+    "name_de_neu": null,
+    "name_quelle": "Rubus hystrix Weihe",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20hystrix",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2991331,\"acceptedUsageKey\":8248614,\"scientificName\":\"Rubus hystrix Weihe\",\"canonicalName\":\"Rubus hystrix\",\"rank\":\"SPECIES\",\"status\":\"HETEROTYPIC_SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 3,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0898",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani adornatus",
+    "lat_neu": "Rubus adornatus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus adornatus P.J.Müll.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20adornatus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8542605,\"acceptedUsageKey\":2994340,\"scientificName\":\"Rubus adornatus P.J.Müll.\",\"canonicalName\":\"Rubus adornatus\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0899",
+    "gruppe": "Rubus",
+    "lat_alt": "Koehleriani pilocarpus",
+    "lat_neu": "Rubus pilocarpus",
+    "name_de_neu": null,
+    "name_quelle": "Rubus pilocarpus Gremli",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Rubus%20pilocarpus",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2992508,\"acceptedUsageKey\":7550643,\"scientificName\":\"Rubus pilocarpus Gremli\",\"canonicalName\":\"Rubus pilocarpus\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Synonym, Zuordnung im Original prüfen. GBIF führt Rubus radula. Dazu passt auch der Kandidat aus FD0879.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Rubus radula",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0757",
+    "gruppe": "Doppelname",
+    "lat_alt": "Nasturtium Cardamine amara",
+    "lat_neu": "Cardamine amara",
+    "name_de_neu": null,
+    "name_quelle": "Cardamine amara L.",
+    "schon_in_liste_als": "W193",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Cardamine%20amara",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3046044,\"scientificName\":\"Cardamine amara L.\",\"canonicalName\":\"Cardamine amara\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Cardamine amara",
+    "alle_dubletten": [
+      "W193"
+    ]
+  },
+  {
+    "id": "FD0786",
+    "gruppe": "Doppelname",
+    "lat_alt": "Diplotaxis Eruca sativa",
+    "lat_neu": "Eruca sativa",
+    "name_de_neu": null,
+    "name_quelle": "Eruca sativa Hill",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Eruca%20sativa",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7474861,\"scientificName\":\"Eruca sativa Hill\",\"canonicalName\":\"Eruca sativa\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Eruca sativa",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0817",
+    "gruppe": "Doppelname",
+    "lat_alt": "Aesculus Pavia rubra",
+    "lat_neu": "Pavia rubra",
+    "name_de_neu": null,
+    "name_quelle": "Pavia rubra Moench",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Pavia%20rubra",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5547808,\"acceptedUsageKey\":3189807,\"scientificName\":\"Pavia rubra Moench\",\"canonicalName\":\"Pavia rubra\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97,\"note\":\"2 synonym homonyms\",\"matchType\":\"EXACT\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Aesculus pavia",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD0820",
+    "gruppe": "Doppelname",
+    "lat_alt": "Dictamnus Ailanthus glandulosa",
+    "lat_neu": "Ailanthus glandulosa",
+    "name_de_neu": null,
+    "name_quelle": "Ailanthus glandulosa Desf.",
+    "schon_in_liste_als": "BA080",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Ailanthus%20glandulosa",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3190654,\"acceptedUsageKey\":3190653,\"scientificName\":\"Ailanthus glandulosa Desf.\",\"canonicalName\":\"Ailanthus glandulosa\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Ailanthus altissima",
+    "alle_dubletten": [
+      "BA080"
+    ]
+  },
+  {
+    "id": "FD0942",
+    "gruppe": "Doppelname",
+    "lat_alt": "Genista Cytisus sagittalis",
+    "lat_neu": "Cytisus sagittalis",
+    "name_de_neu": null,
+    "name_quelle": "Cytisus sagittalis (L.) K.Koch",
+    "schon_in_liste_als": "FD0943",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Cytisus%20sagittalis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5347704,\"acceptedUsageKey\":5347702,\"scientificName\":\"Cytisus sagittalis (L.) K.Koch\",\"canonicalName\":\"Cytisus sagittalis\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97,\"note\":\"2 synonym homonyms\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Genista sagittalis",
+    "alle_dubletten": [
+      "FD0943"
+    ]
+  },
+  {
+    "id": "FD1028",
+    "gruppe": "Doppelname",
+    "lat_alt": "Coriandrum Bifora radians",
+    "lat_neu": "Bifora radians",
+    "name_de_neu": null,
+    "name_quelle": "Bifora radians M.Bieb.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Bifora%20radians",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5371870,\"scientificName\":\"Bifora radians M.Bieb.\",\"canonicalName\":\"Bifora radians\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Bifora radians",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1089",
+    "gruppe": "Doppelname",
+    "lat_alt": "Calamintha Clinopodium vulgare",
+    "lat_neu": "Clinopodium vulgare",
+    "name_de_neu": null,
+    "name_quelle": "Clinopodium vulgare L.",
+    "schon_in_liste_als": "W718",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Clinopodium%20vulgare",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2926945,\"scientificName\":\"Clinopodium vulgare L.\",\"canonicalName\":\"Clinopodium vulgare\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Clinopodium vulgare",
+    "alle_dubletten": [
+      "W718"
+    ]
+  },
+  {
+    "id": "FD1095",
+    "gruppe": "Doppelname",
+    "lat_alt": "Stachys Betonica officinalis",
+    "lat_neu": "Betonica officinalis",
+    "name_de_neu": null,
+    "name_quelle": "Betonica officinalis L.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Betonica%20officinalis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2927280,\"scientificName\":\"Betonica officinalis L.\",\"canonicalName\":\"Betonica officinalis\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Betonica officinalis",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1097",
+    "gruppe": "Doppelname",
+    "lat_alt": "Leonurus Chaiturus marr",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Chaiturus%20marr",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2927070,\"scientificName\":\"Chaiturus Ehrh. ex Willd.\",\"canonicalName\":\"Chaiturus\",\"rank\":\"GENUS\",\"status\":\"ACCEPTED\",\"confidence\":94,\"matchType\":\"HIGHERRANK\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1134",
+    "gruppe": "Doppelname",
+    "lat_alt": "Euphrasia Odontites lutea",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Odontites%20lutea",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7855120,\"scientificName\":\"Odontites luteus (L.) Clairv.\",\"canonicalName\":\"Odontites luteus\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":95,\"matchType\":\"FUZZY\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1192",
+    "gruppe": "Doppelname",
+    "lat_alt": "Aster Linosyris vulgaris",
+    "lat_neu": "Linosyris vulgaris",
+    "name_de_neu": null,
+    "name_quelle": "Linosyris vulgaris Cass. ex DC.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Linosyris%20vulgaris",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5386500,\"acceptedUsageKey\":7223085,\"scientificName\":\"Linosyris vulgaris Cass. ex DC.\",\"canonicalName\":\"Linosyris vulgaris\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97,\"note\":\"3 synonym homonyms\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Galatella linosyris",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1198",
+    "gruppe": "Doppelname",
+    "lat_alt": "Aster Callistephus chinensis",
+    "lat_neu": "Callistephus chinensis",
+    "name_de_neu": null,
+    "name_quelle": "Callistephus chinensis (L.) Nees",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Callistephus%20chinensis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3092946,\"scientificName\":\"Callistephus chinensis (L.) Nees\",\"canonicalName\":\"Callistephus chinensis\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Callistephus chinensis",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1211",
+    "gruppe": "Doppelname",
+    "lat_alt": "Helianthus Dahlia variabilis",
+    "lat_neu": "Dahlia variabilis",
+    "name_de_neu": null,
+    "name_quelle": "Dahlia variabilis Hort.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Dahlia%20variabilis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":9470637,\"scientificName\":\"Dahlia variabilis Hort.\",\"canonicalName\":\"Dahlia variabilis\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Dahlia variabilis",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1227",
+    "gruppe": "Doppelname",
+    "lat_alt": "Matricaria Chrysanthemum inodorum",
+    "lat_neu": "Chrysanthemum inodorum",
+    "name_de_neu": null,
+    "name_quelle": "Chrysanthemum inodorum L.",
+    "schon_in_liste_als": "W324",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Chrysanthemum%20inodorum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":12152723,\"acceptedUsageKey\":3104179,\"scientificName\":\"Chrysanthemum inodorum L.\",\"canonicalName\":\"Chrysanthemum inodorum\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Tripleurospermum inodorum",
+    "alle_dubletten": [
+      "W324"
+    ]
+  },
+  {
+    "id": "FD1229",
+    "gruppe": "Doppelname",
+    "lat_alt": "Matricaria Chrysanthemum chamomilla",
+    "lat_neu": "Chrysanthemum chamomilla",
+    "name_de_neu": null,
+    "name_quelle": "Chrysanthemum chamomilla (L.) Bernh.",
+    "schon_in_liste_als": "P013",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Chrysanthemum%20chamomilla",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3103769,\"acceptedUsageKey\":8370958,\"scientificName\":\"Chrysanthemum chamomilla (L.) Bernh.\",\"canonicalName\":\"Chrysanthemum chamomilla\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Matricaria chamomilla",
+    "alle_dubletten": [
+      "P013",
+      "H021",
+      "H042",
+      "P115",
+      "W807"
+    ]
+  },
+  {
+    "id": "FD1230",
+    "gruppe": "Doppelname",
+    "lat_alt": "Chrysanthemum Leucanthemum vulgare",
+    "lat_neu": "Leucanthemum vulgare",
+    "name_de_neu": null,
+    "name_quelle": "Leucanthemum vulgare Lam.",
+    "schon_in_liste_als": "P160",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Leucanthemum%20vulgare",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8848598,\"scientificName\":\"Leucanthemum vulgare Lam.\",\"canonicalName\":\"Leucanthemum vulgare\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":99,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Leucanthemum vulgare",
+    "alle_dubletten": [
+      "P160",
+      "P172",
+      "P198",
+      "W016",
+      "W325",
+      "W812"
+    ]
+  },
+  {
+    "id": "FD1255",
+    "gruppe": "Doppelname",
+    "lat_alt": "Picris Helminthia echloides",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Helminthia%20echloides",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3141856,\"acceptedUsageKey\":3141855,\"scientificName\":\"Helminthia echioides (L.) Juss., 1789\",\"canonicalName\":\"Helminthia echioides\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":92,\"note\":\"3 synonym homonyms\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1256",
+    "gruppe": "Doppelname",
+    "lat_alt": "Picris Picris echioides",
+    "lat_neu": "Picris echioides",
+    "name_de_neu": null,
+    "name_quelle": "Picris echioides L.",
+    "schon_in_liste_als": "W730",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Picris%20echioides",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3141857,\"acceptedUsageKey\":3141855,\"scientificName\":\"Picris echioides L.\",\"canonicalName\":\"Picris echioides\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Helminthotheca echioides",
+    "alle_dubletten": [
+      "W730"
+    ]
+  },
+  {
+    "id": "FD1282",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium alpinum",
+    "lat_neu": "Hieracium alpinum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium alpinum L.",
+    "schon_in_liste_als": "W564",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20alpinum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3135561,\"scientificName\":\"Hieracium alpinum L.\",\"canonicalName\":\"Hieracium alpinum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 7,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": [
+      "W564"
+    ]
+  },
+  {
+    "id": "FD1283",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium bructerum",
+    "lat_neu": "Hieracium bructerum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium bructerum Fr.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20bructerum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":4231136,\"acceptedUsageKey\":10751541,\"scientificName\":\"Hieracium bructerum Fr.\",\"canonicalName\":\"Hieracium bructerum\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Synonym, Zuordnung im Original prüfen. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Hieracium nigrescens",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1284",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium schmidtii",
+    "lat_neu": "Hieracium schmidtii",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium schmidtii Tausch",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20schmidtii",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3135601,\"scientificName\":\"Hieracium schmidtii Tausch\",\"canonicalName\":\"Hieracium schmidtii\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 3,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1285",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium murorum",
+    "lat_neu": "Hieracium murorum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium murorum L.",
+    "schon_in_liste_als": "W561",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20murorum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8605056,\"scientificName\":\"Hieracium murorum L.\",\"canonicalName\":\"Hieracium murorum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":98"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 3,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": [
+      "W561"
+    ]
+  },
+  {
+    "id": "FD1286",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium bifidum",
+    "lat_neu": "Hieracium bifidum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium bifidum Kit.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20bifidum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7991670,\"scientificName\":\"Hieracium bifidum Kit.\",\"canonicalName\":\"Hieracium bifidum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 8,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1287",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium saxifragum",
+    "lat_neu": "Hieracium saxifragum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium saxifragum Fr.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20saxifragum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7869225,\"scientificName\":\"Hieracium saxifragum Fr.\",\"canonicalName\":\"Hieracium saxifragum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 3,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1288",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium vulgatum",
+    "lat_neu": "Hieracium vulgatum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium vulgatum Spreng.",
+    "schon_in_liste_als": "W560",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20vulgatum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":7777868,\"scientificName\":\"Hieracium vulgatum Spreng.\",\"canonicalName\":\"Hieracium vulgatum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": [
+      "W560"
+    ]
+  },
+  {
+    "id": "FD1289",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium ramosum",
+    "lat_neu": "Hieracium ramosum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium ramosum Waldst. & Kit. ex Willd.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20ramosum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":6064984,\"scientificName\":\"Hieracium ramosum Waldst. & Kit. ex Willd.\",\"canonicalName\":\"Hieracium ramosum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 6,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1290",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium prenanthoides",
+    "lat_neu": "Hieracium prenanthoides",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium prenanthoides L.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20prenanthoides",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":9528652,\"scientificName\":\"Hieracium prenanthoides L.\",\"canonicalName\":\"Hieracium prenanthoides\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 7,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1291",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium umbellatum",
+    "lat_neu": "Hieracium umbellatum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium umbellatum L.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20umbellatum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3135329,\"scientificName\":\"Hieracium umbellatum L.\",\"canonicalName\":\"Hieracium umbellatum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 2,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1292",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium laevigatum",
+    "lat_neu": "Hieracium laevigatum",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium laevigatum Willd.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20laevigatum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":3135064,\"scientificName\":\"Hieracium laevigatum Willd.\",\"canonicalName\":\"Hieracium laevigatum\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1293",
+    "gruppe": "Hieracium",
+    "lat_alt": "Archieracium boreale",
+    "lat_neu": "Hieracium boreale",
+    "name_de_neu": null,
+    "name_quelle": "Hieracium boreale Kitt.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Hieracium%20boreale",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8526840,\"acceptedUsageKey\":7467221,\"scientificName\":\"Hieracium boreale Kitt.\",\"canonicalName\":\"Hieracium boreale\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97"
+    },
+    "sicher": false,
+    "hinweis": "Nur Kandidat. Mehrere Namensbelege oder abweichende taxonomische Behandlung. Die Daten führen Dipsaceae. GBIF ordnet den Kandidaten den Asteraceae zu.",
+    "trefferzahl": 5,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1319",
+    "gruppe": "Doppelname",
+    "lat_alt": "Phragmites Arundo donax",
+    "lat_neu": "Arundo donax",
+    "name_de_neu": null,
+    "name_quelle": "Arundo donax L.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Arundo%20donax",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2703041,\"scientificName\":\"Arundo donax L.\",\"canonicalName\":\"Arundo donax\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\",\"order\":\"Poales\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Arundo donax",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1320",
+    "gruppe": "Doppelname",
+    "lat_alt": "Sieglingia Triodia decumbens",
+    "lat_neu": "Triodia decumbens",
+    "name_de_neu": null,
+    "name_quelle": "Triodia decumbens (L.) P.Beauv.",
+    "schon_in_liste_als": "W496",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Triodia%20decumbens",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5674368,\"acceptedUsageKey\":2703250,\"scientificName\":\"Triodia decumbens (L.) P.Beauv.\",\"canonicalName\":\"Triodia decumbens\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Danthonia decumbens",
+    "alle_dubletten": [
+      "W496"
+    ]
+  },
+  {
+    "id": "FD1360",
+    "gruppe": "Doppelname",
+    "lat_alt": "Scirpus Heleocharis acicularis",
+    "lat_neu": "Heleocharis acicularis",
+    "name_de_neu": null,
+    "name_quelle": "Heleocharis acicularis (L.) R.Br.",
+    "schon_in_liste_als": "W505",
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Heleocharis%20acicularis",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":8731964,\"acceptedUsageKey\":2717570,\"scientificName\":\"Heleocharis acicularis (L.) R.Br.\",\"canonicalName\":\"Heleocharis acicularis\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Eleocharis acicularis",
+    "alle_dubletten": [
+      "W505"
+    ]
+  },
+  {
+    "id": "FD1361",
+    "gruppe": "Doppelname",
+    "lat_alt": "Alisma Elisma natans",
+    "lat_neu": "Elisma natans",
+    "name_de_neu": null,
+    "name_quelle": "Elisma natans (L.) Buchenau",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Elisma%20natans",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5328868,\"acceptedUsageKey\":2864775,\"scientificName\":\"Elisma natans (L.) Buchenau\",\"canonicalName\":\"Elisma natans\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Luronium natans",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1368",
+    "gruppe": "Doppelname",
+    "lat_alt": "Lemna Wolffia arrhiza",
+    "lat_neu": "Wolffia arrhiza",
+    "name_de_neu": null,
+    "name_quelle": "Wolffia arrhiza (L.) Horkel ex Wimm.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Wolffia%20arrhiza",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5330092,\"scientificName\":\"Wolffia arrhiza (L.) Horkel ex Wimm.\",\"canonicalName\":\"Wolffia arrhiza\",\"rank\":\"SPECIES\",\"status\":\"ACCEPTED\",\"confidence\":97,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Ursprünglichen Eintrag prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Wolffia arrhiza",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1408",
+    "gruppe": "Doppelname",
+    "lat_alt": "Iris Sisyrinchium anceps",
+    "lat_neu": "Sisyrinchium anceps",
+    "name_de_neu": null,
+    "name_quelle": "Sisyrinchium anceps Cav.",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Sisyrinchium%20anceps",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":5296317,\"acceptedUsageKey\":5296015,\"scientificName\":\"Sisyrinchium anceps Cav.\",\"canonicalName\":\"Sisyrinchium anceps\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":98,\"matchType\":\"EXACT\",\"kingdom\":\"Plantae\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Sisyrinchium angustifolium",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1421",
+    "gruppe": "Doppelname",
+    "lat_alt": "Aspidium Phegopteris polypodioides",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Phegopteris%20polypodioides",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":6618,\"scientificName\":\"Thelypteridaceae\",\"canonicalName\":\"Thelypteridaceae\",\"rank\":\"FAMILY\",\"status\":\"ACCEPTED\",\"confidence\":97,\"matchType\":\"HIGHERRANK\",\"kingdom\":\"Plantae\",\"phylum\":\"Tracheophyta\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1423",
+    "gruppe": "Doppelname",
+    "lat_alt": "Aspidium Phegopteris dryopteris",
+    "lat_neu": "Phegopteris dryopteris",
+    "name_de_neu": null,
+    "name_quelle": "Phegopteris dryopteris (L.) Fée",
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Phegopteris%20dryopteris",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2650835,\"acceptedUsageKey\":2650832,\"scientificName\":\"Phegopteris dryopteris (L.) Fée\",\"canonicalName\":\"Phegopteris dryopteris\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":97,\"note\":\"2 synonym homonyms\""
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Nur Kandidat. Synonym, Zuordnung im Original prüfen.",
+    "trefferzahl": 1,
+    "taxon_akzeptiert": "Gymnocarpium dryopteris",
+    "alle_dubletten": []
+  },
+  {
+    "id": "FD1425",
+    "gruppe": "Doppelname",
+    "lat_alt": "Aspidium Phegopteris robertianum",
+    "lat_neu": null,
+    "name_de_neu": null,
+    "name_quelle": null,
+    "schon_in_liste_als": null,
+    "beleg": {
+      "name": "GBIF Backbone Taxonomy · Namensabgleich",
+      "url": "https://api.gbif.org/v1/species/match?name=Phegopteris%20robertianum",
+      "abgerufen": "2026-12-24",
+      "sagt": "{\"usageKey\":2650843,\"acceptedUsageKey\":2650841,\"scientificName\":\"Phegopteris robertiana (Hoffm.) A.Braun ex Asch.\",\"canonicalName\":\"Phegopteris robertiana\",\"rank\":\"SPECIES\",\"status\":\"SYNONYM\",\"confidence\":94"
+    },
+    "sicher": false,
+    "hinweis": "Zwei Gattungsnamen im Feld vermutet. Nur den letzten Zweinamen geprüft. Kein exakter Arttreffer. Schreibweise und Buchseite prüfen.",
+    "trefferzahl": 0,
+    "taxon_akzeptiert": null,
+    "alle_dubletten": []
+  }
+]
