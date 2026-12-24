@@ -1,0 +1,642 @@
+[
+  {
+    "id": "FD0989",
+    "lat": "Lathyrus sativus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0990",
+    "lat": "Lathyrus hirsutus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20hirsutus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus hirsutus L.\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0991",
+    "lat": "Lathyrus latifolius",
+    "name": "Platterbse",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Low",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Lathyrus latifolius",
+        "url": "https://plants.ces.ncsu.edu/plants/lathyrus-latifolius/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: TOXIC ONLY IF LARGE QUANTITIES EATEN. \"Lathyrism\": paralysis, slow and weak pulse, shallow breathing, and convulsions, tremors, seizures and possibly death."
+      },
+      {
+        "name": "NC State Extension · Lathyrus latifolius",
+        "url": "https://plants.ces.ncsu.edu/plants/lathyrus-latifolius/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Seeds"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "hinweis": "Quelle beschränkt das Risiko auf grosse Mengen.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD0992",
+    "lat": "Lathyrus paluster",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20paluster",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus paluster\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0993",
+    "lat": "Lathyrus pisiformis",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20pisiformis",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus pisiformis L.\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0994",
+    "lat": "Lathyrus montanus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0995",
+    "lat": "Lathyrus niger",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20niger",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus niger (L.) Bernh.\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0996",
+    "lat": "Lathyrus pannonicus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20pannonicus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus pannonicus (Jacq.) Garcke\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0997",
+    "lat": "Lathyrus luteus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0998",
+    "lat": "Lathyrus vernus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20vernus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus vernus (L.) Bernh.\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0999",
+    "lat": "Lathyrus ensifolius",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD1003",
+    "lat": "Astrantia major",
+    "name": "Strenze",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1004",
+    "lat": "Astrantia bavarica",
+    "name": "Strenze",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1005",
+    "lat": "Petroselinum sativum",
+    "name": "Petersilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1006",
+    "lat": "Trinia glauca",
+    "name": "Scherbetkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1007",
+    "lat": "Helosciadium inundatum",
+    "name": "Scheiberich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1008",
+    "lat": "Helosciadium repens",
+    "name": "Scheiberich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1009",
+    "lat": "Helosciadium nodiflorum",
+    "name": "Scheiberich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1010",
+    "lat": "Falcaria rivini",
+    "name": "Sichelmöhre",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1011",
+    "lat": "Ammi majus",
+    "name": "Ammei",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Low",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Ammi majus",
+        "url": "https://plants.ces.ncsu.edu/plants/ammi-majus/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: Photosensitization (sunburn, dermatitis)"
+      },
+      {
+        "name": "NC State Extension · Ammi majus",
+        "url": "https://plants.ces.ncsu.edu/plants/ammi-majus/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Leaves Seeds"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "hinweis": "Photosensibilisierung, keine Aussage über einen konkreten Verzehr.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD1012",
+    "lat": "Carum bulbocastanum",
+    "name": "Kümmel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1013",
+    "lat": "Carum verticillatum",
+    "name": "Kümmel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1014",
+    "lat": "Sium latifolium",
+    "name": "Merk",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1017",
+    "lat": "Cnidium venosum",
+    "name": "Brennsaat",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1018",
+    "lat": "Meum mutellina",
+    "name": "Bärwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1019",
+    "lat": "Conioselinum tataricum",
+    "name": "Schierlingssilge",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1020",
+    "lat": "Selinum carvifolia",
+    "name": "Silge",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1021",
+    "lat": "Pastinaca opaca",
+    "name": "Pastinak",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1022",
+    "lat": "Siler trilobum",
+    "name": "Roßkümmel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1023",
+    "lat": "Laserpitium siler",
+    "name": "Laserkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1024",
+    "lat": "Orlaya grandiflora",
+    "name": "Breitling",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1027",
+    "lat": "Myrrhis odorata",
+    "name": "Süßdolde",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1028",
+    "lat": "Coriandrum Bifora radians",
+    "name": "Koriander",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1074",
+    "lat": "Nicandra physaloides",
+    "name": "Giftbeere",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1075",
+    "lat": "Nicotiana rustica",
+    "name": "Tabak",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Nicotiana (tobacco) - harmful if eaten; avoid skin contact"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Nicotiana%20rustica",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Nicotiana rustica L.\",\"canonicalName\":\"Nicotiana"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD1076",
+    "lat": "Nicotiana tabacum",
+    "name": "Tabak",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: High",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Nicotiana tabacum",
+        "url": "https://plants.ces.ncsu.edu/plants/nicotiana-tabacum/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: High Poison Symptoms: HIGHLY TOXIC, MAY BE FATAL IF EATEN! Vomiting, diarrhea, slow pulse, dizziness, collapse, and respiratory failure may occur if eaten."
+      },
+      {
+        "name": "NC State Extension · Nicotiana tabacum",
+        "url": "https://plants.ces.ncsu.edu/plants/nicotiana-tabacum/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Flowers Leaves"
+      },
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+        "abgerufen": "2026-12-24",
+        "sagt": "Giftigkeit : sehr giftig"
+      }
+    ],
+    "abgleich": [
+      "GIZ_Bonn",
+      "NC_State"
+    ],
+    "hinweis": "Auch GIZ Bonn weist auf Lebensgefahr hin.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD1077",
+    "lat": "Nicotiana latissima",
+    "name": "Tabak",
+    "ergebnis": "giftig",
+    "stufe_quelle": "sehr giftig",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Nicotiana%20latissima",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Nicotiana latissima Mill.\",\"canonicalName\":\"Nicotiana"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Nicotiana%20latissima",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"species\":\"Nicotiana tabacum\""
+      },
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+        "abgerufen": "2026-12-24",
+        "sagt": "Giftigkeit : sehr giftig"
+      },
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+        "abgerufen": "2026-12-24",
+        "sagt": "Giftige Pflanzenteile: Alle Pflanzenteile."
+      }
+    ],
+    "abgleich": [],
+    "hinweis": "Synonym laut GBIF, wie FD1076. Artidentität des Buchbelegs prüfen.",
+    "ebene": "Synonym"
+  },
+  {
+    "id": "FD0002",
+    "lat": "Urtica pilulifera",
+    "name": "Brennnessel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0003",
+    "lat": "Urtica officinalis",
+    "name": "Brennnessel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD0004",
+    "lat": "Urtica ramiflora",
+    "name": "Brennnessel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  }
+]
