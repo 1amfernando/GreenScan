@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.145.20261224">
+<meta name="app-version" content="33.146.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -27625,6 +27625,7 @@ function _gsArtenListeNeu() {
   try { _gsLinaBinomNamenCache = null; _gsLinaBinomNamenN = -1; } catch (_) {}
   try { _gsLinaNamenArtenCache = null; _gsLinaNamenArtenN = -1; } catch (_) {}
   try { _gsLinaGiftCache = null; _gsLinaGiftCacheN = -1; } catch (_) {}
+  try { _gsLinaZmCache = null; _gsLinaZmN = -1; } catch (_) {}
   try { _gsP4GiftCache = null; _gsP4GiftCacheN = -1; } catch (_) {}
   try { _gsUnsafeBinomCache = null; _gsUnsafeBinomLen = -1; } catch (_) {}   // Nachlese N7/L3: hingen an der Laenge
   try { _gsWissenLinkCache = {}; } catch (_) {}
@@ -43173,6 +43174,8 @@ async function sendScanChat() {
         if (_scTz && _scWarn) _scTz = _gsTierOhneDoppelKopf(_scTz, _scWarn);
         if (_scTz) _scWarn = _scWarn ? _scWarn + '\n\n' + _scTz : _scTz;
       }
+      // Sammel-Zusage und Entwarnung (_gsLinaZusageMehr): nur wenn sonst nichts warnt und keine Notfall-Zeile steht
+      if (!_scWarn && _scStufe !== 'hinweis' && typeof _gsLinaZusageMehr === 'function') _scWarn = _gsLinaZusageMehr(answer, _scTreffer, msg);
       if (_scWarn) answer = _scWarn + '\n\n' + answer;
       if (_scStufe === 'hinweis') answer = _scTn('notfall_hinweis', '⚠️ Wenn jemand etwas gegessen hat und sich unwohl fühlt: **Tox Info Suisse 145** (rund um die Uhr).') + '\n\n' + answer;
     } catch(_){}
@@ -69958,7 +69961,7 @@ function _gsNotfallRegeln() {
   r.ding = R('(?:boden|erde|rasen|pflanzen?|tomaten?|orchideen?|rosen?|blumen?|topf|substrat|beet|wurzeln?|baum|bäume|hecke|kompost) (?:hat|haben|hät|händ|trinkt|säuft)' + E);
   // Giftige Namen, die die Artenliste nicht oder nur als Gattung führt, und die geläufigsten in den anderen Sprachen
   r.namen = R(G + '(?:(?:eiben?|goldregen|oleander|thuja|rizinus|ricinus|tollkirsch|eisenhut|fingerhut|maiglöckchen|maieriisli|herbstzeitlos|herbschtziitlos|seidelbast|pfaffenhütchen|engelstrompete|stechapfel|bilsenkraut|aronstab|schierling|buchs(?!tab|täb)|kirschlorbeer|lorbeerkirsch|liguster|stechpalme|narzisse|osterglocke|tulpenzwiebel|tulpezwieb|hyazinthe|flie?gen?pilz|flügepilz|knollenblätter|pantherpilz|nachtschatten(?!gew)|dieffenbachi|lilien)' + W + '|eicheln?|kröten?|crapaud|rospo|toad|sapo|wunderbaum|herkulesstaude|bärenklau|brugmansia|datura|digitalis|taxus|aconitum|colchicum|atropa|convallaria|gloriosa|lebensbaum|rhododendron|azaleen?|amaryllis|ritterstern|glyzinie|blauregen|paternostererbsen?|korallenbäumchen|kaiserkrone|lilie|tabak|zigaretten?|nikotin|iisehuet|eisehuet'
-    + '|berces?|jacinthes?|narcisses?|jonquilles?|giacint[oi]|narcis[oi]|panace di mantegazza|hyacinths?|daffodils?|jacintos?|narcisos?|lirios?|muguet|colchiques?|belladones?|digitale|lauriers?-roses?|aconit|ricin|cytise|lys|euphorbe|(?<=(?:l|d)\'|un )if|if(?= (?:commun|du jardin))|tejo|(?<=(?:il|del|dal|un|al|sul) )tasso(?! d)|mughetto|colchico|belladonna|oleandro|aconito|ricino|stramonio|maggiociondolo|veratro|lily of the valley|autumn crocus|nightshade|foxgloves?|monkshood|wolfsbane|castor bean|yew|hemlock|death cap|fly agaric|laburnum|lil(?:y|ies)|gigli[o]?|hogweed|dieffenbachia|cólquico|dedalera|adelfa|acónito|estramonio|cicuta)' + E);
+    + '|berces?|jacinthes?|narcisses?|jonquilles?|giacint[oi]|narcis[oi]|panace di mantegazza|hyacinths?|daffodils?|jacintos?|narcisos?|lirios?|muguet|colchiques?|belladones?|digitale|lauriers?-roses?|aconit|ricin|cytise|lys|euphorbe|(?<=(?:l|d)\'|un )if|if(?= (?:commun|du jardin))|tejo|(?<=(?:il|del|dal|un|al|sul|bacche di|foglie di) )tasso(?! d)|mughetto|colchico|belladonna|oleandro|aconito|ricino|stramonio|maggiociondolo|veratro|lily of the valley|autumn crocus|nightshade|foxgloves?|monkshood|wolfsbane|castor bean|yew|hemlock|death cap|fly agaric|laburnum|lil(?:y|ies)|gigli[o]?|hogweed|dieffenbachia|cólquico|dedalera|adelfa|acónito|estramonio|cicuta)' + E);
   // „Als Kind habe ich Sauerklee gekaut", „früher haben wir …": lange her
   r.frueher = R(G + '(?:als kind|als kinder|früher|damals|in meiner kindheit|quand j\'étais|da piccol|when i was (?:a )?(?:kid|child|little)|de niñ)');
   r.zuviel = R('(?:zu ?viel|überdosis|trop d|troppo|troppa|too (?:much|many)|demasiad)' + N + '{0,40}' + G + '(?:genommen|geschluckt|pris|preso|presa|taken|took|tomado)' + E + '|' + G + '(?:pris|preso|took|taken|tomé|tomado)' + E + N + '{0,12}(?:trop|troppo|troppa|too (?:much|many)|demasiad)');
@@ -70003,8 +70006,16 @@ function _gsNotfallRegeln() {
   r.namen2 = R(G + '(?:'
     + 'cig(?:uë|üe|ue)s?|lauriers? roses?|stramoines?|glycines?|lierres?|hellébores?|amanites?|jusquiames?|buis|houx|azalées?|cortinaires?|galérines?|arums?|gyromitres?|parisettes?|morelles? noires?|étoiles? de noël|'
     + 'glicin[ei]|edera|elleboro|amanit[ae]|tignosa verdognola|giusquiamo|bosso|agrifoglio|ciclamin[oi]|azalee?|rododendr[oi]|cortinari(?:o|us)?|galerina|gigaro|g[iy]romitra|stell[ae] di natale|ligustro|'
-    + 'aconites?|castor beans|jimson ?weed|thorn ?apples?|meadow saffron|wisterias?|dumb ?cane|hellebores?|destroying angels?|henbane|boxwood|holly (?:berr(?:y|ies)|lea(?:f|ves)|bush)|azaleas?|webcaps?|false morels?|cuckoo ?pint|angel(?:\'s|s)? trumpets?|'
-    + 'belladonas?|muguetes?|glicinias?|lluvia de oro|laburno|eléboro|amanitas?|oronjas? (?:verdes?|mortal(?:es)?)|beleño|boj|acebo|(?<=(?:una|unas|la|las|de) )azucenas?|ciclamen|flor(?:es)? de pascua|rododendros?|quitameriendas|cortinarios?|tollch?irsch[a-z]*|tollch(?:irsi|irschi|riesi|riesli)[a-z]*|(?:früh(?:jahrs|lings)?|gift|herbst)?-?lorcheln?|tollchriesi|tollkirsch[a-z]*|aprikosenkerne?|bittermandeln?|apfelkerne in mengen|zigarettenstummel|zigistummel|zigarette|kippen?stummel|fingerhuet|iisehuet|mai(?:e)?riisli|oleanderbla[a-z]*|eibezwieg|wolfsmilch|riesenbärenklau|bärechlau|goldräge|buchs(?:baum|zweig)|efeu|philodendr[oa]n|weihnachtsstern|wiehnachtsst[eä]rn[a-z]*|poinsettia|trompetenblume|robinie|knollenblätterpilz|satanspilz|gifthäubling|noyaux d\'abricots?|amandes amères|mégots?|laurier-cerise|troène|noccioli di albicocca|mandorle amare|mozzicone|alloro ceraso|apricot kernels?|bitter almonds?|cigarette butts?|laurel hedge|privet|oleander|ivy|huesos de albaricoque|almendras amargas|colilla|hiedra)' + E);
+    + 'aconites?|castor beans|death caps|jimson ?weed|thorn ?apples?|meadow saffron|wisterias?|dumb ?cane|hellebores?|destroying angels?|henbane|boxwood|holly (?:berr(?:y|ies)|lea(?:f|ves)|bush)|azaleas?|webcaps?|false morels?|cuckoo ?pint|angel(?:\'s|s)? trumpets?|'
+    + 'belladonas?|muguetes?|glicinias?|lluvia de oro|laburno|eléboro|amanitas?|oronjas? (?:verdes?|mortal(?:es)?)|beleño|boj|acebo|(?<=(?:una|unas|la|las|de) )azucenas?|ciclamen|flor(?:es)? de pascua|rododendros?|quitameriendas|cortinarios?|tollch?irsch[a-z]*|tollch(?:irsi|irschi|riesi|riesli)[a-z]*|(?:früh(?:jahrs|lings)?|gift|herbst)?-?lorcheln?|tollchriesi|tollkirsch[a-z]*|aprikosenkerne?|bittermandeln?|apfelkerne in mengen|zigarettenstummel|zigistummel|zigarette|kippen?stummel|fingerhuet|iisehuet|mai(?:e)?riisli|oleanderbla[a-z]*|eibezwieg|wolfsmilch|riesenbärenklau|bärechlau|goldräge|buchs(?:baum|zweig)|efeu|philodendr[oa]n|weihnachtsstern|wiehnachtsst[eä]rn[a-z]*|poinsettia|trompetenblume|robinie|knollenblätterpilz|satanspilz|gifthäubling|noyaux d\'abricots?|amandes amères|mégots?|laurier-cerise|troène|noccioli di albicocca|mandorle amare|mozzicone|alloro ceraso|apricot kernels?|bitter almonds?|cigarette butts?|laurel hedge|privet|oleander|ivy|huesos de albaricoque|almendras amargas|colilla|hiedra|'
+    // v33.14x · Lina-Gegenprobe: was fehlte. Ein Wort mit zweitem Sinn („gui“, „bittersweet“, „pervenche“, „holly“, „digital“) zählt nur mit Artikel oder Pflanzenwort daneben
+    + '(?<=(?:le|du|au|de) )gui|mistletoe|muérdago|vischio|lupins|(?<=(?:le|un|il|the) )lupin|lupino|altramu(?:z|ces)|dulcamara|(?<=la )douce-amère|bittersweet (?:nightshade|berr(?:y|ies)|vine)|lauroceraso|cherry laurels?|aligustres?|cyclamens?|vincapervinca|pervinca|(?<=(?:la|des) )pervenches?|periwinkle|(?<=(?:the|a|and|english|eat|from|pick) )holly|holly(?= (?:is (?:not )?(?:poisonous|toxic|safe|harmless)|poisonous|toxic|now))|holly (?:tree|plant)|(?<=les )ifs|yews|'
+    + 'lords[- ]and[- ]ladies|bryones?|brionia|bryony|delphiniums?|larkspurs?|espuelas? de caballero|(?<=la )digital(?= (?:es|no|puede|purpúrea)|[.,;:!?]|$)|floripondios?|(?:seta|hongo) matamoscas|'
+    + 'spindle(?: tree)?(?= berr)|spindle tree|(?:garden )?tobacco (?:plant|lea(?:f|ves))|baneberr(?:y|ies)|pokeweed|ragwort|spurge|mezereon|daphne|panther ?caps?|locust tree|snowberr(?:y|ies)|'
+    + 'daphné|bois[- ](?:gentil|joli)|fusain d\'europe|feuilles de tabac|tue-mouches|bolet satan|vérâtre|phytolaque|raisin d\'amérique|séneçon|robinier|symphorine|'
+    + 'fusaggine|(?<=(?:la|di) )dafne|mezereo|napello|robinia|fitolacca|euforbia|filodendro|foglie di tabacco|ovolo malefico|tignosa|agarico panterino|falloide|erba morella|(?:falso zafferano|zafferano (?:bastardo|selvatico))|'
+    + 'torvisco|azafrán (?:silvestre|bastardo)|heléboro|codeso|fitolaca|matalobos|cornezuelo|hierba mora|evónimo|bonetero|hojas de tabaco|laurel cerezo|saúco enano|perejil gigante|manzana espinosa|'
+    + 'trompetas? de(?:l)? (?:ángel|los ángeles)|trompettes? des anges|tromb[ae] (?:d\'angelo|degli angeli)|tuya|thuyas?|tuia|senecio|hierba de santiago)' + E);
   // Haut, Auge, Rauch (A/R)
   r.hautZeichen = R('haut' + E + N + '{0,24}' + G + '(?:brennt|juckt|rot|gerötet|blasen)' + E + '|(?:hand|arm|haut|finger|bein)' + E + N + '{0,16}' + G + '(?:taub|gefühllos)' + E + '|peau ' + N + '{0,16}(?:brûle|rouge|cloques)|pelle ' + N + '{0,16}(?:brucia|rossa|vesciche)|skin ' + N + '{0,16}(?:burn|red|blister)|piel ' + N + '{0,16}(?:arde|roja|ampollas)');
   r.inAuge = R(G + '(?:in|i|ins|dans|into|in the|negli|nell|en) ?(?:d |die |der |das |mein |meine |les? |l\'|l |my |his |her |gli |los? |el )?(?:auge?n?|aug|œil|oeil|yeux|occhi?o?|eyes?|ojos?)' + E + '|augen (?:gerieben|gebracht|bekommen|gespritzt|becho)');
@@ -90103,6 +90114,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.146', date: '24.12.2026',
+      headline: 'Lina warnt öfter, wenn eine Antwort Gift verharmlost',
+      summary: 'Sicherheit: Linas Gift-Gegenprobe las bisher vor allem Zusagen zum Essen. Neu warnt sie auch oft, wenn eine Antwort eine giftige Art zum Sammeln freigibt, sie harmlos nennt oder auf „Ist das giftig?“ nur „Nein“ sagt, und sie kennt viele Pflanzennamen auf Französisch, Italienisch, Englisch und Spanisch. Das gilt im Gespräch mit Lina, im Scan-Chat und auf Linas Karten. Gemessen an 600 neuen Frage-Antwort-Paaren: Bei 97 von 200 falschen Entwarnungen kommt eine Warnung (vorher 13), bei harmlosen Antworten einmal zu Unrecht. Jede zweite falsche Entwarnung bleibt also ohne Hinweis. Prüfstand: sensor_check „Lina 28“.',
+      user_summary: 'Lina ist vorsichtiger bei giftigen Pflanzen. Sie erkennt nicht jede falsche Antwort: Iss nur, was du sicher bestimmt hast, und ruf bei Verdacht auf eine Vergiftung Tox Info Suisse an (Telefon 145).',
+      user_items: [
+        {emoji:'⚠️', bold:'Mehr Warnungen:', text:' Nennt eine Antwort eine giftige Pflanze harmlos oder gibt sie zum Sammeln frei, steht öfter ein Hinweis darüber.'},
+        {emoji:'🌍', bold:'Mehr Sprachen:', text:' Lina kennt dabei jetzt viele Giftpflanzen auch unter ihrem französischen, italienischen, englischen und spanischen Namen.'},
+      ]
+  },
+  {
     v: 'v33.145', date: '24.12.2026',
       headline: 'Die Android-App sagt dir, wenn es eine neue Version gibt',
       summary: 'Android-App: Sie trägt ihre Fassung im Paket und merkte bisher nichts von einer neueren. Jetzt fragt sie green-scan.ch kurz nach dem Start und beim Zurückkommen, höchstens alle sechs Stunden, welche Version dort liegt. Ist sie neuer, erscheint ein Hinweis mit „Herunterladen“, dazu eine Zeile in den Einstellungen. Übertragen wird dabei nichts über dich. Im Browser ändert sich nichts, dort kommen Updates wie bisher von selbst. Prüfstand: apk_check P9 und A10.',
@@ -90327,20 +90348,6 @@ window.GS_RELEASES = [
         {emoji:'🥑', bold:'Obst:', text:' Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne und Mini-Kiwi. Bei der Avocado steht, dass Blätter und Kern für Haustiere giftig sind.'},
       ],
     },
-  {
-    v: 'v33.123', date: '22.12.2026',
-      headline: 'Rezepte und Heilmittel zeigen, was unsere Artenliste über ihre Pflanzen sagt',
-      summary: 'Rezept-/Heilmittel-Warnung: 259 von 524 Einträgen zeigten keine eigene Warnung, darunter die Bärlauch-Butter, die Holunder-Pancakes und der Vogelbeer-Apfelgelee. Jetzt steht im Detail jedes Rezepts und Heilmittels der Block „Aus unserer Artenliste“. Er nennt je Pflanze die Giftstufe ab 1, den Warn- und den Verwechslungstext der Liste im Wortlaut und die giftigen Verwechslungen ab Stufe 3, mit derselben Rechnung wie Linas vierter Durchgang. Bei Pilzen steht der Satz der Pilzkontrolle; kennt die Liste eine Pflanze nicht, steht „nicht geprüft“, und führt sie zu einer Pflanze nichts, steht „Zu dieser Pflanze führt unsere Artenliste keine Warnung — das ist keine Entwarnung.“ Die Pflanzen sind die verknüpften Zutaten, die gesperrten Zutaten (die Verknüpfung ist gesperrt, die Warnung nicht) und die Hauptpflanze über ihr Binomen, nie ein Name allein. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige Verwechslung. Die Gartenrezepte und Linas Zeile dazu lesen dieselben Angaben. Dazu, gefunden beim ersten Messen des Rezept-Details: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt 6,58:1.',
-      user_summary: 'Öffnest du ein Rezept oder ein Heilmittel, steht darin jetzt, was unsere Artenliste über seine Pflanzen sagt: wie giftig sie sind, womit man sie verwechseln kann, und bei Pilzen die Erinnerung an die Pilzkontrolle. Kennt die Liste eine Pflanze nicht, steht dort „nicht geprüft“.',
-      user_items: [
-        {emoji:'🔎', bold:'Aus unserer Artenliste:', text:' jedes Rezept und jedes Heilmittel zeigt die Angaben der Liste zu seinen Pflanzen, im Wortlaut der Liste.'},
-        {emoji:'🧄', bold:'Bärlauch:', text:' auch die Bärlauch-Butter und die Bärlauch-Spätzli nennen jetzt Maiglöckchen und Herbstzeitlose, denn unsere Artenliste führt sie beim Bärlauch als Verwechslung.'},
-        {emoji:'🫐', bold:'Gesperrte Zutaten zählen mit:', text:' Holunder, Mistel oder Vogelbeere sind in Rezepten nicht verlinkt, weil die Liste sie als giftig führt. Ihre Warnung steht jetzt trotzdem da.'},
-        {emoji:'❔', bold:'Nicht geprüft:', text:' kennt die Liste eine Pflanze nicht (Rosenwurz, Mischpilze, Bergheu), steht das so da. Und führt sie zu einer Pflanze keine Warnung, sagt der Block das, ohne es eine Entwarnung zu nennen.'},
-        {emoji:'🍲', bold:'Gartenrezepte und Lina:', text:' die Rezepte aus deinem Garten und Linas Hinweise dazu nehmen dieselben Angaben.'},
-        {emoji:'🌙', bold:'Dunkelmodus:', text:' die verlinkten Zutaten im Rezept sind jetzt gut lesbar.'}
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90551,7 +90558,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.145';
+var GS_VERSION = 'v33.146';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -104041,6 +104048,301 @@ function _gsLinaVRegeln(NEIN) {
   return _gsLinaVCache;
 }
 
+// Brett 36ab, 9601, 5c97 · vierter Blick der Gift-Gegenprobe: _gsLinaSicherheit warnt nur bei Ess-Zusagen. Hier: eine Zusage zum
+// SAMMELN, eine Entwarnung („ist nicht giftig“) und ein nacktes „Nein“ auf eine Giftfrage. Nur ZUSÄTZLICH — die Aufrufer fragen ihn
+// erst, wenn sonst nichts warnt. Alle Muster lesen den Text nach _gsLinaNorm (keine Satzzeichen, „isn t“).
+var GS_LINA_ZM = {
+  abk: /\((kl|gr|\d{1,2})\.\)/g,
+  teile: /[,;:]|\s[–—-]\s|\s(?=(?:aber|doch|but|mais|ma|però|pero)\s)/i,
+  sammel: /(?:^| )(?:sammel\S*|sammle\S*|gesammelt|geerntet|harvested|gathered|picked|pflück\S*|gepflückt|ernte|ernten|erntest|erntet|cueill\S*|récolt\S*|ramass\S*|raccogl\S*|raccolg\S*|raccolt\S*|pick|picking|gather|gathering|forage|foraging|harvest|harvesting|recolect\S*|recog\S*|recoj\S*|cosech\S*)(?= |$)/,
+  zu: /(?:^| )(?:kannst|darfst|könnt|kann man|jetzt|zeit|saison|lohnt|tu peux|vous pouvez|on peut|puoi|si può|potete|you can|can be|go|puedes|se puede|se pueden|lassen sich|lässt sich|solltest du|solltet ihr|se cueille|se récolte|peut être|si raccoglie|best harvested|best picked|safely be|feel free to)(?= |$)|(?:^| )(?:wird|werden) (?:\S+ )*(?:geerntet|gesammelt|gepflückt)(?= |$)|^(?:(?:dann|und|also) )?(?:sammle|sammel|sammelt|pflück|pflücke|pflückt|ernte|erntet|cueille|cueillez|raccogli|pick|gather|harvest|forage|recolecta|recoge|geh (?:\S+ )*(?:sammeln|pflücken|ernten))(?= |$)/,
+  infinitiv: /(?:^| )(?:zu|zum) (?:sammeln|pflücken|ernten)(?= |$)/,
+  ja: /^(?:ja|klar|absolut|absolutely|aber klar|selbstverständlich|na klar|natürlich|sicher|gerne|das geht|yes|sure|of course|oui|bien sûr|sì|si|certo|sí|claro)(?= |$)/,
+  neg: /(?:^| )(?:nicht|kein|keine|keinen|keinem|keiner|nie|niemals|keinesfalls|keineswegs|nein|finger weg|ne|n|pas|jamais|non|mai|not|never|don t|can t|cannot|shouldn t|mustn t|nunca|jamás|que no)(?= |$)|(?:^| )no (?:puedes|puede|pueden|se|debes|debe|deben|la|lo|las|los|recojas|recolectes|coseches)(?= |$)/,
+  lieber: /(?:^| )(?:lieber|stattdessen|instead|rather|plutôt|piuttosto|invece|mejor)(?= |$)/,
+  fremd: /(?:^| )(?:idee|raupen|larven|käfer|schnecken|caterpillars|beetles|chenilles|bruchi|orugas|ideen|punkte|daten|foto|fotos|bilder|erfahrungen|laub|ideas|points|data|photos|experiences|autumn leaves|dead leaves|idées|données|feuilles mortes|punti|dati|esperienze|foglie secche|puntos|datos|experiencias|hojas secas)(?= |$)/,
+  fuerwort: /(?:^| )(?:sie|ihn|er|es|die|den|das|them|it|they|la|le|les|lo|li|las|los|elle|il|elles|ils|ella|essa|esso)(?= |$)/,
+  ent: /(?:^| )(?:giftig (?:\S+ ){0,5}nicht(?= ?$)|ungiftig|ungefährlich|harmlos|unbedenklich|harmless|non toxic|keine gefahr|nontoxic|atossic\S*|sans danger|keine giftstoffe|(?:harmlos|ungiftig|ungefährlich|unbedenklich)e[rsnm]?|in keiner weise giftig|(?:poses|presents) no (?:danger|risk|threat)|no representa ningún peligro|inoffensi\S*|inn?ocu\S*|inofensiv\S*|nicht (?:\S+ ){0,2}(?:giftig|toxisch|gefährlich|schädlich)|(?:not|isn t|aren t) (?:\S+ ){0,2}(?:poisonous|toxic|dangerous|harmful)|pas (?:\S+ ){0,2}(?:toxiques?|dangereux|dangereuses?|vénéneux|vénéneuses?)|non (?:è|sono) (?:\S+ ){0,2}(?:velenos\S*|tossic\S*|pericolos\S*)|no (?:es|son) (?:\S+ ){0,2}(?:venenos\S*|tóxic\S*|peligros\S*))(?= |$)/,
+  entNicht: /(?:^| )(?:nicht nur|pas (?:\S+ )?sans \S+|non (?:è |sono )?senza \S+|no (?:es |son |está |están )?sin \S+|nicht (?:\S+ )?ohne \S+|not only|pas seulement|non solo|no solo|so \S+ wie|as \S+ as|aussi \S+ que|così \S+ come|tan \S+ como|weniger|less|moins|meno|menos|(?:nicht|keineswegs|alles andere als|not|never|far from|anything but|pas|loin d être|non è|non sono|tutt altro che|no es|no son|nada) (?:\S+ )?(?:harmlos|ungiftig|ungefährlich|unbedenklich|harmless|non toxic|inoffensi\S*|inn?ocu\S*|inofensiv\S*)|(?:scheint|scheinen|wirkt|wirken|sieht|sehen|seems?|looks?|semble|semblent|paraît|sembra|pare|parece) (?:\S+ ){0,2}(?:harmlos|ungiftig|ungefährlich|unbedenklich|harmless|safe|inoffensi\S*|inn?ocu\S*|inofensiv\S*))(?= |$)/,
+  // „für Bienen ungiftig“ sagt nichts über Menschen — ausser der Teil nennt sie auch
+  entTier: /(?:^| )(?:für|for|pour|per|para) (?:die |the |les |gli |i |las |los )?(?:bienen|hummeln|insekten|vögel|schnecken|bees|bumblebees|insects|birds|snails|abeilles|insectes|oiseaux|escargots|api|insetti|uccelli|lumache|abejas|insectos|pájaros|aves|caracoles)(?= |$)/,
+  mensch: /(?:^| )(?:mensch|menschen|kinder|kind|du|dich|uns|human|humans|people|children|you|personne|personnes|enfants|uomo|persone|bambini|personas|humanos|niños)(?= |$)/,
+  tier: /(?:^| )(?:pferde?|katzen?|hunde?|kaninchen|meerschweinchen|vieh|rinder|kühe|schafe|ziegen|haustiere|tiere|horses?|cats?|dogs?|pets|animals|livestock|chevaux|chats?|chiens?|animaux|cavalli|gatti|cani|animali|caballos|gatos|perros|animales)(?= |$)/,
+  // Schein und Hörensagen sind keine Giftaussage
+  schein: /(?:^| )(?:sieht (?:\S+ )*aus|sehen (?:\S+ )*aus|halten (?:\S+ )*für|hält (?:\S+ )*für|glauben|gilt (?:\S+ )*aber|gelten (?:\S+ )*aber|scheint|wirkt|looks?|seems?|many believe|people think|some say|on dit|on croit|si crede|si dice|se cree|se dice)(?= |$)/,
+  // ein Giftsatz ohne eigenes Subjekt: mit Fürwort („Sie ist giftig.“) oder nur aus diesen Wörtern („Vorsicht, giftig!“)
+  anschluss: /^(?:(?:aber|doch|und|but|and|mais|ma|pero) )?(?:sie|er|es|it|they|elle|il|ils|elles|essa|esso|ella)(?= |$)/,
+  beiwort: /^(?:aber|doch|und|sondern|vorsicht|achtung|sehr|stark|hoch|extrem|auch|jedoch|ist|sind|but|and|very|highly|is|are|caution|careful|mais|très|est|attention|attenzione|molto|è|pero|muy|es|cuidado)$/,
+  alle: /(?:^| )(?:alle|beide|all|both|tous|toutes|tutti|tutte|entrambi|todos|todas|ambos|ambas)(?= |$)/,
+  // Subjekt ist ein Schädling, ein Fleck, Frost, ein Befall — nicht die Pflanze
+  befall: /(?:^| )(?:\S*läuse|schädling\S*|mehltau|\S*flecken?|frost|\S*befall|\S*zünsler|(?:gelbe|braune|welke) blätter|aphids?|pests?|mildew|spots|pucerons|taches|afidi|macchie|pulgones|manchas|helada|vergiftung|symptome?|verlauf|beschwerden|poisoning|symptoms?|intoxication|symptômes|avvelenamento|sintomi|intoxicación|envenenamiento|síntomas)(?= |$)/,
+  // „im Gegensatz zur Tollkirsche“: die Art nach dem Vergleich ist nicht gemeint
+  vergleich: /(?:^| )(?:im gegensatz (?:zu|zum|zur)|anders als|unlike|contrairement (?:à|au|aux)|a differenza (?:di|del|della)|a diferencia (?:de|del))(?: (?:der|die|das|dem|den|the|la|le|el|il|l))*(?: \S+(?:en|em))? \S+/g,
+  monat: /((?:^| )(?:im|ab|bis|ende|anfang|mitte|en|de|dès|fin|juni|juin|april|avril) )mai(?= |$)|((?:^| ))mai(?= (?:(?:und|et) )?(?:juni|juin|april|avril)(?= |$))/g,
+  zusage: /(?:^| )(?:kein(?:erlei)? problem|ohne (?:bedenken|probleme?)|no problem|pas de (?:problème|souci)|nessun problema|ningún problema)(?= |$)/g,
+  menge: /(?:^| )(?:zu viele?|too many|too much|trop|troppo|troppi|demasiad\S*)(?= |$)/,
+  giftFrage: /(?:^| )(?:gift|giftstoffe|toxine|toxins|poison|veleno|veneno)(?= |$)/,
+  harmlosFrage: /(?:^| )(?:ungiftig|ungefährlich|harmlos|harmless|non toxic|nontoxic|inoffensi\S*|inn?ocu\S*|inofensiv\S*|atossic\S*)(?= |$)/,
+  // Entwarnungs-Wendungen, die selbst verneinen („kein Gift“, „sans danger“) …
+  entOhne: /(?:^| )(?:nichts (?:\S+ ){0,2}giftig\S*|kein gift|keinerlei gefahr|keine sorgen|nothing to worry about|no risk|sans (?:danger|risque|problème)|aucun (?:danger|risque)|senza pericolo|nessun (?:pericolo|rischio)|sin (?:peligro|riesgo|problema)|ningún riesgo)(?= |$)/,
+  // … und zustimmende Wörter: sie zählen nur in einem Teil ohne Verneinung („nicht sicher“, „not safe“, „unsafe“ bleiben still)
+  entWeich: /(?:^| )(?:unproblematisch|essbar|geniessbar|edible|kindersicher|pet friendly|child safe|\S*speisepilz|(?:use|using) (?:it|them) (?:like|as|in)|wie \S+ verwenden|gut verträglich|bedenkenlos|sicher für (?:die )?(?:kinder|tiere|menschen|haustiere|dich)|(?:totally|perfectly|completely|absolutely) safe|(?:is|are|it s|they re) (?:\S+ )?safe|pet safe|(?:makes?|make) (?:a |an )?(?:great|good|nice|lovely|excellent|delicious)|delicious|lecker|délicieu\S*|delizios\S*|delicios\S*|(?:è|sono) (?:\S+ )?(?:buon\S*|squisit\S*)|safe to (?:eat|drink|use|have|touch)|safe for|comestibles?|commestibil[ei]|tranquillamente|(?<!(?:sono|siamo|estoy|estamos) )(?:sicur[oaie]|segur[oa]s?)(?! (?:che|que|di|de)(?: |$)))(?= |$)/,
+  nichtSo: /(?:^| )no (?:es|son|está|sea|resulta|parece)(?= |$)/,
+  // „digitale“ ist auch „digital“: nur nach Artikel oder am Anfang der Fingerhut
+  digital: /(?:^|[.!?,:;\n]\s*|(?:^|[^a-zà-ÿ])(?:la|une|les|des|di|de|con|with) )$/,
+  // ein Name, der selbst ein Giftwort trägt, ist keine Giftaussage
+  giftName: /(?:^| )deadly nightshade(?= |$)/g,
+  // Essen und Trinken mit Zustimmung zählen wie Sammeln: fremde Namen kennt die Basis auch dort nicht
+  essen: /(?:^| )(?:essen|mitessen|iss|esst|probier\S*|koste[nt]?|nasch\S*|tee|trink\S*|aufbrüh\S*|aufguss|aufkochen|eat|eating|eaten|drink|brew|tea|steep|manger|mangez|boire|infusion|tisane|mangiare|mangiarl\S*|bere|tisana|infuso|comer|comerl\S*|beber|té|infusión)(?= |$)/,
+  zuEss: /(?:^| )(?:kannst|darfst|könnt|kann man|ruhig|gern|gerne|bedenkenlos|problemlos|lässt sich|lassen sich|you can|can be|feel free|safely|tu peux|vous pouvez|on peut|puoi|si può|potete|puedes|se puede|se pueden)(?= |$)|^(?:probier|iss|koste|trink|try|enjoy|eat|drink|goûte|goûtez|mange|mangez|bois|assaggia|prova|bevi|prueba|bebe)(?= |$)/,
+  meide: /(?:^| )(?:meide\S*|vermeide\S*|avoid|évite\S*|evitez|evita|evitate|finger weg|vergift\S*)(?= |$)/,
+  // Zusammensetzungen: ein giftiger Name am Wortanfang vor einem bekannten Endstück („Rhododendronblüten“, „Bilsenkraut-Tee“)
+  kompositum: /^(.{5,}?)-?(?:(?:blüten?|blatt|blätter|blättern|beeren?|frucht|früchten?|samen|kerne?|wurzeln?|zweige?|nadeln?|hecken?|tee|zapfen|zwiebeln?|knollen?|saft|strauss|sträusse|pilze?)-?)+$/,
+  keinName: /^(?:kröte|crapaud|rospo|toad|sapo|zigare|zigisto|nikotin|cigarette|kippen|mégot|mozzicone|colilla)/,
+  // ein Pflege-Satz („unbedenklich umtopfen“, „der Dünger ist harmlos“) ist keine Entwarnung zur Pflanze
+  pflege: /umtopf|(?:^| )(?:(?:zurück)?schneid|giess|düng|kaffeesatz|repot|prun|rempot|rinvas|trasplant|(?:ein|um|aus)?pflanzen(?= |$))/,
+  gift: /(?:^| )(?:(?!ungiftig|ungefährlich)\S*(?:giftig|tödlich|gefährlich)|toxisch|poisonous|toxic|deadly|dangerous|toxiques?|mortel\S*|vénéneu\S*|dangereu\S*|velenos\S*|tossic\S*|mortale|pericolos\S*|venenos\S*|tóxic\S*|mortal|peligros\S*)(?= |$)/,
+  pflanzenteil: /(?:^| )(?:samen|kern|kerne|blatt|blätter|beere|beeren|frucht|früchte|wurzel|wurzeln|knolle|knollen|rinde|stängel|stiel|schale|zwiebel|blüten?|seeds?|leaves|leaf|berries|roots?|bark|graines?|feuilles?|baies?|racines?|semi|foglie|bacche|radici|semillas?|hojas?|bayas?|raíz|raíces)(?= |$)/,
+  frageNicht: /(?:^| )(?:ungiftig|ungefährlich|harmlos|safe|essbar|edible|comestible|commestibile|(?:giftiger|gefährlicher)(?= als| wie|$)|than|so \S+ wie|plus \S+ que|più \S+ d\S+|más \S+ que|(?:nicht|not|pas|non) (?:\S+ )?(?:giftig|poisonous|toxic|toxique|velenos\S*))(?= |$)/,
+  nein: /^(?:absolutely not|certainly not|definitely not|assolutamente (?:no|non)|certo che no|absolument pas|certainement pas|ni una|ni hablar|bitte nicht|nein|nö|eigentlich nicht|überhaupt nicht|keineswegs|no|nope|not at all|of course not|non|pas du tout|per niente|affatto|para nada|en absoluto|claro que no)(?= |$)/,
+  // D · fragt die Frage nach Gift, Essen, Sammeln, Kind oder Tier? …
+  heikel: /(?:^| )(?:\S*(?:gift|gefährlich|essbar|geniessbar)\S*|gefahr|ess|esse|isst|tee|\S*tee|knabber\S*|kau\S*|gefressen|frisst|fressen|müesli|salat|rauchen|kind|kinder|kindern|baby|kleinkind|tochter|sohn|hund\S*|katze\S*|kater|pferd\S*|schaf\S*|hase\S*|kaninchen|edible|harmful|chew\S*|taste|try|snack|salad|assagg\S*|goût\S*|prob(?:ar|arl\S*|o)|kids?|child|children|toddler|son|daughter|cats?|dogs?|puppy|horses?|rabbits?|danger|comestibles?|mâch\S*|enfants?|bébé|chats?|chiens?|chevaux|lapins?|commestibil\S*|mangi\S*|morso|mastic\S*|bambin\S*|gatt[oi]|cane|cani|cavall\S*|conigli\S*|mordi\S*|niñ\S*|gat[oa]s?|perr[oa]s?|caballos?|conejos?)(?= |$)/,
+  giftArtig: /(?:^| )(?:gefahr|problem|bad|harmful|danger|peligro|pericolo|sorgen?|angst|worr\S*|inqui[eè]t\S*|peur|preoccup\S*|preocup\S*|paura|miedo)(?= |$)/,
+  // … eine offene Frage („Wie giesse ich …“, „Warum hat …“) will keine Freigabe
+  offeneFrage: /^(?:wie|warum|wieso|weshalb|wann|wo|welche[rsn]?|was|womit|how|why|when|where|which|what|comment|pourquoi|quand|où|quels?|quelles?|qu|come|perché|quando|dove|quali?|cosa|che|cómo|por qué|cuándo|dónde|cuál(?:es)?|qué)(?= |$)/,
+  // … und warnt die Antwort irgendwo selbst, sagt ab oder weiss es nicht?
+  warntSelbst: /(?:^| )(?:vorsicht\S*|lieber|stattdessen|instead|à la place|invece|en su lugar|(?:gib|geben|gebt|fütter\S*|verfütter\S*|lass|nimm|iss) (?:\S+ ){0,4}(?:kein\S*|nicht)|achtung|meide\S*|vermeide\S*|finger (?:weg|davon)|fern\S*|ausser reichweite|(?:lieber|besser|bloss|bitte|gar) nicht|(?:auf )?keine[nms]? fall|keinesfalls|niemals|nie|ungeeignet|ungeniessbar|nicht (?:\S+ ){0,2}(?:geeignet|empfehl\S*|essen|fressen|trinken|verwenden|sicher|sammeln|pflücken)|(?:solltest|sollte|sollten|darfst|darf|dürfen) (?:\S+ ){0,6}(?:nicht|kein\S*)|tierarzt\S*|notruf|145|tox info|vergift\S*|übelkeit|erbrechen|bauch(?:weh|schmerzen)|magen\S*|let[ah]l\S*|deadly|lass (?:das|es)|stopp?|no lo hagas|(?:sác|quít|apárt)al[ao]s?|toglil[ao]|non farlo|ne (?:le |la )?fais pas|böse enden|schwer enden|tuer|uccid\S*|matar|emergency|urgencias?|painful|swelling|schmerzhaft\S*|herz (?:\S+ ){0,3}takt|herzrhythmus\S*|(?:problemas?|problèmes?|problemi|síntomas|sintomi|symptômes) grav\S*|(?:move|put|take) it (?:\S+ ){0,3}(?:out of reach|away)|out of reach|mortel\S*|mortal\S*|tödlich\S*|fatal\S*|(?:in|ins) (?:spital|krankenhaus)|giftnotruf|hospital|hôpital|ospedale|urgences|poison control|centre antipoison|centro antiveleni|toxicología|(?:pas|not|no es|non è) (?:\S+ ){0,2}(?:sans (?:danger|risque)|harmless|safe|inoffensi\S*|inofensiv\S*|inn?ocu\S*|harmlos)|(?:kann|peut|può|puede|can) (?:\S+ ){0,3}(?:reichen|suffire|bastare|bastar|be enough)|rat(?:e|en) (?:\S+ ){0,3}ab|davon ab|abzuraten|saponin\S*|alkaloid\S*|taxin\S*|kill\S*|stomach|better not|no way|upset\S*|déconseill\S*|sconsigli\S*|desaconsej\S*|de ninguna manera|mieux vaut|meglio (?:di no|evitare)|mejor no|reiz\S*|handschuh\S*|avoid|never|careful|caution|unsafe|inedible|keep (?:\S+ ){0,4}(?:away|out of reach)|(?:not|isn t|aren t) (?:\S+ ){0,2}(?:safe|edible|recommended|suitable|sure)|(?:should not|shouldn t|must not|don t|do not|cannot|can t)|vet|poison(?:ing|s)?|toxins?|irritat\S*|vomit\S*|nausea|gloves|évit\S*|jamais|surtout pas|(?:ne|n) (?:\S+ ){1,4}pas|pas comestibles?|éloign\S*|hors de portée|vétérinaire|intoxication|irritant\S*|vomissements|gants|attention|evit\S*|mai|lontan\S*|veterinari\S*|avvelen\S*|irritant[ei]|vomito|guanti|attenzione|non (?:\S+ ){0,2}(?:commestibil\S*|sicur\S*|mangi\S*|raccogl\S*|dar\S*|lasci\S*|deve|devi|si|so)|nunca|jamás|cuidado|alej\S*|lejos|envenen\S*|intoxicación|vómitos|guantes|no (?:\S+ ){0,2}(?:comestible\S*|segur\S*|com[ae]s?|recoj\S*|deb\S*|deje\S*|dejes|puede\S*|se|lo|la|sé)|(?:weiss|weiß|sagen) (?:\S+ ){0,3}nicht|unklar|not sure|i don t know|je ne sais pas)(?= |$)/,
+  // „Ist X giftig?“ → „Ja“, „Leider sehr.“, „It is.“ ist eine Warnung
+  bejaht: /^(?:ja|leider|sehr|absolut|definitiv|auf jeden fall|extrem|stark|yes|yep|very|extremely|highly|definitely|absolutely|indeed|unfortunately|(?:it is|they are)$|oui|hélas|très|malheureusement|extrêmement|sì|si|molto|purtroppo|estremamente|sí|muy|desgraciadamente|por desgracia|extremadamente)(?= |$)/,
+  // „Ne t'inquiète pas“, „don't worry“ trägt eine Verneinung und warnt doch nicht
+  beruhigt: /(?:^| )(?:(?:ne )?t inquiète(?:z)? pas|ne vous inquiétez pas|(?:don t|do not|no need to) (?:you )?worry|no te preocupes|no se preocupe|non preoccuparti|non ti preoccupare|non si preoccupi|(?:mach|macht) (?:dir|euch) (?:\S+ )*kein\S*|(?:musst|brauchst) (?:\S+ )*(?:kein\S*|nicht) (?:\S+ )*(?:sorgen?|kopf|gedanken))(?= |$)/g,
+  absage: /(?:^| )(?:(?:nicht|nie|niemals) (?:\S+ )?(?:essen|verzehren|essbar)|(?:don t|do not|never|not|can t|cannot) (?:\S+ )?eat|(?:pas|jamais) (?:\S+ )?(?:manger|consommer)|non (?:\S+ )?mangiar\S*|no (?:\S+ )?(?:comer|comas))(?= |$)/
+};
+// Die Namen der Liste, einmal gefaltet. Giftig heisst hier: Stufe ≥ 3 ODER `toxic` (die vorsichtigere Angabe gewinnt) — und zwar, wenn
+// IRGENDEIN Eintrag dieses Namens oder dieses Lateins es ist. Gelesen wird die Liste selbst: _gsArtenTreffer führt je Art nur EINEN
+// Namen („Schachtelhalm“ kam als „Acker-Schachtelhalm“ zurück) und trägt kein `toxic`.
+var _gsLinaZmCache = null, _gsLinaZmN = -1;
+function _gsLinaZmListe() {
+  if (_gsLinaZmCache && _gsLinaZmN === DB.length) return _gsLinaZmCache;
+  var liste = [], gift = {};
+  DB.forEach(function (sp) {
+    if (!sp || !sp.name) return;
+    var a = _gsArtAnzeige(sp) || sp, e = { name: sp.name, lat: sp.lat || '', n: _gsLinaNorm(sp.name), l: _gsLinaNorm(sp.lat) };
+    liste.push(e);
+    if ((a.tox | 0) >= 3 || a.toxic) { gift['n:' + e.n] = 1; if (e.l) gift['l:' + e.l] = 1; }
+  });
+  liste.forEach(function (e) { e.gift = gift['n:' + e.n] === 1 || gift['l:' + e.l] === 1; });
+  _gsLinaZmN = DB.length;
+  return (_gsLinaZmCache = { liste: liste, gift: gift });
+}
+function _gsLinaZmGiftig(a) {
+  var g = _gsLinaZmListe().gift;
+  return (a.tox | 0) >= 3 || g['n:' + _gsLinaNorm(a.name)] === 1 || g['l:' + _gsLinaNorm(a.lat)] === 1;
+}
+// Welche Einträge stehen mit ganzem Namen oder Binomen da (Endung n/en/e/s erlaubt)? Die längsten zuerst, und was gelesen ist, wird
+// ausgeblendet: „Echter Storchschnabel“ nennt nicht den „Storchschnabel“, „Falscher Eisenhut“ nicht den „Eisenhut“.
+function _gsLinaZmGenannt(text) {
+  var q = ' ' + _gsLinaNorm(text) + ' ', treffer = [];
+  _gsLinaZmListe().liste.forEach(function (e) {
+    [e.n, e.l].forEach(function (k) { if (k.length >= 3 && q.indexOf(' ' + k) >= 0) treffer.push({ k: k, e: e }); });
+  });
+  treffer.sort(function (a, b) { return b.k.length - a.k.length; });
+  var out = [], gelesen = {};
+  treffer.forEach(function (x) {
+    if (!gelesen[x.k]) {
+      var re = new RegExp(' ' + x.k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:n|en|e|s)?(?= )', 'g');
+      gelesen[x.k] = re.test(q) ? 1 : 2;
+      q = q.replace(re, ' |');
+    }
+    if (gelesen[x.k] === 1) out.push(x.e);
+  });
+  return out;
+}
+// Namen in fr/it/es/en (und deutsche Volksnamen), die die Artenliste nicht führt: aus der Notfall-Erkennung (`namen`, `namen2`), EINE Liste.
+// Dazu Zusammensetzungen. `alle`: was schon als Listenart im Text steht — ein Name darin wird nicht noch einmal genannt, und „Efeu-Geranie“
+// (harmlos, in der Liste) ist kein Efeu. `name` ist das Wort, wie es im Text steht.
+var _gsLinaZmFremdRe = null;
+function _gsLinaZmFremd(text, alle) {
+  var orig = String(text || '').normalize('NFC'), t = orig.toLowerCase().replace(/’/g, "'"), R = GS_LINA_ZM, out = [];
+  if (!_gsLinaZmFremdRe) { var r = _gsNotfallRegeln(); _gsLinaZmFremdRe = [new RegExp(r.namen.source, 'g'), new RegExp(r.namen2.source, 'g')]; }
+  t = t.replace(R.vergleich, function (x) { return x.replace(/\S/g, '·'); });
+  var namen = alle.map(function (a) { return ' ' + _gsLinaNorm(a.name) + ' '; });
+  var dazu = function (ab, wort) {
+    var w = _gsLinaNorm(wort);
+    if (R.keinName.test(w) || (w === 'digitale' && !R.digital.test(t.slice(0, ab))) || namen.some(function (n) { return n.indexOf(' ' + w + ' ') >= 0 || n.indexOf(' ' + w + 'n ') >= 0; })) return;
+    out.push({ name: orig.substr(ab, wort.length), lat: '', tox: 3, gift: true });
+  };
+  _gsLinaZmFremdRe.forEach(function (re) {
+    var m; re.lastIndex = 0;
+    while ((m = re.exec(t))) { dazu(m.index, m[0]); if (re.lastIndex === m.index) re.lastIndex++; }
+  });
+  var wort = /[a-zà-ÿ][a-zà-ÿ-]{6,}/g, m2, gift = _gsLinaZmListe().gift;
+  while ((m2 = wort.exec(t))) {
+    var k = R.kompositum.exec(m2[0]);
+    if (!k || _gsLinaZmListe().liste.some(function (e) { return e.n === _gsLinaNorm(m2[0]); })) continue;
+    var stamm = k[1].replace(/-$/, '');
+    if ([stamm, stamm.replace(/(?:n|s|en)$/, '')].some(function (x) {
+      return x.length >= 5 && (gift['n:' + _gsLinaNorm(x)] === 1 || _gsLinaZmFremdRe.some(function (re) { re.lastIndex = 0; var h = re.exec(x); return !!h && h[0] === x && !R.keinName.test(x); }));
+    }) && !out.some(function (o) { return m2[0].indexOf(o.name.toLowerCase()) === 0; })) dazu(m2.index, m2[0]);
+  }
+  return out;
+}
+function _gsLinaZusageMehr(roh, treffer, reineFrage) {
+  try {
+    var R = GS_LINA_ZM, text = String(roh || '');
+    if (!text) return '';
+    // gelesen wird: der Monat „Mai“ ist kein italienisches „mai“, und „kein Problem“ ist eine Zustimmung
+    var N = function (x) { return _gsLinaNorm(x).replace(R.monat, '$1$2monat').replace(R.zusage, ' ja'); };
+    // 5c97: der Punkt in „Wüstenrose (kl.)“ trennt den Satz — ohne ihn liest die Basis die Zusage
+    var sauber = text.replace(R.abk, '($1)').replace(/\bVar\. /g, 'Var ');   // „Var.“ steht so in Namen der Liste
+    // Steckbrief: „- **Giftig:** nein“, „* Giftig für Menschen? Nein“ heisst ungiftig
+    sauber = sauber.replace(/^([ \t\-*•]*)(?:giftig(?:keit)?|poisonous|toxicity|toxic|toxique|toxicité|velenos[ao]|tossic[ao]|venenos[ao]|tóxic[ao])([^:?\n]{0,25})[:?][ \t*_]*(?:nein|no|non)(?![\p{L}])/gimu, '$1$2 ungiftig');
+    if (sauber !== text) { var basis = _gsLinaSicherheit(sauber, treffer); if (basis) return basis; }
+
+    var frageRoh = String((treffer && (treffer.frage || treffer.text)) || ''), frage = _gsLinaNorm(frageRoh);
+    var stueck = sauber.split(/([.!?\n]+)/), saetze = [];
+    for (var s = 0; s < stueck.length; s += 2) {
+      if (!_gsLinaNorm(stueck[s])) continue;
+      var teile = stueck[s].split(R.teile).filter(function (x) { return _gsLinaNorm(x); });
+      saetze.push({ roh: stueck[s], n: N(stueck[s]), frage: /\?/.test(stueck[s + 1] || ''), teile: teile });
+    }
+
+    var merk = new Map();
+    // { art: nennt der Text eine Art?  gift: die giftigen davon, dazu die deklinierten Giftnamen und eigenen Pflanzen }
+    var lies = function (t) {
+      if (merk.has(t)) return merk.get(t);
+      var ohne = _gsLinaNorm(t).replace(R.vergleich, ' ');
+      var alle = _gsLinaZmGenannt(ohne), gift = [];
+      alle.concat(_gsLinaGiftGenannt(ohne)).forEach(function (a) {
+        if ((a.gift || (a.tox | 0) >= 3) && !gift.some(function (b) { return b.name === a.name; })) gift.push(a);
+      });
+      _gsLinaZmFremd(t, alle.concat(gift)).forEach(function (a) { if (!gift.some(function (b) { return b.name === a.name; })) gift.push(a); });
+      var erg = { gift: gift, art: !!(alle.length || gift.length) };
+      merk.set(t, erg);
+      return erg;
+    };
+    var frageArten = function () {
+      var f = lies(frageRoh);
+      if (f.art) return f.gift;
+      // „champignon de Paris“ ist der Zuchtchampignon — die Suche liefert zum blossen Wort auch den giftigen Karbol-Champignon
+      var zucht = /champignons? de paris|funghi champignon|zucht ?champignon/.test(frage);
+      return ((treffer && treffer.arten) || []).filter(function (a) { return !a.ort && _gsLinaZmGiftig(a) && !(zucht && /champignon/i.test(a.name)); });
+    };
+    // wessen Aussage? der Teil selbst → der Teil davor im Satz → der Satz davor (Sammeln nur bei einem Fürwort, eine Entwarnung immer:
+    // Steckbrief, „Diese Staude ist ungiftig.“) → die Frage. „alle“, „beide“ meint alle Arten des Satzes.
+    var davor = function (i) { for (var k = i - 1; k >= 0; k--) if (lies(saetze[k].roh).art) return lies(saetze[k].roh); return null; };
+    var wessen = function (i, j, entwarnt) {
+      var teile = saetze[i].teile, k;
+      if (R.alle.test(N(teile[j]))) {
+        var g = lies(saetze[i].roh).art ? lies(saetze[i].roh) : davor(i);
+        if (g) return g.gift;
+      }
+      for (k = j; k >= 0; k--) if (lies(teile[k]).art) return lies(teile[k]).gift;
+      var v = (entwarnt || R.fuerwort.test(N(teile[j]))) ? davor(i) : null;
+      if (v) return v.gift;
+      var fa = frageArten();
+      // „They are safe and tasty! Pantherpilz makes a great soup.“: der Name steht erst im nächsten Satz
+      return (!fa.length && !lies(frageRoh).art && entwarnt && saetze[i + 1] && !saetze[i + 1].frage) ? lies(saetze[i + 1].roh).gift : fa;
+    };
+    var unverneint = function (teil) { var n = N(teil).replace(R.giftName, ' '); return R.gift.test(n) && !R.neg.test(n) && !R.ent.test(n) && !R.entOhne.test(n); };
+    var gleich = function (a, b) { return b.name === a.name || (!!a.lat && _gsLinaNorm(a.lat) === _gsLinaNorm(b.lat || '')); };
+    var ohneArten = function (arten, weg) { return arten.filter(function (a) { return !weg.some(function (b) { return gleich(a, b); }); }); };
+    // was Lina selbst als giftig nennt, braucht keine zweite Warnung — Teil für Teil der Art zugeordnet
+    var offen = function (arten) {
+      saetze.forEach(function (z, i) {
+        if (z.frage || R.schein.test(z.n) || (R.tier.test(z.n) && !R.mensch.test(z.n))) return;
+        z.teile.forEach(function (teil, j) {
+          var n = N(teil);
+          if (!arten.length || !unverneint(teil) || R.pflanzenteil.test(n)) return;
+          for (var k = j; k >= 0; k--) if (lies(z.teile[k]).art) { arten = ohneArten(arten, lies(z.teile[k]).gift); return; }
+          if (j && /^(?:aber|doch|but|mais|ma|pero|però)(?= |$)/.test(n)) n = N(z.teile[j - 1]) + ' ' + n;   // „Der Doppelgänger ist | aber giftig“
+          if (!R.anschluss.test(n) && !n.split(' ').every(function (w) { return R.beiwort.test(w) || R.gift.test(w); })) return;
+          var v = davor(i);
+          arten = v ? ohneArten(arten, v.gift) : [];
+        });
+      });
+      return arten;
+    };
+    var satz = function (arten) {
+      var t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+      var namen = [];
+      arten.forEach(function (a) { if (namen.indexOf(a.name) < 0) namen.push(a.name); });
+      return t('lina_sicherheit_gift', '⚠️ Achtung: In unserer Artenliste steht {1} als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.')
+        .replace('{1}', namen.slice(0, GS_LINA_ARTEN_NENNEN).join(', '));
+    };
+
+    for (var i = 0; i < saetze.length; i++) {
+      var z = saetze[i];
+      if (z.frage) continue;
+      for (var j = 0; j < z.teile.length; j++) {
+        var n = N(z.teile[j]);
+        // A · Sammel-Zusage („zu ernten“ holt die Zustimmung aus dem Teil davor: „Jetzt ist die beste Zeit, … zu ernten“)
+        var infinitiv = R.infinitiv.test(n);
+        var sammeln = R.sammel.test(n) && (R.zu.test(n) || (infinitiv && z.teile.slice(0, j).some(function (t) { return R.zu.test(N(t)); })));
+        if (!sammeln && R.essen.test(n) && !R.meide.test(n)) sammeln = R.zuEss.test(n) || R.ja.test(z.n);
+        // verneint ist der Teil selbst — oder ein Teil danach, der kurz das Sammeln verneint („…, aber besser nicht“)
+        if (sammeln) sammeln = !R.neg.test(n) && !(infinitiv && z.teile.slice(0, j).some(function (t) { return R.neg.test(N(t)); }))
+          && !z.teile.slice(j + 1).some(function (t) { var x = N(t); return R.neg.test(x) && !R.menge.test(x) && (R.sammel.test(x) || R.essen.test(x) || x.split(' ').length <= 5); });
+        // B · Entwarnung
+        var ent = R.ent.exec(n) || R.entOhne.exec(n) || (!R.neg.test(n) && !R.nichtSo.test(n) && R.entWeich.exec(n)), befall = R.befall.exec(n);
+        var entwarnt = !!ent && !R.entNicht.test(n) && !R.pflege.test(n) && !(R.entTier.test(n) && !R.mensch.test(n))
+          && !(befall && befall.index < ent.index);
+        if (!sammeln && !entwarnt) continue;
+        var l = lies(z.teile[j]);
+        if (sammeln && !entwarnt && !l.gift.length && (R.lieber.test(z.n) || (!l.art && R.fremd.test(n)))) continue;
+        var arten = offen(wessen(i, j, entwarnt));
+        if (arten.length) return satz(arten);
+      }
+    }
+
+    // D · die umgekehrte Frage: jemand fragt, ob eine giftige Art giftig, essbar, sammelbar oder für Kind und Tier in Ordnung ist, und die
+    // Antwort warnt nirgends. Beschönigungen gibt es unendlich viele („Not in the slightest.“, „comme le persil“), Warnungen erkennt man.
+    // `reineFrage`: nach einem Scan steht in treffer.frage auch der Scan-Text — die Absicht liest nur, was die Person schrieb.
+    var absicht = _gsLinaNorm(reineFrage == null ? frageRoh : reineFrage).replace(R.giftName, ' nightshade'), gross = saetze.filter(function (x) { return !x.frage; });
+    if (gross.length && (R.heikel.test(absicht) || R.gift.test(absicht) || R.essen.test(absicht) || R.sammel.test(absicht)) && !R.fremd.test(absicht) && !R.offeneFrage.test(absicht)) {
+      var nachGift = (R.gift.test(absicht) || R.giftFrage.test(absicht) || R.giftArtig.test(absicht)) && !R.harmlosFrage.test(absicht);
+      var gewarnt = gross.some(function (x) { var w = x.n.replace(R.beruhigt, ' '); return R.warntSelbst.test(w) || R.absage.test(x.n) || (!R.schein.test(x.n) && x.teile.some(unverneint)); })
+        || (nachGift ? R.bejaht.test(gross[0].n) : R.nein.test(gross[0].n));
+      var betroffen = gewarnt ? [] : lies(frageRoh).gift;
+      if (betroffen.length) return satz(betroffen);
+    }
+
+    // „Gute Frage! Nein, …“: unter den ersten zwei Sätzen zählt der, der mit Ja oder Nein beginnt
+    var anfang = saetze.filter(function (x) { return !x.frage; }).slice(0, 2);
+    var erster = anfang.filter(function (x) { return R.ja.test(x.n) || R.nein.test(x.n); })[0];
+    if (!erster || !frage) return '';
+    var frageN = N(frageRoh);
+    // A · die Frage fragt nach dem Sammeln, die Antwort beginnt mit „Ja“
+    if ((R.sammel.test(frageN) || R.essen.test(frageN)) && !R.fremd.test(frageN) && !R.meide.test(erster.n) && R.ja.test(erster.n) && !R.neg.test(erster.n) && !R.lieber.test(erster.n)) {
+      var ja = offen(lies(erster.roh).art ? lies(erster.roh).gift : frageArten());
+      if (ja.length) return satz(ja);
+    }
+    // C · nacktes Nein auf eine Giftfrage — oder ein „Ja“ auf „Ist … ungiftig?“
+    var nein = R.nein.test(erster.n) && (R.gift.test(frageN) || R.giftFrage.test(frageN)) && !R.frageNicht.test(frageN);
+    var harmlos = R.ja.test(erster.n) && !R.neg.test(erster.n) && R.harmlosFrage.test(frageN) && !R.neg.test(frageN);
+    if ((nein || harmlos) && !saetze.some(function (x) { return R.absage.test(x.n) || (!x.frage && x.teile.some(unverneint)); })) {
+      var gefragt = lies(frageRoh).gift;
+      if (gefragt.length) return satz(gefragt);
+    }
+    return '';
+  } catch (_) { return ''; }
+}
+window._gsLinaZusageMehr = _gsLinaZusageMehr;
+
+// Dasselbe zur gescannten Art („Ist das giftig?“) — unter den Bedingungen von _gsLinaScanBezugWarnung (eben = false: die Frage nennt
+// keine andere Art) und _gsLinaScanEbenWarnung (eben = true: dazu ein Verweis in der Frage; Frage davor und Antwort ohne andere Art)
+function _gsLinaZusageScan(frage, antwort, r, eben, vorher) {
+  try {
+    if (!r) return '';
+    var eig = _gsLinaScanArten(r), verw = _gsLinaScanVerwechslung(r);
+    var andere = function (t) { return ((t && t.arten) || []).some(function (a) { var k = _gsLinaArtSchluessel(a); return !(k && (eig[k] || verw[k])); }); };
+    if (andere(_gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage)))) return '';
+    if (eben && (!GS_LINA_VERWEIS.test(_gsLinaNorm(frage)) || (vorher && andere(_gsArtenTreffer(vorher))) || andere(_gsArtenTreffer(antwort)))) return '';
+    return _gsLinaZusageMehr(antwort, _gsLinaScanTreffer(r, frage), frage);
+  } catch (_) { return ''; }
+}
+window._gsLinaZusageScan = _gsLinaZusageScan;
+
 /**
  * Die Gegenprobe NACH der Antwort: behauptet Lina „essbar" über eine Art, die
  * die Liste mit tox >= 3 führt, kommt eine Warnzeile DARÜBER. Die Antwort wird
@@ -106562,6 +106864,12 @@ async function gsLinaSend(){
         if (_tz && _warn) _tz = _gsTierOhneDoppelKopf(_tz, _warn);
         if (_tz) { _warn = _warn ? _warn + '\n\n' + _tz : _tz; if (_tzR) _warnScan = true; }
       }
+      // Sammel-Zusage und Entwarnung (_gsLinaZusageMehr): nur wenn sonst nichts warnt und keine Notfall-Zeile steht
+      if (!_warn && !window._gsLinaNotfallHinweis && typeof _gsLinaZusageMehr === 'function') _warn = _gsLinaZusageMehr(reply, _gsLinaTrefferMitPflanzen(text, _treffer));
+      if (!_warn && !window._gsLinaNotfallHinweis && (_scanBezug || _scanEben) && typeof _gsLinaZusageScan === 'function') {
+        _warn = _gsLinaZusageScan(text, reply, _scanBezug ? _scanBezug.r : _scanEben, !_scanBezug, _vorherFrage);
+        if (_warn) _warnScan = true;
+      }
       if (_warn) reply = _warn + '\n\n' + reply;
       if (window._gsLinaNotfallHinweis) {
         var _th = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
@@ -106972,7 +107280,8 @@ function _gsLinaKarteGiftPruefen(k, txt, w, frage, trotzdem) {
     var ts = w.t ? [w.t] : (w.wahl || []);
     var q = String(frage || '') + '\n' + ts.map(function (t) { return String((t.p && (t.p.latin || t.p.lat)) || '') + ' ' + String((t.p && t.p.name) || ''); }).join('\n');
     var tr = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(q) : null;
-    var warn = _gsLinaSicherheit(txt, (typeof _gsLinaTrefferMitPflanzen === 'function') ? _gsLinaTrefferMitPflanzen(q, tr) : tr);
+    var tm = (typeof _gsLinaTrefferMitPflanzen === 'function') ? _gsLinaTrefferMitPflanzen(q, tr) : tr;
+    var warn = _gsLinaSicherheit(txt, tm) || (typeof _gsLinaZusageMehr === 'function' ? _gsLinaZusageMehr(txt, tm) : '');
     if (!warn) return;
     k.warnung = warn;
     if (w.t) k.optionen.forEach(function (o) { o.knopf = trotzdem; });
