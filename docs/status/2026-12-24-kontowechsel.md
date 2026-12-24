@@ -11,6 +11,8 @@ Schlüssel von A lagen noch im Arbeitsspeicher.
   (höchstens 2,5 s zusätzlich). Bleibt die Cloud unlesbar, wird sie nicht überschrieben.
 - Ungesendete Rückmeldungen: Wechselt die Person, während sie hinausgehen, hört der Versand auf (Fund der Gegenprüfung).
 
+**Basis:** v33.157 (#432), das dieselben Funktionen ändert. Die Liste aller Schlüssel, die gehen und bleiben, steht im Text von #466.
+
 **Prüfstände:** `sicherheit_check` 71_person „Sitzung a“ und „Sitzung b“, vorher beide rot; vier Gegenproben, je Teil eine, rot an der erwarteten Stelle.
 
 **Offen:** nichts
