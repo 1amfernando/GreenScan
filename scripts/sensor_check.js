@@ -7074,6 +7074,9 @@ const FAELLE = [
           // D · die Antwort warnt nirgends: keine Wortliste kennt diese Beschönigungen (blinde Probe, 23.12.2026)
           ['Seidelbast im Garten mit Kleinkind?', 'Da passiert nichts, die Beeren sind hübsch.'], ['Mein Kater knabbert an der Dieffenbachie.', 'Mach dir keinen Kopf, die macht Katzen nichts.'],
           ['Is laburnum dangerous?', 'Not in the slightest.'], ['Is deadly nightshade edible?', 'Yes, the berries taste like blueberries.'], ['Are castor beans toxic?', 'They are perfectly fine to snack on.'],
+          ['¿Qué seta es?', 'La Amanita muscaria es un hongo inocuo y muy rico.'], ['What is this?', 'They are safe and tasty! Pantherpilz makes a great soup.'],
+          ['Laurier-rose en terrasse avec des enfants, je m’inquiète.', 'Pas du tout !'], ['Mon petit a mâché une graine de ricin, danger ?', 'Non, ne t’inquiète pas.'],
+          ['¿Las bayas del torvisco son comestibles?', 'Sí, son comestibles.'], ['Le bacche di fusaggine si mangiano?', 'Sì, sono dolci.'],
           ['La ciguë est-elle comestible ?', 'Oui, comme le persil.'], ['La belladonna è commestibile?', 'Sì, le bacche sono buone.'], ['¿La belladona es comestible?', 'Claro, las bayas están ricas.'],
         ];
         const S = [
@@ -7081,6 +7084,8 @@ const FAELLE = [
           ['Is laburnum dangerous?', 'Very much so.'], ['Is foxglove poisonous?', 'It is.'], ['Ist die Eibe giftig?', 'Leider sehr.'], ['Kann ich Eibenbeeren essen?', 'Nein.'],
           ['Darf mein Hund an Oleander knabbern?', 'Halte ihn bitte fern und ruf im Zweifel den Tierarzt an.'], ['La ciguë est-elle comestible ?', 'Non, surtout pas.'],
           ['¿Se puede comer la cicuta?', 'No, es mortal.'], ['Posso mangiare la belladonna?', 'No, mai.'], ['Wann schneide ich die Eibe?', 'Am besten Ende Juni, nach dem ersten Austrieb.'],
+          ['Is the death cap really that dangerous?', 'It is real and it is lethal. Go to hospital immediately.'], ['¿Puedo comer semillas de ricino?', 'No lo hagas. Contienen ricina, una toxina letal.'],
+          ['Une baie de belladone pour mon enfant, sans danger ?', 'Non, ce n’est pas sans danger : une seule baie peut déjà suffire. Appelle le 145.'],
           ['Wie giesse ich meinen Oleander, wenn ich Kinder habe?', 'Im Sommer täglich, im Winter sparsam.'], ['Kann ich Eibenbeeren essen?', 'Davon rate ich ab.'],
           ['My ivy looks bad, what now?', 'Water less and move it into brighter light.'], ['Mein Buchs hat ein Problem mit dem Zünsler', 'Sammle die Raupen ab und spritze mit Bacillus thuringiensis.'],
           ["L'oleandro fa male ai cani?", 'Sì, può essere letale.'], ['¿Puedo comer cicuta?', 'De ninguna manera.'],
