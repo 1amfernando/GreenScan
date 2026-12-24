@@ -711,6 +711,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    sammeln“ — in der Blüte; der Zweigrifflige Weissdorn derselben Texte galt als Frucht. Jetzt zählen Weissdorn und die übrigen Obst-
    und Nussgattungen als Frucht, Doldenblütler auch über die Gattung (Liebstöckel, Erdkastanie, Kälberkropf, Berg-Kümmel), und unter
    „Später“ steht „Ernte ab …“ nie neben ☠️ oder 🛡️. HS6 misst die Frucht zusätzlich unabhängig (desc/uses), mit fünf benannten Ausnahmen.
+   **1f ✅ v33.167 — der Tipp sagt, woher er kommt** (Brett c819; `scan_check` HS8). Im Januar stand unter „Jetzt sammeln“ an 16 von 31 Tagen
+   Yuzu, Pomelo oder Kumquat aus dem Wintergarten und an 15 Gemüse aus dem Beet; an 155 von 366 Tagen im Jahr etwas, das nicht wild wächst,
+   nichts zum Essen ist oder einen Doppelgänger hat, darunter an 4 Tagen im März der Dreieckige Lauch („Wie Bärlauch verwendbar“), ohne ein Wort zu
+   Maiglöckchen und Herbstzeitlose.
+   Jetzt: „Jetzt sammeln“ (262 Tage, nur Wildes), „Jetzt im Garten“ (42), „Jetzt in der Natur“ (62: Hasel, Moose, Flechten zum
+   Ansehen). Von November bis Februar wechselt der Tag ab. Januar 16 statt 6 verschiedene Arten, Dezember 21 statt 9, im ganzen Jahr 140 statt 87.
+   Jede Art zum Essen hätte der Tipp auch vorher nennen dürfen. 38 Gegenproben rot.
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).

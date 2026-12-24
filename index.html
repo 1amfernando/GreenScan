@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.166.20261224">
+<meta name="app-version" content="33.167.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91339,6 +91339,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.167', date: '25.12.2026',
+      headline: 'Der Saison-Tipp zeigt, was es draussen wirklich gibt',
+      summary: 'Unter „Jetzt sammeln“ standen auf der Startseite im Winter Yuzu und Kumquat aus dem Wintergarten oder Nüsslisalat aus dem Beet, und das oft mehrmals pro Woche. Jetzt sagt der Tipp, woher er kommt. „Jetzt sammeln“ nennt nur noch, was bei uns wild wächst. „Jetzt im Garten“ zeigt, was im Beet reif ist. Und wenn es draussen nichts zu sammeln gibt, zeigt „Jetzt in der Natur“ etwas zum Anschauen: die blühende Hasel, ein Moos oder eine Flechte. Auch im Winter wechselt der Tipp jetzt von Tag zu Tag.',
+      user_summary: 'Der Saison-Tipp auf der Startseite zeigt auch im Winter, was es wirklich gibt.',
+      user_items: [
+        {emoji:'🌿', bold:'Jetzt sammeln:', text:' nur noch, was bei uns draussen wild wächst.'},
+        {emoji:'🥬', bold:'Jetzt im Garten:', text:' Gemüse und Kräuter, die gerade reif sind.'},
+        {emoji:'🌲', bold:'Jetzt in der Natur:', text:' im Winter auch Hasel, Moose und Flechten zum Anschauen.'},
+      ]
+  },
+  {
     v: 'v33.166', date: '24.12.2026',
       headline: 'Beim zweiten Foto siehst du, was mitgeht',
       summary: 'Nach „Zweites Foto“ bestimmt GreenScan das nächste Foto zusammen mit dem vorigen. Das stand bisher nur ein paar Sekunden da, galt aber drei Minuten. Wer in dieser Zeit eine andere Pflanze fotografierte, bekam eine Bestimmung aus beiden. Jetzt zeigt der Scanner das alte Foto, bis das neue gemacht ist. Mit „Andere Art“ nimmst du es heraus, und wenn du den Scanner verlässt, geht es auch nicht mehr mit.',
@@ -91542,17 +91553,6 @@ window.GS_RELEASES = [
       user_items: [
         {emoji:'📅', bold:'Fakten zur Woche:', text:' Holunder, Pilze und Beeren kommen dann, wenn sie draussen dran sind.'},
         {emoji:'🐝', bold:'Hornisse ist ein Tier:', text:' Die Asiatische Hornisse steht nicht mehr im Blühkalender und nicht im Pflanzenquiz. Die Warnung bleibt.'},
-      ]
-  },
-  {
-    v: 'v33.147', date: '24.12.2026',
-      headline: 'Lina versteht Notfälle auf Mundart',
-      summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen einen Notfall jetzt auch auf Mundart. „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145. Dazu kommen Haushaltsmittel („Mein Kind hat Putzmittel getrunken“), zu viele Tabletten und Sätze wie „Es geht mir schlecht nach den Pilzen“. Mundart hat keine feste Schreibweise: Erkennt Lina einen Satz nicht, ruf im Zweifel trotzdem an.',
-      user_summary: 'Schreib, wie du sprichst: Einen Notfall erkennt Lina jetzt auch auf Mundart.',
-      user_items: [
-        {emoji:'🆘', bold:'Notfall auf Mundart:', text:' „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145.'},
-        {emoji:'🧴', bold:'Auch bei Putzmitteln:', text:' „Mein Kind hat Putzmittel getrunken“ oder zu viele Tabletten bringen die Nummer ebenfalls.'},
-        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Lina erkennt nicht jeden Satz. Die 145 ist rund um die Uhr da.'},
       ]
   },
 ];
@@ -91765,7 +91765,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.166';
+var GS_VERSION = 'v33.167';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
