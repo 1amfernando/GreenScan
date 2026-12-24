@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-24-33b91b20",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "03:02:31",
+  "von": "sitzung/lokal/n2",
+  "stand": "v33.150",
+  "titel": "erledigt: Saison-Mitteilung: gsInitSmartNotifications schickt „<Art> hat jetzt Saison!“ aus der alten weichen Regel — giftig, geschützt, Doldenblütler und Pilz…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.150",
+  "geschwister": "gesucht: jede Stelle, die eine Art nach dem Saisonmonat vorschlaegt (_gsSaisonTippWahl, Math.random ueber DB) → 2 Anzeigen (Karte „Jetzt sammeln“ und die Mitteilung), beide rufen _gsSaisonTippWahl. Fall: scan_check HS7.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-76a4"
+    }
+  ]
+}

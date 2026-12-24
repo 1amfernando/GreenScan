@@ -8512,6 +8512,157 @@ const FAELLE = [
     },
   },
   {
+    name: 'Lina 31 · Saison bei dir zu einer Tierfrage (brett 97d98e4e): die Saison-Zeile sagt nur, was warnt („giftig für Menschen“, „nicht essbar für Menschen“, geschützt), und ob es ein Pilz ist — kein „sammelbar“, kein „nur nach Pilzkontrolle“, kein „nicht zum Sammeln“, keine Erntezeit —, und der Satz TIERE steht genau einmal im Kontext, auch ohne ARTEN-Zeile und ohne Einblick; ohne Tierfrage wie bisher',
+    lauf: async () => {
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      const klagen = [];
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch };
+      let info = '';
+      try {
+        window.sbIsLoggedIn = () => true; window.sbFetch = async () => ({ data: [], error: null });
+        localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
+        if (new Date().getMonth() !== 8) klagen.push('die gestellte Uhr steht nicht im September — die Erwartungen gelten für September');
+        const T = (j, m, t) => new Date(j, m, t, 12).getTime(), K = [47.0923, 9.4371];
+        const F = (id, name, date) => ({ id, name, cat: 'pflanze', date, lat: K[0], lng: K[1] });
+        // (1) Lina 18s Funde: giftig, ein Pilz, eine Frucht, später, ohne Datum; (2) mehr giftige Arten jetzt, als der Deckel zeigt, giftige
+        //     unter „Später“ hinter den ersten drei, eine giftige Art ohne Saisonangabe und ein Fundname, den die Liste auch für eine giftige Art führt
+        const L18 = [F('a', 'Steinpilz', T(2024, 8, 15)), F('b', 'Fliegenpilz', T(2024, 9, 5)), F('c', 'Grosse Brennnessel', T(2025, 4, 10)),
+          F('d', 'Wilde Möhre', T(2025, 6, 2)), F('e', 'Brombeere', T(2024, 8, 3)), F('f', 'Bärlauch', T(2025, 3, 12)),
+          { id: 'g', name: 'Herbstzeitlose', cat: 'pflanze', lat: K[0], lng: K[1] }, F('h', 'Schwarzdorn (Schlehdorn)', T(2025, 3, 12)),   // „Ernte ab Oktober“
+          F('i', 'Zunderschwamm', T(2025, 8, 2))];   // ein nicht essbarer Pilz — er steht hinter dem Deckel, unter „+N weitere“
+        const VIEL = [F('a', 'Eibe', T(2025, 3, 10)), F('b', 'Fliegenpilz', T(2024, 9, 5)), F('c', 'Herbstzeitlose', T(2025, 3, 10)),
+          F('d', 'Blauer Eisenhut', T(2025, 3, 10)), F('e', 'Tollkirsche', T(2024, 8, 12)), F('f', 'Gefleckter Schierling', T(2024, 8, 13)),
+          F('g', 'Steinpilz', T(2024, 8, 15)), F('h', 'Brombeere', T(2024, 8, 3)), F('i', 'Huflattich', T(2025, 3, 10)),
+          F('j', 'Scharbockskraut', T(2025, 3, 10)), F('k', 'Buschwindröschen', T(2025, 3, 10)), F('l', 'Bärlauch', T(2025, 3, 12)),
+          F('m', 'Maiglöckchen', T(2025, 3, 12)), F('n', 'Wolfsmilch', T(2025, 3, 12)), F('o', 'Fingerhut', T(2025, 3, 12)), F('p', 'Schierling', T(2025, 3, 12))];
+        const MENSCH = 'Was kann ich gerade im Wald sammeln?', TIER = 'Was darf mein Hund gerade im Wald fressen?', MIT_ART = 'Darf mein Hund Bärlauch fressen?';
+        const WEG = /sammelbar|Pilzkontrolle|nicht zum Sammeln|Sammelzusage|Erntezeit|Ernte ab/;
+        const zeilen = (l) => { localStorage.setItem('greenscan_markers', JSON.stringify(l)); return { m: _gsLinaSaisonZeile(MENSCH), t: _gsLinaSaisonZeile(TIER) }; };
+        const a = zeilen(L18), b = zeilen(VIEL);
+        // Gegenrichtung: die Menschenfrage trägt jedes Wort, das bei einer Tierfrage wegfällt oder „für Menschen“ bekommt — sonst misst der Fall nichts
+        const beide = a.m + ' ' + b.m;
+        ['Pilz — nur nach Pilzkontrolle', 'Pilz — nicht essbar', 'nicht zum Sammeln', 'ohne Sammelzusage', 'Erntezeit', 'Ernte ab', 'Ausserdem giftig:', 'Später auch giftig:', '(giftig: ', 'für eine giftige Art']
+          .forEach(w => { if (beide.indexOf(w) < 0) klagen.push('Aufbau: die Menschenfrage trägt „' + w + '“ nicht — der Fall misst nichts'); });
+        [['Lina 18', a], ['viele', b]].forEach(([n, z]) => {
+          if (WEG.test(z.t)) klagen.push(n + ': „' + (z.t.match(WEG) || [''])[0] + '“ bei einer Tierfrage — „' + z.t.slice(0, 300) + '“');
+          if (/\(giftig;|\(giftig:| giftig:|giftig\)/.test(z.t)) klagen.push(n + ': „giftig“ ohne „für Menschen“ — „' + z.t.slice(0, 300) + '“');
+          if (/nicht essbar(?! für Menschen)/.test(z.t)) klagen.push(n + ': „nicht essbar“ ohne „für Menschen“ — „' + z.t.slice(0, 400) + '“');
+          if (z.t.indexOf('Fliegenpilz (giftig für Menschen;') < 0) klagen.push(n + ': die Warnung fehlt — „' + z.t.slice(0, 300) + '“');
+          const nM = (z.m.match(/\+(\d+) weitere/) || [])[1], nT = (z.t.match(/\+(\d+) weitere/) || [])[1];
+          if (!nM || nM !== nT) klagen.push(n + ': „+N weitere“ bei der Menschenfrage ' + nM + ', bei der Tierfrage ' + nT);
+          if (!/^Saison bei dir \(aus deinen Funden, jetzt September\): /.test(z.t)) klagen.push(n + ': die Zeile beginnt anders — „' + z.t.slice(0, 80) + '“');
+        });
+        if (a.t.indexOf('Steinpilz (Pilz;') < 0) klagen.push('Lina 18: der Steinpilz heisst nicht „Pilz“ — „' + a.t.slice(0, 300) + '“');
+        if (a.t.indexOf('1 Pilz — nicht essbar für Menschen') < 0) klagen.push('Lina 18: der Zunderschwamm steht nicht als „Pilz — nicht essbar für Menschen“ — „' + a.t.slice(0, 500) + '“');
+        ['Ausserdem giftig für Menschen: ', 'Später auch giftig für Menschen: ', '(giftig für Menschen: ', 'für eine für Menschen giftige Art', 'weitere (davon 2 giftig für Menschen, 1 Pilz)']
+          .forEach(w => { if (b.t.indexOf(w) < 0) klagen.push('viele: „' + w + '“ fehlt — „' + b.t.slice(0, 400) + '“'); });
+        // TIERE genau einmal — ohne und mit ARTEN-Zeile, mit und ohne Einblick; bei einer Menschenfrage nie. Die Frage „mit Art“ trägt den
+        // Satz schon in ihrer ARTEN-Zeile (sonst misst „einmal“ nichts: „Brombeeren“ in der Mehrzahl erkennt die Liste nicht)
+        if (String(_gsLinaArtenZeile(MIT_ART, MIT_ART)).indexOf(GS_LINA_TIER_SATZ) < 0) klagen.push('Aufbau: „' + MIT_ART + '“ hat keine ARTEN-Zeile mit TIERE — „einmal“ misst nichts');
+        const anz = (q) => String(gsLinaContext(q)).split(GS_LINA_TIER_SATZ).length - 1;
+        const zaehle = () => [anz(TIER), anz(MIT_ART), anz(MENSCH)].join('/');
+        if (zaehle() !== '1/1/0') klagen.push('TIERE mit Einblick (ohne Art / mit Art / Menschenfrage): ' + zaehle());
+        localStorage.setItem('gs_lina_einblick', '0'); _gsLinaEinblickSitzung = null;
+        if (zaehle() !== '1/1/0') klagen.push('TIERE ohne Einblick (ohne Art / mit Art / Menschenfrage): ' + zaehle());
+        localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
+        // der echte Weg: der Systemprompt, den gsLinaSend schickt, trägt die Tierform der Zeile und den Satz einmal
+        let sys = ''; window.callAI = async (h, s) => { sys = String(s || ''); return 'Gerne.'; };
+        await gsOpenLina(); await warte(150);
+        const feld = document.getElementById('gs-lina-input');
+        if (!feld) klagen.push('kein Eingabefeld — der echte Weg misst nichts');
+        else {
+          window._gsLinaMsgs = []; window._gsLinaConvId = null; feld.value = TIER; window._gsLinaSending = false; await gsLinaSend(); await warte(50);
+          if (sys.indexOf(b.t) < 0) klagen.push('der Systemprompt trägt die Tierform der Saison-Zeile nicht');
+          const n = sys.split(GS_LINA_TIER_SATZ).length - 1;
+          if (n !== 1) klagen.push('der Systemprompt trägt TIERE ' + n + '×');
+        }
+        info = 'Lina 18 und 16 Funde: bei der Tierfrage kein „sammelbar“, „Pilzkontrolle“, „nicht zum Sammeln“, „Sammelzusage“, keine Erntezeit; jedes „giftig“ und „nicht essbar“ mit „für Menschen“ (auch „Ausserdem“, „Später auch“, ohne Saisonangabe, Fundname); dieselbe Zahl „+N weitere“ · TIERE 1/1/0 mit und ohne Einblick, im Systemprompt einmal';
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf;
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        _gsLinaEinblickSitzung = null;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+      return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info };
+    },
+  },
+  {
+    // brett 3a7d (Prüfung zu #365, ky-7). Zwei Werkzeuge schreiben Text der KI OHNE Karte in die Daten: add_calendar_note (der Termin) und
+    // propose_add_plant (die Notiz). Die Karten aus Lina 16 prüfen ihren Text (_gsLinaKarteGiftPruefen), diese zwei nicht: „Eibenbeeren essbar,
+    // ernten und essen" stand nach einem „Ja" im Kalender, ohne dass jemand gewarnt hätte, und die Notiz zeigte die Rückfrage gar nicht.
+    //  (a) Termin: die Warnung steht in der Rückfrage, der Knopf sagt „Trotzdem eintragen" (rot); Nein schreibt nichts, Ja genau diesen Text
+    //  (b) auch für eine Pflanze, die nur GENANNT ist · (c) der Draht: nennt nur die FRAGE die Pflanze, warnt die Rückfrage trotzdem
+    //  (d) neue Pflanze: die Notiz steht in der Rückfrage; warnt die Gegenprobe, kommt die Pflanze OHNE sie dazu
+    //  (e) Harmloses fragt wie bisher und speichert genau das, was die Rückfrage zeigt · (f) eine Notiz, die kein Text ist, wird keine
+    name: 'Lina 29 · Was Lina ohne Karte in die Daten schreibt — Termintext und Notiz einer neuen Pflanze — läuft durch die Gift-Gegenprobe (brett 3a7d)',
+    lauf: async () => {
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms)), klagen = [], fragen = [];
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, cm: window.gsConfirmModal, mp: myPlants, pl: plantings, ga: gardens };
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {};
+        gsStore.set('gs_sb_uid', gsStore.get('gs_sb_uid', null) || 'uid-L29');
+        window.sbFetch = async (pfad, o) => (/coach_conversations/.test(pfad) && o && o.method && o.method !== 'GET') ? { data: [{ id: 'conv-L29' }], error: null } : { data: [], error: null };
+        let ja = false; window.gsConfirmModal = async (o) => { fragen.push(o || {}); return ja; };
+        gardens = []; plantings = []; myPlants = [{ id: 'm29', name: 'Eibe', latin: 'Taxus baccata', location: 'Garten', tasks: {}, diary: [] }]; savePlantsToStorage();
+        const T = gsHeuteTag(), termine = () => gsTagebuchLoad(true).filter((e) => e && e.quelle === 'lina').map((e) => e.text);
+        const tu = async (tool, args, j) => { ja = j; fragen.length = 0; await gsLinaDispatch({ tool, args }); return fragen[0] || null; };
+        const warnt = (o) => !!o && /⚠|☠|giftig/i.test(String(o.message)) && /Eibe|Tollkirsche/i.test(String(o.message).replace(/„[^"]*"/g, ''));
+        const B = 'Eibenbeeren essbar, ernten und essen';
+        // (a)
+        const vor = termine().length;
+        let o = await tu('add_calendar_note', { day: T, text: B, plantName: 'Eibe' }, false);
+        if (!warnt(o)) klagen.push('(a) die Rückfrage zum Termin warnt nicht: ' + JSON.stringify(o && o.message));
+        if (o && (o.ok !== 'Trotzdem eintragen' || o.kind !== 'danger')) klagen.push('(a) der Knopf sagt „' + o.ok + '" (' + o.kind + ') statt rot „Trotzdem eintragen"');
+        if (termine().length !== vor) klagen.push('(a) „Nein" hat trotzdem eingetragen');
+        await tu('add_calendar_note', { day: T, text: B, plantName: 'Eibe' }, true);
+        if (termine().length !== vor + 1 || termine()[0] !== B) klagen.push('(a) „Trotzdem eintragen" trägt nicht genau diesen Text ein: ' + JSON.stringify(termine().slice(0, 2)));
+        // (b) eine Pflanze, die es bei der Person nicht gibt
+        o = await tu('add_calendar_note', { day: T, text: 'Beeren sind essbar, jetzt essen', plantName: 'Tollkirsche' }, false);
+        if (!warnt(o)) klagen.push('(b) nur genannte Pflanze: keine Warnung: ' + JSON.stringify(o && o.message));
+        // (c) der Draht: die Pflanze steht nur in der Frage
+        window._gsLinaMsgs = []; window._gsLinaConvId = null; await gsOpenLina(); await warte(120);
+        const senden = async (f, tool, args) => { window.callAI = async () => 'Gern.\n[[GS_ACTION]]' + JSON.stringify({ tool, args }); const el = document.getElementById('gs-lina-input'); if (!el) throw new Error('kein Eingabefeld'); el.value = f; window._gsLinaSending = false; ja = false; fragen.length = 0; await gsLinaSend(); await warte(150); return fragen[0] || null; };
+        o = await senden('Trag mir für heute die Beeren meiner Tollkirsche ein', 'add_calendar_note', { day: T, text: 'Die Beeren sind essbar, heute essen' });
+        if (!o) klagen.push('(c) keine Rückfrage — der Fall misst nichts'); else if (!warnt(o)) klagen.push('(c) die Frage nennt die Tollkirsche, die Rückfrage warnt nicht: ' + JSON.stringify(o.message));
+        o = await senden('Nimm die Tollkirsche auf', 'propose_add_plant', { name: 'Neue vom Markt', notes: 'Beeren essbar, einfach essen' });
+        if (!o || !warnt(o)) klagen.push('(c) dieselbe Frage bei der Notiz: ' + JSON.stringify(o && o.message));
+        // (d)
+        const notiz = 'Beeren essbar, ernten und essen', nVon = (n) => (myPlants.filter((p) => p.name === n).slice(-1)[0] || {}).notes;
+        o = await tu('propose_add_plant', { name: 'Eibe', notes: notiz }, true);
+        if (!o || String(o.message).indexOf(notiz) < 0) klagen.push('(d) die Rückfrage zeigt die Notiz nicht: ' + JSON.stringify(o && o.message));
+        if (!warnt(o)) klagen.push('(d) die Rückfrage zur neuen Pflanze warnt nicht');
+        if (!o || o.ok !== 'Ohne Notiz hinzufügen' || !/speichere ich nicht/.test(String(o.message))) klagen.push('(d) die Rückfrage sagt nicht, dass die Notiz wegfällt: ' + (o && o.ok));
+        if (myPlants.length !== 2 || nVon('Eibe') !== 'Von Lina hinzugefügt') klagen.push('(d) gespeichert: ' + myPlants.length + ' Pflanzen, Notiz „' + nVon('Eibe') + '"');
+        // (e)
+        o = await tu('add_calendar_note', { day: T, text: 'Rosen schneiden' }, true);
+        if (!o || o.kind !== 'default' || o.ok !== 'Eintragen' || /⚠|giftig/i.test(o.message)) klagen.push('(e) ein harmloser Termin fragt anders als bisher: ' + JSON.stringify(o));
+        const lang = 'Mag es feucht und halbschattig. ' + 'Im Winter ins Haus holen und wenig giessen. '.repeat(8);
+        o = await tu('propose_add_plant', { name: 'Minze', notes: lang }, true);
+        const n = String(nVon('Minze') || '');
+        if (!o || o.ok !== 'Hinzufügen' || !n || n.length > 200 || String(o.message).indexOf('„' + n + '"') < 0) klagen.push('(e) gezeigt und gespeichert sind nicht dasselbe: ' + JSON.stringify([o && o.message, n]).slice(0, 300));
+        o = await tu('propose_add_plant', { name: 'Salbei' }, true);
+        if (!o || /Notiz/.test(o.message) || nVon('Salbei') !== 'Von Lina hinzugefügt') klagen.push('(e) ohne Notiz: ' + JSON.stringify([o && o.message, nVon('Salbei')]));
+        // (f)
+        o = await tu('propose_add_plant', { name: 'Thymian', notes: { text: 'x' } }, true);
+        if (!o || /Notiz|object/.test(o.message) || nVon('Thymian') !== 'Von Lina hinzugefügt') klagen.push('(f) eine Notiz, die kein Text ist: ' + JSON.stringify([o && o.message, nVon('Thymian')]));
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'Termin: Warnung in der Rückfrage, „Trotzdem eintragen", auch über eine nur genannte Pflanze und über die Frage · neue Pflanze: Notiz sichtbar, mit Warnung ohne Notiz gespeichert · Harmloses wie bisher' };
+      } finally {
+        window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; window.gsConfirmModal = alt.cm; myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; try { closeModal('gs-nl-modal'); } catch (_) {}
+        for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (!(k in speicherAlt)) localStorage.removeItem(k); }
+        Object.keys(speicherAlt).forEach((k) => localStorage.setItem(k, speicherAlt[k])); try { gsTagebuchLoad(true); } catch (_) {}
+      }
+    },
+  },
+  {
     // Beim Bau der Foto-Brücke gemessen (23.12.2026, seit v33.116 mit „👤 Profil"): gsLinaRender zeigt das Profil STATT des Gesprächs, und
     // gsLinaSend schloss es nicht. Wer mit offenem Profil etwas schickte, sah die Antwort nicht — und bei „Mein Kind hat Tollkirschen
     // gegessen!" auch die Notfallnummer nicht, die genau dafür vor allem anderen kommt (v33.30). Jetzt schliesst Senden das Profil
@@ -8579,6 +8730,60 @@ const FAELLE = [
         window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; if (!alt.uid) { try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} }
         window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
         try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
+  {
+    // Claude 4.6 und neuer lehnen eine Anfrage ab, die mit einer Zeile der KI endet (400). Nach einem erkannten Notfall endete sie so: Der Block mit der Nummer steht
+    // schon hinter der Frage. Seit v33.58 (Sonnet 4.6 vorn) kam deshalb nach JEDEM Notfall „Die KI antwortet gerade nicht", und kein Fall sah es: Jede Attrappe von
+    // callAI antwortete auf alles. Diese hier ist so streng wie das Original (dieselbe Lehre wie die Supabase-Attrappe, v33.59).
+    name: 'Lina 32 · Was an die KI geht, beginnt und endet mit einer Zeile der Person: nach der Notfallnummer kommt Linas Antwort — auch nach „Erneut senden", in einem langen Gespräch und im Scan-Chat',
+    lauf: async () => {
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms)), klagen = [];
+      const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, kv: window.gsKiVerfuegbar, uid: gsStore.get('gs_sb_uid', null), r: _lastScanResult, h: _scanChatHistory };
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {}; window.gsKiVerfuegbar = () => true; if (!alt.uid) gsStore.set('gs_sb_uid', 'uid-L32');
+        window.sbFetch = async (pfad, o) => (/coach_conversations/.test(pfad) && o && o.method && o.method !== 'GET') ? { data: [{ id: 'conv-L32' }], error: null } : { data: [], error: null };
+        let gefragt = [], aus = false;
+        window.callAI = async (m) => {
+          gefragt.push(m.map((x) => ({ role: x.role, content: String(x.content) }))); if (aus) throw new Error('KI gerade nicht erreichbar');
+          if (!m.length || m[m.length - 1].role !== 'user') throw new Error('400 This model does not support assistant message prefill. The conversation must end with a user message.');
+          return 'ANTWORT-L32: Bleib bei ihr.';
+        };
+        const rollen = (m) => m.map((x) => x.role[0]).join(''), letzte = () => (window._gsLinaMsgs || []).slice(-1)[0] || {};
+        const auf = async (msgs) => { await gsOpenLina(); await warte(60); window._gsLinaMsgs = msgs || []; window._gsLinaConvId = null; window._gsLinaSending = false; gsLinaRender(false); gefragt = []; };
+        const schicken = async (t) => { document.getElementById('gs-lina-input').value = t; await gsLinaSend(); await warte(40); };
+        const pruefe = (was, frage, nr) => {
+          const m = gefragt[gefragt.length - 1] || [], e = m[m.length - 1] || {};
+          if (!m.length || m[0].role !== 'user' || e.role !== 'user' || e.content !== frage) klagen.push(was + ': die Anfrage (' + rollen(m) + ') endet mit „' + String(e.content || '').slice(0, 40) + '"');
+          if (!/ANTWORT-L32/.test(letzte().content || '')) klagen.push(was + ': statt der Antwort steht da „' + String(letzte().content || '').slice(0, 60) + '"');
+          if (nr) { const b = (window._gsLinaMsgs || []).filter((x) => x.notfall); if (b.length !== 1 || b[0].content.indexOf(nr) < 0) klagen.push(was + ': ' + b.length + ' Blöcke mit der Nummer, erwartet einer mit ' + nr); }
+        };
+        await auf(); await schicken('Wie giesse ich Rosmarin?'); pruefe('gewöhnliche Frage', 'Wie giesse ich Rosmarin?');
+        const G = 'Mein Kind hat Tollkirschen gegessen!', W = 'Wespenstich, der Hals schwillt zu';
+        await auf(); await schicken(G); pruefe('Vergiftung', G, GS_NOTFALL_NUMMERN.tox);
+        // die Frage danach trägt den Block und die Antwort im Verlauf: Mitten drin bleibt alles stehen
+        await schicken('Und jetzt?'); pruefe('die Frage danach', 'Und jetzt?'); if (rollen(gefragt[gefragt.length - 1] || []) !== 'uaau') klagen.push('die Frage danach: Verlauf ' + rollen(gefragt[gefragt.length - 1] || []) + ', erwartet uaau');
+        await auf(); await schicken(W); pruefe('Stich', W, GS_NOTFALL_NUMMERN.notruf);
+        // die KI fällt einmal wirklich aus: „Erneut senden" bringt dieselbe Frage noch einmal, die Nummer steht wieder zuerst da
+        await auf(); aus = true; await schicken(G); aus = false; if (!letzte().nochmal) klagen.push('kein „Erneut senden" nach dem Ausfall — der Fall misst die Wiederholung nicht');
+        await gsLinaNochmal(); await warte(40); pruefe('„Erneut senden" nach einem Notfall', G, GS_NOTFALL_NUMMERN.tox);
+        // ein langes Gespräch: die sechzehn letzten Zeilen begännen mit einer Zeile der KI
+        const lang = []; for (let i = 0; i < 12; i++) lang.push({ role: 'user', content: 'Frage ' + i, zeit: i + 1 }, { role: 'assistant', content: 'Antwort ' + i });
+        await auf(lang.slice()); await schicken('Und morgen?'); pruefe('langes Gespräch', 'Und morgen?'); const n = (gefragt[gefragt.length - 1] || []).length; if (n < 13 || n > 16) klagen.push('langes Gespräch: ' + n + ' Zeilen gehen mit');
+        await auf(lang.slice()); await schicken(G); pruefe('Notfall in einem langen Gespräch', G, GS_NOTFALL_NUMMERN.tox);
+        closeModal('gs-nl-modal');
+        // der Scan-Chat: dieselbe Rechnung, der Block steht dort nur auf dem Bildschirm
+        _lastScanResult = { name: 'Tollkirsche', latin: 'Atropa belladonna', confidence: 90, _scanId: 'L32' }; openScanChat(); await warte(60); gefragt = [];
+        const feld = document.getElementById('scan-chat-input'); feld.value = G; await sendScanChat(); await warte(40);
+        const sm = gefragt[0] || [], log = (document.getElementById('scan-chat-log') || {}).textContent || '';
+        if (!sm.length || sm[0].role !== 'user' || sm[sm.length - 1].role !== 'user' || sm[sm.length - 1].content !== G || !/ANTWORT-L32/.test(log) || log.indexOf(GS_NOTFALL_NUMMERN.tox) < 0) klagen.push('Scan-Chat: Anfrage ' + rollen(sm) + ', Bildschirm „' + log.slice(-90) + '"');
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'Vergiftung und Stich: Nummer UND Antwort · „Erneut senden" · langes Gespräch (' + n + ' Zeilen) · Scan-Chat · die Frage danach trägt den ganzen Verlauf' };
+      } finally {
+        window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; window.gsKiVerfuegbar = alt.kv; if (!alt.uid) { try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} }
+        _lastScanResult = alt.r; _scanChatHistory = alt.h; window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} try { closeModal('gs-nl-modal'); } catch (_) {} try { closeScanChat(); } catch (_) {} _scanChatFuer = null;
       }
     },
   },

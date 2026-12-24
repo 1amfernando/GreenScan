@@ -139,6 +139,9 @@ Tagebuch in `CLAUDE.md`.
    (`_shared/modelle.mjs`); die Antwort liest `_gsAiText(data)`, nie
    `content[0].text`; ein neues Modell braucht seinen Zusatz (`modellZusatz` /
    `_gsModellZusatz`) — Sonnet 5.5 und 5 denken sonst von sich aus nach (v33.58).
+   Ein Verlauf geht durch `_gsKiVerlauf` und endet mit einer Zeile der PERSON:
+   Claude 4.6 und neuer lehnen ihn sonst ab (400) — nach jeder Notfallnummer
+   blieb Lina darum stumm (v33.151).
    Serverseitig steht seit v33.59 vor jeder KI-Edge-Function dasselbe Tor
    (`kiTor` in `_shared/ki_tor.mjs`, Grenzen in `KI_GRENZEN`): Plan mit dem
    Token der Person, Reservierung VOR dem Aufruf, Rueckgabe, wenn der Anbieter

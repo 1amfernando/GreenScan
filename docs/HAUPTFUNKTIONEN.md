@@ -534,6 +534,42 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Verlauf durch die Sprachschicht; Linas Scan-Zeile bleibt deutsch. Auf Deutsch bleibt der Wortlaut; der Verlauf
     behält seine drei Stufenwörter (brett 852d bleibt offen). 15 Gegenproben rot. Die neuen Sätze
     erscheinen erst übersetzt, wenn Fernando im Admin-Panel „Übersetzungen“ bestellt; bis dahin stehen sie deutsch da wie bisher.
+20w. ✅ v33.150 — „Saison bei dir“ zu einer Tierfrage nur mit dem, was warnt; der Satz TIERE einmal (brett 97d98e4e; `sensor_check`
+    „Lina 31“) — **„Was darf mein Hund gerade im Wald fressen?“ bekam „Löwenzahn (sammelbar; …)“ und „Steinpilz (Pilz — nur nach
+    Pilzkontrolle; …)“ mit**, Marken für Menschen, und ohne Artnamen in der Frage keinen Satz, dass die Liste für Menschen gilt. Jetzt nennt die
+    Zeile bei einer Tierfrage nur „giftig für Menschen“, „Pilz — nicht essbar für Menschen“, geschützt und „Pilz“, ohne Erntezeit, und TIERE
+    steht einmal im Kontext, mit und ohne Einblick. Menschenfragen Seite an Seite gleich (6'300 von 6'300, nach „Lina fragen“ 526 von 526).
+    15 Gegenproben rot.
+20x. ✅ v33.150 — die wöchentliche Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ (brett 76a4; `scan_check` HS7) —
+    **sie nahm jede essbare Art, deren Saison-Text den Monat enthielt**: 17 von 60 Möglichkeiten waren Pilz, Doldenblütler, geschützt oder trugen
+    eine Giftstufe, im November alle fünf Pilze; auf Französisch kam sie nur im Mai. Jetzt fragt sie `_gsSaisonTippWahl()` wie die Karte; ohne
+    sammelbare Art schweigt sie, und ein Tipp öffnet die Art. Die Karte ist an 372 Tagen dieselbe. 8 Gegenproben rot.
+20y. ✅ v33.150 — was Lina ohne Karte in die Daten schreibt, läuft durch die Gift-Gegenprobe (brett 3a7d; `sensor_check` „Lina 29“) —
+    **„Eibenbeeren essbar, ernten und essen“ stand nach einem „Ja“ ohne Warnung im Kalender**, und die Notiz einer neuen Pflanze zeigte die
+    Rückfrage gar nicht. Jetzt steht die Warnung in der Rückfrage („Trotzdem eintragen“, rot), auch für eine nur genannte Pflanze und wenn
+    nur die Frage sie nennt; eine neue Pflanze kommt bei einer Warnung ohne Linas Notiz dazu. `_gsLinaSicherheit` ist unverändert.
+    9 Gegenproben rot.
+20v3. ✅ v33.151 — Stich und Biss, Mundart in jeder Schreibweise (`scan_check` N1f, N1g) — **„Wespenstich, der Hals schwillt zu“ brachte keine Nummer**,
+    und wo eine kam, war es die 145 für Vergiftungen. Jetzt steht der Notruf 144 da, beim Tier die Tierarztpraxis: Wespe, Biene, Hornisse, Bremse, Zecke
+    und Schlange, in fünf Sprachen und auf Mundart. Gemessen: 780 Zellen Stich × Anzeichen, alle dringend (vorher 202); 3'680 Gartensätze mit Insekt und
+    333 harmlose Sätze bleiben still. Neue Sätze, vor dem Messen geschrieben: 86 von 131 dringend, vorher 25. Dazu Mundart über den Klang (78 fremde Sätze,
+    die still waren, alle dringend), Rauch und Gas, Medikamente, Knopfbatterien, Putzmittel auf der Haut. Gegen v33.147 ist kein Satz leiser (117'442).
+    46 Gegenproben rot. Offen: Das Notfall-Fenster aus der Menü-Suche nennt weiter die 145 zuerst.
+    Vor dem Merge nachgebessert: „Körbli“ klang wie „chörble“ (erbrechen). Rund 20'700 Wörter aus Alltag, Artenliste und Wochenfakten sind jetzt dagegen gehalten,
+    keines wird ein anderes; 102 harmlose Mundart-Sätze mehr, 8 weitere Gegenproben rot.
+20v4. ✅ v33.151 — Nach der Notfallnummer kommt wieder Linas Antwort (`sensor_check` „Lina 32“) — bei jedem erkannten Notfall stand unter der Nummer
+    „⚠️ Die KI antwortet gerade nicht“. Der Block mit der Nummer steht im Gespräch hinter der Frage, die Anfrage endete also mit einer Zeile der KI, und Claude
+    4.6 und neuer lehnen das ab (400). Seit v33.58 (11.11.2026) so, von keinem Prüfstand bemerkt: Jede Attrappe der KI antwortete auf alles. Jetzt gibt es eine
+    Rechnung für Lina und den Scan-Chat (`_gsKiVerlauf`): Was an die KI geht, beginnt und endet mit einer Zeile der Person.
+20v5. ✅ v33.151 — „Hey GreenScan“ kennt den Notfall (`scan_check` N1h) — auf „Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht“ las der Sprachmodus
+    die **Gartenaufgaben des Monats** vor („Pflanz…“ und „jetzt“ genügten), und „Ja, Maiglöckchen kannst du essen“ ohne ein Wort der Warnung. Jetzt kommt der
+    Notfall zuerst und ohne KI: derselbe Satz wie in Lina, die Nummern zum Antippen, vorgelesen Ziffer für Ziffer. Die Antwort der KI geht durch dieselben Prüfungen
+    wie in den Chats (`_gsAntwortWarnung`), steht ganz da statt nach 140 Zeichen abgeschnitten, und Gartenaufgaben gibt es nur auf eine Saison-Frage, zum gefragten
+    Monat. 15 Gegenproben rot. N1h führt die Liste aller 23 Funktionen, die die KI fragen.
+20v6. ✅ v33.152 — Die KI darf einen Notfall melden (`scan_check` NM1–NM9) — die Regeln erkennen von neuen, frei geschriebenen Stich-Sätzen rund zwei Drittel. Beginnt die
+    Antwort der KI mit `[[NOTFALL]]`, stellt die App denselben Block davor wie bei einem erkannten Notfall: in Lina, im Scan-Chat und im Sprachmodus. Die Marke steht nie
+    auf dem Bildschirm und in keinem Speicher (je Weg ein Fall). Eine Wand im Code hält sie bei blossen Fragen und Sätzen über eine Pflanze zurück; kein bekannter Notfall
+    bleibt daran hängen. 63 Gegenproben rot. Offen: ob die echte KI sie setzt — Fernando probiert sechs Sätze.
 
 ## Offen — Suche
 
