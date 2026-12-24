@@ -21552,7 +21552,7 @@ function gsCheckWaterNeeded() {
 
 // ══ ÄHNLICHE ARTEN ═══════════════════════════════════════════
 function gsFindSimilar(sp, count) {
-  if (!DB || !sp) return [];
+  if (!DB || !sp || sp.cat === 'tier') return [];   // zur Hornisse stand hier sonst „Geissblatt“
   count = count || 4;
   var scored = [];
   DB.forEach(function(s) {

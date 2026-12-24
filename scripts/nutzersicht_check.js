@@ -1084,6 +1084,8 @@ const FAELLE = [
       if (gsBlueht(h)) f.push('sie „blüht" im Blühkalender');
       if (_gsQuizArt(h)) f.push('sie ist eine Quizfrage');
       if (gsGetSpeciesLight(h)) f.push('sie hat einen Lichtbedarf');
+      if (gsFindSimilar(h, 4).length) f.push('als ähnliche Art steht eine Pflanze da: ' + gsFindSimilar(h, 4)[0].name);
+      if (!gsFindSimilar(pfl, 4).length) f.push('die Vergleichspflanze hat keine ähnlichen Arten mehr');
       if (!gsGetSpeciesLight(pfl)) f.push('die Vergleichspflanze ' + pfl.name + ' hat keinen Lichtbedarf mehr');
       if (!gsIstGiftig(h) || gsIstEssbar(h)) f.push('sie gilt nicht mehr als gefährlich');
       openDetail(h.id); await new Promise(r => setTimeout(r, 400));
