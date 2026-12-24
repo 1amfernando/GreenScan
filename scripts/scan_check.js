@@ -5563,7 +5563,7 @@ const FAELLE = [
         const tA = text();
         if (!tA) return { ok: false, warum: 'das Galerie-Detail geht nicht auf — der Fall misst nichts' };
         if (/Essbar/.test(tA)) klagen.push('Herbstzeitlose (Liste: Stufe ' + _gsArtAnzeige(herbst).tox + '): das Detail zeigt „Essbar" aus dem gespeicherten Scan');
-        if (!/Stark giftig/.test(tA)) klagen.push('Herbstzeitlose: das Detail nennt die Giftstufe der Liste nicht');
+        if (!/Tödlich giftig/.test(tA)) klagen.push('Herbstzeitlose: das Detail nennt die Giftstufe der Liste nicht');
         // dasselbe Wort zur Sicherheit wie die Ergebniskarte (72 % → „Wahrscheinlich")
         showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 72, edible: true, toxic: false, toxicity: 0, alternatives: [], description: 'x' });
         const wort = ((document.querySelector('#scan-result .sr2-conf-val') || {}).textContent || '').trim();
@@ -5581,7 +5581,7 @@ const FAELLE = [
         if (!soll || id !== soll.id) { const x = DB.find(s => s.id === id); klagen.push('„' + fall.name + ' / ' + fall.lat + '": „In DB öffnen" führt zu ' + (x ? '„' + x.lat + '" (Stufe ' + (x.tox | 0) + ')' : 'nichts') + ' statt ' + (soll && soll.id)); }
       } finally { window.gsScanPersistToCloud = altP; zu(); localStorage.setItem('gs_scan_history', '[]'); }
       if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-      return { ok: true, info: 'Herbstzeitlose mit altem „essbar": „Stark giftig", kein „Essbar" · unbekannt: Warnung ja, „Essbar" nein · mehrdeutiger Name → die gescannte Art · 72 % wie auf der Karte' };
+      return { ok: true, info: 'Herbstzeitlose mit altem „essbar": „Tödlich giftig", kein „Essbar" · unbekannt: Warnung ja, „Essbar" nein · mehrdeutiger Name → die gescannte Art · 72 % wie auf der Karte' };
     },
   },
   {
@@ -10658,7 +10658,7 @@ const FAELLE = [
         // sonst offen (die Art steht nicht in der Liste). Der Verlauf nennt eine Stufe seit jeher mit drei Wörtern — für Arten der
         // Liste ebenso; gemessen wird, dass er DIESELBE Stufe nennt. Die Marke einer Alternative nennt „giftig“ erst ab 3.
         const KARTE = (n, g) => (n != null && n >= 1) ? lab(n) : (g ? KI_G : OFFEN);
-        const VERLAUF = (n, g) => (n != null && n >= 3) ? '☠️ Stark giftig' : n === 2 ? '⚠️ Giftig' : n === 1 ? '🟡 Leicht giftig' : (g ? '⚠️ Giftig laut KI' : '');
+        const VERLAUF = (n, g) => n === 5 ? '☠️ Tödlich giftig' : (n != null && n >= 3) ? '☠️ Stark giftig' : n === 2 ? '⚠️ Giftig' : n === 1 ? '🟡 Leicht giftig' : (g ? '⚠️ Giftig laut KI' : '');
         const MARKE = (n, g) => (n != null && n >= 3) ? (n >= 5 ? '☠️ tödlich' : n >= 4 ? '☠️ stark giftig' : '⚠️ giftig') : (g ? '⚠️ giftig' : '');
         const U = { name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', category: 'kraut', confidence: 70, warning: '', lookalike_warning: '', alternatives: [] };
         // [Angabe der KI, Stufe wie die Karte sie liest (oder null), „giftig“ der KI]
@@ -10689,6 +10689,12 @@ const FAELLE = [
         };
         const ROT = '☠️ KI-Einschätzung: giftig / nicht essbar';
         let lagen = 0, verlaeufe = 0, marken = 0;
+        // Brett 852d: „Tödlich“ in einer Sprache ohne diese Übersetzung → das übersetzte „Stark giftig“ von bisher, nicht plötzlich Deutsch
+        const tAlt = gsI18n.t;
+        [[{ tox_strong_short: '☠️ FR-fort' }, '☠️ FR-fort'], [{ tox_strong_short: '☠️ FR-fort', tox_deadly_short: '☠️ FR-mortel' }, '☠️ FR-mortel'], [{}, '☠️ Tödlich giftig']].forEach(([b, soll]) => {
+          localStorage.setItem('gs_scan_history', JSON.stringify([{ name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', tox: 5, ts: Date.now() }]));
+          try { gsI18n.t = (k, r) => b[k] || r || k; const v = verlauf(0); if (!v || v[0] !== soll) f.push('Stufe 5 mit ' + Object.keys(b).length + ' Übersetzungen: Verlauf „' + v + '“ statt „' + soll + '“'); } finally { gsI18n.t = tAlt; }
+        });
         try { switchTab('scanner'); } catch (_) {}
         for (const [ki, n, g] of LAGEN) {
           const wer = JSON.stringify(ki), sollGift = g || (n != null && n >= 3), sollRot = sollGift || ki.edible === false;
@@ -11536,7 +11542,7 @@ const FAELLE = [
         const OHNE = (l) => 'Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (' + l + ' von 5).';
         const KI_GIFTIG_0 = 'Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig (0 von 5). Es gilt die vorsichtigere Angabe.';
         const MARKE = (n) => n >= 5 ? '☠️ tödlich' : n >= 4 ? '☠️ stark giftig' : '⚠️ giftig';
-        const VERL = (n) => n >= 3 ? '☠️ Stark giftig' : n === 2 ? '⚠️ Giftig' : '🟡 Leicht giftig';
+        const VERL = (n) => n >= 5 ? '☠️ Tödlich giftig' : n >= 3 ? '☠️ Stark giftig' : n === 2 ? '⚠️ Giftig' : '🟡 Leicht giftig';
         const altKS = window._gsKorrekturSenden, altPM = window.gsPromptModal;
         let lagen = 0, wahlen = 0, korrekturen = 0, verlaeufe = 0;
         try {

@@ -17817,6 +17817,7 @@ window.GS_I18N_JS_STRINGS = {
   'scan_filter_unknown':       '? unbekannt',
   'scan_filter_high':          '≥85%',
   // ── v28.54: Scan-Detail (openScanHistoryDetail) ────────────────
+  'tox_deadly_short':          '☠️ Tödlich giftig',
   'tox_strong_short':          '☠️ Stark giftig',
   'tox_mid_short':             '⚠️ Giftig',
   'tox_light':                 '🟡 Leicht giftig',
@@ -43583,7 +43584,9 @@ function openScanHistoryDetail(idx) {
   // giftig oder eine höhere Stufe als die Liste, entfällt „Essbar“.
   var _kiWarntV = e.toxic === true || _kiSt.giftig || (_kiSt.n != null && _kiSt.n >= 1 && !(_a && (Number(_a.tox) || 0) >= _kiSt.n));
   var _essbar = (sp && !_kiWarntV) ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
-  var toxLabel = _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
+  // Stufe 5 heisst „Tödlich giftig“ wie auf der Karte. Fehlt die Übersetzung, bleibt das übersetzte „Stark giftig“ (nicht plötzlich Deutsch).
+  var _tod = '☠️ Tödlich giftig';
+  var toxLabel = _tox>=5 ? _t('tox_deadly_short', _t('tox_strong_short', _tod)) : _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
   var loc = (ctx.lat && ctx.lon && isFinite(_lat) && isFinite(_lon)) ? (_lat.toFixed(4) + ', ' + _lon.toFixed(4)) : '';
