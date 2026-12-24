@@ -1,0 +1,451 @@
+[
+  {
+    "id": "FD1243",
+    "lat": "Carduus crispus",
+    "name": "Distel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1244",
+    "lat": "Lappa officinalis",
+    "name": "Klette",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1245",
+    "lat": "Lappa tomentosa",
+    "name": "Klette",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1246",
+    "lat": "Lappa minor",
+    "name": "Klette",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1247",
+    "lat": "Lappa nemorosa",
+    "name": "Klette",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1248",
+    "lat": "Carlina vulgaris",
+    "name": "Eberwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1249",
+    "lat": "Serratula tinctoria",
+    "name": "Färberscharte",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1250",
+    "lat": "Jurinea cyanoides",
+    "name": "Filzscharte",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1251",
+    "lat": "Xeranthemum annuum",
+    "name": "Spreublume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1252",
+    "lat": "Lampsana communis",
+    "name": "Rainkohl",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1253",
+    "lat": "Picris pyrenaica",
+    "name": "Bitterich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1254",
+    "lat": "Picris hieracioides",
+    "name": "Bitterich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1255",
+    "lat": "Picris Helminthia echloides",
+    "name": "Bitterich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1256",
+    "lat": "Picris Picris echioides",
+    "name": "Bitterich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1257",
+    "lat": "Taraxacum nigricans",
+    "name": "Butterblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1258",
+    "lat": "Taraxacum palustre",
+    "name": "Butterblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1259",
+    "lat": "Taraxacum paludosum",
+    "name": "Butterblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1260",
+    "lat": "Taraxacum corniculatum",
+    "name": "Butterblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1261",
+    "lat": "Prenanthes purpurea",
+    "name": "Hasenlattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1262",
+    "lat": "Lactuca viminea",
+    "name": "Lattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1263",
+    "lat": "Lactuca sativa",
+    "name": "Lattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "NC State Extension · Lactuca sativa",
+        "url": "https://plants.ces.ncsu.edu/plants/lactuca-sativa/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: Skin irrigation after exposure to sap"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "grund": "Kontakt mit Pflanzensaft, keine Vergiftung durch Verzehr belegt."
+  },
+  {
+    "id": "FD1264",
+    "lat": "Lactuca saligna",
+    "name": "Lattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1265",
+    "lat": "Lactuca scariola",
+    "name": "Lattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1266",
+    "lat": "Lactuca virosa",
+    "name": "Lattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1267",
+    "lat": "Lactuca muralis",
+    "name": "Lattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1268",
+    "lat": "Lactuca quercina",
+    "name": "Lattich",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1269",
+    "lat": "Sonchus paluster",
+    "name": "Gänsedistel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1270",
+    "lat": "Crepis rhoeadifolia",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1271",
+    "lat": "Crepis setosa",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1272",
+    "lat": "Crepis taraxacifolia",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1273",
+    "lat": "Crepis praemorsa",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1274",
+    "lat": "Crepis virens",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1275",
+    "lat": "Crepis pulchra",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1276",
+    "lat": "Crepis tectorum",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1277",
+    "lat": "Crepis succisifolia",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1278",
+    "lat": "Crepis blattarioides",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1279",
+    "lat": "Crepis grandiflora",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1280",
+    "lat": "Crepis paludosa",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1281",
+    "lat": "Crepis sibirica",
+    "name": "Pippau",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1282",
+    "lat": "Archieracium alpinum",
+    "name": "Archierácium",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  }
+]
