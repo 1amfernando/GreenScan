@@ -734,6 +734,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    Wochenliste (`WEEKLY_SEASONAL_FACTS`, nach `gsGetKW`) und die Server-Fakten EINE Auswahl sein
    sollen — heute ersetzt der Server die Liste, sobald er antwortet (so gewollt: „Supabase-Daily-
    Content überschreibt Hardcoded"). Der Inhaltsfehler „4342 Pflanzenarten" → Brett `2026-11-16-397d`.
+8. ✅ v33.164 (`sync_check` „Klemmt · der echte Weg“, „Klemmt · der echte Start“) — **Fehlalarm zur Sicherung:** „2 Änderungen sind seit über 24 Stunden nicht
+   gesichert“ stand bei jedem neuen Konto und bei jeder Rückkehr nach mehr als einem Tag, und die Zeile blieb, als alles oben war. Jetzt zählt das Alter der ältesten
+   offenen Änderung, erst wenn der Server in dieser Sitzung etwas abgelehnt hat, und die Zeile geht mit dem Stand. 10 Gegenproben, jede einzeln rot.
 
 ## Gegnerische Prüfung (16.11.2026, Pakete 7891b1d..d030e40)
 

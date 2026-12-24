@@ -280,14 +280,21 @@ const melde = (frage, ok, wie) => {
       stell({ ok: true, dirty: [], pendingOps: 0, lastPush: '1', lastPushAgeSec: 60, canPush: true, online: true });
       raus.leer = gsSyncStand().zustand;
       // b) offen, aber jung → unterwegs (NICHT klemmt)
-      stell({ ok: false, dirty: ['state'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600, canPush: true, online: true });
+      //    v33.164: jung ist die ÄNDERUNG. Die letzte vollständige Übertragung liegt zwei Tage zurück oder war noch nie — bis dahin hiess das „klemmt".
+      stell({ ok: false, dirty: ['state'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600 * 50, offenAlterSec: [3600, 60], gescheitert: 3, canPush: true, online: true });
       raus.jung = gsSyncStand().zustand;
+      stell({ ok: false, dirty: ['state'], pendingOps: 0, lastPush: null, lastPushAgeSec: null, offenAlterSec: [4], gescheitert: 1, canPush: true, online: true });
+      raus.nie = gsSyncStand().zustand;
+      //    alt, aber in dieser Sitzung hat der Server noch nichts abgelehnt (App gleich nach der Änderung geschlossen) → abwarten, höchstens eine Minute
+      const uhr = performance.now; const altVorVersuch = { ok: false, dirty: ['state'], pendingOps: 0, lastPush: '1', lastPushAgeSec: 3600 * 50, offenAlterSec: [3600 * 50], gescheitert: 0, canPush: true, online: true };
+      stell(altVorVersuch);
+      try { performance.now = () => 5000; raus.start = gsSyncStand().zustand; performance.now = () => 70000; raus.startLang = gsSyncStand().zustand; } finally { performance.now = uhr; }
       // c) offen und ALT → klemmt
-      stell({ ok: false, dirty: ['state', 'plants'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600 * 50, canPush: true, online: true });
+      stell({ ok: false, dirty: ['state', 'plants'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600 * 50, offenAlterSec: [3600 * 50, 60, 3600 * 26], gescheitert: 1, canPush: true, online: true });
       const st = gsSyncStand();
       raus.alt = st.zustand; raus.offen = st.offen; raus.stunden = st.stunden; raus.grund = st.grund || '';
       // d) OFFLINE und alt → kein Alarm. Die Warteschlange ist genau dafuer da.
-      stell({ ok: false, dirty: ['state'], pendingOps: 0, lastPush: '1', lastPushAgeSec: 3600 * 50, canPush: false, online: false });
+      stell({ ok: false, dirty: ['state'], pendingOps: 0, lastPush: '1', lastPushAgeSec: 3600 * 50, offenAlterSec: [3600 * 50], gescheitert: 1, canPush: false, online: false });
       const off = gsSyncStand();
       raus.offline = off.zustand; raus.offlineGrund = off.grund || '';
       // e) Auf dem BILDSCHIRM: die Zeile erscheint nur im Fall „klemmt".
@@ -300,14 +307,14 @@ const melde = (frage, ok, wie) => {
         const b2 = el ? el.querySelector('.gs-dp-sync') : null;
         return b2 ? (b2.textContent || '').replace(/\s+/g, ' ').trim() : '';
       };
-      raus.zeileKlemmt = zeile({ ok: false, dirty: ['state', 'plants'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600 * 50, canPush: true, online: true });
-      raus.zeileJung   = zeile({ ok: false, dirty: ['state'], pendingOps: 0, lastPush: '1', lastPushAgeSec: 3600, canPush: true, online: true });
+      raus.zeileKlemmt = zeile({ ok: false, dirty: ['state', 'plants'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600 * 50, offenAlterSec: [3600 * 50, 60, 3600 * 26], gescheitert: 1, canPush: true, online: true });
+      raus.zeileJung   = zeile({ ok: false, dirty: ['state'], pendingOps: 0, lastPush: '1', lastPushAgeSec: 3600 * 50, offenAlterSec: [3600], gescheitert: 1, canPush: true, online: true });
       raus.zeileOk     = zeile({ ok: true, dirty: [], pendingOps: 0, lastPush: '1', lastPushAgeSec: 60, canPush: true, online: true });
       // f) Das Ereignis: einmal je Tag, und nur die zwei erlaubten Zahlen.
       const gesendet = [];
       window.gsTrackEvent = (ev, props) => gesendet.push({ ev, props });
       try { localStorage.removeItem('gs_sync_klemmt_tag'); } catch (_) {}
-      stell({ ok: false, dirty: ['state', 'plants'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600 * 50, canPush: true, online: true });
+      stell({ ok: false, dirty: ['state', 'plants'], pendingOps: 1, lastPush: '1', lastPushAgeSec: 3600 * 50, offenAlterSec: [3600 * 50, 60, 3600 * 26], gescheitert: 1, canPush: true, online: true });
       const el2 = document.getElementById('home-dayplan');
       for (let i = 0; i < 3; i++) { if (el2) el2.innerHTML = ''; try { gsRenderDayPlan(); } catch (_) {} }
       raus.ereignisse = gesendet.filter(x => x.ev === 'sync_stuck').length;
@@ -323,14 +330,14 @@ const melde = (frage, ok, wie) => {
     melde('Die Zeile steht auf dem Bildschirm, aber nur wenn es klemmt', false, k.fehlt + ' fehlt');
     melde('Das Ereignis kommt einmal je Tag und trägt nur Zahlen', false, k.fehlt + ' fehlt');
   } else {
-    const rOk = k.leer === 'ok' && k.jung === 'unterwegs' && k.alt === 'klemmt'
+    const rOk = k.leer === 'ok' && k.jung === 'unterwegs' && k.nie === 'unterwegs' && k.start === 'unterwegs' && k.startLang === 'klemmt' && k.alt === 'klemmt'
       && k.offline === 'nicht_bekannt' && !!k.offlineGrund;
     melde('Ein Sync, der klemmt, wird als solcher erkannt — und Offline ist kein Alarm', rOk,
-      rOk ? 'leer → ok · 1 h offen → unterwegs · 50 h offen → klemmt (' + k.offen + ' offen, ' + k.stunden + ' h) · offline → nicht_bekannt mit Grund'
-        : 'leer=' + k.leer + ' jung=' + k.jung + ' alt=' + k.alt + ' offline=' + k.offline + ' (Grund: ' + (k.offlineGrund || '—') + ')');
+      rOk ? 'leer → ok · 1 h offen, letzte Übertragung vor 50 h → unterwegs · noch nie übertragen, 4 s offen → unterwegs · 50 h offen → klemmt (' + k.offen + ' offen, ' + k.stunden + ' h), vor dem ersten Nein höchstens eine Minute nicht · offline → nicht_bekannt mit Grund'
+        : 'leer=' + k.leer + ' jung=' + k.jung + ' nie=' + k.nie + ' vorVersuch=' + k.start + '/' + k.startLang + ' alt=' + k.alt + ' offline=' + k.offline + ' (Grund: ' + (k.offlineGrund || '—') + ')');
 
-    const zOk = !!k.zeileKlemmt && !k.zeileJung && !k.zeileOk;
-    melde('Die Zeile steht auf dem Bildschirm, aber nur wenn es klemmt', zOk,
+    const zOk = /^⚠️ 2 Änderungen sind seit über 24 Stunden nicht gesichert/.test(k.zeileKlemmt) && !k.zeileJung && !k.zeileOk;   // drei offen, zwei davon so alt
+    melde('Die Zeile steht auf dem Bildschirm, aber nur wenn es klemmt, und zählt nur, was so lange wartet', zOk,
       zOk ? '„' + k.zeileKlemmt.slice(0, 70) + '“ · jung und ok: keine Zeile'
         : 'klemmt=„' + (k.zeileKlemmt || '(nichts)') + '“ jung=„' + (k.zeileJung || '(nichts)') + '“ ok=„' + (k.zeileOk || '(nichts)') + '“');
 
@@ -338,6 +345,67 @@ const melde = (frage, ok, wie) => {
     melde('Das Ereignis kommt einmal je Tag und trägt nur Zahlen', eOk,
       eOk ? 'dreimal gerendert → 1 Ereignis, Felder: ' + k.felder + ', im Vokabular'
         : k.ereignisse + ' Ereignis(se) bei drei Renderings, Felder: „' + k.felder + '“, im Vokabular: ' + k.imVokabular);
+  }
+
+  // ── v33.164 · Dieselbe Zeile auf dem ECHTEN Weg: vormerken → übertragen → Startseite ──
+  // Oben ist status() gestellt; ob die App das Alter der Änderung überhaupt KENNT, sieht dort niemand. Gemessen auf v33.161: Bei jedem neuen Konto und bei jedem,
+  // der nach mehr als einem Tag wiederkam, stand „… seit über 24 Stunden nicht gesichert", und die Zeile blieb, als längst alles oben war.
+  const w = await page.evaluate(async () => {
+    const raus = {}, H = 3600e3, warte = (ms) => new Promise(x => setTimeout(x, ms)), KEYS = ['gs_sync_dirty', 'gs_sync_offen_seit', 'gs_sync_queue', 'gs_sync_last_push', 'gs_sync_dirty_at_plants', 'gs_sync_dirty_at_garden'];
+    const alt = { sb: window.sbFetch, pull: window._gsPullInFlight, init: window._gsInitialSyncDone, ev: window.gsTrackEvent, k: KEYS.map(x => localStorage.getItem(x)) }, ereignis = [];
+    let antwort = 'ja', dauer = 120;
+    try {
+      window._gsInitialSyncDone = true; window._gsPullInFlight = false; window.gsTrackEvent = (n, p) => ereignis.push([n, p]);
+      window.sbFetch = async (pfad, o) => { const m = ((o && o.method) || 'GET').toUpperCase(); await warte(dauer);
+        if (/user_(plants|gardens|app_state)/.test(pfad) && m !== 'GET') return antwort === 'ja' ? { data: [{ updated_at: new Date().toISOString() }], error: null, status: 200 } : { data: null, error: { message: 'Nein', status: 500 }, status: 500 };
+        return { data: [], error: null, status: 200 }; };
+      const lage = () => { const s = gsSyncStand(), z = document.querySelector('#home-dayplan .gs-dp-sync'); return [s.zustand, s.seit, z ? z.textContent.replace(/\s+/g, ' ').trim() : ''].join('|'); };
+      const neu = (h) => { KEYS.forEach(x => localStorage.removeItem(x)); if (h !== null) localStorage.setItem('gs_sync_last_push', new Date(Date.now() - h * H).toISOString()); gsRenderDayPlan(); };
+      neu(48); gsCloudSync.markDirty('plants'); gsRenderDayPlan(); raus.wieder = lage(); await warte(1300); raus.wiederDanach = lage();
+      neu(null); gsCloudSync.markDirty('garden'); gsRenderDayPlan(); raus.neu = lage(); await warte(1300); raus.neuDanach = lage();
+      // Wirklich stecken geblieben: seit 25 h vorgemerkt, der Server sagt Nein. Eine weitere Änderung macht die alte nicht jünger; die Zeile kommt und geht von selbst.
+      neu(48); antwort = 'nein'; localStorage.removeItem('gs_sync_klemmt_tag'); const t25 = Date.now() - 25 * H; localStorage.setItem('gs_sync_dirty', JSON.stringify({ plants: t25 })); localStorage.setItem('gs_sync_offen_seit', JSON.stringify({ plants: t25 }));
+      gsCloudSync.markDirty('plants'); await warte(1300); raus.klemmt = lage(); raus.ereignis = JSON.stringify(ereignis.filter(x => x[0] === 'sync_stuck'));
+      // … jetzt sagt er Ja, und WÄHREND übertragen wird, kommt noch eine Änderung: Die alte ist oben, die neue ist jung.
+      antwort = 'ja'; dauer = 700; gsCloudSync.markDirty('plants'); await warte(800); gsCloudSync.markDirty('plants'); await warte(600); raus.waehrend = lage(); await warte(1700); raus.geht = lage();
+      // Danach scheitert es wieder: Die neue Änderung beginnt bei null.
+      dauer = 120; antwort = 'nein'; gsCloudSync.markDirty('plants'); await warte(1300); raus.danach = lage();
+      // Eine Ernte in der Warteschlange zählt ebenso, mit ihrer eigenen Zeit
+      neu(48); localStorage.setItem('gs_sync_queue', JSON.stringify([{ ts: t25, kind: 'unbekannt' }])); raus.schlange = String(gsSyncStand().seit);
+      // Vorgemerkt mit einer älteren Fassung der App: ohne Marke zählt die Vormerkung selbst
+      neu(48); localStorage.setItem('gs_sync_dirty', JSON.stringify({ garden: Date.now() - 30 * H, state: true })); raus.ohneMarke = String(gsSyncStand().seit);
+    } catch (x) { raus.fehler = String(x && x.stack || x).slice(0, 300); }
+    finally { window.sbFetch = alt.sb; window._gsPullInFlight = alt.pull; window._gsInitialSyncDone = alt.init; window.gsTrackEvent = alt.ev; KEYS.forEach((x, i) => alt.k[i] === null ? localStorage.removeItem(x) : localStorage.setItem(x, alt.k[i])); localStorage.removeItem('gs_sync_klemmt_tag'); try { gsRenderDayPlan(); } catch (_) {} }
+    return raus;
+  });
+  {
+    const SATZ = '⚠️ 1 Änderung ist seit über 24 Stunden nicht gesichertJetzt sichern';
+    const soll = { wieder: 'unterwegs|0|', wiederDanach: 'ok||', neu: 'unterwegs|0|', neuDanach: 'ok||', klemmt: 'klemmt|25|' + SATZ, waehrend: 'unterwegs|0|', geht: 'ok||', danach: 'unterwegs|0|', schlange: '25', ohneMarke: '30', ereignis: '[["sync_stuck",{"stunden":25,"offen":1}]]' };
+    const falsch = Object.keys(soll).filter(x => w[x] !== soll[x]).map(x => x + ': „' + w[x] + '“ statt „' + soll[x] + '“');
+    melde('Klemmt · der echte Weg: Nach zwei Tagen oder beim ersten Mal ist eine neue Änderung keine 24 Stunden alt; steckt sie wirklich fest, kommt die Zeile von selbst und geht, sobald alles oben ist', !w.fehler && !falsch.length,
+      w.fehler ? 'Ausnahme: ' + w.fehler : (falsch.length ? falsch.slice(0, 6).join(' · ') : 'zurück nach 48 h und neues Konto: keine Zeile · 25 h und der Server sagt Nein: Zeile da · Server sagt Ja: weg · neu Vorgemerktes beginnt bei 0'));
+  }
+
+  // ── v33.164 · … und beim echten START, mit einem Server, der antwortet ──
+  // In allen anderen Prüfständen antwortet keiner; dort klemmt der Abgleich wirklich, und die Zeile fiel deshalb niemandem auf.
+  for (const lage of [{ name: 'nach zwei Tagen, die App war gleich nach einer Änderung zugegangen', ja: true }, { name: 'dasselbe, aber der Server nimmt nichts an', ja: false }, { name: 'eine gelöschte Ernte steckt seit zwei Tagen in der Warteschlange, der Server nimmt sie nicht', ja: false, schlange: true }, { name: 'ein ganz neues Konto', ja: true, neu: true }]) {
+    const c2 = await b.newContext({ viewport: { width: 412, height: 915 } }), p2 = await c2.newPage(); p2.on('pageerror', x => fehler.push('Start: ' + x.message.split('\n')[0]));
+    await p2.route('**', async (r2) => { const u = r2.request().url(), m = r2.request().method(), kopf = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+      if (u.startsWith('file:')) return r2.continue(); if (!/supabase\.co/.test(u)) return r2.abort(); if (m === 'OPTIONS') return r2.fulfill({ status: 204, headers: kopf }); await new Promise(x => setTimeout(x, 250));
+      const nein = (lage.schlange ? /\/rest\/v1\/garden_harvests/ : /\/rest\/v1\/user_(plants|gardens|app_state)/).test(u); if (nein && m !== 'GET' && !lage.ja) return r2.fulfill({ status: 500, contentType: 'application/json', headers: kopf, body: '{"message":"Nein"}' });
+      const zeilen = m === 'GET' ? '[]' : (/return=representation/.test(r2.request().headers()['prefer'] || '') ? '[{"id":"x"}]' : ''); return r2.fulfill({ status: m === 'GET' ? 200 : 201, contentType: 'application/json', headers: kopf, body: /\/rpc\//.test(u) ? 'null' : zeilen }); });
+    await p2.addInitScript(SEED);
+    await p2.addInitScript(([neu, schlange]) => { const H = 3600e3, set = (k2, v) => localStorage.setItem(k2, v); set('gs_last_active_uid', localStorage.getItem('gs_sb_uid')); set('gs_sb_expires', String(Date.now() + 72 * H));
+      if (neu) ['ps_myplants', 'gs_gardens', 'gs_plantings', 'gs_gartentagebuch', 'gs_ernte_log', 'gs_sync_last_push', 'gs_sync_dirty'].forEach(x => localStorage.removeItem(x));
+      else if (schlange) { set('gs_sync_last_push', new Date(Date.now() - 48 * H).toISOString()); set('gs_sync_queue', JSON.stringify([{ ts: Date.now() - 48 * H, kind: 'harvest_del', id: 'e1' }])); }
+      else { set('gs_sync_last_push', new Date(Date.now() - 48 * H).toISOString()); set('gs_sync_dirty', JSON.stringify({ plants: Date.now() - 48 * H })); set('gs_sync_offen_seit', JSON.stringify({ plants: Date.now() - 48 * H })); }
+      window.__zeile = []; const sieh = () => { const z = document.querySelector('#home-dayplan .gs-dp-sync'); const s = z ? z.textContent.replace(/\s+/g, ' ').trim() : ''; if (window.__zeile[window.__zeile.length - 1] !== s) window.__zeile.push(s); };
+      document.addEventListener('DOMContentLoaded', () => { new MutationObserver(sieh).observe(document.body, { childList: true, subtree: true }); }); }, [!!lage.neu, !!lage.schlange]);
+    await p2.goto('file://' + path.join(WURZEL, 'index.html'), { waitUntil: 'domcontentloaded', timeout: 90000 });
+    let s2 = null, oben = false; for (let i = 0; i < 24; i++) { await p2.waitForTimeout(500); s2 = await p2.evaluate(() => ({ z: gsSyncStand().zustand, v: gsCloudSync.status().gescheitert, gezeichnet: !!(document.getElementById('home-dayplan') || {}).children?.length, zeilen: window.__zeile.filter(Boolean), jetzt: !!document.querySelector('#home-dayplan .gs-dp-sync') })); oben = oben || (s2.z === 'ok' && s2.gezeichnet); if (i > 12 && (lage.ja ? oben : s2.jetzt)) break; }
+    await c2.close();
+    const gut = lage.ja ? oben && !s2.zeilen.length : s2.z === 'klemmt' && s2.jetzt && /^⚠️ 1 Änderung ist seit über 24 Stunden nicht gesichert/.test(s2.zeilen[s2.zeilen.length - 1] || '');
+    melde('Klemmt · der echte Start, ' + lage.name + ': ' + (lage.ja ? 'keine Warnung auf der Startseite, auch nicht für einen Augenblick' : 'die Warnung steht da'), gut, gut ? (lage.ja ? 'übertragen, nie eine Zeile' : '„' + s2.zeilen[s2.zeilen.length - 1] + '“') : JSON.stringify(s2));
   }
 
   // ── v33.59 · Der Pull frischt auch den ARBEITSSPEICHER auf ──────────────

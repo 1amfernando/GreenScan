@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.144', date: '23.12.2026',
+      headline: 'Die Notfall-Erkennung irrt sich seltener',
+      summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen mehr echte Notfälle und schlagen seltener falsch an. Neu erkannt werden unter anderem „Mein Kind erstickt“, „Er ist bewusstlos“, „Mein Kind hat Krämpfe“, „Meine Tochter ass drei rote Beeren“, Mundart und Stichworte wie „Kind Tollkirsche 2 Jahre“, dazu die üblichen Namen vieler Giftpflanzen auf Französisch, Italienisch, Englisch und Spanisch. Redensarten („Ich könnte kotzen, so teuer ist der Dünger“) lösen keinen Alarm mehr aus, und „Wir haben unter der Eibe zu Mittag gegessen“ bekommt nur noch den ruhigen Hinweis. Steht in einem Satz beides, zählt der Notfall. Die Menü-Suche wartet mit dem Notfall-Eintrag, bis der Satz fertig getippt ist.',
+      user_summary: 'Bei einem echten Notfall steht die 145 öfter zuoberst, bei einem harmlosen Satz seltener.',
+      user_items: [
+        {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' zum Beispiel „Mein Kind erstickt“, „Er ist bewusstlos“ oder „Meine Tochter ass drei rote Beeren“, und mehr Giftpflanzen mit ihrem Namen auf Französisch, Italienisch, Englisch und Spanisch.'},
+        {emoji:'🌳', bold:'Weniger Fehlalarme:', text:' „Ich könnte kotzen, so teuer ist der Dünger“ löst keinen Alarm mehr aus.'},
+        {emoji:'🔍', bold:'Menü-Suche:', text:' der Notfall-Eintrag blitzt beim Tippen nicht mehr kurz auf.'},
+      ]
+  },
+  {
     v: 'v33.143', date: '23.12.2026',
       headline: 'Dein Beet von oben, bessere Wege und ein schönerer Garten in 3D',
       summary: 'KI-Planer: Beetplan im Massstab mit Tagesregler und „Warum hier?“, gerechnet aus demselben Plan wie die 3D-Ansicht. „Andere Wege“ rechnet sechs Pläne mit anderem Schwerpunkt durch und zeigt nur, was gemessen besser ist. Die 3D-Ansicht füllt den freien Platz, mit Himmel, Hügeln und Wiese, läuft weicher und braucht rund 60 % weniger Dreiecke. Behoben: Kulturen nebeneinander auf demselben Platz endeten zu früh und bekamen fremden Stickstoff.',

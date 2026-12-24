@@ -682,3 +682,8 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   ueberall, nicht nur dort, wo eine zweite Angabe ihm widerspricht.
 - **24.12.2026 (v33.161)** „Ein zweiter Ladeweg ruft JEDE Aufbereitung des ersten“ steht seit v33.48 da, und er rief eine von zweien: die andere war eine
   Funktion ohne Namen im Kopf der Seite. Kam die Liste im zweiten Versuch, stand auf Eisenhut „verwendbar“. Wer die Regel anwendet, ZAEHLT die Aufbereitungen.
+- **24.12.2026 (v33.164)** „2 Änderungen sind seit über 24 Stunden nicht gesichert“ stand vier Sekunden nach dem ersten Start bei jedem neuen Konto und bei jedem, der nach
+  mehr als einem Tag wiederkam. Gerechnet war das Alter der letzten Uebertragung, gesagt das Alter der Aenderung; „noch nie“ galt als sehr lange. Regel: ein Satz mit einer
+  Zeitangabe rechnet mit genau der Zeit, die er nennt, und zaehlt nur, was wirklich so alt ist.
+- **24.12.2026 (v33.164)** In jedem Pruefstand antwortet kein Server. Eine Warnung, die nur dort zu Recht steht, sieht auf jedem Bildschirmfoto aus wie die Umgebung. Wer eine
+  Warnung prueft, braucht einen Start gegen einen Server, der Ja sagt, und einen gegen einen, der Nein sagt.
