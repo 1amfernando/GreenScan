@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.155.20261224">
+<meta name="app-version" content="33.156.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -16578,6 +16578,40 @@ window.gsI18nCoverage = function(){ try { return window.gsI18n.coverage(); } cat
 // v25.28: ausgebaut auf ~80 Top-Keys (Toasts, Errors, Confirms, gsConfirmModal-Buttons).
 // Verwendung: gsI18n.t('key', 'Fallback-Text-DE')
 window.GS_I18N_JS_STRINGS = {
+  // Darf-ich-hier-Ampel (Karten-Popup)
+  'dih_knopf': 'Darf ich hier sammeln?',
+  'dih_hinweis': 'Der genaue Punkt geht an swisstopo.',
+  'dih_laedt': 'swisstopo wird abgefragt …',
+  'dih_rot': 'Hier heute nicht sammeln.',
+  'dih_gelb': 'Hier gilt etwas Besonderes. Regeln dort prüfen.',
+  'dih_grau': 'Nichts gefunden. Das ist keine Erlaubnis.',
+  'dih_unklar': 'Nicht prüfbar.',
+  'dih_unklar_warum': 'Keine lesbare Antwort, oder der Punkt liegt ausserhalb der Schweiz.',
+  'dih_np_verbot': 'Sammeln ist hier verboten.',
+  'dih_heute': 'Heute wird geschossen:',
+  'dih_blatt': 'Amtliches Blatt öffnen',
+  'dih_kanton': 'Kanton',
+  'dih_schontage': 'Kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen sind nicht geprüft.',
+  'dih_quelle': 'Quelle:',
+  'dih_art_jagdbann': 'Jagdbanngebiet',
+  'dih_art_wildruhe': 'Wildruhezone',
+  'dih_art_waldreservat': 'Waldreservat',
+  'dih_art_pronatura': 'Pro-Natura-Schutzgebiet',
+  'dih_art_park': 'Park von nationaler Bedeutung',
+  'dih_art_nationalpark': 'Nationalpark',
+  'dih_art_hochmoor': 'Hochmoor',
+  'dih_art_flachmoor': 'Flachmoor',
+  'dih_art_aue': 'Auengebiet',
+  'dih_art_schiessen': 'Schiessanzeige',
+  'dih_art_gebiet': 'Gebiet',
+  'dih_art_vogelreservat': 'Wasser- und Zugvogelreservat',
+  'dih_art_trockenwiese': 'Trockenwiese oder -weide',
+  'dih_art_amphibien': 'Amphibienlaichgebiet',
+  'dih_art_moorlandschaft': 'Moorlandschaft',
+  'dih_kein_heute': 'Für heute kein Schiessen gemeldet.',
+  'dih_ohne_zeiten': 'Keine Zeiten veröffentlicht.',
+  'dih_schutzzeit': 'Schutzzeit:',
+  'dih_stand': 'Stand:',
   // (kw) FR-8: der Frost-Schalter in den Einstellungen (data-i18n an #frost-melden-row)
   'lbl_settings_frost_melden': 'Frostgefahr melden',
   'lbl_settings_frost_melden_sub': 'Auf diesem Gerät, solange GreenScan offen ist und wo es lokale Meldungen erlaubt — dazu im Smart-Push, wenn er an ist.',
@@ -66609,6 +66643,194 @@ async function initMap() {
   gsCreateMap();
 }
 
+// Darf-ich-hier-Ampel: aus der identify-Antwort und dem Tag (TT.MM.JJJJ) wird
+// ein Zustand. Es gibt kein Gruen: nichts gefunden ist keine Erlaubnis.
+// Namen und Links bleiben roh — escapen muss die Anzeige.
+const GS_DIH_ARTEN = {
+  'ch.bafu.bundesinventare-jagdbanngebiete': 'jagdbann',
+  'ch.bafu.wrz-wildruhezonen_portal': 'wildruhe',
+  'ch.bafu.waldreservate': 'waldreservat',
+  'ch.pronatura.naturschutzgebiete': 'pronatura',
+  'ch.bafu.schutzgebiete-paerke_nationaler_bedeutung': 'park',
+  'ch.bafu.bundesinventare-hochmoore': 'hochmoor',
+  'ch.bafu.bundesinventare-flachmoore': 'flachmoor',
+  'ch.bafu.bundesinventare-auen': 'aue',
+  'ch.vbs.schiessanzeigen': 'schiessen',
+  'ch.bafu.bundesinventare-vogelreservate': 'vogelreservat',
+  'ch.bafu.bundesinventare-trockenwiesen_trockenweiden': 'trockenwiese',
+  'ch.bafu.bundesinventare-amphibien': 'amphibien',
+  'ch.bafu.bundesinventare-moorlandschaften': 'moorlandschaft'
+};
+
+function _gsDihAuswerten(results, heute) {
+  const unklar = { zustand: 'unklar', kanton: '', gebiete: [] };
+  if (!Array.isArray(results) || !results.every(function(r) { return r && r.layerBodId; })) return unklar;
+  let kanton = '';
+  let rot = false;
+  let unlesbar = false;
+  const gebiete = [];
+  results.forEach(function(r) {
+    const a = r.attributes || {};
+    if (r.layerBodId === 'ch.swisstopo.swissboundaries3d-kanton-flaeche.fill') {
+      kanton = kanton || String(a.ak || '');
+      return;
+    }
+    let art = _gsNachschlag(GS_DIH_ARTEN, r.layerBodId, 'gebiet');
+    const zeiten = [];
+    let grund = '';
+    if (art === 'park' && a.kategorie === 'SNP') { art = 'nationalpark'; rot = true; }
+    if (art === 'schiessen') {
+      // Parallele Listen; ein Tag kann mehrmals vorkommen. Ohne ausdrueckliches
+      // "kein Schiessen" gilt ein heutiger Eintrag als Schiessen.
+      // Gelb sagt, warum. Ein Datum in anderer Schreibweise ist nicht „kein
+      // Schiessen heute“: die Ampel ist dann „unklar“ (Rot bleibt Rot).
+      const tage = [].concat(a.belegungsdatum == null ? [] : a.belegungsdatum);
+      const fremd = tage.some(function(tag) { return !/^\d{2}\.\d{2}\.\d{4}$/.test(tag); });
+      if (fremd) unlesbar = true;
+      let heuteSchuss = false;
+      tage.forEach(function(tag, i) {
+        if (tag !== heute || (a.kein_schiessen || [])[i] === true) return;
+        rot = heuteSchuss = true;
+        const von = (a.zeit_von || [])[i], bis = (a.zeit_bis || [])[i];
+        if (von && bis) zeiten.push(von + '–' + bis);
+      });
+      if (!heuteSchuss && !fremd) grund = tage.length ? 'kein_heute' : 'ohne_zeiten';
+    }
+    const gebiet = {
+      art: art,
+      name: String(a.gebietsname || a.wrz_name || a.name || a.label || a.bezeichnung || ''),
+      // Die Ebenen schreiben das Blatt verschieden; Wildruhezonen haben nur den Kantonslink.
+      link: String(a.refobjblatt || a.refobjblat || a.url_de || a.url_kanton || ''),
+      zeiten: zeiten
+    };
+    if (grund) gebiet.grund = grund;
+    if (art === 'wildruhe' && a.best_de) gebiet.bestimmung = String(a.best_de);
+    if (art === 'wildruhe' && a.schutzzeit) gebiet.schutzzeit = String(a.schutzzeit);
+    gebiete.push(gebiet);
+  });
+  if (!kanton) return unklar;
+  return { zustand: rot ? 'rot' : (unlesbar ? 'unklar' : (gebiete.length ? 'gelb' : 'grau')), kanton: kanton, gebiete: gebiete };
+}
+
+// Die Abfrage bei swisstopo. Der Punkt geht UNGERUNDET mit (kein _gsOrtGrob):
+// an einer Gebietsgrenze entschiede ein Kilometer falsch. Gesendet wird nur,
+// wenn die Person danach fragt.
+function _gsDihUrl(lat, lng) {
+  return 'https://api3.geo.admin.ch/rest/services/all/MapServer/identify?' + new URLSearchParams({
+    geometryType: 'esriGeometryPoint', sr: '4326', geometry: lng + ',' + lat, tolerance: '0',
+    imageDisplay: '1000,1000,96', mapExtent: '5.9,45.8,10.6,47.9', returnGeometry: 'false', lang: 'de',
+    layers: 'all:' + Object.keys(GS_DIH_ARTEN).concat('ch.swisstopo.swissboundaries3d-kanton-flaeche.fill').join(',')
+  });
+}
+
+// Wirft nie: offline, Fehlerstatus und Unlesbares sind „unklar“, nie „grau“.
+// Die Frist gilt fuer die ganze Abfrage: _gsFetch loest seinen Wecker, sobald die
+// Kopfzeilen da sind, ein haengender Rumpf endete sonst nie.
+async function _gsDihPruefen(lat, lng) {
+  let wecker;
+  const frist = new Promise(function(res) { wecker = setTimeout(function() { res(_gsDihAuswerten(null)); }, 10000); });
+  try { return await Promise.race([_gsDihFragen(lat, lng), frist]); }
+  finally { clearTimeout(wecker); }
+}
+
+async function _gsDihFragen(lat, lng) {
+  try {
+    const r = await window._gsFetch(_gsDihUrl(lat, lng), {}, 10000);
+    if (!r.ok) return _gsDihAuswerten(null);
+    const j = await r.json();
+    // „heute“ ist der Tag in der Schweiz, in der Schreibweise der Schiessanzeigen (TT.MM.JJJJ).
+    const jetzt = new Date();
+    const heute = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }).format(jetzt);
+    const uhr = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(jetzt);
+    const aus = _gsDihAuswerten(j.results, heute);
+    aus.stand = heute + ', ' + uhr;
+    return aus;
+  } catch (e) {
+    return _gsDihAuswerten(null);
+  }
+}
+
+// Die Anzeige im Karten-Popup. Alles vom Server geht durch escHtml bzw. _gsSafeLink.
+function _gsDihHtml(e) {
+  const _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f) { return f; };
+  const arten = {
+    jagdbann: _t('dih_art_jagdbann', 'Jagdbanngebiet'),
+    wildruhe: _t('dih_art_wildruhe', 'Wildruhezone'),
+    waldreservat: _t('dih_art_waldreservat', 'Waldreservat'),
+    pronatura: _t('dih_art_pronatura', 'Pro-Natura-Schutzgebiet'),
+    park: _t('dih_art_park', 'Park von nationaler Bedeutung'),
+    nationalpark: _t('dih_art_nationalpark', 'Nationalpark'),
+    hochmoor: _t('dih_art_hochmoor', 'Hochmoor'),
+    flachmoor: _t('dih_art_flachmoor', 'Flachmoor'),
+    aue: _t('dih_art_aue', 'Auengebiet'),
+    schiessen: _t('dih_art_schiessen', 'Schiessanzeige'),
+    vogelreservat: _t('dih_art_vogelreservat', 'Wasser- und Zugvogelreservat'),
+    trockenwiese: _t('dih_art_trockenwiese', 'Trockenwiese oder -weide'),
+    amphibien: _t('dih_art_amphibien', 'Amphibienlaichgebiet'),
+    moorlandschaft: _t('dih_art_moorlandschaft', 'Moorlandschaft'),
+    gebiet: _t('dih_art_gebiet', 'Gebiet')
+  };
+  const sicht = _gsNachschlag({
+    rot:    ['⛔', '#c62828', '#ffebee', _t('dih_rot', 'Hier heute nicht sammeln.')],
+    gelb:   ['⚠️', '#f9a825', '#fff8e1', _t('dih_gelb', 'Hier gilt etwas Besonderes. Regeln dort prüfen.')],
+    grau:   ['⚪', '#9e9e9e', '#f2f2f2', _t('dih_grau', 'Nichts gefunden. Das ist keine Erlaubnis.')],
+    unklar: ['❔', '#9e9e9e', '#f2f2f2', _t('dih_unklar', 'Nicht prüfbar.')]
+  }, e.zustand);
+  const gebiete = e.gebiete.map(function(g) {
+    const link = _gsSafeLink(g.link);
+    const zeiten = g.zeiten.map(function(z) { return String(z).replace(/(\d{2})(\d{2})/g, '$1:$2'); }).join(', ');
+    return '<div style="margin-top:6px;"><b>' + _gsNachschlag(arten, g.art, arten.gebiet) + '</b>' +
+      (g.name ? ' · ' + escHtml(g.name) : '') +
+      (g.art === 'nationalpark' ? '<br>' + _t('dih_np_verbot', 'Sammeln ist hier verboten.') : '') +
+      (zeiten ? '<br>' + _t('dih_heute', 'Heute wird geschossen:') + ' ' + escHtml(zeiten) : '') +
+      (g.grund === 'kein_heute' ? '<br>' + _t('dih_kein_heute', 'Für heute kein Schiessen gemeldet.') : '') +
+      (g.grund === 'ohne_zeiten' ? '<br>' + _t('dih_ohne_zeiten', 'Keine Zeiten veröffentlicht.') : '') +
+      (g.bestimmung ? '<br>' + escHtml(g.bestimmung) : '') +
+      (g.schutzzeit ? '<br>' + _t('dih_schutzzeit', 'Schutzzeit:') + ' ' + escHtml(g.schutzzeit) : '') +
+      (/^https?:/i.test(link) ? '<br><a href="' + escHtml(link) + '" target="_blank" rel="noopener noreferrer">' + _t('dih_blatt', 'Amtliches Blatt öffnen') + '</a>' : '') +
+      '</div>';
+  }).join('');
+  return '<div style="margin-top:8px;padding:8px 10px;border-left:4px solid ' + sicht[1] + ';border-radius:var(--r-sm);background:' + sicht[2] + ';color:#1a1a1a;font-size:var(--fs-sm);line-height:1.45;overflow-wrap:anywhere;">' +
+    '<div style="font-weight:800;">' + sicht[0] + ' ' + sicht[3] + '</div>' +
+    (e.zustand === 'unklar' ? '<div>' + _t('dih_unklar_warum', 'Keine lesbare Antwort, oder der Punkt liegt ausserhalb der Schweiz.') + '</div>' : '') +
+    gebiete +
+    '<div style="margin-top:6px;color:#444;">' + (e.kanton ? _t('dih_kanton', 'Kanton') + ' ' + escHtml(e.kanton) + '. ' : '') +
+    _t('dih_schontage', 'Kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen sind nicht geprüft.') + '<br>' +
+    _t('dih_quelle', 'Quelle:') + ' swisstopo / geo.admin.ch' +
+    (e.stand ? ' · ' + _t('dih_stand', 'Stand:') + ' ' + escHtml(e.stand) : '') + '</div></div>';
+}
+
+// Der Knopf im Popup. Gezeigt wird nur die Antwort zur juengsten Anfrage, zum selben
+// Punkt, im selben Popup und fuer dieselbe Person.
+async function gsDihZeigen() {
+  const _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f) { return f; };
+  const punkt = window._gsPendingPin;
+  const ziel = document.getElementById('gs-dih');
+  const knopf = document.getElementById('gs-dih-btn');
+  if (!punkt || !ziel) return;
+  const nr = window._gsDihNr = (window._gsDihNr || 0) + 1;
+  const wer = _gsPerson();
+  if (knopf) knopf.disabled = true;
+  ziel.innerHTML = '<div style="margin-top:8px;font-size:var(--fs-sm);color:#555;">⏳ ' + _t('dih_laedt', 'swisstopo wird abgefragt …') + '</div>';
+  _gsDihRollen(ziel);
+  const ergebnis = await _gsDihPruefen(punkt.lat, punkt.lng);
+  if (nr !== window._gsDihNr || punkt !== window._gsPendingPin || !ziel.isConnected) return;
+  // Andere Person: kein Fenster mit gesperrtem Knopf oder alter Antwort stehen lassen.
+  if (_gsPersonAnders(wer)) { try { gsMap.closePopup(); } catch (e) {} return; }
+  ziel.innerHTML = _gsDihHtml(ergebnis);
+  if (knopf) knopf.disabled = false;
+  // Das Popup waechst nach oben: die Karte rueckt nach. popup.update() ginge nicht —
+  // es setzte den Inhalt neu und loeschte Antwort und Eingaben.
+  try { gsMap._popup._adjustPan(); } catch (e) {}
+  _gsDihRollen(ziel);
+}
+
+// Rollt den Popup-Inhalt (nie die Karte selbst: scrollIntoView taete das) zum Anfang der Antwort.
+function _gsDihRollen(ziel) {
+  const kasten = document.getElementById('gs-pin-scroll');
+  if (kasten) kasten.scrollTop += ziel.getBoundingClientRect().top - kasten.getBoundingClientRect().top;
+}
+
 function gsCreateMap() {
   const el = document.getElementById('gs-map-div');
   if (!el || !window.L) return;
@@ -66653,10 +66875,13 @@ function gsCreateMap() {
       var c = GS_MARKER_CATS[k];
       return '<option value="'+k+'">'+c.emoji+' '+c.label+'</option>';
     }).join('');
+    const _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f) { return f; };
     const popup = L.popup({ maxWidth: 300, minWidth: 250 })
       .setLatLng(e.latlng)
       .setContent(
-        '<div style="padding:4px 0;">' +
+        // Auf kleinen Telefonen ist die Karte niedriger als das Formular: der Inhalt rollt
+        // (Leaflets maxHeight gilt nur beim Oeffnen, die Antwort kommt spaeter).
+        '<div id="gs-pin-scroll" style="padding:4px 0;max-height:' + Math.max(140, gsMap.getSize().y - 60) + 'px;overflow-y:auto;overscroll-behavior:contain;">' +
         '<div style="font-weight:800;font-size:var(--fs-md);color:var(--g-dark);margin-bottom:8px;">📍 Neuer Fundort / POI</div>' +
         '<select id="gs-pin-cat" style="width:100%;padding:7px 9px;border:1.5px solid #c8e6c9;border-radius:var(--r-sm);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;margin-bottom:6px;background:#fff;">'+catOpts+'</select>' +
         '<input id="gs-pin-name" placeholder="Name (z.B. Steinpilz, Aussichtspunkt)" style="width:100%;padding:7px 9px;border:1.5px solid #c8e6c9;border-radius:var(--r-sm);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;margin-bottom:6px;">' +
@@ -66666,9 +66891,21 @@ function gsCreateMap() {
         '<input type="file" id="gs-pin-photo" accept="image/*" capture="environment" style="display:none;" onchange="_gsPinPhotoPick(this)">' +
         '<div id="gs-pin-photo-preview" style="display:none;margin-bottom:8px;text-align:center;"></div>' +
         '<button onclick="gsAddMarker(window._gsPendingPin && window._gsPendingPin.lat, window._gsPendingPin && window._gsPendingPin.lng)" style="width:100%;padding:8px;background:#1f6b2f;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">✅ Fundort speichern</button>' +
+        '<div style="border-top:1px solid #e0e0e0;margin-top:10px;padding-top:10px;">' +
+        '<div style="font-size:var(--fs-sm);color:#666;margin-bottom:4px;">' + _t('dih_hinweis', 'Der genaue Punkt geht an swisstopo.') + '</div>' +
+        '<button id="gs-dih-btn" onclick="gsDihZeigen()" style="width:100%;padding:8px;background:#fff;color:#1f6b2f;border:1.5px solid #1f6b2f;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('dih_knopf', 'Darf ich hier sammeln?') + '</button>' +
+        '<div id="gs-dih" aria-live="polite"></div>' +
+        '</div>' +
         '</div>'
       )
       .openOn(gsMap);
+    // Saison-Hinweis, Kompass und Zoom-Knoepfe liegen UEBER dem Popup und verdeckten Hinweis, ✕ und
+    // Antwort. Solange es offen ist, sind sie weg (Zoomen geht mit zwei Fingern).
+    [document.getElementById('gs-map-season-hint'), document.getElementById('gs-map-compass'), gsMap.zoomControl && gsMap.zoomControl.getContainer()].forEach(function(d) {
+      if (!d || d.style.visibility === 'hidden') return;
+      d.style.visibility = 'hidden';
+      popup.once('remove', function() { d.style.visibility = ''; });
+    });
   });
 
   // Gespeicherte Marker laden
@@ -90746,6 +90983,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.156', date: '24.12.2026',
+    headline: 'Darf ich hier sammeln?',
+    summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
+    user_summary: 'Auf der Karte kannst du nachfragen, was an einem Punkt gilt: Schutzgebiete und Schiesstage.',
+    user_items: [
+      {emoji:'🚦', bold:'Darf ich hier sammeln?', text:' Punkt antippen und den Knopf drücken.'},
+      {emoji:'📍', bold:'Genauer Punkt:', text:' Er geht nur auf deinen Knopfdruck an swisstopo.'},
+      {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
+    ]
+  },
+  {
     v: 'v33.155', date: '24.12.2026',
       headline: 'Notfall: auch Bisse, Rauch und Farbe',
       summary: 'Sicherheit: Wer nach einem Spinnenbiss Schwindel oder Atemnot beschreibt, sieht jetzt sofort die Notfallnummer. Dasselbe gilt für Skorpion und Qualle, für Rauch nach einem Brand und für getrunkene Farbe, auch auf Mundart. Bleibt ein Biss örtlich rot und dick, kommt keine Nummer; das gehört in die Arztpraxis. Und „Nach dr Pizza isch mer schlächt“ gilt nicht mehr als Pilzvergiftung.',
@@ -90955,26 +91203,6 @@ window.GS_RELEASES = [
         {emoji:'🌿', bold:'Pesto:', text:' Kräuter in Öl gehören in den Kühlschrank und halten nur wenige Tage. Das steht jetzt bei jedem Pesto.'},
         {emoji:'🛡️', bold:'Weitere Rezepte und Heilmittel:', text:' vierzehn gefährliche sind weg, auch aus der Suche. Bärlauch, Giersch, Pilze und Fichtenspitzen tragen jetzt ihre Warnung.'},
         {emoji:'❓', bold:'Quiz und Tagesfakten:', text:' neun Fragen sind berichtigt, 68 gefährliche Sätze erscheinen nicht mehr. Der Geruch gilt dort nicht mehr als Beweis für Bärlauch.'},
-      ]
-  },
-  {
-    v: 'v33.136', date: '23.12.2026',
-      headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
-      summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom, Werkzeugen für Bodentemperatur, Wasser, Klima, Wachstum, Nachbarn, Nährstoffe und Pilzdruck und Animationen aus Vorhersage und Sensordaten (docs/VORAUSSICHT.md), Überblick, Umsetzen und Jahr aus derselben Tagesrechnung, ein immer aktuelles 3D-Modell in „Mein Garten“, ein Gedächtnis je Garten, Angaben direkt vom Sensor und Tageswerte, die bleiben.',
-      user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
-      user_items: [
-        {emoji:'🎬', bold:'Simulation:', text:' dein Beet wächst in 3D durchs Jahr, vom Keimling bis zur Ernte. Die Sonne steht dort, wo sie an diesem Tag steht. Zoome bis zur einzelnen Tomate, sieh die Schatten, die Sonnenstunden und die Wurzeln im Boden.'},
-        {emoji:'🌡️', bold:'Sieh, was kommt:', text:' wie warm ist der Boden, wie viel Wasser fehlt, wer hilft wem? Jedes Werkzeug färbt dein Beet für jeden Tag des Jahres. Mit „Was wäre wenn“ probierst du einen heissen Sommer oder einen späten Frost aus.'},
-        {emoji:'📽️', bold:'Animationen:', text:' tippe eine an oder schreib, was du sehen willst, zum Beispiel „Zeig mir den Boden im April“. Mit Ort oder Sensor zeigt sie auch, was gemessen wurde und was die nächsten zwei Wochen bringen. Du kannst sie merken und als Video sichern.'},
-        {emoji:'🗓️', bold:'Überblick, Umsetzen und Jahr:', text:' jeder Schritt mit Datum, Jahr und Grund zum Abhaken, eine Zeitachse über den Jahreswechsel hinweg und eine ehrliche Aussicht, was dazwischenkommen kann.'},
-        {emoji:'🎯', bold:'Deine Wünsche zählen:', text:' schreib einfach „10 Tomaten, viel Salat, ohne Kürbis, wir haben einen Hund“. Du siehst sofort, was der Planer verstanden hat, und im Plan steht bei jedem Wunsch, ob er erfüllt ist und warum nicht.'},
-        {emoji:'🛡️', bold:'Allergien ernst genommen:', text:' „Allergie gegen Tomaten, Sellerie“ sperrt alles davon, auch die verwandten Sorten. Kennt der Planer ein Wort nicht, sagt er es oben im Plan. Prüfe bei einer Allergie trotzdem selbst.'},
-        {emoji:'📅', bold:'Nur was wirklich wächst:', text:' der Planer schlägt nur vor, was ab heute noch ins Beet kann. Deine Höhenlage und ein Gewächshaus verschieben die Termine. Was sich nicht verträgt, steht auseinander.'},
-        {emoji:'📐', bold:'Masse genau:', text:' die Beete liegen in deiner Form, auch L, rund oder selbst gezeichnet, mit Weg dazwischen. Passen 20 Zucchini nicht, sagt der Plan, wie viele passen. Boden, Klima, Höhe, Mulch und Giessweise ändern den Plan wirklich.'},
-        {emoji:'🔧', bold:'Anpassen mit einem Tipp:', text:' mehr, weniger, früher, später, austauschen, entfernen oder an einen anderen Platz schieben. Alles andere bleibt, wo es ist, und du kannst es rückgängig machen.'},
-        {emoji:'🧊', bold:'Dein Garten in 3D:', text:' in „Mein Garten“ steht jetzt immer ein aktuelles Modell mit genau deinen Pflanzen, so gross, wie sie heute etwa sind. Stell Haus, Bäume und Wege dazu, sieh ihren Schatten, und hake Fälliges direkt darin ab.'},
-        {emoji:'🧠', bold:'Einmal sagen reicht:', text:' der Planer merkt sich deine Angaben am Garten und zeigt, woher er sie hat. Hängt ein Sensor am Garten, kommen Bodenfeuchte, Licht und pH von dort, und die Tageswerte bleiben über Jahre gespeichert. Der Entwurf rechnet beim Tippen mit.'},
-        {emoji:'⚡', bold:'Auch ohne KI und ohne Empfang:', text:' der Plan steht sofort. Die KI schaut nur noch drüber und gibt Tipps.'},
       ]
   },
 ];
@@ -91187,7 +91415,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.155';
+var GS_VERSION = 'v33.156';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -99880,6 +100108,8 @@ var GS_ABMELDEN_ANZEIGEN = { 'compose-avatar': '🌱' };
 var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage'];
 
 function _gsAbmeldenFenster(){
+  // Das Karten-Popup ist weder Dialog noch fest: eigene Zeile (Ampel-Antwort, getippter Punkt).
+  try { if (typeof gsMap !== 'undefined' && gsMap) gsMap.closePopup(); } catch(_){}
   // 1. Die drei Familien, die auch gsZurueck kennt: dynamische Dialoge (ueber ihren eigenen
   //    Abbrechen-Knopf — ein wartendes gsPromptModal/gsConfirmModal loest mit null/false auf),
   //    gestapelte Fenster (.open entfernen; sbLogout setzte bisher nur display:none, die Klasse
@@ -112855,7 +113085,7 @@ function showLegalTab(tab) {
       '<h4 style="color:var(--g-dark);">Welche Daten wir bearbeiten</h4>' +
       '<p><strong>Kontodaten:</strong> Name, E-Mail · gespeichert bei Supabase (EU-Rechenzentrum), Passwort nur als Hash · Zweck: Kontoverwaltung<br>' +
       '<strong>Nutzungsdaten:</strong> nur mit deiner Zustimmung (Einstellungen › Datenschutz &amp; Daten, Vorgabe aus) — und dann nur benannte Ereignisse ohne Fotos, Standort oder Pflanzennamen; Fehlerberichte mit Konto-Bezug gehen ebenfalls nur mit Zustimmung. Beides ist pseudonym, nicht anonym: es trägt die Kennung deines Kontos<br>' +
-      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse<br>' +
+      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse. «Darf ich hier sammeln?» auf der Karte: nur auf deinen Knopfdruck geht der angetippte Punkt genau (nicht gerundet) an swisstopo, um die Schutzgebiete dort nachzuschlagen (keine Konto-Daten)<br>' +
       '<strong>Pflanzenfotos:</strong> gehen für die Bestimmung an den KI-Dienst (Anthropic, USA), zusammen mit deinem ungefähren Standort (auf rund 100 m gerundet), und werden mit deinem Scan in deinem Konto gespeichert, bis du den Scan löschst. Vor dem Hochladen entfernt die App die Metadaten der Datei (GPS, Gerät, Aufnahmezeit). Mit einem eigenen Anthropic-Schlüssel geht die Anfrage direkt von deinem Gerät an Anthropic, ohne unseren Server<br>' +
       // Lina · Einblick: derselbe Inhalt wie privacy.html §3, zweiter Absatz.
       '<strong>Fragen an Lina:</strong> mit deiner Frage gehen die Angaben an den KI-Dienst (Anthropic, USA), die Lina für eine passende Antwort braucht: die Namen deiner Pflanzen, Gärten und Pflanzungen, fällige Aufgaben, die letzten Tagebuch-Einträge der Pflanze, nach der du fragst, die Wettervorhersage für deinen gewählten Ort mit dessen Namen, deine letzten Scans, die Namen deiner Karten-Funde und Messwerte deiner Geräte. Fotos und Koordinaten gehen dabei nicht mit. Den Einblick in Pflanzen, Gärten, Tagebuch, Wetter und Funde kannst du im Lina-Fenster ausschalten<br>' +
