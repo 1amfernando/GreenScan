@@ -1150,6 +1150,24 @@ module.exports = [
     },
   },
   {
+    // v33.166: Die Leiste im Scanner zeigt gesammelte Fotos und das Foto für den „zweiten Blick“. Geleert wurde beim Abmelden nur die Liste, nicht die Leiste, und das Foto
+    // für den zweiten Blick gar nicht: Es wäre mit dem ersten Scan der nächsten Person an die KI gegangen.
+    name: 'Abmelden · Scanner: gesammelte Fotos und das Foto für „Zweites Foto“ gehen mit — auch ihre Vorschaubilder in der Leiste',
+    lauf: async (seite, h) => {
+      const r = await seite.evaluate(() => {
+        const FOTO = '/9j/FOTO-VON-A', bar = document.getElementById('gs-multishot-bar'), da = () => bar.style.display !== 'none' && bar.innerHTML.indexOf('FOTO-VON-A') >= 0, aus = {};
+        window.gsResetScanner = () => {}; switchTab('scanner');
+        window._gsMultiShots = [{ b64: FOTO, mt: 'image/jpeg', label: 'Blatt' }]; gsRenderMultiShotBar(); aus.vor1 = da(); gsClearUserDataKeys(); aus.nach1 = da(); aus.liste = (window._gsMultiShots || []).length;
+        window._gsLastScanB64 = FOTO; window._gsLastScanBilder = [{ b64: FOTO, mt: 'image/jpeg' }]; bar.style.display = 'none'; bar.innerHTML = ''; gsAddPhotoForRescan(); aus.vor2 = !!window._gsRescanPrior; gsClearUserDataKeys(); aus.nach2 = da(); aus.zweites = !!(window._gsRescanMode || window._gsRescanPrior);
+        return aus;
+      });
+      await h.frisch(); const f = [];
+      if (!r.vor1 || !r.vor2) return { ok: false, warum: 'Fall nicht hergestellt: ' + JSON.stringify(r) };
+      if (r.nach1 || r.nach2) f.push('ein Vorschaubild von A steht noch in der Leiste'); if (r.liste) f.push('die gesammelten Fotos sind noch da'); if (r.zweites) f.push('das Foto für den zweiten Blick wartet noch auf den nächsten Scan');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Leiste leer, Liste leer, kein Foto für einen zweiten Blick' };
+    },
+  },
+  {
     // Brett 2026-11-24-8999: wer während einer Pilz-Bestimmung abgemeldet wird, bekam „Pilz-Bestimmung abgebrochen …"
     // als Toast — unter dem Anmeldebildschirm, nie sichtbar; „der Versuch kann für heute zählen" ging verloren.
     name: 'Abmelden · Pilz-Scanner: „Pilz-Bestimmung abgebrochen" steht im Meldefeld des Anmeldebildschirms, nicht in einem Toast darunter',

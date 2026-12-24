@@ -381,6 +381,42 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'zehn Aufträge: Galerie ihr Datum · Auslöser, zwei Fotos und ein Galeriefoto ohne Angaben: heute · „Nochmal“ und „Trotzdem“: wieder das Datum des Fotos' };
     },
   },
+  {
+    // v33.166: Nach „Zweites Foto aufnehmen“ ging das alte Foto drei Minuten lang mit dem nächsten mit, egal von welcher Pflanze, als „Fotos der GLEICHEN Art“. Der Scanner sagte
+    // es dreieinhalb Sekunden lang, danach nichts mehr. Der Fall geht jeden Weg mit einem laufenden Kamerabild und zählt die Fotos, die an die KI gehen.
+    name: 'Zweites Foto · das alte Foto geht nur mit, solange der Scanner es zeigt: „Andere Art“, Verlassen, Zeit und ein geteiltes Foto beenden es; „Foto dazu“ nimmt es in die Leiste',
+    lauf: async () => {
+      const f = [], NAMEN = ['getApiConfig', 'stopCamera', '_gsScanCacheGet', '_gsScanCachePut', 'callVisionAI', 'initScanner', 'gsResetScanner', 'GS_RESCAN_MS'], vor = NAMEN.map(n => [n, window[n]]), video = document.getElementById('video'), strom = video.srcObject, tab = _gsCurrentTab;
+      const warte = (ms) => new Promise(r => setTimeout(r, ms)), rufe = [], leiste = () => document.getElementById('gs-multishot-bar'), zeigt = () => leiste().getClientRects().length ? leiste().querySelectorAll('img').length : 0, letzte = () => rufe[rufe.length - 1] || [];
+      const c = document.createElement('canvas'); c.width = c.height = 640; const g = c.getContext('2d'), mal = () => { for (let i = 0; i < 900; i++) { g.fillStyle = 'hsl(' + (70 + Math.random() * 70) + ',60%,' + (18 + Math.random() * 62) + '%)'; g.fillRect(Math.random() * 640, Math.random() * 640, 30, 30); } }; mal();
+      const foto = async () => { const n = rufe.length; mal(); await warte(60); await shutterAndScan(); await warte(60); if (rufe.length !== n + 1) f.push('der Auslöser gab keinen Auftrag — der Fall misst nichts'); return letzte().length; };
+      const datei = async () => new File([await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92))], 'foto.jpg', { type: 'image/jpeg' }), soll = (n, was, wo) => { if (letzte().length !== n) f.push(wo + ': ' + letzte().length + ' Fotos an die KI statt ' + n + ' — ' + was); };
+      window.getApiConfig = () => ({ key: 'k', source: 'personal', provider: 'anthropic' }); window.stopCamera = () => {}; window.initScanner = () => {}; window.gsResetScanner = () => {}; window._gsScanCacheGet = async () => null; window._gsScanCachePut = async () => {};
+      window.callVisionAI = async (b64, mt, prompt, mehr) => { rufe.push([b64].concat((mehr || []).map(x => x.b64))); return JSON.stringify({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 62, edible: true, toxicity: 0, alternatives: [] }); };
+      const takt = setInterval(mal, 60);
+      try {
+        window._gsMultiShots = []; switchTab('home'); switchTab('scanner'); video.srcObject = c.captureStream(20); try { await video.play(); } catch (_) {} for (let i = 0; i < 40 && !video.videoWidth; i++) await warte(50);
+        await foto(); soll(1, 'der Anfang stimmt nicht', 'erstes Foto'); const erstes = letzte()[0];
+        // der gewöhnliche Weg: sichtbar, dann zu zweit, danach wieder allein
+        gsAddPhotoForRescan(); if (zeigt() !== 1 || !/zusammen bestimmt/.test(leiste().textContent)) f.push('der Scanner sagt nicht, dass das alte Foto mitgeht („' + leiste().textContent.slice(0, 60) + '“, ' + zeigt() + ' Bilder)');
+        await foto(); soll(2, 'der zweite Blick fehlt', '„Zweites Foto“'); if (letzte()[1] !== erstes) f.push('das mitgeschickte Foto ist nicht das vorige'); if (zeigt()) f.push('nach dem zweiten Foto steht das alte noch da');
+        await foto(); soll(1, 'das alte Foto geht ein zweites Mal mit', 'das Foto danach');
+        // drei Wege hinaus
+        gsAddPhotoForRescan(); const k = [...leiste().querySelectorAll('button')].find(b => /Andere Art/.test(b.textContent)); if (!k) f.push('kein Knopf „Andere Art“'); else { if (k.getBoundingClientRect().height < 44) f.push('„Andere Art“ ist ' + Math.round(k.getBoundingClientRect().height) + ' px hoch'); k.click(); }
+        if (k && zeigt()) f.push('nach „Andere Art“ steht das alte Foto noch da'); await foto(); soll(1, 'eine andere Pflanze wurde mit der alten zusammen bestimmt', '„Andere Art“');
+        gsAddPhotoForRescan(); switchTab('home'); switchTab('scanner'); if (zeigt()) f.push('nach dem Verlassen des Scanners steht das alte Foto noch da'); await foto(); soll(1, 'das alte Foto ging unbemerkt mit', 'nach der Startseite');
+        window.GS_RESCAN_MS = 300; gsAddPhotoForRescan(); await warte(700); if (zeigt()) f.push('nach Ablauf der Frist steht das alte Foto noch da'); await foto(); soll(1, 'die Frist gilt nicht', 'nach der Frist'); window.GS_RESCAN_MS = 180000;
+        gsAddPhotoForRescan(); const n0 = rufe.length; _gsTeilenVorschau(await datei(), 1, 0); await warte(GS_TEILEN_ANTIPP_MS + 200); document.getElementById('gs-teilen-los').click(); for (let i = 0; i < 60 && rufe.length === n0; i++) await warte(50); if (rufe.length === n0) f.push('das geteilte Foto wurde nicht bestimmt — der Weg ist nicht gemessen'); else soll(1, 'ein Foto aus einer anderen App ging mit dem alten zusammen', 'geteiltes Foto'); await warte(80);
+        // was bleiben muss: aus der Galerie als zweiter Blick; „Foto dazu“ mitten darin, in derselben Leiste; der dritte Blick
+        await foto(); gsAddPhotoForRescan(); await gsScanDatei(await datei()); await warte(60); soll(2, 'der zweite Blick aus der Galerie fehlt', 'Galerie');
+        await foto(); gsAddPhotoForRescan(); await gsCaptureMultiShot(); if (zeigt() !== 2) f.push('„Foto dazu“: ' + zeigt() + ' von 2 Fotos stehen in der Leiste'); await gsAnalyzeMultiShot(); await warte(60); soll(2, '', '„Foto dazu“ nach „Zweites Foto“');
+        gsAddPhotoForRescan(); if (zeigt() !== 2) f.push('dritter Blick: ' + zeigt() + ' von 2 alten Fotos stehen da'); await foto(); soll(3, 'der dritte Blick verlor eines', 'dritter Blick');
+        // ein Rest aus „Foto dazu“ gehört zu einem anderen Scan: er geht nicht mit, und das Foto vom letzten Scan steht da
+        await gsCaptureMultiShot(); const rest = (window._gsMultiShots[0] || {}).b64; if (!rest) f.push('kein gesammeltes Foto — der Fall misst nichts'); await gsScanDatei(await datei()); await warte(60); gsAddPhotoForRescan(); if (zeigt() !== 1) f.push('mit einem Rest aus „Foto dazu“: ' + zeigt() + ' Bilder statt 1'); await foto(); soll(2, '', 'mit einem Rest aus „Foto dazu“'); if (letzte().indexOf(rest) >= 0) f.push('das Foto aus einem anderen Scan ging mit');
+      } finally { clearInterval(takt); if (typeof gsRescanEnde === 'function') gsRescanEnde(); else { window._gsRescanMode = false; window._gsRescanPrior = null; } window._gsMultiShots = []; gsRenderMultiShotBar(); vor.forEach(([n, w]) => { window[n] = w; }); try { video.srcObject = strom; } catch (_) {} window._gsTeilenOffen = false; window._gsTeilenScanLaeuft = false; window._gsLastScanPayload = null; try { switchTab(tab); } catch (_) {} }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'zu zweit nur, was dasteht · „Andere Art“, Startseite, Frist, geteiltes Foto: allein · Galerie und „Foto dazu“: 2 · dritter Blick: 3' };
+    },
+  },
   // ── v32.01 · Das Urteil muss handlungsfähig sein ───────────────────────
   {
     name: 'Handlung · bei Vorbehalten steht der Knopf für ein zweites Foto',

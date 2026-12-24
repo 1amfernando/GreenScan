@@ -18416,6 +18416,11 @@ window.GS_I18N_JS_STRINGS = {
   'gal_sync_t':      'Mit Cloud synchronisieren',
   'gal_synced':      'Galerie synchronisiert',
   'scan_photo_sync_later':'Foto lokal gespeichert — Cloud-Sync folgt',
+  'blick_titel':'Dieselbe Art, anderer Blick',
+  'blick_mit_1':'Das nächste Foto wird mit diesem zusammen bestimmt.',
+  'blick_mit_n':'Das nächste Foto wird mit diesen zusammen bestimmt.',
+  'blick_weg':'Andere Art',
+  'blick_bild':'Foto vom letzten Scan',
   // v30.11 KI-Gartenplaner Refine/Klima (pp_) — Phase-2-Chrome jetzt übersetzbar
   'pp_refine_title': 'Plan anpassen & Was-wäre-wenn',
   'pp_refine_ph':    'z. B. mehr schneckenresistent, ohne Kürbis, bienenfreundlicher',
@@ -30145,6 +30150,7 @@ function switchTab(t, btn) {
   }
   // Stop all cameras when leaving their screens
   if (t !== 'scanner') {
+    if (window._gsRescanMode) gsRescanEnde();   // „Zweites Foto" gilt nur, solange man im Scanner ist
     // Stop main scanner camera — v33.133: ueber stopCamera, das auch einen
     // Start anhaelt, der noch auf die Kamera wartet (sonst ging sie danach an).
     var _hatteKamera = (typeof stream !== 'undefined' && stream);
@@ -37523,6 +37529,8 @@ window._gsMultiShots = window._gsMultiShots || [];
 window._gsMultiShotLabels = ['Pflanze gesamt', 'Blatt', 'Blüte/Frucht', 'Stamm/Stiel', 'Habitat'];
 function gsAddMultiShot(b64, mt) {
   if (!window._gsMultiShots) window._gsMultiShots = [];
+  var _alt = window._gsMultiShots.length ? null : _gsRescanFotos();
+  if (_alt) { window._gsMultiShots = _alt.slice().reverse().map(function (x) { return { b64: x.b64, mt: x.mt || 'image/jpeg', label: '' }; }); gsRescanEnde(); }   // „Zweites Foto" und „Foto dazu": eine Leiste
   if (window._gsMultiShots.length >= GS_SCAN_FOTOS_MAX) {
     showProfileToast('Max. 3 Fotos pro Scan.'); return;
   }
@@ -37565,6 +37573,15 @@ function gsRenderMultiShotBar() {
   var bar = document.getElementById('gs-multishot-bar');
   if (!bar) return;
   var shots = window._gsMultiShots || [];
+  var vorher = shots.length ? null : _gsRescanFotos();
+  if (vorher) {   // „Zweites Foto": was mitgeht, steht da, und ein Knopf nimmt es heraus
+    var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+    bar.style.display = 'flex';
+    bar.innerHTML = vorher.map(function (x) { return '<img data-msi="vorher" src="data:' + escHtml(x.mt || 'image/jpeg') + ';base64,' + escHtml(x.b64) + '" alt="' + escHtml(_t('blick_bild', 'Foto vom letzten Scan')) + '" style="width:56px;height:56px;object-fit:cover;border:2px solid #69f0ae;border-radius:var(--r-sm);flex-shrink:0;">'; }).join('') +
+      '<div style="flex:1;min-width:120px;color:#fff;font-size:var(--fs-sm);line-height:1.35;"><b>' + escHtml(_t('blick_titel', 'Dieselbe Art, anderer Blick')) + '</b><br>' + escHtml(vorher.length === 1 ? _t('blick_mit_1', 'Das nächste Foto wird mit diesem zusammen bestimmt.') : _t('blick_mit_n', 'Das nächste Foto wird mit diesen zusammen bestimmt.')) + '</div>' +
+      '<button type="button" onclick="gsRescanEnde()" style="min-height:44px;padding:8px 12px;background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">' + escHtml(_t('blick_weg', 'Andere Art')) + '</button>';
+    return;
+  }
   if (!shots.length) { bar.style.display='none'; bar.innerHTML=''; return; }
   bar.style.display = 'flex';
   // v23.82: Bilder sichtbar mit echtem Tap-Preview und stabilem X-Verwerfen
@@ -38308,20 +38325,12 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
   try { _gsScanWarteStopp(); } catch(_){}   // ein wartender „In einer Minute nochmal" gilt nicht mehr
   // v30.74: Low-Confidence-Re-Scan — der Nutzer hat „Weiteres Foto hinzufügen" getippt; das vorige Bild wird als
   // Multi-Shot mit dem neuen kombiniert (höhere Genauigkeit). Eine Stelle → greift für Kamera UND Galerie.
-  // Frische-Guard (3 Min) verhindert, dass ein verwaister Re-Scan-Intent einen späteren, fremden Scan kombiniert.
+  // Ob es noch gilt, sagt _gsRescanFotos: dieselbe Rechnung, nach der der Scanner die alten Fotos zeigt.
   try {
-    if (window._gsRescanMode && window._gsRescanPrior && window._gsRescanPrior.b64) {
-      var _fresh = window._gsRescanTs && (Date.now() - window._gsRescanTs < 180000);
-      if (_fresh && (!extraImages || !extraImages.length)) {
-        // v33.16: ALLE Fotos des vorigen Scans, nicht nur das neueste —
-        // sonst verlor der dritte Blick das erste Foto (gsAddPhotoForRescan).
-        var _pb = window._gsRescanPrior.bilder;
-        extraImages = (Array.isArray(_pb) && _pb.length)
-          ? _pb.map(function (x) { return { b64: x.b64, mt: x.mt || 'image/jpeg' }; })
-          : [{ b64: window._gsRescanPrior.b64, mt: window._gsRescanPrior.mt || 'image/jpeg' }];
-      }
-      window._gsRescanMode = false; window._gsRescanPrior = null; window._gsRescanTs = 0;
-    }
+    // v33.16: ALLE Fotos des vorigen Scans, nicht nur das neueste — sonst verlor der dritte Blick das erste Foto (gsAddPhotoForRescan).
+    var _vorher = _gsRescanFotos();
+    if (_vorher && (!extraImages || !extraImages.length)) extraImages = _vorher.map(function (x) { return { b64: x.b64, mt: x.mt || 'image/jpeg' }; });
+    if (window._gsRescanMode) gsRescanEnde();
   } catch(_){}
   // v23.86: Bild für Cloud-Persist merken (gsScanPersistToCloud nach Identifikation)
   try { window._gsLastScanB64 = b64 || null; window._gsLastScanMt = mt || 'image/jpeg'; } catch(_){}
@@ -40128,6 +40137,19 @@ window.gsShowScanSteckbrief = gsShowScanSteckbrief;
 // v30.74: Bei niedriger Konfidenz ein ZWEITES Foto kombinieren (Multi-Shot) statt nur neu zu scannen.
 // Sichert das vorige Bild, schaltet in den Re-Scan-Modus und führt zurück zur Aufnahme. Das nächste Foto
 // (Kamera ODER Galerie) wird in analyzeImage automatisch mit dem vorigen kombiniert → genauere Bestimmung.
+/* „Zweites Foto": Die Fotos des letzten Scans gehen mit dem NÄCHSTEN zusammen an die KI, als „Fotos der GLEICHEN Art". Bis v33.166 sagte das nur ein Hinweis von dreieinhalb
+   Sekunden. Wer danach binnen drei Minuten eine ANDERE Pflanze fotografierte, auch nach einem Umweg über die Startseite, schickte beide. Jetzt gehen sie nur mit, solange der
+   Scanner sie ZEIGT (gsRenderMultiShotBar): bis zum nächsten Foto, bis „Andere Art", bis man den Scanner verlässt, höchstens drei Minuten. */
+var GS_RESCAN_MS = 180000;
+function _gsRescanFotos() {
+  var p = window._gsRescanPrior;
+  if (!window._gsRescanMode || !p || !p.b64 || !window._gsRescanTs || Date.now() - window._gsRescanTs >= GS_RESCAN_MS) return null;
+  return (Array.isArray(p.bilder) && p.bilder.length) ? p.bilder : [{ b64: p.b64, mt: p.mt }];   // neuestes zuerst
+}
+function gsRescanEnde() {
+  window._gsRescanMode = false; window._gsRescanPrior = null; window._gsRescanTs = 0;
+  try { gsRenderMultiShotBar(); } catch (_) {}
+}
 function gsAddPhotoForRescan(){
   try {
     var prior = window._gsLastScanB64;
@@ -40144,6 +40166,9 @@ function gsAddPhotoForRescan(){
     try { gsTrackEvent('scan_rescan', { fotos: bilder.length + 1 }); } catch (_) {}   // v33.21: Zahl, kein Bild
     var rd = document.getElementById('scan-result'); if (rd) { rd.style.display='none'; rd.innerHTML=''; }
     if (typeof gsResetScanner === 'function') gsResetScanner();
+    window._gsMultiShots = [];   // was noch aus „Foto dazu" dalag, gehört nicht zu diesem Scan
+    gsRenderMultiShotBar();   // sagt, was mitgeht, und bleibt stehen; der Hinweis unten verschwindet nach dreieinhalb Sekunden
+    setTimeout(function () { if (window._gsRescanMode && !_gsRescanFotos()) gsRescanEnde(); }, GS_RESCAN_MS + 100);
     if (typeof gsHaptic === 'function') gsHaptic('medium');
     if (typeof showProfileToast==='function') showProfileToast('📷 Nimm jetzt EIN Foto aus anderem Blickwinkel (z.B. Blatt + Blüte) — beide werden für eine sicherere Bestimmung kombiniert.', 'info');
   } catch(_){ if (typeof showProfileToast==='function') showProfileToast('Konnte nicht starten.', 'error'); }
@@ -96842,6 +96867,7 @@ function _gsTeilenVorschau(datei, anzahl, nummer){
     try { if (typeof switchTab === 'function') switchTab('scanner'); } catch(_){}
     window._gsScanOhneKamera = false;
     try { if (typeof _gsSrLoadingShow === 'function') _gsSrLoadingShow(_gsSatz('Das geteilte Foto wird bestimmt…'), _gsSatz('Die Kamera bleibt dafür aus.')); } catch(_){}
+    if (window._gsRescanMode) gsRescanEnde();   // es kommt aus einer anderen App, nicht als zweiter Blick
     try { gsScanDatei(datei); } catch(_){}
   });
   // Kein Fokus auf „Bestimmen", und der Knopf nimmt erst nach
@@ -100574,6 +100600,7 @@ function gsClearUserDataKeys(){
     try { socialUserName = ''; } catch(_){}
     if (typeof feedbackItems !== 'undefined') feedbackItems = [];
     if (typeof _gsMultiShots !== 'undefined') window._gsMultiShots = [];
+    try { gsRescanEnde(); } catch(_){}   // auch die Leiste: ihre Vorschaubilder standen sonst bei der nächsten Person im Scanner
     // v32.21: dieselben Daten liegen auch im Arbeitsspeicher. Ohne diese
     // Zeilen zeigt die Oberflaeche bis zum naechsten Neuladen weiter die
     // Inserate, den Hof und die Sensoren des vorigen Kontos — der Speicher
