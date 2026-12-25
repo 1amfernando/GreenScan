@@ -2943,21 +2943,30 @@ const FAELLE = [
           else {
             if (Math.abs(s.distM - 2505) > 90 || Math.abs(s.durMin - 30) > 0.5) f.push('gespeichert: ' + Math.round(s.distM) + ' m in ' + s.durMin.toFixed(1) + ' min statt 2505 m in 30');
             if (JSON.stringify(t).length > 40000) f.push('30 min belegen ' + Math.round(JSON.stringify(t).length / 1024) + ' KB');
-            // swisstopo: die Höhe steht für den ORT. Attrappe: Höhe = 500 + Abstand auf der gesendeten Linie / 10
-            let antwort = null;
-            window._gsFetch = async (u, o) => { if (!/geo\.admin/.test(u)) throw new Error('offline'); anfragen.push(u); const l = JSON.parse(o.body.get('geom')).coordinates, n = Number(o.body.get('nb_points')), k = [0]; for (let i = 1; i < l.length; i++) k.push(k[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
-              const L0 = k[k.length - 1]; antwort = L0; return { ok: true, json: async () => Array.from({ length: n }, (_, i) => ({ dist: L0 * i / (n - 1), alts: { COMB: 500 + L0 * i / (n - 1) / 10 } })) }; };
-            // Ausgeschaltet (Vorgabe): kein Knopf, keine Anfrage
-            const aus = GS_TOUR_SWISSTOPO_AKTIV; GS_TOUR_SWISSTOPO_AKTIV = false; await gsTrackHoeheHolen(t.ts); echt.auf(0); await warte(300);
-            if (anfragen.length || document.querySelector('[onclick^="gsTrackHoeheHolen"]')) f.push('swisstopo-Weg offen, obwohl ausgeschaltet');
-            if (!/Kilometer/.test((document.querySelector('.gs-tour-teil') || {}).parentNode?.textContent || '')) f.push('Tour-Ansicht ohne Kilometer');
-            gsTrackCloseDetail(); GS_TOUR_SWISSTOPO_AKTIV = true; echt.auf(0); await warte(100);
-            if (!document.querySelector('[onclick^="gsTrackHoeheHolen"]')) f.push('eingeschaltet fehlt der Knopf');
-            gsTrackCloseDetail(); await gsTrackHoeheHolen(t.ts); GS_TOUR_SWISSTOPO_AKTIV = aus;
-            const h = gsTrackComputeStats(JSON.parse(localStorage.getItem('gs_gpx_tracks'))[0]);
+            // swisstopo: das Gelände steigt mit 10 % von Süden nach Osten an, die Attrappe rechnet die Höhe aus dem gesendeten ORT
+            const lvh = c => 500 + Math.hypot(c[0] - nullp[0], c[1] - nullp[1]) / 10; const nullp = _gsLV95(...s.weg[0].ll); let linie = null;
+            window._gsFetch = async (u, o) => { if (!/geo\.admin/.test(u)) throw new Error('offline'); anfragen.push(u); const l = linie = JSON.parse(o.body.get('geom')).coordinates, n = Number(o.body.get('nb_points')), k = [0]; for (let i = 1; i < l.length; i++) k.push(k[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
+              const L0 = k[k.length - 1]; let q = 0; return { ok: true, json: async () => Array.from({ length: n }, (_, i) => { const x = L0 * i / (n - 1); while (q < l.length - 2 && k[q + 1] < x) q++; const f = (x - k[q]) / (k[q + 1] - k[q]); return { dist: x, alts: { COMB: lvh([l[q][0] + (l[q + 1][0] - l[q][0]) * f, l[q][1] + (l[q + 1][1] - l[q][1]) * f]) } }; }) }; };
+            echt.auf(0); await warte(100);
+            if (!document.querySelector('[onclick^="gsTrackHoeheHolen"]') || !/ohne Anfang und Ende/.test(document.getElementById('modal-track-detail').textContent)) f.push('Knopf oder Hinweis zu swisstopo fehlt');
+            gsTrackCloseDetail(); if (anfragen.length) f.push('Anfrage ohne Knopfdruck');
+            // Die Haustür liegt 40 m unter dem Weg; am Ziel wackelt das GPS um 6 m
+            const L = JSON.parse(localStorage.getItem('gs_gpx_tracks')), P0 = L[0].points; const t0 = P0[0].t; P0.forEach(p => { p.alt = 600 - 40 * Math.max(0, 1 - Math.max(0, (p.t - t0) / 1000 - 40) / 70) + (p.t > P0[P0.length - 1].t - 60000 ? 6 : 0); }); localStorage.setItem('gs_gpx_tracks', JSON.stringify(L));
+            await gsTrackHoeheHolen(t.ts);
+            const h = gsTrackComputeStats(JSON.parse(localStorage.getItem('gs_gpx_tracks'))[0]), W = h.weg, E = W[W.length - 1];
             if (anfragen.length !== 1 || !/^https:\/\/api3\.geo\.admin\.ch\//.test(anfragen[0])) f.push('Anfragen: ' + anfragen.join(' '));
-            if (h.hoeheQuelle !== 'swisstopo' || Math.abs(h.gainM - antwort / 10) > 3 || Math.abs(h.altMin - 500) > 1) f.push('swisstopo-Höhen: ' + h.hoeheQuelle + ' Anstieg ' + h.gainM + ' statt ' + antwort / 10);
-            const mitte = h.weg.findIndex(q => q.d > h.distM / 2); if (Math.abs(h.hoehen[mitte] - 500 - h.weg[mitte].d / 10) > 4) f.push('Höhe in der Mitte: ' + h.hoehen[mitte]);
+            const nah = linie ? Math.min(...linie.map(c => Math.min(...[W[0], E].map(p => { const q = _gsLV95(...p.ll); return Math.hypot(c[0] - q[0], c[1] - q[1]); })))) : 0;
+            if (nah < 195) f.push('an swisstopo geht ein Punkt ' + Math.round(nah) + ' m von Start oder Ziel');
+            if (h.hoeheQuelle !== 'swisstopo') f.push('Quelle: ' + h.hoeheQuelle);
+            const T = _gsTrackSchutz(W); let falsch = 0; for (let i = T[0] + 2; i < T[1] - 2; i++) falsch = Math.max(falsch, Math.abs(h.hoehen[i] - lvh(_gsLV95(...W[i].ll))));
+            if (falsch > 3) f.push('Höhe bis ' + falsch.toFixed(1) + ' m neben dem Gelände');
+            if (Math.abs(h.hoehen[T[0]] - h.hoehen[0] - 40) > 8) f.push('Anfang: ' + (h.hoehen[T[0]] - h.hoehen[0]).toFixed(0) + ' m Anstieg statt 40 vom GPS');
+            if (Math.abs(h.hoehen[W.length - 1] - h.hoehen[T[1]]) > 1) f.push('Ende: Rauschen zählt als Höhe');
+            const sprung = Math.max(...h.hoehen.slice(1).map((x, i) => Math.abs(x - h.hoehen[i]))); if (sprung > 6) f.push('Sprung im Profil: ' + sprung.toFixed(1) + ' m');
+            // Eine Runde: Start und Ziel liegen beisammen. Eine kurze Tour: kein Weg hinaus
+            const kreis = Array.from({ length: 200 }, (_, i) => ({ ll: [47 + 0.005 * Math.sin(i / 199 * 6.283), 8 + 0.0073 * (1 - Math.cos(i / 199 * 6.283))], d: i * 17.5 })), K = _gsTrackSchutz(kreis);
+            if (!K || kreis.slice(K[0], K[1] + 1).some(p => _gsHaversine(p.ll, kreis[0].ll) <= 200)) f.push('Runde: die Haustür geht mit');
+            if (_gsTrackSchutz(kreis.slice(0, 40))) f.push('kurze Tour: trotzdem ein Weg hinaus');
             // Eine unbrauchbare Antwort ändert nichts
             const vor = localStorage.getItem('gs_gpx_tracks'); window._gsFetch = async () => ({ ok: true, json: async () => [{ dist: 0, alts: { COMB: 500 } }, { dist: 9, alts: {} }] }); await gsTrackHoeheHolen(t.ts);
             if (localStorage.getItem('gs_gpx_tracks') !== vor) f.push('halbe Antwort gespeichert');

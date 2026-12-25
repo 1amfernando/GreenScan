@@ -30,6 +30,26 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.149', date: '24.12.2026',
+      headline: 'Das Scan-Ergebnis spricht deine Sprache',
+      summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',
+      user_summary: 'Die Ergebniskarte ist bereit für Französisch, Italienisch, Englisch und Spanisch.',
+      user_items: [
+        {emoji:'🌍', bold:'Scan-Ergebnis:', text:' Giftstufe, Warnungen und Hinweise sind jetzt übersetzbar. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind.'},
+        {emoji:'🍄', bold:'Seite „KI-Antwort“:', text:' zeigt die Kategorie als Wort und bei einem Pilz das Pilz-Symbol.'},
+      ]
+  },
+  {
+    v: 'v33.148', date: '24.12.2026',
+      headline: 'Die Naturfakten der Woche passen wieder zur Jahreszeit',
+      summary: 'Startseite: Die Fakten zur Kalenderwoche standen teils Monate zu früh, zum Beispiel die Holunderblüte Mitte März, und 18 Wochen wiederholten die Vorwoche. 14 Blöcke stehen jetzt in der passenden Woche, jeder Text steht nur noch einmal in der Liste. Neue Texte sind keine dazugekommen: Im März und April bleiben dieselben zehn Fakten drei bis vier Wochen stehen. Artenliste: Die Asiatische Hornisse war als Wildpflanze eingetragen. Sie ist jetzt als Tier geführt und kommt im Blühkalender und im Quiz nicht mehr vor. Stichwarnung und Meldepflicht stehen unverändert auf ihrer Seite.',
+      user_summary: 'Die Naturfakten auf der Startseite passen wieder zur Jahreszeit.',
+      user_items: [
+        {emoji:'📅', bold:'Fakten zur Woche:', text:' Holunder, Pilze und Beeren kommen dann, wenn sie draussen dran sind.'},
+        {emoji:'🐝', bold:'Hornisse ist ein Tier:', text:' Die Asiatische Hornisse steht nicht mehr im Blühkalender und nicht im Pflanzenquiz. Die Warnung bleibt.'},
+      ]
+  },
+  {
     v: 'v33.147', date: '24.12.2026',
       headline: 'Lina versteht Notfälle auf Mundart',
       summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen einen Notfall jetzt auch auf Mundart. „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145. Dazu kommen Haushaltsmittel („Mein Kind hat Putzmittel getrunken“), zu viele Tabletten und Sätze wie „Es geht mir schlecht nach den Pilzen“. Mundart hat keine feste Schreibweise: Erkennt Lina einen Satz nicht, ruf im Zweifel trotzdem an.',

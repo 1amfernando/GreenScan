@@ -31,7 +31,7 @@ Eine falsche Angabe schadet mehr als eine fehlende Funktion. Zusammen sind das z
 ## Karte
 
 **Geliefert mit dieser Scheibe:** Strecke, Zeit, Tempo und Höhen stimmen; Feld über der Karte; Pause; Tour-Ansicht mit
-Karte, Höhenprofil, Kilometern und Funden; Liste mit Bestwerten. Gebaut, aber aus: genaue Höhen von swisstopo (F).
+Karte, Höhenprofil, Kilometern und Funden; Liste mit Bestwerten. Genaue Höhen von swisstopo auf Knopfdruck, ohne Anfang und Ende.
 
 1. **Aufzeichnen mit gesperrtem Bildschirm** (m, F). Im Browser geht das nicht, iOS und Android halten die Seite an.
    Möglich ist es nur in der Android-Hülle mit einem Vordergrund-Dienst und einer neuen Berechtigung.

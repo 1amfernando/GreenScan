@@ -848,7 +848,8 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   Der Kartenlink im Scan-Ergebnis (OSM, nur auf Knopfdruck der Person) bleibt
   genau — so vorgeschlagen, als Entscheidung offen. **Ausnahme mit Absicht:** die
   Darf-ich-hier-Ampel (`_gsDihUrl`) schickt den angetippten Punkt ungerundet an swisstopo, nur auf Knopfdruck
-  und mit Hinweis davor — gerundet entschiede er an einer Gebietsgrenze falsch.
+  und mit Hinweis davor — gerundet entschiede er an einer Gebietsgrenze falsch. Ebenso „Genaue Höhen holen“ (`gsTrackHoeheHolen`): die
+  genaue Strecke, ohne die ersten und letzten 200 m (`_gsTrackSchutz`).
 - **Der öffentliche Name ist nie die E-Mail und nie ihr lokaler Teil.**
   `_gsOeffentlicherName(gewaehlt, opts)` ist der eine Leser für Beiträge,
   Kommentare und Rangliste; an der Quelle legen `sbSaveSession` und

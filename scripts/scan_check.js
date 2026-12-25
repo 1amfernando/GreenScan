@@ -4733,8 +4733,9 @@ const FAELLE = [
         if (!name) f.push('die Karte bleibt leer');
         else if (name === FREMD) f.push('der „Wusstest du?"-Eintrag vom Server steht unter „' + kopf + '"');
         else if (!treffer.length) f.push('„' + name + '" ist keine Art der Liste — die Karte kommt nicht aus gsInitSmartSeasonTip');
-        else if (!treffer.some((s) => _gsInSaison(s, monat))) f.push('„' + name + '" ist jetzt nicht in Saison');
-        if (treffer.length && /sammeln/i.test(kopf) && !treffer.some((s) => gsIstEssbar(s))) f.push('„' + name + '" steht unter „' + kopf + '", ist aber nicht essbar');
+        // brett c819: ein Naturtipp darf auch sein, was man das ganze Jahr sieht (Moos im Dezember)
+        else if (!treffer.some((s) => _gsInSaison(s, monat) || (/natur/i.test(kopf) && (gsSaisonMonate(s.season || '') || []).length === 12))) f.push('„' + name + '" ist jetzt nicht in Saison');
+        if (treffer.length && /sammeln|garten/i.test(kopf) && !treffer.some((s) => gsIstEssbar(s))) f.push('„' + name + '" steht unter „' + kopf + '", ist aber nicht essbar');
         // Antippen öffnet die Art, die dasteht — nicht eine andere und nicht nur die Saisonansicht.
         window.openDetail = function (id) { geoeffnet = { art: id }; };
         window.menuNav = function (ziel) { geoeffnet = { menu: ziel }; };
@@ -4816,7 +4817,7 @@ const FAELLE = [
             const wo = (m + 1) + '/' + t;
             if (!name) { leer.push(wo); continue; }
             geprueft++;
-            if (!/sammeln/i.test(kopf)) continue;
+            if (!/sammeln|garten/i.test(kopf)) continue;   // brett c819: „Jetzt im Garten" ist dieselbe Zusage
             sammeln++;
             const teile = name.split(' · ');
             const sp = DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1]));
@@ -4911,23 +4912,24 @@ const FAELLE = [
       try {
         for (let m = 0; m < 12; m++) for (let t = 1; t <= 31; t++) {
           tag(m, t); const z = lies();
-          if (!z.name || !/sammeln/i.test(z.kopf)) continue;
+          if (!z.name || !/sammeln|garten/i.test(z.kopf)) continue;   // brett c819: „Jetzt im Garten" ist dieselbe Zusage
           sammeln++;
           if (!z.sp) schlecht.push(t + '.' + (m + 1) + '. „' + z.name + '": keine Art der Liste');
           else if (geschuetzt(z.sp)) schlecht.push(t + '.' + (m + 1) + '. ' + z.sp.name);
         }
         // der Draht: alle Einträge mit Namen und Latein der gezeigten Art schützen — dann muss eine andere Art dastehen
         for (let m = 0; m < 12; m++) {
-          tag(m, 15); const a = lies();
-          if (!a.sp || !/sammeln/i.test(a.kopf)) { f.push('Monat ' + (m + 1) + ': am 15. kein Sammel-Tipp — der Draht misst nichts'); continue; }
+          // in kargen Monaten wechselt der Tag ab (brett c819): der erste ab dem 15., an dem etwas zu essen dasteht
+          let t = 15, a = null; for (; t < 19; t++) { tag(m, t); a = lies(); if (/sammeln|garten/i.test(a.kopf)) break; }
+          if (!a.sp || !/sammeln|garten/i.test(a.kopf)) { f.push('Monat ' + (m + 1) + ': vom 15. bis 18. kein Tipp zum Essen — der Draht misst nichts'); continue; }
           const ueber = (m % 2) ? 'die Warnung „GEFÄHRDET – schonen!"' : '`protected`';
           const gleich = DB.filter((e) => e && e.name === a.sp.name && e.lat === a.sp.lat);
           const alt = gleich.map((e) => ({ e, p: e.protected, w: e.warning }));
           try {
             gleich.forEach((e) => { if (m % 2) e.warning = 'GEFÄHRDET – schonen!'; else e.protected = true; });
-            tag(m, 15); const b = lies();
-            if (b.name === a.name && /sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': „' + a.sp.name + '" bleibt unter „Jetzt sammeln", obwohl ' + ueber + ' gesetzt ist');
-            else if (!/sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': ohne „' + a.sp.name + '" steht gar kein Sammel-Tipp mehr da');
+            tag(m, t); const b = lies();
+            if (b.name === a.name && /sammeln|garten/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': „' + a.sp.name + '" bleibt unter „' + b.kopf + '", obwohl ' + ueber + ' gesetzt ist');
+            else if (!/sammeln|garten/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': ohne „' + a.sp.name + '" steht gar kein Tipp zum Essen mehr da');
             else draht++;
           } finally { alt.forEach((x) => { x.e.protected = x.p; x.e.warning = x.w; }); }
         }
@@ -5012,6 +5014,7 @@ const FAELLE = [
         'geranium pratense': 'Wiesen-Storchschnabel: gesammelt werden junge Blätter; „Storchschnabel-Frucht" beschreibt die Pflanze',
         'rosa gallica': 'Essigrose: gesammelt werden die Blüten (Sirup, Tee) — die Gattung Rosa ist bewusst keine Fruchtgattung ((lb2))',
         'arctium lappa': 'Grosse Klette: gesammelt werden Wurzel und Blätter; die „kletternden Früchte" beschreiben die Pflanze',
+        'arctium minus': 'Kleine Klette: gesammelt wird die Wurzel; „Hakenfrüchte" beschreibt die Pflanze (sichtbar, seit der Tipp jede Art nur einmal nennt, brett c819)',
       };
       const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
       const z = { sammeln: 0, giftig: [], tox: [], dolde: [], frucht: [], fruchtU: [], anders: [] }, arten = {}, ausnahmeGesehen = {};
@@ -5020,7 +5023,7 @@ const FAELLE = [
           Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; };
           nameEl.textContent = ''; gsInitSmartSeasonTip();
           const name = nameEl.textContent.trim(), kopf = (kopfEl && kopfEl.textContent) || '';
-          if (!name || !/sammeln/i.test(kopf)) continue;
+          if (!name || !/sammeln|garten/i.test(kopf)) continue;   // brett c819: „Jetzt im Garten" ist dieselbe Zusage
           z.sammeln++;
           const teile = name.split(' · '), sp = DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1]));
           const wo = t + '.' + (m + 1) + '. ' + teile[0];
@@ -5071,16 +5074,20 @@ const FAELLE = [
       const f = [], tag = (m, t) => { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; }; };
       let m7 = null, zeigt = true, still = false, geoeffnet = null, wahlen = 0;
       const melde = () => { m7 = null; localStorage.removeItem('gs_last_tip_week'); gsInitSmartNotifications(); return m7; };
-      const karte = () => { nameEl.textContent = ''; kopfEl.textContent = ''; gsInitSmartSeasonTip(); return { name: nameEl.textContent.split(' · ')[0], sammeln: /sammeln/i.test(kopfEl.textContent) }; };
+      const karte = () => { nameEl.textContent = ''; kopfEl.textContent = ''; gsInitSmartSeasonTip(); return { name: nameEl.textContent.split(' · ')[0], sammeln: /sammeln|garten/i.test(kopfEl.textContent), natur: /natur/i.test(kopfEl.textContent) }; };   // brett c819: auch was im Garten reif ist
       try {
         N.isEnabled = () => true; N.stille = () => ({ aktiv: still, grund: still ? 'stille' : null, bis: null });
         N.show = (o) => { m7 = o; return zeigt; };
         window.openDetail = (id) => { geoeffnet = id; };
         // (a) ein Jahr in Wochen: dieselbe Art wie die Karte, und nichts darunter, wovor die Liste warnt
-        const wochen = { gemeldet: 0, anders: [], schlecht: [], arten: {} };
+        const wochen = { gemeldet: 0, natur: 0, anders: [], schlecht: [], arten: {} };
         for (let w = 0; w < 53; w++) {
           const d = new Date(2026, 0, 1 + 7 * w), m = eM.call(d), t = eT.call(d); tag(m, t);
           const k = karte(), o = melde(), wo = t + '.' + (m + 1) + '. ';
+          if (k.natur) {   // kein Tipp zum Essen, keine Mitteilung — spätestens übermorgen kommt sie, in derselben Woche
+            wochen.natur++; let kommt = false; for (let i = 1; i <= 2 && !kommt; i++) { tag(m, t + i); kommt = !!melde(); } tag(m, t);
+            if (!kommt) wochen.anders.push(wo + 'Naturtipp, und auch an den zwei Tagen danach keine Mitteilung');
+          }
           if (!!o !== k.sammeln) { wochen.anders.push(wo + (o ? '„' + o.body + '" ohne Sammel-Tipp auf der Karte' : 'keine Mitteilung, die Karte sagt „' + k.name + '"')); if (!o) continue; }
           if (!o) continue;
           wochen.gemeldet++;
@@ -5098,7 +5105,8 @@ const FAELLE = [
         }
         if (wochen.anders.length) f.push('(a) in ' + wochen.anders.length + ' Wochen etwas anderes als die Karte: ' + wochen.anders.slice(0, 3).join(' | '));
         if (wochen.schlecht.length) f.push('(a) in ' + wochen.schlecht.length + ' Wochen eine Art, vor der die Liste warnt: ' + wochen.schlecht.slice(0, 4).join(' | '));
-        if (wochen.gemeldet < 45) f.push('(a) nur ' + wochen.gemeldet + ' von 53 Wochen mit Mitteilung — der Fall misst kaum etwas');
+        if (wochen.gemeldet + wochen.natur < 53) f.push('(a) nur ' + wochen.gemeldet + ' von 53 Wochen mit Mitteilung, ' + wochen.natur + ' mit Naturtipp');
+        if (!wochen.natur) f.push('(a) keine Woche mit einem Naturtipp — dass er keine Mitteilung bringt, misst der Fall nicht');
         // (b) ein Tipp auf die Mitteilung öffnet genau diese Art — dort stehen die Warnungen
         tag(0, 15); const b = melde(), kb = karte(), spB = DB.find((s) => s && s.name === kb.name);
         if (!b || typeof b.ziel !== 'function') f.push('(b) ein Tipp auf die Mitteilung führt nirgends hin');
@@ -5130,6 +5138,184 @@ const FAELLE = [
         if (eWoche === null) localStorage.removeItem('gs_last_tip_week'); else localStorage.setItem('gs_last_tip_week', eWoche);
         try { gsInitSmartSeasonTip(); } catch (_) {}   // die Karte wieder auf den echten Tag
       }
+    },
+  },
+  {
+    // Prüfung zu PR #478. HS8 fragt, ob der Eintrag der Sammel-Art selbst vor einem Doppelgänger warnt. Die Rückrichtung fragte niemand: Rosmarinheide und Sumpfporst (Stufe 3) nennen
+    // den Rosmarin, der Blaue Eisenhut (Stufe 5) nennt „Blaue Glockenblumen" — und Rosmarin (fünf Tage) und Glockenblumen (sechs) standen unter „Jetzt sammeln", ihre eigenen Einträge wissen
+    // davon nichts. Gemessen an der KARTE mit einer erfundenen Art: Erst muss sie dastehen, dann nennt sie eine erfundene Giftpflanze. Dazu das ganze Jahr mit eigenem Wortvergleich.
+    name: 'HS9 · „Jetzt sammeln" in beide Richtungen: Nennt eine Giftpflanze die Art als Doppelgänger, auch in der Mehrzahl, im Warnsatz oder lateinisch, steht sie nie da — unter „Jetzt im Garten" darf sie',
+    lauf: () => {
+      const el = (i) => document.getElementById('season-tip-' + i), nameEl = el('name'), kopfEl = el('kopf'); if (!nameEl || !kopfEl) return { ok: false, warum: 'die Saison-Karte fehlt — der Fall misst nichts' };
+      const f = [], TAGE = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent, n0 = DB.length;
+      const jahr = []; for (let m = 0; m < 12; m++) for (let t = 1; t <= TAGE[m]; t++) jahr.push([m, t]);
+      const zeige = ([m, t]) => { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; }; try { nameEl.textContent = kopfEl.textContent = ''; gsInitSmartSeasonTip(); return [nameEl.textContent.trim().split(' · ')[0], /sammeln/i.test(kopfEl.textContent) ? 'sammeln' : /garten/i.test(kopfEl.textContent) ? 'garten' : 'natur']; } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; } };
+      const mit = (arten, tun) => { arten.forEach((e) => DB.push(e)); _gsArtenListeNeu(); try { return tun(); } finally { DB.length = n0; _gsArtenListeNeu(); } };
+      const X = (o) => Object.assign({ id: 'HS9X', name: 'Probeblume', lat: 'Probatum edule', cat: 'wildpflanze', tox: 0, edible: true, season: 'Mär–Okt', habitat: 'Wiesen, Wegränder', uses: 'Blätter als Salat', desc: 'Eine erfundene Art für den Prüfstand, mit hellen Blüten.', lookalike: '', warning: '' }, o);
+      const Y = (o) => Object.assign({ id: 'HS9Y', name: 'Falsche Scheindolde', lat: 'Venenum fictum', cat: 'wildpflanze', tox: 3, edible: false, season: 'Mai–Jul', habitat: 'Moore', uses: '', desc: 'Erfunden und giftig.', lookalike: 'Probeblumen (anderer Geruch)', warning: 'Giftig!' }, o);
+      let info = '';
+      try {
+        // 1 · ohne Giftpflanze steht sie da, sonst misst der Rest nichts
+        const da = mit([X()], () => jahr.filter((d) => d[0] > 1 && d[0] < 10).filter((d) => { const z = zeige(d); return z[0] === 'Probeblume' && z[1] === 'sammeln'; }));
+        if (da.length < 4) return { ok: false, warum: 'die erfundene Art steht nur an ' + da.length + ' Tagen unter „Jetzt sammeln" — der Fall misst nichts' };
+        const tage = da.slice(0, 5), steht = (arten) => mit(arten, () => tage.filter((d) => zeige(d)[0] === 'Probeblume').length);
+        // 2 · genannt: nie, im ganzen Jahr; und der Ersatz ist nicht einfach die Art, die zwei Tage später ohnehin dasteht
+        const r = mit([X(), Y()], () => { const alle = jahr.filter((d) => zeige(d)[0] === 'Probeblume').length, gleich = da.filter((d) => d[1] < 28 && zeige(d)[0] === zeige([d[0], d[1] + 2])[0]).length; return { alle, gleich }; });
+        if (r.alle) f.push('eine Giftpflanze nennt „Probeblumen", und die Probeblume steht trotzdem an ' + r.alle + ' Tagen da'); if (r.gleich > 1) f.push('an ' + r.gleich + ' von ' + da.length + ' Tagen ist der Ersatz die Art von übermorgen');
+        for (const [wie, arten] of [['im Warnsatz', [X(), Y({ lookalike: '', warning: 'Stark giftig! Verwechslung mit Probeblume möglich.' })]], ['lateinisch', [X(), Y({ lookalike: 'Probatum edule' })]], ['unter ihrem zweiten Namen', [X(), X({ id: 'HS9X2', name: 'Musterkraut (Wiesen)' }), Y({ lookalike: 'Musterkraut, Klee' })]],
+          ['mit Beiwort', [X({ name: 'Probeblume' }), Y({ lookalike: 'Blaue Probeblumen' })]], ['von einer Art, deren anderer Eintrag die Stufe trägt', [X(), Y({ tox: 1 }), Y({ id: 'HS9Y2', name: 'Scheindolde', tox: 4, lookalike: '' })]]]) { const n = steht(arten); if (n) f.push(wie + ' genannt: an ' + n + ' von ' + tage.length + ' Tagen steht sie da'); }
+        // 3 · die Gegenrichtung: Stufe 2, ein Pilz und eine Vorlage der App sind kein Nein
+        for (const [wie, arten] of [['Stufe 2', [X(), Y({ tox: 2 })]], ['ein Pilz', [X(), Y({ cat: 'pilz' })]], ['eine Vorlage der App', [X(), Y({ _lookalike_tpl: true })]], ['nur im Satz ohne Verwechslung', [X(), Y({ lookalike: '', warning: 'Giftig, wächst neben der Probeblume.' })]]]) { const n = steht(arten); if (n < tage.length) f.push(wie + ' nennt sie: nur noch an ' + n + ' von ' + tage.length + ' Tagen da'); }
+        // 4 · angebaut darf sie stehen, auch wenn eine Giftpflanze sie nennt
+        const G = X({ cat: 'gemuese', season: 'Nov–Feb', habitat: 'Garten' }), kalt = jahr.filter((d) => d[0] < 2 || d[0] > 9), garten = (arten) => mit(arten, () => kalt.filter((d) => { const z = zeige(d); return z[0] === 'Probeblume' && z[1] === 'garten'; }).length), ohne = garten([G]), genannt = garten([G, Y()]);
+        if (!ohne || genannt !== ohne) f.push('unter „Jetzt im Garten": ohne Giftpflanze an ' + ohne + ' Tagen, genannt an ' + genannt);
+        // 5 · die echte Liste: das ganze Jahr mit eigenem Vergleich (gleicher Wortanfang, höchstens zwei Buchstaben mehr)
+        const glatt = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').split(/[^a-z]+/).filter(Boolean), zwei = (l) => glatt(l).slice(0, 2).join(' '), stufe = {};
+        DB.forEach((e) => { const b = zwei(e.lat); stufe[b] = Math.max(stufe[b] || 0, Number(e.tox) || 0); });
+        const gift = DB.filter((e) => (stufe[zwei(e.lat)] || 0) >= 3 && !/pilz/i.test(e.cat || '')).map((e) => [e.name, glatt((e._lookalike_tpl ? '' : e.lookalike || '') + ' ' + String(e.warning || '').split(/[.!?;]/).filter((x) => /verwechs/i.test(x)).join(' '))]).filter((x) => x[1].length);
+        const tipps = {}; jahr.forEach((d) => { const z = zeige(d); if (z[1] === 'sammeln') (tipps[z[0]] = tipps[z[0]] || []).push(d[1] + '.' + (d[0] + 1) + '.'); });
+        Object.keys(tipps).forEach((n) => { const sp = DB.find((s) => s.name === n), haupt = DB.filter((e) => e.lat && zwei(e.lat) === zwei(sp.lat)).map((e) => glatt(String(e.name).replace(/\(.*?\)/g, '')).pop()).filter((w) => w && w.length > 3); const von = gift.filter((g) => g[1].some((w) => haupt.some((h) => w.indexOf(h) === 0 && w.length <= h.length + 2))); if (von.length) f.push(n + ' (' + tipps[n].slice(0, 3).join(' ') + ') — genannt von ' + von.slice(0, 2).map((g) => g[0]).join(', ')); });
+        if (gift.length < 100 || Object.keys(tipps).length < 60) f.push('nur ' + gift.length + ' Hinweise und ' + Object.keys(tipps).length + ' Tipp-Arten — der Vergleich misst nichts');
+        info = 'erfundene Art an ' + da.length + ' Tagen, genannt an keinem · ' + Object.keys(tipps).length + ' Sammel-Arten im Jahr gegen ' + gift.length + ' Hinweise giftiger Arten: keine genannt';
+      } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; try { gsInitSmartSeasonTip(); } catch (_) {} }
+      return f.length ? { ok: false, warum: f.slice(0, 11).join(' · ') } : { ok: true, info };
+    },
+  },
+  {
+    // brett 4eb24dcb. HS9 fragt die Rückrichtung am Saison-Tipp. „Saison bei dir" (der Block in „Meine Funde" und Linas Zeile) fragte sie nicht: Wer den Blauen Eisenhut (Stufe 5) für eine
+    // Glockenblume hielt und so gespeichert hat, las im Juli „✅ sammelbar". Gemessen an beiden Anzeigen mit einem Fund auf der Karte: zuerst die echte Liste, dann eine erfundene Art, die ohne
+    // Giftpflanze „sammelbar" heissen muss. Ein Gemüse steht im Beet und behält die Marke. Stufe 2, ein Pilz und eine Vorlage der App sind kein Nein.
+    name: 'HS10 · „Saison bei dir" in beide Richtungen: Nennt eine Giftpflanze die Art als Doppelgänger, heisst dein Fund weder in „Meine Funde" noch bei Lina „sammelbar" — ein Gemüse aus dem Beet schon',
+    lauf: () => {
+      const f = [], n0 = DB.length, eM = Date.prototype.getMonth, spiegel = localStorage.getItem('greenscan_markers'), geladen = window._gsFundeGeladen, lang = window.gsI18n && gsI18n.getLang();
+      const mit = (arten, tun) => { arten.forEach((e) => DB.push(e)); _gsArtenListeNeu(); try { return tun(); } finally { DB.length = n0; _gsArtenListeNeu(); } };
+      // was die Person liest: der Block (jetzt oder „Später") und Linas Zeile, im Monat m; „ja" heisst sammelbar, „nein" etwas anderes, „fehlt" steht nicht da
+      const liest = (name, m) => {
+        const fund = [{ id: 'HS10F', name, cat: 'pflanze' }], sagt = (text, ja) => text.indexOf(name) < 0 ? 'fehlt' : ja.test(text) ? 'ja' : 'nein';
+        Date.prototype.getMonth = function () { return m; };
+        try {
+          localStorage.setItem('greenscan_markers', JSON.stringify(fund)); window._gsFundeGeladen = null;
+          const d = document.createElement('div'); d.innerHTML = _gsMyFindsSaisonHtml(fund);
+          return sagt(d.textContent, /✅/) + '/' + sagt(_gsLinaSaisonZeile('Was wächst gerade bei dir?'), /\(sammelbar/);
+        } finally { Date.prototype.getMonth = eM; }
+      };
+      const X = (o) => Object.assign({ id: 'HS10X', name: 'Probeblume', lat: 'Probatum edule', cat: 'wildpflanze', tox: 0, edible: true, season: 'Mai–Aug', habitat: 'Wiesen, Wegränder', uses: 'Blätter als Salat', desc: 'Eine erfundene Art für den Prüfstand, mit hellen Blüten.', lookalike: '', warning: '' }, o);
+      const Y = (o) => Object.assign({ id: 'HS10Y', name: 'Falsche Scheindolde', lat: 'Venenum fictum', cat: 'wildpflanze', tox: 3, edible: false, season: 'Mai–Jul', habitat: 'Moore', uses: '', desc: 'Erfunden und giftig.', lookalike: 'Probeblumen (anderer Geruch)', warning: 'Giftig!' }, o);
+      const erwarte = (wie, name, m, soll, arten) => { const ist = arten ? mit(arten, () => liest(name, m)) : liest(name, m); if (ist !== soll) f.push(wie + ': „' + name + '" im Monat ' + (m + 1) + ' heisst ' + ist + ' (Meine Funde/Lina), erwartet ' + soll); return ist; };
+      try {
+        if (lang && lang !== 'de') return { ok: false, warum: 'die App läuft nicht auf Deutsch — der Fall liest deutsche Wörter' };
+        // 1 · ohne Giftpflanze: sammelbar, jetzt (Juli) und unter „Später" (Februar) — sonst misst der Rest nichts
+        if (mit([X()], () => liest('Probeblume', 6) + ' ' + liest('Probeblume', 1)) !== 'ja/ja ja/ja') return { ok: false, warum: 'die erfundene Art heisst ohne Giftpflanze nicht „sammelbar" — der Fall misst nichts' };
+        // 2 · genannt: nein, in jeder Form, jetzt und später
+        for (const [wie, arten] of [['in der Mehrzahl genannt', [X(), Y()]], ['im Warnsatz genannt', [X(), Y({ lookalike: '', warning: 'Stark giftig! Verwechslung mit Probeblume möglich.' })]], ['lateinisch genannt', [X(), Y({ lookalike: 'Probatum edule' })]],
+          ['ein Name, der auch ein Gemüse ist', [X(), X({ id: 'HS10X2', cat: 'gemuese', habitat: 'Garten' }), Y()]], ['ein Zierstrauch aus dem Garten', [X({ cat: 'baum', habitat: 'Gärten, Parks' }), Y()]]]) { erwarte(wie, 'Probeblume', 6, 'nein/nein', arten); erwarte(wie + ', später', 'Probeblume', 1, 'nein/nein', arten); }
+        // 3 · die Gegenrichtung: kein Nein
+        for (const [wie, arten] of [['Stufe 2', [X(), Y({ tox: 2 })]], ['ein Pilz', [X(), Y({ cat: 'pilz' })]], ['eine Vorlage der App', [X(), Y({ _lookalike_tpl: true })]], ['nur im Satz ohne Verwechslung', [X(), Y({ lookalike: '', warning: 'Giftig, wächst neben der Probeblume.' })]]]) erwarte(wie + ' nennt sie', 'Probeblume', 6, 'ja/ja', arten);
+        // 4 · ein Gemüse behält die Marke, auch wenn dieselbe Art unter einem anderen Namen wild wächst: der eine Name ja, der andere nein
+        const beet = [X({ cat: 'gemuese', habitat: 'Gemüsegarten' }), X({ id: 'HS10X3', name: 'Ackerprobe' }), Y({ lookalike: 'Ackerprobe, Probeblume' })];
+        erwarte('Gemüse', 'Probeblume', 6, 'ja/ja', beet); erwarte('dieselbe Art, wild', 'Ackerprobe', 6, 'nein/nein', beet);
+        // 5 · die echte Liste (gemessen 25.12.2026): fünf Arten verlieren die Marke, zwei Gemüse und zwei nicht genannte behalten sie
+        for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja']]) erwarte('echte Liste', name, m, soll);
+      } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; window._gsFundeGeladen = geladen; if (spiegel === null) localStorage.removeItem('greenscan_markers'); else localStorage.setItem('greenscan_markers', spiegel); }
+      return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · neun Funde aus der echten Liste' };
+    },
+  },
+  {
+    // brett c819. „Jetzt sammeln" fragte nie, WO eine Art wächst. Gemessen am 24.12.2026 (v33.165, 366 Tage): im Januar an 16 von 31 Tagen
+    // Yuzu, Pomelo oder Kumquat aus dem Wintergarten und an 15 Gemüse aus dem Beet, im Dezember und Januar nichts aus der Natur; im
+    // Januar sechs Namen für 31 Tage. Seither sagt der Kopf, woher der Tipp kommt: „Jetzt sammeln" (wild), „Jetzt im Garten" (angebaut),
+    // „Jetzt in der Natur" (harmlos, zum Ansehen). In kargen Monaten wechselt der Tag ab.
+    // Gemessen wird die KARTE an jedem Tag, mit eigenem Massstab: eigene Wörter und eine Namensliste, nicht _gsSaisonOrt.
+    name: 'HS8 · Der Saison-Tipp sagt, woher er kommt: „Jetzt sammeln" nur Wildes, „Jetzt im Garten" nichts aus Topf und Wintergarten, „Jetzt in der Natur" nur Harmloses — und jeder Monat hat genug verschiedene Tipps',
+    lauf: () => {
+      if (typeof gsInitSmartSeasonTip !== 'function') return { ok: false, warum: 'gsInitSmartSeasonTip gibt es nicht' };
+      const el = (i) => document.getElementById('season-tip-' + i), nameEl = el('name'), kopfEl = el('kopf'), textEl = el('text');
+      if (!nameEl || !kopfEl || !textEl) return { ok: false, warum: 'die Saison-Karte fehlt — der Fall misst nichts' };
+      const f = [], kurz = (l) => l.length + '× ' + l.slice(0, 3).join(' | '), binom = (lat) => String(lat || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
+      const HAUS = /zimmer|innenraum|topf|kübel|wintergarten|gewächshaus|balkon|fensterbank|als gewürz|nicht wild|macchie/i;
+      const NIE_WILD = ['Yuzu', 'Kumquat', 'Pomelo', 'Bergamotte', 'Zitronat-Zitrone', 'Mini-Rose', 'Basilikum (Topf)', 'Nüsslisalat (Feldsalat)', 'Schwarzwurzel', 'Lauch (Porree)', 'Spinat', 'Endivien', 'Erbsen', 'Echter Pfirsich-Salbei', 'Basilikum', 'Riesenlemna', 'Tatarischer Ahorn', 'Stachelige Gänsedistel', 'Dreieckiger Lauch', 'Echter Lauch'];
+      const NICHTS = /^(?:zierbaum|zierpflanze|zierstrauch|futter für kleintiere|blüten als dekoration|keine bekannte kulinarische verwendung)\.?$/i;
+      const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
+      const TAGE = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];   // nur Tage, die es gibt
+      const z = { leer: [], wild: [], garten: [], natur: [], ware: [], text: [], hinter: [] }, mon = {}; let letzte = '', feb = '';
+      try {
+        for (let m = 0; m < 12; m++) for (let t = 1; t <= TAGE[m]; t++) {
+          Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; };
+          nameEl.textContent = kopfEl.textContent = textEl.textContent = ''; gsInitSmartSeasonTip();
+          const name = nameEl.textContent.trim(), kopf = kopfEl.textContent, text = textEl.textContent.trim(), wo = t + '.' + (m + 1) + '. ' + name.split(' · ')[0];
+          const o = mon[m] = mon[m] || { arten: {}, sammeln: 0, garten: 0, natur: 0 };
+          const sp = DB.find((s) => s && s.name === name.split(' · ')[0] && (name.indexOf(' · ') < 0 || s.lat === name.split(' · ')[1]));
+          if (!sp) { z.leer.push(wo || (t + '.' + (m + 1) + '.')); continue; }
+          const b = binom(sp.lat) || sp.name, ort = String(sp.habitat || '');
+          o.arten[b] = (o.arten[b] || 0) + 1; if (b === letzte) z.hinter.push(wo); letzte = b;
+          if (m === 1 && t === 28) feb = b; if (m === 2 && t === 1 && b === feb) z.hinter.push(wo + ' (ein Jahr ohne 29. Februar)');
+          const drin = sp.cat === 'hauspflanze' || HAUS.test(ort) || /^citrus/i.test(sp.lat || '');
+          if (/(?:tee|honig|tinktur|sirup|öl|salbe|pesto)\)?$/i.test(sp.name)) z.ware.push(wo);   // „Thymian-Honig" sammelt niemand
+          if (/sammeln/i.test(kopf)) {
+            o.sammeln++;
+            if (drin || sp.cat === 'gemuese' || sp.cat === 'alge' || /kultiviert|^park/i.test(ort) || NIE_WILD.indexOf(sp.name) >= 0 || NICHTS.test(String(sp.uses || '').trim())) z.wild.push(wo + ' {' + ort + '}');
+            else { const dop = DB.filter((e) => e && binom(e.lat) === b).map((e) => String(e.warning || '')).find((w) => /verwechs|ähnlich –|prüfen/i.test(w)); if (dop) z.wild.push(wo + ' {Warnung: ' + dop.slice(0, 60) + '}'); }
+          } else if (/garten/i.test(kopf)) {
+            o.garten++;
+            if (drin || NICHTS.test(String(sp.uses || '').trim())) z.garten.push(wo + ' {' + ort + '}');
+          } else if (/natur/i.test(kopf)) {
+            o.natur++;
+            const gr = DB.filter((e) => e && binom(e.lat) === binom(sp.lat));
+            if (gr.some((e) => gsIstGiftig(e) || Number(e.tox) > 0) || gr.some((e) => e.protected) || /pilz/i.test(sp.cat || '') || drin || /kultiviert|^park/i.test(ort)) z.natur.push(wo + ' {' + ort + '}');
+            // der Satz sagt, was man sieht, nie die Verwendung („Nüsse roh")
+            if (text.length < 20 || String(sp.desc || '').indexOf(text.replace(/…$/, '')) !== 0) z.text.push(wo + ' „' + text + '"');
+          } else z.leer.push(wo + ' mit dem Kopf „' + kopf + '"');
+          const kurzText = text.replace(/…$/, ''), quelle = String((/natur/i.test(kopf) ? sp.desc : (sp.uses || sp.desc)) || '').trim();
+          if (/(?:^|\s)[A-ZÄÖÜ]$/.test(text) || (text === kurzText && /\([^)]*$/.test(text))) z.text.push(wo + ' bricht ab: „' + text + '"');   // „Wurzel (1"
+          if (text !== kurzText && !/^\s/.test(quelle.slice(kurzText.length))) z.text.push(wo + ' bricht mitten im Wort ab: „' + text.slice(-24) + '"');
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; }
+      // der Draht: Wird die Art eines Naturtipps giftig, geschützt oder ein Pilz, steht am selben Tag eine andere da
+      let draht = 0;
+      try {
+        for (const [m, t] of [[11, 24], [0, 1], [10, 5], [1, 4]]) for (const [was, setze] of [['mit Giftstufe 3', (e) => { e.tox = 3; }], ['mit „giftig"', (e) => { e.toxic = true; }], ['geschützt', (e) => { e.protected = true; }], ['als Pilz', (e) => { e.cat = 'pilz'; }]]) {
+          let a = null, tt = t; const zeige = () => { nameEl.textContent = kopfEl.textContent = ''; gsInitSmartSeasonTip(); return [nameEl.textContent, kopfEl.textContent]; };
+          for (; tt < t + 4; tt++) { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return tt; }; a = zeige(); if (/natur/i.test(a[1])) break; }
+          if (!/natur/i.test(a[1])) { f.push('Draht: ab dem ' + t + '.' + (m + 1) + '. kein Naturtipp'); continue; }
+          const sp = DB.find((s) => s && s.name === a[0].split(' · ')[0] && s.lat === a[0].split(' · ')[1]), gr = DB.filter((e) => e && binom(e.lat) === binom(sp.lat)), alt = gr.map((e) => [e, e.tox, e.toxic, e.protected, e.cat]);
+          try { gr.forEach(setze); _gsArtenListeNeu(); const b = zeige(); if (b[0] === a[0] && /natur/i.test(b[1])) f.push('Draht: „' + a[0] + '" bleibt ' + was + ' ein Naturtipp'); else draht++; }
+          finally { alt.forEach((x) => { x[0].tox = x[1]; x[0].toxic = x[2]; x[0].protected = x[3]; x[0].cat = x[4]; }); _gsArtenListeNeu(); }
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; }
+      try { gsInitSmartSeasonTip(); } catch (_) {}   // wieder auf den echten Tag
+      if (z.leer.length) f.push('ohne Tipp oder ohne Kopf: ' + kurz(z.leer));
+      if (z.wild.length) f.push('unter „Jetzt sammeln", wächst aber nicht wild, ist nichts zum Essen, gleicht dem Bärlauch oder einem Doppelgänger aus der eigenen Warnung: ' + kurz(z.wild));
+      if (z.ware.length) f.push('kein Name einer Pflanze: ' + kurz(z.ware));
+      if (z.garten.length) f.push('unter „Jetzt im Garten", steht aber im Topf oder im Wintergarten: ' + kurz(z.garten));
+      if (z.natur.length) f.push('unter „Jetzt in der Natur", aber nicht harmlos oder gepflanzt: ' + kurz(z.natur));
+      if (z.text.length) f.push('Text: ' + kurz(z.text));
+      if (z.hinter.length) f.push('dieselbe Art an zwei Tagen hintereinander: ' + kurz(z.hinter));
+      // genug Verschiedenes: vorher Januar 6, Dezember 9 Namen. Und die Köpfe passen zum Monat
+      const zahl = [];
+      for (let m = 0; m < 12; m++) {
+        const o = mon[m], n = Object.keys(o.arten).length, oft = Math.max.apply(null, Object.keys(o.arten).map((k) => o.arten[k])); zahl.push(n);
+        if (n < 10) f.push('Monat ' + (m + 1) + ': nur ' + n + ' verschiedene Arten'); if (oft > 7) f.push('Monat ' + (m + 1) + ': eine Art an ' + oft + ' Tagen');
+        const karg = [10, 11, 0, 1].indexOf(m) >= 0;
+        if (!karg && o.sammeln !== TAGE[m]) f.push('Monat ' + (m + 1) + ': nur an ' + o.sammeln + ' Tagen „Jetzt sammeln"');
+        if (karg && (o.garten < 7 || o.natur < 7)) f.push('Monat ' + (m + 1) + ' wechselt nicht ab: ' + o.sammeln + ' sammeln, ' + o.garten + ' Garten, ' + o.natur + ' Natur');
+        if ((m === 11 || m === 0) && o.sammeln) f.push('Monat ' + (m + 1) + ': „Jetzt sammeln" an ' + o.sammeln + ' Tagen — es gibt nichts');
+        if ((m === 10 || m === 1) && o.sammeln < 7) f.push('Monat ' + (m + 1) + ': nur ' + o.sammeln + '× „Jetzt sammeln"');
+      }
+      // die Einteilung an Beispielen, auch an solchen, die der Kalender gerade nicht zeigt
+      if (typeof _gsSaisonOrt !== 'function' || typeof _gsSaisonKost !== 'function' || typeof _gsErsterSatz !== 'function') f.push('_gsSaisonOrt, _gsSaisonKost oder _gsErsterSatz fehlt');
+      else {
+        [['wild', 'wildpflanze', 'Äcker, Gärten', ''], ['wild', 'kraut', 'Wegränder', ''], ['wild', 'baum', 'Gärten, Dörfer, Raine; liebt Wärme', 'Juglans regia'], ['wild', 'kraut', 'Gärten, Wegränder, verwildernd', ''],
+          ['garten', 'gemuese', 'Kühl bis sehr kalt', ''], ['garten', 'gemuese', 'Nährstoffreiche Äcker', ''], ['garten', 'kraut', 'Gärten, verwildernd', ''], ['garten', 'kraut', 'Gärten, selten verwildernd', ''], ['garten', 'kraut', 'Äcker, Felder, kultiviert', ''], ['garten', 'baum', 'Garten – Hecke', ''], ['garten', 'kraut', '', ''],
+          ['nicht_hier', 'baum', 'Hell, warm', 'Citrus maxima'], ['nicht_hier', 'baum', 'Kübel, Wintergarten', ''], ['nicht_hier', 'hauspflanze', 'Sonnig', ''], ['nicht_hier', 'kraut', 'Nicht wild in CH – als Gewürz', ''], ['nicht_hier', 'kraut', 'Gärten (Topf), wärmeliebend', ''], ['nicht_hier', 'flechte', 'Alpine Felsen, Antarktis', '']]
+          .forEach(([soll, cat, habitat, lat]) => { const ist = _gsSaisonOrt({ cat, habitat, lat }); if (ist !== soll) f.push('„' + habitat + '" (' + cat + (lat ? ', ' + lat : '') + ') gilt als ' + ist + ' statt ' + soll); });
+        [[false, 'Zierbaum'], [false, 'Futter für Kleintiere'], [false, 'Keine bekannte kulinarische Verwendung'], [false, 'Blüten als Dekoration'], [true, 'Salat, Dekoration'], [true, 'Tee, Zierpflanze'], [true, 'Holunderblütensirup']]
+          .forEach(([soll, uses]) => { if (_gsSaisonKost({ uses }) !== soll) f.push('Verwendung „' + uses + '": ' + (soll ? 'gilt nicht als Kost' : 'gilt als Kost')); });
+        [['Sternförmig, kleiner als M. hornum. Häufig', 'Sternförmig, kleiner als M. hornum'], ['Häufigste Flechte. Auf Rinde', 'Häufigste Flechte'], ['Mild, z.B. Kartoffelsalat. Oder roh', 'Mild, z.B. Kartoffelsalat'], ['Ohne Punkt', 'Ohne Punkt'], ['Mit Punkt.', 'Mit Punkt'], ['', ''], [null, '']]
+          .forEach(([ein, soll]) => { const ist = _gsErsterSatz(ein); if (ist !== soll) f.push('erster Satz von „' + ein + '": „' + ist + '"'); });
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      const su = (k) => Object.keys(mon).reduce((a, m) => a + mon[m][k], 0);
+      return { ok: true, info: su('sammeln') + ' Tage sammeln, ' + su('garten') + ' Garten, ' + su('natur') + ' Natur · verschiedene Arten je Monat ' + zahl.join(' ') + ' · Draht ' + draht + ' von 16' };
     },
   },
   {

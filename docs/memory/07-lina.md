@@ -71,7 +71,7 @@ Person angemeldet ist (`_gsPerson`). *(sensor_check L9, L10, L11)*
 |---|---|---|
 | SPRACHE | `gsI18n.getLang()` | — |
 | Pflanzenzahl | `gsPflanzenZahl()` (beide Listen) | die ZAHL — die Namen stehen im Einblick (unten) |
-| Region, Jahreszeit | `gs_user_location.name`, Monat → 4 Werte | kein Datum, keine Hoehe |
+| Region, Datum, Jahreszeit | `gs_user_location.name`; `_gsHeuteFuerKi()` → „Heute ist Donnerstag, 24. Dezember 2026 (2026-12-24). Jahreszeit: Winter." (seit v33.168, auch ohne Einblick, im Scan-Chat und im Sprachmodus) | keine Hoehe |
 | Faellig | `gsGetDueTasks().filter(days <= 0)` | 5 Namen + „+N weitere" |
 | Alarme / Messwerte | `gsGeraete()`, `gsRegelnPruefen`, `gsMesswerte` — Rohwerte, nie gerundet | 4 Geraete, 3 Groessen, 3 Alarme, je mit „+N weitere“ (v33.39). Eine Regel im Zustand `nicht_pruefbar` ergibt NIE „keine verletzte Regel“ |
 | Letzter Scan | `gs_scan_history` ueber `_gsScanZeit` (Zeit) und `_gsScanKonfidenz` (Sicherheit — 0.94 und 94 ergeben beide 94) | 1 Eintrag |
@@ -147,8 +147,8 @@ alten schreibenden (T2): Nein schreibt nichts, Ja genau eines.
 
 ### Seit Lina 16 (kp, v33.85): fuenf Werkzeuge mit KARTE
 
-`GS_LINA_KARTEN_TOOLS` — `propose_task_done {task, plantName?, gardenName?}` (abhaken, „Habe gegossen!"),
-`propose_diary_entry {plantName, gardenName?, text}`, `propose_pest_note {plantName, gardenName?, what, kind: pest|disease}`,
+`GS_LINA_KARTEN_TOOLS` — `propose_task_done {task, plantName?, gardenName?, day?}` (abhaken, „Habe gegossen!"),
+`propose_diary_entry {plantName, gardenName?, text, day?}`, `propose_pest_note {plantName, gardenName?, what, kind: pest|disease, day?}`,
 `propose_remove_planting {plantName, gardenName?}`, `propose_move_planting {plantName, gardenName?, toGarden}`. Sie laufen NICHT
 ueber `gsLinaDispatch` (dort ein leerer `case`), sondern so:
 
@@ -182,8 +182,11 @@ ueber `gsLinaDispatch` (dort ein leerer `case`), sondern so:
    Ein Name, wie ihn der KONTEXT gekuerzt zeigt („Echter Monstera Thai…", mit oder ohne „…"), meint genau diesen Eintrag
    (`_gsLinaKontextFormen`) — ein Teilname weiter nicht.
 5. **Fremdtext bleibt Text:** Namen und Notiz nur durch `escHtml`; im `onclick` nur Zahlen.
-6. **Heute.** Die Werkzeuge kennen kein Datum, jeder Tipp schreibt jetzt — die Karten sagen es („… als heute erledigt
-   eintragen?", „… mit dem heutigen Datum?"), und der Prompt erlaubt abhaken, Notiz und Schaedling nur fuer heute.
+6. **Heute — oder der genannte Tag** (seit v33.168, brett 08fc). Ohne `day` schreibt der Tipp fuer heute; heute ist der Tag, an dem die Karte
+   entstand, auch nach Mitternacht (`k.heute`). Mit `day` steht der Tag samt Wochentag auf der Karte („Giessen für gestern (Mittwoch, 23. Dezember)
+   eintragen?"). `_gsLinaKarteTag` prueft, was die KI schickt: unlesbar, in der Zukunft oder laenger her als `GS_LINA_TAG_MAX` (90) Tage — so faellt ein
+   falsches Jahr auf — gibt einen Satz statt einer Karte. Ein Termin (`add_calendar_note`) nennt den Wochentag in der Rueckfrage.
+   Der Eintrag traegt 12:00 UTC, die Form fuer „nur das Datum" (`_gsLinaZeitFrei`, 06-kalender.md). *(sensor_check „Lina 33", „Lina 34", datum_check T11)*
 7. **Ohne Einblick bleibt ein Satz der App auf dem Bildschirm** (`_gsLinaSatzAnhaengen` in `gsLinaSend`): die Rueckfrage einer
    Karte nennt Gaerten, Spitznamen, Standorte — mit Einblick geht sie in den Verlauf, ohne nur in `zusatz` (nicht in `hist`,
    nicht in den Spiegel, nicht in `coach_messages`).
@@ -269,7 +272,9 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Binomen — sonst „nicht bekannt", gezaehlt). „Jetzt" = Saison laut Liste ODER in diesem Monat schon gefunden; ein Fund ohne Datum
    sagt keinen Monat. Drei Zustaende (ok · leer mit `spaeter` · nicht_pruefbar mit Grund).
 2. **Die Marke an der ART** (`_gsSaisonMarke`): giftig · Pilz (nur mit Pilzkontrolle, nie sammelbar) · sammelbar (essbar UND nicht
-   giftig UND `_gsSammelSicher`) · nur ansehen. Giftiges steht vorn und faellt nie unter „+N weitere".
+   giftig UND `_gsSammelSicher` UND, seit v33.168, von keiner Giftpflanze als Doppelgaenger genannt: `_gsGiftNennt`, ausser jeder
+   Eintrag dieses Namens ist ein Gemuese) · nur ansehen. Giftiges steht vorn und faellt nie unter „+N weitere". Ob eine Pflanze selbst
+   gesetzt ist, steht an keinem Fund; die Ausnahme haengt am Namen in der Liste. *(scan_check HS10)*
 3. **Linas Zeile** (`_gsLinaSaisonZeile`): Name aus der ARTENLISTE, Marke, Saison, Monat — nie eine Koordinate, eine Notiz oder ein
    getippter Name. Vorn nur bei einer Frage nach Saison (`GS_LINA_SAISON_FRAGE`), sonst zuletzt. Werkzeug `open_my_finds` → „Meine
    Funde" mit demselben Block. *(sensor_check „Lina 18", 19 Gegenproben)*
@@ -295,7 +300,12 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Sammelzusage" — die Teile ergeben das Ganze, und gepruefte werden nur gezeigte Arten (auch im Block). *(„Lina 18" (x), (y), (f))*
 8. **Seit (lb2):** „Ist diese Art JETZT sammelbar?" hat EINE Antwort fuer „Saison bei dir" und den Saison-Tipp der Startseite:
    `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — der Tipp stellt keine zweite Frage daneben (`scan_check` HS6,
-   372 Tage). Die woechentliche Mitteilung nimmt dieselbe Art wie die Karte (`_gsSaisonTippWahl`, HS7, v33.150). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
+   372 Tage). Die woechentliche Mitteilung nimmt dieselbe Art wie die Karte (`_gsSaisonTippWahl`, HS7, v33.150).
+   Seit v33.167 sagt der Kopf der Karte auch, WOHER der Tipp kommt (`_gsSaisonOrt`: wild · garten · nicht_hier, im Zweifel garten):
+   „Jetzt sammeln" nur Wildes, „Jetzt im Garten" Angebautes, „Jetzt in der Natur" Harmloses zum Ansehen; Topf, Wintergarten und
+   Zimmer nie, auch nicht, was mit Baerlauch verwechselt wird oder wo die Warnung irgendeines Eintrags
+   der Art einen Doppelgaenger pruefen laesst (HS8), und auch nicht, was der Eintrag einer Giftpflanze (Art ab Stufe 3) als
+   Doppelgaenger nennt (`_gsGiftNennt`, HS9: Rosmarinheide nennt Rosmarin, Blauer Eisenhut „Blaue Glockenblumen"). Er geht der Reihe nach durch die moeglichen Arten, statt zu wuerfeln. Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
    ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
    „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
    der ERNTE („Ernte ab …", `abErnte`) — seit der Nachlese (v33.91) nie bei einer giftigen oder geschuetzten Art. Doldenbluetler
@@ -409,7 +419,9 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
   null) fragt `_gsPflanzeArt` ('gift') UND jedes Latein-Feld (species, latin, lat, `variety` — dorthin legt die Uebernahme eines
   KI-Plans das Latein). Seit v33.120 schaetzt schon der Kalender (R3) nur bei false, und L3 liest nur R3 — keine zweite Regel
   (Brett 865e4e4c). *(„Lina 24b“, `kalender_check` „Prüfwerk R3 · Gift“)*
-- Nur im leeren Gespraech und nur mit Einblick; ohne Punkt keine Zeile, nie „alles in Ordnung“.
+- Nur mit Einblick; ohne Punkt keine Zeile, nie „alles in Ordnung“. Im leeren Gespraech der ganze Block. Seit v33.168 auch unter
+  dem letzten Gespraech, mit dem Lina aufgeht (`_gsLinaAuffaelligImGespraech`): klein, der wichtigste Punkt, die uebrigen hinter
+  „+1 Hinweis“. Weg mit der naechsten Nachricht; nie unter einem Notfall, nie in einem Gespraech aus dem Verlauf. *(„Lina 24c“)*
 - Der Block ist keine Nachricht: nicht in `_gsLinaMsgs`, nicht in `coach_messages`, nicht im Kontext. „Lina fragen“
   (`gsLinaAuffaelligFragen`) fuellt nur das Feld; gesendet wird erst mit Senden. *(„Lina 24“; `datum_check` T10)*
 
@@ -423,6 +435,14 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
 - Wortlaut „spaeter als geplant“, nie „vergessen“: ein Verschieben hinterlaesst keine Spur im Verlauf. Lina sieht es nur mit
   Einblick, als EINE Zeile (`_gsPflegeMusterZeile`, im Rang nach den Messwerten), Namen ueber `_gsLinaKurz`. Keine Meldung
   von selbst — das waere L3. *(„Lina 23“; `datum_check` T9 in Europe/Zurich, um Mitternacht und beim Wechsel der Sommerzeit)*
+
+### Seit v33.168: „Klar, mache ich!“ — und es ist nichts eingetragen
+
+- Kommt keine Karte und keine Rueckfrage, haengt die App einen Satz an („Damit ist noch nichts eingetragen oder geaendert …“): nach einer
+  Bitte der Person immer (`_gsLinaBittet(frage, antwort)`), sonst wenn Lina es behauptet (`_gsLinaBehauptet(text, frage)`). In fuenf Sprachen.
+- Ein blosser Zustand („… ist eingetragen“) zaehlt nur, wenn die Person nichts gefragt hat: Auf „Was steht an?“ liest Lina vor.
+- Nie nach einer Absage oder Gegenfrage, nie wenn die App schon nachfragt, nie neben einem Notfall, den die Regeln erkennen. Die Marke der KI nimmt den Satz nicht weg (`scan_check` NM7).
+- Eine offene Karte sagt es selbst (`lina_k_noch`: „Noch nichts geaendert — erst dein Tipp speichert.“), ohne Linas Text zu deuten. *(„Lina 35“)*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 

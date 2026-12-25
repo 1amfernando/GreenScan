@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.176.20261224">
+<meta name="app-version" content="33.176.20261225">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -11167,20 +11167,24 @@ function gsRpcTaskDone(plantId, taskKey) {
 }
 window.gsRpcTaskDone = gsRpcTaskDone;
 
-function gsQuickDone(plantId, taskKey) {
+function gsQuickDone(plantId, taskKey, wann) {   // wann (ISO, optional): „gestern erledigt" — sonst jetzt
   gsHaptic('success');
   var _f = _gsPflanzeFinden(plantId);            // v32.47: beide Listen
   var p = _f && _f.p;
   if (!p || !p.tasks || !p.tasks[taskKey]) return null;   // v33.65: null = Aufgabe nicht gefunden, false = nicht gespeichert, true = erledigt (gsDueCardDone liest es)
-  var nowIso = new Date().toISOString();
+  var nowIso = wann || new Date().toISOString();
   // v33.65: den Stand VOR dem Abhaken merken — gibt der Speicher `false`, wird er zurueckgegeben.
   // Lina 16 (Gegenprüfung): dazu der Änderungsstempel — _gsStempeln setzt ihn beim Speichern auch dann, wenn der Speicher Nein
   // sagt; ein stehengebliebener Stempel liesse diese unveränderte Pflanze im Zwei-Geräte-Abgleich gegen eine neuere gewinnen.
   var _qvor = { t: Object.assign({}, p.tasks[taskKey]), diary: Array.isArray(p.diary) ? p.diary.slice() : null,
                 hatStempel: Object.prototype.hasOwnProperty.call(p, 'geaendert'), stempel: p.geaendert };
-  p.tasks[taskKey].lastDone = nowIso;
-  delete p.tasks[taskKey].snoozedUntil;   // v32.46: erledigt hebt die Verschiebung auf
-  delete p.tasks[taskKey].vorgezogenAuf; delete p.tasks[taskKey].vorgezogenGrund;   // v32.53: … und das Vorziehen durch einen Sensor
+  // v33.168: Ein nachgetragener Tag nimmt ein späteres Erledigt nicht zurück; dann kommt nur der Eintrag im Verlauf dazu. Ein Vorziehen durch den Sensor bleibt: Es gilt, solange es jünger
+  // ist als das Erledigt (getDaysUntilDue).
+  if (!wann || !(new Date(p.tasks[taskKey].lastDone || 0).getTime() > new Date(wann).getTime())) {
+    p.tasks[taskKey].lastDone = nowIso;
+    delete p.tasks[taskKey].snoozedUntil;   // v32.46: erledigt hebt die Verschiebung auf
+    if (!wann) { delete p.tasks[taskKey].vorgezogenAuf; delete p.tasks[taskKey].vorgezogenGrund; }   // v32.53: … und das Vorziehen durch einen Sensor
+  }
   // v26.51: Done-History persistent — pro Pflanze in p.diary[] + global gs_gartentagebuch
   // damit "keine Daten verloren gehen" gilt auch für Quick-Done.
   try {
@@ -11200,7 +11204,7 @@ function gsQuickDone(plantId, taskKey) {
     try { showProfileToast(_gsSatz('Nicht gespeichert — der Speicher ist voll. Die Aufgabe bleibt offen; bitte alte Fotos oder Scans löschen.'), 'error'); } catch(_){}
     return false;
   }
-  gsRpcTaskDone(plantId, taskKey);   // v33.65: erst NACH dem Speichern — sonst meldet der Server ein Erledigt, das lokal zurueckgenommen wird
+  if (!wann) gsRpcTaskDone(plantId, taskKey);   // der Server kennt nur „jetzt"; ein früherer Tag reist mit der Pflanze · v33.65: erst NACH dem Speichern — sonst meldet der Server ein Erledigt, das lokal zurueckgenommen wird
   try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch(_){} // v30.76: konsistent mit doneTask
   // v24.25: Server-Cron-Reminder als gelesen markieren
   try { gsMarkPlantReminderRead(plantId, taskKey); } catch(_){}
@@ -16686,10 +16690,10 @@ window.GS_I18N_JS_STRINGS = {
   'tour_gps_weg': 'Kein GPS-Signal',
   'tour_hoch': 'Höchster Punkt',
   'tour_hoehe': 'Höhe',
-  'tour_hoehe_echt': 'Höhen aus dem Geländemodell von swisstopo.',
+  'tour_hoehe_echt': 'Höhen aus dem Geländemodell von swisstopo, Anfang und Ende vom GPS.',
   'tour_hoehe_fehler': 'swisstopo hat keine Höhen geliefert. Mit Empfang nochmals versuchen, nur in der Schweiz möglich.',
   'tour_hoehe_gps': 'Höhen vom GPS des Telefons, oft um viele Meter daneben.',
-  'tour_hoehe_hinweis': 'Dafür geht deine genaue Strecke an swisstopo.',
+  'tour_hoehe_hinweis': 'Dafür geht deine genaue Strecke an swisstopo, ohne Anfang und Ende (je 200 m).',
   'tour_hoehe_knopf': 'Genaue Höhen holen',
   'tour_hoehe_laedt': 'Höhen werden geholt …',
   'tour_keine': 'Noch keine Tour. Tippe auf der Karte auf «Aufzeichnen», dann misst GreenScan Strecke, Zeit und Höhe.',
@@ -17513,6 +17517,7 @@ window.GS_I18N_JS_STRINGS = {
   'quiz_pts':'Pkt',
   'quiz_days':'Tage',
   'season_tip_collect':'🌿 Saison-Tipp · Jetzt sammeln',
+  'season_tip_garden':'🌿 Saison-Tipp · Jetzt im Garten',
   'season_tip_nature':'🌿 Saison-Tipp · Jetzt in der Natur',
   // v29.02 — Daily-Card-Fallback (HOME-12)
   'daily_info_unavail_title':'🌿 Tagesinfo',
@@ -17894,6 +17899,7 @@ window.GS_I18N_JS_STRINGS = {
   'lina_k_entfernen':          'Entfernen',
   'lina_k_umziehen':           'Umziehen',
   'lina_k_fertig':             'Fertig',
+  'lina_k_noch':               'Noch nichts geändert — erst dein Tipp speichert.',
   'lina_k_tb_titel':           'Notiz eintragen — mit dem heutigen Datum?',
   'lina_k_pest_titel':         'Schädling notieren — mit dem heutigen Datum?',
   'lina_k_krank_titel':        'Krankheit notieren — mit dem heutigen Datum?',
@@ -17965,6 +17971,8 @@ window.GS_I18N_JS_STRINGS = {
   // ── L3 (v33.118): „Mir fällt auf" im leeren Gespräch ──
   'lina_auf_titel':            '💡 Mir fällt auf',
   'lina_auf_aria':             'Mir fällt auf',
+  'lina_auf_noch1':            '+1 Hinweis',
+  'lina_noch_nichts':          'ℹ️ Damit ist noch nichts eingetragen oder geändert. Lina zeigt dir dafür eine Karte oder fragt nach. Kam keine, bitte sie noch einmal oder trag es selbst ein.',
   'lina_auf_fragen':           '🌿 Lina fragen',
   // ── Scheibe A (08.12.2026): vom Scan-Ergebnis zu Lina ──
   'scan_lina_fragen':          '🌿 Lina fragen',
@@ -19119,10 +19127,11 @@ function gsInitSmartNotifications() {
   if (gsNotif.stille().aktiv) return;   // show() lehnte sie ohnehin ab — beim nächsten Start wieder
   // brett 76a4: dieselbe Art wie die Karte auf der Startseite (_gsSaisonTippWahl). Eine Mitteilung trägt keine Warnung; darum nur
   // eine Art, die „Saison bei dir" sammelbar nennt, und ohne eine solche keine Mitteilung. Ein Tipp darauf öffnet die Art.
+  // brett c819: auch was im Garten reif ist („Nüsslisalat hat jetzt Saison"), aber kein Naturtipp — ein Moos hat keine Saison.
   // Vorher: jeder Eintrag mit `edible`, dessen (deutscher) Saison-Text das Monatskürzel der APP-Sprache trägt. Gemessen 23.12.2026,
   // je Monat alle fünf: 17 von 60 waren Pilz, Doldenblütler, geschützt oder trugen eine Giftstufe; auf Französisch kam sie nur im Mai.
   var wahl = _gsSaisonTippWahl();
-  if (!wahl || !wahl.darfSammeln) return;
+  if (!wahl || wahl.art === 'natur') return;
   var sp = wahl.sp;
   if (gsNotif.show({ title: _gsSatz('🌿 GreenScan Saison-Tipp'), body: _gsSatz('{1} hat jetzt Saison! {2}', sp.name, gsMonate()[new Date().getMonth()]),
                      tag: 'gs-saison-' + thisWeek, ziel: function () { openDetail(sp.id); } })) {
@@ -22795,9 +22804,68 @@ function _gsSammelSicher(sp) {
 }
 window._gsSammelSicher = _gsSammelSicher;
 
-// brett 76a4: EINE Wahl für die Karte „Jetzt sammeln" UND die wöchentliche Mitteilung (gsInitSmartNotifications). Die hatte ihre eigene
+// brett c819: Wo steht die Art, die der Saison-Tipp nennt? 'wild' (draussen zu finden) · 'garten' (angebaut) · 'nicht_hier' (Zimmer,
+// Topf, Kübel, Wintergarten, Übersee). Gelesen aus Kategorie, Standort und Gattung des Eintrags; im Zweifel 'garten', nie 'wild'.
+// Vorher fragte niemand danach: „Jetzt sammeln" nannte im Januar an 16 von 31 Tagen Yuzu, Pomelo oder Kumquat aus dem Wintergarten
+// und an 15 Gemüse, im Dezember und Januar nichts aus der Natur (gemessen 24.12.2026).
+var GS_SAISON_NICHT_HIER = /zimmer|innenraum|wintergarten|gewächshaus|kübel|\btopf\b|balkon|fensterbank|anzuchtschale|tropisch|nicht (?:in ch )?wild|gewürz|supplement|antarktis|macchie|^kletternd/i;
+var GS_SAISON_DRAUSSEN = /wiese|weide|\bwald|wälder|gebüsch|hecke|wegr[aä]nd|(?:^|[\s,;/-])wege|ufer|bach|bäche|fluss|flüsse|\bsee|teich|moor|sumpf|sümpfe|quell|gräben|graben|gewässer|\backer|äcker|felder|fels|alp|berg|heide|rasen|schutt|ruderal|brach|böschung|bahn|mauer|\bhang|hänge|überall|lichtung|schläge|düne|kies|sandböden|sandige böden|nährstoffreiche|stickstoffreiche|weinberg|dörfer|dorf|allee|macchie|steppe|röhricht|raine|rinde/i;
+function _gsSaisonOrt(sp) {
+  var ort = String((sp && sp.habitat) || ''), kat = sp && sp.cat;
+  if (kat === 'hauspflanze' || /^citrus\b/i.test((sp && sp.lat) || '') || GS_SAISON_NICHT_HIER.test(ort)) return 'nicht_hier';
+  if (kat === 'gemuese' || /kultiviert|^garten\b|^park/i.test(ort)) return 'garten';   // „Parks, Teichufer“: gepflanzt, wie die Sumpfzypresse
+  return GS_SAISON_DRAUSSEN.test(ort) ? 'wild' : 'garten';
+}
+window._gsSaisonOrt = _gsSaisonOrt;
+// Eine Verwendung, die nichts zum Essen ist. Ein Eintrag, der nur solche nennt („Zierbaum", „Futter für Kleintiere", „Keine bekannte
+// kulinarische Verwendung"), gehört nicht unter „Jetzt sammeln" — auch wenn die Art essbar heisst.
+var GS_SAISON_KEINE_KOST = /keine bekannte|^\s*zier|dekoration|futter|\bholz\b/i;
+function _gsSaisonKost(sp) {
+  var teile = String((sp && sp.uses) || '').split(/[,;.]/).filter(function (x) { return x.trim(); });
+  return teile.length ? teile.some(function (x) { return !GS_SAISON_KEINE_KOST.test(x); }) : !!(sp && sp.desc);
+}
+// Die Rückrichtung: Nennt der Eintrag einer Giftpflanze (eine Art ab Stufe 3) die Art als Doppelgänger, ist sie kein Vorschlag zum Sammeln, auch
+// wenn ihr eigener Eintrag davon nichts sagt. Rosmarinheide und Sumpfporst nennen den Rosmarin, der Blaue Eisenhut „Blaue Glockenblumen".
+// Verglichen wird das Hauptwort des Namens ohne Endung („Glockenblumen" trifft auch die Rapunzel-Glockenblume) oder das ganze Binomen.
+// Einmal je Artenliste gerechnet: Der Merker gehört zum Stand von _gsFundArtStand.
+var _gsGiftNenntMerker = null;
+function _gsGiftNennt(sp) {
+  var stand = _gsFundArtStand(), m = _gsGiftNenntMerker, stamm = function (w) { var s = w.replace(/(?:er|es|en|em|e|n|s)$/, ''); return s.length >= 3 ? s : w; };
+  if (!m || m.stand !== stand) {
+    m = _gsGiftNenntMerker = { stand: stand, da: Object.create(null) };
+    _gsDbList().forEach(function (e) {
+      if (!e || _gsIstPilz(e)) return;   // ein Pilz ist kein Doppelgänger einer Pflanze
+      if (!(stand.binom[_gsBinom(e.lat || '')] || [e]).some(function (x) { return (Number(x.tox) || 0) >= 3; })) return;
+      var saetze = String(e.warning || '').split(/[.!?;]/).filter(function (x) { return /verwechs/i.test(x); });
+      if (e.lookalike && !e._lookalike_tpl) saetze.push(e.lookalike);
+      saetze.forEach(function (x) {
+        _gsRezWoerterF(x).forEach(function (w, i, l) { m.da[stamm(w)] = true; if (i) m.da[l[i - 1] + ' ' + w] = true; });
+      });
+    });
+  }
+  var b = _gsBinom((sp && sp.lat) || '');
+  return !!m.da[_gsRezFalten(b)] || (stand.binom[b] || [sp]).some(function (e) {
+    return String((e && e.name) || '').replace(/\([^)]*\)/g, ' ').split('/').some(function (x) { var w = _gsRezWoerterF(x); return !!w.length && !!m.da[stamm(w[w.length - 1])]; });
+  });
+}
+// „Thymian-Honig" und „Löwenzahn-Tinktur" sammelt niemand. Fast jede dieser Arten steht unter ihrem eigenen Namen noch einmal in der Liste.
+var GS_SAISON_PRODUKT = /(?:^|[\s(-])(?:tee|honig|tinktur|sirup|öl|salbe|pesto)\)?$/i;
+// Unter so vielen Wildarten, die man sammeln darf, gilt der Monat als karg. Gezählt am 24.12.2026: November 6, Dezember 0, Januar 0,
+// Februar 4 — im März sind es 12, im Oktober 20. scan_check HS8 zählt nach, wie viele verschiedene Tipps ein Monat zeigt.
+var GS_SAISON_WILD_MIN = 8;
+var GS_SAISON_NATUR_MIN = 8;      // weniger Blüher als das: Moose, Flechten und Bäume wechseln mit
+var GS_SAISON_SATZ_MIN = 20;      // ein Naturtipp ist sein Satz — „Bitter." sagt nichts
+// Der erste Satz eines Texts. Ein Punkt hinter einem einzelnen Buchstaben oder einer Zahl endet keinen Satz: „kleiner als M. hornum" brach
+// nach „M" ab, „Wurzel (1. Jahr) als Gemüse" nach „(1".
+function _gsErsterSatz(text) {
+  var t = String(text || '').trim(), m = /^([\s\S]*?[^\s.][^\s.\d])\.(?=\s+[A-ZÄÖÜ0-9„"(–-]|\s*$)/.exec(t);
+  return m ? m[1] : t;
+}
+
+// brett 76a4: EINE Wahl für die Karte auf der Startseite UND die wöchentliche Mitteilung (gsInitSmartNotifications). Die hatte ihre eigene
 // Regel (Monatskürzel im Saison-Text und `edible`, zufällig aus den ersten fünf). Beide nehmen denselben Tag, also dieselbe Art.
-// Antwort: { sp, darfSammeln } — darfSammeln nur mit der Marke „sammelbar"; ohne Art in Saison null.
+// Antwort: { sp, art, darfSammeln } oder null. art (brett c819): 'sammeln' (wild und mit der Marke „sammelbar") · 'garten' (angebaut, mit
+// derselben Marke) · 'natur' (harmlos und draussen zu sehen, nichts zum Essen). darfSammeln heisst art === 'sammeln'.
 function _gsSaisonTippWahl(tag) {
   if (typeof DB === 'undefined' || !DB.length) return null;
   var d = tag || new Date();
@@ -22809,7 +22877,7 @@ function _gsSaisonTippWahl(tag) {
   // nicht, und in jeder anderen App-Sprache traf gar nichts — `gsMonate()` spricht die
   // Sprache der App, die Saisonangaben der Artenliste sind deutsch („novembre" steht in
   // keiner). Dann blieb der feste Rueckfall-Tipp stehen, das ganze Jahr derselbe.
-  var inSeason = DB.filter(function(sp) { return _gsInSaison(sp, month); });
+  var inSeason = DB.filter(function(sp) { return _gsInSaison(sp, month) && !GS_SAISON_PRODUKT.test(sp.name); });
 
   // Wähle eine zufällige interessante Art.
   // v32.86: fragte bis hierher `tox === 0` — an einer Karte, deren Kopf
@@ -22817,12 +22885,22 @@ function _gsSaisonTippWahl(tag) {
   // 310 Empfehlungen waren `edible:false` — Zunderschwamm, Birkenporling,
   // Weihnachtskaktus, Rispengras, Schwarz-Erle. Keine davon giftig, aber zum
   // Sammeln ist keine davon da.
-  var essbar = inSeason.filter(function(s){ return gsIstEssbar(s) && (s.uses || s.desc); });
+  // brett c819: getrennt nach dem Ort. Was hier nicht im Freien wächst, nennt der Tipp nie; Algen aus stehendem Wasser empfiehlt er nicht.
+  var wild = [], garten = [], art = _gsFundArtStand().binom;
+  inSeason.forEach(function (s) {
+    if (!gsIstEssbar(s) || !_gsSaisonKost(s) || s.cat === 'alge') return;
+    var ort = _gsSaisonOrt(s);
+    if (ort === 'garten') garten.push(s);
+    // Wer mit Bärlauch verwechselt wird, wird auch mit Maiglöckchen und Herbstzeitlose verwechselt, selbst wenn sein Eintrag das nicht
+    // sagt: Der Dreieckige Lauch („Wie Bärlauch verwendbar") stand im März unter „Jetzt sammeln".
+    // Und wo die Warnung EINES Eintrags der Art einen Doppelgänger prüfen lässt, ist sie kein Vorschlag: Bei der Erbse steht „Wicken ähnlich –
+    // Hülsen prüfen!", bei der verwilderten Felderbse daneben „Keine bekannten Risiken".
+    else if (ort === 'wild' && !/bärlauch/i.test((s.uses || '') + ' ' + (s.lookalike || '')) && !(art[_gsBinom(s.lat || '')] || []).some(function (x) {
+      return _gsWarnungEcht(x.warning || '') && /verwechs|ähnlich\s*[–-]|prüfen/i.test(x.warning);
+    })) wild.push(s);
+  });
   // v33.61: der Tag wählt den Startpunkt, und von dort gilt die erste Art, die sich ohne
   // gefährliche Verwechslung sammeln lässt (_gsSammelSicher) — geprüft wird nur, bis eine passt.
-  // Jeder Monat hat solche Arten (gemessen 16.11.2026, Minimum: Dezember, 8). Der Rückfall
-  // greift also nur, wenn sich die Artenliste ändert — dann sagt der Kopf nicht mehr
-  // „sammeln", und Pilze bleiben auch dort draussen.
   // (lb) Brett 0e1d: und keine geschützte Art (_gsArtGeschuetzt, dieselbe Regel wie „Saison bei dir").
   // Gemessen über 372 Tage: an 2 Tagen stand eine geschützte Art unter „Jetzt sammeln" (20.4. Wildapfel,
   // 7.7. Kornblume); im Pool stehen mehr (Schlüsselblume, Speierling, Elsbeere, Wildbirne …), der Tag
@@ -22833,21 +22911,65 @@ function _gsSaisonTippWahl(tag) {
   // an 3 Tagen eine giftige Art (Huflattich-Tee, zweimal die Traubenkirsche), an 11 eine mit Giftstufe, an 2 ein Doldenblütler
   // (Anis, Fenchel), an 87 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 59 Tagen
   // widersprach die Startseite der Marke in „Saison bei dir". Die Schutz-Frage bleibt vorn — sie liest den Eintrag selbst.
-  var h = d.getDate() * 13;
-  var pick = null, darfSammeln = false;
-  for (var _i = 0; _i < essbar.length; _i++) {
-    var _k = essbar[(h + _i) % essbar.length];
-    if (_gsArtGeschuetzt(_k)) continue;
-    var _a = _gsFundArt({ name: _k.name });
-    if (!_a || !_a.binom || !_a.kandidat) continue;
-    if (_gsSaisonMarke(_gsSaisonEintrag(_a, month), false).k === 'sammelbar') { pick = _k; darfSammeln = true; break; }
+  var nr = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335][month] + d.getDate();   // der wievielte Tag im Jahr (mit 29. Februar); nur getMonth und getDate, wie oben
+  var marke = function (s, ohnePruefung) {
+    if (_gsArtGeschuetzt(s)) return false;
+    var a = _gsFundArt({ name: s.name });
+    if (!a || !a.binom || !a.kandidat) return false;
+    var m = _gsSaisonMarke(_gsSaisonEintrag(a, month), false, ohnePruefung);
+    return ohnePruefung ? m === null : m.k === 'sammelbar';   // null: nur noch die teure Doppelgänger-Prüfung könnte Nein sagen
+  };
+  var vielleicht = function (s) { return marke(s, true); }, darf = function (s) { return marke(s, false); };
+  // Jede Art nur einmal: Der Löwenzahn steht unter fünf Namen in der Liste und kam an 31 von 275 Tagen.
+  var einmal = function (liste) {
+    var da = Object.create(null);
+    return liste.filter(function (s) { var b = _gsNormLat(s.lat || '') || s.name; if (da[b]) return false; da[b] = true; return true; });
+  };
+  var moeglich = einmal(wild.filter(vielleicht));
+  if (moeglich.length >= GS_SAISON_WILD_MIN) {
+    // Der Reihe nach: Jeder Tag ist eine Art weiter, in einer festen, gemischten Reihe. So kommt in einem Monat mit wenigen Arten jede
+    // einmal dran. Sagt die Doppelgänger-Prüfung Nein, gilt die nächste. Gerade und ungerade Tage gehen durch verschiedene Hälften. Zu welcher
+    // eine Art gehört, sagt ihr lateinischer Name, in jedem Monat gleich: So steht auch über den Monatswechsel nicht zweimal hintereinander
+    // dieselbe da.
+    var zahl = function (s) { var b = _gsNormLat(s.lat || '') || s.name, q = 7; for (var i = 0; i < b.length; i++) q = (q * 31 + b.charCodeAt(i)) % 999983; return q; };
+    var suche = function (l) {
+      l = l.map(function (s) { return { s: s, z: zahl(s) }; }).sort(function (a, b) { return a.z - b.z; });
+      for (var j = 0, k = Math.floor(nr / 2); j < l.length; j++) {
+        var x = l[(k + j) % l.length];
+        if (_gsGiftNennt(x.s)) k += l.length >> 1;   // nicht die nächste: Die steht in zwei Tagen ohnehin da. Eine von der anderen Seite der Reihe
+        else if (darf(x.s)) return x.s;
+      }
+      return null;
+    };
+    var w = suche(moeglich.filter(function (s) { return zahl(s) % 2 === nr % 2; })) || suche(moeglich);
+    if (w) return { sp: w, art: 'sammeln', darfSammeln: true };
+    moeglich = [];
   }
-  if (!pick) {
-    var natur = inSeason.filter(function (s) { return !_gsIstPilz(s); });
-    if (!natur.length) return null;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
-    pick = natur[h % natur.length];
+  // brett c819: ein karger Monat. Der Tag wechselt zwischen dem, was es gibt: Wildes, Gemüse und Kräuter aus dem Garten, Blüher, und wenn
+  // es davon kaum welche hat, Moose, Flechten und Bäume. Jede Reihe geht der Reihe nach.
+  var harmlos = function (s) {
+    if (s._unverified || _gsErsterSatz(s.desc).length < GS_SAISON_SATZ_MIN || _gsSaisonOrt(s) !== 'wild' || _gsIstPilz(s) || _gsArtGeschuetzt(s)) return false;
+    var a = _gsArtAnzeige(s);
+    return !a.toxic && a.tox === 0 && !_gsWarnungEcht(a.warning || '');
+  };
+  // Gibt es Wildes zum Sammeln, ist eine essbare Art kein Naturtipp. Gibt es keines (Januar), darf die Hasel hier stehen: Sie blüht.
+  var blueht = einmal(inSeason.filter(function (s) { return harmlos(s) && !(moeglich.length && gsIstEssbar(s)); }));
+  var immer = blueht.length >= GS_SAISON_NATUR_MIN ? [] : einmal(DB.filter(function (s) {
+    if (s.cat !== 'moos' && s.cat !== 'flechte' && s.cat !== 'baum') return false;
+    var mm = gsSaisonMonate(s.season || '');
+    return !!(mm && mm.length === 12) && harmlos(s);
+  }));
+  // Ein Garten-Tipp braucht die Rückrichtung nicht: Dort steht die Art, weil jemand sie gepflanzt hat.
+  var reihen = [{ art: 'sammeln', liste: moeglich.filter(function (s) { return !_gsGiftNennt(s); }), teuer: true }, { art: 'garten', liste: einmal(garten).filter(vielleicht), teuer: true },
+    { art: 'natur', liste: blueht }, { art: 'natur', liste: immer }].filter(function (r) { return r.liste.length; });
+  for (var _r = 0; _r < reihen.length; _r++) {
+    var r = reihen[(nr + _r) % reihen.length], l = r.liste, start = Math.floor(nr / reihen.length);
+    for (var _s = 0; _s < l.length; _s++) {
+      var sp = l[(start + _s) % l.length];
+      if (!r.teuer || darf(sp)) return { sp: sp, art: r.art, darfSammeln: r.art === 'sammeln' };
+    }
   }
-  return { sp: pick, darfSammeln: darfSammeln };
+  return null;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
 }
 window._gsSaisonTippWahl = _gsSaisonTippWahl;
 
@@ -22866,7 +22988,7 @@ function gsInitSmartSeasonTip() {
 
   var wahl = _gsSaisonTippWahl();
   if (!wahl) return;
-  var pick = wahl.sp, darfSammeln = wahl.darfSammeln;
+  var pick = wahl.sp;
 
   // Update Saison-Tipp im Home
   var emojiEl = document.getElementById('season-tip-emoji');
@@ -22877,8 +22999,9 @@ function gsInitSmartSeasonTip() {
   if (textEl) {
     // v33.61: ohne Verwendung und Beschreibung steht hier nichts — nicht „Jetzt sammeln" über
     // einer Art aus dem Rückfall-Pool, der gerade NICHT essbar ist.
-    var text = pick.uses ? pick.uses.split('.')[0] : (pick.desc ? pick.desc.split('.')[0] : '');
-    textEl.textContent = text.slice(0, 80) + (text.length > 80 ? '…' : '');
+    // brett c819: ein Naturtipp nennt nie die Verwendung („Nüsse roh"), sondern was man sieht.
+    var text = _gsErsterSatz(wahl.art === 'natur' ? pick.desc : (pick.uses || pick.desc));
+    textEl.textContent = text.length > 80 ? text.slice(0, 80).replace(/\s+\S*$/, '') + '…' : text;   // nie mitten im Wort („kochendes Wasse…")
   }
 
   // Card clickbar machen
@@ -22886,9 +23009,9 @@ function gsInitSmartSeasonTip() {
   // `_t` ist KEINE globale Funktion — jede Funktion legt sich ihren eigenen
   // Alias an (CLAUDE.md §7.1). Ohne diese Zeile wirft der Aufruf.
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
-  if (kopfEl) kopfEl.textContent = darfSammeln
-    ? _t('season_tip_collect', '🌿 Saison-Tipp · Jetzt sammeln')
-    : _t('season_tip_nature',  '🌿 Saison-Tipp · Jetzt in der Natur');
+  if (kopfEl) kopfEl.textContent = wahl.art === 'sammeln' ? _t('season_tip_collect', '🌿 Saison-Tipp · Jetzt sammeln')
+    : wahl.art === 'garten' ? _t('season_tip_garden', '🌿 Saison-Tipp · Jetzt im Garten')
+    : _t('season_tip_nature', '🌿 Saison-Tipp · Jetzt in der Natur');
   var card = document.getElementById('season-tip-card');
   if (card) {
     card.onclick = function() { openDetail(pick.id); };
@@ -32319,7 +32442,7 @@ function gsGiessBestaetigung(p, ts) {
     var ger = _gsPflanzeGeraete(p);
     if (!ger.length) return { zustand: 'nicht_pruefbar', ohne_geraet: true, text: 'nicht prüfbar (kein Gerät an dieser Pflanze)', delta: null, geraet: null };
     var t0 = new Date(ts).getTime();
-    if (!isFinite(t0)) return { zustand: 'nicht_pruefbar', ohne_geraet: false, text: 'nicht prüfbar (kein Zeitpunkt)', delta: null, geraet: null };
+    if (!isFinite(t0) || _gsNurDatum(t0)) return { zustand: 'nicht_pruefbar', ohne_geraet: false, text: 'nicht prüfbar (kein Zeitpunkt)', delta: null, geraet: null };
     var urteile = [];
     ger.forEach(function (g) {
       var w = gsMesswerte(g.id, 'soil_moisture').filter(function (m) { return m.quality === 2; });
@@ -32637,9 +32760,11 @@ function gsHeuteTag() { return _gsKalTag(new Date()); }
 // Eine echte Zeit (`new Date().toISOString()`, mit Millisekunden) trifft exakt
 // 12:00:00.000 UTC praktisch nie.
 function _gsNurDatum(ts) {
-  try { var x = new Date(ts); return !isNaN(x.getTime()) && x.getUTCHours() === 12 && x.getUTCMinutes() === 0 && x.getUTCSeconds() === 0 && x.getUTCMilliseconds() === 0; }
+  // v33.168: … und die Millisekunden davor — zwei Einträge desselben Tages brauchen zwei Zeiten (_gsLinaZeitFrei)
+  try { var r = 432e5 - ((new Date(ts).getTime() % 864e5) + 864e5) % 864e5; return r >= 0 && r < 50; }
   catch (_) { return false; }
 }
+function _gsEintragUhr(ts) { return _gsNurDatum(ts) ? null : _gsKalZeit(ts); }   // die Uhrzeit eines Eintrags — oder null, wenn nur der Tag bekannt ist
 function _gsKalZeit(ts) { try { var x = new Date(ts); if (isNaN(x.getTime())) return null; if (x.getHours() === 0 && x.getMinutes() === 0) return null; return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); } catch (_) { return null; } }
 function _gsKalDatumKurz(ts) { try { var x = new Date(ts); return String(x.getDate()).padStart(2, '0') + '.' + String(x.getMonth() + 1).padStart(2, '0') + '.'; } catch (_) { return ''; } }
 // v33.120 (Befund ae52f7ce): ein Datum, das einen Satz BEENDET. _gsKalDatumKurz liefert „TT.MM.“ mit Punkt; steht es vor dem
@@ -33165,7 +33290,7 @@ function gsKalenderEreignisse(von, bis, opts) {
       // v32.53: Giessen bestaetigt sich am Sensor — als Aussage mit Zahl, nie als Haken (§6)
       var best = null;
       try { if (!zukunft && e.cat === 'water' && e.pflanze_id && typeof gsGiessBestaetigung === 'function') { var bf = _gsPflanzeFinden(e.pflanze_id); if (bf && bf.p) { best = gsGiessBestaetigung(bf.p, e.ts); if (best && best.ohne_geraet) best = null; } } } catch (_) { best = null; }
-      out.push({ id: 'tagebuch:' + e.id, art: zukunft ? 'erinnerung' : 'tagebuch', datum: e.datum, zeit: _gsKalZeit(e.ts), ts: e.ts, titel: e.text, emoji: zukunft ? '⏰' : e.emoji,
+      out.push({ id: 'tagebuch:' + e.id, art: zukunft ? 'erinnerung' : 'tagebuch', datum: e.datum, zeit: _gsEintragUhr(e.ts), ts: e.ts, titel: e.text, emoji: zukunft ? '⏰' : e.emoji,
         pflanze: e.pflanze_id ? { id: e.pflanze_id, name: e.plant } : null, garten_id: null, quelle: e.quelle, status: 'info', faellig_seit: null,
         // v33.60: das Pflanzentagebuch (openPlantDiary) kennt nur „Meine Pflanzen“ — fuer eine
         // GARTEN-Pflanzung kehrte es still um, und der Knopf „›“ tat nichts (gemessen an
@@ -43425,7 +43550,7 @@ async function sendScanChat() {
     (_scTier ? GS_LINA_TIER_SATZ + ' ' : '') +
     // v33.61 (Scanner 8): in der Sprache der App — dieselbe Regel wie Lina (_gsKiSprache).
     'Beantworte Fragen präzise auf ' + _gsKiSprache() + '. Wenn Pilze: immer auf VAPKO-Regel hinweisen (im Zweifel NICHT essen). ' +
-    'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich. ' + GS_NOTFALL_MARKE_SATZ;
+    'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich.' + _gsHeuteFuerKi() + ' ' + GS_NOTFALL_MARKE_SATZ;
   
   try {
     // v33.58: über callAI — EIN Weg für jede KI-Anfrage (CLAUDE.md §3.4). Der Chat baute bis v33.57
@@ -47168,11 +47293,13 @@ function _gsStimmeZahl(v, k, gegen) {
   }
   return (String(x).replace('.', ',') + (k && k.unit ? ' ' + k.unit : '')).trim();
 }
-function _gsStimmeWann(ts) {
+function _gsStimmeWann(ts, giessen) {
   var st = _gsStimmeZeitstufe(ts);
   // R6 · Jede Zeit, die eine Antwort AUSGIBT, laeuft hier durch: die Antwort merkt sich die Stufe (siehe _gsStimmeRelativ).
   if (_gsStimmeWann.merk) _gsStimmeWann.merk.push(st);
   if (st === 'ohne') return _gsSatz('Zeitpunkt unbekannt');
+  // v33.168: vom Giessen ist manchmal nur der Tag bekannt (für gestern nachgetragen) — ein MESSWERT um 12:00 UTC hat dagegen eine Uhrzeit
+  if (giessen && _gsNurDatum(ts) && st !== 'heute') { var t = new Date(ts).toLocaleDateString(gsLocale()); return st === 'gestern' ? _gsSatz('gestern, {1}', t) : _gsSatz('am {1}', t); }
   var z = _gsKalZeit(ts) || '00:00';    // _gsKalZeit gibt fuer genau Mitternacht null — die Uhrzeit IST dann 00:00
   if (st === 'heute') return _gsSatz('heute {1}', z);
   if (st === 'gestern') return _gsSatz('gestern {1}', z);
@@ -47325,7 +47452,7 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       if (aU.length) { kern = 'ja'; s.push(_gsSatz('Nach deiner Regel ja: der Feuchtewert von heute liegt unter deiner Untergrenze.')); zeig(aU, 99);
         if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig) s.push(_gsSatz('Giessen steht heute auf deinem Plan.')); }
       else if (aO.length) { kern = 'nein_nass'; s.push(_gsSatz('Nach deiner Regel nicht: der Feuchtewert von heute liegt über deiner Obergrenze.')); zeig(aO, 99);
-        aO.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen))); }); }
+        aO.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen, true))); }); }
       else if (wU.length) { kern = 'wartet'; s.push(_gsSatz('Der Feuchtewert von heute liegt unter deiner Untergrenze. Deine Regel wartet noch ab.')); zeig(wU, 99); }
       else if (wO.length) { kern = 'wartet'; s.push(_gsSatz('Der Feuchtewert von heute liegt über deiner Obergrenze. Deine Regel wartet noch ab.')); zeig(wO, 99); }
       else if (iU.length && offenU) sperre = true;
@@ -47373,7 +47500,7 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       var sonst = function (gez) { return R.filter(function (b) { return gez.indexOf(b) < 0 && b.nHeute > 0; }); }, so;
       // P1 · gesperrt: die Entwarnung faellt weg, und der Kopfsatz ist der zur Regel, die sich nicht pruefen laesst — nicht „vor dem
       // Giessen“ und nicht „keinen …, den ich an einer Regel messen kann“ (den gibt es ja: er steht darunter).
-      if (geg.length && !sperre) { kern = 'gegossen'; so = sonst(geg); var wg = _gsStimmeWann(geg[0].gegossen);
+      if (geg.length && !sperre) { kern = 'gegossen'; so = sonst(geg); var wg = _gsStimmeWann(geg[0].gegossen, true);
         s.push(_gsStimmeNachGiessenDa(R, geg[0].gegossen) ? _gsSatz('Das weiss ich nicht: der Feuchtewert, den ich an einer Regel messen kann, ist von vor dem Giessen (gegossen: {1}).', wg)
                                                          : _gsSatz('Das weiss ich nicht: mein letzter Feuchtewert ist von vor dem Giessen (gegossen: {1}).', wg));
         zeilen(geg, 99); altSaetze(so); zeilen(so, 99); }
@@ -47390,7 +47517,7 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       else if (unkl.length) { kern = 'unklar'; so = sonst(unkl); s.push(_gsSatz('Das weiss ich nicht: deine Regel dazu lässt sich nicht prüfen.')); zeilen(unkl, 99); altSaetze(so); zeilen(so, 99);
         // P1 · Steht darunter ein Wert von heute, den ein Giessen ueberholt hat (nur moeglich, wenn gesperrt), sagt es ein Satz —
         // sonst stuende „unter deiner Untergrenze (heute 10:00)“ da, ohne dass jemand saehe, dass danach gegossen wurde.
-        if (so.some(function (b) { return b.gegossen; })) s.push(_gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}).', _gsStimmeWann(L.gegossen))); }
+        if (so.some(function (b) { return b.gegossen; })) s.push(_gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}).', _gsStimmeWann(L.gegossen, true))); }
       else if (ohneR.length) { kern = 'ohne_regel';
         // „du hast keine Regel dazu gesetzt“ gilt nur, wenn an KEINEM Befund der Rolle eine Regel haengt — auch nicht an einem
         // Geraet, das noch nichts Brauchbares gemessen hat. Sonst sagt der Satz, was stimmt, und die Regel ohne Wert steht darunter.
@@ -47418,7 +47545,7 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
     if (aussen.some(function (b) { return _gsStimmeLichtTag(b) === 'einzeln'; })) s.push(_gsSatz('Ein einzelner Lichtwert sagt nicht, ob mir über den Tag Licht fehlt.'));
     aussen.forEach(function (b) { if (_gsStimmeLichtTag(b) === 'tag_dunkel') s.push(_gsStimmeHochSatz(b)); });
     if (aussen.some(function (b) { return b.rolle === 'wasser' && b.op === 'below' && b.aktion === 'task:water'; }) && L.giessenFaellig) s.push(_gsSatz('Giessen steht heute auf deinem Plan.'));
-    aussen.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen))); }); }
+    aussen.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen, true))); }); }
   if (wartet.length) { if (!kernW) kernW = 'wartet'; s.push(wartet.length === 1 ? _gsSatz('Ein Messwert von heute liegt ausserhalb deiner Grenze, aber deine Regel wartet noch ab.') : _gsSatz('{1} Messwerte von heute liegen ausserhalb deiner Grenzen, aber deine Regeln warten noch ab.', wartet.length)); zeilen(wartet, 99); }
   if (altL.length) { if (!kernW) kernW = (innen.length || letzterDunkler.length) ? 'teilweise' : 'alt';
     var gg = altL.filter(function (b) { return b.gegossen; }), rest2 = altL.filter(function (b) { return !b.gegossen; });
@@ -47437,7 +47564,7 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       altSaetze(rest2); zeilen(aussenZuerst(rest2), 99);
       if (L.giessenFaellig && rest2.some(function (b) { return b.rolle === 'wasser'; })) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.')); }
     // R3 · „Einen neueren habe ich nicht“ nur, wenn an KEINEM Geraet der Pflanze ein Feuchtewert von nach dem Giessen steht.
-    if (gg.length) { var wgg = _gsStimmeWann(gg[0].gegossen);
+    if (gg.length) { var wgg = _gsStimmeWann(gg[0].gegossen, true);
       s.push(_gsStimmeNachGiessenDa(B, gg[0].gegossen) ? _gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}).', wgg)
                                                       : _gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}). Einen neueren habe ich nicht.', wgg)); zeilen(gg, 99); } }
   if (offen.length) { if (!kernW) kernW = (innen.length || letzterDunkler.length) ? 'teilweise' : 'offen'; s.push(offen.length === 1 ? _gsSatz('Eine Regel kann ich nicht prüfen.') : _gsSatz('{1} Regeln kann ich nicht prüfen.', offen.length)); zeilen(offen, 99); }
@@ -47688,7 +47815,7 @@ function openPlantDiary(plantId) {
   var _pdFotoName = escHtml(_gsSatz('Foto vergrössern'));   // v33.60: das Vorschaubild ist ein Bedienelement — alt UND aria-label
   var entriesHtml = entries.length ? entries.map(function(e){
     var dt = new Date(e.ts || Date.now());
-    var dateStr = dt.toLocaleDateString(gsLocale(), {day:'2-digit', month:'short', year:'numeric'}) + ' · ' + dt.toLocaleTimeString(gsLocale(),{hour:'2-digit',minute:'2-digit'});
+    var dateStr = dt.toLocaleDateString(gsLocale(), {day:'2-digit', month:'short', year:'numeric'}) + (_gsNurDatum(dt) ? '' : ' · ' + dt.toLocaleTimeString(gsLocale(),{hour:'2-digit',minute:'2-digit'}));
     var actionEmoji = _gsNachschlag({water:'💧', fertilize:'🌱', repot:'🪴', prune:'✂️', check:'👀', mist:'💨', dust:'🧹', rotate:'🔄', note:'📝', photo:'📸', pest:'🐛', disease:'🦠'}, e.action, null) || '📝';   // Lina 16: pest/disease
     return '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;margin-bottom:8px;">'+
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'+
@@ -68232,7 +68359,14 @@ function _gsSaisonMarke(e, spaeter, ohnePruefung) {
   // B1: die teure Doppelgänger-Prüfung (e.sammelbar) zuletzt; mit `ohnePruefung` heisst „nur sie könnte entscheiden" null
   var zeitOk = (spaeter || e.saisonJetzt) && (!e.fruchtArt || (spaeter ? e.ernteBekannt : e.ernteJetzt));
   if (ohnePruefung && zeitOk && e.kandidat !== false) return null;
-  if (zeitOk && e.kandidat !== false && e.sammelbar) return { k: 'sammelbar', text: _gsSatz('sammelbar'), kurz: _gsSatz('sammelbar'), lina: 'sammelbar', emoji: '✅', farbe: 'var(--c-success-d)' };
+  // brett 4eb24dcb: Nennt eine Giftpflanze die Art als Doppelgänger, ist sie nicht „sammelbar", wie bei „Jetzt sammeln" (_gsGiftNennt). Wer den
+  // Blauen Eisenhut für eine Glockenblume hielt und so gespeichert hat, las es hier. Ein Gemüse steht im Beet und behält die Marke
+  // (Schwarzwurzel, Chinakohl). Ob jemand die Pflanze eines Fundes selbst gesetzt hat, weiss die App nicht; sonst gilt die Vorsicht.
+  var genannt = function () {
+    var beet = (_gsFundArtStand().name[_gsRezNameNorm(e.name)] || [{}]).every(function (x) { return x.cat === 'gemuese'; });
+    return !beet && _gsGiftNennt({ name: e.name, lat: e.binom });
+  };
+  if (zeitOk && e.kandidat !== false && !genannt() && e.sammelbar) return { k: 'sammelbar', text: _gsSatz('sammelbar'), kurz: _gsSatz('sammelbar'), lina: 'sammelbar', emoji: '✅', farbe: 'var(--c-success-d)' };
   return { k: 'ansehen', text: _gsSatz('nur ansehen'), kurz: _gsSatz('nur ansehen'), lina: 'nicht zum Sammeln', emoji: '👀', farbe: 'var(--text2)' };
 }
 // brett 97d98e4e: bei einer Frage zu einem Tier sagt Linas Saison-Zeile nur, was WARNT — „für Menschen“, denn für Tiere führt die
@@ -69618,38 +69752,48 @@ function _gsLV95(lat, lng) {
   return [2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l * l * l,
           1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p * p * p];
 }
-// Gelaendehoehen entlang der Tour. Die Linie geht dafuer genau (nicht gerundet) an swisstopo: nur auf Knopfdruck, der Hinweis
-// steht am Knopf. Gespeichert werden hoechstens 600 Hoehen in gleichen Abstaenden der gemessenen Strecke.
-// Aus, bis Fernando Ja sagt (Frage auf dem Brett): es ist ein neuer Weg fuer Standortdaten. Beim Einschalten gehoert der Satz
-// aus docs/status/2026-12-24-pd.md in privacy.html UND in die Erklaerung in der App.
-var GS_TOUR_SWISSTOPO_AKTIV = false;
+// Was swisstopo sehen darf: die Tour OHNE Anfang und Ende. Dort liegt meist die Haustuer. Weg faellt alles, bis man zum ersten Mal
+// ueber 200 m Luftlinie vom Start UND vom Ziel entfernt ist, und dasselbe von hinten. null: zu wenig uebrig.
+function _gsTrackSchutz(weg) {
+  var n = weg.length, a = 0, b = n - 1;
+  if (n < 3) return null;
+  var nah = function (p) { return _gsHaversine(p.ll, weg[0].ll) <= 200 || _gsHaversine(p.ll, weg[n - 1].ll) <= 200; };
+  while (a < n && nah(weg[a])) a++;
+  while (b > a && nah(weg[b])) b--;
+  return a < b && weg[b].d - weg[a].d >= 500 ? [a, b] : null;
+}
+// Gelaendehoehen entlang der Tour (Fernando, 25.12.2026: „Du wählst das selber aus“). Die Linie geht dafuer genau an swisstopo:
+// nur auf Knopfdruck, der Hinweis steht am Knopf, ohne Anfang und Ende. Dort zaehlt der Hoehenunterschied des GPS, ab 10 m
+// (darunter ist er Rauschen), angehaengt an die Gelaendehoehe. Gespeichert werden hoechstens 600 Hoehen in gleichen Abstaenden der gemessenen Strecke.
 async function gsTrackHoeheHolen(ts, knopf) {
-  if (GS_TOUR_SWISSTOPO_AKTIV !== true) return;
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
   var lesen = function () { var l = []; try { l = JSON.parse(localStorage.getItem('gs_gpx_tracks') || '[]'); } catch (_) {} return Array.isArray(l) ? l : []; };
   var stelle = function (l) { for (var i = 0; i < l.length; i++) if (l[i] && String(l[i].ts) === String(ts)) return i; return -1; };
   var wer = _gsPerson(), liste = lesen(), idx = stelle(liste), fehler = _t('tour_hoehe_fehler', 'swisstopo hat keine Höhen geliefert. Mit Empfang nochmals versuchen, nur in der Schweiz möglich.');
   if (idx < 0) return;
   var weg = gsTrackComputeStats(liste[idx]).weg;
-  if (weg.length < 2 || !(weg[weg.length - 1].d > 0)) return;
+  var teil = _gsTrackSchutz(weg);
+  if (!teil) return;
   if (knopf) { knopf.disabled = true; knopf.textContent = _t('tour_hoehe_laedt', 'Höhen werden geholt …'); }
   var hoehen = null;
   try {
-    var w = _gsTrackThin(weg, 900), lv = w.map(function (p) { return _gsLV95(p.ll[0], p.ll[1]); }), kum = [0], i;
+    var w = _gsTrackThin(weg.slice(teil[0], teil[1] + 1), 900), gps = _gsTrackProfil({}, weg).h, lv = w.map(function (p) { return _gsLV95(p.ll[0], p.ll[1]); }), kum = [0], i;
     for (i = 1; i < lv.length; i++) kum.push(kum[i - 1] + Math.hypot(lv[i][0] - lv[i - 1][0], lv[i][1] - lv[i - 1][1]));
     var zahl = Math.max(2, Math.min(600, Math.ceil(weg[weg.length - 1].d / 15)));
     var a = await window._gsFetch('https://api3.geo.admin.ch/rest/services/profile.json', { method: 'POST', body: new URLSearchParams({
       geom: JSON.stringify({ type: 'LineString', coordinates: lv.map(function (c) { return [Math.round(c[0] * 10) / 10, Math.round(c[1] * 10) / 10]; }) }), sr: '2056', nb_points: String(zahl) }) }, 20000);
     var j = a.ok ? await a.json() : null;
     if (Array.isArray(j) && j.length > 1 && j.every(function (x) { return x && x.alts && isFinite(x.dist) && isFinite(x.alts.COMB) && x.alts.COMB > 0; })) {
-      var ende = j[j.length - 1].dist || 1, ges = w[w.length - 1].d, s = 0, q = 0; hoehen = [];
+      var ende = j[j.length - 1].dist || 1, ges = weg[weg.length - 1].d, s = 0, q = 0, von = w[0].d, bis = w[w.length - 1].d; hoehen = [];
+      var auf = function (a, b) { var u = gps[a] - gps[b]; return gps[a] != null && gps[b] != null && Math.abs(u) >= 10 ? u : 0; };
       for (i = 0; i < zahl; i++) {                            // Abstand auf UNSERER Strecke → Stelle auf der gesendeten Linie → Hoehe
         var d = ges * i / (zahl - 1);
         while (s < w.length - 2 && w[s + 1].d < d) s++;
         var x = (kum[s] + (kum[s + 1] - kum[s]) * Math.max(0, Math.min(1, (d - w[s].d) / Math.max(0.01, w[s + 1].d - w[s].d)))) / (kum[kum.length - 1] || 1) * ende;
         while (q < j.length - 2 && j[q + 1].dist < x) q++;
         var f = Math.max(0, Math.min(1, (x - j[q].dist) / Math.max(0.01, j[q + 1].dist - j[q].dist)));
-        hoehen.push(Math.round((j[q].alts.COMB + (j[q + 1].alts.COMB - j[q].alts.COMB) * f) * 10) / 10);
+        var dazu = d < von ? auf(0, teil[0]) * (von - d) / von : d > bis ? auf(weg.length - 1, teil[1]) * (d - bis) / (ges - bis) : 0;
+        hoehen.push(Math.round((j[q].alts.COMB + (j[q + 1].alts.COMB - j[q].alts.COMB) * f + dazu) * 10) / 10);
       }
     }
   } catch (e) { console.warn('[gsTrack] swisstopo', e && e.message); }
@@ -70039,10 +70183,10 @@ function gsTrackOpenDetail(idx) {
       (s.lueckeM >= 100 ? '<p class="gs-tour-hinweis">' + escHtml(_gsSatz('Davon {1} ohne GPS-Signal, als gerade Linie gerechnet.', _gsTrackKm(s.lueckeM))) + '</p>' : '') +
       '<div class="gs-tour-teil"><h3>' + _t('tour_profil', 'Höhenprofil') + '<span id="gs-tour-wert"></span></h3>' +
         (svg || '<p class="gs-tour-hinweis" style="margin:0;">' + _t('tour_keine_hoehe', 'Das Telefon hat keine Höhen geliefert.') + '</p>') +
-        (echt ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_echt', 'Höhen aus dem Geländemodell von swisstopo.') + '</p>'
+        (echt ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_echt', 'Höhen aus dem Geländemodell von swisstopo, Anfang und Ende vom GPS.') + '</p>'
           : weg.length > 1 && s.distM > 0 ? (svg ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_gps', 'Höhen vom GPS des Telefons, oft um viele Meter daneben.') + '</p>' : '') +
-            (GS_TOUR_SWISSTOPO_AKTIV === true ? '<button class="gs-tour-knopf" style="width:100%;margin-top:10px;" onclick="gsTrackHoeheHolen(\'' + _gsOcStr(String(track.ts)) + '\',this)">' + _t('tour_hoehe_knopf', 'Genaue Höhen holen') + '</button>' +
-            '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_hinweis', 'Dafür geht deine genaue Strecke an swisstopo.') + '</p>' : '') : '') +
+            (_gsTrackSchutz(weg) ? '<button class="gs-tour-knopf" style="width:100%;margin-top:10px;" onclick="gsTrackHoeheHolen(\'' + _gsOcStr(String(track.ts)) + '\',this)">' + _t('tour_hoehe_knopf', 'Genaue Höhen holen') + '</button>' +
+            '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_hinweis', 'Dafür geht deine genaue Strecke an swisstopo, ohne Anfang und Ende (je 200 m).') + '</p>' : '') : '') +
       '</div>' +
       (funde.length ? '<div class="gs-tour-teil"><h3>' + _t('tour_funde', 'Unterwegs gefunden') + '</h3>' + funde.map(function (f) {
         return '<div class="gs-tour-fund"><span aria-hidden="true">' + f.emoji + '</span><span>' + escHtml(f.name) + '</span><span>' + _gsTrackKm(f.d) + ' · ' + zeit(f.t) + '</span></div>';
@@ -87260,7 +87404,7 @@ async function gsVoiceProcess(transcript) {
   // Use-Case 3 (Default): callAI
   if (typeof callAI === 'function') {
     try {
-      var sysPrompt = 'Du bist GreenScan, ein freundlicher Schweizer Garten-Assistent. Antworte in höchstens 3-4 kurzen, klaren Sätzen auf Deutsch (Standard-Deutsch mit Schweizer Begriffen wo passend). Keine Listen, keine Markdown — Fliesstext, da die Antwort per Text-to-Speech vorgelesen wird. Wenn du unsicher bist, sag es ehrlich. Bei Giftigkeit und Essbarkeit bist du immer vorsichtig: im Zweifel nicht essen, und nenne gefährliche Verwechslungsarten.' +
+      var sysPrompt = 'Du bist GreenScan, ein freundlicher Schweizer Garten-Assistent. Antworte in höchstens 3-4 kurzen, klaren Sätzen auf Deutsch (Standard-Deutsch mit Schweizer Begriffen wo passend). Keine Listen, keine Markdown — Fliesstext, da die Antwort per Text-to-Speech vorgelesen wird. Wenn du unsicher bist, sag es ehrlich. Bei Giftigkeit und Essbarkeit bist du immer vorsichtig: im Zweifel nicht essen, und nenne gefährliche Verwechslungsarten.' + _gsHeuteFuerKi() +
         (function () { var z = _gsLinaArtenZeile(transcript); return z ? '\n' + z : ''; })() + '\n' + GS_NOTFALL_MARKE_SATZ;
       var resp = await callAI([{ role: 'user', content: transcript }], sysPrompt, 250, { brain: 'generalist', timeout: 20000, rolle: 'vision' });
       var txt = '';
@@ -91290,15 +91434,40 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.176', date: '24.12.2026',
+    v: 'v33.176', date: '25.12.2026',
       headline: 'Touren aufzeichnen: Strecke, Zeit und Tempo stimmen jetzt',
-      summary: 'Die Aufzeichnung auf der Karte mass falsch: Fünf Kilometer zu Fuss ergaben rund zweieinhalb, eine Stunde Stehen über 700 Meter. Die Messung ist neu gebaut. Das Schwanken des GPS wird geglättet, grobe Punkte zählen nicht, Stehen zählt als Stehen, und auch gespeicherte Touren werden neu gerechnet. Während der Aufzeichnung zeigt ein Feld über der Karte Strecke, Zeit, Tempo, Anstieg und wie genau das GPS gerade ist, mit Pause und Beenden. Die Tour danach zeigt Karte, Höhenprofil, jeden Kilometer und was du unterwegs gefunden hast. Meldest du dich ab, endet die Aufzeichnung. Höhen vom GPS des Telefons bleiben ungenau und stehen darum mit „ca.“ da.',
+      summary: 'Die Aufzeichnung auf der Karte mass falsch: Fünf Kilometer zu Fuss ergaben rund zweieinhalb, eine Stunde Stehen über 700 Meter. Die Messung ist neu gebaut. Das Schwanken des GPS wird geglättet, grobe Punkte zählen nicht, Stehen zählt als Stehen, und auch gespeicherte Touren werden neu gerechnet. Während der Aufzeichnung zeigt ein Feld über der Karte Strecke, Zeit, Tempo, Anstieg und wie genau das GPS gerade ist, mit Pause und Beenden. Die Tour danach zeigt Karte, Höhenprofil, jeden Kilometer und was du unterwegs gefunden hast. Meldest du dich ab, endet die Aufzeichnung. Höhen vom GPS des Telefons sind ungenau und stehen darum mit „ca.“ da. Auf Knopfdruck holt die App genaue Höhen von swisstopo. Anfang und Ende der Tour, je 200 Meter, gehen dabei nicht mit.',
       user_summary: 'Die Karte misst deine Touren richtig und zeigt sie übersichtlicher.',
       user_items: [
         {emoji:'🥾', bold:'Richtig gemessen:', text:' Strecke, Zeit und Tempo stimmen, auch bei deinen gespeicherten Touren.'},
         {emoji:'⏸️', bold:'Pause:', text:' Halte die Aufzeichnung an, zum Beispiel in der Seilbahn.'},
         {emoji:'📈', bold:'Deine Tour:', text:' Höhenprofil, Zeit je Kilometer und deine Funde unterwegs.'},
+        {emoji:'⛰️', bold:'Genaue Höhen:', text:' Auf Knopfdruck von swisstopo, ohne Anfang und Ende deiner Tour.'},
         {emoji:'📱', bold:'Bildschirm anlassen:', text:' Ist das Telefon gesperrt, zeichnet der Browser nicht auf.'},
+      ]
+  },
+  {
+    v: 'v33.168', date: '25.12.2026',
+      headline: 'Lina weiss, welcher Tag heute ist',
+      summary: 'Lina kannte bis jetzt nur die Jahreszeit, nicht das Datum. „Erinnere mich am Freitag“ konnte deshalb am falschen Tag landen. Jetzt bekommt sie das Datum mit jeder Frage, und die Rückfrage nennt den Wochentag. Nach „Habe gestern gegossen“ steht das Giessen bei gestern. Ihre Hinweise auf Frost, Schädlinge und die nächste Ernte siehst du jetzt auch unter dem letzten Gespräch, nicht nur in einem leeren. Und sagt Lina „Klar, mache ich!“, ohne dass eine Karte zum Antippen kommt, steht darunter, dass noch nichts eingetragen ist. In „Meine Funde“ heissen Blaue Glockenblume, Rapunzel-Glockenblume, Rosmarin, Weisse Rübe und Scharlach-Johannisbeere nicht mehr „sammelbar“, weil unsere Artenliste sie beim Eintrag einer Giftpflanze nennt.',
+      user_summary: 'Lina kennt das Datum, zeigt ihre Hinweise auch unter dem letzten Gespräch, und du siehst, wenn noch nichts eingetragen ist.',
+      user_items: [
+        {emoji:'📅', bold:'Lina kennt das Datum:', text:' Bei „Erinnere mich am Freitag“ nennt die Rückfrage den Wochentag.'},
+        {emoji:'💧', bold:'Auch für gestern:', text:' „Habe gestern gegossen“ trägt gestern ein, Notizen und Schädlinge ebenso.'},
+        {emoji:'💡', bold:'Mir fällt auf:', text:' Frost, Schädlinge und die nächste Ernte stehen auch unter dem letzten Gespräch mit Lina.'},
+        {emoji:'ℹ️', bold:'Wirklich eingetragen?', text:' Sagt Lina „mache ich“, und es kommt keine Karte, siehst du jetzt, dass noch nichts gespeichert ist.'},
+        {emoji:'🌼', bold:'Meine Funde:', text:' Die Blaue Glockenblume heisst nicht mehr „sammelbar“, weil man sie mit dem giftigen Eisenhut verwechseln kann. Vier weitere Arten auch nicht mehr.'},
+      ]
+  },
+  {
+    v: 'v33.167', date: '25.12.2026',
+      headline: 'Der Saison-Tipp zeigt, was es draussen wirklich gibt',
+      summary: 'Unter „Jetzt sammeln“ standen auf der Startseite im Winter Yuzu und Kumquat aus dem Wintergarten oder Nüsslisalat aus dem Beet, und das oft mehrmals pro Woche. Jetzt sagt der Tipp, woher er kommt. „Jetzt sammeln“ nennt nur noch, was bei uns wild wächst, und keine Art, zu der unsere Liste einen giftigen Doppelgänger kennt. Deshalb fehlen dort jetzt auch Rosmarin und zwei Glockenblumen. „Jetzt im Garten“ zeigt, was im Beet reif ist. Und wenn es draussen nichts zu sammeln gibt, zeigt „Jetzt in der Natur“ etwas zum Anschauen: die blühende Hasel, ein Moos oder eine Flechte. Auch im Winter wechselt der Tipp jetzt von Tag zu Tag.',
+      user_summary: 'Der Saison-Tipp auf der Startseite zeigt auch im Winter, was es wirklich gibt.',
+      user_items: [
+        {emoji:'🌿', bold:'Jetzt sammeln:', text:' nur noch, was bei uns draussen wild wächst. Kennt unsere Liste einen giftigen Doppelgänger, fehlt die Art.'},
+        {emoji:'🥬', bold:'Jetzt im Garten:', text:' Gemüse und Kräuter, die gerade reif sind.'},
+        {emoji:'🌲', bold:'Jetzt in der Natur:', text:' im Winter auch Hasel, Moose und Flechten zum Anschauen.'},
       ]
   },
   {
@@ -91485,26 +91654,6 @@ window.GS_RELEASES = [
         {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
         {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
         {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
-      ]
-  },
-  {
-    v: 'v33.149', date: '24.12.2026',
-      headline: 'Das Scan-Ergebnis spricht deine Sprache',
-      summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',
-      user_summary: 'Die Ergebniskarte ist bereit für Französisch, Italienisch, Englisch und Spanisch.',
-      user_items: [
-        {emoji:'🌍', bold:'Scan-Ergebnis:', text:' Giftstufe, Warnungen und Hinweise sind jetzt übersetzbar. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind.'},
-        {emoji:'🍄', bold:'Seite „KI-Antwort“:', text:' zeigt die Kategorie als Wort und bei einem Pilz das Pilz-Symbol.'},
-      ]
-  },
-  {
-    v: 'v33.148', date: '24.12.2026',
-      headline: 'Die Naturfakten der Woche passen wieder zur Jahreszeit',
-      summary: 'Startseite: Die Fakten zur Kalenderwoche standen teils Monate zu früh, zum Beispiel die Holunderblüte Mitte März, und 18 Wochen wiederholten die Vorwoche. 14 Blöcke stehen jetzt in der passenden Woche, jeder Text steht nur noch einmal in der Liste. Neue Texte sind keine dazugekommen: Im März und April bleiben dieselben zehn Fakten drei bis vier Wochen stehen. Artenliste: Die Asiatische Hornisse war als Wildpflanze eingetragen. Sie ist jetzt als Tier geführt und kommt im Blühkalender und im Quiz nicht mehr vor. Stichwarnung und Meldepflicht stehen unverändert auf ihrer Seite.',
-      user_summary: 'Die Naturfakten auf der Startseite passen wieder zur Jahreszeit.',
-      user_items: [
-        {emoji:'📅', bold:'Fakten zur Woche:', text:' Holunder, Pilze und Beeren kommen dann, wenn sie draussen dran sind.'},
-        {emoji:'🐝', bold:'Hornisse ist ein Tier:', text:' Die Asiatische Hornisse steht nicht mehr im Blühkalender und nicht im Pflanzenquiz. Die Warnung bleibt.'},
       ]
   },
 ];
@@ -103791,7 +103940,7 @@ var LINA_SYSTEM =
   '• search_species {"query":"..."} — öffnet die Arten-Suche mit dem Suchbegriff.\n' +
   // v33.22: Lina kennt den Kalender seit v33.14 — jetzt kann sie ihn auch oeffnen.
   '• open_calendar {"day":"JJJJ-MM-TT"} — öffnet den Kalender (Aufgaben, Aussaatfenster, Plan-Termine, Frost) an diesem Tag; ohne day heute.\n' +
-  '• add_calendar_note {"day":"JJJJ-MM-TT","text":"…","plantName":"…","gardenName":"…"} — SCHLAEGT einen Eintrag im Kalender vor; die Person bestaetigt ihn. Nur wenn sie nach einer Erinnerung oder einem Termin fragt. plantName und gardenName wie bei propose_task_done (beide optional).\n' +
+  '• add_calendar_note {"day":"JJJJ-MM-TT","text":"…","plantName":"…","gardenName":"…"} — SCHLAEGT einen Eintrag im Kalender vor (day: der Tag des Termins); die Person bestaetigt ihn. Nur wenn sie nach einer Erinnerung oder einem Termin fragt. plantName und gardenName wie bei propose_task_done (beide optional).\n' +
   '• open_saekalender {} — öffnet den Säkalender (39 Kulturen: drinnen vorziehen, draussen säen, Ernte).\n' +
   // Lina 17 (Paket 4): zwei lesende Werkzeuge — ein Knopf unter der Antwort, keine KI dahinter.
   '• open_garden_recipes {} — öffnet die Rezepte der App zu Arten, die die Person hat (dieselbe Liste wie „Rezepte aus deinem Garten" im KONTEXT). Nur anbieten, wenn diese Zeile Rezepte nennt.\n' +
@@ -103803,15 +103952,16 @@ var LINA_SYSTEM =
   '• propose_add_plant {"name":"...","emoji":"...","notes":"..."} — schlägt vor, eine Pflanze zu Meine Pflanzen hinzuzufügen (Nutzer bestätigt mit einem Tipp).\n' +
   '• propose_reminder {"task":"...","plantName":"...","gardenName":"...","intervalDays":N} — richtet eine Pflege-Erinnerung für eine VORHANDENE Pflanze ein. Erlaubte task: water, fertilize, repot, rotate, mist, dust, prune, check. Gibt es den Namen mehrmals, grenzt gardenName ein (der Garten, wie er unter „Gärten" steht) — sonst fragt die App nach, welche gemeint ist.\n' +
   // Lina 16 (kp): fuenf schreibende Werkzeuge mit Karte — die App baut die Karte (_gsLinaKarteBauen), erst der Tipp schreibt.
-  '• propose_task_done {"task":"...","plantName":"...","gardenName":"..."} — trägt eine ERLEDIGTE Pflege-Aufgabe ein („Habe gegossen!"). task wie bei propose_reminder. Ohne plantName bietet die App die Pflanzen zur Auswahl an, bei denen genau diese Aufgabe heute fällig ist.\n' +
-  '• propose_diary_entry {"plantName":"...","gardenName":"...","text":"..."} — schreibt eine kurze Notiz (nur Text) in den Pflegeverlauf EINER Pflanze.\n' +
-  '• propose_pest_note {"plantName":"...","gardenName":"...","what":"...","kind":"pest"} — notiert im Pflegeverlauf einer Pflanze einen Schädling (kind "pest") oder eine Krankheit (kind "disease"); what ist der Name, z. B. "Blattläuse" oder "Echter Mehltau".\n' +
+  '• propose_task_done {"task":"...","plantName":"...","gardenName":"...","day":"JJJJ-MM-TT"} — trägt eine ERLEDIGTE Pflege-Aufgabe ein („Habe gegossen!"). task wie bei propose_reminder. Ohne plantName bietet die App die Pflanzen zur Auswahl an, bei denen genau diese Aufgabe heute fällig ist.\n' +
+  '• propose_diary_entry {"plantName":"...","gardenName":"...","text":"...","day":"JJJJ-MM-TT"} — schreibt eine kurze Notiz (nur Text) in den Pflegeverlauf EINER Pflanze.\n' +
+  '• propose_pest_note {"plantName":"...","gardenName":"...","what":"...","kind":"pest","day":"JJJJ-MM-TT"} — notiert im Pflegeverlauf einer Pflanze einen Schädling (kind "pest") oder eine Krankheit (kind "disease"); what ist der Name, z. B. "Blattläuse" oder "Echter Mehltau".\n' +
   '• propose_remove_planting {"plantName":"...","gardenName":"..."} — entfernt eine Pflanzung aus einem Garten (lässt sich nicht rückgängig machen).\n' +
   '• propose_move_planting {"plantName":"...","gardenName":"...","toGarden":"..."} — zieht eine Pflanzung in einen anderen, schon vorhandenen Garten um.\n' +
   // L1 (v33.116): die eine Zeile zu den Vorlieben — das Werkzeug und die Grenze (_gsLinaProfil, GS_LINA_PROFIL_WERTE)
   '• propose_preference {"anbau":"...","zeit":"...","erfahrung":"..."} — schlägt vor, dir etwas zu merken, das die Person selbst über sich sagt; die App zeigt eine Karte, erst der Tipp speichert. Nur die Felder, die sie genannt hat, und nur diese Werte: anbau bio oder konventionell; zeit (Stunden pro Woche im Garten) unter_1h, 1_3h oder mehr; erfahrung anfaenger, mittel oder profi. Die Zeile „Vorlieben" im KONTEXT passt Ton, Tiefe und Vorschläge an — sie ändert nie eine Warnung, eine Giftstufe oder ob etwas essbar ist.\n' +
   'REGELN: Erfinde keine anderen Tools, keine anderen screens/tasks. Schreib-Aktionen zeigt die App der Person zur Bestätigung — du fügst nie heimlich etwas hinzu. Erinnerungen gehen nur auf Pflanzen, die die Person schon hat (in „Meine Pflanzen" oder als Pflanzung in einem Garten; sonst schlage zuerst propose_add_plant vor). Wenn keine Aktion nötig ist, hänge KEINE Zeile an.\n' +
-  'ABHAKEN, TAGEBUCH, BEET: propose_task_done, propose_diary_entry, propose_pest_note, propose_remove_planting und propose_move_planting zeigt die App als Karte unter deiner Antwort; erst der Tipp der Person schreibt. Nutze sie nur, wenn die Person es ausdrücklich will oder erzählt, dass sie es getan hat. plantName ist der Name oder Spitzname der Pflanze, wie die Person sie nennt oder wie sie unter „Pflanzen" im KONTEXT steht; gardenName ist der Garten, in dem die Pflanzung steht — oder "Meine Pflanzen" — und nur nötig, wenn derselbe Name mehrmals vorkommt. Bist du unsicher, welche Pflanze gemeint ist, frag nach — rate nie. Schreib nie, etwas SEI eingetragen, entfernt oder umgezogen: das sagt die App, nachdem die Person getippt hat. Die App trägt mit dem HEUTIGEN Datum ein: propose_task_done, propose_diary_entry und propose_pest_note nur, wenn die Person von heute spricht („heute", „gerade", „eben") oder keinen Zeitpunkt nennt. Nennt sie einen anderen Tag („gestern", „vorgestern", „letzte Woche", ein Datum), hänge KEINE Aktionszeile an und sag ihr, dass du nur für heute eintragen kannst.\n' +
+  'ABHAKEN, TAGEBUCH, BEET: propose_task_done, propose_diary_entry, propose_pest_note, propose_remove_planting und propose_move_planting zeigt die App als Karte unter deiner Antwort; erst der Tipp der Person schreibt. Nutze sie nur, wenn die Person es ausdrücklich will oder erzählt, dass sie es getan hat. plantName ist der Name oder Spitzname der Pflanze, wie die Person sie nennt oder wie sie unter „Pflanzen" im KONTEXT steht; gardenName ist der Garten, in dem die Pflanzung steht — oder "Meine Pflanzen" — und nur nötig, wenn derselbe Name mehrmals vorkommt. Bist du unsicher, welche Pflanze gemeint ist, frag nach — rate nie. Schreib nie, etwas SEI eingetragen, entfernt oder umgezogen: das sagt die App, nachdem die Person getippt hat.\n' +
+  'DATUM: Welcher Tag heute ist, steht im KONTEXT („Heute ist …"); rechne jeden Tag von dort aus und gib ihn als JJJJ-MM-TT an. propose_task_done, propose_diary_entry und propose_pest_note tragen ohne day für heute ein. Nennt die Person einen anderen Tag, der schon war („gestern", „am Montag", ein Datum), gib ihn als day an. Ist der Tag nicht klar („letzte Woche", „neulich"), hänge KEINE Aktionszeile an und frag, an welchem Tag. Was erst kommt, ist ein Termin (add_calendar_note).\n' +
   'Löschen kannst du nur eines vorschlagen: eine Pflanzung aus einem Garten entfernen (mit Bestätigung). Sonst löschst du nichts, und du änderst nie Einstellungen, Rollen oder Zahlungen und tust keine Admin-Dinge.';
 
 // v32.56: Lina kennt die Zahlen (OEKOSYSTEM-V1.md §11 Idee 6). Bis v32.55 wusste
@@ -107088,6 +107238,13 @@ function _gsLinaTierSatzEinmal(ctx, frage) {
   } catch (_) { return ctx; }
 }
 window._gsLinaTierSatzEinmal = _gsLinaTierSatzEinmal;
+// v33.168: Bis hierher stand nur die Jahreszeit im Kontext, nirgends das Datum. add_calendar_note und open_calendar verlangen aber eines („Erinnere mich am Freitag …“), und die KI hat es
+// geraten; die Rückfrage nannte nur „25.12.“, ein falsches Jahr fiel also nicht auf. Ortszeit, wie jeder Tag der App. Auch im Scan-Chat und im Sprachmodus („Kann ich das jetzt ernten?“).
+function _gsHeuteFuerKi() {
+  var d = new Date(), m = d.getMonth() + 1;
+  return ' Heute ist ' + _GS_KAL_WT[(d.getDay() + 6) % 7] + ', ' + d.getDate() + '. ' + gsMonate(false, 'de-CH')[m - 1] + ' ' + d.getFullYear() + ' (' + gsHeuteTag() + ').'
+    + ' Jahreszeit: ' + ((m>=3&&m<=5)?'Frühling':(m>=6&&m<=8)?'Sommer':(m>=9&&m<=11)?'Herbst':'Winter') + '.';
+}
 function gsLinaContext(frageText){
   try {
     var ctx = '';
@@ -107099,11 +107256,10 @@ function gsLinaContext(frageText){
     // nur den Block gsLinaEinblick ab — Pflanzenzahl, Ortsname und gsLinaZahlen (Pflanzennamen mit fälligen
     // Aufgaben, Geräte und Messwerte, Kalender, letzter Scan) gingen weiter, während im Lina-Fenster „Lina
     // sieht deine Pflanzen und Gärten gerade nicht" stand. Ohne Einblick bekommt Lina nur die Frage, die
-    // Sprache, die Jahreszeit und die Arten, die in der Frage selbst stehen.
+    // Sprache, das Datum, die Jahreszeit und die Arten, die in der Frage selbst stehen.
     if (typeof gsLinaEinblickAn === 'function' && !gsLinaEinblickAn()) {
-      var _m0 = new Date().getMonth() + 1;
       ctx += '\n\nKONTEXT: Die Person hat den Einblick in ihre Daten ausgeschaltet — du kennst ihre Pflanzen, Gärten, Scans, Geräte und ihren Ort nicht. Beziehe dich nicht darauf; frag nach, wenn du etwas brauchst.'
-        + ' Jahreszeit: ' + ((_m0>=3&&_m0<=5)?'Frühling':(_m0>=6&&_m0<=8)?'Sommer':(_m0>=9&&_m0<=11)?'Herbst':'Winter') + '.';
+        + _gsHeuteFuerKi();
       try { var _az0 = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(frageText || '') : ''; if (_az0) ctx += '\n' + _az0; } catch(_){}
       ctx = _gsLinaTierSatzEinmal(ctx, frageText);
       ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
@@ -107116,8 +107272,7 @@ function gsLinaContext(frageText){
     else ctx += '\n\nKONTEXT (nur nutzen, falls für die Frage hilfreich):';
     var loc = localStorage.getItem('gs_user_location');
     if (loc) { try { var l = JSON.parse(loc); var _on = l ? _gsOrtNameFuerKi(l.name) : ''; if (_on) ctx += ' Region: ' + _on + '.'; } catch(_){} }
-    var mon = new Date().getMonth() + 1;
-    ctx += ' Jahreszeit: ' + ((mon>=3&&mon<=5)?'Frühling':(mon>=6&&mon<=8)?'Sommer':(mon>=9&&mon<=11)?'Herbst':'Winter') + '.';
+    ctx += _gsHeuteFuerKi();
     var zahlen = gsLinaZahlen();
     if (zahlen) ctx += '\n' + zahlen;
     // Der Einblick: Pflanzen beim Namen, wer Hilfe braucht, Gaerten, Wetter am Ort, Scans, Fundorte.
@@ -107188,6 +107343,7 @@ async function gsOpenLina(){
     window._gsLinaMsgs = _spiegel.msgs.slice();
     window._gsLinaConvId = _spiegel.convId || null;
   }
+  window._gsLinaAufNach = { nr: _gsLinaGespraechNr, n: (window._gsLinaMsgs || []).length };   // „Mir fällt auf" nach dem Öffnen
   gsLinaRender(false);
   // Foto-Brücke: wer ohne Ergebnis zurückkommt, findet seine Frage wieder — im Feld, nicht gesendet.
   try { var _fi = document.getElementById('gs-lina-input'); if (_fi && !_fi.value) _fi.value = _gsLinaFotoFrageNehmen(); } catch(_){}
@@ -107602,24 +107758,57 @@ function _gsLinaAuffaellig() {
   } catch (_) {}
   return punkte.slice(0, GS_LINA_AUFFAELLIG_MAX);
 }
-// Der Block im leeren Gespräch — '' ohne Punkt. Namen nur über escHtml; im onclick steht kein Wert, die Frage trägt das
-// Attribut data-frage (escHtml), gelesen mit getAttribute.
-function _gsLinaAuffaelligHtml() {
+// Der Block — '' ohne Punkt. Namen nur über escHtml; im onclick steht kein Wert, die Frage trägt das Attribut data-frage
+// (escHtml), gelesen mit getAttribute. `klein` (unter einem laufenden Gespräch): der wichtigste Punkt in einem Satz, die übrigen
+// hinter „+1 Hinweis" — auf 360×640 bleibt so auch Linas letzte Antwort zu sehen.
+function _gsLinaAuffaelligHtml(klein) {
   var punkte = [];
   try { punkte = _gsLinaAuffaellig(); } catch (_) { punkte = []; }
   if (!punkte.length) return '';
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
-  var h = '<div data-lina-auffaellig="1" role="group" aria-label="' + escHtml(_t('lina_auf_aria', 'Mir fällt auf')) + '" style="text-align:left;margin:0 6px 12px;padding:10px 12px 4px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);">'
-    + '<div style="font-weight:800;color:var(--text);font-size:var(--fs-md);">' + escHtml(_t('lina_auf_titel', '💡 Mir fällt auf')) + '</div>';
-  punkte.forEach(function (p, i) {
-    h += '<div data-lina-auffaellig-punkt="' + escHtml(p.art) + '" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;' + (i ? 'border-top:1px solid var(--border);' : '') + '">'
+  var h = '<div data-lina-auffaellig="1" role="group" aria-label="' + escHtml(_t('lina_auf_aria', 'Mir fällt auf')) + '" style="text-align:left;' + (klein ? 'margin:0;padding:8px 12px 10px' : 'margin:0 6px 12px;padding:10px 12px 4px') + ';background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);">';
+  var titel = escHtml(_t('lina_auf_titel', '💡 Mir fällt auf')), knopf = 'style="margin-top:6px;min-height:32px;padding:6px ' + (klein ? 10 : 12) + 'px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">';
+  var fragen = function (p, i) {
+    return '<button type="button" data-lina-auffaellig-fragen="' + i + '" data-frage="' + escHtml(p.frage) + '" onclick="gsLinaAuffaelligFragen(this)" ' + knopf + escHtml(_t('lina_auf_fragen', '🌿 Lina fragen')) + '</button>';
+  };
+  var zeile = function (p, i) {
+    return '<div data-lina-auffaellig-punkt="' + escHtml(p.art) + '" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;' + (i ? 'border-top:1px solid var(--border);' : '') + '">'
       + '<span aria-hidden="true" style="font-size:18px;line-height:1.4;">' + _gsEmoji(p.emoji, '•') + '</span>'
-      + '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);">' + escHtml(p.satz) + '</div>'
-      + '<button type="button" data-lina-auffaellig-fragen="' + i + '" data-frage="' + escHtml(p.frage) + '" onclick="gsLinaAuffaelligFragen(this)" style="margin-top:6px;min-height:32px;padding:6px 12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
-      + escHtml(_t('lina_auf_fragen', '🌿 Lina fragen')) + '</button></div></div>';
-  });
+      + '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);">' + escHtml(p.satz) + '</div>' + fragen(p, i) + '</div></div>';
+  };
+  if (!klein) return h + '<div style="font-weight:800;color:var(--text);font-size:var(--fs-md);">' + titel + '</div>' + punkte.map(zeile).join('') + '</div>';
+  h += '<div data-lina-auffaellig-punkt="' + escHtml(punkte[0].art) + '" style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);"><b>' + titel + ':</b> ' + escHtml(punkte[0].satz)
+    + '<div style="display:flex;flex-wrap:wrap;gap:0 8px;">' + fragen(punkte[0], 0);
+  if (punkte.length > 1) h += '<button type="button" data-lina-auffaellig-mehr="1" aria-expanded="false" onclick="gsLinaAuffaelligMehr(this)" ' + knopf
+    + escHtml(punkte.length === 2 ? _t('lina_auf_noch1', '+1 Hinweis') : _gsSatz('+{1} Hinweise', punkte.length - 1)) + '</button>';
+  h += '</div></div>';
+  if (punkte.length > 1) h += '<div data-lina-auffaellig-rest="1" hidden style="margin-top:10px;">' + punkte.slice(1).map(function (p, i) { return zeile(p, i + 1); }).join('') + '</div>';
   return h + '</div>';
 }
+// „+1 Hinweis": den Rest zeigen, der Knopf hat danach nichts mehr zu tun; der Fokus geht auf den ersten neuen Knopf
+function gsLinaAuffaelligMehr(el) {
+  try {
+    var rest = el.closest('[data-lina-auffaellig]').querySelector('[data-lina-auffaellig-rest]'), k = rest.querySelector('button');
+    rest.hidden = false; el.remove();
+    if (k) { k.focus({ preventScroll: true }); rest.scrollIntoView({ block: 'nearest' }); }
+    return true;
+  } catch (_) { return false; }
+}
+window.gsLinaAuffaelligMehr = gsLinaAuffaelligMehr;
+// Brett 1bb8becb: Lina öffnet meist mit dem letzten Gespräch, und dort stand der Block nie — gerade wer sie oft braucht, sah Frost
+// und Schädlinge erst nach „＋ Neu". Jetzt steht er nach dem ÖFFNEN unter dem letzten Gespräch (das Fenster rollt dorthin).
+// Er geht mit der nächsten Nachricht, mit „＋ Neu" und mit einem Gespräch aus dem Verlauf (_gsLinaGespraechNr), und er steht nie
+// unter einem Notfall. _gsLinaAufNach merkt nur zwei Zahlen: welches Gespräch, wie viele Nachrichten.
+function _gsLinaAuffaelligImGespraech(msgs) {
+  try {
+    var st = window._gsLinaAufNach, frage = '';
+    if (!st || st.nr !== _gsLinaGespraechNr || !msgs.length || msgs.length !== st.n) return '';
+    for (var i = msgs.length - 1; i >= 0 && !frage; i--) if (msgs[i] && msgs[i].role === 'user') frage = String(msgs[i].content || '');
+    if (frage && _gsNotfallStufe(frage.toLowerCase()) !== 'keiner') return '';
+    return _gsLinaAuffaelligHtml(true);
+  } catch (_) { return ''; }
+}
+window._gsLinaAuffaelligImGespraech = _gsLinaAuffaelligImGespraech;
 // „Lina fragen": nur das Feld füllen — kein Senden, kein Eintrag im Verlauf, keine Anfrage
 function gsLinaAuffaelligFragen(el) {
   try {
@@ -107731,6 +107920,7 @@ function gsLinaRender(typing){
         if (mi >= _akAb) body += _gsLinaArtKartenHtml(_gsLinaArtKarten(_gsLinaAnzeigeText(m)), mi);   // A2a: die Arten aus dieser Antwort (mit dem Vorsatz)
       }
     });
+    body += _gsLinaAuffaelligImGespraech(msgs);   // brett 1bb8becb
   }
   // Die Vorschlaege nur im LEEREN Verlauf: wer schon schreibt, braucht sie nicht.
   if (!msgs.length) {
@@ -108034,6 +108224,82 @@ function _gsLinaAktionLesen(reply) {
 }
 window._gsLinaAktionLesen = _gsLinaAktionLesen;
 
+// Brett d726: Behauptet Linas Text, etwas sei eingetragen? Streng zählt nur die erste Person („Ich habe das Giessen eingetragen"), ein ganzer
+// Satzteil („Notiert!") und ein neuer Zustand („… ist jetzt eingetragen"). „Du hast … eingetragen", eine Frage, eine Verneinung und eine
+// Bedingung zählen nie. Hat die Person selbst nichts gefragt („Ich habe gerade gegossen", „Notier die Blattläuse"), zählen auch der blosse
+// Zustand („Dein Giessen ist abgehakt") und das Versprechen („Ich erinnere dich am Freitag") — auf „Was steht an?" liest Lina damit nur vor.
+// `tat`: Verben, die immer Speichern meinen. `text`: meinen auch „in den Chat geschrieben" („Ich habe dir die Schritte notiert:"). `mit`: nur
+// zusammen mit einem Ort der App (`ort`) — „Ich habe dir einen Plan erstellt" ist keine Behauptung. `beet`: dasselbe für Beet und Garten.
+var GS_LINA_TAT = {
+  frage: /\?|^ ?(?:wie|was|wänn|wann|wo|woran|womit|wohin|warum|werum|wieso|weshalb|wel\S*|wer|wen|wem|soll|sollte|söll|kann|chan|cha|darf|muss|ist|isch|sind|gibt|gits|zeig\S*|sag\S*|nenn\S*|erklär\S*|erzähl\S*|gib|hilf|list\S*|mach mir|such\S*|how|what|when|where|why|which|who|should|can|could|is|are|do|does|show|tell|explain|give|help|comment|quand|où|pourquoi|quel\S*|qui|que|est ce|combien|montre\S*|dis|explique\S*|donne\S*|aide\S*|come|cosa|che|quando|dove|perché|qual\S*|chi|quant\S*|mostra\S*|dimmi|spiega\S*|dammi|aiuta\S*|cómo|qué|cuándo|dónde|por qué|cuál\S*|quién|cuánt\S*|muestra\S*|dime|explica\S*|dame|ayuda\S*) /,
+  gruss: /^ (?:(?:hallo|hoi|hi|hey|salü|sali|grüezi|guten|gueten?|morgen|morge|tag|abend|abig|lina|danke|dankeschön|dir|euch|sehr|vielen|vielmals|vilmol|dank|hello|thanks|thank|you|good|morning|evening|bonjour|salut|bonsoir|merci|beaucoup|ciao|buongiorno|buonasera|grazie|mille|hola|buenos|buenas|días|tardes|gracias) )+$/,
+  ich: / (?:ich hab|ich habe|hab ich|habe ich|hab s|i ve|i have|i(?= (?:just |now |already )?(?:logged|recorded|saved|noted|marked|added|created|set|removed|deleted|moved|scheduled|updated|ticked|checked|put|changed) )|j ai|je l ai|je les ai|ho|l ho|li ho|le ho|he|lo he|la he|los he|las he) /,
+  nein: / (?:nicht|nichts|nie|kein|keine|keinen|keinem|keiner|not|nothing|never|haven t|didn t|hasn t|pas|rien|aucun|aucune|jamais|non|niente|nulla|no|nada|nunca) /,
+  fragt: /^ (?:und |aber |oder )?(?:hab|habe|hast|soll|sollen|möchtest|willst|magst|kannst|ist|sind|wurde|did|do|have|has|had|is|are|was|should|shall|want|ai|as|est|c est|veux|hai|ho|è|sono|vuoi|he|has|está|quieres) /,
+  wenn: /^ (?:wenn|falls|sobald|ob|dass|if|once|when|that|si|se|quand|quando|cuando|que|che) /,
+  tat: / (?:eingetragen|nachgetragen|abgehakt|vermerkt|vorgemerkt|gespeichert|abgespeichert|verschoben|umgezogen|umbenannt|einsortiert|logged|recorded|saved|(?:ticked|checked|crossed) (?:\S+ )?off|enregistrée?s?|cochée?s?|sauvegardée?s?|inscrite?s?|registrat[oaie]|salvat[oaie]|spuntat[oaie]|registrad[oa]s?|guardad[oa]s?) /,
+  text: / (?:notiert|aufgeschrieben|festgehalten|noted|notée?s?|annotat[oaie]|segnat[oaie]|anotad[oa]s?|apuntad[oa]s?|marcad[oa]s?|marked (?:it|that|this)) /,
+  dir: / (?:dir|euch|for you|you|pour toi|ti|te) /,
+  mir: / (?:mir (?:\S+ )*gemerkt|gemerkt hab ich mir|gemerkt habe ich mir) /,
+  mit: / (?:hinzugefügt|aufgenommen|angelegt|abgelegt|gelegt|entfernt|gelöscht|gestrichen|raus|gone|gesetzt|gestellt|eingestellt|eingerichtet|eingeplant|erstellt|ergänzt|geändert|aktualisiert|markiert|added|created|set|put|removed|deleted|moved|scheduled|marked|updated|ajoutée?s?|créée?s?|supprimée?s?|retirée?s?|déplacée?s?|programmée?s?|mis à jour|mise? dans|aggiunt[oaie]|inserit[oaie]|creat[oaie]|rimoss[oaie]|tolt[oaie]|eliminat[oaie]|spostat[oaie]|impostat[oaie]|aggiornat[oaie]|añadid[oa]s?|agregad[oa]s?|cread[oa]s?|eliminad[oa]s?|quitad[oa]s?|movid[oa]s?|programad[oa]s?|actualizad[oa]s?|puest[oa]s?) /,
+  ort: / (?:haken|\S*erinnerung(?:en)?|\S*termine?|\S*kalender|\S*aufgaben?|\S*eintr(?:ag|äge|ägen)|\S*tagebuch|\S*verlauf|\S*notiz(?:en)?|\S*profil|\S*übersicht|erntelog|(?:pflanzen|aufgaben|ernte|merk|saatgut|samen|wunsch)liste|deiner? (?:\S+ )?liste|(?:meinen?|deinen?) (?:pflanzen|plänen)|reminders?|calendar|tasks?|entry|entries|diary|journal|log|notes?|history|your (?:\S+ )?(?:list|profile|plants)|rappels?|calendrier|agenda|tâches?|(?:ta|votre) liste|(?:ton|votre) profil|(?:tes|vos) plantes|promemoria|calendario|attività|diario|(?:tua |alla |nella |dalla )lista|elenco|dall elenco|(?:tuo )?profilo|tue piante|recordatorios?|tareas?|tu (?:lista|perfil)|tus plantas) /,
+  beet: / (?:entfernt|gelöscht|hinzugefügt|ergänzt|removed|deleted|moved|added|supprimée?s?|déplacée?s?|ajoutée?s?|rimoss[oaie]|spostat[oaie]|aggiunt[oaie]|eliminad[oa]s?|movid[oa]s?|añadid[oa]s?) /,
+  garten: / (?:\S*beet|garten|balkon|raised bed|bed|garden|balcony|jardin|potager|balcon|orto|giardino|balcone|(?:nell |dell |dall )?aiuola|huerto|jardín|balcón) /,
+  wert: / auf (?:\S+ ){1,4}(?:geändert|umgestellt) /,
+  meldung: / \S*(?:warnung|benachrichtigung|meldung)(?:en)? (?:\S+ )*(?:aktiviert|eingeschaltet|eingerichtet) /,
+  nun: / (?:jetzt|nun|schon|bereits|ab sofort|now|already|maintenant|désormais|déjà|ora|adesso|già|ahora|ya) /,
+  ist: / (?:ist|sind|wurden?|is|are|s|been|est|sont|été|è|sono|stat[oaie]|está|están|quedan?|sido) /,
+  da: / (?:steh(?:t|en)|lieg(?:t|en)|findest|ist|sind|is|are|figur\S+|est|sont|è|sono|risult\S+|está|están|consta\S*) /,
+  steht: / steh(?:t|en) (?:jetzt|nun) (?:in|im|auf) /,
+  fertig: / (?:erfasst|dokumentiert|verbucht|protokolliert|gelöscht|hinterlegt|registriert|scheduled|deleted|all set|en place|programmée?s?|impostat[oaie]|programad[oa]s?) /,
+  bald: / (?:erinnere (?:ich )?(?:dich|euch)|(?:ich )?(?:notiere|vermerke|speichere) (?:ich )?(?:es|das|dies|die|den|mir|dir (?:das|es))|(?:das|es|die|den) (?:notiere|vermerke|speichere) ich|halte (?:ich )?(?:\S+ ){0,4}fest|(?:ich trage|trage ich) (?:\S+ ){0,8}ein|(?:ich hake|hake ich) (?:\S+ ){0,8}ab|i (?:ll|will) (?:remind|log|note|save|record|add)|je (?:te |vous )(?:le |la |les )?rappell\S+|je (?:vais )?(?:(?:le|la|les|l) )?(?:note|noter|enregistre|enregistrer|ajoute|ajouter|inscris|inscrire)|ti ricorderò|(?:te )?l[oaie] (?:ricordo|segno|segnerò|annoto|registro|aggiungo)|te (?:lo )?recordaré|l[oa]s? (?:anoto|anotaré|apunto|apuntaré|guardo|registro)) /,
+  kurz: /^ (?:(?:ist|schon|alles|ok|okay|klar|all|it s|c est|è|está|ya|ja) )*(?:notiert|eingetragen|abgehakt|gespeichert|vermerkt|gemerkt|erledigt|gemacht|done|noted|saved|logged|recorded|noté|fait|coché|enregistré|fatto|annotato|registrato|segnato|salvato|hecho|anotado|registrado|guardado|listo) $/
+};
+function _gsLinaBehauptet(text, frage) {
+  var T = GS_LINA_TAT, q = ' ' + _gsLinaNorm(frage) + ' ', wollte = !!frage && !/\?/.test(frage) && !T.frage.test(q) && !T.gruss.test(q);
+  return (String(text || '').replace(/ [–—-] |\p{Extended_Pictographic}/gu, '. ').match(/[^.!?\n]+[.!?]*/g) || []).some(function (satz) {
+    var fragt = /\?/.test(satz);
+    if (fragt && T.fragt.test(' ' + _gsLinaNorm(satz) + ' ')) return false;
+    var dass = /\b(?:dass|that|que|che)\b/i.test(satz);   // „Ich erinnere dich daran, dass Eiben giftig sind" ist kein Versprechen
+    return (satz.match(/[^,;:]+[,;:]*/g) || []).some(function (teil) {
+      var s = ' ' + _gsLinaNorm(teil) + ' ';
+      if (/\?/.test(teil) || T.nein.test(s) || T.wenn.test(s)) return false;
+      if (T.kurz.test(s) || (T.steht.test(s) && T.ort.test(s))) return true;
+      var ist = T.ist.test(s), nun = T.nun.test(s), tat = T.tat.test(s), wort = T.text.test(s), app = (T.mit.test(s) && T.ort.test(s)) || (T.beet.test(s) && T.garten.test(s));
+      if (ist && (nun || wollte) && (tat || wort || app)) return true;
+      if (wollte && ((ist && T.fertig.test(s)) || (nun && T.da.test(s) && T.ort.test(s)) || (T.bald.test(s) && !(dass && /erinner|remind|rappel|ricord|recuerd/.test(s))))) return true;
+      if (!T.ich.test(s)) return false;
+      return tat || app || T.mir.test(s) || T.wert.test(s) || T.meldung.test(s)
+        || (wort && (T.ort.test(s) || (!T.dir.test(s) && !/:\s*$/.test(teil))));
+    });
+  });
+}
+window._gsLinaBehauptet = _gsLinaBehauptet;
+
+// Brett d726: Bittet die Person, etwas einzutragen, zu ändern oder sie zu erinnern? Dann erfährt sie, dass nichts davon geschah, gleich mit
+// welchen Worten Lina antwortet. Nur am Anfang eines Satzes oder Satzteils („Trag bitte ein …", „…, notier das") oder mit „kannst du":
+// „Wie lösche ich …?", „Seife entfernt Läuse" und „Schreib mir die Schritte auf" sind keine solche Bitte. Fragt Lina zurück oder sagt sie
+// ab (`absage`), weiss die Person es schon.
+var GS_LINA_BITTE = {
+  de: /^ (?:(?:bitte|lina|hallo|hoi|hi|hey|und|dann|also|ok|okay|ja) )*(?:trage? (?:\S+ ){0,14}(?:ein|nach)|notiere?|vermerke?|speichere?|erinnere? (?:\S+ )?(?:mich|mi|uns) (?!(?:\S+ ){0,2}(?:wie|was|wann|warum|welch))|merke? dir|vergiss nicht|hake? (?:\S+ ){0,8}ab|lösche?|streiche?|nimm (?:\S+ ){0,6}(?:raus|weg)|verschiebe?|schiebe? (?:\S+ ){0,6}auf|füge? (?:\S+ ){0,8}hinzu|(?:setze?|lege?|mache?|stelle?|ändere?|entferne?) (?:\S+ ){0,6}\S*(?:termin|kalender|aufgaben?|notiz|eintrag|erinnerung|haken|intervall|rhythmus|(?:pflanzen|meiner )liste)|schrei?i?be? (?:\S+ ){0,4}(?:tagebuch|kalender|auf dass|uf dass)|(?:kannst|könntest|würdest|magst|chasch|tuesch) (?!du dich )(?:\S+ ){0,18}(?:eintragen|nachtragen|notieren|vermerken|speichern|merken|erinnern|abhaken|löschen|verschieben|hinzufügen)(?: bitte)? $|(?:kannst|könntest|chasch|tuesch) (?:\S+ ){0,8}(?:aufschreiben|vermerken|notieren|uf?schriibe) dass|ich (?:brauche|möchte|will|hätte gern) (?:\S+ ){0,3}\S*erinnerung)/,
+  en: /^ (?:(?:please|lina|hello|hi|hey|and|then|ok|okay|yes|can you|could you|would you) )*(?:remind me (?!how|what|when|why|which|where|if)|(?:note|log|record) (?:that|this|it|down|my|the) |save (?:that|this|it) |remember that |don t forget |delete |rename |schedule |(?:tick|check) (?:\S+ ){0,6}off |(?:add|move|remove|put|mark|set) (?:\S+ ){0,8}(?:list|plants|calendar|diary|journal|task|reminder|appointment|done) )/,
+  fr: /^ (?:(?:stp|s il te plaît|lina|bonjour|salut|et|ok|oui) )*(?:rappelle moi (?!comment|quand|pourquoi|quel|ce que)|(?:note|enregistre|ajoute|inscris|supprime|décale|déplace|coche|retiens|enlève|retire|n oublie pas) |(?:tu peux|peux tu|pourrais tu) (?:\S+ )?(?:rappeler|noter|enregistrer|ajouter|inscrire|supprimer|décaler|déplacer|cocher) )/,
+  it: /^ (?:(?:per favore|lina|ciao|e|ok|sì) )*(?:ricordami (?!come|cosa|quando|perché|qual)|(?:segna|segnati|annota|registra|salva|aggiungi|elimina|togli|cancella|sposta|spunta|non dimenticare) |(?:puoi|potresti) (?:\S+ )?(?:ricordarmi|segnare|annotare|registrare|salvare|aggiungere|eliminare|togliere|cancellare|spostare) )/,
+  es: /^ (?:(?:por favor|lina|hola|y|ok|sí) )*(?:recuérdame (?!cómo|qué|cuándo|por qué|cuál)|(?:anota|apunta|registra|guarda|añade|agrega|borra|elimina|quita|mueve|cambia el riego|no olvides) |(?:puedes|podrías) (?:\S+ )?(?:recordarme|anotar|apuntar|registrar|guardar|añadir|agregar|borrar|eliminar|quitar|mover) )/,
+  absage: / (?:leider|(?:kann|chan) (?:\S+ ){0,6}(?:nicht|nöd|nid)|geht (?:\S+ ){0,3}nicht|nicht (?:selbst|selber|möglich|direkt|\S*tragen|speichern|erinnern|löschen|ändern)|nichts (?:eintragen|eingetragen|gespeichert|speichern)|keine? (?:erinnerung|zugriff|möglichkeit|funktion)|can t|cannot|unable|not able|unfortunately|nothing (?:is|has)|peux pas|malheureusement|impossible|rien n est|non (?:posso|riesco)|purtroppo|no puedo|lamentablemente) /
+};
+function _gsLinaBittet(frage, antwort) {
+  var B = GS_LINA_BITTE, a = String(antwort || '');
+  if (/\?/.test(a) || B.absage.test(' ' + _gsLinaNorm(a) + ' ')) return false;
+  return (String(frage || '').match(/[^.!?;:\n]+/g) || []).some(function (satz) {
+    return [satz].concat(satz.split(',').slice(1)).some(function (teil) {
+      var s = ' ' + _gsLinaNorm(teil) + ' ';
+      return B.de.test(s) || B.en.test(s) || B.fr.test(s) || B.it.test(s) || B.es.test(s);
+    });
+  });
+}
+window._gsLinaBittet = _gsLinaBittet;
+
 async function gsLinaSend(){
   // v33.30: der Notfall geht VOR dem Doppel-Send-Riegel. Der Riegel schuetzt
   // vor zwei parallelen callAI-Aufrufen — aber waehrend einer laufenden
@@ -108278,7 +108544,9 @@ async function gsLinaSend(){
     // `hist`, den Spiegel und coach_messages käme er sonst doch bei der KI an (Prüfung von #359, Brett 6bbf „Aus heisst aus"; Lina 17,
     // Gegenprüfung: „Einen Garten ‚Kartoffelacker' finde ich nicht" verriet, dass es keinen gibt — und das Fehlen des Satzes, dass
     // es „Hochbeet Süd" gibt).
+    var _gesagt = false;   // Brett d726
     var _gsLinaSatzAnhaengen = function (satz) {
+      _gesagt = true;
       var _an = true; try { _an = (typeof gsLinaEinblickAn === 'function') ? gsLinaEinblickAn() : true; } catch (_) {}
       if (_an) { reply = String(reply || '') + '\n\n' + satz; _msgA.content = reply; }
       else _msgA.zusatz = (_msgA.zusatz ? _msgA.zusatz + '\n\n' : '') + satz;
@@ -108331,6 +108599,14 @@ async function gsLinaSend(){
           else { var _ps = _gsLinaWahlOhneKarte(_pw, _pa.plantName); if (_ps) _gsLinaSatzAnhaengen(_ps); _linaAct = null; }
         }
       } else _linaAct = { tool: _linaAct.tool, args: _pa };
+    }
+    // Brett d726: „Erinnere mich am Freitag" — „Klar, mache ich!", und es kommt keine Karte und keine Rückfrage. Dann ist nichts eingetragen, und
+    // die Person erfährt es: wenn sie darum gebeten hat oder wenn Lina behauptet, es getan zu haben. Eine Karte sagt es selbst
+    // (lina_k_noch), eine Rückfrage fragt; hat die App schon einen Satz angehängt („Bei welcher Pflanze?"), reicht der. Neben einem Notfall, den die
+    // Regeln sehen, nie; die Marke der KI ändert nichts daran (sonst nähme ein Fehlalarm den Satz weg, scan_check NM7).
+    if (!_msgA.karte && !_gesagt && _nf !== 'dringend' && !(_linaAct && GS_LINA_FRAGT_TOOLS.indexOf(_linaAct.tool) >= 0)
+      && (_gsLinaBittet(text, _kiReply) || _gsLinaBehauptet(_kiReply, text))) {
+      _gsLinaSatzAnhaengen(_t('lina_noch_nichts', 'ℹ️ Damit ist noch nichts eingetragen oder geändert. Lina zeigt dir dafür eine Karte oder fragt nach. Kam keine, bitte sie noch einmal oder trag es selbst ein.'));
     }
     // LINA-9: die Antwort geht in das Gespräch, in dem gefragt wurde. Wird es noch gezeigt, steht sie da;
     // sonst liegt sie in der Cloud bei ihm (zu finden unter „🕘 Verlauf"), und EIN Satz sagt, wo sie ist.
@@ -108509,6 +108785,7 @@ var GS_LINA_KARTEN_TOOLS = ['propose_task_done', 'propose_diary_entry', 'propose
 // (ky) Brett 370c: die drei ÄLTEREN Schreib-Werkzeuge (Rückfrage über gsConfirmModal statt Karte). Die mit einer Pflanze klären
 // VOR der Rückfrage, welche gemeint ist — dieselbe Wahl wie die Karten (_gsLinaPflanzenWahl). propose_add_plant legt eine neue an.
 var GS_LINA_PFLANZEN_TOOLS = ['propose_reminder', 'propose_task', 'add_calendar_note'];
+var GS_LINA_FRAGT_TOOLS = GS_LINA_PFLANZEN_TOOLS.concat('propose_add_plant');   // gsLinaDispatch fragt zurück, bevor es schreibt
 // Eine Rückfrage ist ein `await`: wer darüber das Konto wechselt (abmelden, ein anderes Konto), bekommt nichts in SEINE Daten
 // geschrieben, was die vorige Person bestätigt hat (CLAUDE.md §3.6). Dieselben Sätze wie die Karten aus Lina 16.
 function _gsLinaNachRueckfrage(wer) {
@@ -108777,6 +109054,34 @@ function _gsLinaAktionGueltig(tool, a) {
   if (tool === 'add_calendar_note') return !!_gsLinaArg(a.text).trim() && !!((typeof _gsKalTag === 'function') ? _gsKalTag(a.day) : null);
   return true;
 }
+// v33.168 (brett 08fc): „Habe gestern gegossen“ trägt gestern ein. Was die KI als Tag schickt, wird geprüft: unlesbar, in der Zukunft oder länger her als GS_LINA_TAG_MAX Tage (so fällt ein
+// falsches Jahr auf) gibt einen Satz statt einer Karte. Ohne Tag gilt heute: der Tag, an dem die Karte entstand, auch wenn der Tipp erst nach Mitternacht kommt (k.heute).
+var GS_LINA_TAG_MAX = 90;
+function _gsLinaTagLesen(v) {
+  var s = _gsLinaArg(v).trim(), tag = /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : '';
+  return (tag && _gsKalTagPlus(tag, 0) === tag) ? tag : '';   // „2026-02-31“ gibt es nicht
+}
+// „gestern (Mittwoch, 23. Dezember)“ — der Wochentag zeigt der Person, welchen Tag die KI gemeint hat; das Jahr steht da, wenn es nicht dieses ist.
+function _gsLinaTagText(tag) {
+  var p = String(tag).split('-'), n = _gsDayDiff(tag, gsHeuteTag()), o = { weekday: 'long', day: 'numeric', month: 'long' };
+  if (+p[0] !== new Date().getFullYear()) o.year = 'numeric';
+  var d = new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(gsLocale(), o);
+  return n === 0 ? _gsSatz('heute ({1})', d) : n === 1 ? _gsSatz('morgen ({1})', d) : n === -1 ? _gsSatz('gestern ({1})', d) : n === -2 ? _gsSatz('vorgestern ({1})', d) : d;
+}
+function _gsLinaKarteTag(v) {
+  if (!_gsLinaArg(v).trim()) return { tag: '' };
+  var tag = _gsLinaTagLesen(v), n = tag ? _gsDayDiff(gsHeuteTag(), tag) : 0;
+  if (!tag) return { satz: _gsSatz('Welchen Tag du meinst, habe ich nicht verstanden — nichts eingetragen. Nenne mir bitte das Datum.') };
+  if (n < 0) return { satz: _gsSatz('{1} kommt erst — eintragen kann ich nur, was schon war.', _gsLinaTagText(tag)) };
+  if (n > GS_LINA_TAG_MAX) return { satz: _gsSatz('{1} ist zu lange her — so weit zurück trage ich nichts ein.', _gsLinaTagText(tag)) };
+  return { tag: n ? tag : '', text: n ? _gsLinaTagText(tag) : '' };
+}
+// Die Zeit eines Eintrags: jetzt — oder für einen früheren Tag 12:00 UTC, die Form für „nur das Datum“ (_gsNurDatum). Eine eigene je Eintrag: steht dort schon einer, eine Millisekunde früher.
+function _gsLinaZeitFrei(p, tag) {
+  var ts = tag ? Date.parse(tag + 'T12:00:00.000Z') : Date.now(), vorh = (p && Array.isArray(p.diary)) ? p.diary : [];
+  while (vorh.some(function (e) { return window._gsEintragZeit(e) === ts; })) ts--;
+  return ts;
+}
 // „Habe gegossen!" ohne Pflanze: die Pflanzen, bei denen GENAU diese Aufgabe heute faellig oder ueberfaellig ist — aus
 // gsGetDueTasks (beide Listen, die eine Faelligkeitsrechnung), hoechstens GS_LINA_KARTE_WAHL_MAX, der Rest gezaehlt.
 function _gsLinaFaelligWahl(key, def, gartenName) {
@@ -108820,17 +109125,18 @@ function _gsLinaKarteBauen(act, frage) {
     var wer = _gsPerson();
     if (!wer) return null;                                    // ohne Anmeldung gibt es nichts zu schreiben
     var k = { nr: ++_gsLinaKarteZaehler, tool: act.tool, wer: wer, gnr: _gsLinaGespraechNr, zustand: 'offen',
-              titel: '', text: '', zitat: '', warnung: '', gefahr: false, mehr: 0, gleich: 0, optionen: [], meldungen: [] };
-    var w;
+              titel: '', text: '', zitat: '', warnung: '', gefahr: false, mehr: 0, gleich: 0, optionen: [], meldungen: [], tag: '', heute: gsHeuteTag() };
+    var w, tg = /^propose_(?:task_done|diary_entry|pest_note)$/.test(act.tool) ? _gsLinaKarteTag(a.day) : { tag: '' };
+    if (tg.satz) return { satz: tg.satz };
+    k.tag = tg.tag;
     switch (act.tool) {
       case 'propose_task_done': {
         var key = _gsLinaArg(a.task).toLowerCase().trim();
         var def = (typeof TASK_DEFS !== 'undefined' && key) ? TASK_DEFS[key] : null;   // TASK_DEFS ohne Prototyp (v33.59)
         if (!def) return kaputt;
         k.key = key; k.aufgabe = def.name;
-        // M3: eingetragen wird mit dem heutigen Datum (gsQuickDone) — die Karte sagt es, damit „Habe vorgestern gegossen"
-        // nicht still als heute erledigt dasteht und das naechste Giessen verschiebt (die Werkzeuge kennen kein Datum).
-        k.titel = _gsSatz('{1} {2} als heute erledigt eintragen?', def.icon, def.name);
+        // M3: die Karte sagt, für welchen Tag sie einträgt — sonst stünde „Habe vorgestern gegossen" still als heute erledigt da und verschöbe das nächste Giessen
+        k.titel = k.tag ? _gsSatz('{1} {2} für {3} eintragen?', def.icon, def.name, tg.text) : _gsSatz('{1} {2} als heute erledigt eintragen?', def.icon, def.name);
         if (_gsLinaKartenText(a.plantName, 60)) {
           w = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
           if (!w.t && !w.wahl) return { satz: w.satz };
@@ -108862,7 +109168,7 @@ function _gsLinaKarteBauen(act, frage) {
         if (!txt) return kaputt;
         w = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
         if (!w.t && !w.wahl) return { satz: w.satz };
-        k.titel = '📓 ' + _t('lina_k_tb_titel', 'Notiz eintragen — mit dem heutigen Datum?');   // M3
+        k.titel = '📓 ' + (k.tag ? _gsSatz('Notiz für {1} eintragen?', tg.text) : _t('lina_k_tb_titel', 'Notiz eintragen — mit dem heutigen Datum?'));   // M3
         k.text = _gsLinaKarteWo(w, a.plantName);
         k.zitat = txt;
         k.eintrag = { action: 'note', title: 'Notiz', note: txt };
@@ -108879,7 +109185,8 @@ function _gsLinaKarteBauen(act, frage) {
         w = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
         if (!w.t && !w.wahl) return { satz: w.satz };
         var em = (art === 'disease') ? '🦠' : '🐛';
-        k.titel = em + ' ' + (art === 'disease' ? _t('lina_k_krank_titel', 'Krankheit notieren — mit dem heutigen Datum?') : _t('lina_k_pest_titel', 'Schädling notieren — mit dem heutigen Datum?'));   // M3
+        k.titel = em + ' ' + (k.tag ? (art === 'disease' ? _gsSatz('Krankheit für {1} notieren?', tg.text) : _gsSatz('Schädling für {1} notieren?', tg.text))
+          : (art === 'disease' ? _t('lina_k_krank_titel', 'Krankheit notieren — mit dem heutigen Datum?') : _t('lina_k_pest_titel', 'Schädling notieren — mit dem heutigen Datum?')));   // M3
         k.text = _gsLinaKarteWo(w, a.plantName);
         k.zitat = was;
         k.eintrag = { action: art, title: em + ' ' + was, note: null };
@@ -108972,6 +109279,9 @@ function _gsLinaKarteHtml(k, mi) {
     if (k.mehr > 0 && k.zustand === 'offen') h += '<div style="margin-top:4px;color:var(--muted);">' + escHtml(_gsSatz('+{1} weitere — nenne die Pflanze beim Namen.', k.mehr)) + '</div>';
     if (k.gleich > 0 && k.zustand === 'offen') h += '<div data-lina-karte-gleich="1" style="margin-top:4px;color:var(--muted);">' + escHtml(_gsSatz('{1} weitere mit denselben Angaben — welche gemeint ist, kann ich nicht unterscheiden.', k.gleich)) + '</div>';
     (k.meldungen || []).forEach(function (z) { if (z) h += '<div data-lina-karte-meldung="1" style="margin-top:6px;font-weight:700;">' + escHtml(z) + '</div>'; });
+    var schon = k.optionen.some(function (o) { return o && o.zustand === 'ok'; });
+    // Brett d726: über der Karte steht vielleicht „Ich habe es eingetragen" — die Karte sagt selbst, was gilt, ohne Linas Text zu deuten
+    if (k.zustand === 'offen' && !schon) h += '<div data-lina-karte-noch="1" style="margin-top:6px;color:var(--muted);">' + escHtml(_t('lina_k_noch', 'Noch nichts geändert — erst dein Tipp speichert.')) + '</div>';
     if (k.zustand === 'offen') {
       var basis = 'padding:8px 12px;border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;';
       var einzeln = (k.optionen.length === 1);
@@ -108985,7 +109295,6 @@ function _gsLinaKarteHtml(k, mi) {
         var stil = k.warnung ? wahl : ((einzeln || gefahr) ? haupt : wahl);
         h += '<button type="button" data-lina-karte-wahl="' + oi + '"' + (gefahr ? ' data-lina-karte-gefahr="1"' : '') + ' onclick="gsLinaKarteTun(' + i + ',' + oi + ',' + nr + ')" style="' + basis + stil + '">' + escHtml(o.knopf) + '</button>';
       });
-      var schon = k.optionen.some(function (o) { return o && o.zustand === 'ok'; });
       h += '<button type="button" data-lina-karte-wahl="-1" onclick="gsLinaKarteTun(' + i + ',-1,' + nr + ')" style="' + basis + 'background:var(--surface2);color:var(--text);border:1px solid var(--border);">'
         + escHtml(schon ? _t('lina_k_fertig', 'Fertig') : _t('btn_cancel_generic', 'Abbrechen')) + '</button>';
       h += '</div>';
@@ -109000,9 +109309,11 @@ function _gsLinaKarteAusfuehren(k, o) {
   var anders = _gsLinaStandPruefen(k, o);
   if (anders) return { ok: null, satz: anders };
   var imGarten = !!(o.stand && o.stand.liste === 'plantings');   // (b) eine Pflanzung zeigt ihren Verlauf im Gartentagebuch
+  var tag = k.tag || (k.heute && k.heute !== gsHeuteTag() ? k.heute : '');   // „heute“ ist der Tag, an dem die Karte entstand
   switch (k.tool) {
     case 'propose_task_done': {
-      var r = (typeof gsQuickDone === 'function') ? gsQuickDone(o.id, k.key) : null;   // die eine Erledigt-Logik (CLAUDE.md §3.3)
+      var fz = tag ? _gsPflanzeFinden(o.id) : null, wann = tag ? new Date(_gsLinaZeitFrei(fz && fz.p, tag)).toISOString() : undefined;
+      var r = (typeof gsQuickDone === 'function') ? gsQuickDone(o.id, k.key, wann) : null;   // die eine Erledigt-Logik (CLAUDE.md §3.3)
       if (r === true) return { ok: true, satz: imGarten ? _gsSatz('✓ {1}: {2} eingetragen — steht im Gartentagebuch.', o.name, k.aufgabe) : _gsSatz('✓ {1}: {2} eingetragen — steht im Pflegeverlauf.', o.name, k.aufgabe) };
       if (r === false) return { ok: false, satz: _t('lina_k_voll_aufgabe', 'Nicht gespeichert — der Speicher ist voll. Die Aufgabe bleibt offen; bitte alte Fotos oder Scans löschen.') };
       return { ok: null, satz: _gsSatz('Bei „{1}" gibt es diese Aufgabe nicht mehr — nichts eingetragen.', o.name) };
@@ -109013,8 +109324,7 @@ function _gsLinaKarteAusfuehren(k, o) {
       if (!f || !f.p) return { ok: null, satz: _gsSatz('„{1}" gibt es nicht mehr — nichts eingetragen.', o.name) };
       // Eine eigene Zeit je Eintrag — eine Millisekunde FRUEHER, wenn genau dann schon einer steht (v33.60: der Kalender
       // liest alles nach jetzt als Erinnerung, und zwei gleiche Zeiten ergaeben dieselbe Id `pd:<pflanze>:<ts>`).
-      var ts = Date.now(), vorh = Array.isArray(f.p.diary) ? f.p.diary : [];
-      while (vorh.some(function (e) { return window._gsEintragZeit(e) === ts; })) ts--;
+      var ts = _gsLinaZeitFrei(f.p, tag);
       var r2 = _gsPflegeEintragSchreiben(o.id, Object.assign({ ts: ts }, k.eintrag, { quelle: 'lina', bestaetigt_am: new Date().toISOString() }));
       if (r2 === true) {
         try { if (typeof renderMyPlants === 'function') renderMyPlants(); } catch (_) {}
@@ -109235,8 +109545,10 @@ async function gsLinaDispatch(act, frage){
     case 'add_calendar_note': {
       if (!_gsLinaAktionGueltig(act.tool, a)) return;              // ohne Text oder ohne lesbares Datum: nichts (dieselbe Regel wie gsLinaSend)
       var txt = _gsLinaArg(a.text).trim().slice(0, 120);
-      var tag = _gsKalTag(a.day);
+      var tag = _gsLinaTagLesen(a.day) || _gsKalTag(a.day);
       if (typeof gsConfirmModal !== 'function') return;
+      // v33.168: ein Termin in einem vergangenen Jahr stünde still im Kalender, wo ihn niemand sieht
+      if (_gsDayDiff(gsHeuteTag(), tag) > GS_LINA_TAG_MAX) { if (typeof gsToast === 'function') gsToast(_gsSatz('{1} ist zu lange her — nichts eingetragen. Nenne mir bitte den Tag noch einmal.', _gsLinaTagText(tag)), 'warning', 5000); return; }
       // (ky) Brett 370c: eine genannte Pflanze über dieselbe Wahl wie die Karten — mehrdeutig ein Satz, nie die erste; ohne
       // Pflanze ein Termin ohne Bezug wie bisher. Nachlese zu (ky): ky-6 — gibt es die Id nicht (mehr), zählt der Name; ky-2 — gibt
       // es die genannte Pflanze nicht („Spargel" bei „Spargel pflanzen"), geht der Termin ohne Pflanze, und die Rückfrage sagt es.
@@ -109250,7 +109562,7 @@ async function gsLinaDispatch(act, frage){
                         : _gsSatz('„{1}" ist bei dir nicht angelegt — der Termin geht ohne Pflanze.', _nmN);
         } else { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
       }
-      var wann = (typeof _gsKalDatumKurz === 'function') ? _gsKalDatumKurz(tag) : tag;
+      var wann = _gsLinaTagText(tag);
       // brett 3a7d: warnt die Gegenprobe am Termintext, steht die Warnung in der Rückfrage — „Trotzdem eintragen" wie auf den Karten
       var warnN = _gsLinaTextWarnung(txt, pf || { name: _gsLinaArg(a.plantName) }, frage);
       var _werN = _gsPerson();
@@ -109262,8 +109574,8 @@ async function gsLinaDispatch(act, frage){
       if (!okN) return;
       if (!_gsLinaNachRueckfrage(_werN)) return;
       try {
-        // 12:00 Ortszeit: der Tag ist gemeint, nicht eine Uhrzeit.
-        var ts = new Date(tag + 'T12:00:00');
+        // 12:00 UTC: der Tag ist gemeint, nicht eine Uhrzeit (_gsNurDatum) — in Ortszeit stand im Kalender „12:00“
+        var ts = new Date(tag + 'T12:00:00.000Z');
         if (isNaN(ts.getTime())) return;
         var liste = gsTagebuchLoad(true);
         liste.unshift({ id: 'lina_' + Date.now(), ts: ts.toISOString(),
@@ -109271,8 +109583,7 @@ async function gsLinaDispatch(act, frage){
           emoji: '📅', plant: pf ? (pf.nick || pf.name) : null, pflanze_id: pf ? pf.id : null,
           quelle: 'lina', bestaetigt_am: new Date().toISOString() });
         var gesichert = gsTagebuchSave();
-        // Nachlese zu (ky), ky-8: _gsKalDatumKurz endet auf „." — mit dem Punkt des Satzes stand „05.12.."
-        if (typeof gsToast === 'function') gsToast(gesichert ? _gsSatz('📅 Eingetragen für {1}.', String(wann).replace(/\.$/, '')) : _gsSatz('Nicht eingetragen — der Speicher ist voll.'), gesichert ? 'success' : 'error');
+        if (typeof gsToast === 'function') gsToast(gesichert ? _gsSatz('📅 Eingetragen für {1}.', wann) : _gsSatz('Nicht eingetragen — der Speicher ist voll.'), gesichert ? 'success' : 'error');
       } catch (_) { if (typeof gsToast === 'function') gsToast(_gsSatz('Nicht eingetragen.'), 'error'); }
       return;
     }
@@ -113528,7 +113839,7 @@ function showLegalTab(tab) {
       '<h4 style="color:var(--g-dark);">Welche Daten wir bearbeiten</h4>' +
       '<p><strong>Kontodaten:</strong> Name, E-Mail · gespeichert bei Supabase (EU-Rechenzentrum), Passwort nur als Hash · Zweck: Kontoverwaltung<br>' +
       '<strong>Nutzungsdaten:</strong> nur mit deiner Zustimmung (Einstellungen › Datenschutz &amp; Daten, Vorgabe aus) — und dann nur benannte Ereignisse ohne Fotos, Standort oder Pflanzennamen; Fehlerberichte mit Konto-Bezug gehen ebenfalls nur mit Zustimmung. Beides ist pseudonym, nicht anonym: es trägt die Kennung deines Kontos<br>' +
-      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse. «Darf ich hier sammeln?» auf der Karte: nur auf deinen Knopfdruck geht der angetippte Punkt genau (nicht gerundet) an swisstopo, um die Schutzgebiete dort nachzuschlagen (keine Konto-Daten)<br>' +
+      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse. «Darf ich hier sammeln?» auf der Karte: nur auf deinen Knopfdruck geht der angetippte Punkt genau (nicht gerundet) an swisstopo, um die Schutzgebiete dort nachzuschlagen. «Genaue Höhen holen» in einer Tour: nur auf deinen Knopfdruck geht die genaue Strecke an swisstopo, ohne die ersten und letzten 200 m (keine Konto-Daten)<br>' +
       '<strong>Pflanzenfotos:</strong> gehen für die Bestimmung an den KI-Dienst (Anthropic, USA), zusammen mit deinem ungefähren Standort (auf rund 100 m gerundet), und werden mit deinem Scan in deinem Konto gespeichert, bis du den Scan löschst. Vor dem Hochladen entfernt die App die Metadaten der Datei (GPS, Gerät, Aufnahmezeit). Mit einem eigenen Anthropic-Schlüssel geht die Anfrage direkt von deinem Gerät an Anthropic, ohne unseren Server<br>' +
       // Lina · Einblick: derselbe Inhalt wie privacy.html §3, zweiter Absatz.
       '<strong>Fragen an Lina:</strong> mit deiner Frage gehen die Angaben an den KI-Dienst (Anthropic, USA), die Lina für eine passende Antwort braucht: die Namen deiner Pflanzen, Gärten und Pflanzungen, fällige Aufgaben, die letzten Tagebuch-Einträge der Pflanze, nach der du fragst, die Wettervorhersage für deinen gewählten Ort mit dessen Namen, deine letzten Scans, die Namen deiner Karten-Funde und Messwerte deiner Geräte. Fotos und Koordinaten gehen dabei nicht mit. Den Einblick in Pflanzen, Gärten, Tagebuch, Wetter und Funde kannst du im Lina-Fenster ausschalten<br>' +
