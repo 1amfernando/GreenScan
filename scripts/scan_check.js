@@ -8687,6 +8687,30 @@ const FAELLE = [
     },
   },
   {
+    name: 'NG26 · Nicht geprüft · die 26 Buch-Einträge mit dem zweiten Vorlagensatz („Heimischer Baum. Früchte, Rinde oder Blüten je nach Art nutz- und essbar“) gelten als ungeprüft: Geissblatt, Rainweide, Schneebeere und Kreuzdorn zeigen bei entwarnender KI kein „Ungiftig“ und kein „stimmt überein“ — und kein Eintrag mit eigener Warnung oder Stufe ist betroffen',
+    lauf: () => {
+      const K = __s0b, f = [], ZWEI = 'Früchte, Rinde oder Blüten je nach Art nutz- und essbar';
+      const roh = DB.filter((s) => s && String(s.uses || '').indexOf(ZWEI) >= 0);
+      if (roh.length) f.push(roh.length + ' Einträge tragen den Vorlagensatz noch (' + roh.slice(0, 3).map((s) => s.id).join(', ') + ')');
+      const ids = ['FD0001', 'FD0005', 'FD0006', 'FD0008', 'FD0179', 'FD0205', 'FD0206', 'FD0207', 'FD0210', 'FD0211', 'FD0354', 'FD0391', 'FD0660', 'FD0661', 'FD0662', 'FD0663', 'FD0664', 'FD0665', 'FD0666', 'FD0818', 'FD0819', 'FD1185', 'FD1186', 'FD1187', 'FD1188', 'FD1189'];
+      const e = ids.map((i) => DB.find((s) => s && s.id === i));
+      if (e.some((s) => !s)) return { ok: false, warum: 'Aufbau: ein Eintrag der 26 fehlt in der Liste' };
+      const nicht = e.filter((s) => !s._unverified || !s._quelle_einlese || s.uses !== window.GS_USES_UNGEPRUEFT);
+      if (nicht.length) f.push(nicht.length + ' von 26 sind nicht als ungeprüft markiert (' + nicht.slice(0, 4).map((s) => s.id + ' ' + s.name).join(', ') + ')');
+      if (e.some((s) => String(s.warning || '').trim() || (Number(s.tox) || 0) >= 1 || s.toxic === true)) f.push('ein Eintrag der 26 trägt eine eigene Warnung oder Stufe — er dürfte nicht als ungeprüft gelten');
+      const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
+      if (alle !== 1409 || (window._gsGiftKorrektur || {}).ungeprueft !== 1409) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1409 = 1383 + 26');
+      if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
+      for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
+        const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
+        const g = K.gruen(k); if (g.length) f.push(wo + g.join(', '));
+        if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
+        const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '26 Einträge ungeprüft (1383 + 26 = 1409), keiner mit eigener Warnung; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+    },
+  },
+  {
     name: 'S0c · Lateinischer Name · das x am Ende der Art geht nicht verloren, wenn ein Zusatz folgt: „Hedera helix L.“, „… \'Goldheart\'“, „… subsp. hibernica“ und „Begonia rex Putz.“ zeigen dieselbe Giftwarnung wie der Name allein — der Hybrid-Marker fällt weiter, und kein gespeicherter Schlüssel der Liste ändert sich (brett 2026-12-08-e46a)',
     lauf: () => {
       const K = __s0b, f = [], ki = { edible: true, toxic: false, toxicity: 0 };

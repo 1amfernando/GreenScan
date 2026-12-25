@@ -3026,6 +3026,7 @@ window.gsArtenKorrigieren = function () {
   try {
     if (typeof window.DB === 'undefined' || !Array.isArray(window.DB)) return;
     var SATZ = 'Junge Blätter, Blüten oder Samen je nach Art verwendbar';
+    var SATZ_BAUM = 'Früchte, Rinde oder Blüten je nach Art nutz- und essbar';
     var n = 0, namen = [];
     window.DB.forEach(function (s) {
       if (!s) return;
@@ -3059,7 +3060,10 @@ window.gsArtenKorrigieren = function () {
       if (!s || s._unverified) return;
       var leer = !String(s.warning || '').trim() && !String(s.lookalike || '').trim();
       if (!leer) return;
-      if (String(s.uses || '').indexOf(SATZ) < 0 && !s._uses_korrigiert) return;
+      // v33.172: 26 Baum- und Strauch-Eintraege der Einlese tragen einen ZWEITEN Vorlagensatz und galten darum als geprueft:
+      // Geissblatt, Rainweide (Liguster), Schneebeere und Kreuzdorn zeigten „Ungiftig“. Dieselbe Herkunft, dieselbe Behandlung.
+      var u0 = String(s.uses || '');
+      if (u0.indexOf(SATZ) < 0 && u0.indexOf(SATZ_BAUM) < 0 && !s._uses_korrigiert) return;
       s._unverified = true;
       s._quelle_einlese = true;
       // v33.161 (G-04): Der erste Teil fragt nach der Giftstufe — und genau die hat hier nie jemand geprueft. So stand der Satz weiter bei Tabak,
@@ -92041,12 +92045,13 @@ window.GS_RELEASES = [
   {
     v: 'v33.172', date: '25.12.2026',
       headline: 'Scanner: eine Varietät erbt die Entwarnung ihrer Art nicht mehr',
-      summary: 'Erkannte der Scanner eine Varietät, Unterart oder Form, deren Art in unserer Liste als ungiftig oder essbar steht, zeigte er diese Angabe auch für die Varietät. Bei der Bittermandel (Prunus dulcis var. amara) stand so „Ungiftig“, obwohl nur die Süssmandel gemeint ist. Jetzt steht ein Vorbehalt da: Die Liste führt nur die Art, die genannte Form ist nicht geprüft. Die Plakette „Essbar“ entfällt, im Scan-Chat und bei Lina gilt dasselbe, und im Verlauf steht kein „Essbar“ mehr. Warnungen der Art bleiben stehen. Übliche Küchenformen wie Rotkohl, Grünkohl oder Nektarine und die Grundform einer Art sind ausgenommen. Sortennamen in Anführungszeichen sind davon nicht berührt. Dazu ein zweiter Fehler: Stand hinter einem lateinischen Namen, dessen Artname auf x endet, noch ein Zusatz („Begonia rex Putz.“, „Hedera helix L.“), fand der Scanner die Art nicht mehr in der Liste, und die Giftwarnung der Liste fehlte. Das betraf 19 Arten und ist behoben.',
+      summary: 'Erkannte der Scanner eine Varietät, Unterart oder Form, deren Art in unserer Liste als ungiftig oder essbar steht, zeigte er diese Angabe auch für die Varietät. Bei der Bittermandel (Prunus dulcis var. amara) stand so „Ungiftig“, obwohl nur die Süssmandel gemeint ist. Jetzt steht ein Vorbehalt da: Die Liste führt nur die Art, die genannte Form ist nicht geprüft. Die Plakette „Essbar“ entfällt, im Scan-Chat und bei Lina gilt dasselbe, und im Verlauf steht kein „Essbar“ mehr. Warnungen der Art bleiben stehen. Übliche Küchenformen wie Rotkohl, Grünkohl oder Nektarine und die Grundform einer Art sind ausgenommen. Sortennamen in Anführungszeichen sind davon nicht berührt. Dazu ein zweiter Fehler: Stand hinter einem lateinischen Namen, dessen Artname auf x endet, noch ein Zusatz („Begonia rex Putz.“, „Hedera helix L.“), fand der Scanner die Art nicht mehr in der Liste, und die Giftwarnung der Liste fehlte. Das betraf 19 Arten und ist behoben. Drittens: 26 Bäume und Sträucher aus einem alten Bestimmungsbuch standen ohne Prüfung als ungiftig in der Liste, darunter Geissblatt, Liguster (Rainweide), Schneebeere und Kreuzdorn. Sie heissen jetzt „nicht geprüft“, wie die übrigen Einträge aus diesem Buch.',
       user_summary: 'Der Scanner sagt bei einer Varietät nicht mehr „ungiftig“, nur weil die Art es ist.',
       user_items: [
         {emoji:'🔍', bold:'Varietäten:', text:' Steht nur die Art in unserer Liste, sagt der Scanner das und verspricht nichts.'},
         {emoji:'⚠️', bold:'Bittermandel:', text:' Sie galt als ungiftig, weil die Süssmandel es ist. Das ist behoben, wenn die KI die Varietät im lateinischen Namen nennt.'},
         {emoji:'☠️', bold:'Efeu und Rex-Begonie:', text:' Die Giftwarnung steht auch, wenn die KI den Namen mit Zusatz schreibt.'},
+        {emoji:'🌳', bold:'Geissblatt, Liguster, Schneebeere:', text:' Sie standen ungeprüft als ungiftig da. Jetzt steht „nicht geprüft“.'},
         {emoji:'🥬', bold:'Küchenformen:', text:' Rotkohl, Grünkohl, Nektarine und ähnliche bleiben, wie sie waren.'},
       ]
   },
