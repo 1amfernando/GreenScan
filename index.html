@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.171.20261225">
+<meta name="app-version" content="33.172.20261225">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -3026,6 +3026,7 @@ window.gsArtenKorrigieren = function () {
   try {
     if (typeof window.DB === 'undefined' || !Array.isArray(window.DB)) return;
     var SATZ = 'Junge Blätter, Blüten oder Samen je nach Art verwendbar';
+    var SATZ_BAUM = 'Früchte, Rinde oder Blüten je nach Art nutz- und essbar';
     var n = 0, namen = [];
     window.DB.forEach(function (s) {
       if (!s) return;
@@ -3059,7 +3060,10 @@ window.gsArtenKorrigieren = function () {
       if (!s || s._unverified) return;
       var leer = !String(s.warning || '').trim() && !String(s.lookalike || '').trim();
       if (!leer) return;
-      if (String(s.uses || '').indexOf(SATZ) < 0 && !s._uses_korrigiert) return;
+      // v33.172: 26 Baum- und Strauch-Eintraege der Einlese tragen einen ZWEITEN Vorlagensatz und galten darum als geprueft:
+      // Geissblatt, Rainweide (Liguster), Schneebeere und Kreuzdorn zeigten „Ungiftig“. Dieselbe Herkunft, dieselbe Behandlung.
+      var u0 = String(s.uses || '');
+      if (u0.indexOf(SATZ) < 0 && u0.indexOf(SATZ_BAUM) < 0 && !s._uses_korrigiert) return;
       s._unverified = true;
       s._quelle_einlese = true;
       // v33.161 (G-04): Der erste Teil fragt nach der Giftstufe — und genau die hat hier nie jemand geprueft. So stand der Satz weiter bei Tabak,
@@ -19273,7 +19277,8 @@ function _gsNormLat(s){
   return String(s||'').toLowerCase()
     .replace(/\([^)]*\)/g,' ')                                 // (Lodd.) Engl. raus
     .replace(/\b(ssp|subsp|var|f|agg|cv|sp|spp)\.?\b/g,' ')    // Qualifier raus
-    .replace(/[×x]\s/g,' ')                                     // Hybrid-Marker "× "/"x "
+    .replace(/(^|\s)[×x](?=\s)/g,'$1')                         // Hybrid-Marker als eigenes Wort: "× "/"x "
+    .replace(/^(\s*\S*?)[×x]\s/,'$1 ')                          // v33.172: das x am Ende der GATTUNG faellt weiter (gespeicherte Schluessel: "sali alba"), das der Art nicht mehr ("Hedera helix L." war "hedera heli")
     .replace(/[^a-zäöü ]/g,' ')
     .replace(/ö/g,'o').replace(/ä/g,'a').replace(/ü/g,'u').replace(/ß/g,'ss')
     .replace(/\s+/g,' ').trim()
@@ -19411,7 +19416,7 @@ window.gsArtenZahlen = gsArtenZahlen;
 function _gsNormLatVoll(s) {
   return String(s || '').toLowerCase()
     .replace(/\([^)]*\)/g, ' ')
-    .replace(/[×x]\s/g, ' ')
+    .replace(/(^|\s)[×x](?=\s)/g, '$1').replace(/^(\s*\S*?)[×x]\s/, '$1 ')   // wie _gsNormLat
     .replace(/[^a-zäöü ]/g, ' ')
     .replace(/ö/g, 'o').replace(/ä/g, 'a').replace(/ü/g, 'u').replace(/ß/g, 'ss')
     .replace(/\s+/g, ' ').trim()
@@ -40372,7 +40377,7 @@ function _gsScanNeueArt(original, art, quelle) {
     if (db.desc) neu.description = db.desc;
     if (db.habitat) neu.habitat = db.habitat;
     if (db.season) neu.season = db.season;
-    if (db.uses) neu.uses = db.uses;
+    if (db.uses && !_gsScanNurArt(neu, db)) neu.uses = db.uses;   // S0b: die Verwendung der Art ist eine Zusage
     neu.warning = db.warning || '';
     neu.lookalike_warning = db.lookalike || '';
     // Gift-Fix (v33.115, Brett 2026-12-22-5609): die gewählte Art trägt, was die KI über SIE sagte (_gsScanKiAngabe) — wie ein
@@ -41022,6 +41027,75 @@ function _gsScanArtFinden(res) {
   } catch (_) { return null; }
 }
 
+// ══ S0b (Brett 2026-12-25-f23b3237) · EINE VARIETÄT ERBT KEINE ENTWARNUNG DER ART ═════════════════
+// Gemessen an main v33.169: „Bittermandel / Prunus dulcis var. amara“ landete auf BA083 Mandelbaum (essbar, Stufe 0) und zeigte
+// „✅ Ungiftig“, „✅ Essbar Ja“ und „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5)“. _gsNormLat kürzt auf Gattung und
+// Art, und _gsArtGruppe fällt ohne genauen Treffer auf die Art zurück. Für eine WARNUNG ist das richtig und bleibt so (die
+// Herbstzeitlose ist in jeder Varietät tödlich). Eine ZUSAGE der Art gilt für die Varietät nicht: trägt der lateinische Name der
+// Bestimmung einen botanischen Rang-Zusatz (var., subsp./ssp., f./forma, convar.) und führt KEIN Eintrag der Art genau diesen
+// Zusatz, ist die Liste ein Hinweis und keine Bestätigung — kein „Ungiftig“, kein „Essbar Ja“, kein „stimmt überein“.
+// Rückgabe: der Zusatz in fester Form („var. amara“, nur Kleinbuchstaben und Bindestrich — er darf in einen Satz) oder ''.
+// Ein Zusatz ohne Rang-Wort („Prunus dulcis amara“) zählt genauso. Nicht gemeint: die Nominatform (Zusatz = Artname, sie IST die
+// Art), eine Sorte in Anführung oder „cv.“ (Entscheidung E6, offen), „agg.“ — und die Küchenformen unten: sie stehen da wie vorher.
+// Gefragt wird nur im Abgleich eines SCANS (_gsListeZumEssen, _gsScanPruefwerk, _gsScanLinaListe); gsMatchScanToDb, _gsArtGruppe
+// und _gsArtAnzeige bleiben, wie sie sind. Prüfstand: scan_check S0b-1 bis S0b-5.
+// Gewöhnliche Lebensmittel, die die Liste nur als Art führt. Nur Formen, die man kauft und isst — im Zweifel fehlt eine.
+var GS_ZUSATZ_KUECHE = {
+  'prunus persica': 'nucipersica nectarina', 'solanum lycopersicum': 'cerasiforme', 'allium cepa': 'aggregatum ascalonicum', 'pisum sativum': 'saccharatum',
+  'beta vulgaris': 'conditiva', 'cichorium intybus': 'foliosum', 'brassica oleracea': 'rubra alba sabellica', 'capsicum annuum': 'grossum',
+  'foeniculum vulgare': 'dulce', 'prunus avium': 'juliana duracina', 'lactuca sativa': 'crispa longifolia' };
+var GS_RANG_WORT = /^(subsp|ssp|subspec|nothosubsp|convar|nothovar|subvar|var|forma|fo|f)\.?$/;
+var GS_KEIN_ZUSATZ = /^(ex|et|in|de|van|von|der|und|and|agg|aggr|nom|sect|ser|hybr|hybrid|linnaeus|mill|borkh)$/;
+// Zusätze eines lateinischen Namens, je { e: Beiwort, s: wie es im Satz steht } — Wort für Wort hinter „Gattung art“. Es zählt, was
+// hinter einem Rang-Wort steht, und jedes klein geschriebene Wort ohne Punkt („Prunus dulcis amara“, „Prunus dulcis × persica“):
+// Autoren beginnen gross oder enden mit einem Punkt. Im Zweifel zählt es, der Fehler geht dann zur vorsichtigen Seite.
+function _gsRangZusaetze(lat) {
+  var roh = String(lat || '').replace(/[*_]/g, ' ');
+  if (roh === roh.toUpperCase()) roh = roh.toLowerCase();
+  roh = roh.replace(/\(([^)]*)\)/g, function (m, in_) { return /(^|[\s.])(subsp|ssp|subspec|nothosubsp|convar|nothovar|subvar|var|forma|fo|f)\.?(\s|$)/i.test(in_) || /\b(subsp|ssp|convar|var|forma)\.\S/i.test(in_) || !(/^\s*syn\b/i.test(in_) || /\S\s+\S/.test(in_)) ? m : ' | '; })   // (syn. …), (sweet almond): kein Zusatz; ein Rang oder EIN Wort in Klammern zählt weiter
+    .replace(/\b((?:subsp|ssp|convar|var|forma|f)\.?\s*)["'‘’‚“”„]([a-zäöü-]+)["'‘’‚“”]/gi, '$1$2')   // var. "amara" ist keine Sorte
+    .replace(/["'‘’‚“”„][^"'‘’‚“”„]*["'‘’‚“”]/g, ' ')                                                       // 'Nana' ist eine (E6)
+    .replace(/\s(syn|auct|non|nec|sensu|hort|cv)\b[\s\S]*/i, ' ')                                          // dahinter steht ein anderer Name
+    .replace(/\b(subsp|ssp|subspec|nothosubsp|convar|nothovar|subvar|var|forma|fo|f)\.(?=[a-zäöü])/g, '$1. ').replace(/\b(subsp|ssp|convar|var)\.(?=\S)/gi, '$1. ').replace(/[()\[\],;\/]/g, ' | ');
+  var w = roh.trim().split(/\s+/), aus = [], rang = '';
+  for (var i = 2; i < w.length; i++) {
+    var k = w[i].toLowerCase(), klein = w[i] === k;
+    if (k === '|') { rang = ''; continue; }        // „(L. f.) Aiton“ ist ein Autor
+    if (GS_RANG_WORT.test(k)) { rang = k.replace('.', ''); continue; }
+    // „var. amara.“ / „amara!“: ein Satzzeichen am Beiwort. Der Punkt fällt nur hinter einem Rang („Mill.“ und „cons.“ bleiben, was sie sind)
+    k = k.replace(/[,;:!?)\]}"”’»]+$/, ''); if (rang) k = k.replace(/[.,;:!?]+$/, '');
+    if (w[i].toLowerCase() !== k) klein = w[i].slice(0, k.length) === k;
+    if (/^[a-zäöü][a-zäöü-]{2,}$/.test(k) && !GS_KEIN_ZUSATZ.test(k) && (klein || (rang && rang !== 'f'))) {
+      if (rang === 'ssp' || rang === 'subspec') rang = 'subsp';
+      if (rang === 'forma' || rang === 'fo') rang = 'f';
+      aus.push({ e: k, s: (rang ? rang + '. ' : '') + k });
+    }
+    rang = '';
+  }
+  return aus;
+}
+function _gsScanNurArt(res, t) {
+  try {
+    if (!t || !t.lat || t._nur_ungeprueft) return '';
+    var bin = _gsNormLat(t.lat);
+    var artTeile = (String(t.lat).toLowerCase().split(/\s+/)[1] || '').split('-').slice(1);   // „uva ursi“ ist die Art uva-ursi, kein Zusatz
+    var roh2 = String((res && res.latin) || '').toLowerCase().trim().split(/\s+/)[1] || '';   // „var. noli-tangere“ ist die Art selbst
+    var art2 = _gsNormLat(res && res.latin).split(' ')[1];
+    var z = _gsRangZusaetze(res && res.latin).filter(function (x) { return x.e !== art2 && x.e !== roh2 && artTeile.indexOf(x.e) < 0; });
+    if (!z.length) return '';
+    var zusatz = z[z.length - 1];   // der engste Rang entscheidet („convar. botrytis var. italica“ → „var. italica“)
+    if ((' ' + (_gsNachschlag(GS_ZUSATZ_KUECHE, bin, '')) + ' ').indexOf(' ' + zusatz.e + ' ') >= 0) return '';
+    var g = (_gsLatIndex()[bin] || []).filter(_gsListenEintrag);
+    // Führt ein geprüfter Eintrag den Zusatz, ist die Form gelistet — ausser er ist strenger als der gefundene: dann verbürgt er
+    // nichts (Kleiner Perlpilz, Stufe 4, unter „Amanita rubescens var. annulosulphurea“; gefunden wird der essbare Perlpilz).
+    return g.some(function (x) {
+      return !x._unverified && _gsRangZusaetze(x.lat).some(function (y) { return y.e === zusatz.e; }) &&
+        (x === t || ((Number(x.tox) || 0) <= (Number(t.tox) || 0) && (!!x.edible || !t.edible)));
+    }) ? '' : zusatz.s;
+  } catch (_) { return ''; }
+}
+window._gsScanNurArt = _gsScanNurArt;
+
 // ══ EINE FRAGE, EINE FUNKTION: WAS SAGT DIE ARTENLISTE ZUM ESSEN DIESER ART? ══
 //
 // Gemessen am 11.11.2026 (Befund IDEE-B, dann die Geschwister gesucht): vier
@@ -41042,7 +41116,9 @@ function _gsScanArtFinden(res) {
 //                  (Holunder, Morchel: die Liste sagt „essbar" UND „leicht giftig")
 //   nicht_essbar   geprueft · nicht als essbar gefuehrt, Giftstufe < 3
 //   giftig         geprueft · Giftstufe ≥ 3
-//   nicht_pruefbar mit Grund: liste_fehlt · kein_eintrag · ungeprueft
+//   nicht_pruefbar mit Grund: liste_fehlt · kein_eintrag · ungeprueft · varietaet
+//                  (S0b: die Liste führt die Art essbar, die Bestimmung nennt eine Varietät, die kein Eintrag trägt —
+//                  „giftig“, „nicht_essbar“ und „bedingt“ der Art gelten für sie weiter, mit `nurArt` am Ergebnis)
 //
 // Der Weg ist der des Pruefwerks, kein eigener: `_gsScanArtFinden`
 // (= `gsMatchScanToDb`, ein ungepruefter Eintrag ist kein Beleg) und danach
@@ -41053,11 +41129,13 @@ function _gsScanArtFinden(res) {
 function _gsListeZumEssen(res) {
   var kiPilz = false;
   try { kiPilz = /pilz|fung/i.test(String((res && res.category) || '')); } catch (_) {}
-  function aus(zustand, grund, art, pilz) { return { zustand: zustand, grund: grund, art: art || null, pilz: !!pilz }; }
+  var nurArt = '';   // S0b: der Zusatz der Bestimmung, den kein Eintrag der Art trägt („var. amara“)
+  function aus(zustand, grund, art, pilz) { return { zustand: zustand, grund: grund, art: art || null, pilz: !!pilz, nurArt: nurArt }; }
   try {
     if (typeof DB === 'undefined' || !DB || !DB.length) return aus('nicht_pruefbar', 'liste_fehlt', null, kiPilz);
     var t = _gsScanArtFinden(res);
     if (!t) return aus('nicht_pruefbar', 'kein_eintrag', null, kiPilz);
+    nurArt = _gsScanNurArt(res, t);
     // v33.122: ein Pilz auch über die Gattung (_gsIstPilz). Der Lärchen-Röhrling (T039, Suillus grevillei) steht in der Liste unter
     // „baum“; ohne die Kategorie der KI zeigte die Karte „essbar“ ohne Pilzkontrolle — und Lina mit ihr.
     var _pilzArt = function (x) { return !!x && (x.cat === 'pilz' || (typeof _gsIstPilz === 'function' && _gsIstPilz(x))); };
@@ -41070,6 +41148,9 @@ function _gsListeZumEssen(res) {
     if (a.tox >= 3) return aus('giftig', 'liste', a, pilz);
     if (!gsIstEssbar(a)) return aus('nicht_essbar', 'liste', a, pilz);
     if (a.tox >= 1 || a.toxic === true) return aus('bedingt', 'liste', a, pilz);
+    // S0b: „essbar und ungiftig“ ist eine reine Zusage — für eine Varietät, die kein Eintrag trägt, gilt sie nicht. Was eine Warnung
+    // trägt (giftig, nicht essbar, bedingt), bleibt oben, wie es ist, mit `nurArt` am Ergebnis.
+    if (nurArt) return aus('nicht_pruefbar', 'varietaet', null, pilz);
     return aus('essbar', 'liste', a, pilz);
   } catch (_) { return aus('nicht_pruefbar', 'kein_eintrag', null, kiPilz); }
 }
@@ -41563,6 +41644,7 @@ function _gsScanPruefwerk(res, qual) {
     var art = _gsScanArtFinden(res);
     var nurUngeprueft = art && art._nur_ungeprueft;
     var db = nurUngeprueft ? null : art;
+    var nurArt = db ? _gsScanNurArt(res, db) : '';   // S0b: die Bestimmung nennt eine Varietät, die kein Eintrag der Art trägt
     p.art = db || null;
     p.nurUngeprueft = !!nurUngeprueft;
 
@@ -41572,6 +41654,8 @@ function _gsScanPruefwerk(res, qual) {
     // von hier aus auf eine erfundene Art haben.
     if (typeof DB === 'undefined' || !DB || !DB.length) {
       regel('art', 'unbekannt', _gsSatzZwei('Die Artenliste war noch nicht geladen.'));
+    } else if (db && nurArt) {
+      regel('art', 'warn', _gsSatzZwei('Unsere Artenliste führt die Art, aber nicht „{1}“. Ihre Angaben gelten für die Art — für „{1}“ sind sie nicht geprüft.', _e(nurArt)));
     } else if (db) {
       regel('art', 'ok', db.bookRef ? _gsSatzZwei('In unserer Artenliste vorhanden (Buch {1}).', _e(db.bookRef)) : _gsSatzZwei('In unserer Artenliste vorhanden.'));
     } else if (nurUngeprueft) {
@@ -41648,6 +41732,10 @@ function _gsScanPruefwerk(res, qual) {
       : (_toxOhneKi ? _gsSatzZwei('Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste ({1} von 5).', dbTox) : null);
     if (_toxHoeher || _essbarWeg) {
       regel('gift', 'warn', _gsSaetze(_warnSatz, _ohneKiSatz));
+    } else if (nurArt && dbTox != null && isFinite(dbTox) && dbTox < 1 && !_kiGiftigListeNull && (_toxOhneKi || (_toxVergleich && kiTox === dbTox))) {
+      // S0b: „stimmt überein (0 von 5)“ und „es gilt die unserer Artenliste (0 von 5)“ wären eine Entwarnung aus der Stufe der ART.
+      // Jede Warnung bleibt, wie sie ist: die höhere Stufe der Liste (oben), die höhere der KI und jede Stufe der Liste ab 1 (unten).
+      regel('gift', 'unbekannt', _gsSatzZwei('Unsere Artenliste führt die Art mit Giftstufe {1} von 5. Für „{2}“ ist das nicht geprüft.', dbTox, _e(nurArt)));
     } else if (_toxOhneKi || _kiGiftigListeNull) {
       regel('gift', 'ok', _ohneKiSatz);
     } else if (_toxVergleich && kiTox > dbTox) {
@@ -42007,6 +42095,8 @@ function _gsGegenprobeVerzehr(g, r) {
   if (L.zustand === 'nicht_pruefbar') return aus('nicht_pruefbar', L.grund, '⚠️',
     (L.grund === 'liste_fehlt'
       ? _t('scan_gp_vz_ohne_liste', 'Nicht gegengeprüft: Die Artenliste ist nicht geladen — das ist keine Zustimmung. Lade die App neu.')
+      : L.grund === 'varietaet'   // S0b: die Art steht in der Liste, die Varietät der Bestimmung nicht
+      ? _gsSatz('Nicht gegengeprüft: Unsere Artenliste führt die Art, aber nicht „{1}“ — das ist keine Zustimmung.', L.nurArt)
       : _t('scan_gp_vz_kein_eintrag', 'Nicht gegengeprüft: Unsere Artenliste hat zu dieser Art keinen geprüften Eintrag — das ist keine Zustimmung.'))
     + ' ' + vorsicht);
   if (L.zustand === 'bedingt') return aus(vz, 'liste_bedingt', vs,
@@ -42310,7 +42400,7 @@ function showScanResult(r, opts){
   const _ungeprueft = _essen.zustand === 'nicht_pruefbar';
   const _i18n = function (k, f) { return (typeof _lt === 'function') ? _lt(k, f) : f; };
   // K-STUFE (Brett 2026-12-09-4c0a): EINE Regel für die Plakette — eine fehlende Stufe ist nie „Ungiftig“
-  let t = _gsScanKarteTox(r, _ungeprueft);
+  let t = _gsScanKarteTox(r, _ungeprueft || !!_essen.nurArt);   // S0b: die Stufe 0 der Art ist für eine nicht gelistete Varietät keine Zusage
   const conf = r.confidence||0;
   // v31.99: die drei Farben waren fuer FLAECHEN gedacht und standen als
   // TEXT auf fast weissem Grund — „Wahrscheinlich" in `#f9a825` sind 1,87:1
@@ -42632,8 +42722,8 @@ function showScanResult(r, opts){
   // die Plakette „Leicht giftig“ sagte. Ohne lesbare Zahl steht „?/5“, wie schon bei „giftig“ ohne Stufe.
   var _chipSt = _gsScanKiStufe(r.toxicity);
   var _chipN = (_chipSt.n != null && _chipSt.n >= 1) ? _chipSt.n : null;
-  if (r.edible === true && _listeEssbar) facts.push({ico:'✅', lbl:esc(_gsSatz('Essbar')), val:esc(_gsSatz('Ja')), bg:'#e8f5e9', fg:'#1b5e20'});
-  else if (r.edible === true && _ungeprueft) facts.push({ico:'❔', lbl:esc(_gsSatz('Essbar')), val:esc(_i18n('tag_unverified', 'nicht geprüft')), bg:'#eceff1', fg:'#455a64'});
+  if (r.edible === true && _listeEssbar && !_essen.nurArt) facts.push({ico:'✅', lbl:esc(_gsSatz('Essbar')), val:esc(_gsSatz('Ja')), bg:'#e8f5e9', fg:'#1b5e20'});
+  else if (r.edible === true && (_ungeprueft || _essen.nurArt)) facts.push({ico:'❔', lbl:esc(_gsSatz('Essbar')), val:esc(_i18n('tag_unverified', 'nicht geprüft')), bg:'#eceff1', fg:'#455a64'});
   else if (r.toxic === true || _chipSt.giftig || _chipN != null) facts.push({ico:'☠️', lbl:esc(_gsSatz('Giftig')), val:(_chipN != null ? String(_chipN) : '?') + '/5', bg:'#ffebee', fg:'#b71c1c'});
   else if (r.edible === false || r.edible === true) facts.push({ico:'⚪', lbl:esc(_gsSatz('Nicht essbar')), val:'—', bg:'#eceff1', fg:'#455a64'});
   // Saison: ganz, nie abgeschnitten. Lebensraum steht unter „Über die Art“, die Familie im Kopf.
@@ -42984,7 +43074,9 @@ function _gsScanChatGift(r, frage) {
     return [tw, tki.length ? 'KI-Scan: ' + tki.join(', ') : ''].filter(Boolean).join('; ');
   }
   var txt;
-  if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';
+  // S0b: die Stufe 0 der Art ist für eine Varietät, die kein Eintrag trägt, keine Zusage (eine Stufe ab 1 bleibt)
+  if (geprueft && ze.nurArt && n != null && n < 1) txt = 'Giftstufe für „' + ze.nurArt + '“ nicht geprüft';
+  else if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';
   else if (n != null && n >= 1) txt = 'Toxizität: ' + n + '/5 (Angabe der KI, nicht geprüft)';
   else txt = 'Giftstufe und Essbarkeit nicht geprüft';
   if (geprueft) {
@@ -42999,7 +43091,7 @@ function _gsScanChatGift(r, frage) {
     var lEss = ze.zustand === 'essbar' ? 'essbar' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : '');
     if (lEss && kiSagt.length) txt += ', Essbar: nicht zusagen (Liste: ' + lEss + '; KI-Scan: ' + kiSagt.join(', ') + ')';
     else {
-      txt += ', Essbar: ' + (ze.zustand === 'essbar' ? 'ja' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : 'nein'));
+      txt += ', Essbar: ' + (ze.zustand === 'essbar' ? 'ja' : (ze.zustand === 'bedingt' ? (ze.nurArt ? 'nicht zusagen (die Liste führt nur die Art: leicht giftig, nur bedingt essbar; „' + ze.nurArt + '“ ist nicht geprüft)' : 'nur bedingt (leicht giftig)') : 'nein'));   // S0b
       // R1 (A0c): die Liste führt die Art nicht als essbar — ein „giftig“ der KI ohne Stufe ging hier verloren, Lina bekam es
       // (eine höhere Stufe der KI steht schon in der Zahl davor, „nicht essbar“ sagt die Liste selbst)
       if (kw.giftig) txt += ' (KI-Scan: giftig)';
@@ -43009,6 +43101,7 @@ function _gsScanChatGift(r, frage) {
     // A0b: ohne geprüfte Art ging ein „giftig“ der KI ohne Stufe hier verloren („Giftstufe und Essbarkeit nicht geprüft“)
     if (kw.giftig) txt += ', giftig (Angabe der KI)';
     if (kw.nichtEssbar) txt += ', Essbar: nein (Angabe der KI)';
+    else if (ze.nurArt) txt += ', Essbar: nicht zusagen (die Liste führt nur die Art, „' + ze.nurArt + '“ ist nicht geprüft)';   // S0b
   }
   return txt;
 }
@@ -43285,7 +43378,7 @@ function _gsScanLinaListe(x) {
     var art = _gsScanArtFinden({ name: x.name, latin: x.latin });
     if (!art || art._nur_ungeprueft || art._unverified || !_gsListenEintrag(art)) return null;
     var a = _gsArtAnzeige(art) || art;
-    return { tox: (typeof a.tox === 'number' && isFinite(a.tox)) ? (a.tox | 0) : null, essbar: !!a.edible, name: String(a.name || art.name || '') };
+    return { tox: (typeof a.tox === 'number' && isFinite(a.tox)) ? (a.tox | 0) : null, essbar: !!a.edible, name: String(a.name || art.name || ''), nurArt: _gsScanNurArt({ latin: x.latin }, art) };   // S0b
   } catch (_) { return null; }
 }
 window._gsScanLinaListe = _gsScanLinaListe;
@@ -43302,6 +43395,8 @@ function _gsScanLinaZeile(r, tier) {
     var nm = function (x) { return _gsLinaKurz(_gsScanKiText(x.name || x.latin), 60) + (x.name && x.latin ? ' (' + _gsLinaKurz(_gsScanKiText(x.latin), 60) + ')' : ''); };
     var liste = function (l) {
       if (tier) { if (!l) return 'nicht in der Liste, Giftigkeit nicht geprüft'; var w = _gsTierStufeWort(l.tox); return w ? 'Liste: ' + w : ''; }
+      // S0b: die Liste führt nur die ART — ihre Warnung geht mit, „nicht giftig“ und „essbar“ nicht
+      if (l && l.nurArt) { var wa = [(l.tox != null && l.tox >= 1) ? _gsLinaGiftWort(l.tox) : '', l.essbar ? '' : 'nicht als essbar geführt'].filter(Boolean); return 'Liste führt nur die Art, „' + l.nurArt + '“ ist nicht geprüft' + (wa.length ? '; die Art: ' + wa.join(', ') : ''); }
       return l ? 'Liste: ' + _gsLinaGiftWort(l.tox) + ', ' + (l.essbar ? 'essbar' : 'nicht als essbar geführt') : 'nicht in der Liste, Giftigkeit nicht geprüft';
     };
     var mit = function (x) { return x ? ' — ' + x : ''; };   // ohne Tierform nie leer: dann wie vorher „ — …“
@@ -44617,7 +44712,7 @@ function openScanHistoryDetail(idx) {
   // … und die Essbarkeit der Liste steht nie neben einem „giftig“ der KI (wie auf der Karte): nennt die gespeicherte Angabe die Art
   // giftig oder eine höhere Stufe als die Liste, entfällt „Essbar“.
   var _kiWarntV = e.toxic === true || _kiSt.giftig || (_kiSt.n != null && _kiSt.n >= 1 && !(_a && (Number(_a.tox) || 0) >= _kiSt.n));
-  var _essbar = (sp && !_kiWarntV) ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
+  var _essbar = (sp && !_kiWarntV && !_gsScanNurArt(e, sp)) ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
   // Stufe 5 heisst wie auf der Karte; 2 und 3 bleiben beim stärkeren Wort des Verlaufs (Angleichen wäre ein Abschwächen).
   var toxLabel = _tox>=5 ? '☠️ ' + _gsToxWort(toxInfo(5)) : _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var ctx = e.context || {};
@@ -91948,6 +92043,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.172', date: '25.12.2026',
+      headline: 'Scanner: eine Varietät erbt die Entwarnung ihrer Art nicht mehr',
+      summary: 'Erkannte der Scanner eine Varietät, Unterart oder Form, deren Art in unserer Liste als ungiftig oder essbar steht, zeigte er diese Angabe auch für die Varietät. Bei der Bittermandel (Prunus dulcis var. amara) stand so „Ungiftig“, obwohl nur die Süssmandel gemeint ist. Jetzt steht ein Vorbehalt da: Die Liste führt nur die Art, die genannte Form ist nicht geprüft. Die Plakette „Essbar“ entfällt, im Scan-Chat und bei Lina gilt dasselbe, und im Verlauf steht kein „Essbar“ mehr. Warnungen der Art bleiben stehen. Übliche Küchenformen wie Rotkohl, Grünkohl oder Nektarine und die Grundform einer Art sind ausgenommen. Sortennamen in Anführungszeichen sind davon nicht berührt. Dazu ein zweiter Fehler: Stand hinter einem lateinischen Namen, dessen Artname auf x endet, noch ein Zusatz („Begonia rex Putz.“, „Hedera helix L.“), fand der Scanner die Art nicht mehr in der Liste, und die Giftwarnung der Liste fehlte. Das betraf 19 Arten und ist behoben. Drittens: 26 Bäume und Sträucher aus einem alten Bestimmungsbuch standen ohne Prüfung als ungiftig in der Liste, darunter Geissblatt, Liguster (Rainweide), Schneebeere und Kreuzdorn. Sie heissen jetzt „nicht geprüft“, wie die übrigen Einträge aus diesem Buch.',
+      user_summary: 'Der Scanner sagt bei einer Varietät nicht mehr „ungiftig“, nur weil die Art es ist.',
+      user_items: [
+        {emoji:'🔍', bold:'Varietäten:', text:' Steht nur die Art in unserer Liste, sagt der Scanner das und verspricht nichts.'},
+        {emoji:'⚠️', bold:'Bittermandel:', text:' Sie galt als ungiftig, weil die Süssmandel es ist. Das ist behoben, wenn die KI die Varietät im lateinischen Namen nennt.'},
+        {emoji:'☠️', bold:'Efeu und Rex-Begonie:', text:' Die Giftwarnung steht auch, wenn die KI den Namen mit Zusatz schreibt.'},
+        {emoji:'🌳', bold:'Geissblatt, Liguster, Schneebeere:', text:' Sie standen ungeprüft als ungiftig da. Jetzt steht „nicht geprüft“.'},
+        {emoji:'🥬', bold:'Küchenformen:', text:' Rotkohl, Grünkohl, Nektarine und ähnliche bleiben, wie sie waren.'},
+      ]
+  },
+  {
     v: 'v33.171', date: '25.12.2026',
       headline: 'Touren aufzeichnen: Strecke, Zeit und Tempo stimmen jetzt',
       summary: 'Die Aufzeichnung auf der Karte mass falsch: Fünf Kilometer zu Fuss ergaben rund zweieinhalb, eine Stunde Stehen über 700 Meter. Die Messung ist neu gebaut. Das Schwanken des GPS wird geglättet, grobe Punkte zählen nicht, Stehen zählt als Stehen, und auch gespeicherte Touren werden neu gerechnet. Während der Aufzeichnung zeigt ein Feld über der Karte Strecke, Zeit, Tempo, Anstieg und wie genau das GPS gerade ist, mit Pause und Beenden. Die Tour danach zeigt Karte, Höhenprofil, jeden Kilometer und was du unterwegs gefunden hast. Meldest du dich ab, endet die Aufzeichnung. Höhen vom GPS des Telefons sind ungenau und stehen darum mit „ca.“ da. Auf Knopfdruck holt die App genaue Höhen von swisstopo. Anfang und Ende der Tour, je 200 Meter, gehen dabei nicht mit. Dazu warnt Lina jetzt, wenn eine Antwort den giftigen Teil einer essbaren Pflanze als essbar bezeichnet: Rhabarberblätter, grüne oder keimende Kartoffeln, rohe Gartenbohnen, rohe Holunderbeeren, Tomatenblätter und Aprikosenkerne. Und steht eine Art nur ungeprüft in unserer Liste, zeigt der Scanner das als Vorbehalt.',
@@ -92162,17 +92270,6 @@ window.GS_RELEASES = [
         {emoji:'☠️', bold:'Scan-Verlauf:', text:' Tödlich giftige Arten heissen dort jetzt „Tödlich giftig“ statt „Stark giftig“.'},
       ]
   },
-  {
-    v: 'v33.152', date: '24.12.2026',
-      headline: 'Lina meldet Notfälle, die keine Liste kennt',
-      summary: 'Sicherheit: Bis jetzt erkannte die App einen Notfall an festen Wörtern. „Nach dem Wespenangriff ist mein Vater ganz still geworden“ blieb deshalb ohne Nummer. Jetzt darf auch die KI melden, dass etwas passiert ist: Dann stehen die Notfallnummern über ihrer Antwort, in Lina, im Scan-Chat und im Sprachmodus „Hey GreenScan“. Bei einer blossen Frage, etwa ob eine Pflanze giftig ist, bleibt es beim Antworten; das prüft die App selbst. Die KI kann sich irren und einen Notfall übersehen: Ruf im Zweifel an.',
-      user_summary: 'Lina zeigt die Notfallnummern jetzt auch, wenn die KI selbst merkt, dass etwas passiert ist.',
-      user_items: [
-        {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' Merkt die KI, dass etwas passiert ist, stehen die Nummern über ihrer Antwort.'},
-        {emoji:'🎙️', bold:'Überall gleich:', text:' In Lina, im Scan-Chat und bei „Hey GreenScan“ zum Antippen.'},
-        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Auch die KI erkennt nicht alles. 144 und 145 sind rund um die Uhr da.'},
-      ]
-  }
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92383,7 +92480,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.171';
+var GS_VERSION = 'v33.172';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -105399,12 +105496,15 @@ function _gsLinaArtenZeile(text, frage) {
       // sich. Eine herauszugreifen wäre eine Zusage, die die Daten nicht decken.
       // v33.142: `null` (nicht geprüft) ist keine Stufe — die höchste geprüfte steht da, und dass manche ungeprüft sind, auch
       var stufen = t.tox.filter(function (x) { return x != null; }), hoechste = stufen[stufen.length - 1], ungeprueft = stufen.length < t.tox.length;
-      zeile = _gsArtenNamen(t.arten).join(', ')
-        + ' — ' + t.zahl + ' Arten, und sie unterscheiden sich'
+      var schluss = ' — ' + t.zahl + ' Arten, und sie unterscheiden sich'
         + ((stufen.length > 1 || (ungeprueft && hoechste >= 1)) ? ' (bis ' + giftWort(hoechste) + ')' : '')
         + (ungeprueft ? '; bei manchen Giftigkeit nicht geprüft' : '')
         + (t.essbar.length > 1 ? '; essbar sind nur manche' : '')
         + '. Frag nach, welche gemeint ist, statt zu raten.';
+      // v33.172: gekürzt werden die NAMEN, nie die Aussage dahinter — mit „nicht geprüft“ fiel sonst „Frag nach“ unter den Deckel (Wacholder)
+      var namenTxt = _gsArtenNamen(t.arten).join(', '), platz = GS_LINA_ARTEN_MAX - 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): '.length - schluss.length;
+      if (namenTxt.length > platz && platz > 20) namenTxt = namenTxt.slice(0, platz - 1) + '…';
+      zeile = namenTxt + schluss;
     }
     var txt = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + zeile;
     if (txt.length > GS_LINA_ARTEN_MAX) txt = txt.slice(0, GS_LINA_ARTEN_MAX - 1) + '…';
@@ -107924,6 +108024,9 @@ function gsLinaContext(frageText){
     // Frage genannt (R4-1, wie der Scan-Chat) — „Kann ich das essen?“ nennt sie nicht.
     try {
       var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || ''), frageText || '') : '';
+      // S0b: die Zeile spricht von der ART; für eine Form, die die Liste nicht führt, ist ihr „nicht giftig, essbar“ keine Auskunft
+      var _nurArt = (_az && _sb) ? _gsScanNurArt(_sb.r, _gsScanArtFinden(_sb.r)) : '';
+      if (_nurArt) _az += ' Das gilt nicht für den Scan: „' + _nurArt + '“ steht nicht in der Liste. Nenne diese Form weder essbar noch ungiftig.';
       if (_az) ctx += '\n' + _az;
     } catch(_){}
     ctx = _gsLinaTierSatzEinmal(ctx, frageText);

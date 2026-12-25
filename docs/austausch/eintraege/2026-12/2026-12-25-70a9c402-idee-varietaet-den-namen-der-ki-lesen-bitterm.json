@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-25-70a9c402",
+  "art": "idee",
+  "datum": "2026-12-25",
+  "zeit": "20:10:02",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.172",
+  "titel": "Varietät: den Namen der KI lesen (Bittermandel ohne Zusatz im Latein) und die Küchenformen erweitern",
+  "nutzen": "v33.172 liest einen Zusatz nur aus dem lateinischen Namen: nennt die KI den Namen Bittermandel und im Latein nur Prunus dulcis, bleibt die Entwarnung der Art (Gegenlese E3). Und neun von 115 Alltagsformen bekommen einen unnötigen Vorbehalt (Apium dulce, Capsicum longum, Zea rugosa, Prunus cerasus und persica, Ribes, Origanum, Thymus, Ocimum); jede Befreiung in GS_ZUSATZ_KUECHE braucht die Begründung, dass alle Kulturformen der Art harmlos sind. Eigenes Paket.",
+  "pruefbar": "scan_check: name Bittermandel mit latin Prunus dulcis und entwarnender KI zeigt heute keinen Vorbehalt; die neun Formen zeigen heute einen"
+}
