@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.172.20261225">
+<meta name="app-version" content="33.173.20261225">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -92380,6 +92380,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.173', date: '25.12.2026',
+      headline: 'Gelöscht heisst gelöscht',
+      summary: 'Ein gelöschter Scan verschwindet jetzt hier und in der Cloud, samt Foto, und kommt beim nächsten Abgleich nicht wieder. Ohne Empfang ist er hier sofort weg, und die Cloud folgt, sobald du wieder Empfang hast. Klappt es nicht, bleibt der Scan stehen, und die App sagt dir, warum. Ein Foto, das du noch an einer eigenen Pflanze zeigst, bleibt. Ein anderes Gerät, das den Scan schon kennt, zeigt ihn weiter, bis du ihn auch dort löschst. Sicher bestimmte Scans stehen nicht mehr doppelt im Verlauf. Und „Scan-Verlauf speichern“ aus gilt jetzt auch für die Cloud.',
+      user_summary: 'Gelöschte Scans sind jetzt wirklich weg, auch in der Cloud.',
+      user_items: [
+        {emoji:'🗑️', bold:'Löschen:', text:' Ein Scan verschwindet hier und in der Cloud, samt Foto.'},
+        {emoji:'📡', bold:'Ohne Empfang:', text:' Hier ist er sofort weg, in der Cloud, sobald du wieder Empfang hast.'},
+        {emoji:'🔒', bold:'Scan-Verlauf aus:', text:' Schaltest du ihn in den Einstellungen aus, bleibt auch in der Cloud nichts von neuen Scans.'},
+        {emoji:'📋', bold:'Keine Doppel:', text:' Sicher bestimmte Scans stehen nicht mehr zweimal im Verlauf.'},
+      ]
+  },
+  {
     v: 'v33.172', date: '25.12.2026',
       headline: 'Scanner: eine Varietät erbt die Entwarnung ihrer Art nicht mehr',
       summary: 'Erkannte der Scanner eine Varietät, Unterart oder Form, deren Art in unserer Liste als ungiftig oder essbar steht, zeigte er diese Angabe auch für die Varietät. Bei der Bittermandel (Prunus dulcis var. amara) stand so „Ungiftig“, obwohl nur die Süssmandel gemeint ist. Jetzt steht ein Vorbehalt da: Die Liste führt nur die Art, die genannte Form ist nicht geprüft. Die Plakette „Essbar“ entfällt, im Scan-Chat und bei Lina gilt dasselbe, und im Verlauf steht kein „Essbar“ mehr. Warnungen der Art bleiben stehen. Übliche Küchenformen wie Rotkohl, Grünkohl oder Nektarine und die Grundform einer Art sind ausgenommen. Sortennamen in Anführungszeichen sind davon nicht berührt. Dazu ein zweiter Fehler: Stand hinter einem lateinischen Namen, dessen Artname auf x endet, noch ein Zusatz („Begonia rex Putz.“, „Hedera helix L.“), fand der Scanner die Art nicht mehr in der Liste, und die Giftwarnung der Liste fehlte. Das betraf 19 Arten und ist behoben. Drittens: 26 Bäume und Sträucher aus einem alten Bestimmungsbuch standen ohne Prüfung als ungiftig in der Liste, darunter Geissblatt, Liguster (Rainweide), Schneebeere und Kreuzdorn. Sie heissen jetzt „nicht geprüft“, wie die übrigen Einträge aus diesem Buch.',
@@ -92598,15 +92610,6 @@ window.GS_RELEASES = [
         {emoji:'🌿', bold:'Sonst bleibt es ruhig:', text:' „Bärlauch ist essbar, die Herbstzeitlose ist giftig“ und Pflegetipps bekommen keine neue Zeile.'},
       ]
   },
-  {
-    v: 'v33.153', date: '24.12.2026',
-      headline: 'Der Scan-Verlauf warnt so deutlich wie die Karte',
-      summary: 'Scan-Verlauf: Eine tödlich giftige Art heisst jetzt auch dort „Tödlich giftig“, in jeder Sprache mit demselben Wort wie auf der Ergebniskarte. Bisher stand im Verlauf nur „Stark giftig“. An den übrigen Stufen ändert sich nichts.',
-      user_summary: 'Tödlich giftige Arten sind im Scan-Verlauf jetzt klar als solche benannt.',
-      user_items: [
-        {emoji:'☠️', bold:'Scan-Verlauf:', text:' Tödlich giftige Arten heissen dort jetzt „Tödlich giftig“ statt „Stark giftig“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92817,7 +92820,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.172';
+var GS_VERSION = 'v33.173';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
