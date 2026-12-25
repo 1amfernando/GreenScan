@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.168.20261225">
+<meta name="app-version" content="33.169.20261225">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91769,6 +91769,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.169', date: '25.12.2026',
+      headline: 'Der Scanner ist ruhiger und sieht genauer hin',
+      summary: 'Vom Foto bis zur Infokarte ist alles schlichter geworden. „Was ist das?“ bei Lina führt jetzt immer sofort zur Kamera, auch wenn noch ein altes Ergebnis offen war, und nach „Offline“ oder einem Fehler kommst du mit einem Tipp zurück zur Kamera. Der Auslöser sitzt in der Mitte, vergleicht mehrere Bilder in einer Viertelsekunde und nimmt das schärfste. Die KI bekommt dazu die Mitte deines Fotos in voller Schärfe. Dein Foto bleibt von der Analyse bis zum Ergebnis an derselben Stelle stehen, und auf der Ergebniskarte kommt zuerst, was dich warnt. Jede Art, die du scannst, bekommt eine Karte mit deinem Foto; du findest sie unter „Mehr → Kartei und Scan-Verlauf“. Ein Bild aus Wikipedia erscheint nur noch, wenn es wirklich diese Art zeigt. Die Infokarte einer Art nennt zuerst alle Warnungen, dann folgen ein grosses Bild und die wichtigsten Angaben, und „Ähnliche Arten“ sind jetzt wirklich verwandt. Lina füllt auf dem Telefon den ganzen Bildschirm.',
+      user_summary: 'Schlichter, flüssiger und genauer: der Weg vom Foto bis zur Infokarte.',
+      user_items: [
+        {emoji:'🎯', bold:'Schärfere Fotos:', text:' Der Auslöser nimmt aus mehreren Bildern das schärfste.'},
+        {emoji:'🔍', bold:'Genauer hinsehen:', text:' Die KI bekommt die Mitte deines Fotos in voller Schärfe dazu.'},
+        {emoji:'📇', bold:'Deine Kartei:', text:' Jede gescannte Art bekommt eine Karte mit deinem Foto, unter „Mehr“.'},
+        {emoji:'🌿', bold:'Lina:', text:' „Was ist das?“ öffnet immer sofort die Kamera, und das Gespräch hat mehr Platz.'},
+      ]
+  },
+  {
     v: 'v33.168', date: '25.12.2026',
       headline: 'Lina weiss, welcher Tag heute ist',
       summary: 'Lina kannte bis jetzt nur die Jahreszeit, nicht das Datum. „Erinnere mich am Freitag“ konnte deshalb am falschen Tag landen. Jetzt bekommt sie das Datum mit jeder Frage, und die Rückfrage nennt den Wochentag. Nach „Habe gestern gegossen“ steht das Giessen bei gestern. Ihre Hinweise auf Frost, Schädlinge und die nächste Ernte siehst du jetzt auch unter dem letzten Gespräch, nicht nur in einem leeren. Und sagt Lina „Klar, mache ich!“, ohne dass eine Karte zum Antippen kommt, steht darunter, dass noch nichts eingetragen ist. In „Meine Funde“ heissen Blaue Glockenblume, Rapunzel-Glockenblume, Rosmarin, Weisse Rübe und Scharlach-Johannisbeere nicht mehr „sammelbar“, weil unsere Artenliste sie beim Eintrag einer Giftpflanze nennt.',
@@ -91976,16 +91988,6 @@ window.GS_RELEASES = [
         {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
         {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
         {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
-      ]
-  },
-  {
-    v: 'v33.149', date: '24.12.2026',
-      headline: 'Das Scan-Ergebnis spricht deine Sprache',
-      summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',
-      user_summary: 'Die Ergebniskarte ist bereit für Französisch, Italienisch, Englisch und Spanisch.',
-      user_items: [
-        {emoji:'🌍', bold:'Scan-Ergebnis:', text:' Giftstufe, Warnungen und Hinweise sind jetzt übersetzbar. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind.'},
-        {emoji:'🍄', bold:'Seite „KI-Antwort“:', text:' zeigt die Kategorie als Wort und bei einem Pilz das Pilz-Symbol.'},
       ]
   },
 ];
@@ -92198,7 +92200,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.168';
+var GS_VERSION = 'v33.169';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
