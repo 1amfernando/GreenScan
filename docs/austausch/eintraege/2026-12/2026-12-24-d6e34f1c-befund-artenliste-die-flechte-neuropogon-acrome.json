@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-24-d6e34f1c",
+  "art": "befund",
+  "datum": "2026-12-24",
+  "zeit": "23:43:18",
+  "von": "sitzung/lokal/q167",
+  "stand": "v33.167",
+  "titel": "Artenliste: Die Flechte Neuropogon acromelanus (FL069) heisst „Kartoffelkrankheit“",
+  "vorschlag": "Den deutschen Namen mit einer Flora oder der Swisslichens-Liste klären oder den Eintrag entfernen, wenn die Art in der Schweiz nicht vorkommt. Kein Code.",
+  "beleg": [
+    "Gelesen am 24.12.2026 in data/plants.v1.js: {id:'FL069', name:'Kartoffelkrankheit', lat:'Neuropogon acromelanus', cat:'flechte', habitat:'Alpine Felsen bis 4000m, Antarktis', desc:'Eine der extremsten Flechten …'}. Name und Eintrag gehören nicht zusammen; die Suche nach „Kartoffel“ findet damit eine Flechte. Aufgefallen beim Saison-Tipp, der sie als Naturtipp für den Winter vorschlug (seit v33.167 nicht mehr, wegen „Antarktis“)."
+  ],
+  "stichworte": [
+    "artenliste",
+    "flechte",
+    "name",
+    "daten"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Kartoffelkrankheit',lat:'Neuropogon acromelanus'"
+    }
+  ]
+}

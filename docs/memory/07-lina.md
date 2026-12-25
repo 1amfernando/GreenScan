@@ -295,7 +295,12 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Sammelzusage" — die Teile ergeben das Ganze, und gepruefte werden nur gezeigte Arten (auch im Block). *(„Lina 18" (x), (y), (f))*
 8. **Seit (lb2):** „Ist diese Art JETZT sammelbar?" hat EINE Antwort fuer „Saison bei dir" und den Saison-Tipp der Startseite:
    `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — der Tipp stellt keine zweite Frage daneben (`scan_check` HS6,
-   372 Tage). Die woechentliche Mitteilung nimmt dieselbe Art wie die Karte (`_gsSaisonTippWahl`, HS7, v33.150). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
+   372 Tage). Die woechentliche Mitteilung nimmt dieselbe Art wie die Karte (`_gsSaisonTippWahl`, HS7, v33.150).
+   Seit v33.167 sagt der Kopf der Karte auch, WOHER der Tipp kommt (`_gsSaisonOrt`: wild · garten · nicht_hier, im Zweifel garten):
+   „Jetzt sammeln" nur Wildes, „Jetzt im Garten" Angebautes, „Jetzt in der Natur" Harmloses zum Ansehen; Topf, Wintergarten und
+   Zimmer nie, auch nicht, was mit Baerlauch verwechselt wird oder wo die Warnung irgendeines Eintrags
+   der Art einen Doppelgaenger pruefen laesst (HS8), und auch nicht, was der Eintrag einer Giftpflanze (Art ab Stufe 3) als
+   Doppelgaenger nennt (`_gsGiftNennt`, HS9: Rosmarinheide nennt Rosmarin, Blauer Eisenhut „Blaue Glockenblumen"). Er geht der Reihe nach durch die moeglichen Arten, statt zu wuerfeln. Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
    ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
    „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
    der ERNTE („Ernte ab …", `abErnte`) — seit der Nachlese (v33.91) nie bei einer giftigen oder geschuetzten Art. Doldenbluetler

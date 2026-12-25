@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-24-e4fca783",
+  "art": "antwort",
+  "datum": "2026-12-24",
+  "zeit": "23:43:28",
+  "von": "sitzung/lokal/q167",
+  "stand": "v33.167",
+  "titel": "Nachtrag zu: Artenliste: die Immergrüne Rose (BA265, Zierpflanze) steht als essbar und ohne Frucht-Wort — „Jetzt sammeln“ nennt sie am 21.5. in der Blüte",
+  "text": "Seit v33.167 nennt der Saison-Tipp die Immergrüne Rose (BA265) nicht mehr: Eine Verwendung, die nur „Zierpflanze“ heisst, ist nichts zum Essen (_gsSaisonKost, scan_check HS8). Offen bleibt die Angabe in der Liste, edible:true ohne Frucht-Wort; „Saison bei dir“ liest sie weiter.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-01-66d8"
+    }
+  ]
+}
