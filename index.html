@@ -41563,6 +41563,7 @@ function _gsScanPruefwerk(res, qual) {
     var nurUngeprueft = art && art._nur_ungeprueft;
     var db = nurUngeprueft ? null : art;
     p.art = db || null;
+    p.nurUngeprueft = !!nurUngeprueft;
 
     // ── S1 · Kennen wir die Art ueberhaupt? ──────────────────────────────
     // Ein lateinischer Name, den keine der 4'342 Arten kennt, ist kein
@@ -41820,7 +41821,8 @@ function _gsScanPruefwerk(res, qual) {
     // „gar nichts erkannt" und „Name ohne Binomen"). Er gehoert also genau
     // dem Fehler, den kein Pruefstand vor der Auslieferung sieht — dem auf
     // dem Geraet. Pruefstand: `scan_check` P1/P2.
-    if (ok === 0 && warn === 0) {
+    // Ist der einzige Vorbehalt „nur ungeprüft in der Liste“, hat auch nichts geprüft: der strengere Satz bleibt
+    if (ok === 0 && (warn === 0 || (warn === 1 && p.nurUngeprueft))) {
       var _listeLeer = (typeof DB === 'undefined' || !DB || !DB.length);
       p.stufe = { schl: 'keine', label: _gsSatz('Nicht geprüft'),
         text: _listeLeer
@@ -42468,6 +42470,7 @@ function showScanResult(r, opts){
   // sicher sich das MODELL ist. Die Stufe hier sagt, wie viele UNABHAENGIGE
   // Belege dafuer sprechen — das ist etwas anderes, und der Unterschied ist
   // der ganze Punkt.
+  var _fotoWarn = _pw ? _pw.warn - (_pw.nurUngeprueft ? 1 : 0) : 0;   // „ungeprüft in der Liste“ klärt kein weiteres Foto
   if (_pw && _pw.regeln && _pw.regeln.length) {
     var _stf = _pw.stufe || { schl: 'mittel', label: '', text: '' };
     var _stTxt = _pw.unbekannt !== 1 || _pw.warn ? _stf.text
@@ -42505,12 +42508,12 @@ function showScanResult(r, opts){
       // der drei Fotos ueberlebt, ist keiner, den ein viertes wegraeumt.
       (function () {
         var _n = Number(r._shotCount || 1);
-        if (!(_pw.warn > 0)) return '';
+        if (!(_fotoWarn > 0)) return '';
         if (_n >= GS_SCAN_FOTOS_MAX) return '<div class="sr2-card-body sr2-pruef-deckel" style="color:var(--muted);margin-bottom:6px;">' + esc(_gsSatz('{1} Fotos sind das Maximum — bleibt ein Vorbehalt, ist er echt.', GS_SCAN_FOTOS_MAX)) + '</div>';
         if (!window._gsLastScanB64) return '';
         var _t = _n >= 2
-          ? (_pw.warn === 1 ? _gsSatz('📷 Drittes Foto — das klärt den Vorbehalt am schnellsten') : _gsSatz('📷 Drittes Foto — das klärt die Vorbehalte am schnellsten'))
-          : (_pw.warn === 1 ? _gsSatz('📷 Zweites Foto — das klärt den Vorbehalt am schnellsten') : _gsSatz('📷 Zweites Foto — das klärt die Vorbehalte am schnellsten'));
+          ? (_fotoWarn === 1 ? _gsSatz('📷 Drittes Foto — das klärt den Vorbehalt am schnellsten') : _gsSatz('📷 Drittes Foto — das klärt die Vorbehalte am schnellsten'))
+          : (_fotoWarn === 1 ? _gsSatz('📷 Zweites Foto — das klärt den Vorbehalt am schnellsten') : _gsSatz('📷 Zweites Foto — das klärt die Vorbehalte am schnellsten'));
         return '<button onclick="gsAddPhotoForRescan()" class="sr2-pruef-knopf">' + esc(_t) + '</button>';
       })() +
       // v33.169: Jeder Vorbehalt steht offen da. Was dafür spricht oder nichts sagen konnte, ist einen Tipp entfernt. Konnte gar nichts prüfen
@@ -42603,7 +42606,7 @@ function showScanResult(r, opts){
   // Ein Hinweis fürs nächste Foto steht EINMAL da (vorher hier und unten in einer zweiten Karte).
   var _weiter = r.next_photo_hint || (conf > 0 && conf < 60 ? _gsSatz('Ein zusätzliches Foto aus anderem Blickwinkel (z.B. {1}) macht die Bestimmung deutlich sicherer.', _gsSatz('Blatt + Blüte, Rinde, Standort')) : '');
   // v32.01/v33.16: Steht der Knopf schon in der Prüfung, wäre hier ein zweiter für dieselbe Handlung; und mehr als GS_SCAN_FOTOS_MAX Fotos gibt es nicht.
-  var _canRescan = conf < 85 && !!window._gsLastScanB64 && !(_pw && _pw.warn > 0) && Number(r._shotCount || 1) < GS_SCAN_FOTOS_MAX;
+  var _canRescan = conf < 85 && !!window._gsLastScanB64 && !(_fotoWarn > 0) && Number(r._shotCount || 1) < GS_SCAN_FOTOS_MAX;
   teil.gesehen = (_mk.length || _weiter || r.name || r.latin) ? '<div class="sr2-card sr2-gesehen">' +
     (_mk.length ? '<div class="sr2-card-lbl">\ud83d\udc41\ufe0f ' + esc(_gsSatz('Das habe ich im Foto gesehen')) + '</div>' +
       '<ul class="sr2-merkmale">' + _mk.map(function (m, i2) { return '<li style="animation-delay:' + (i2 * 110) + 'ms;">' + esc(String(m)) + '</li>'; }).join('') + '</ul>' : '') +

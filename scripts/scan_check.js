@@ -200,10 +200,20 @@ const FAELLE = [
         [0, 1, 4].forEach((g, i) => { const pw = _gsScanPruefwerk(mach(x, g), null); if (pw.warn < ohne[i]) klagen.push(e.name + ' (Stufe ' + g + '): „' + pw.stufe.label + '“'); });
       });
       if (n < 1000) return { ok: false, warum: 'Aufbau: nur ' + n + ' Arten mit ungeprüftem Eintrag' };
-      karte.forEach((x) => { showScanResult(mach(x, 0)); const t = document.querySelector('#scan-result .sr2-pruef').textContent; if (!/Vorbehalt/.test(t) || /Nichts spricht dagegen|kein Vorbehalt/.test(t)) klagen.push('Karte ' + x.name + ': ' + t.slice(0, 120)); });
+      // Die Karte: ohne Bildmessung hat nichts geprüft, und das steht weiter so da; mit guter Bildmessung ein Vorbehalt. Ein zweites Foto klärt ihn nicht.
+      const b64 = window._gsLastScanB64;
+      try {
+        window._gsLastScanB64 = 'x';
+        karte.forEach((x) => [null, { messbar: true, quality: 80, blur: 75, light: 85, warnings: [] }].forEach((q) => {
+          showScanResult(Object.assign(mach(x, 0), q ? { _qual: q } : {}));
+          const t = document.querySelector('#scan-result .sr2-pruef').textContent;
+          if (q ? !/Ein Vorbehalt/.test(t) : !/Nicht gegengeprüft.*Nicht geprüft/.test(t)) klagen.push('Karte ' + x.name + (q ? ' mit' : ' ohne') + ' Bildmessung: ' + t.slice(0, 120));
+          if (/klärt/.test(t)) klagen.push('Karte ' + x.name + ': ein Foto soll den Vorbehalt klären');
+        }));
+      } finally { window._gsLastScanB64 = b64; }
       const b = _gsScanPruefwerk(mach({ name: 'Bärlauch', latin: 'Allium ursinum' }, 0), null).regeln.find((r) => r.id === 'art');
       if (b.zustand !== 'ok') klagen.push('ein geprüfter Eintrag gilt als Vorbehalt');
-      return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.slice(0, 4).join(' · ') } : { ok: true, info: n + ' Arten × 3 Stufen, drei Karten' };
+      return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.slice(0, 4).join(' · ') } : { ok: true, info: n + ' Arten × 3 Stufen, drei Karten mit und ohne Bildmessung' };
     },
   },
   {
