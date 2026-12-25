@@ -2206,7 +2206,11 @@ const FAELLE = [
         if (!marke || !offen(marke) || marke.getBoundingClientRect().right > alt.getBoundingClientRect().right + 1) f.push('die Marke „tödlich“ an der Alternative mit langem Namen ist nicht ganz zu sehen');
         da(/Achtung bei den Alternativen/, 'Warnkasten der Alternativen');
         const zu = such(/In unserer Artenliste vorhanden/); if (!zu || offen(zu)) f.push('was nur bestätigt, steht nicht unter „Alle Prüfungen ansehen“ — der Fall misst den Unterschied nicht');
-        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'drei Karten · Warnkasten zuerst · sieben Warnzeilen offen · Bestätigungen zugeklappt' };
+        // „In unserer Artenliste vorhanden (… eigenes Wissen, nicht geprüft)“ ist ein Vorbehalt: Er steht offen da, bei jedem Eintrag mit dieser Quelle
+        const roh = DB.filter((s) => /nicht geprüft/.test(String(s.bookRef || '')) && s.lat), weg = []; if (roh.length < 10) f.push('nur ' + roh.length + ' Einträge mit ungeprüfter Quelle — der Fall misst nichts');
+        for (const s of [roh.find((x) => x.tox >= 1), roh.find((x) => !x.tox && x.edible), roh[roh.length - 1]].filter(Boolean)) { await zeig({ name: s.name, latin: s.lat, category: s.cat, toxicity: s.tox || 0, edible: !!s.edible }); const e = such(/eigenes Wissen, nicht geprüft/); if (!e || !offen(e)) weg.push(s.name + (e ? ' zugeklappt' : ' fehlt')); }
+        if (weg.length) f.push('„nicht geprüft“ zur Quelle steht nicht offen da: ' + weg.join(', '));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechs Karten · Warnkasten zuerst · sieben Warnzeilen offen · ungeprüfte Quelle offen · Bestätigungen zugeklappt' };
       } finally { rd.style.cssText = stil; rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {} }
     },
   },

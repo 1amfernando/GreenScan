@@ -2606,7 +2606,10 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 .gs-lina-leer{display:flex;flex-direction:column;}
 .gs-lina-leer::before,.gs-lina-leer::after{content:"";margin:auto;}
 .gs-lina-leer>*{flex-shrink:0;}
-.gs-lina-zeile{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 6px;padding:3px 12px 2px;border-bottom:1px solid var(--border);font-size:var(--fs-xs);color:var(--muted);line-height:1.4;text-align:center;}
+/* v33.169: Satz und Knöpfe stehen nebeneinander, der Satz bricht für sich um. Untereinander hing die Höhe an 6 px: Lief die Schrift 2 % breiter (anderes Gerät), waren es drei Zeilen statt zwei. */
+.gs-lina-zeile{display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 12px 2px;border-bottom:1px solid var(--border);font-size:var(--fs-xs);color:var(--muted);line-height:1.4;}
+.gs-lina-zeile>span:first-child{min-width:0;text-wrap:balance;}
+.gs-lina-zeile>span:last-child{flex:none;white-space:nowrap;}
 .gs-lina-eingabe{display:flex;gap:8px;padding:10px 12px calc(10px + var(--sb));border-top:1px solid var(--border);}
 #gs-nl-modal:has(.gs-lina) .obox{display:flex;flex-direction:column;padding:0;max-width:620px!important;height:min(86vh,820px);max-height:none!important;overflow:hidden!important;}
 #gs-nl-modal:has(.gs-lina) #gs-nl-body{flex:1;min-height:0;display:flex;flex-direction:column;}
@@ -42387,7 +42390,8 @@ function showScanResult(r, opts){
         var zeilen = _pw.regeln.slice().sort(function (x, y) { return wo(x) - wo(y); }).map(function (rr, ix) {
           var f = rr.zustand === 'ok' ? 'var(--c-success-d)' : rr.zustand === 'warn' ? 'var(--c-warn-d)' : 'var(--muted)';
           var m = rr.zustand === 'ok' ? '\u2713' : rr.zustand === 'warn' ? '\u26a0' : '\u2013';
-          return { offen: rr.zustand === 'warn' || (rr.id === 'gift' && (rr.zustand !== 'ok' || Number(r.toxicity) >= 1 || r.toxic === true)), html: '<div class="sr2-pruef-zeile gs-pz" style="animation-delay:' + (120 + ix * 110) + 'ms;">' +
+          // Sagt die Quelle des Eintrags selbst „nicht geprüft“, ist die Zeile ein Vorbehalt und keine Zusage
+          return { offen: rr.zustand === 'warn' || (rr.id === 'art' && /nicht geprüft/.test(String((_pw.art || {}).bookRef || ''))) || (rr.id === 'gift' && (rr.zustand !== 'ok' || Number(r.toxicity) >= 1 || r.toxic === true)), html: '<div class="sr2-pruef-zeile gs-pz" style="animation-delay:' + (120 + ix * 110) + 'ms;">' +
                    '<span style="color:' + f + ';font-weight:900;flex-shrink:0;" aria-hidden="true">' + m + '</span>' +
                    '<span>' + rr.text + '</span>' +
                  '</div>' };
@@ -108290,9 +108294,9 @@ function gsLinaRender(typing){
     // im leeren Verlauf, wer schon ein Gespräch hatte, fand ihn nach dem Öffnen nicht.
     + (msgs.length ? (function () {
         var _an = (typeof gsLinaEinblickAn === 'function') ? gsLinaEinblickAn() : true;
-        return '<div data-lina-einblick-zeile="1" class="gs-lina-zeile">'
+        return '<div data-lina-einblick-zeile="1" class="gs-lina-zeile"><span>'
           + escHtml(_an ? _gsSatz('Lina sieht deine Gartendaten — keine Fotos, keine Koordinaten.') : _gsSatz('Einblick aus — nichts aus deinen Gartendaten; das bisherige Gespräch geht mit.'))
-          + '<span style="white-space:nowrap;"><button data-lina-einblick="' + (_an ? '1' : '0') + '" onclick="gsLinaEinblickSchalten()" style="background:none;border:none;padding:4px 6px;min-height:24px;color:var(--g-dark);font-weight:700;font-size:var(--fs-xs);font-family:inherit;text-decoration:underline;cursor:pointer;">'
+          + '</span><span><button data-lina-einblick="' + (_an ? '1' : '0') + '" onclick="gsLinaEinblickSchalten()" style="background:none;border:none;padding:4px 6px;min-height:24px;color:var(--g-dark);font-weight:700;font-size:var(--fs-xs);font-family:inherit;text-decoration:underline;cursor:pointer;">'
           + escHtml(_an ? _gsSatz('Ausschalten') : _gsSatz('Einschalten')) + '</button>'
           + _gsLinaProfilKnopf('var(--fs-xs)') + '</span></div>';   // L1
       })() : '')
