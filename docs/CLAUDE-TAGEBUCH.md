@@ -1773,6 +1773,14 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > (`_gsLinaBehauptet`), und die Karte sagt selbst, dass noch nichts geändert ist. Gemessen an 72 fremden Paaren: 59, davon 21 nur über die Bitte; die Verben der Bitte
 > habe ich nach diesen Paaren ergänzt. Von 134 richtigen Antworten bekam keine den Satz, ausser vier, die eine Karte nennen. (`sensor_check` „Lina 35“, 59 Gegenproben.)
 >
+> **Eine Regel, die den TEIL einer Pflanze meint, misst man an Alltagsfragen, nicht an Giftfragen** (25.12.2026, brett aac3959c). „Rhabarberblätter in den
+> Salat? — Ja, ungiftig“ blieb still, weil die ART zu Recht als essbar geführt ist. Die erste Fassung von `_gsLinaTeilWarnung` war an meinen eigenen Paaren
+> fehlerfrei; die Gegenprüfung schrieb 259 richtige Alltagsantworten („Brich die Keime aus“, „Muss ich Kartoffeln schälen? — Nein“, „Meine Tomatenblätter
+> rollen sich, kann ich die Tomaten essen?“), und 67 warnten falsch. Danach 5. Drei Ursachen: ein Wort zum Zubereiten in der Frage galt als Frage nach
+> dem Giftteil; ein Blatt als Krankheitszeichen galt als Frage nach dem Essen; bis zu sechs freie Wörter zwischen Pflanze und Blatt machten aus
+> „mint leaves with rhubarb“ ein Rhabarberblatt. Und eine zweite Warnung ersetzt keine erste: im Scan-Chat stand schon der allgemeine Satz
+> „nur nach Prüfung“, und der sagte nichts über das Blatt. (`sensor_check` „Lina 36“.)
+>
 > **Und was eine Karte ZEIGT, muss beim Tipp noch stimmen** (Prüfung des Koordinators zu #359, drei MITTEL-Funde). Drei
 > Lehren, die über die Karte hinausgehen:
 > - **Ein Schreiber nach Id, eine Anzeige nach Name und Ort — dazwischen liegt Zeit.** Eine liegen gelassene Karte „Tomate aus

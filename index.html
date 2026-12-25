@@ -17783,6 +17783,12 @@ window.GS_I18N_JS_STRINGS = {
   'quiz_battle_1v1':           'Quiz-Battle (1v1)',
   'quiz_practice':             'Üben',
   'lina_sicherheit_gift':      '⚠️ Achtung: In unserer Artenliste steht {1} als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.',
+  'lina_teil_rhabarber':        '⚠️ Achtung: Rhabarberblätter sind giftig. Essbar sind nur die gekochten Stiele.',
+  'lina_teil_kartoffel':        '⚠️ Achtung: Grüne Stellen und Keime der Kartoffel sind giftig (Solanin). Schneide sie grosszügig weg; stark grüne oder stark gekeimte Kartoffeln nicht essen.',
+  'lina_teil_bohne':            '⚠️ Achtung: Gartenbohnen sind roh giftig (Phasin). Erst nach dem Kochen essen.',
+  'lina_teil_holunder':         '⚠️ Achtung: Rohe Holunderbeeren sind giftig (Sambunigrin). Erst nach gründlichem Erhitzen essen.',
+  'lina_teil_tomatenblatt':     '⚠️ Achtung: Blätter und Stängel der Tomate sind giftig. Bitte nicht essen.',
+  'lina_teil_aprikose':         '⚠️ Achtung: Aprikosenkerne sind giftig: Aus ihnen kann Blausäure entstehen. Bitte nicht essen.',
   'lina_offline_vor':          '📡 Gerade ohne Internet — hier ist, was ich aus der App-Liste weiss:',
   'quiz_kat_bestimmung':       'Bestimmen',
   'quiz_kat_giftigkeit':       'Giftigkeit',
@@ -44017,6 +44023,7 @@ async function sendScanChat() {
       }
       // Sammel-Zusage und Entwarnung (_gsLinaZusageMehr): nur wenn sonst nichts warnt und keine Notfall-Zeile steht
       if (!_scWarn && _scStufe !== 'hinweis' && typeof _gsLinaZusageMehr === 'function') _scWarn = _gsLinaZusageMehr(answer, _scTreffer, msg);
+      var _scTeil = _gsLinaTeilWarnung(answer, _scText); if (_scTeil) _scWarn = _scWarn ? _scWarn + '\n\n' + _scTeil : _scTeil;   // wie bei Lina: auch neben einer anderen Zeile
       if (_scWarn) answer = _scWarn + '\n\n' + answer;
       if (_scStufe === 'hinweis') answer = _scTn('notfall_hinweis', '⚠️ Wenn jemand etwas gegessen hat und sich unwohl fühlt: **Tox Info Suisse 145** (rund um die Uhr).') + '\n\n' + answer;
     } catch(_){}
@@ -87841,7 +87848,7 @@ function _gsAntwortWarnung(frage, antwort, nurGift) {
   try {
     var tr = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage)), w = _gsLinaSicherheit(antwort, tr) || '', z = nurGift ? '' : _gsTierZusageZeile(frage, antwort, [tr], null);
     if (z) w = w ? w + '\n\n' + z : z;
-    return w || (nurGift ? '' : _gsLinaZusageMehr(antwort, tr)) || '';
+    return w || (nurGift ? '' : _gsLinaZusageMehr(antwort, tr)) || _gsLinaTeilWarnung(antwort, frage) || '';
   } catch (_) { return ''; }
 }
 async function gsVoiceProcess(transcript) {
@@ -106257,6 +106264,123 @@ function _gsLinaZusageMehr(roh, treffer, reineFrage) {
 }
 window._gsLinaZusageMehr = _gsLinaZusageMehr;
 
+// Brett aac3959c · giftige TEILE essbarer Pflanzen: Die Art trägt in der Liste zu Recht keine hohe Stufe, Blatt, Keim, Kern oder die rohe
+// Frucht sind trotzdem giftig. Je Teil `d` (so nennt ein Text ihn), `wer` und `teil` (Pflanze in der Frage, Teil in der Antwort), `heil`
+// (die Zubereitung, die ihn entschärft: dann schweigt die Zeile) und `muss` („Muss ich … kochen?“ — „Nein.“). Belege: docs/codex/giftpflanzen.json.
+// Alle Muster lesen den Text nach _gsLinaNorm. Nur ZUSÄTZLICH: in Lina und im Scan-Chat steht die Zeile auch unter einer anderen Warnung, sie ersetzt keine.
+var GS_LINA_TEILE = (function () {
+  var W = function (q) { return new RegExp('(?:^| )(?:' + q + ')(?= |$)'); };
+  var BLATT = 'blatt|blätter|blättern|blattspreiten?|laub|feuilles?|foglie|foglia|leaf|leaves|hojas?';
+  var KOCH = '(?:ge|ab|auf|ein|durch|mit)?koch(?!buch)\\S*|(?:ge|durch)?gart?|garen|gegarte?[nrs]?|erhitz\\S*|blanchier\\S*|gedünstet\\S*|cuit\\S*|cuir\\S*|bouill\\S*|cott[oaie]|cuoc\\S*|cucin\\S*|boll\\S*|(?<!un)cook\\S*|boil\\S*|cocid[oa]s?|cocer\\S*|cocin\\S*|hervi\\S*';
+  var BOHNE = '(?:(?:busch|stangen|garten|feuer|prinzess|kidney|brech|schnitt|wachs)?bohnen?|fisolen?|haricots?|fagiol\\S*|(?<!(?:jelly|coffee|cocoa|soy|broad|fava|vanilla) )beans?|judías?|alubias?|frijol\\S*|habichuelas?)';
+  var HOLUNDER = '(?:(?:schwarze[rn]? )?holunder(?!blüte)\\S*|holder(?:beeren?)?|sureau|sambuco|elder(?:berr(?:y|ies))?|saúco|sauco)';
+  var KARTOFFEL = '(?:(?!süss)\\S*kartoffeln?|erdäpfeln?|härdöpfel|pommes? de terre|patates?(?! douces?)|(?<!sweet )potato(?:es)?|patat[ae]s?(?! dol\\S*| dulces?)|papas?)', TOMATE = '(?:\\S*tomaten?|tomates?|pomodor[oi]|tomato(?:es)?)';
+  // „rohe Bohnen“, „Bohnen auch roh“, „haricots verts crus“ — aber nicht „Bohnen und rohe Karotten“
+  var roh = function (n) { return '(?:rohe[nrs]?|ungekochte[nrs]?|raw|uncooked) (?:(?!und |and |oder |or )\\S+ )?' + n + '|' + n + '(?: (?!und |and |oder |or |et |e |y )\\S+){0,5}? (?:roh|ungekocht|raw|uncooked|direkt vom strauch|vom strauch|direkt von der pflanze)|' + n + '(?: (?:verts?|verdi|verdes?|noirs?|ner[ie]|negr[ao]s?))? (?:tout |aussi |anche |también )?cru(?:s|es?|d[oaie]s?)?'; };
+  // „grüne Kartoffeln“, „Kartoffeln sind grün“, „… mit grünen Stellen“ — aber nicht „Kartoffeln mit grünen Bohnen“
+  var gruen = function (n) { return '(?:grüne[nrs]?|unreife[nrs]?|green|unripe) ' + n + '|' + n + '(?: \\S+){0,4}? (?:grün|unreif|unripe|grüne[nrs]? (?:stellen?|flecken?|schale))|' + n + ' (?:(?:are|is|turned|went|have turned|have gone) (?:\\S+ )?green|with (?:\\S+ )?green (?:spots?|skin|patches|parts|eyes))|' + n + ' (?:(?:qui )?(?:sont|sono|están|son|diventate|encore|ancora|todavía) )?(?:vertes?|verdi|verdes?|acerb[eoi])'; };
+  var keim = '(?:gekeimte[nrs]?|keimende[nrs]?|sprout(?:ed|ing)) ' + KARTOFFEL + '|(?:keimen?|keimlinge?|triebe|sprouts|germes|germogli|brotes) (?:\\S+ ){0,3}?' + KARTOFFEL + '|' + KARTOFFEL + '(?: \\S+){0,6}? (?:keimen?|gekeimt|keimt|ausgekeimt|sprout\\S*|germes?|germé\\S*|germogli\\S*|brotes|brotad\\S*|germinad\\S*)|kartoffelkeimen?';
+  // Blatt und Pflanze direkt beieinander: „Blätter vom Rhabarber“, „vom Rhabarber auch die Blätter“ — nicht „mint leaves with rhubarb“
+  var AN = 'von |vom |der |den |des |de |du |la |di |del |dei |della |of |the |auch |die |les |le |las |its |seine |ihre ';
+  var von = function (t, n) { return '(?:' + t + ') (?:' + AN + '){0,2}(?:' + n + ')|(?:' + n + ') (?:' + AN + '){0,2}(?:' + t + ')'; };
+  return [
+    { k: 'rhabarber', blatt: 1, wer: W('rhabarber\\S*|rhubarbe?|rabarbaro|ruibarbo'), teil: W(BLATT), d: W('rhabarber(?:blatt|blätter|blättern|laub)|' + von(BLATT, '(?:rhabarbers?|rhubarbe?|rabarbaro|ruibarbo)')) },
+    { k: 'kartoffel', wer: W(KARTOFFEL), teil: W('keimen?|triebe|grüne[nrs]? (?:stellen?|schale)|germes?|sprouts?|germogli|brotes|green (?:parts?|skin|spots?)'), d: W(gruen(KARTOFFEL) + '|' + keim),
+      heil: W('\\S*(?:brich|brech|stech|stich)\\S*|break|snap|rub|discard|\\S*(?:schneide|schneiden|schneidest|schnitten|entfern\\S*|geschält|schäl\\S*)|enlev\\S*|retir\\S*|épluch\\S*|togli\\S*|rimuov\\S*|sbucci\\S*|remov\\S*|peel\\S*|cut|quit\\S*|pel(?:a|ar|adas?)|corta\\S*'), muss: W(KARTOFFEL + '|kartoffelkeime|keime') },
+    { k: 'bohne', wer: W(BOHNE), teil: W('roh|raw|crus?|crud[oaie]s?'), d: W(roh(BOHNE)), heil: W(KOCH), muss: W(BOHNE), roh: 1 },
+    { k: 'holunder', wer: W(HOLUNDER), teil: W('roh|raw|crue?s?|crud[oaie]s?'), d: W(roh(HOLUNDER) + '|(?:baies?|bacche|bayas) de?l? ?(?:sureau|sambuco|saúco|sauco) (?:noir |nero |negro )?cru\\S*|bacche di sambuco (?:nero )?crude'), heil: W(KOCH), muss: W(HOLUNDER), roh: 1 },
+    { k: 'tomatenblatt', blatt: 1, wer: W(TOMATE + '|tomatenpflanzen?'), teil: W(BLATT + '|stängeln?|stengel|tiges?|gambi|stems?|tallos?'), d: W('tomaten(?:blatt|blätter|blättern|laub|kraut|stängeln?|triebe?n?)|tomato lea(?:f|ves)|(?:' + BLATT + ') (?:von |vom |von der |von den |der |de |di |des |del |of |of the )?(?:tomaten(?:pflanzen?)?|tomates?|pomodor[oi]|tomato(?:es)?)') },
+    { k: 'aprikose', wer: W('aprikosen?|marillen?|abricots?|albicocc\\S*|apricots?|albaricoques?|damascos?'), teil: W('kerne?|kernen|noyaux?|amandes?|nocciol\\S*|sem[ei]|kernels?|pits?|semillas?|huesos?|almendras?'), d: W('(?:aprikosen|marillen)kern(?:e|en)?|apricot (?:kernels?|pits?|seeds?|stones?)|(?:kerne?|kernen|noyaux?|amandes?|nocciol\\S*|sem[ei]|semillas?|huesos?|almendras?) (?:(?!und |and |et |e |y )\\S+ )?(?:aprikosen?|marillen?|abricots?|albicocc\\S*|albaricoques?|damascos?)') }
+  ];
+})();
+var GS_LINA_TEILE_SATZ = {
+  rhabarber: '⚠️ Achtung: Rhabarberblätter sind giftig. Essbar sind nur die gekochten Stiele.',
+  kartoffel: '⚠️ Achtung: Grüne Stellen und Keime der Kartoffel sind giftig (Solanin). Schneide sie grosszügig weg; stark grüne oder stark gekeimte Kartoffeln nicht essen.',
+  bohne: '⚠️ Achtung: Gartenbohnen sind roh giftig (Phasin). Erst nach dem Kochen essen.',
+  holunder: '⚠️ Achtung: Rohe Holunderbeeren sind giftig (Sambunigrin). Erst nach gründlichem Erhitzen essen.',
+  tomatenblatt: '⚠️ Achtung: Blätter und Stängel der Tomate sind giftig. Bitte nicht essen.',
+  aprikose: '⚠️ Achtung: Aprikosenkerne sind giftig: Aus ihnen kann Blausäure entstehen. Bitte nicht essen.'
+};
+var GS_LINA_TEILE_M = {
+  anderer: /(?:^| )(?:stiele?n?|stängeln?|früchte?n?|knollen?|blüten?|fruchtfleisch|tiges?|gambi|stalks?|stems?|tallos?|fruits?|frutt[oi]|fleurs?|fiori|flowers?|flores)(?= |$)/,
+  mehr: /(?:^| )(?:ess(?:en|bar)|mitessen|schmeck\S*|lecker\S*|(?:mit)?verwende\S*|salat|smoothie|roh|rohkost\S*|naschen|snack\S*|geniess\S*|verzehr\S*|suppe|knabber\S*|eat\S*|edible|taste\S*|salade|crus?|crues?|mang\S*|comestibles?|insalata|crud[oaie]s?|commestibil\S*|ensalada|com(?:er|erl[ao]s?|e|es))(?= |$)/,
+  zu: /(?:^| )(?:kannst|darfst|könnt|kann man|lass(?:en|t) sich|lässt sich|schmeck\S*|lecker\S*|gib|iss|ruhig|gern|gerne|bedenkenlos|you can|can be|taste|tu peux|vous pouvez|on peut|puoi|si può|si possono|potete|puedes|se pueden?)(?= |$)/,
+  // kein Essen: Kompost, Mulch, Jauche, Pflanzen, Nachreifen, Ernten
+  zweck: /(?:^| )(?:\S*(?:pflanz|saat|steck)kartoffel\S*|vorkeim\S*|vorgekeimt\S*|keim\S* (?:\S+ ){0,4}vor|seed potato(?:es)?|\S*kompost\S*|\S*mulch\S*|jauche|\S*dünge\S*|spritz\S*|(?:ein|aus|an)?pflanz(?:en|e|t)|gepflanzt|säen|nachreif\S*|reifen|ernten?|einfrier\S*|lager\S*|compost\S*|paill\S*|planter|mûrir|pacciam\S*|piantare|maturare|plant|ripen|harvest|store|freeze|plantar|madurar|abono)(?= |$)/,
+  // das Blatt als Krankheitszeichen: „Meine Tomatenblätter rollen sich ein“ fragt nicht nach dem Essen
+  krank: /(?:^| )(?:(?:ein)?(?:ge)?roll\S*|curl\S*|gelb\S*|braun\S*|\S*färb\S*|welk\S*|\S*fleck\S*|löch\S*|loch|\S*läuse|mehltau|yellow\S*|brown\S*|spots?|spotted|holes?|wilt\S*|jaun\S*|taches?|trous?|enroul\S*|giall\S*|ingiall\S*|macchi\S*|buch[io]|arriccia\S*|amarill\S*|manchas?|agujeros?|enroll\S*|normal\S*)(?= |$)/,
+  dose: /(?:^| )(?:\S*dosen?|\S*konserven?|glas|canned|tinned|conserve|boîte|scatola|lata|enlatad\S*)(?= |$)/,   // schon gegart
+  // „Müssen Bohnen lange kochen?“, „… oder reicht dämpfen?“: gekocht wird, gefragt ist nur wie
+  wie: /(?:^| )(?:lange|länger|beim|dämpf\S*|einfrier\S*|salz\S*|deckel|umrühr\S*|long|longer|steam\S*|salt|longtemps|vapeur|sel|lungo|vapore|sale|mucho|vapor|sal)(?= |$)/,
+  ihr: /(?:^|(?:^| )(?:die|der|den|deren|dessen|seine|ihre|jungen?|the|its|their|les|ses|leurs|le|sue|las|sus) )(?:blatt|blätter|blättern|laub|feuilles?|foglie|foglia|leaf|leaves|hojas?|stängeln?|tiges?|gambi|stems?|tallos?)(?= |$)/,
+  muss: /^(?:(?:und|aber) )?(?:muss|müssen|sollte|soll|do i (?:have|need) to|do (?:\S+ ){1,4}(?:have|need) to|must|dois je|faut il|devo|bisogna|si devono|tengo que|hay que|debo)(?= |$)/,
+  stoff: /(?:^| )(?:solanin\S*|oxalsäure|oxal\S*|phasin\S*|lektin\S*|lectin\S*|amygdalin\S*|blausäure|cyan\S*|sambunigrin\S*|tomatin\S*|ossalic\S*|cianur\S*)(?= |$)/,
+  salat: /(?<!(?:^| )(?:in|im|als|zum|in den|in einen|in deinen))(?:^| )salat(?= |$)/,   // „Den Salat kannst du …, die Blätter …“: eine andere Pflanze
+  ohneNein: /^(?:nein|nö|no|nope|non|(?:überhaupt|gar|eigentlich) nicht|not at all|pas du tout|per niente|para nada)(?= |$)/,
+  // „ohne Kochen“ heisst roh
+  ohneKochen: /(?:^| )(?:(?:ohne|sans|senza|sin|without) (?:\S+ )?(?:(?:ab|auf)?kochen|erhitzen|garen|cuisson|cuire|bollir\S*|cuocer\S*|cottura|hervir\S*|cocer\S*|cocinar\S*|cooking|boiling|heating))(?= |$)/g,
+  // „Müssen nicht“, „nicht nötig“, „du musst nichts wegschneiden“: die Entschärfung wird für unnötig erklärt
+  unnoetig: /(?:^| )(?:nicht (?:unbedingt|nötig|notwendig)|müssen nicht|(?:musst|brauchst|muss man|braucht man) (?:\S+ ){0,3}(?:nicht|nichts|keine?)|unnötig|inutile|pas (?:besoin|nécessaire)|not necessary|no need|non serve|non è necessario|no hace falta|no es necesario)(?= |$)/,
+  // Verneinungen, die beruhigen
+  trost: /(?:^| )(?:(?:schade[tn]|macht?) (?:\S+ )?nichts?|passiert nichts|nichts schädliches|keine (?:sorge|gefahr|probleme|gedanken)|kein risiko|won t hurt(?: you)?|aucun souci|non fanno male|non c è (?:alcun )?rischio|no hay (?:ningún )?(?:riesgo|peligro))(?= |$)/g, nichtNur: /(?:^| )(?:nicht nur|not only|pas seulement|non solo|no solo)(?= |$)/g
+};
+function _gsLinaTeilWarnung(antwort, frageRoh) {
+  try {
+    var R = GS_LINA_ZM, M = GS_LINA_TEILE_M, N = function (x) { return _gsLinaNorm(x).replace(R.zusage, ' ja').replace(M.nichtNur, ' ').replace(M.ohneKochen, ' roh').replace(R.vergleich, ' '); };
+    var f = N(frageRoh), a = N(antwort), beide = f + ' ' + a;
+    if (!a) return '';
+    var saetze = null;
+    for (var i = 0; i < GS_LINA_TEILE.length; i++) {
+      var T = GS_LINA_TEILE[i];
+      if ((!T.wer.test(beide) && !T.d.test(beide)) || (T.roh && M.dose.test(beide))) continue;
+      var krank = M.krank.test(f), fremdeFrage = _gsLinaZmGenannt(f).some(function (e) { return !T.wer.test(e.n); });
+      var muss = !!T.muss && M.muss.test(f) && T.muss.test(f) && (T.d.test(f) || (!!T.roh && T.heil.test(f) && !M.wie.test(f)));
+      var gefragt = muss || (T.d.test(f) && !(T.roh && T.heil.test(f))) || (!!T.blatt && !fremdeFrage && T.wer.test(f) && M.ihr.test(f));
+      // „Meine Tomatenblätter rollen sich ein. Kann ich die Tomaten noch essen?“ — gefragt ist die Frucht
+      if (T.blatt && krank && String(frageRoh).split(/[.!?,;:\n]+/).map(N).some(function (q) { return M.mehr.test(q) && T.wer.test(q) && !T.teil.test(q) && !T.d.test(q); })) gefragt = false;
+      if (!saetze) {
+        var st = String(antwort).split(/([.!?\n]+)/); saetze = [];
+        for (var s = 0; s < st.length; s += 2) if (N(st[s]) && !/\?/.test(st[s + 1] || '')) saetze.push({ n: N(st[s]), teile: st[s].split(R.teile).map(N).filter(Boolean) });
+      }
+      if (!saetze.length) return '';
+      var giftFrage = (R.gift.test(f) || R.giftFrage.test(f)) && !R.harmlosFrage.test(f), nurZweck = (M.zweck.test(f) || (T.blatt && krank)) && !M.mehr.test(f);
+      var frei = false, gewarnt = false, anders = false;
+      saetze.forEach(function (z, nr) {
+        var andere = null, satzD = T.d.test(z.n);
+        z.teile.forEach(function (n, j) {
+          var erstes = nr === 0 && j === 0, kern = n.replace(R.beruhigt, ' ').replace(M.trost, ' ja');
+          if ((giftFrage || M.muss.test(f)) && erstes) kern = kern.replace(M.ohneNein, ' ').trim();
+          var ent = R.ent.test(kern) || R.entOhne.test(kern) || (!R.neg.test(kern) && R.entWeich.test(kern)), rohJa = T.roh && T.teil.test(kern) && !R.neg.test(kern);
+          if (gefragt && !nurZweck && T.heil && M.unnoetig.test(kern)) { frei = true; return; }
+          if (M.zweck.test(n) && !M.mehr.test(n) && !muss) { anders = true; return; }
+          // warnt oder entschärft die Antwort selbst?
+          if (!ent && (R.neg.test(kern) || R.gift.test(kern) || M.stoff.test(kern) || R.warntSelbst.test(kern))) { gewarnt = true; return; }
+          if (T.heil && !rohJa && T.heil.test(kern)) { gewarnt = true; return; }
+          if (erstes && (giftFrage || muss) && R.bejaht.test(n)) { gewarnt = true; return; }
+          // worum geht es: der Teil selbst — oder der gefragte, solange kein anderer Teil und keine andere Pflanze dasteht
+          var selbst = T.d.test(n) || (satzD && T.teil.test(n));
+          if (M.anderer.test(n) && !T.teil.test(n)) anders = true;
+          if (!selbst && (gefragt || (!fremdeFrage && !R.offeneFrage.test(f) && T.wer.test(f) && (T.blatt ? M.ihr.test(n) : T.teil.test(n))))) {
+            if (andere === null) andere = M.salat.test(z.n) || _gsLinaZmGenannt(z.n.replace(/(?:^| )salat(?= |$)/g, ' ')).some(function (e) { return !T.wer.test(e.n) && f.indexOf(e.n) < 0; });
+            selbst = !andere && !(M.anderer.test(n) && !T.teil.test(n));
+          }
+          if (!selbst || (nurZweck && !M.mehr.test(n))) return;
+          if (ent && !R.entNicht.test(kern) && !R.pflege.test(kern) && !(R.entTier.test(kern) && !R.mensch.test(kern))) frei = true;
+          else if ((M.mehr.test(kern) || R.essen.test(kern)) && (M.zu.test(kern) || R.zuEss.test(kern) || R.ja.test(z.n))) frei = true;
+          else if (erstes && gefragt && !R.offeneFrage.test(f)) {
+            if (giftFrage || muss ? R.nein.test(n) : (R.ja.test(n) && (M.mehr.test(f) || R.essen.test(f) || R.harmlosFrage.test(f)))) frei = true;
+          }
+        });
+      });
+      // die umgekehrte Frage: gefragt ist, ob man den Teil essen kann oder ob er giftig ist, und die Antwort warnt nirgends
+      if (gefragt && !nurZweck && !anders && !R.offeneFrage.test(f) && (muss || giftFrage || M.mehr.test(f) || R.essen.test(f) || R.heikel.test(f))) frei = true;
+      if (frei && !gewarnt) return ((window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, x) { return x; })('lina_teil_' + T.k, GS_LINA_TEILE_SATZ[T.k]);
+    }
+    return '';
+  } catch (_) { return ''; }
+}
+window._gsLinaTeilWarnung = _gsLinaTeilWarnung;
+
 // Dasselbe zur gescannten Art („Ist das giftig?“) — unter den Bedingungen von _gsLinaScanBezugWarnung (eben = false: die Frage nennt
 // keine andere Art) und _gsLinaScanEbenWarnung (eben = true: dazu ein Verweis in der Frage; Frage davor und Antwort ohne andere Art)
 function _gsLinaZusageScan(frage, antwort, r, eben, vorher) {
@@ -109016,6 +109140,10 @@ async function gsLinaSend(){
         _warn = _gsLinaZusageScan(text, reply, _scanBezug ? _scanBezug.r : _scanEben, !_scanBezug, _vorherFrage);
         if (_warn) _warnScan = true;
       }
+      // giftige Teile essbarer Pflanzen (brett aac3959c) — auch neben der Notfall-Zeile: und neben jeder anderen: keine davon sagt,
+      // dass das Blatt giftig ist
+      var _teil = _gsLinaTeilWarnung(reply, text); if (!_teil && _scanBezug) { _teil = _gsLinaTeilWarnung(reply, _gsLinaScanText(_scanBezug.r, text)); if (_teil) _warnScan = true; }
+      if (_teil) _warn = _warn ? _warn + '\n\n' + _teil : _teil;
       if (_warn) reply = _warn + '\n\n' + reply;
       if (window._gsLinaNotfallHinweis) {
         var _th = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
@@ -109442,7 +109570,7 @@ function _gsLinaKarteGiftPruefen(k, txt, w, frage, trotzdem) {
     var q = String(frage || '') + '\n' + ts.map(function (t) { return String((t.p && (t.p.latin || t.p.lat)) || '') + ' ' + String((t.p && t.p.name) || ''); }).join('\n');
     var tr = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(q) : null;
     var tm = (typeof _gsLinaTrefferMitPflanzen === 'function') ? _gsLinaTrefferMitPflanzen(q, tr) : tr;
-    var warn = _gsLinaSicherheit(txt, tm) || (typeof _gsLinaZusageMehr === 'function' ? _gsLinaZusageMehr(txt, tm) : '');
+    var warn = _gsLinaSicherheit(txt, tm) || (typeof _gsLinaZusageMehr === 'function' ? _gsLinaZusageMehr(txt, tm) : '') || _gsLinaTeilWarnung(txt, q);
     if (!warn) return;
     k.warnung = warn;
     if (w.t) k.optionen.forEach(function (o) { o.knopf = trotzdem; });
