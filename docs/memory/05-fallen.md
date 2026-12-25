@@ -696,3 +696,6 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **24.12.2026 (v33.165)** Die App fragte in den ersten vier Sekunden viermal nach dem Standort, dreimal davon hinter dem Startbild, auch auf dem Anmeldebildschirm und beim Start im
   Scanner. Ein „Blockieren“ dort gilt fuer immer. Regel: eine Berechtigung wird erst gefragt, wenn die Person sieht, wofuer, und der Knopf danach fuehrt an einen Ort, an dem es
   auch ohne sie weitergeht. Und: „der Bildschirm ist aktiv“ heisst nicht „die Person sieht ihn“ (`_gsStartseiteZuSehen`: Startbild, Anmeldung, Tour).
+- **24.12.2026 (v33.166)** Nach „Zweites Foto“ ging das alte Foto drei Minuten lang mit dem naechsten mit, auch nach einem Umweg ueber die Startseite und bei einer ganz anderen
+  Pflanze. Gesagt hat das nur ein Hinweis von dreieinhalb Sekunden. Regel: Ein Zustand, der die NAECHSTE Handlung veraendert, steht auf dem Bildschirm, solange er gilt, und
+  Anzeige und Wirkung lesen dieselbe Rechnung. Und wer eine Liste leert, zeichnet ihre Anzeige neu (die Vorschaubilder standen nach dem Abmelden noch da).
