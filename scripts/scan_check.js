@@ -6439,7 +6439,7 @@ const FAELLE = [
       const hist = () => JSON.parse(localStorage.getItem('gs_scan_history') || '[]');
       let gefragt = 0;
       try {
-        window.gsScanPersistToCloud = () => Promise.resolve(true);
+        let kennung = ''; window.gsScanPersistToCloud = (r) => { kennung = kennung || String(r._scanId || ''); return Promise.resolve(true); };
         localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null;
         showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 62, edible: true, toxic: false, toxicity: 0, description: 'x',
           alternatives: [{ name: 'Maiglöckchen', latin: 'Convallaria majalis', confidence: 30 }] });
@@ -6451,7 +6451,7 @@ const FAELLE = [
         if (!gsStore.get('gs_sb_uid', null)) gsStore.set('gs_sb_uid', 'pruef-uid');
         window.sbFetch = async () => { gefragt++; return { data: [
           // die Zeile der ERSTEN Bestimmung, 40 s spaeter angelegt (nach dem Foto-Upload)
-          { created_at: new Date(ts + 40000).toISOString(), species_name: 'Bärlauch', species_latin: 'Allium ursinum', category: 'wildpflanze', confidence: 62, toxicity: 0, edible: true, thumb: 'https://beispiel.invalid/foto.jpg', context: {} },
+          { created_at: new Date(ts + 40000).toISOString(), species_name: 'Bärlauch', species_latin: 'Allium ursinum', category: 'wildpflanze', confidence: 62, toxicity: 0, edible: true, thumb: 'https://beispiel.invalid/foto.jpg', context: { scan_id: kennung } },
           // ein ANDERER Bärlauch-Scan von gestern
           { created_at: new Date(ts - 86400000).toISOString(), species_name: 'Bärlauch', species_latin: 'Allium ursinum', category: 'wildpflanze', confidence: 91, toxicity: 0, edible: true, thumb: '', context: {} },
         ], error: null }; };
@@ -8059,7 +8059,7 @@ const FAELLE = [
         const r = K.karte('Zzz Rätselkraut'); if (r) { r.el.click(); await K.warte(60); const s = document.getElementById('scan-detail-modal'); if (!s || s.textContent.indexOf('Zzz Rätselkraut') < 0) f.push('eine Art ausserhalb der Liste öffnet ihren Scan nicht'); else s.remove(); }
         // Umschalter: der Verlauf nennt dieselbe Zahl der Arten und zeigt weiter jeden Scan
         document.getElementById('gs-vf-verlauf').click(); const st = document.getElementById('scan-history-stats');
-        if (!/(^|\D)4 Arten/.test(st.textContent)) f.push('Verlauf: „' + st.textContent.trim().slice(0, 60) + '“ statt 4 Arten'); if (document.querySelectorAll('#scan-history-list [data-uid]').length !== 8) f.push('der Verlauf zeigt ' + document.querySelectorAll('#scan-history-list [data-uid]').length + ' statt 8 Zeilen');
+        if (!/(^|\D)4 Arten/.test(st.textContent)) f.push('Verlauf: „' + st.textContent.trim().slice(0, 60) + '“ statt 4 Arten'); if (document.querySelectorAll('#scan-history-list [data-uid]').length !== 7) f.push('der Verlauf zeigt ' + document.querySelectorAll('#scan-history-list [data-uid]').length + ' statt 7 Zeilen (der Eintrag der gelernten Art „Zzz Neukraut“ gehört zu ihrem Scan)');
         // Bestand von früher: In der Ablage steht nur der botanische Name. Die Karte nennt die Art deutsch; was die Liste nicht kennt, bekommt keine
         K.lege([], ['Urtica dioica', 'Zzzus nullus'], []); K.auf(); const alt = K.karten().map((k) => k.name + ' / ' + k.lat).join('|'); if (!/^[^|]*brennnessel \/ Urtica dioica[^|]*$/i.test(alt)) f.push('früher bestätigte Art: „' + alt + '“'); document.getElementById('gs-vf-verlauf').click();
         if (document.getElementById('gs-vf-verlauf').getAttribute('aria-pressed') !== 'true' || document.getElementById('gs-vf-kartei').getAttribute('aria-pressed') !== 'false') f.push('der Umschalter nennt die falsche Ansicht');
@@ -8896,6 +8896,7 @@ const FAELLE = [
       vorbehaltIrgend: (k) => k.zeilen.some((z) => /führt die Art, aber nicht|gilt für die Art/.test(z.t)),
     };
   });
+  await p.evaluate(require('./_scan_weg.js').helfer); FAELLE.push(...require('./_scan_weg.js').faelle);   // GL…: „Gelöscht heisst gelöscht“ (v33.173)
   for (const f of FAELLE) {
     let r;
     if (await p.evaluate(() => { __saat.zurueck(); return __saat.fehlt(); })) { kaputt++; console.log('  !!   Aufbau: Vor „' + f.name.slice(0, 60) + '“ fehlen die Beispieldaten'); }
@@ -9412,7 +9413,7 @@ const FAELLE = [
       });
       if (ziehungen < 9) f.push('nur ' + ziehungen + ' Ziehungen gefunden — die Suche greift nicht mehr');
       const HAKEN = [['gsSyncUserDataOnLogin', "gsEigeneArtenLaden('anmelden')"], ['gsClearUserDataKeys', "gsEigeneArtenLaden('abmelden'"], ['gsArtenNachgeladen', "gsEigeneArtenLaden('nachgeladen')"],
-        ['gsSnapshotRestore', "gsEigeneArtenLaden('wiederhergestellt')"], ['gsScanHistDelete', "gsEigeneArtenLaden('geloescht')"], ['gsScanHistDeleteAll', "gsEigeneArtenLaden('geloescht')"]];
+        ['gsSnapshotRestore', "gsEigeneArtenLaden('wiederhergestellt')"], ['_gsScanLokalWeg', "gsEigeneArtenLaden('geloescht')"], ['_gsScanAlleLokalWeg', "gsEigeneArtenLaden('geloescht')"]];
       HAKEN.forEach(([w, s]) => {
         const r = fn(w);
         if (!r || r.indexOf(s) < 0) f.push(w + ' ruft ' + s + ' nicht');
