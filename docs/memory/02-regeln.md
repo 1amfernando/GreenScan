@@ -221,8 +221,9 @@ Tagebuch in `CLAUDE.md`.
     Fotos ohne Metadaten (`_gsBildOhneMeta` an den Toren `gsUploadImage` /
     `gsUploadPhotoToBucket` und in `callVisionAI`; nicht lesbar = nicht
     hochladen), ein Ort an Dritte nur gerundet (`_gsOrtGrob`, ~1 km — gerundet
-    wird die ADRESSE der Anfrage, nicht der gespeicherte Wert; eine Ausnahme mit
-    Absicht: die Darf-ich-hier-Ampel fragt swisstopo ungerundet, nur auf Knopfdruck), an die KI auf ~100 m
+    wird die ADRESSE der Anfrage, nicht der gespeicherte Wert; Ausnahme mit
+    Absicht: die Darf-ich-hier-Ampel fragt swisstopo ungerundet, nur auf Knopfdruck; ebenso die
+    Tour-Hoehen, ohne Anfang und Ende, nur in der Schweiz und nur, wenn die Tour dort nicht noch einmal vorbeikommt: `_gsTrackSchutz`), an die KI auf ~100 m
     (`gsBuildScanContext`, `gsRunGardenScan`; der Satz in „Mein Standort“ sagt es, E31 misst ihn), ein oeffentlicher
     Name nie aus der E-Mail (`_gsOeffentlicherName`). Ein neuer externer Host
     steht in `scripts/sicherheit/97_empfaenger.js` UND in beiden

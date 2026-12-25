@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-24-53bee238",
+  "art": "frage",
+  "datum": "2026-12-24",
+  "zeit": "23:41:49",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.165",
+  "titel": "Darf eine Tour ihre genaue Strecke auf Knopfdruck an swisstopo schicken, um genaue Höhen zu bekommen?",
+  "an": "fernando",
+  "haengt_daran": "GS_TOUR_SWISSTOPO_AKTIV in index.html. Heute aus: kein Knopf, keine Anfrage. Empfehlung: Ja, wie bei Darf ich hier sammeln — nur auf Knopfdruck, mit Satz daneben, ohne Konto-Daten. Bei Ja: Schalter an und je ein Satz in privacy.html und in der Erklärung in der App (Wortlaut in docs/status/2026-12-24-pd.md)."
+}

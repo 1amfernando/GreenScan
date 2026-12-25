@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-1efc70ae",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "18:17:03",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.171",
+  "titel": "Touren: sechs kleine Funde der Gegenlese von PR 476, nicht in v33.171 behoben",
+  "vorschlag": "Je Fund einzeln nachmessen; H7 gehört in den Satz zu den Kartenbildern, V8 ins Paket Gift-Teile Erkennung 2.",
+  "beleg": [
+    "Gegenlese der Koordination, docs/koordination/2026-12-25-pr476-gegenlese.md auf claude/quirky-ritchie-7fkc3f, je vom Widerleger nachgestellt: allg-4 (ts/end als Text zeigt Invalid Date), allg-5 (Profil-Text widerspricht den Zahlen bei einer Tour ohne Strecke), allg-6 (Live-Zahl und gespeicherte Tour rechnen mit verschiedenen Eingaben), allg-7 (Abmelden verwirft eine laufende Aufzeichnung ohne Speichern), H6 (bis 900 Punkte gehen hin, 600 ist nur nb_points), H7 (die Tour-Ansicht lädt beim Öffnen swisstopo-Kacheln über die ganze Tour). Dazu V8: je Antwort höchstens EINE Zeile zu einem giftigen Teil (_gsLinaTeilWarnung gibt beim ersten Treffer zurück)."
+  ],
+  "stichworte": [
+    "touren",
+    "tracking",
+    "gift-teile"
+  ]
+}

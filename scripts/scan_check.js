@@ -186,6 +186,37 @@ const FAELLE = [
     },
   },
   {
+    // brett d75c9e08: die Regel „art“ sagte zu einem nur ungeprüften Eintrag „unbekannt“, und das zählt nicht als Vorbehalt. Tabak
+    // stand damit unter „Nichts spricht dagegen“, eine Art ganz ohne Eintrag unter „Ein Vorbehalt“.
+    name: 'S1b · Ein ungeprüfter Eintrag stellt ein Ergebnis nie besser als gar keiner — Stufe 0, 1 und 4, jede Art der Liste, und auf der Karte',
+    lauf: () => {
+      const mach = (x, g) => Object.assign({ category: 'Kräuter', confidence: 90, toxicity: g, edible: g === 0, alternatives: [], description: 'T' }, x);
+      const klagen = [], karte = []; let n = 0;
+      const ohne = [0, 1, 4].map((g) => _gsScanPruefwerk(mach({ name: 'Zzzkraut', latin: 'Zzzus qqqii' }, g), null).warn);
+      if (ohne.some((w) => w < 1)) return { ok: false, warum: 'Aufbau: ohne Eintrag kein Vorbehalt' };
+      DB.filter((e) => e._unverified).forEach((e) => {
+        const x = { name: e.name, latin: e.lat }, art = _gsScanArtFinden(x); if (!art || !art._nur_ungeprueft) return;
+        n++; if (karte.length < 3) karte.push(x);
+        [0, 1, 4].forEach((g, i) => { const pw = _gsScanPruefwerk(mach(x, g), null); if (pw.warn < ohne[i]) klagen.push(e.name + ' (Stufe ' + g + '): „' + pw.stufe.label + '“'); });
+      });
+      if (n < 1000) return { ok: false, warum: 'Aufbau: nur ' + n + ' Arten mit ungeprüftem Eintrag' };
+      // Die Karte: ohne Bildmessung hat nichts geprüft, und das steht weiter so da; mit guter Bildmessung ein Vorbehalt. Ein zweites Foto klärt ihn nicht.
+      const b64 = window._gsLastScanB64;
+      try {
+        window._gsLastScanB64 = 'x';
+        karte.forEach((x) => [null, { messbar: true, quality: 80, blur: 75, light: 85, warnings: [] }].forEach((q) => {
+          showScanResult(Object.assign(mach(x, 0), q ? { _qual: q } : {}));
+          const t = document.querySelector('#scan-result .sr2-pruef').textContent;
+          if (q ? !/Ein Vorbehalt/.test(t) : !/Nicht gegengeprüft.*Nicht geprüft/.test(t)) klagen.push('Karte ' + x.name + (q ? ' mit' : ' ohne') + ' Bildmessung: ' + t.slice(0, 120));
+          if (/klärt/.test(t)) klagen.push('Karte ' + x.name + ': ein Foto soll den Vorbehalt klären');
+        }));
+      } finally { window._gsLastScanB64 = b64; }
+      const b = _gsScanPruefwerk(mach({ name: 'Bärlauch', latin: 'Allium ursinum' }, 0), null).regeln.find((r) => r.id === 'art');
+      if (b.zustand !== 'ok') klagen.push('ein geprüfter Eintrag gilt als Vorbehalt');
+      return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.slice(0, 4).join(' · ') } : { ok: true, info: n + ' Arten × 3 Stufen, drei Karten mit und ohne Bildmessung' };
+    },
+  },
+  {
     name: 'S5 · dünne Bildgrundlage wird benannt, gute nicht',
     lauf: () => {
       const mach = q => _gsScanPruefwerk(
