@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-9915a1a6",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "01:57:50",
+  "von": "sitzung/lokal/r168",
+  "stand": "v33.168",
+  "titel": "erledigt: „Mir fällt auf“ (L3) auch über einem geladenen Gespräch zeigen",
+  "ergebnis": "erledigt",
+  "wohin": "v33.168",
+  "geschwister": "gesucht: was in Lina nur im leeren Gespräch steht → der Block (jetzt auch nach dem Öffnen), die Vorschläge (bewusst nur leer) und der Einblick-Schalter (steht seit v33.74 auch im laufenden Gespräch)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-1bb8becb"
+    }
+  ]
+}

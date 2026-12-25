@@ -166,3 +166,11 @@ dem gerenderten HTML gelesen) · `sensor_check` (Messwerte, Alarme, Lina-Kalende
 Zeilen) · `contrast_check` öffnet das Kalender-Fenster · `wiring_check` die
 Zugänge. Der Wetter-Cache im Seed liegt RELATIV zur gestellten Uhr, sonst
 „Stand vor 8'000 h" und `ftag < heute` verschluckt den Frost.
+
+## Nur der Tag ist bekannt (v33.72, erweitert v33.168)
+
+Ein Eintrag ohne Uhrzeit — eine Ernte mit Datum, ein nachgetragenes „gestern gegossen", ein Termin von Lina — traegt **12:00:00.000 UTC**. Zwei am selben Tag
+liegen Millisekunden auseinander, denn eine gemeinsame Zeit waere eine gemeinsame Id. `_gsNurDatum(ts)` erkennt die Form, `_gsEintragUhr(ts)` gibt die Uhrzeit
+eines Eintrags oder `null`. Wer die Zeit eines Eintrags ZEIGT oder mit ihr rechnet, fragt eine der beiden: der Kalender, der Pflegeverlauf, die
+Pflanzen-Stimme (`_gsStimmeWann(ts, true)`, nur fuers Giessen) und `gsGiessBestaetigung` (ohne Uhrzeit nicht pruefbar) tun es. Ein MESSWERT um 12:00 UTC hat
+eine Uhrzeit: Wetterwerte kommen zur vollen Stunde. *(sensor_check „Lina 34", datum_check T5)*
