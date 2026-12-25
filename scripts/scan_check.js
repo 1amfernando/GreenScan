@@ -186,6 +186,27 @@ const FAELLE = [
     },
   },
   {
+    // brett d75c9e08: die Regel „art“ sagte zu einem nur ungeprüften Eintrag „unbekannt“, und das zählt nicht als Vorbehalt. Tabak
+    // stand damit unter „Nichts spricht dagegen“, eine Art ganz ohne Eintrag unter „Ein Vorbehalt“.
+    name: 'S1b · Ein ungeprüfter Eintrag stellt ein Ergebnis nie besser als gar keiner — Stufe 0, 1 und 4, jede Art der Liste, und auf der Karte',
+    lauf: () => {
+      const mach = (x, g) => Object.assign({ category: 'Kräuter', confidence: 90, toxicity: g, edible: g === 0, alternatives: [], description: 'T' }, x);
+      const klagen = [], karte = []; let n = 0;
+      const ohne = [0, 1, 4].map((g) => _gsScanPruefwerk(mach({ name: 'Zzzkraut', latin: 'Zzzus qqqii' }, g), null).warn);
+      if (ohne.some((w) => w < 1)) return { ok: false, warum: 'Aufbau: ohne Eintrag kein Vorbehalt' };
+      DB.filter((e) => e._unverified).forEach((e) => {
+        const x = { name: e.name, latin: e.lat }, art = _gsScanArtFinden(x); if (!art || !art._nur_ungeprueft) return;
+        n++; if (karte.length < 3) karte.push(x);
+        [0, 1, 4].forEach((g, i) => { const pw = _gsScanPruefwerk(mach(x, g), null); if (pw.warn < ohne[i]) klagen.push(e.name + ' (Stufe ' + g + '): „' + pw.stufe.label + '“'); });
+      });
+      if (n < 1000) return { ok: false, warum: 'Aufbau: nur ' + n + ' Arten mit ungeprüftem Eintrag' };
+      karte.forEach((x) => { showScanResult(mach(x, 0)); const t = document.querySelector('#scan-result .sr2-pruef').textContent; if (!/Vorbehalt/.test(t) || /Nichts spricht dagegen|kein Vorbehalt/.test(t)) klagen.push('Karte ' + x.name + ': ' + t.slice(0, 120)); });
+      const b = _gsScanPruefwerk(mach({ name: 'Bärlauch', latin: 'Allium ursinum' }, 0), null).regeln.find((r) => r.id === 'art');
+      if (b.zustand !== 'ok') klagen.push('ein geprüfter Eintrag gilt als Vorbehalt');
+      return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.slice(0, 4).join(' · ') } : { ok: true, info: n + ' Arten × 3 Stufen, drei Karten' };
+    },
+  },
+  {
     name: 'S5 · dünne Bildgrundlage wird benannt, gute nicht',
     lauf: () => {
       const mach = q => _gsScanPruefwerk(

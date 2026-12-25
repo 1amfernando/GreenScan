@@ -41573,7 +41573,7 @@ function _gsScanPruefwerk(res, qual) {
     } else if (db) {
       regel('art', 'ok', db.bookRef ? _gsSatzZwei('In unserer Artenliste vorhanden (Buch {1}).', _e(db.bookRef)) : _gsSatzZwei('In unserer Artenliste vorhanden.'));
     } else if (nurUngeprueft) {
-      regel('art', 'unbekannt', _gsSatzZwei('Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.'));
+      regel('art', 'warn', _gsSatzZwei('Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.'));
     } else {
       regel('art', 'warn', _gsSaetze(_gsSatzZwei('Steht in keiner unserer {1} Arten.', gsTsd(gsArtenZahlen().arten)), _gsSatzZwei('Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.')));
     }
@@ -41815,7 +41815,7 @@ function _gsScanPruefwerk(res, qual) {
     // Dieselbe Klasse wie v33.36 („Keine Daten" ist nicht „keine Gefahr"),
     // nur lauter — dort war es Stille, hier eine aktive Zusage.
     //
-    // Mit geladener Liste ist dieser Zustand NICHT erreichbar: S1 liefert
+    // Mit geladener Liste ist dieser Zustand NICHT erreichbar (seit brett d75c9e08 auch bei einem ungeprüften Eintrag): S1 liefert
     // immer `ok` oder `warn` (gemessen an sieben Ergebnisformen, darunter
     // „gar nichts erkannt" und „Name ohne Binomen"). Er gehoert also genau
     // dem Fehler, den kein Pruefstand vor der Auslieferung sieht — dem auf
