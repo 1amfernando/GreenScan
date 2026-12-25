@@ -129,7 +129,7 @@ async function texte(bau) {
   fall('AT6 · Kein Wort über Essbarkeit, Gift oder Heilwirkung, in keiner Sprache', !tabu.length, tabu.slice(0, 12).join(' · '));
   const KONTROLLE = { de: /Pilzkontrolle/, fr: /contrôler/, it: /controllare/, en: /inspected/, es: /punto de control/ }, wort = T.k_pilz_hinweis || {};
   const ohne = SPRACHEN.filter(l => !KONTROLLE[l].test(wort[l] || '')); const doppelt = S.filter(x => x.reihe === 'pilz' && /Pilzkontrolle/.test(de(x.satz) + de(x.mehr))).map(x => x.id);
-  fall('AT7 · Der Satz „Ein Modell ersetzt keine Bestimmung“ nennt in jeder Sprache die Kontrolle, und keine Pilz-Ansicht wiederholt ihn (dass er dasteht, misst AT20)', !ohne.length && !doppelt.length, [ohne.join(' '), doppelt.join(' ')].filter(Boolean).join(' · doppelt: '));
+  fall('AT7 · Der Satz „Ein Modell ersetzt keine Bestimmung“ nennt in jeder Sprache die Kontrolle, und keine Pilz-Ansicht wiederholt ihn (dass er ganz dasteht, misst AT68)', !ohne.length && !doppelt.length, [ohne.join(' '), doppelt.join(' ')].filter(Boolean).join(' · doppelt: '));
   const w = [], von = Object.fromEntries(S.map(x => [x.id, x]));
   for (const id of PLAN) if (!von[id]) w.push('fehlt: ' + id);
   for (const x of S) { if (!x.quellen.length) w.push(x.id + ' ohne Quelle'); if (x.eltern && !von[x.eltern]) w.push(x.id + ': Eltern ' + x.eltern + ' gibt es nicht'); if (x.eltern && von[x.eltern] && von[x.eltern].breite <= x.breite) w.push(x.id + ' ist nicht kleiner als ' + x.eltern); if (!['pflanze', 'pilz'].includes(x.reihe)) w.push(x.id + ': Reihe ' + x.reihe); }
@@ -196,10 +196,10 @@ async function eineSzene(id) {
     });
     for (const x of t) { if (!x.sicht || x.blass) f.push('Teil ' + x.id + ' ist angewählt nicht zu sehen'); if (!x.frei) f.push('Teil ' + x.id + ' liegt nicht frei (' + x.x + '|' + x.y + ')'); if (!x.nameDrin) f.push('Teil ' + x.id + ': Name ragt hinaus'); if (x.inhalt.anteil < 6 || x.inhalt.toene < 5) f.push('Teil ' + x.id + ': fast leeres Bild ' + JSON.stringify(x.inhalt)); if (x.blattHoch > 52) f.push('Teil ' + x.id + ': Blatt ' + x.blattHoch + ' % hoch'); if (x.fehler) f.push('Teil ' + x.id + ': Fehler'); }
     if (t.length < 4) f.push('nur ' + t.length + ' Teile');
-    // Auf dem kleinsten Bildschirm: das Blatt passt, und bei einem Pilz steht der Hinweis ohne Schieben da
+    // Auf dem kleinsten Bildschirm bleibt das Blatt klein genug. Dass kein Satz gekürzt ist und der Hinweis bei einem Pilz ganz dasteht, misst AT68 auf elf Bildschirmen
     await s.setViewportSize({ width: 320, height: 568 });
     const k = await s.evaluate(async () => {
-      const aus = []; for (const sp of ['de', 'fr', 'es']) { await window.__oeffne({ _fest: { stufe: 0, dpr: 0.3 }, sprache: sp }); window.GSAtelier._still(1); await new Promise(r => setTimeout(r, 60)); const h = document.querySelector('.ga-hinweis'), b = document.querySelector('.ga-blatt').getBoundingClientRect(), x = h.getBoundingClientRect(), tx = h.parentNode.getBoundingClientRect(); aus.push([sp, h.hidden ? null : x.height > 10 && x.bottom <= tx.bottom + 1 && x.top >= tx.top - 1, Math.round(b.height / innerHeight * 100)]); window.GSAtelier.schliessen(); } return aus; });
+      const aus = []; for (const sp of ['de', 'fr', 'es']) { await window.__oeffne({ _fest: { stufe: 0, dpr: 0.3 }, sprache: sp }); window.GSAtelier._still(1); await new Promise(r => setTimeout(r, 60)); const b = document.querySelector('.ga-blatt').getBoundingClientRect(); aus.push([sp, Math.round(b.height / innerHeight * 100)]); window.GSAtelier.schliessen(); } return aus; });
     // Jeder Regler und jeder Stoff ist zu erreichen: ganz im Bild oder durch Schieben SEINER Zeile, gross genug, keiner über einem anderen; höchstens zwei Zeilen
     for (const [w, h] of [[412, 780], [360, 640], [320, 568]]) {
       await s.setViewportSize({ width: w, height: h });
@@ -214,7 +214,7 @@ async function eineSzene(id) {
         return aus; });
       g.slice(0, 4).forEach(x => f.push(w + ' px ' + x));
     }
-    const pilz = ['pilz', 'lamelle', 'myzel'].includes(id); for (const [sp, da, hoch] of k) { if (pilz && da !== true) f.push(sp + ' 320 px: der Hinweis zur Bestimmung steht nicht ganz da'); if (!pilz && da !== null) f.push(sp + ': Hinweis an einer Pflanze'); if (hoch > 52) f.push(sp + ' 320 px: Blatt ' + hoch + ' %'); }
+    for (const [sp, hoch] of k) if (hoch > 52) f.push(sp + ' 320 px: Blatt ' + hoch + ' %');
     aus.zeile = mass.map((m, i) => 'Stufe ' + i + ' ' + m.dreiecke + '/' + m.aufrufe).join(' · ') + ' · Rechnen ' + mass[2].rz + ' ms · neu je Bild ' + mass[2].neu + ' B · Bau ' + mass[2].bau + ' ms · ' + t.length + ' Teile · Regler ' + r.regler.map(x => x[0] + '=' + x[1] + ' ' + x[2] + '%').join(' ') + ' · Stoffe ' + r.stoffe.map(x => x[0] + (x[3] ? ' ' + x[2] + '/' + x[3] + ' ' + x[4] : '')).join(' ');
   } catch (e) { f.push('Prüfung abgebrochen: ' + e.message.split('\n')[0]); }
   await schliess(s); return { f, aus };

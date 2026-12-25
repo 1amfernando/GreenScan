@@ -741,6 +741,9 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Folge regelt (Bildrate, Antwortzeit), misst zuerst, ob er selbst die Ursache ist, hier die Kosten EINES Bildes. Sonst dreht er an einem Knopf, der nichts bewirkt, bis zum Anschlag.
 - **25.12.2026 (v33.170)** Ein Ordner unter `/assets/` ist nach der Auslieferung ein Jahr lang unveraenderlich. Regel: die gegnerische Pruefung gehoert VOR die erste Auslieferung einer Version, nicht danach; hier fand sie zehn
   Stellen; neun sind behoben und werden gemessen, die zehnte (Zurueck-Geste vom Bildschirmrand auf dem iPhone) laesst sich nicht abstellen.
+- **25.12.2026 (v33.170)** Der Satz zur Pilzkontrolle fehlte auf Telefonen von 601 bis rund 680 px Hoehe: Er stand in einem Kasten mit fester Hoehe, der innen rollt, und das sieht niemand. Der Fall dazu hiess „kein Text
+  abgeschnitten“ und mass nur die BREITE, ein zweiter mass nur EINEN Schirm. Regel: wer „nichts ist abgeschnitten“ behauptet, misst Breite und Hoehe (`scrollHeight` gegen `clientHeight`) auf den Hoehen, die Browser mit
+  eingeblendeter Leiste haben (600 bis 700 px), und was unbedingt dastehen muss, wohnt ausserhalb des rollenden Kastens.
 - **25.12.2026 (v33.170)** Ein Escape schloss die Rueckfrage UND das Fenster darunter: Beide Zuhoerer sahen denselben Druck. Regel: wer eine Taste verarbeitet, ruft `preventDefault()`, und wer nach ihm kommt, fragt `defaultPrevented`.
 - **25.12.2026 (v33.169)** Eine Zeile war hier 44 px hoch und in der CI 58: Der Browser dort zeichnet Schrift 1 bis 3 % breiter, und der Umbruch hing an 6 px. Nachstellen: Chromium mit `--font-render-hinting=full`.
   Regel: ein Mass, das an wenigen Pixeln haengt, haengt am Geraet; die Anordnung aendern, nicht die Grenze, und den Fall mit breiterer Schrift messen.

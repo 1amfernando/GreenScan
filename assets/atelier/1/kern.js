@@ -213,7 +213,8 @@
     '.ga-sag{z-index:5;position:absolute;left:50%;transform:translate(-50%,-8px);width:max-content;max-width:min(88vw,420px);padding:9px 14px;border-radius:14px;background:rgba(7,16,13,.94);border:1px solid rgba(255,255,255,.16);font-size:14px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;-webkit-user-select:text;user-select:text}',
     '.ga-sag.ga-an{opacity:1;transform:translate(-50%,0)}',
     /* Blatt unten */
-    '.ga-blatt{z-index:3;position:absolute;left:0;right:0;bottom:0;max-height:50%;display:flex;flex-direction:column;pointer-events:none;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px))}',
+    '.ga-blatt{z-index:3;position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 150px);display:flex;flex-direction:column;pointer-events:none;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px))}',
+    '.ga-blatt.ga-offen{max-height:max(50%,376px)}',
     '.ga-blatt>*{pointer-events:auto;position:relative}',
     '.ga-blatt::before{content:"";position:absolute;left:0;right:0;top:-18px;bottom:0;background:linear-gradient(180deg,rgba(4,10,8,0) 0,rgba(4,10,8,.62) 46px,rgba(4,10,8,.8) 100%);pointer-events:none}',
     '.ga-reihe{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex:0 0 auto;margin:0 -8px;padding:0 6px;align-items:center}',
@@ -243,10 +244,14 @@
     '.ga-zeile:empty{display:none}',
     '.ga-titel{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;font-size:21px;line-height:1.15;margin:0 0 4px;-webkit-user-select:text;user-select:text}',
     '.ga-text{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-user-select:text;user-select:text;scrollbar-width:thin}',
+    '.ga-text.ga-weiter,.ga-text.ga-davor{--o:0px;--u:0px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--o),#000 calc(100% - var(--u)),transparent);mask-image:linear-gradient(180deg,transparent,#000 var(--o),#000 calc(100% - var(--u)),transparent)}',
+    '.ga-text.ga-weiter{--u:26px}.ga-text.ga-davor{--o:18px}',
     '.ga-satz{margin:0;font-size:15px;color:#e6ede4}',
     '.ga-mehr{margin:6px 0 0;font-size:14px;color:#cdd8cf}',
     '.ga-hinweis{margin:8px 0 0;padding-left:9px;border-left:3px solid #e0a83f;font-size:13px;line-height:1.35;color:#e6ede4}',
-    '.ga-mehr[hidden],.ga-hinweis[hidden]{display:none}',
+    /* In der Karte steht er in der Fusszeile, rechts vom Knopf: Dort wird nichts geschoben und nichts gekuerzt, auf keiner Hoehe */
+    '.ga-fuss .ga-hinweis{order:1;flex:1 1 0;min-width:0;margin:0;-webkit-user-select:text;user-select:text}',
+    '.ga-mehr[hidden]{display:none}',
     '.ga-fuss{flex:0 0 auto;display:flex;gap:8px;align-items:center;margin-top:8px;min-height:44px}',
     '.ga-fuss:empty{display:none}',
     '.ga-knopf{min-height:44px;padding:0 16px;border-radius:22px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}',
@@ -292,9 +297,10 @@
     /* Der Titel der Ansicht steht auch auf einem schmalen Telefon ganz da (fuenfzehn Titel, fuenf Sprachen, ab 320 px) */
     '@media (max-width:380px){.ga-kopftitel{padding:0 2px}.ga-ktitel{font-size:17px}}',
     '@media (max-width:345px){.ga-ktitel{font-size:15.5px}}',
-    '@media (min-width:820px){.ga-blatt{left:16px;right:auto;bottom:8px;width:400px;max-height:62%}.ga-blatt::before{display:none}.ga-ktitel{font-size:22px}.ga-titel{font-size:24px}.ga-name{font-size:14px}}',
-    '@media (max-height:600px){.ga-blatt .ga-chip{min-height:40px}.ga-blatt .ga-chip>span{height:32px}.ga-karte{padding:9px 12px 9px}.ga-titel{font-size:19px;margin-bottom:2px}.ga-satz{font-size:14px}.ga-fuss{margin-top:6px}.ga-gruppe input[type=range]{height:40px}.ga-reihe.ga-regler{display:flex;flex-wrap:nowrap}.ga-reihe.ga-regler .ga-gruppe{flex:0 0 auto;width:max-content;margin-right:8px}.ga-reihe.ga-regler .ga-zug{width:210px}.ga-reihe[hidden]{display:none}}',
-    '@media (max-height:430px){.ga-blatt{left:env(safe-area-inset-left,0px);right:auto;width:min(60vw,400px);max-height:78%}}',
+    '@media (min-width:820px){.ga-blatt{left:16px;right:auto;bottom:8px;width:400px;max-height:calc(100% - 72px)}.ga-blatt.ga-offen{max-height:max(62%,300px)}.ga-blatt::before{display:none}.ga-ktitel{font-size:22px}.ga-titel{font-size:24px}.ga-name{font-size:14px}}',
+    '@media (max-height:700px){.ga-blatt .ga-chip{min-height:40px}.ga-blatt .ga-chip>span{height:32px}.ga-karte{padding:9px 12px 9px}.ga-titel{font-size:19px;margin-bottom:2px}.ga-satz{font-size:14px}.ga-fuss{margin-top:6px}.ga-gruppe input[type=range]{height:40px}.ga-reihe.ga-regler{display:flex;flex-wrap:nowrap}.ga-reihe.ga-regler .ga-gruppe{flex:0 0 auto;width:max-content;margin-right:8px}.ga-reihe.ga-regler .ga-zug{width:210px}.ga-reihe[hidden]{display:none}}',
+    '@media (max-height:700px) and (max-width:819px){.ga-blatt.ga-offen{max-height:max(50%,300px)}}',
+    '@media (max-height:430px){.ga-blatt{left:env(safe-area-inset-left,0px);right:auto;width:min(60vw,400px)}.ga-blatt,.ga-blatt.ga-offen{max-height:calc(100% - 60px - env(safe-area-inset-top,0px))}}',
     '@media (prefers-reduced-motion:reduce){#gs-atelier,#gs-atelier *{transition:none!important}}'
   ].join('\n');
 
@@ -409,11 +415,12 @@
     d.regler = el('div', 'ga-reihe ga-regler'); d.regler.setAttribute('role', 'group'); d.regler.setAttribute('aria-label', t('k_einstellen'));
     d.karte = el('div', 'ga-karte');
     d.zeile = el('p', 'ga-zeile'); d.titel = el('h2', 'ga-titel'); d.text = el('div', 'ga-text'); d.text.tabIndex = -1;
-    d.satz = el('p', 'ga-satz'); d.mehr = el('p', 'ga-mehr'); d.mehr.hidden = true; d.text.appendChild(d.satz); d.hinweis = el('p', 'ga-hinweis'); d.hinweis.hidden = true; d.text.appendChild(d.hinweis); d.text.appendChild(d.mehr);
+    d.satz = el('p', 'ga-satz'); d.mehr = el('p', 'ga-mehr'); d.mehr.hidden = true; d.text.appendChild(d.satz); d.text.appendChild(d.mehr); d.hinweis = el('p', 'ga-hinweis');
     d.fuss = el('div', 'ga-fuss');
     d.karte.appendChild(d.zeile); d.karte.appendChild(d.titel); d.karte.appendChild(d.text); d.karte.appendChild(d.fuss);
     d.blatt.appendChild(d.stoffe); d.blatt.appendChild(d.regler); d.blatt.appendChild(d.karte);
     [d.stoffe, d.regler].forEach(function (r) { an(r, 'scroll', function () { reihenrand(r); }, { passive: true }); });
+    an(d.text, 'scroll', textrand, { passive: true });
     /* Menue */
     d.menue = el('div', 'ga-menue'); d.menue.setAttribute('role', 'dialog'); d.menue.setAttribute('aria-label', t('k_menue'));
     var mk = el('div', 'ga-mkopf');
@@ -710,6 +717,7 @@
   }
   /** Liegt rechts in der Reihe noch etwas, verblasst ihr Rand. */
   function reihenrand(r) { r.classList.toggle('ga-weiter', !r.hidden && r.scrollWidth - r.clientWidth - r.scrollLeft > 6); }
+  function textrand() { var x = Z.dom.text; x.classList.toggle('ga-weiter', x.scrollHeight - x.clientHeight - x.scrollTop > 3); x.classList.toggle('ga-davor', x.scrollTop > 3); }
   function baueStoffe(inst) {
     var d = Z.dom.stoffe, liste = inst.ret.stoffe || [], i;
     while (d.firstChild) d.removeChild(d.firstChild);
@@ -795,9 +803,9 @@
   function zeigeKarte() {
     var d = Z.dom, inst = Z.inst, p = Z.teil, m = Z.modus;
     if (!inst) return;
-    leereFuss(); d.mehr.hidden = true; d.text.scrollTop = 0;
+    leereFuss(); d.mehr.hidden = true; d.blatt.classList.remove('ga-offen'); d.text.scrollTop = 0;
     /* Bei jedem Pilz steht im Ueberblick, was das Modell nicht kann — im Kern, damit es keine Szene vergisst */
-    d.hinweis.hidden = !!(p || m || inst.def.reihe !== 'pilz'); if (!d.hinweis.hidden) d.hinweis.textContent = t('k_pilz_hinweis');
+    if (!p && !m && inst.def.reihe === 'pilz') { d.hinweis.textContent = t('k_pilz_hinweis'); d.fuss.appendChild(d.hinweis); }
     if (m && m.art === 'reise') { karteReise(); Z.massNeu = true; return; }
     if (m && m.art === 'finde') { karteFinde(); Z.massNeu = true; return; }
     var mehrText = '';
@@ -814,7 +822,7 @@
     if (p) { var ub = knopf(t('k_ueberblick'), 'ga-neben ga-kurz', function () { waehle(null); }, 'zurueck'); ub.setAttribute('aria-label', t('k_ueberblick')); d.fuss.appendChild(ub); }
     if (mehrText) {
       var mb = knopf(t('k_mehr'), 'ga-neben', function () {
-        d.mehr.hidden = !d.mehr.hidden; mb.setAttribute('aria-expanded', d.mehr.hidden ? 'false' : 'true');
+        d.mehr.hidden = !d.mehr.hidden; d.blatt.classList.toggle('ga-offen', !d.mehr.hidden); mb.setAttribute('aria-expanded', d.mehr.hidden ? 'false' : 'true');
         mb.firstChild.textContent = t(d.mehr.hidden ? 'k_mehr' : 'k_weniger'); if (!d.mehr.hidden) d.text.scrollTop = d.satz.offsetHeight; Z.massNeu = true;
       });
       mb.setAttribute('aria-expanded', 'false'); d.fuss.appendChild(mb);
@@ -1081,7 +1089,7 @@
       m.text.style.display = eng && i % 2 ? 'none' : '';
     }
     d.sag.style.top = (kopf + 6) + 'px';
-    reihenrand(d.stoffe); reihenrand(d.regler);
+    reihenrand(d.stoffe); reihenrand(d.regler); textrand();
     for (i = 0; Z.inst && i < Z.inst.teile.length; i++) nameMass(Z.inst.teile[i]);
     Z.massNeu = false; Z.legeNeu = true;
   }

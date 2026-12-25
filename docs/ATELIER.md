@@ -134,7 +134,8 @@ GSAtelier.texte({ bi_titel: { de: 'Im Blatt', fr: 'Dans la feuille', it: 'Dentro
 - `titel` höchstens 28 Zeichen, `satz` ein bis zwei kurze Sätze (höchstens 170 Zeichen), `mehr` höchstens drei Sätze.
 - Einfache Wörter, Fachwort dahinter in Klammern: „Blattgrünkörper (Chloroplast)".
 - **Nur gesichertes Lehrbuchwissen.** Zahlen nur, wo sie allgemein gelten, mit „rund". Nichts über Essbarkeit, Gift oder Heilwirkung, auch nicht als Verneinung. Bei Pilzen zeigt der **Kern** im Überblick
-  jeder Szene den Hinweis, dass ein Modell keine Bestimmung ersetzt (`k_pilz_hinweis`); die Szene schreibt ihn nicht selbst.
+  jeder Szene den Hinweis, dass ein Modell keine Bestimmung ersetzt (`k_pilz_hinweis`); die Szene schreibt ihn nicht selbst. Er steht in der **Fusszeile** neben „Mehr dazu", nie im rollenden Text: Dort
+  fehlte sein zweiter Satz auf Telefonen von 601 bis rund 680 px Höhe (je nach Breite und Sprache), also oft mit eingeblendeter Browserleiste. Gefunden von der Koordination vor der Auslieferung.
 - Sauerstoff richtig: Er entsteht, wenn Wasser gespalten wird (nicht aus CO₂), wandert von selbst nach aussen (Diffusion) und verlässt das Blatt durch die
   Spaltöffnungen. Einen Teil verbraucht die Pflanze selbst (Atmung), nachts nimmt sie welchen auf. Stamm und Wurzeln bekommen ihn über Korkporen
   (Lentizellen) und Bodenluft, nicht über die Leitungsbahnen vom Blatt.
@@ -154,6 +155,10 @@ Ein Finger dreht, zwei Finger zoomen und schieben, Doppeltipp geht näher. Punkt
 Namen. Unten ein Blatt mit Titel, Satz und „Hineingehen". Links die Massstab-Leiste. Oben Schliessen, Titel, Menü (Namen, Bewegung und Drehen an/aus, Reisen,
 Finde das Teil, alle Teile als Liste, Quellen). Tasten: Pfeile drehen, `+` `−` zoomen, `Esc` geht eine Stufe zurück und schliesst am Ende.
 Ohne WebGL erscheint die Liste aller Teile mit ihren Texten.
+
+**Kein Satz ist gekürzt, auf keiner Höhe** (AT68). Das geschlossene Blatt wächst mit seinem Text und lässt der Bühne mindestens 90 px, auch mit grosser Schrift. Begrenzt ist nur der aufgeklappte Text (`.ga-offen`); geht
+er weiter, verblasst die Kante, hinter der er weitergeht. Bis 700 px Höhe gilt die knappe Anordnung (eine Zeile Regler), sonst nähme das Blatt mehr als die Hälfte. Quer auf einem kleinen Telefon (unter 340 px Höhe) passt
+nicht jeder Satz; dort zeigt es die Kante. Vorher schnitt eine feste Grenze von 50 % ab, und niemand sah, dass etwas fehlt.
 
 **Wer „weniger Bewegung" eingestellt hat, sieht ein ruhendes Bild:** nichts fliesst, nichts dreht, Schnitte statt Flüge. Der Inhalt bleibt: Teile, Texte, Stoffe und Regler wirken wie sonst, und jede Änderung steht sofort.
 Dafür hält der Kern die Uhr der Ansicht an (`Z.bewegt`, `Z.pause`) und ruft `bild()` nur nach einer Änderung: vierzig Schritte zu 0,1 s auf einmal (`Z.setze`), dann ist jeder Übergang am Ziel. Der Schalter „Bewegung" im Menü

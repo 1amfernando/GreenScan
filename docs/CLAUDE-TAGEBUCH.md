@@ -774,8 +774,12 @@ Alles ist gerechnet (Three.js r128, kein Bild, kein Modell von aussen) und wird 
 16. **Eine Bildrate ist keine Last.** Im Stromsparmodus zeigt ein iPhone 30 Bilder statt 60, auch wenn jedes längst fertig ist. Der Regler hielt das für Überlastung und machte das Bild in zwanzig Sekunden unscharf, bis ganz unten,
     und nichts half. Jetzt misst er zuerst, was EIN Bild kostet (`bildkosten`: zeichnen und warten, bis die Grafik fertig ist), und wird nur gröber, wenn das zu viel ist (AT62). Gefunden hat es eine gegnerische Prüfung durch ein zweites Modell.
     Und die Messung kostet selbst ein Bild: Ganz unten, wo nichts mehr gröber werden kann, misst er nur noch alle 30 Sekunden. Die erste Fassung mass dort alle drei Sekunden weiter, ein Ruck im Takt, ausgerechnet auf schwachen Telefonen.
+17. **Ein Kasten mit fester Höhe, der innen rollt, schneidet ab, ohne dass es jemand sieht.** Das Blatt unten durfte halb so hoch sein wie der Schirm; was nicht passte, rollte ohne Zeichen weg. Auf Telefonen von 601 bis
+    rund 680 px Höhe fehlte so „Gesammelte Pilze gehören in die Pilzkontrolle“, und auf 360 × 640 waren 231 von 380 gemessenen Karten um eine bis zwei Zeilen kürzer. Der Prüfstand war grün: AT35 hiess „kein Text
+    abgeschnitten“ und mass nur die Breite, AT20 mass den Hinweis auf EINEM Schirm. Gefunden hat es die Koordination vor dem Merge. Jetzt wächst das geschlossene Blatt mit seinem Text, der Hinweis wohnt in der Fusszeile
+    neben „Mehr dazu“, und AT68 misst jede Karte auf elf Schirmen in fünf Sprachen, den Hinweis Zeile für Zeile mit dem Finger. **Ein Fall trägt den Namen dessen, was er misst.**
 
-Prüfstand: `atelier_check`. 106 Gegenproben, jede einzeln rot. Nicht gemessen: ein echtes Telefon (Bildrate, Wärme), Safari.
+Prüfstand: `atelier_check`. 120 Gegenproben, jede einzeln rot. Nicht gemessen: ein echtes Telefon (Bildrate, Wärme), Safari.
 
 ## 7.1 · Optische Änderungen überprüfen (seit v31.30)
 
