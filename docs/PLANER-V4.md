@@ -99,11 +99,31 @@ dessen Verluste zusammen grösser sind als sein Gewinn (für frühere Ernte höc
 (`gsBeetKlein`, derselbe Pinsel wie der Beetplan), die Liste darunter alle sechs mit ihrem Grund. Übernehmen schreibt den
 Schwerpunkt in die Angaben (`extra`), Rückgängig stellt Plan und Angaben zurück. Kilo kommen aus `_gsPlanKg`, Monate aus `_gsPlanMonate`.
 
+### 4.3 · Umstellen im Beetplan (`gsBeetHeben`)
+
+Knopf auf der Karte einer Kultur. Sie lässt sich ziehen oder durch Antippen des Platzes umstellen, die Nachbarn rücken mit; „Übernehmen“ geht durch `gsP4Versetzt`.
+Freier Platz ist in einem gerechneten Plan selten, darum ist ein Beet in `_gsBeetUmlegen` eine Reihe von Abschnitten, geschnitten dort, wo keine Kultur im Weg liegt: umreihen, sonst tauschen,
+zwischen zwei Beeten tauschen die kleinsten Gruppen, deren Längen in beide Beete passen. Nichts wird kleiner, nichts überlappt, Bestand bleibt stehen. Gemessen in rechteckigen Gärten: jeder Wechsel geht
+(vor dem Gruppentausch 128 von 272); in L und Kreis nicht jeder, dann steht ein Grund da. `_gsBeetLage` rechnet je Kultur die Sonnenstunden und die guten und schlechten Paare,
+`_gsBeetUrteil` nennt den Unterschied zum Plan vor dem Umstellen. ▲ und ▼ im Bild sind dieselbe Rechnung für jeden Tausch.
+
+### 4.4 · Pflanz-Begleiter (`gsPflanzhilfe`)
+
+Beete abstecken, dann jede Kultur nach Datum, Reihe für Reihe: Schnur und Pflanzlöcher in Zentimetern ab dem Beetrand, eng gesäte Reihen als Rille. Die Löcher kommen aus `_gsRaster`, derselben Rechnung, aus der
+Beetplan und Simulation die Pflanzen zeichnen. „Ich stehe gegenüber“ spiegelt Bild und Zahlen. Die Haken liegen unter `<Plan>#hilfe`; ist alles einer Kultur im Boden, ist auch ihr Schritt in „Umsetzen“ abgehakt.
+Balkon und Hochbeet beginnen ohne Abstecken, ihre Beete stehen schon.
+
+### 4.5 · Ferien-Rechner (`gsFerienRechnen`)
+
+`_gsWeltRechnen` kennt `opt.pause`: von Abreise bis Rückkehr giesst niemand, ausser an den genannten Tagen (`voll`). Über 20 Wetterverläufe sucht er die wenigsten Giesstage, bei denen
+in mindestens vier von fünf keine Kultur unter die Schwelle fällt, ab der die Rechnung sonst selbst giesst. Die Liter sind das 80-Prozent-Quantil. Ausgenommen: reife Zwiebeln (sie sollen trocken stehen)
+und was erst in den Ferien ins Beet käme (das steht als „Fällt in deine Ferien“ da). Gemessen, 5 × 4 m im Juli/August: Sand alle drei bis vier Tage, Lehm und Ton rund einmal die Woche.
+
 ## 5 · Prüfstand und offene Punkte
 
 `planer_check` „T1" bis „T15" (Verneinung und Allergie, Zeitwünsche, Haustier nur nach Angabe, Zeit, Mengen, Fruchtfolge, Gartenform, jede Einstellung wirkt, Verschieben im Plan,
 Sensordaten bleiben, kein Gegenspieler nebenan) und „V4 · …" (dreizehn Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
-(dazu „V5 · …“: Beetplan, gleicher Platz, andere Wege, Prüfwerk und Nachbarn, Simulation im Hochformat; „V6 · …“: Beetplan nah heran, Licht, Wege ehrlich, grosser Garten, Überblick; `planer-v4`, `planer-wuensche`, `simulation`).
+(dazu „V5 · …“: Beetplan, gleicher Platz, andere Wege, Prüfwerk und Nachbarn, Simulation im Hochformat; „V6 · …“: Beetplan nah heran, Licht, Wege ehrlich, grosser Garten, Überblick; „V7 · …“: Umstellen, Pflanz-Begleiter, Ferien-Rechner; `planer-v4`, `planer-wuensche`, `simulation`).
 
 Nicht geprüft: ein echtes Telefon (Bildrate, Fingergesten) und eine echte KI-Antwort. Offen: die Sorte wird nicht gegen eine Liste
 gehalten; der Kalender liest von einem Plan weiter das Aussaatdatum, nicht die Nachkultur.

@@ -598,6 +598,13 @@ Zwei Fallen aus dem Bau von v31.75, damit sie niemand neu findet:
 > Schatten zeigten 21 von 25 Kulturen unter 24 px, 2,6 Mio. Dreiecke und „von 14 möglichen Sonnenstunden“ im Schatten. Und eine neue Grenze
 > bricht eine alte: weil die Kamera vor hohen Pflanzen jetzt weiter weg steht, blieb die Tomate über der festen 2,8-m-Schwelle und damit grob.
 
+> **Eine Erfolgsquote über mehrere Schritte zählt die verfehlten Fälle weiter** (25.12.2026). Der Ferien-Rechner suchte jeden Giesstag so, dass vier von fünf
+> Wetterverläufen gut gehen, und fragte beim nächsten nur noch nach Durst DANACH. Er sagte „20 von 20“, nachgerechnet waren es 9. Gefunden hat es ein Fall, der die Antwort
+> des Rechners noch einmal durch die Rechnung schickt. **Wer eine Empfehlung mit einer Quote verkauft, prüft die fertige Empfehlung, nicht ihre Schritte.**
+>
+> **Ein voller Plan hat keinen freien Platz:** „Verschieben“ hiess in der ersten Fassung „tauschen“ und ging zwischen Beeten in jedem vierten Fall. Erst wenn Gruppen gegen Gruppen
+> tauschen, geht jeder Wechsel. Gezählt wurde das über alle Paare, nicht an einem Beispiel.
+
 ## 4f · Zehn Regeln aus dem Audit vom 11.11.2026 (v33.72)
 
 Pruefstaende: `statik_check` (S0–S9), `datum_check` (T0–T7), `robust_check`
