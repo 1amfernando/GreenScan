@@ -78,7 +78,7 @@ Vokabular `GS_EVENTS` mit erlaubten Feldern — ohne Eintrag wird es verworfen.
 Keine Fotos, kein Standort, keine Pflanzennamen, kein Eingabetext in einem
 Ereignis. Keine Ortung ueber IP. Daten in der EU. Seit v33.59: Fotos verlassen
 das Geraet ohne Metadaten (`_gsBildOhneMeta`), ein Ort geht an Dritte nur
-gerundet (`_gsOrtGrob`; Ausnahme: Darf-ich-hier-Ampel), ein oeffentlicher Name nie aus der E-Mail
+gerundet (`_gsOrtGrob`; Ausnahmen: Darf-ich-hier-Ampel, Tour-Hoehen), ein oeffentlicher Name nie aus der E-Mail
 (`_gsOeffentlicherName`), und jeder externe Host steht in beiden
 Datenschutztexten (`sicherheit_check` 97_empfaenger). Was getrackt wird, wird
 auch gelesen (`fn_admin_analytics`) — sonst ist es Speicherplatz.

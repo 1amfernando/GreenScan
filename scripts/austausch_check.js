@@ -1738,6 +1738,7 @@ const FAELLE = [
         if (!/^permissions: \{\}$/m.test(yml)) f.push('brett-waechter.yml: permissions: {} auf Workflow-Ebene fehlt');
         if (!/permissions:\n\s+contents: write\n/.test(yml) || /pull-requests|issues|actions: write/.test(yml)) f.push('brett-waechter.yml: der Job braucht genau contents: write');
         if (!/cron: '\d+ \* \* \* \*'/.test(yml)) f.push('brett-waechter.yml: kein stuendlicher Zeitplan');
+        if (!/commit-tree "\$TREE" -m "\[CF-Pages-Skip\] /.test(yml)) f.push('brett-waechter.yml: der Sicherungs-Commit beginnt nicht mit [CF-Pages-Skip] — Cloudflare baut dann jede Sicherung');
         // Der Zeitplan startet spaet oder gar nicht (22.12.2026: 1 von 7 Laeufen) — sicher ist nur der Start beim Merge. Und nur
         // auf main: jeder andere Ausloeser fuehrte Workflow und Werkzeug eines fremden Branches mit contents: write aus.
         const an = (yml.match(/^on:\n((?: {2,}[^\n]*\n|\n)+)/m) || [])[1] || '';

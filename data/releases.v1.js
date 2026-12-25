@@ -30,6 +30,30 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.151', date: '24.12.2026',
+      headline: 'Lina erkennt gefährliche Stiche und Bisse',
+      summary: 'Sicherheit: „Wespenstich, der Hals schwillt zu“ brachte bis jetzt keine Nummer. Jetzt steht der Notruf 144 sofort da, bei einem Tier die Tierarztpraxis: für Wespen, Bienen, Hornissen, Bremsen, Zecken und Schlangen, in Lina, im Scan-Chat und im Chat ohne Internet. Ein Stich, der nur juckt, bringt keinen Alarm. Dazu versteht Lina Notfälle auf Mundart auch in ungewohnter Schreibweise und erkennt Rauch, Gas, Medikamente und verschluckte Knopfbatterien. Der Sprachmodus „Hey GreenScan“ kannte bisher gar keinen Notfall; jetzt zeigt er die Nummer zum Antippen und warnt vor falschen Zusagen wie der Chat. Und nach der Nummer kommt jetzt auch wieder Linas Antwort: Bisher stand dort „Die KI antwortet gerade nicht“. Lina erkennt nicht jeden Satz: Ruf im Zweifel an.',
+      user_summary: 'Schwillt nach einem Stich der Hals oder das Gesicht an, zeigt Lina sofort den Notruf 144.',
+      user_items: [
+        {emoji:'🐝', bold:'Stich oder Biss:', text:' „Wespenstich, der Hals schwillt zu“ zeigt sofort den Notruf 144, bei einem Tier die Tierarztpraxis.'},
+        {emoji:'🎙️', bold:'Auch gesprochen:', text:' „Hey GreenScan“ erkennt jetzt Notfälle und zeigt die Nummer zum Antippen.'},
+        {emoji:'🗣️', bold:'Mehr Mundart:', text:' Schreib, wie du sprichst. Lina versteht jetzt viel mehr Schreibweisen.'},
+        {emoji:'💬', bold:'Antwort nach der Nummer:', text:' Lina hilft nach einem erkannten Notfall jetzt auch mit Worten weiter.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Lina erkennt nicht jeden Satz. 144 und 145 sind rund um die Uhr da.'},
+      ]
+  },
+  {
+    v: 'v33.150', date: '24.12.2026',
+      headline: 'Lina und „Saison“: drei Lücken bei Gift und Tieren geschlossen',
+      summary: 'Sicherheit: Fragst du Lina, was dein Hund im Wald fressen darf, gibt sie aus deinen Funden kein „sammelbar“ und kein „nur nach Pilzkontrolle“ mehr weiter; das gilt für Menschen. Sie nennt nur noch, was giftig ist, und weiss bei jeder Tierfrage, dass unsere Artenliste für Tiere keine Angaben führt. Die Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ auf der Startseite; bisher konnte sie einen Pilz oder eine geschützte Art nennen. Und wenn Lina einen Termin oder eine Notiz mit einer falschen Essbarkeit einträgt, warnt die Rückfrage vorher.',
+      user_summary: 'Lina gibt bei Fragen zu Tieren keine Sammeltipps mehr weiter, und die Saison-Mitteilung nennt nur noch Arten, die du sammeln darfst.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
+        {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
+        {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
+      ]
+  },
+  {
     v: 'v33.149', date: '24.12.2026',
       headline: 'Das Scan-Ergebnis spricht deine Sprache',
       summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',

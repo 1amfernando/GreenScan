@@ -86,7 +86,8 @@ jobs:
           if [ -n "$ALT" ] && [ "$TREE" = "$(git rev-parse "$ALT^{tree}")" ]; then
             echo "Nichts Neues zu sichern."
           else
-            NEU=$(git -c user.name='brett-waechter' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$TREE" -m "Brett-Sicherung $(date -u +%Y-%m-%dT%H:%MZ)")
+            # [CF-Pages-Skip] zuerst: sonst baut Cloudflare jede Sicherung, bei 500 Bauen im Monat (Fernandos Ja, 25.12.2026).
+            NEU=$(git -c user.name='brett-waechter' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$TREE" -m "[CF-Pages-Skip] Brett-Sicherung $(date -u +%Y-%m-%dT%H:%MZ)")
             kopf push --quiet --force-with-lease="refs/heads/zz-sicherung:$ALT" origin "$NEU:refs/heads/zz-sicherung"
             echo "- Geschrieben nach zz-sicherung." >> "$GITHUB_STEP_SUMMARY"
           fi

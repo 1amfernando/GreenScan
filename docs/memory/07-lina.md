@@ -395,6 +395,14 @@ sonst nichts warnt und keine Notfall-Zeile steht; nach einem Scan `_gsLinaZusage
 `_gsNotfallRegeln().namen`/`namen2` (`_gsLinaZmFremd`); wer dort einen Namen ergänzt, ändert auch die Notfall-Erkennung. Regel D ist umgekehrt gebaut:
 heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`warntSelbst`) → Warnung. Prüfstand: `sensor_check` „Lina 28“.
 
+### Giftige Teile essbarer Pflanzen (brett aac3959c)
+
+Rhabarberblatt, grüne oder keimende Kartoffel, rohe Gartenbohne, rohe Holunderbeere, Tomatenblatt, Aprikosenkern: Die ART ist essbar und trägt zu
+Recht keine hohe Stufe, darum schweigen alle Durchgänge oben. `GS_LINA_TEILE` nennt je Teil seine Wörter in fünf Sprachen, `_gsLinaTeilWarnung` setzt den Satz `lina_teil_<teil>` darüber, auch neben einer anderen Warnung und neben der Notfall-Zeile. Still bleibt sie, wenn die Antwort selbst
+warnt oder den Teil entschärft (`heil`: gekocht, weggeschnitten), wenn es um einen anderen Teil oder eine andere Pflanze geht und bei Kompost, Pflanzen,
+Lagern. **Ein neuer Teil braucht einen gelesenen Beleg** (`docs/codex/giftpflanzen.json`); grüne Tomaten fehlen mit Absicht, dafür fand sich keiner.
+Prüfstand: `sensor_check` „Lina 36“.
+
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
 
 - Drei feste Felder (`GS_LINA_PROFIL_WERTE`: Anbau, Zeit fuer den Garten pro Woche, Erfahrung), je ein Wert oder
