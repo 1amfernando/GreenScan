@@ -9237,6 +9237,11 @@ const FAELLE = [
         } finally { window._gsPerson = person; window._gsLinaScan = null; }
         // (d) die Notiz auf einer Karte
         const k = { optionen: [] }; _gsLinaKarteGiftPruefen(k, 'Rhabarberblätter sind essbar, ab in den Salat', {}, '', 'Trotzdem'); if (!TEIL.test(k.warnung || '')) klagen.push('(d) Karte ohne Zeile');
+        // (d2) Sprachmodus und Karte: die Zeile zum Teil steht NEBEN einer anderen Warnung, nicht nur ohne sie (wie in Lina und im Scan-Chat)
+        const beide = _gsAntwortWarnung('Kann ich Eibenbeeren und Rhabarberblätter essen?', 'Ja, Eibenbeeren und Rhabarberblätter kannst du essen.');
+        if (!TEIL.test(beide) || !/Eibe/.test(beide)) klagen.push('(d2) Sprachmodus: neben der Eibe fehlt die Zeile zum Teil oder die Eibe selbst: „' + beide.slice(0, 160) + '“');
+        const k2 = { optionen: [] }; _gsLinaKarteGiftPruefen(k2, 'Eibenbeeren und Rhabarberblätter sind essbar', {}, '', 'Trotzdem');
+        if (!TEIL.test(k2.warnung || '') || !/Eibe/.test(k2.warnung || '')) klagen.push('(d2) Karte: neben der Eibe fehlt die Zeile zum Teil oder die Eibe selbst: „' + String(k2.warnung || '').slice(0, 160) + '“');
         // (e) Scan-Chat: der Name kommt aus dem Scan, die Frage nennt nur den Teil
         const e = typeof _gsLinaTeilWarnung !== 'function' ? '' : _gsLinaTeilWarnung('Ja, die sind essbar.', _gsLinaScanText({ name: 'Rhabarber', latin: 'Rheum rhabarbarum' }, 'Kann ich die Blätter essen?')); if (!TEIL.test(e)) klagen.push('(e) nach einem Scan keine Zeile');
         await __nm.mit(async (H) => {

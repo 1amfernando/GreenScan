@@ -87874,7 +87874,8 @@ function _gsAntwortWarnung(frage, antwort, nurGift) {
   try {
     var tr = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage)), w = _gsLinaSicherheit(antwort, tr) || '', z = nurGift ? '' : _gsTierZusageZeile(frage, antwort, [tr], null);
     if (z) w = w ? w + '\n\n' + z : z;
-    return w || (nurGift ? '' : _gsLinaZusageMehr(antwort, tr)) || _gsLinaTeilWarnung(antwort, frage) || '';
+    w = w || (nurGift ? '' : _gsLinaZusageMehr(antwort, tr)) || ''; var teil = _gsLinaTeilWarnung(antwort, frage);   // wie in Lina: auch neben einer anderen Zeile
+    return teil ? (w ? w + '\n\n' + teil : teil) : w;
   } catch (_) { return ''; }
 }
 async function gsVoiceProcess(transcript) {
@@ -109585,7 +109586,8 @@ function _gsLinaKarteGiftPruefen(k, txt, w, frage, trotzdem) {
     var q = String(frage || '') + '\n' + ts.map(function (t) { return String((t.p && (t.p.latin || t.p.lat)) || '') + ' ' + String((t.p && t.p.name) || ''); }).join('\n');
     var tr = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(q) : null;
     var tm = (typeof _gsLinaTrefferMitPflanzen === 'function') ? _gsLinaTrefferMitPflanzen(q, tr) : tr;
-    var warn = _gsLinaSicherheit(txt, tm) || (typeof _gsLinaZusageMehr === 'function' ? _gsLinaZusageMehr(txt, tm) : '') || _gsLinaTeilWarnung(txt, q);
+    var warn = _gsLinaSicherheit(txt, tm) || (typeof _gsLinaZusageMehr === 'function' ? _gsLinaZusageMehr(txt, tm) : ''), teilW = _gsLinaTeilWarnung(txt, q);
+    if (teilW) warn = warn ? warn + '\n\n' + teilW : teilW;
     if (!warn) return;
     k.warnung = warn;
     if (w.t) k.optionen.forEach(function (o) { o.knopf = trotzdem; });
