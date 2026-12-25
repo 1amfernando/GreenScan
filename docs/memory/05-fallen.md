@@ -757,6 +757,12 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   2 auf kleinen Schirmen), und gefragt wird nicht nur „steht A ganz da?“, sondern auch „was hat A dafuer verdraengt?“.
 - **25.12.2026 (v33.170)** Nach jedem Drehen ignorierte das Atelier 350 ms lang jeden Tipp auf einen Punkt; gemeint war nur der Klick am Ende desselben Zugs. Rot wurde der Fall erst im schnellsten Lauf. Regel: eine Sperre gilt dem
   Vorgang (demselben Finger), nicht einer Zeitspanne; und ein Pruefstand wird auch einmal ohne Last gefahren, nicht nur mit.
+- **25.12.2026 (v33.170)** Im Atelier flackerte ein Fleck am Stamm, auch wenn alles stillstand: Der Schatter warf Bildpunkte mit `discard` weg und las DANACH Texturen. Wie grob gelesen wird, rechnet die Grafik aus den
+  Nachbarpunkten; ein weggeworfener rechnet nicht mehr mit, der Wert ist undefiniert. Regel: `discard` kommt nach der letzten Textur und der letzten Ableitung (`H.wirfWeg`); gemessen wird die Regel am Schattertext (AT71), nicht nur am Bild.
+- **25.12.2026 (v33.170)** Derselbe Fall war schon im ersten CI-Lauf rot, in denselben zwei Ansichten, und ich hielt es fuer den langsamen Rechner. Regel: ein roter Fall ist erst erklaert, wenn man ihn hier rot gesehen hat. Der
+  Browser der CI ist aelter (Chromium 141); Google liefert genau diese Version aus (`storage.googleapis.com/chrome-for-testing-public/<version>/linux64/`), `GS_PW=<Datei>` nennt eine, die `chromium.launch` damit umhuellt.
+- **25.12.2026 (v33.170)** Ein Fall hoffte, dass die Reise beginnt, BEVOR der erste Hinweis kommt; auf dem langsamen Rechner stand der schon ueber dem Bild. Regel: wer eine Reihenfolge braucht, stellt sie her (hier: warten, bis der
+  Hinweis dasteht, dann losfahren). Und die andere Reihenfolge ist auch eine, die jemand erlebt: Hier war sie ein Fehler der App.
 - **25.12.2026 (v33.170)** Ein Escape schloss die Rueckfrage UND das Fenster darunter: Beide Zuhoerer sahen denselben Druck. Regel: wer eine Taste verarbeitet, ruft `preventDefault()`, und wer nach ihm kommt, fragt `defaultPrevented`.
 - **25.12.2026 (v33.169)** Eine Zeile war hier 44 px hoch und in der CI 58: Der Browser dort zeichnet Schrift 1 bis 3 % breiter, und der Umbruch hing an 6 px. Nachstellen: Chromium mit `--font-render-hinting=full`.
   Regel: ein Mass, das an wenigen Pixeln haengt, haengt am Geraet; die Anordnung aendern, nicht die Grenze, und den Fall mit breiterer Schrift messen.

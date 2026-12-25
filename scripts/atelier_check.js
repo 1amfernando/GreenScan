@@ -9,7 +9,7 @@
 // texte   jeder Satz in fünf Sprachen, Längen, kein Wort über Essbarkeit oder Heilwirkung, bei Pilzen der Satz zur Pilzkontrolle, Quellen; der Baum der
 //         Ansichten geht auf (jedes Ziel gibt es, hinein wird das Bild kleiner)
 // szenen  je Ansicht: Budget auf drei Stufen, Rechenzeit, nichts Neues je Bild, zweimal gebaut gleich, jedes Teil gross und frei zu sehen,
-//         jeder Regler und jeder Stoff verändert das Bild, nach dem Schliessen ist die Grafik leer
+//         jeder Regler und jeder Stoff verändert das Bild, nach dem Schliessen ist die Grafik leer; kein Schatter liest nach einem `discard` noch eine Textur
 // reisen  jeder Schritt meint eine Ansicht, ein Teil, einen Reglerwert, einen Stoff, die es gibt — und kommt dort an
 // kern    Finger, Tasten, Zurück-Kette, ohne WebGL, Grafik weggenommen und zurückgegeben, Tab im Hintergrund, wenig Bewegung, schmale Bildschirme
 // app     in der echten App mit den Kopfzeilen der Auslieferung: erst beim Antippen geladen, ohne Empfang ein Satz, Zurück Stufe um Stufe, Abmelden
@@ -19,6 +19,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
+const { nachDiscard, MITHOEREN } = require('./atelier/schatter.js');
 const W = path.resolve(__dirname, '..'), ORT = path.join(W, 'assets', 'atelier', '1');
 const SPRACHEN = ['de', 'fr', 'it', 'en', 'es'];
 const PLAN = ['baum', 'stamm', 'leitung', 'blatt', 'blatt-innen', 'zelle', 'chloroplast', 'thylakoid', 'wurzel', 'wurzelspitze', 'mykorrhiza', 'bluete', 'pilz', 'lamelle', 'myzel'];
@@ -85,7 +86,7 @@ async function seite(frage, sicht, mehr) {
   const c = await br.newContext(Object.assign({ viewport: sicht || { width: 412, height: 915 }, hasTouch: true, isMobile: true, locale: 'de-CH' }, mehr || {})), s = await c.newPage();
   s.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) konsole.push(m.text().slice(0, 300)); });
   s.on('pageerror', e => konsole.push('Seite: ' + e.message)); s.on('requestfailed', r => { if (!/\/s-[a-z0-9-]+\.js$/.test(r.url())) konsole.push('laden: ' + r.url()); });
-  s.setDefaultTimeout(120000); await s.addInitScript(WARTE); await s.goto(BUEHNE + '?' + frage); return s;
+  s.setDefaultTimeout(120000); await s.addInitScript(WARTE); await s.addInitScript(MITHOEREN); await s.goto(BUEHNE + '?' + frage); return s;
 }
 const offen = (s) => s.waitForFunction(() => window.__bereit);
 const pruef = (s) => s.evaluate(() => window.GSAtelier._pruef());
@@ -173,6 +174,8 @@ async function eineSzene(id) {
       if (r.fehler.length) f.push('Stufe ' + stufe + ': ' + r.fehler.join(' | ')); if (r.texte.length) f.push('ohne Text: ' + r.texte.join(' ')); if (r.inhalt.anteil < 6 || r.inhalt.toene < 6) f.push('Stufe ' + stufe + ': fast leeres Bild ' + JSON.stringify(r.inhalt));
       if (!r.rest || r.rest.geometrien || r.rest.texturen) f.push('Stufe ' + stufe + ': nach dem Schliessen bleibt ' + JSON.stringify(r.rest));
     }
+    // Jeder Schatter der drei Stufen, so wie ihn die Grafik bekommt: AT71 liest die Regel daran ab
+    const quellen = await s.evaluate(() => [...new Set(window.__schatter)]); aus.schatter = [quellen.length, quellen.map(q => [(q.match(/#define SHADER_NAME (\w+)/) || [])[1] || 'eigener', nachDiscard(q)]).filter(x => x[1].length).map(([wer, was]) => id + ' ' + wer + ': ' + [...new Set(was)].map(w => was.filter(y => y === w).length + '× ' + w).join(' '))];
     if (mass[2].rz > 6) f.push('Rechenzeit je Bild ' + mass[2].rz + ' ms'); if (mass[2].neu > 4096) f.push('legt je Bild ' + mass[2].neu + ' Bytes neu an');
     // Zweimal gebaut ist zweimal dasselbe Bild; jeder Reglerwert und jeder Stoff verändert es
     const r = await s.evaluate(async () => {
@@ -311,6 +314,8 @@ async function inZweiReihen() {
         const lauf = async () => { while (warte.length) { const id = warte.shift(); const t0 = Date.now(); erg[id] = await eineSzene(id); dauer.push([id, Math.round((Date.now() - t0) / 1000)]); } };
         await Promise.all(Array.from({ length: Number(process.env.GS_GLEICH || 2) }, lauf));
         for (const id of liste) { const { f, aus } = erg[id]; fall('AT20 · Ansicht ' + id + ' · Budget, gleiches Bild, jedes Teil frei, jeder Regler und Stoff wirkt, nichts bleibt zurück', !f.length, f.length ? f.slice(0, 14).join(' · ') : aus.zeile); }
+        const sch = liste.map(id => erg[id].aus.schatter || [0, [id + ': nicht gelesen']]), zahl = sch.reduce((x, y) => x + y[0], 0), flackert = sch.flatMap(x => x[1]);
+        fall('AT71 · Kein Schatter liest nach dem Wegwerfen eines Bildpunkts noch eine Textur oder eine Ableitung: Der Wert wäre undefiniert, und die Schnittkante flackerte auf manchen Geräten, auch wenn alles stillsteht', !flackert.length && zahl >= liste.length * 8, flackert.length ? flackert.slice(0, 8).join(' · ') : zahl + ' Schatter in ' + liste.length + ' Ansichten auf drei Stufen');
       }
       if (will('reisen')) await reisen(bau);
       if (will('kern')) await require('./atelier/kern_faelle.js')({ fall, seite, offen, pruef, schliess, warte, HILFEN, PLAN, konsole, dauer });

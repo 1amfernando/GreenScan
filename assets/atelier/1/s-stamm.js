@@ -418,13 +418,14 @@
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + KOPF + '\n' + ECK)
             .replace('#include <beginnormal_vertex>', eckTeil + '\nvec3 objectNormal = gsNorm;').replace('#include <begin_vertex>', 'vec3 transformed = gsOrt;');
           sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + KOPF + '\nuniform vec3 uGrund;\n' + kopfTeil)
-            .replace('#include <color_fragment>', 'float gsRau = 0.8; vec3 gsGlut = vec3(0.0); float gsOff = 1.0;\n' + farbTeil)
+            .replace('#include <color_fragment>', 'float gsRau = 0.8; vec3 gsGlut = vec3(0.0); float gsOff = 1.0; bool gsWeg = false;\n' + farbTeil)
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gsRau;')
             .replace('#include <normal_fragment_maps>', buckel || '')
             .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gsGlut;')
             .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gsOff; reflectedLight.directDiffuse *= 0.35 + 0.65 * gsOff;' + (st ? ' reflectedLight.indirectSpecular *= gsOff;' : ''))
             .replace('#include <dithering_fragment>', [
               '#include <dithering_fragment>',
+              'if (gsWeg) discard;',                                      // erst hier: H.wirfWeg sagt, warum
               'float gsA = smoothstep(uLehm.x, uLehm.x + uLehm.y, gsP.y);',
               'if (gsA < 0.999) { float gsN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (gsA < 0.3 && gsA / 0.3 < gsN * 0.98 + 0.02) discard; gl_FragColor.rgb = mix(uGrund, gl_FragColor.rgb, smoothstep(0.1, 1.0, gsA)); }'
             ].join('\n'));
@@ -495,7 +496,7 @@
         'bool quer = art < 0.5, laengs = art > 0.5 && art < 2.5 || art > 4.5 && art < 5.5, rechts = laengs && art != 2.0;',
         'if (quer) { float m = 0.5 * (uKeil.x + uKeil.y) + (art < -0.5 ? 0.0 : 3.14159265); a = m + atan(gsP.x * cos(m) - gsP.z * sin(m), gsP.x * sin(m) + gsP.z * cos(m)); } else a = laengs ? (rechts ? uKeil.y : uKeil.x) : gsD.y;',
         'float q = r / gsForm(a, y), qS = q, inA = 0.0;',
-        'if (rechts) { vec2 e = vec2(r, y - uAst.x); dA = uAst.y * e.y - uAst.z * e.x; float x0 = (uR + uBast + uBorke) * gsForm(uKeil.y, 0.6), xa = r + uAst.z * dA; inA = smoothstep(x0 * 0.98, x0 * 1.04, xa) * (1.0 - step(uAst.w * (uR + uBast + uBorke) * 1.3, abs(dA))); if (art < 1.5) { if (xa > x0 * (1.0 - 0.7 * uAst.w) + 0.002 && abs(dA) < uAst.w * (uR + uBast + uBorke) * 0.98) discard; } dA = abs(dA); float qB = dA / uAst.w; kn = smoothstep(-0.02, 0.02, q - qB) * step(0.0, uAst.y * e.x + uAst.z * e.y); q = gsWeichMin(q, qB, 0.3 * min(1.0, uR)); }',
+        'if (rechts) { vec2 e = vec2(r, y - uAst.x); dA = uAst.y * e.y - uAst.z * e.x; float x0 = (uR + uBast + uBorke) * gsForm(uKeil.y, 0.6), xa = r + uAst.z * dA; inA = smoothstep(x0 * 0.98, x0 * 1.04, xa) * (1.0 - step(uAst.w * (uR + uBast + uBorke) * 1.3, abs(dA))); if (art < 1.5) { if (xa > x0 * (1.0 - 0.7 * uAst.w) + 0.002 && abs(dA) < uAst.w * (uR + uBast + uBorke) * 0.98) gsWeg = true; } dA = abs(dA); float qB = dA / uAst.w; kn = smoothstep(-0.02, 0.02, q - qB) * step(0.0, uAst.y * e.x + uAst.z * e.y); q = gsWeichMin(q, qB, 0.3 * min(1.0, uR)); }',
         'if (art > 5.5) { q = gsD.z * (uR + uBast + uBorke); dA = q * uAst.w; kn = 1.0; a = gsD.y; }',
         'if (art > 2.5 && art < 3.5) q = uR + 0.5 * uKamb; else if (art > 3.5 && art < 4.5) q = uR + uBast * 0.9;',
         'float px = max(fwidth(q), 1e-5), jahr = gsJahr(min(q, uR)), wj = max(fwidth(jahr), 1e-4);',

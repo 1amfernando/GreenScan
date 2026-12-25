@@ -91,6 +91,7 @@ Szeneneinheiten sind frei, das Hauptobjekt soll in eine Kugel mit Radius 1–3 u
   Sonst fehlt der Punkt; wählt jemand das Teil in der Liste, stellt der Kern den Zustand zuerst her.
 - Auf einer Reise und beim Suchen sind die Regler ausgeblendet: Der Platz gehört dem Bild. Auf einer Reise steht von den Stoffen nur der da, dem man folgt.
   Die zwei Hinweise, die nur einmal kommen („Ein Finger dreht …“, „Die Bewegung ist aus …“), warten, bis die Reise vorbei ist, und kommen dann der Reihe nach (`hinweisEinmal`, AT40).
+  Steht einer schon da, wenn eine Reise oder das Suchspiel beginnt, geht er sofort und kommt danach noch einmal (`raeumeAnsage`).
 - `regler[].wechsel(wert, w)` ruft der Kern **einmal nach dem Bau** mit dem Startwert (oder dem aus `oeffnen({ regler })`), danach bei jeder Änderung.
   In `bild()` nur nachführen (`H.geh`), in `wechsel` nur Ziele setzen — so springt nichts.
 - `w.stimmung({ hell: 0…1, ton: '#rrggbb' })` dimmt und tönt das Licht der Bühne (Nacht, Boden); `w.sag('<schluessel>')` zeigt gut 4 s einen Satz.
@@ -122,6 +123,7 @@ Form (O₂ zwei Kugeln, CO₂ drei in einer Reihe, H₂O drei gewinkelt, Zucker 
 | `folge([stroeme], stoff \| null)` | dämpft alle Ströme ausser diesem Stoff und betont ihn (grösser und heller); der Kern dunkelt dazu die Bühne ab. Wer Ströme selbst baut, reicht `daempfe` UND `betone` durch: Ohne `betone` ging der gewählte Stoff in der Szene unter |
 | `zellen({ form: 'kugel' \| 'saeule' \| 'quader' \| 'ei' \| Geometrie, n, material, unruhe, samen, setze(i, o) → false lässt aus, farbe(i, c) })` | Ein `InstancedMesh` leicht verschiedener Zellkörper |
 | `schein({ farbe, groesse, kraft })` | weicher Lichtfleck (Sprite) |
+| `wirfWeg(sh, wann)` in `onBeforeCompile` | Schneidet auf: Bildpunkte, für die `wann` gilt, fallen weg, und zwar nach der letzten Textur. Ein `discard` davor macht undefiniert, wie grob die Texturen danach gelesen werden, und die Schnittkante flackert auf manchen Geräten (AT71). Wer die Bedingung mitten im Schatter kennt, merkt sie sich (`gsWeg`) und wirft am Schluss weg |
 
 Auf Stufe 0 und 1 liefern `haut` und `glas` von selbst leichtere Materialien; darum nie auf `roughness` oder `envMapIntensity` eines Helfer-Materials
 bauen — `color`, `emissive`, `emissiveIntensity`, `opacity` gibt es immer.
@@ -210,6 +212,9 @@ Ein festes Fenster mass dort den dunklen Auslauf statt der Rinde. Vor dem Push d
 Was selbst von der Geschwindigkeit abhängt (Qualität, Dauer eines Flugs, freie Zeit), misst ein Fall mit gestellter Uhr (`gestellt(preis, takt)`): Der Bildschirm fragt alle `takt` ms, ein Bild kostet, was `preis` sagt, und das Ergebnis gilt
 auf jedem Rechner. „Ohne Empfang“ heisst: Der Server ist weg. Der Offline-Schalter von Playwright 1.56 (CI) trennt den Service Worker nicht. Wo kein Bild gemessen wird, wird keines gemalt (`leer=1`). Vor dem Push fährt der Prüfstand
 einmal unter Last: `taskset -c 0,1 node scripts/atelier_check.js`, daneben ein Prozess, der nur rechnet.
+
+**Die CI misst mit einem älteren Browser** (Playwright 1.56.1 mit Chromium 141), und der zeichnet anders. Was dort rot ist und hier grün, stellt man mit genau dieser Version nach: Google liefert sie aus
+(`https://storage.googleapis.com/chrome-for-testing-public/141.0.7390.37/linux64/chrome-headless-shell-linux64.zip`). Eine kleine Datei umhüllt `chromium.launch` mit ihrem `executablePath`, und `GS_PW` zeigt auf diese Datei.
 
 `GSAtelier.oeffnen(…)` wirft nie: Es löst mit `{ ok, szene, grund?, ohne3d? }` auf. `amEnde` wird genau einmal gerufen, `ereignis(name, daten)` meldet
 `szene stand teil tiefer hoch folge regler reise reise_schritt reise_ende finde finde_fertig fehler ohne3d zu` (nur Kennungen, kein Text der Person).

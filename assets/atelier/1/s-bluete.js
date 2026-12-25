@@ -94,8 +94,8 @@
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 gsL;\nuniform float gsGriffel;\nuniform float gsOffen;\n' + (art === 'blatt' || art === 'stueck' ? 'attribute float aVorn;\n' : ''))
             .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (art === 'stempel' || art === 'flaeche' ? 'if ( transformed.y > -0.06 ) transformed.y = transformed.y < 0.84 ? ( transformed.y + 0.06 ) * gsGriffel - 0.06 : transformed.y - 0.84 + 0.9 * gsGriffel - 0.06;\n' : '') +
               'gsL = vec2( ' + (art === 'blatt' ? 'gsOffen > 0.5 ? max( position.z, aVorn ) : position.z' : art === 'stueck' ? 'aVorn' : art === 'flaeche' ? '- 9.0' : 'position.z') + ', position.y );');
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 gsL;\nuniform float gsSchnitt;')
-            .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( gsL.x > gsSchnitt && gsL.y > -0.56 ) discard;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 gsL;\nuniform float gsSchnitt;');
+          H.wirfWeg(sh, 'gsL.x > gsSchnitt && gsL.y > -0.56');
           if (zusatz) zusatz(sh);
         };
         m.customProgramCacheKey = function () { return 'gs-bluete-' + art + (zusatz ? '-' + zusatz.schl : ''); };
@@ -412,8 +412,8 @@
           sh.uniforms.gsWuchs = bis; sh.uniforms.gsZeit = S.zeit;
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 gsU;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngsU = uv;');
           sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 gsU;\nuniform float gsWuchs;\nuniform float gsZeit;')
-            .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( gsU.y > gsWuchs ) discard;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 0.55 + 1.1 * smoothstep( 0.12, 0.0, gsWuchs - gsU.y ) + 0.35 * smoothstep( 0.75, 1.0, sin( gsU.y * 90.0 - gsZeit * 3.0 ) );');
+          H.wirfWeg(sh, 'gsU.y > gsWuchs');
         };
         m.customProgramCacheKey = function () { return 'gs-bluete-schlauch'; };
         return m;
