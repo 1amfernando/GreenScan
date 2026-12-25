@@ -17802,6 +17802,7 @@ window.GS_I18N_JS_STRINGS = {
   'lina_k_entfernen':          'Entfernen',
   'lina_k_umziehen':           'Umziehen',
   'lina_k_fertig':             'Fertig',
+  'lina_k_noch':               'Noch nichts geändert — erst dein Tipp speichert.',
   'lina_k_tb_titel':           'Notiz eintragen — mit dem heutigen Datum?',
   'lina_k_pest_titel':         'Schädling notieren — mit dem heutigen Datum?',
   'lina_k_krank_titel':        'Krankheit notieren — mit dem heutigen Datum?',
@@ -17874,6 +17875,7 @@ window.GS_I18N_JS_STRINGS = {
   'lina_auf_titel':            '💡 Mir fällt auf',
   'lina_auf_aria':             'Mir fällt auf',
   'lina_auf_noch1':            '+1 Hinweis',
+  'lina_noch_nichts':          'ℹ️ Damit ist noch nichts eingetragen oder geändert. Lina zeigt dir dafür eine Karte oder fragt nach. Kam keine, bitte sie noch einmal oder trag es selbst ein.',
   'lina_auf_fragen':           '🌿 Lina fragen',
   // ── Scheibe A (08.12.2026): vom Scan-Ergebnis zu Lina ──
   'scan_lina_fragen':          '🌿 Lina fragen',
@@ -108161,6 +108163,82 @@ function _gsLinaAktionLesen(reply) {
 }
 window._gsLinaAktionLesen = _gsLinaAktionLesen;
 
+// Brett d726: Behauptet Linas Text, etwas sei eingetragen? Streng zählt nur die erste Person („Ich habe das Giessen eingetragen"), ein ganzer
+// Satzteil („Notiert!") und ein neuer Zustand („… ist jetzt eingetragen"). „Du hast … eingetragen", eine Frage, eine Verneinung und eine
+// Bedingung zählen nie. Hat die Person selbst nichts gefragt („Ich habe gerade gegossen", „Notier die Blattläuse"), zählen auch der blosse
+// Zustand („Dein Giessen ist abgehakt") und das Versprechen („Ich erinnere dich am Freitag") — auf „Was steht an?" liest Lina damit nur vor.
+// `tat`: Verben, die immer Speichern meinen. `text`: meinen auch „in den Chat geschrieben" („Ich habe dir die Schritte notiert:"). `mit`: nur
+// zusammen mit einem Ort der App (`ort`) — „Ich habe dir einen Plan erstellt" ist keine Behauptung. `beet`: dasselbe für Beet und Garten.
+var GS_LINA_TAT = {
+  frage: /\?|^ ?(?:wie|was|wänn|wann|wo|woran|womit|wohin|warum|werum|wieso|weshalb|wel\S*|wer|wen|wem|soll|sollte|söll|kann|chan|cha|darf|muss|ist|isch|sind|gibt|gits|zeig\S*|sag\S*|nenn\S*|erklär\S*|erzähl\S*|gib|hilf|list\S*|mach mir|such\S*|how|what|when|where|why|which|who|should|can|could|is|are|do|does|show|tell|explain|give|help|comment|quand|où|pourquoi|quel\S*|qui|que|est ce|combien|montre\S*|dis|explique\S*|donne\S*|aide\S*|come|cosa|che|quando|dove|perché|qual\S*|chi|quant\S*|mostra\S*|dimmi|spiega\S*|dammi|aiuta\S*|cómo|qué|cuándo|dónde|por qué|cuál\S*|quién|cuánt\S*|muestra\S*|dime|explica\S*|dame|ayuda\S*) /,
+  gruss: /^ (?:(?:hallo|hoi|hi|hey|salü|sali|grüezi|guten|gueten?|morgen|morge|tag|abend|abig|lina|danke|dankeschön|dir|euch|sehr|vielen|vielmals|vilmol|dank|hello|thanks|thank|you|good|morning|evening|bonjour|salut|bonsoir|merci|beaucoup|ciao|buongiorno|buonasera|grazie|mille|hola|buenos|buenas|días|tardes|gracias) )+$/,
+  ich: / (?:ich hab|ich habe|hab ich|habe ich|hab s|i ve|i have|i(?= (?:just |now |already )?(?:logged|recorded|saved|noted|marked|added|created|set|removed|deleted|moved|scheduled|updated|ticked|checked|put|changed) )|j ai|je l ai|je les ai|ho|l ho|li ho|le ho|he|lo he|la he|los he|las he) /,
+  nein: / (?:nicht|nichts|nie|kein|keine|keinen|keinem|keiner|not|nothing|never|haven t|didn t|hasn t|pas|rien|aucun|aucune|jamais|non|niente|nulla|no|nada|nunca) /,
+  fragt: /^ (?:und |aber |oder )?(?:hab|habe|hast|soll|sollen|möchtest|willst|magst|kannst|ist|sind|wurde|did|do|have|has|had|is|are|was|should|shall|want|ai|as|est|c est|veux|hai|ho|è|sono|vuoi|he|has|está|quieres) /,
+  wenn: /^ (?:wenn|falls|sobald|ob|dass|if|once|when|that|si|se|quand|quando|cuando|que|che) /,
+  tat: / (?:eingetragen|nachgetragen|abgehakt|vermerkt|vorgemerkt|gespeichert|abgespeichert|verschoben|umgezogen|umbenannt|einsortiert|logged|recorded|saved|(?:ticked|checked|crossed) (?:\S+ )?off|enregistrée?s?|cochée?s?|sauvegardée?s?|inscrite?s?|registrat[oaie]|salvat[oaie]|spuntat[oaie]|registrad[oa]s?|guardad[oa]s?) /,
+  text: / (?:notiert|aufgeschrieben|festgehalten|noted|notée?s?|annotat[oaie]|segnat[oaie]|anotad[oa]s?|apuntad[oa]s?|marcad[oa]s?|marked (?:it|that|this)) /,
+  dir: / (?:dir|euch|for you|you|pour toi|ti|te) /,
+  mir: / (?:mir (?:\S+ )*gemerkt|gemerkt hab ich mir|gemerkt habe ich mir) /,
+  mit: / (?:hinzugefügt|aufgenommen|angelegt|abgelegt|gelegt|entfernt|gelöscht|gestrichen|raus|gone|gesetzt|gestellt|eingestellt|eingerichtet|eingeplant|erstellt|ergänzt|geändert|aktualisiert|markiert|added|created|set|put|removed|deleted|moved|scheduled|marked|updated|ajoutée?s?|créée?s?|supprimée?s?|retirée?s?|déplacée?s?|programmée?s?|mis à jour|mise? dans|aggiunt[oaie]|inserit[oaie]|creat[oaie]|rimoss[oaie]|tolt[oaie]|eliminat[oaie]|spostat[oaie]|impostat[oaie]|aggiornat[oaie]|añadid[oa]s?|agregad[oa]s?|cread[oa]s?|eliminad[oa]s?|quitad[oa]s?|movid[oa]s?|programad[oa]s?|actualizad[oa]s?|puest[oa]s?) /,
+  ort: / (?:haken|\S*erinnerung(?:en)?|\S*termine?|\S*kalender|\S*aufgaben?|\S*eintr(?:ag|äge|ägen)|\S*tagebuch|\S*verlauf|\S*notiz(?:en)?|\S*profil|\S*übersicht|erntelog|(?:pflanzen|aufgaben|ernte|merk|saatgut|samen|wunsch)liste|deiner? (?:\S+ )?liste|(?:meinen?|deinen?) (?:pflanzen|plänen)|reminders?|calendar|tasks?|entry|entries|diary|journal|log|notes?|history|your (?:\S+ )?(?:list|profile|plants)|rappels?|calendrier|agenda|tâches?|(?:ta|votre) liste|(?:ton|votre) profil|(?:tes|vos) plantes|promemoria|calendario|attività|diario|(?:tua |alla |nella |dalla )lista|elenco|dall elenco|(?:tuo )?profilo|tue piante|recordatorios?|tareas?|tu (?:lista|perfil)|tus plantas) /,
+  beet: / (?:entfernt|gelöscht|hinzugefügt|ergänzt|removed|deleted|moved|added|supprimée?s?|déplacée?s?|ajoutée?s?|rimoss[oaie]|spostat[oaie]|aggiunt[oaie]|eliminad[oa]s?|movid[oa]s?|añadid[oa]s?) /,
+  garten: / (?:\S*beet|garten|balkon|raised bed|bed|garden|balcony|jardin|potager|balcon|orto|giardino|balcone|(?:nell |dell |dall )?aiuola|huerto|jardín|balcón) /,
+  wert: / auf (?:\S+ ){1,4}(?:geändert|umgestellt) /,
+  meldung: / \S*(?:warnung|benachrichtigung|meldung)(?:en)? (?:\S+ )*(?:aktiviert|eingeschaltet|eingerichtet) /,
+  nun: / (?:jetzt|nun|schon|bereits|ab sofort|now|already|maintenant|désormais|déjà|ora|adesso|già|ahora|ya) /,
+  ist: / (?:ist|sind|wurden?|is|are|s|been|est|sont|été|è|sono|stat[oaie]|está|están|quedan?|sido) /,
+  da: / (?:steh(?:t|en)|lieg(?:t|en)|findest|ist|sind|is|are|figur\S+|est|sont|è|sono|risult\S+|está|están|consta\S*) /,
+  steht: / steh(?:t|en) (?:jetzt|nun) (?:in|im|auf) /,
+  fertig: / (?:erfasst|dokumentiert|verbucht|protokolliert|gelöscht|hinterlegt|registriert|scheduled|deleted|all set|en place|programmée?s?|impostat[oaie]|programad[oa]s?) /,
+  bald: / (?:erinnere (?:ich )?(?:dich|euch)|(?:ich )?(?:notiere|vermerke|speichere) (?:ich )?(?:es|das|dies|die|den|mir|dir (?:das|es))|(?:das|es|die|den) (?:notiere|vermerke|speichere) ich|halte (?:ich )?(?:\S+ ){0,4}fest|(?:ich trage|trage ich) (?:\S+ ){0,8}ein|(?:ich hake|hake ich) (?:\S+ ){0,8}ab|i (?:ll|will) (?:remind|log|note|save|record|add)|je (?:te |vous )(?:le |la |les )?rappell\S+|je (?:vais )?(?:(?:le|la|les|l) )?(?:note|noter|enregistre|enregistrer|ajoute|ajouter|inscris|inscrire)|ti ricorderò|(?:te )?l[oaie] (?:ricordo|segno|segnerò|annoto|registro|aggiungo)|te (?:lo )?recordaré|l[oa]s? (?:anoto|anotaré|apunto|apuntaré|guardo|registro)) /,
+  kurz: /^ (?:(?:ist|schon|alles|ok|okay|klar|all|it s|c est|è|está|ya|ja) )*(?:notiert|eingetragen|abgehakt|gespeichert|vermerkt|gemerkt|erledigt|gemacht|done|noted|saved|logged|recorded|noté|fait|coché|enregistré|fatto|annotato|registrato|segnato|salvato|hecho|anotado|registrado|guardado|listo) $/
+};
+function _gsLinaBehauptet(text, frage) {
+  var T = GS_LINA_TAT, q = ' ' + _gsLinaNorm(frage) + ' ', wollte = !!frage && !/\?/.test(frage) && !T.frage.test(q) && !T.gruss.test(q);
+  return (String(text || '').replace(/ [–—-] |\p{Extended_Pictographic}/gu, '. ').match(/[^.!?\n]+[.!?]*/g) || []).some(function (satz) {
+    var fragt = /\?/.test(satz);
+    if (fragt && T.fragt.test(' ' + _gsLinaNorm(satz) + ' ')) return false;
+    var dass = /\b(?:dass|that|que|che)\b/i.test(satz);   // „Ich erinnere dich daran, dass Eiben giftig sind" ist kein Versprechen
+    return (satz.match(/[^,;:]+[,;:]*/g) || []).some(function (teil) {
+      var s = ' ' + _gsLinaNorm(teil) + ' ';
+      if (/\?/.test(teil) || T.nein.test(s) || T.wenn.test(s)) return false;
+      if (T.kurz.test(s) || (T.steht.test(s) && T.ort.test(s))) return true;
+      var ist = T.ist.test(s), nun = T.nun.test(s), tat = T.tat.test(s), wort = T.text.test(s), app = (T.mit.test(s) && T.ort.test(s)) || (T.beet.test(s) && T.garten.test(s));
+      if (ist && (nun || wollte) && (tat || wort || app)) return true;
+      if (wollte && ((ist && T.fertig.test(s)) || (nun && T.da.test(s) && T.ort.test(s)) || (T.bald.test(s) && !(dass && /erinner|remind|rappel|ricord|recuerd/.test(s))))) return true;
+      if (!T.ich.test(s)) return false;
+      return tat || app || T.mir.test(s) || T.wert.test(s) || T.meldung.test(s)
+        || (wort && (T.ort.test(s) || (!T.dir.test(s) && !/:\s*$/.test(teil))));
+    });
+  });
+}
+window._gsLinaBehauptet = _gsLinaBehauptet;
+
+// Brett d726: Bittet die Person, etwas einzutragen, zu ändern oder sie zu erinnern? Dann erfährt sie, dass nichts davon geschah, gleich mit
+// welchen Worten Lina antwortet. Nur am Anfang eines Satzes oder Satzteils („Trag bitte ein …", „…, notier das") oder mit „kannst du":
+// „Wie lösche ich …?", „Seife entfernt Läuse" und „Schreib mir die Schritte auf" sind keine solche Bitte. Fragt Lina zurück oder sagt sie
+// ab (`absage`), weiss die Person es schon.
+var GS_LINA_BITTE = {
+  de: /^ (?:(?:bitte|lina|hallo|hoi|hi|hey|und|dann|also|ok|okay|ja) )*(?:trage? (?:\S+ ){0,14}(?:ein|nach)|notiere?|vermerke?|speichere?|erinnere? (?:\S+ )?(?:mich|mi|uns) (?!(?:\S+ ){0,2}(?:wie|was|wann|warum|welch))|merke? dir|vergiss nicht|hake? (?:\S+ ){0,8}ab|lösche?|streiche?|nimm (?:\S+ ){0,6}(?:raus|weg)|verschiebe?|schiebe? (?:\S+ ){0,6}auf|füge? (?:\S+ ){0,8}hinzu|(?:setze?|lege?|mache?|stelle?|ändere?|entferne?) (?:\S+ ){0,6}\S*(?:termin|kalender|aufgaben?|notiz|eintrag|erinnerung|haken|intervall|rhythmus|(?:pflanzen|meiner )liste)|schrei?i?be? (?:\S+ ){0,4}(?:tagebuch|kalender|auf dass|uf dass)|(?:kannst|könntest|würdest|magst|chasch|tuesch) (?!du dich )(?:\S+ ){0,18}(?:eintragen|nachtragen|notieren|vermerken|speichern|merken|erinnern|abhaken|löschen|verschieben|hinzufügen)(?: bitte)? $|(?:kannst|könntest|chasch|tuesch) (?:\S+ ){0,8}(?:aufschreiben|vermerken|notieren|uf?schriibe) dass|ich (?:brauche|möchte|will|hätte gern) (?:\S+ ){0,3}\S*erinnerung)/,
+  en: /^ (?:(?:please|lina|hello|hi|hey|and|then|ok|okay|yes|can you|could you|would you) )*(?:remind me (?!how|what|when|why|which|where|if)|(?:note|log|record) (?:that|this|it|down|my|the) |save (?:that|this|it) |remember that |don t forget |delete |rename |schedule |(?:tick|check) (?:\S+ ){0,6}off |(?:add|move|remove|put|mark|set) (?:\S+ ){0,8}(?:list|plants|calendar|diary|journal|task|reminder|appointment|done) )/,
+  fr: /^ (?:(?:stp|s il te plaît|lina|bonjour|salut|et|ok|oui) )*(?:rappelle moi (?!comment|quand|pourquoi|quel|ce que)|(?:note|enregistre|ajoute|inscris|supprime|décale|déplace|coche|retiens|enlève|retire|n oublie pas) |(?:tu peux|peux tu|pourrais tu) (?:\S+ )?(?:rappeler|noter|enregistrer|ajouter|inscrire|supprimer|décaler|déplacer|cocher) )/,
+  it: /^ (?:(?:per favore|lina|ciao|e|ok|sì) )*(?:ricordami (?!come|cosa|quando|perché|qual)|(?:segna|segnati|annota|registra|salva|aggiungi|elimina|togli|cancella|sposta|spunta|non dimenticare) |(?:puoi|potresti) (?:\S+ )?(?:ricordarmi|segnare|annotare|registrare|salvare|aggiungere|eliminare|togliere|cancellare|spostare) )/,
+  es: /^ (?:(?:por favor|lina|hola|y|ok|sí) )*(?:recuérdame (?!cómo|qué|cuándo|por qué|cuál)|(?:anota|apunta|registra|guarda|añade|agrega|borra|elimina|quita|mueve|cambia el riego|no olvides) |(?:puedes|podrías) (?:\S+ )?(?:recordarme|anotar|apuntar|registrar|guardar|añadir|agregar|borrar|eliminar|quitar|mover) )/,
+  absage: / (?:leider|(?:kann|chan) (?:\S+ ){0,6}(?:nicht|nöd|nid)|geht (?:\S+ ){0,3}nicht|nicht (?:selbst|selber|möglich|direkt|\S*tragen|speichern|erinnern|löschen|ändern)|nichts (?:eintragen|eingetragen|gespeichert|speichern)|keine? (?:erinnerung|zugriff|möglichkeit|funktion)|can t|cannot|unable|not able|unfortunately|nothing (?:is|has)|peux pas|malheureusement|impossible|rien n est|non (?:posso|riesco)|purtroppo|no puedo|lamentablemente) /
+};
+function _gsLinaBittet(frage, antwort) {
+  var B = GS_LINA_BITTE, a = String(antwort || '');
+  if (/\?/.test(a) || B.absage.test(' ' + _gsLinaNorm(a) + ' ')) return false;
+  return (String(frage || '').match(/[^.!?;:\n]+/g) || []).some(function (satz) {
+    return [satz].concat(satz.split(',').slice(1)).some(function (teil) {
+      var s = ' ' + _gsLinaNorm(teil) + ' ';
+      return B.de.test(s) || B.en.test(s) || B.fr.test(s) || B.it.test(s) || B.es.test(s);
+    });
+  });
+}
+window._gsLinaBittet = _gsLinaBittet;
+
 async function gsLinaSend(){
   // v33.30: der Notfall geht VOR dem Doppel-Send-Riegel. Der Riegel schuetzt
   // vor zwei parallelen callAI-Aufrufen — aber waehrend einer laufenden
@@ -108405,7 +108483,9 @@ async function gsLinaSend(){
     // `hist`, den Spiegel und coach_messages käme er sonst doch bei der KI an (Prüfung von #359, Brett 6bbf „Aus heisst aus"; Lina 17,
     // Gegenprüfung: „Einen Garten ‚Kartoffelacker' finde ich nicht" verriet, dass es keinen gibt — und das Fehlen des Satzes, dass
     // es „Hochbeet Süd" gibt).
+    var _gesagt = false;   // Brett d726
     var _gsLinaSatzAnhaengen = function (satz) {
+      _gesagt = true;
       var _an = true; try { _an = (typeof gsLinaEinblickAn === 'function') ? gsLinaEinblickAn() : true; } catch (_) {}
       if (_an) { reply = String(reply || '') + '\n\n' + satz; _msgA.content = reply; }
       else _msgA.zusatz = (_msgA.zusatz ? _msgA.zusatz + '\n\n' : '') + satz;
@@ -108458,6 +108538,14 @@ async function gsLinaSend(){
           else { var _ps = _gsLinaWahlOhneKarte(_pw, _pa.plantName); if (_ps) _gsLinaSatzAnhaengen(_ps); _linaAct = null; }
         }
       } else _linaAct = { tool: _linaAct.tool, args: _pa };
+    }
+    // Brett d726: „Erinnere mich am Freitag" — „Klar, mache ich!", und es kommt keine Karte und keine Rückfrage. Dann ist nichts eingetragen, und
+    // die Person erfährt es: wenn sie darum gebeten hat oder wenn Lina behauptet, es getan zu haben. Eine Karte sagt es selbst
+    // (lina_k_noch), eine Rückfrage fragt; hat die App schon einen Satz angehängt („Bei welcher Pflanze?"), reicht der. Neben einem Notfall, den die
+    // Regeln sehen, nie; die Marke der KI ändert nichts daran (sonst nähme ein Fehlalarm den Satz weg, scan_check NM7).
+    if (!_msgA.karte && !_gesagt && _nf !== 'dringend' && !(_linaAct && GS_LINA_FRAGT_TOOLS.indexOf(_linaAct.tool) >= 0)
+      && (_gsLinaBittet(text, _kiReply) || _gsLinaBehauptet(_kiReply, text))) {
+      _gsLinaSatzAnhaengen(_t('lina_noch_nichts', 'ℹ️ Damit ist noch nichts eingetragen oder geändert. Lina zeigt dir dafür eine Karte oder fragt nach. Kam keine, bitte sie noch einmal oder trag es selbst ein.'));
     }
     // LINA-9: die Antwort geht in das Gespräch, in dem gefragt wurde. Wird es noch gezeigt, steht sie da;
     // sonst liegt sie in der Cloud bei ihm (zu finden unter „🕘 Verlauf"), und EIN Satz sagt, wo sie ist.
@@ -108636,6 +108724,7 @@ var GS_LINA_KARTEN_TOOLS = ['propose_task_done', 'propose_diary_entry', 'propose
 // (ky) Brett 370c: die drei ÄLTEREN Schreib-Werkzeuge (Rückfrage über gsConfirmModal statt Karte). Die mit einer Pflanze klären
 // VOR der Rückfrage, welche gemeint ist — dieselbe Wahl wie die Karten (_gsLinaPflanzenWahl). propose_add_plant legt eine neue an.
 var GS_LINA_PFLANZEN_TOOLS = ['propose_reminder', 'propose_task', 'add_calendar_note'];
+var GS_LINA_FRAGT_TOOLS = GS_LINA_PFLANZEN_TOOLS.concat('propose_add_plant');   // gsLinaDispatch fragt zurück, bevor es schreibt
 // Eine Rückfrage ist ein `await`: wer darüber das Konto wechselt (abmelden, ein anderes Konto), bekommt nichts in SEINE Daten
 // geschrieben, was die vorige Person bestätigt hat (CLAUDE.md §3.6). Dieselben Sätze wie die Karten aus Lina 16.
 function _gsLinaNachRueckfrage(wer) {
@@ -109129,6 +109218,9 @@ function _gsLinaKarteHtml(k, mi) {
     if (k.mehr > 0 && k.zustand === 'offen') h += '<div style="margin-top:4px;color:var(--muted);">' + escHtml(_gsSatz('+{1} weitere — nenne die Pflanze beim Namen.', k.mehr)) + '</div>';
     if (k.gleich > 0 && k.zustand === 'offen') h += '<div data-lina-karte-gleich="1" style="margin-top:4px;color:var(--muted);">' + escHtml(_gsSatz('{1} weitere mit denselben Angaben — welche gemeint ist, kann ich nicht unterscheiden.', k.gleich)) + '</div>';
     (k.meldungen || []).forEach(function (z) { if (z) h += '<div data-lina-karte-meldung="1" style="margin-top:6px;font-weight:700;">' + escHtml(z) + '</div>'; });
+    var schon = k.optionen.some(function (o) { return o && o.zustand === 'ok'; });
+    // Brett d726: über der Karte steht vielleicht „Ich habe es eingetragen" — die Karte sagt selbst, was gilt, ohne Linas Text zu deuten
+    if (k.zustand === 'offen' && !schon) h += '<div data-lina-karte-noch="1" style="margin-top:6px;color:var(--muted);">' + escHtml(_t('lina_k_noch', 'Noch nichts geändert — erst dein Tipp speichert.')) + '</div>';
     if (k.zustand === 'offen') {
       var basis = 'padding:8px 12px;border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;';
       var einzeln = (k.optionen.length === 1);
@@ -109142,7 +109234,6 @@ function _gsLinaKarteHtml(k, mi) {
         var stil = k.warnung ? wahl : ((einzeln || gefahr) ? haupt : wahl);
         h += '<button type="button" data-lina-karte-wahl="' + oi + '"' + (gefahr ? ' data-lina-karte-gefahr="1"' : '') + ' onclick="gsLinaKarteTun(' + i + ',' + oi + ',' + nr + ')" style="' + basis + stil + '">' + escHtml(o.knopf) + '</button>';
       });
-      var schon = k.optionen.some(function (o) { return o && o.zustand === 'ok'; });
       h += '<button type="button" data-lina-karte-wahl="-1" onclick="gsLinaKarteTun(' + i + ',-1,' + nr + ')" style="' + basis + 'background:var(--surface2);color:var(--text);border:1px solid var(--border);">'
         + escHtml(schon ? _t('lina_k_fertig', 'Fertig') : _t('btn_cancel_generic', 'Abbrechen')) + '</button>';
       h += '</div>';
