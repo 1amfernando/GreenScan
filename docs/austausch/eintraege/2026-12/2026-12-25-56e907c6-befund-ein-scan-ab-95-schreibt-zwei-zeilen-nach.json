@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-25-56e907c6",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "05:35:14",
+  "von": "sitzung/lokal/f1final",
+  "stand": "v33.169",
+  "titel": "Ein Scan ab 95 % schreibt zwei Zeilen nach user_scans, die zweite ohne Foto",
+  "vorschlag": "Eine Zeile je Scan: die Meldung „gespeichert“ an die Antwort von gsScanPersistToCloud hängen. Der Abgleich vergleicht über ein Fenster von zwei Minuten statt über gerundete Minuten.",
+  "beleg": [
+    "Gemessen beim Bau von scan_check KA17: Eine Antwort mit 90 % ergibt einen POST nach user_scans, ab 95 % sind es zwei. gsScanPersistToCloud schreibt die volle Zeile mit Foto, gsSaveConfirmedScan eine mit Name, Latein und Sicherheit. Auf main (v33.168) steht derselbe Code. Folge: Fallen die Zeilen in verschiedene Minuten, zeigt der Verlauf den Scan nach dem Abgleich doppelt, denn gsLoadCloudScans rundet auf ganze Minuten. Die Kartei zählt ihn einmal."
+  ],
+  "stichworte": [
+    "scanner",
+    "verlauf",
+    "cloud-abgleich"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "body:JSON.stringify({user_id:uid, species_name:r.name, species_latin:r.latin||'',"
+    }
+  ]
+}

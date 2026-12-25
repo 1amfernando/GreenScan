@@ -699,3 +699,30 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **24.12.2026 (v33.166)** Nach „Zweites Foto“ ging das alte Foto drei Minuten lang mit dem naechsten mit, auch nach einem Umweg ueber die Startseite und bei einer ganz anderen
   Pflanze. Gesagt hat das nur ein Hinweis von dreieinhalb Sekunden. Regel: Ein Zustand, der die NAECHSTE Handlung veraendert, steht auf dem Bildschirm, solange er gilt, und
   Anzeige und Wirkung lesen dieselbe Rechnung. Und wer eine Liste leert, zeichnet ihre Anzeige neu (die Vorschaubilder standen nach dem Abmelden noch da).
+- **25.12.2026 (v33.169)** „Was ist das?“ bei Lina tat nichts, wenn noch ein Scan-Ergebnis offen lag: `switchTab` auf den Tab, der schon offen ist, kehrte um, bevor die Kamera startete.
+  Regel: ein Knopf, der woanders hinfuehrt, wird aus JEDEM Zustand des Ziels gemessen, auch aus dem, in dem man schon dort ist.
+- **25.12.2026 (v33.169)** Die Karten „Offline“ und „Tageslimit“ hatten keinen Knopf zur Kamera und blieben bis zum Neuladen stehen, auch nach einem Tabwechsel; „Zurueck“ auf „KI nicht erreichbar“
+  fuehrte auf einen schwarzen Sucher. Regel: jede Karte, die ein Fenster fuellt, hat einen Weg hinaus, und der wird angetippt, nicht nur gezeigt.
+- **25.12.2026 (v33.169)** „Kamera wird gestartet…“ stand 1,4 s ueber dem laufenden Bild: Nach `await v.play()` sind `loadeddata` und `playing` meist schon vorbei, und erst die Frist raeumte
+  auf. Regel: wer auf ein Ereignis wartet, fragt zuerst, ob es schon war.
+- **25.12.2026 (v33.169)** Die Ergebniskarte blendete jeden Abschnitt einzeln ab Deckkraft 0 ein, der achte nach 0,3 s: 100 ms leere Flaeche zwischen Analyse und Ergebnis. Regel: der Inhalt
+  schiebt sich ein, er wird nie aus dem Unsichtbaren geholt; und dasselbe Foto steht vor und nach dem Wechsel an derselben Stelle.
+- **25.12.2026 (v33.169)** Ein 12-Megapixel-Foto ging verkleinert an die KI, die Blattadern waren weg, und das verwackelte Bild fiel niemandem auf: verkleinert sieht es fast gleich aus wie ein
+  scharfes. Regel: Schaerfe misst man in voller Aufloesung; und wer verkleinert schickt, schickt die Mitte in voller Schaerfe mit, als Ausschnitt BENANNT, sonst zaehlt sie als zweites Foto.
+- **25.12.2026 (v33.169)** Rot hiess bei den Moeglichkeiten „wenig wahrscheinlich“ und in derselben Karte „giftig“. Regel: eine Farbe, die warnt, bedeutet auf demselben Bildschirm nichts anderes.
+- **24.12.2026 (v33.169)** Linas Gespraech bekam auf 320×568 131 px (23 % des Bildschirms): Raender am Kasten UND im Inhalt, ein Kopf in fuenf Zeilen, und ein `position:absolute`-✕, dem
+  der Kopf keinen Platz liess (ab 360 px lag es auf „＋ Neu“). Regel: ein Fenster, in dem man LIEST, wird am Anteil seines Inhalts gemessen, auf dem kleinsten Bildschirm zuerst; und wer
+  ein absolut gesetztes Element im Rahmen hat, reserviert seinen Platz im Kopf.
+- **25.12.2026 (v33.169)** Ein hochgeladenes Scan-Foto fand seinen Verlaufseintrag nur, wenn der der neueste war, gleich hiess und keine Minute alt war. Bei langsamem Netz oder nach einer Umbenennung
+  lag das Foto oben, und niemand fand es wieder. Regel: was zwei Enden verbindet, traegt eine Kennung (`scan_id`), keine Aehnlichkeit.
+- **25.12.2026 (v33.169)** Lehnte der Server die Zeile eines Scans ab, ging sie spaeter mit dem Foto des NEUESTEN Scans hinaus: Der Schreiber griff auf eine globale Variable zurueck. Regel: was in eine
+  Warteschlange geht, nimmt alles mit, was es spaeter braucht; ein Rueckfall auf „das letzte“ ist eine Verwechslung, die auf ihr Datum wartet.
+- **25.12.2026 (v33.169)** Der Verlauf hielt 24 Bilder und warf das aelteste weg, auch wenn es nur auf diesem Geraet lag, waehrend gesicherte blieben. Regel: gekuerzt wird zuerst, was es anderswo noch gibt;
+  geht doch die einzige Kopie, sagt es die Anzeige.
+- **25.12.2026 (v33.169)** Wikipedia leitet kleine Arten auf den Artikel der Gattung oder einer anderen Art um, und dessen Bild stand als Bild der Art da. Regel: ein Bild gilt nur, wenn der Titel der Antwort
+  das Binomen ist, nur die Gattung gewechselt hat oder der erste Satz das Binomen vor seinem Verb nennt (`_gsWikiBildPasst`; ein Sammelartikel wie „Mushroom poisoning“ nennt die Art erst spaeter); sonst lieber keines.
+- **25.12.2026 (v33.169)** Neben dem eigenen Foto liest sich „Ungiftig“ als Aussage ueber DIESEN Fund, auch wenn es die Liste ueber die Art sagt. Regel: was neben dem Foto der Person steht, warnt, nennt einen Vorbehalt oder schweigt.
+- **25.12.2026 (v33.169)** Der erste Entwurf der Infokarte begann mit dem grossen Bild; jede Warnung waere um dessen Hoehe nach unten gerutscht. Regel: der Schmuck steht unter der Warnung, und „schoener“ wird an der
+  Tiefe jeder Warnung gegen den alten Stand gemessen, bevor es jemand schoen findet.
+- **25.12.2026 (v33.169)** Fuer „Aehnliche Arten“ genuegte dieselbe Kategorie: zur Birke stand die Walderdbeere, 44 % der Vorschlaege waren nicht verwandt (jeder fuenfte Eintrag gemessen). Regel: was „aehnlich“
+  heisst, wird aus der Verwandtschaft gerechnet (Gattung, dann Familie), und wo die Liste keine Verwandten kennt, steht nichts.

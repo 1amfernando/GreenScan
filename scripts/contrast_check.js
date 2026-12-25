@@ -447,10 +447,9 @@ async function medianFarben(leser, pngBuffer, punkte) {
         res.style.display = 'block';
         res.innerHTML = '<div class="analyzing gs-scanview">' +
           '<div class="gs-scanfoto" id="gs-scanfoto"><canvas class="gs-scangitter"></canvas>' +
-          '<span class="gs-scanecke gs-se-lo"></span><span class="gs-scanecke gs-se-ro"></span>' +
+          '<span class="gs-scannah da" style="left:100px;top:60px;width:130px;height:130px"><i>Nahaufnahme</i></span>' +
           '<span class="gs-scanzahl">2 Fotos</span></div>' +
-          _gsSchritteHtml() +
-          '<p style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">Multi-Shot: 2 Fotos werden kombiniert → höhere Genauigkeit</p>' +
+          _gsSchritteHtml() + '<button type="button" class="gs-scan-abbruch">✕ Abbrechen</button>' +
           '</div>';
         gsSchritt('bild', 'fertig', 'Schärfe 72 · Licht 80');
         gsSchritt('ort', 'fertig', 'Juli · Sommer · aus dem Foto');

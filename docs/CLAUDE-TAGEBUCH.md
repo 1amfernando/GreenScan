@@ -255,6 +255,42 @@ Bedingung in der Rechnung, sonst stimmt „N von M" nicht und Lina wird blind.
 >
 > Prüfstände: `scan_check` „Zweites Foto · …“, `sicherheit_check` 98_schluss_e „Abmelden · Scanner“, 14 Gegenproben.
 
+> **Schlichter heisst: weniger Schmuck, nie weniger Warnung** (v33.169, Fernandos Auftrag vom 25.12.2026). Scanner, Ergebniskarte, Lina-Fenster, Infokarte und Karteikarten in einem Zug.
+> Gemessen wurde die Ergebniskarte in 37 Lagen auf vier Bildschirmen (hell und dunkel) gegen den alten Stand: 1'728 Warnzeilen, keine weg, keine gekürzt, 242 vorher zugeklappte oder abgeschnittene
+> jetzt offen. Acht Lehren:
+> 1. **EINE Liste sagt, was zuerst kommt** (`GS_SR2_ORDNUNG`): Änderung · Warnung · Prüfung · Gegenprobe · Hinweise, erst danach Fakten und Knöpfe. Ein Abschnitt ohne Eintrag fällt ans Ende.
+> 2. **Ein Knopf wird aus jedem Zustand seines Ziels gemessen.** „Was ist das?“ bei Lina führte über einem offenen Ergebnis nirgends hin, weil man schon auf dem Scanner war.
+> 3. **Wer auf ein Ereignis wartet, fragt zuerst, ob es schon war.** Die Abdeckung der Kamera wartete auf `loadeddata`, das vor ihr kam; aufgeräumt hat die Frist, 1,4 s später.
+> 4. **Zwischen zwei Ansichten desselben Fotos bewegt sich das Foto nicht.** Analyse und Ergebnis teilen Höhe und Ort (`--sr2-foto-h`); die Karte schiebt sich darunter ein, nie aus dem Unsichtbaren.
+> 5. **Die KI bekommt die Mitte des Fotos in voller Schärfe dazu** (`_gsNahaufnahme`): als „Ausschnitt aus Foto 1, vergrössert“ benannt, nicht als zweites Foto gezählt, und nur, wenn er
+>    mindestens 1,4-mal mehr zeigt. Er kostet rund 1'400 Token je Scan.
+> 6. **Der Auslöser nimmt das schärfste Bild, nicht das erste** (`_gsSchaerfstesBild`): höchstens sechs Kamerabilder in 260 ms, gemessen in voller Auflösung in der Mitte. Mit nachgestelltem
+>    Handzittern stieg die Kantenschärfe im Mittel auf das Elffache (24 Aufnahmen).
+> 7. **Was im Bild steht, muss etwas bedeuten.** Vier Ringe, Eckrahmen und eine laufende Linie lagen über dem Foto und sagten nichts. Geblieben sind die Umrisslinien aus dem Bild und der
+>    Rahmen um den Ausschnitt, den die KI wirklich bekommt.
+> 8. **Eine Farbe, die warnt, bedeutet daneben nichts anderes.** Rot hiess bei den Möglichkeiten „wenig wahrscheinlich“.
+>
+> Das Lina-Fenster füllt auf dem Telefon den Bildschirm (68 bis 80 % für das Gespräch, vorher 23 % auf 320×568). Reicht der Platz im Kopf nicht, verschwindet zuerst der Untertitel, dann kürzt
+> das Wort im Knopf, nie der Name und nie das ✕. `gsLinaSend`, die Gift-Gegenprobe und der Notfallblock sind Byte für Byte gleich, ebenso 51 Funktionen der Gift-, Prüf- und Notfallkette.
+>
+> **Was der Scanner neu kennenlernt, bekommt eine Karte** (Kartei, „Mehr → Kartei und Scan-Verlauf“). Je Art eine Karte: das eigene Foto, der Name, wie oft und wann gefunden. Fünf Lehren:
+> 1. **Ein Foto wird über eine Kennung gefunden, nie über „der neueste, gleicher Name, keine Minute alt“** (`_gsVerlaufStelle`, `scan_id`). So lagen Fotos im eigenen Speicher, und niemand fand sie wieder.
+> 2. **Im Eintrag der Art steht die ADRESSE des Fotos, nie das Bild** (`foto`, nur aus dem eigenen Speicher, `_gsSichereAdresse`). Der Eintrag reist im Abgleich mit, und das Gerät hat fünf Megabyte.
+> 3. **Ein falsches Bild ist schlimmer als keines** (`_gsWikiBildPasst`): Leitet Wikipedia auf die Gattung oder eine andere Art um, bleibt die Fläche mit dem Zeichen der Art stehen.
+> 4. **Neben dem eigenen Foto steht nie eine Entwarnung** (`_gsKarteiMarke`). „Ungiftig“ gilt der Art in der Liste, nicht diesem Fund; auf der Karte läse es sich als Bestimmung.
+> 5. **Löschen heisst überall löschen, und das Wort der Person gilt.** Wer einen Scan löscht, nimmt sein Foto auch von der Karte; wer ihn umbenennt, nimmt es der falschen Art weg, auch wenn dieselbe
+>    Aufnahme aus der Cloud noch unter dem alten Namen zurückkommt (`_gsFotoWort`). Die Kartei fragt nie bei Wikipedia an, und
+>    „Jetzt sichern“ lädt nur auf Tippen hoch.
+>
+> Dazu eine Verwechslung, die es schon vorher gab: Eine Zeile, die der Server ablehnte, ging später mit dem Foto des inzwischen neuesten Scans hinaus. Seither gehört ein Foto über `_fotoNr` zu
+> seinem Scan (`_gsFotoVon`) und reist mit in die Warteschlange. Und ein Fund ohne bestimmte Art („Amanita sp.“) behält seinen Namen, trägt aber die Warnung seiner Gattung.
+>
+> **Die Infokarte einer Art** (`openDetail`) hat eine Reihenfolge mit einem Grund: Name, Warnungen, Skala, Bild, Kennzahlen, Text, Tasten. Die Warnungen stehen vor dem Bild, weil jedes Bild darüber
+> sie um seine Höhe nach unten schöbe; nur eine Art ohne jeden Hinweis beginnt mit dem Bild. Jede Angabe steht einmal, und was die Liste nicht weiss, fehlt („Keine“, „0m“, „Ref. HP.11“ standen als
+> Angaben da). „Ähnliche Arten“ sind verwandt (`gsFindSimilar`: Gattung, dann Familie) und tragen ihre Giftstufe.
+>
+> Prüfstände: `scan_check` EK1, EK2, NA1, SB9, UE1, UE2, KA1–KA20, AK1–AK4, VW1 · `kamera_check` · `nutzersicht_check` E26. 197 Gegenproben, jede einzeln rot.
+
 ## 4d · Die Android-Huelle — `android/`, Anleitung in `android/README.md`
 
 Seit v33.49 gibt es GreenScan als **APK**. Wer daran arbeitet, muss fuenf Dinge

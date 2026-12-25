@@ -1268,6 +1268,61 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Anmeldebildschirm, Tour und Scanner 0 Fragen, danach eine · nach einem Nein keine zweite · spätes „Zulassen“ gilt · mit Erlaubnis Davos auch aus dem Scanner' };
     },
   },
+  {
+    // v33.169: Auf 320×568 blieben dem Gespräch 131 px (23 % des Bildschirms), der Kopf war 143 px hoch, und ab 360 px lag das ✕ auf „＋ Neu". Die Notfallnummer geht den
+    // echten Weg (gsLinaSend); die Antwort der KI ist gestellt. Dazu Französisch, ein Browser ohne :has() und das nächste Fenster im selben Rahmen.
+    name: 'E26 · Lina auf jedem Bildschirm: das Gespräch bekommt den Platz, kein Knopf liegt unter einem anderen, und im Notfall steht die Nummer da; andere Fenster im selben Rahmen bleiben, wie sie sind',
+    lauf: async () => {
+      const f = [], info = [];
+      const stellen = () => __seite.evaluate(() => {
+        const M = window.__lf = { alt: { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, t: gsI18n.t, msgs: window._gsLinaMsgs, conv: window._gsLinaConvId } }; const warte = (ms) => new Promise(r => setTimeout(r, ms));
+        window.sbIsLoggedIn = () => true; window.sbFetch = async (pfad, o) => (/coach_conversations/.test(pfad) && o && o.method && o.method !== 'GET') ? { data: [{ id: 'conv-E26' }], error: null } : { data: [], error: null };
+        window.callAI = () => new Promise(r => { M.antworte = r; });
+        const kasten = () => document.querySelector('#gs-nl-modal .obox').getBoundingClientRect();
+        // Wer liegt an 49 Punkten obenauf? Der Knopf selbst oder, an runden Ecken, sein eigener Rahmen; alles andere verdeckt ihn. Dazu muss er ganz im Bild sein.
+        M.knoepfe = () => [...document.querySelectorAll('#gs-nl-modal .modal-close-btn, #gs-nl-body button, #gs-lina-input')].filter(e => !e.closest('#gs-lina-scroll') && e.getClientRects().length).map(e => {
+          const r = e.getBoundingClientRect(); let n = 0, frei = 0, von = ''; for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { n++; const o = document.elementFromPoint(r.left + r.width * i / 8, r.top + r.height * j / 8); if (o && (e.contains(o) || o.contains(e))) frei++; else von = o ? (o.textContent || o.id || o.tagName).trim().slice(0, 12) : 'nichts'; }
+          const link = !!e.closest('.gs-lina-zeile, [data-lina-einblick-zeile]'), klein = r.height < (link ? 24 : 44) - 0.5 || r.width < (link ? 24 : 44) - 0.5, raus = r.left < -0.5 || r.right > innerWidth + 0.5 || r.top < -0.5 || r.bottom > innerHeight + 0.5;
+          return { was: (e.id || e.textContent || e.title).trim().slice(0, 16), schlecht: (frei < n ? frei + '/' + n + ' frei (darüber „' + von + '")' : '') + (klein ? ' ' + Math.round(r.width) + '×' + Math.round(r.height) + ' px' : '') + (raus ? ' ausserhalb' : '') }; });
+        M.gespraech = async () => { const L = 'Tomaten mögen es sonnig und warm. Giess am Morgen direkt an die Wurzel, nicht über die Blätter. '; window._gsLinaMsgs = [{ role: 'user', content: 'Wie oft muss ich Tomaten giessen?' }, { role: 'assistant', content: L.repeat(4) }]; gsLinaRender(false); await warte(450);
+          const s = document.getElementById('gs-lina-scroll').getBoundingClientRect(), k = kasten(), alle = M.knoepfe(), name = [...document.querySelectorAll('#gs-nl-body div')].find(e => e.textContent === 'Lina' && !e.children.length), z = document.querySelector('[data-lina-einblick-zeile]'), links = [...z.querySelectorAll('button')].map(e => Math.round(e.getBoundingClientRect().top)), wort = document.querySelector('[data-lina-verlauf] .gs-lina-wort');
+          return { anteil: Math.round(100 * s.height / innerHeight), anzahl: alle.length, schlecht: alle.filter(x => x.schlecht).map(x => '„' + x.was + '" ' + x.schlecht), rand: Math.round(k.width - s.width), zeile: Math.round(z.getBoundingClientRect().height), links: links.length === 2 && links[0] === links[1], punkte: !!wort && wort.scrollWidth > wort.clientWidth && getComputedStyle(wort).textOverflow === 'ellipsis',
+            oben: Math.round(document.querySelector('#gs-nl-modal .modal-close-btn').getBoundingClientRect().top), unten: Math.round(innerHeight - document.getElementById('gs-lina-input').getBoundingClientRect().bottom), name: !!name && name.scrollWidth <= name.clientWidth + 1 && name.clientWidth >= 30 }; };
+        const nummer = () => { const sc = document.getElementById('gs-lina-scroll'), tw = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const i = n.nodeValue.indexOf('145'); if (i < 0) continue; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 3); const k = g.getClientRects()[0], o = k && document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2); if (o && sc.contains(o) && k.top >= sc.getBoundingClientRect().top - 1) return true; } return false; };
+        M.notfall = async () => { window._gsLinaMsgs = [{ role: 'user', content: 'Hallo', zeit: 1 }, { role: 'assistant', content: 'Hallo! Was wächst bei dir?' }]; window._gsLinaConvId = null; window._gsLinaSending = false; M.antworte = null; gsLinaRender(false);
+          document.getElementById('gs-lina-input').value = 'Mein Kind hat Tollkirschen gegessen!'; const lauf = gsLinaSend(); for (let i = 0; i < 60 && !M.antworte; i++) await warte(25); if (!M.antworte) return { kaputt: 'Lina wurde nicht gefragt' };
+          const vorher = nummer(); M.antworte('Bleib bei deinem Kind und halte die Pflanze bereit. '.repeat(14)); await lauf; await warte(120); return { vorher, nachher: nummer() }; };
+        M.anderes = async () => { _gsNlOpen('<div id="lf-anderes" style="height:200px;">Ein anderes Fenster</div>'); await warte(350); const k = kasten(), st = getComputedStyle(document.querySelector('#gs-nl-modal .obox')); return [Math.round(k.width), Math.round(k.height), st.paddingLeft, st.maxWidth].join(' · '); };
+      });
+      try {
+        await __seite.evaluate(() => { document.querySelectorAll('.modal-overlay.open,.overlay-modal.open').forEach(m => { try { closeModal(m.id); } catch (_) {} }); }); await stellen();
+        await __seite.setViewportSize({ width: 412, height: 780 }); const vorLina = await __seite.evaluate(() => __lf.anderes());
+        for (const [w, h, soll] of [[320, 568, 62], [360, 640, 65], [412, 780, 70], [412, 915, 72], [780, 360, 48], [1024, 768, 60]]) {
+          await __seite.setViewportSize({ width: w, height: h }); const wo = w + '×' + h, r = await __seite.evaluate(() => __lf.gespraech());
+          if (r.anteil < soll) f.push(wo + ': das Gespräch bekommt nur ' + r.anteil + ' % der Höhe'); if (r.schlecht.length) f.push(wo + ': ' + r.schlecht.join(', ')); if (r.anzahl < 8) f.push(wo + ': nur ' + r.anzahl + ' Bedienelemente gemessen'); if (r.rand > 2) f.push(wo + ': ' + r.rand + ' px Rand neben dem Gespräch'); if (!r.links || r.zeile > 46) f.push(wo + ': die Zeile „Lina sieht deine Gartendaten" ist ' + r.zeile + ' px hoch' + (r.links ? '' : ', „Profil" steht allein')); info.push(wo + ' ' + r.anteil + ' %');
+          const n = await __seite.evaluate(() => __lf.notfall()); if (n.kaputt || !n.vorher || !n.nachher) f.push(wo + ': im Notfall ist die Nummer nicht zu sehen (' + (n.kaputt || 'vor der Antwort ' + n.vorher + ', danach ' + n.nachher) + ')');
+        }
+        // Eine Schrift, die 6 % breiter läuft (ein anderer Browser, ein anderes Gerät): Die Zeile unter dem Kopf hing an 6 px und bekam eine dritte Zeile
+        await __seite.setViewportSize({ width: 320, height: 568 }); const breit = await __seite.evaluate(async () => { const s = document.createElement('style'); s.textContent = '.gs-lina-zeile{letter-spacing:.3px}'; document.head.appendChild(s); try { return await __lf.gespraech(); } finally { s.remove(); } });
+        if (breit.zeile > 46 || !breit.links || breit.schlecht.length) f.push('320×568 mit breiterer Schrift: die Zeile ist ' + breit.zeile + ' px hoch' + (breit.schlecht.length ? ', ' + breit.schlecht.join(', ') : ''));
+        // Kerbe und Home-Balken: Das Fenster füllt jetzt den Bildschirm, also hält es selbst Abstand
+        await __seite.setViewportSize({ width: 412, height: 915 }); const kerbe = await __seite.evaluate(async () => { const s = document.documentElement.style; s.setProperty('--st', '47px'); s.setProperty('--sb', '34px'); try { return await __lf.gespraech(); } finally { s.removeProperty('--st'); s.removeProperty('--sb'); } });
+        if (kerbe.oben < 47 || kerbe.unten < 34 || kerbe.schlecht.length) f.push('mit Kerbe und Home-Balken: ✕ ab ' + kerbe.oben + ' px (Kerbe 47), Eingabe ' + kerbe.unten + ' px über dem Rand (Balken 34)' + (kerbe.schlecht.length ? ', ' + kerbe.schlecht.join(', ') : ''));
+        // Längere Wörter: Die Knöpfe geben nach, nicht der Name
+        await __seite.setViewportSize({ width: 320, height: 568 }); const fr = await __seite.evaluate(async () => { const alt = gsI18n.t; gsI18n.t = (k, v) => ({ lina_verlauf: '🕘 Historique', lina_new: '＋ Nouvelle', lina_subtitle: 'Ta coach de jardin · toujours gratuite' })[k] || alt(k, v); try { return await __lf.gespraech(); } finally { gsI18n.t = alt; } });
+        if (fr.schlecht.length || !fr.name || !fr.punkte) f.push('320×568 auf Französisch: ' + (fr.schlecht.join(', ') || (fr.name ? 'das gekürzte Wort endet ohne „…"' : 'der Name „Lina" ist abgeschnitten')));
+        // Ein Browser ohne :has() behält das alte Fenster; der neue Kopf muss auch dort passen
+        await __seite.setViewportSize({ width: 412, height: 780 }); const ohne = await __seite.evaluate(async () => { const weg = []; const raeume = (liste) => { for (let i = liste.cssRules.length - 1; i >= 0; i--) { const r = liste.cssRules[i]; if (r.selectorText && /:has\(\.gs-lina\)/.test(r.selectorText)) { weg.push([liste, i, r.cssText]); liste.deleteRule(i); } else if (r.cssRules && r.cssRules.length) raeume(r); } }; [...document.styleSheets].forEach(s => { try { raeume(s); } catch (_) {} });
+          try { const r = await __lf.gespraech(); return Object.assign(r, { regeln: weg.length }); } finally { weg.reverse().forEach(([l, i, c]) => l.insertRule(c, i)); } });
+        if (!ohne.regeln) f.push('ohne :has(): keine Regel gefunden, der Fall misst nichts'); if (ohne.schlecht.length || ohne.anteil < 40) f.push('ohne :has(): ' + (ohne.schlecht.join(', ') || 'das Gespräch bekommt nur ' + ohne.anteil + ' %'));
+        const nachLina = await __seite.evaluate(() => __lf.anderes()); const ANDERES = '372 · 252 · 22px · 520px'; if (nachLina !== vorLina || vorLina !== ANDERES) f.push('die anderen Fenster im selben Rahmen haben eine andere Grösse: vor Lina ' + vorLina + ', nach Lina ' + nachLina + ' statt ' + ANDERES);
+      } finally {
+        await __seite.setViewportSize({ width: 412, height: 915 });
+        await __seite.evaluate(() => { const a = __lf.alt; window.callAI = a.ai; window.sbIsLoggedIn = a.li; window.sbFetch = a.sf; gsI18n.t = a.t; window._gsLinaMsgs = a.msgs; window._gsLinaConvId = a.conv; window._gsLinaSending = false; try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} try { closeModal('gs-nl-modal'); } catch (_) {} delete window.__lf; });
+      }
+      return f.length ? { ok: false, warum: f.slice(0, 9).join(' · ') } : { ok: true, info: 'Anteil des Gesprächs: ' + info.join(' · ') + ' · jeder Knopf frei und gross genug · 145 vor und nach der Antwort zu sehen' };
+    },
+  },
 ];
 
 (async () => {
