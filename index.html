@@ -4263,7 +4263,7 @@ window.gsArtenKorrigieren();
     </div>
     <div style="background:var(--card);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow-sm);">
       <div id="more-quiz-correct" style="font-size:var(--fs-3xl);font-weight:900;color:var(--g-dark);line-height:1;">0/0</div>
-      <div data-i18n="more_stat_quiz" data-i18n-fallback="Quiz" style="font-size:var(--fs-sm);color:var(--muted);font-weight:700;margin-top:3px;">Quiz</div>
+      <div id="more-quiz-wort" style="font-size:var(--fs-sm);color:var(--muted);font-weight:700;margin-top:3px;">Quiz</div>
 <!-- v31.54: Zuhause fuer die Kategorien-Aufschluesselung. switchTab fuellt seit
      Langem #more-db-cats mit „🌿 Wildpflanzen · 🍄 Pilze · 🌱 Kraeuter …" samt
      Zahlen und Gesamtsumme — das Element gab es nie, also kehrte der Block
@@ -14186,6 +14186,44 @@ function dqSaveStats(s) {
   try { if (typeof dqPushLeaderboardDebounced === 'function') dqPushLeaderboardDebounced(s); } catch(_){}
 }
 
+// ── EINE Quote (Bildprüfung 22.12.2026, 1a/5) ──
+// „Mehr" zeigte 17/23 (gs_dq_stats: dieses Gerät, dieses Jahr), die Rangliste 6 von 44 (quiz_leaderboard) — für
+// dieselbe Person. Angemeldet gilt überall die Zeile der Rangliste; solange sie nicht gelesen ist oder ohne Konto
+// die Zahl des Geräts, und dann sagt das Wort daneben, dass sie nur für dieses Gerät gilt.
+window._dqStandServer = null;   // { uid, richtig, versuche } — nur im Arbeitsspeicher
+function _dqStandMerken(zeile, uid) {
+  if (!zeile || typeof zeile.total_correct !== 'number' || !uid) return false;
+  if (zeile.user_id && zeile.user_id !== uid) return false;
+  window._dqStandServer = { uid: uid, richtig: zeile.total_correct, versuche: zeile.total_attempts | 0 };
+  _dqQuoteZeigen();
+  return true;
+}
+function dqQuote() {
+  var uid = (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) ? gsStore.get('gs_sb_uid', null) : null;
+  var z = window._dqStandServer;
+  if (uid && z && z.uid === uid) return { richtig: z.richtig, versuche: z.versuche, quelle: 'server' };
+  var st = dqGetStats();
+  return { richtig: st.correct | 0, versuche: st.total | 0, quelle: 'geraet' };
+}
+function _dqQuoteZeigen() {
+  var el = document.getElementById('more-quiz-correct'), wort = document.getElementById('more-quiz-wort');
+  var q = dqQuote();
+  if (el) el.textContent = q.richtig + '/' + q.versuche;
+  if (wort) wort.textContent = q.quelle === 'server' ? _dqT('more_stat_quiz_richtig', 'Quiz richtig') : _dqT('more_stat_quiz_geraet', 'Quiz richtig (nur dieses Gerät)');
+}
+// Holt die eigene Zeile, wenn sie noch nicht da ist (Tab „Mehr"). Nach einer Antwort bringt sie der Push mit.
+function dqStandHolen() {
+  if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn() || typeof sbFetch !== 'function') return;
+  var uid = gsStore.get('gs_sb_uid', null);
+  if (!uid || (window._dqStandServer && window._dqStandServer.uid === uid) || window._dqStandLaeuft === uid) return;
+  window._dqStandLaeuft = uid;
+  sbFetch('/rest/v1/quiz_leaderboard?select=user_id,total_correct,total_attempts&limit=1&user_id=eq.' + encodeURIComponent(uid), { method: 'GET' }).then(function(r){
+    window._dqStandLaeuft = null;
+    if (r && !r.error && Array.isArray(r.data) && r.data[0]) _dqStandMerken(r.data[0], uid);
+  });
+}
+window.dqQuote = dqQuote;
+
 // v26.72: Quiz-Leaderboard Push
 window._dqLbDebounce = window._dqLbDebounce || null;
 function dqPushLeaderboardDebounced(stats) {
@@ -14197,6 +14235,7 @@ function dqPushLeaderboardDebounced(stats) {
     // Servers ist profiles.display_name, und das ist bei Altkonten genau der lokale Teil
     // der E-Mail (fn_handle_new_user). Ohne eigenen Namen geht der neutrale Rueckfall.
     var nick = _gsOeffentlicherName();
+    var uid = gsStore.get('gs_sb_uid', null);
     sbFetch('/rest/v1/rpc/fn_quiz_leaderboard_upsert', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -14207,7 +14246,9 @@ function dqPushLeaderboardDebounced(stats) {
         p_streak_max: Math.max(0, stats.bestStreak|0),
         p_display_name: nick
       })
-    }).then(function(){
+    }).then(function(r){
+      if (_gsPersonGewechselt(r)) return;
+      try { if (r && !r.error && r.data) _dqStandMerken(Array.isArray(r.data) ? r.data[0] : r.data, uid); } catch(_){}
       // v28.37 FIX-4: nach erfolgreichem Upsert offene Ranglisten refreshen → eigener Punkt sofort sichtbar
       try { if (typeof dqRefreshLeaderboards === 'function') dqRefreshLeaderboards(); } catch(_){}
     }).catch(function(e){ console.warn('[dqLb push]', e && e.message); });
@@ -14224,7 +14265,10 @@ async function dqLoadLeaderboardTop(limit) {
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ p_limit: Math.max(1, Math.min(100, limit||10)) })
     });
-    return (r && Array.isArray(r.data)) ? r.data : [];
+    var rows = (r && Array.isArray(r.data)) ? r.data : [];
+    var uid = (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) ? gsStore.get('gs_sb_uid', null) : null;
+    if (uid) rows.forEach(function(z){ if (z && z.user_id === uid) _dqStandMerken(z, uid); });   // „Mehr" zeigt dieselbe Zahl wie die Rangliste
+    return rows;
   } catch(_) { return []; }
 }
 // v28.37 FIX-4: Inline-Top-5-Rangliste als wiederverwendbare Funktion (Echtzeit-Refresh nach Antwort).
@@ -14253,6 +14297,8 @@ window.dqFillInlineLb = async function(){
 // v28.37 FIX-4: refresht alle OFFENEN Leaderboard-Ansichten (nach Upsert/Antwort) → Echtzeit-Effekt.
 window.dqRefreshLeaderboards = function(){
   try { if (document.getElementById('dq-inline-lb-rows')) window.dqFillInlineLb(); } catch(_){}
+  // Bildprüfung 22.12.2026: auch „Quiz-Rangliste" (gsOpenQuizLeaderboard) — sie blieb nach dem Senden als einzige stehen
+  try { if (document.getElementById('gs-quiz-lb-list')) _gsQuizLbFuellen(); } catch(_){}
   try {
     var rm = document.getElementById('modal-dq-ranking');
     if (rm && rm.style.display === 'flex' && typeof openDqRanking === 'function') openDqRanking();
@@ -14299,10 +14345,14 @@ function gsOpenQuizLeaderboard() {
       '<div id="gs-quiz-lb-myrank" style="font-size:var(--fs-sm);color:var(--muted);text-align:center;padding:8px;background:var(--bg-lime-soft);border-radius:var(--r-sm);"></div>' +
     '</div>';
   openModal('detail-modal');
-  Promise.all([ dqLoadLeaderboardTop(20), dqLoadMyRank() ]).then(function(arr){
+  _gsQuizLbFuellen();
+}
+function _gsQuizLbFuellen() {
+  return Promise.all([ dqLoadLeaderboardTop(20), dqLoadMyRank() ]).then(function(arr){
     var rows = arr[0]||[];
     var myRank = arr[1];
     var listEl = document.getElementById('gs-quiz-lb-list');
+    if (!listEl) return;                          // Fenster inzwischen zu
     if (!rows.length) {
       listEl.innerHTML = '<div style="text-align:center;padding:18px 0;color:var(--muted);">Noch keine Einträge — sei der/die Erste! 🎯</div>';
     } else {
@@ -15757,35 +15807,25 @@ async function answerSupaDailyQuiz(btn) {
   dqSaveStats(stats);
   dqSaveToday({ answered: true, correct: isCorrect, points: pts, timeMs: Math.round((Date.now()-_dqStartTime)), quizId: window._dqSupaQuizId });
 
-  // Ergebnis anzeigen
+  // Bildprüfung 22.12.2026 (1a): EIN Urteil, EINE Anzeige. Vorher stand „Richtig! +149 Punkte" da, und darunter
+  // „der Server wertet als falsch". Die Antwort geht deshalb SOFORT hinaus (nicht erst 800 ms später — wer das
+  // Fenster schnell schloss, stand sonst nirgends), und das Ergebnis wartet auf das Urteil, höchstens
+  // GS_DQ_URTEIL_WARTEN_MS ab dem Tipp. Kommt es später, wird dieselbe Anzeige neu gezeichnet.
+  // v30.80: Der Leaderboard-Push läuft NACH dem Insert (in _dqAntwortSenden) — sonst zählt er ohne diese Antwort.
+  var erg = window._dqErg = { correct: isCorrect, pts: pts, streak: stats.streak, server: null, satz: '', da: false, gezeigt: false };
+  var gesendet = _dqAntwortSenden(isCorrect, _dqSelIdx);
+  if (!gesendet) erg.da = true;                       // abgemeldet oder Rückfall-Frage: es gibt kein Urteil, auf das man wartet
   setTimeout(function() {
+    if (typeof gsAddXP === 'function') gsAddXP(isCorrect ? pts : 10, 'quiz');
+    if (window._dqErg !== erg) return;                // Fenster zu oder neue Frage
     var res = document.getElementById('dq-result');
     if (!res) return;
+    erg.gezeigt = true;
+    if (erg.da) { _dqErgebnisZeigen(erg); dqShowPostAnswerActions(expl); return; }
     res.style.display = 'block';
-    res.innerHTML = isCorrect
-      ? '<div style="text-align:center;padding:8px 0;">' +
-          '<div style="font-size:var(--fs-4xl);margin-bottom:6px;">🎉</div>' +
-          '<div style="font-size:var(--fs-lg);font-weight:900;color:#a5d6a7;margin-bottom:4px;">Richtig!</div>' +
-          '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);margin-bottom:8px;">+' + pts + ' Punkte' +
-            (stats.streak > 1 ? ' · 🔥 ' + stats.streak + ' Tage Streak!' : '') + '</div>' +  // frisch gebucht = lebendig
-          (expl ? '<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.8);line-height:1.4;">' + expl.replace(/</g,'&lt;') + '</div>' : '') +
-        '</div>'
-      : '<div style="text-align:center;padding:8px 0;">' +
-          '<div style="font-size:var(--fs-4xl);margin-bottom:6px;">😔</div>' +
-          '<div style="font-size:var(--fs-lg);font-weight:900;color:#ef9a9a;margin-bottom:4px;">Falsch</div>' +
-          '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);margin-bottom:8px;">Richtig: ' + _dqCorrect.replace(/</g,'&lt;') + '</div>' +
-          (expl ? '<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.8);line-height:1.4;">' + expl.replace(/</g,'&lt;') + '</div>' : '') +
-        '</div>';
+    res.innerHTML = '<div role="status" style="text-align:center;padding:8px 0;font-size:var(--fs-md);color:rgba(255,255,255,.85);">⏳ ' + gsEscHtml(_dqT('quiz_wird_gewertet', 'Wird gewertet…')) + '</div>';
     dqShowPostAnswerActions(expl);
-    if (typeof gsAddXP === 'function') gsAddXP(isCorrect ? pts : 10, 'quiz');
-
-    // Server-side: Antwort + Idempotency (UNIQUE (user_id, quiz_id, answered_date))
-    // v30.80 RACE-FIX: Der Leaderboard-Push (debounce 500ms ab Antwort) feuerte
-    // bisher VOR diesem Insert (der in einem 800ms-setTimeout haengt) → die
-    // Upsert-RPC zaehlte quiz_answers OHNE die neue Antwort → Rangliste fror ein
-    // (DB-Beweis: lb.updated_at 318ms VOR answers.created_at). Jetzt: DB-Trigger
-    // zaehlt atomar; zusaetzlich pushen/refreshen wir hier explizit NACH dem Insert.
-    _dqAntwortSenden(isCorrect, _dqSelIdx);
+    setTimeout(function() { if (window._dqErg === erg && !erg.da) _dqErgebnisZeigen(erg); }, GS_DQ_URTEIL_WARTEN_MS - 800);
     // v23.50: KEIN Auto-Close
   }, 800);
 
@@ -15795,6 +15835,7 @@ async function answerSupaDailyQuiz(btn) {
 
 function closeDailyQuiz() {
   _dqOpen = false;
+  window._dqErg = null; window._dqWieder = false;
   dqStopTimer();
   var modal = document.getElementById('modal-daily-quiz');
   if (modal) _gsAusblenden(modal);
@@ -15842,13 +15883,15 @@ function _dqAntwortSenden(isCorrect, selIdx) {
   try {
     if (typeof sbFetch !== 'function' || typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return false;
     var uid = gsStore.get('gs_sb_uid', null);
-    if (!uid || !window._dqSupaQuizId) return false;
+    var quizId = window._dqSupaQuizId;
+    if (!uid || !quizId) return false;
     sbFetch('/rest/v1/quiz_answers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation,resolution=ignore-duplicates' },
-      body: JSON.stringify({ user_id: uid, quiz_id: window._dqSupaQuizId, is_correct: !!isCorrect, selected_option: (typeof selIdx === 'number' ? selIdx : -1) })
+      body: JSON.stringify({ user_id: uid, quiz_id: quizId, is_correct: !!isCorrect, selected_option: (typeof selIdx === 'number' ? selIdx : -1) })
     }).then(function (r) {
-      try { _dqServerUrteil(r, !!isCorrect); } catch (_) {}
+      if (_gsPersonGewechselt(r)) return;   // die Antwort gehoert der vorigen Person (CLAUDE.md §3.6)
+      if (window._dqSupaQuizId === quizId) { try { _dqServerUrteil(r, !!isCorrect); } catch (_) {} }
       try { gsTrackEvent('quiz_answered', { correct: !!isCorrect }); } catch (_) {}   // v33.11
       try { if (typeof dqPushLeaderboardDebounced === 'function') dqPushLeaderboardDebounced(dqGetStats()); } catch (_) {}
       try { if (typeof dqRefreshLeaderboards === 'function') dqRefreshLeaderboards(); } catch (_) {}
@@ -15858,21 +15901,56 @@ function _dqAntwortSenden(isCorrect, selIdx) {
 }
 window._dqAntwortSenden = _dqAntwortSenden;
 
-function _dqServerUrteil(r, clientCorrect) {
+// EINE Lesart für „was gilt?" — Ergebnis, Wiederöffnen (showDqResult) und Startkarte fragen sie (Bildprüfung 22.12.2026, 1a).
+// server: 'richtig' · 'falsch' · 'nicht_angekommen' · null (kein Urteil: abgemeldet, Dublette, noch unterwegs).
+// Widerspricht der Server, steht SEIN Urteil in der Überschrift, ohne Punkte daneben. „Falsch" steht dort nicht:
+// die Antwort passt zur Lösung der Frage, und das Gegenteil zu behaupten wäre eine falsche Auskunft über eine Pflanze.
+var GS_DQ_URTEIL_WARTEN_MS = 2500;
+function _dqT(k, f) { return (window.gsI18n && gsI18n.t) ? gsI18n.t(k, f) : f; }
+function _dqUrteil(correct, server) {
+  correct = !!correct;
+  if (server === 'falsch' && correct) return { stand: 'nicht_gezaehlt', emoji: '⚖️', farbe: '#ffcc80', punkte: false,
+    titel: _dqT('quiz_urteil_nicht_gezaehlt', 'Nicht gezählt'),
+    satz: _dqT('quiz_urteil_nicht_gezaehlt_satz', 'Deine Antwort passt zur Lösung dieser Frage, der Server hat sie aber nicht als richtig gezählt. In der Rangliste zählt sie deshalb nicht.') };
+  if (server === 'richtig' && !correct) return { stand: 'gezaehlt', emoji: '⚖️', farbe: '#a5d6a7', punkte: false,
+    titel: _dqT('quiz_urteil_gezaehlt', 'Als richtig gezählt'),
+    satz: _dqT('quiz_urteil_gezaehlt_satz', 'Der Server zählt diese Antwort als richtig. Das gilt auch für die Rangliste.') };
+  var u = correct
+    ? { stand: 'richtig', emoji: '🎉', farbe: '#a5d6a7', punkte: true, titel: _dqT('quiz_urteil_richtig', 'Richtig!'), satz: '' }
+    : { stand: 'falsch', emoji: '😔', farbe: '#ef9a9a', punkte: false, titel: _dqT('quiz_urteil_falsch', 'Falsch'), satz: '' };
+  if (server === 'nicht_angekommen') u.satz = _dqT('quiz_urteil_nicht_da', '📵 Die Antwort ist nicht beim Server angekommen. In der Rangliste zählt sie deshalb nicht.');
+  return u;
+}
+function _dqUrteilSatzHtml(satz) {
+  return satz ? '<div id="dq-server-urteil" role="status" style="margin-top:8px;font-size:var(--fs-sm);line-height:1.4;color:#ffcc80;">' + gsEscHtml(satz) + '</div>' : '';
+}
+function _dqErgebnisZeigen(erg) {
   var res = document.getElementById('dq-result');
-  var alt = document.getElementById('dq-server-urteil');
-  if (alt) alt.remove();
-  var urteil = null, text = null;
+  if (!res) return;
+  var u = _dqUrteil(erg.correct, erg.server);
+  var zeile = u.punkte
+    ? '+' + (erg.pts | 0) + ' Punkte' + (erg.streak > 1 ? ' · 🔥 ' + (erg.streak | 0) + ' Tage Streak!' : '')
+    : (u.stand === 'falsch' ? 'Richtig: ' + gsEscHtml(_dqCorrect || '') : '');
+  res.style.display = 'block';
+  // Die Erklärung steht nur im eigenen Block darunter (dqShowPostAnswerActions) — vorher zweimal.
+  res.innerHTML = '<div style="text-align:center;padding:8px 0;">' +
+    '<div aria-hidden="true" style="font-size:var(--fs-4xl);margin-bottom:6px;">' + u.emoji + '</div>' +
+    '<div id="dq-urteil-titel" style="font-size:var(--fs-lg);font-weight:900;color:' + u.farbe + ';margin-bottom:4px;">' + gsEscHtml(u.titel) + '</div>' +
+    (zeile ? '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);">' + zeile + '</div>' : '') +
+    _dqUrteilSatzHtml(erg.satz || u.satz) + '</div>';
+}
+window._dqUrteil = _dqUrteil;
+
+function _dqServerUrteil(r, clientCorrect) {
+  var urteil = null, satz = '';
   if (!r || r.error) {
     urteil = 'nicht_angekommen';
-    text = '📵 Die Antwort ist nicht beim Server angekommen' +
+    satz = '📵 Die Antwort ist nicht beim Server angekommen' +
       (r && r.error ? ' (' + _gsFehlerText(r.error) + ')' : '') +
-      ' — in der Rangliste zaehlt sie deshalb nicht.';
+      '. In der Rangliste zählt sie deshalb nicht.';
   } else if (Array.isArray(r.data) && r.data.length && typeof r.data[0].is_correct === 'boolean') {
     urteil = r.data[0].is_correct ? 'richtig' : 'falsch';
-    if (r.data[0].is_correct !== !!clientCorrect) {
-      text = '⚠️ Der Server wertet diese Antwort als ' + urteil + ' — in der Rangliste zaehlt sein Urteil, nicht die Anzeige hier.';
-    }
+    if (r.data[0].is_correct !== !!clientCorrect) console.warn('[GS] Quiz-Urteil: der Server zaehlt die Antwort als ' + urteil);
   }
   // Fuers Wiederoeffnen merken (showDqResult). Kein Rettungsweg noetig: eine
   // verlorene Notiz ist kein Datenverlust.
@@ -15880,15 +15958,20 @@ function _dqServerUrteil(r, clientCorrect) {
     var heute = dqGetToday();
     if (heute) { heute.serverUrteil = urteil; localStorage.setItem(dqTodayKey(), JSON.stringify(heute)); }
   } catch(_){}
-  if (!text) return;
-  console.warn('[GS] Quiz-Urteil:', text);
-  if (!res) return;
-  var el = document.createElement('div');
-  el.id = 'dq-server-urteil';
-  el.setAttribute('role', 'status');
-  el.style.cssText = 'margin-top:8px;font-size:var(--fs-sm);line-height:1.4;color:#ffcc80;';
-  el.textContent = text;
-  res.appendChild(el);
+  var erg = window._dqErg;
+  if (erg) {
+    erg.server = urteil; erg.satz = satz; erg.da = true;
+    if (erg.gezeigt) _dqErgebnisZeigen(erg);
+    return;
+  }
+  // Schon wieder geöffnet, bevor das Urteil kam: die Ansicht neu zeichnen, statt es unter „Richtig" zu hängen.
+  if (window._dqWieder) { try { showDqResult(dqGetToday()); } catch(_){} return; }
+  // Ohne eigenes Ergebnis (Zeitablauf): nur der Satz, und nur wenn es etwas zu sagen gibt.
+  var alt = document.getElementById('dq-server-urteil');
+  if (alt) alt.remove();
+  satz = satz || (urteil ? _dqUrteil(clientCorrect, urteil).satz : '');
+  var res = document.getElementById('dq-result');
+  if (satz && res) res.insertAdjacentHTML('beforeend', _dqUrteilSatzHtml(satz));
 }
 window._dqServerUrteil = _dqServerUrteil;
 
@@ -16024,12 +16107,14 @@ function showDqResult(data) {
   var stEl   = document.getElementById('dq-streak-info');
   if (!modal || !qEl) return;
 
-  if (iconEl) iconEl.textContent = data.correct ? '✅' : '❌';
+  window._dqErg = null; window._dqWieder = true;
+  var urt = _dqUrteil(data.correct, data.serverUrteil);
+  if (iconEl) iconEl.textContent = urt.stand === 'richtig' ? '✅' : (urt.stand === 'falsch' ? '❌' : urt.emoji);
   // v23.50: Zeige die Original-Frage statt Platzhalter, wenn verfügbar
   qEl.textContent = data.qText || 'Heute bereits gespielt!';
-  if (stEl) stEl.innerHTML = data.correct
-    ? '🎉 Richtig beantwortet · +' + (data.points||0) + ' Punkte'
-    : '😔 Falsch oder Zeit abgelaufen';
+  if (stEl) stEl.textContent = urt.stand === 'richtig'
+    ? '🎉 Richtig beantwortet' + (data.points > 0 ? ' · +' + (data.points | 0) + ' Punkte' : '')
+    : (urt.stand === 'falsch' ? '😔 Falsch oder Zeit abgelaufen' : urt.emoji + ' ' + urt.titel);
   if (opEl) opEl.innerHTML = '';
   // v23.50: Kontext wiederherstellen, damit KI-Erklärung sauber arbeitet
   if (data.correctAnswer) _dqCorrect = data.correctAnswer;
@@ -16044,12 +16129,8 @@ function showDqResult(data) {
     var _nf = (typeof dqNaechsteFrage === 'function') ? dqNaechsteFrage() : null;
     lines.push('<div style="font-size:var(--fs-md);color:rgba(255,255,255,.75);margin-top:4px;">' +
       gsEscHtml(_nf ? _gsSatz('Nächste Frage um {1} Uhr 🌙', _nf.zeit) : _gsSatz('Nächste Frage morgen 🌙')) + '</div>');
-    // v32.65: das Urteil des Servers (siehe _dqServerUrteil) auch beim Wiederoeffnen.
-    if (data.serverUrteil === 'nicht_angekommen') {
-      lines.push('<div id="dq-server-urteil" role="status" style="font-size:var(--fs-sm);color:#ffcc80;margin-top:6px;line-height:1.4;">📵 Die Antwort ist nicht beim Server angekommen — in der Rangliste zählt sie nicht.</div>');
-    } else if ((data.serverUrteil === 'richtig' || data.serverUrteil === 'falsch') && (data.serverUrteil === 'richtig') !== !!data.correct) {
-      lines.push('<div id="dq-server-urteil" role="status" style="font-size:var(--fs-sm);color:#ffcc80;margin-top:6px;line-height:1.4;">⚠️ Der Server wertet diese Antwort als ' + data.serverUrteil + ' — in der Rangliste zählt sein Urteil.</div>');
-    }
+    // v32.65: das Urteil des Servers auch beim Wiederoeffnen — dieselbe Lesart wie im Ergebnis (_dqUrteil).
+    if (urt.satz) lines.push(_dqUrteilSatzHtml(urt.satz));
     lines.push('<div style="font-size:var(--fs-md);margin-top:8px;font-weight:800;color:rgba(255,255,255,.9);">Gesamt: ' + stats.points + ' Punkte · 🔥 ' + ((typeof dqSerie === 'function') ? dqSerie(stats) : (stats.streak|0)) + ' Tage</div>');
     res.innerHTML = '<div style="text-align:center;padding:8px;">' + lines.join('') + '</div>';
     // Alte getrennte Rangliste-Button ausblenden — wir haben jetzt dqShowPostAnswerActions
@@ -17806,6 +17887,16 @@ window.GS_I18N_JS_STRINGS = {
   'quiz_points_today':         'Punkte heute',
   'quiz_timeout':              'Zeit abgelaufen',
   'quiz_incorrect':            'Nicht ganz richtig',
+  'quiz_wird_gewertet':        'Wird gewertet…',
+  'quiz_urteil_richtig':       'Richtig!',
+  'quiz_urteil_falsch':        'Falsch',
+  'quiz_urteil_nicht_gezaehlt':'Nicht gezählt',
+  'quiz_urteil_nicht_gezaehlt_satz':'Deine Antwort passt zur Lösung dieser Frage, der Server hat sie aber nicht als richtig gezählt. In der Rangliste zählt sie deshalb nicht.',
+  'quiz_urteil_gezaehlt':      'Als richtig gezählt',
+  'quiz_urteil_gezaehlt_satz': 'Der Server zählt diese Antwort als richtig. Das gilt auch für die Rangliste.',
+  'quiz_urteil_nicht_da':      '📵 Die Antwort ist nicht beim Server angekommen. In der Rangliste zählt sie deshalb nicht.',
+  'more_stat_quiz_richtig':    'Quiz richtig',
+  'more_stat_quiz_geraet':     'Quiz richtig (nur dieses Gerät)',
   'quiz_already_answered':     'Heute schon beantwortet',
   'quiz_next_in':              'Nächste Frage in',
   'unit_h':                    'h',
@@ -23215,7 +23306,6 @@ function gsUpdateMoreStats() {
   var favCount = (_gsListeLesen('ps_favs', true) || []).length + (_gsListeLesen('gs_recipe_favs', true) || []).length;
   var xpRaw = typeof gsGetXP === 'function' ? gsGetXP() : 0;
   var xp = Number.isFinite(xpRaw) ? xpRaw : 0;
-  var stats = typeof dqGetStats === 'function' ? dqGetStats() : {};
   var total = typeof DB !== 'undefined' ? DB.length : 4330;
   var scansTotal = scanCount + confirmed;
   if (!Number.isFinite(scansTotal)) scansTotal = 0;
@@ -23227,13 +23317,13 @@ function gsUpdateMoreStats() {
     'more-xp-count':   xp,
     // v31.54: 'more-stat-total' entfernt — Element gibt es nicht. Die
     // Gesamtzahl steht jetzt in der Aufschluesselung und im Ueber-Dialog.
-    'more-quiz-correct': (stats.correct||0) + '/' + (stats.total||0),
     'stat-scans': scansTotal,
   };
   Object.keys(els).forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.textContent = String(els[id]);
   });
+  _dqQuoteZeigen(); dqStandHolen();   // eine Quote, dieselbe wie in der Rangliste (dqQuote)
   // Streak über zentralen Renderer — garantiert überall identisch
   try { if (typeof gsRenderStreakEverywhere === 'function') gsRenderStreakEverywhere(); } catch(e){}
   if (typeof gsGetLevel === 'function') {
@@ -25030,8 +25120,8 @@ async function openDqRanking() {
     // eine Punkte-Spalte gibt es dort nicht).
     localEntry = {
       username: myName,
-      correct: stats.correct || 0,
-      attempts: stats.total || 0,
+      correct: dqQuote().richtig,
+      attempts: dqQuote().versuche,
       streakMax: stats.bestStreak || 0,   // Cloud liefert streak_max — vorher stand hier der LAUFENDE Streak
       isMe: true,
     };
@@ -27213,8 +27303,9 @@ function renderDailyQuizTeaser() {
       // Countdown bis zum naechsten Quiz-Tag — der ist UTC (dqNaechsteFrage)
       var _nf = (typeof dqNaechsteFrage === 'function') ? dqNaechsteFrage() : { std: 0, min: 0, zeit: '' };
       var hrs = _nf.std, min = _nf.min;
-      var icon = todayData.correct ? '✅' : '⏱️';
-      var status = todayData.correct
+      var urt = _dqUrteil(todayData.correct, todayData.serverUrteil);
+      var icon = urt.stand === 'richtig' ? '✅' : (urt.stand === 'falsch' ? '⏱️' : urt.emoji);
+      var status = (urt.stand === 'nicht_gezaehlt' || urt.stand === 'gezaehlt') ? gsEscHtml(urt.titel) : todayData.correct
         ? '+' + (todayData.points||0) + ' ' + _t('quiz_points_today','Punkte heute')
         : (todayData.timeout ? _t('quiz_timeout','Zeit abgelaufen') : _t('quiz_incorrect','Nicht ganz richtig'));
       qEl.innerHTML = icon + ' ' + _t('quiz_already_answered','Heute schon beantwortet');
@@ -100748,6 +100839,7 @@ function gsOnLogout() {
   // v32.68 (Audit A1): der globale Schluessel lebt nur im Arbeitsspeicher — und
   // stirbt mit der Sitzung. gs_global_api_mode steht in GS_USER_KEYS.
   try { window._gsGlobalKeyMem = ''; } catch(_){}
+  try { window._dqStandServer = null; window._dqStandLaeuft = null; window._dqErg = null; } catch(_){}   // Quiz-Stand und offenes Ergebnis der Person, die geht
   // Linas Gespräch im Arbeitsspeicher geht mit (der Spiegel gs_lina_verlauf geht über GS_USER_KEYS),
   // und ein offenes Lina-/Doktor-Fenster schliesst — sein Inhalt gehört der Person, die geht.
   // Brett 2026-11-24-f834: das Räumen ist ein WECHSEL des gezeigten Gesprächs (Lina 9) — sonst stand eine Antwort,
@@ -112663,17 +112755,17 @@ var GS_FRISTEN = [
   },
   {
     // v33.59: am 31.12. um 23:00 UTC vergibt der Cron quiz-top3-yearend ein Jahr Pro an die
-    // drei Ersten der Rangliste. Bis zur Migration 20261110_sicherheit_quiz_punkte.sql zaehlt
-    // der Server dafuer jede richtige Antwort auf jede Frage — die Rangliste ist faelschbar.
+    // drei Ersten. Seit dem 23.12.2026 sind 20260907_quiz_antwort_formate.sql und
+    // 20261110_sicherheit_quiz_punkte.sql live: gezaehlt wird nur die Frage des Tages, nach ihrer Loesung.
     // Das Datum gehoert in eine Liste, die jemand liest (v33.58, ki_modelle).
     id: 'quiz_jahrespro',
     titel: 'Jahres-Pro für die Quiz-Top-3',
     art: 'datum',
     datum: '2026-12-31',
-    gemessen: '10.11.2026',
-    quelle: 'Live-Datenbank, nur lesend: Cron quiz-top3-yearend (31.12., 23:00 UTC) ruft fn_grant_quiz_top3_pro',
-    was: 'Die drei Ersten der Quiz-Rangliste bekommen ein Jahr Pro. Solange die Migration fehlt, zählt dafür jede richtige Antwort auf jede Frage — nicht nur die Frage des Tages.',
-    tun: 'Vorher die Migration 20261110_sicherheit_quiz_punkte.sql anwenden (docs/FUER-FERNANDO.md §30). Danach das Datum hier und in docs/RISIKEN.md auf das nächste Jahr ziehen.'
+    gemessen: '23.12.2026',
+    quelle: 'Live-Datenbank, nur lesend: Cron quiz-top3-yearend (31.12., 23:00 UTC) ruft fn_grant_quiz_top3_pro; Kontrollabfrage aus docs/QUIZ-EINSPIELEN.md: 0 falsch gewertet',
+    was: 'Die drei Ersten der Quiz-Rangliste bekommen am 31.12. um 23:00 UTC von selbst ein Jahr Pro. Die Quiz-Migrationen sind seit dem 23.12.2026 eingespielt: Es zählen nur richtige Antworten auf die Frage des Tages.',
+    tun: 'Kurz vor der Vergabe die Kontrollabfrage aus docs/QUIZ-EINSPIELEN.md laufen lassen: „falsch_gewertet“ muss überall 0 sein. Nach der Vergabe das Datum hier und in docs/RISIKEN.md auf das nächste Jahr ziehen.'
   },
   {
     id: 'quiz_vorrat',
