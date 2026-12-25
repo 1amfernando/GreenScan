@@ -7919,9 +7919,8 @@ html, body{ scroll-behavior: smooth; }
         </div>
       </div>
 
-      <div style="font-size:var(--fs-sm);color:var(--muted);margin-top:12px;line-height:1.6;">
-        🔒 Dein Standort wird ausschliesslich lokal auf deinem Gerät gespeichert. Keine Weitergabe.
-      </div>
+      <!-- v33.170: Jede Aussage hier misst nutzersicht_check E31. Wer den Ort auf einem neuen Weg weitergibt, ändert den Satz mit. -->
+      <div id="loc-datenschutz" data-i18n="loc_datenschutz" style="font-size:var(--fs-sm);color:var(--muted);margin-top:12px;line-height:1.6;">🔒 Dein Ort wird mit deinem Konto gesichert und bleibt auf diesem Gerät, auch wenn du dich abmeldest. An den Wetterdienst und die Ortssuche geht er nur auf etwa 1 km gerundet, bei einer Bestimmung an die KI auf etwa 100 m. Mehr steht in der Datenschutzerklärung.</div>
     </div>
   </div>
 </div>
@@ -83698,6 +83697,9 @@ async function gsRunGardenScan(photos, metadata, opts) {
     body.constraints = (opts.constraints && typeof opts.constraints === 'object') ? opts.constraints
                       : (_st.constraints && typeof _st.constraints === 'object') ? _st.constraints : {};
   } catch(_){ body.planning_horizon_years = body.planning_horizon_years || 1; }
+  // v33.170: an die KI geht der Ort auf etwa 100 m, wie bei einer Bestimmung (gsBuildScanContext); bis dahin ging er hier genau. Der gespeicherte Ort bleibt.
+  var _ort = body.metadata.gps;
+  if (_ort) body.metadata = Object.assign({}, body.metadata, { gps: { lat: +Number(_ort.lat).toFixed(3), lng: +Number(_ort.lng).toFixed(3) } });
 
   try {
     if (_gsPersonAnders(_wer)) return { ok: false, error: _gsPersonFehler() };   // Tor: auch gsGetRegionContext oben ist ein await
@@ -91873,6 +91875,7 @@ window.GS_RELEASES = [
         {emoji:'🍄', bold:'Pilz:', text:' Hut, Lamellen, Sporen und das Geflecht im Boden.'},
         {emoji:'🧭', bold:'Reisen:', text:' Folge dem Sauerstoff, dem Wasser oder einer Spore.'},
         {emoji:'📚', bold:'Wo:', text:' Im Gartenwissen ganz oben, oder suche im Menü nach „von innen“.'},
+        {emoji:'📍', bold:'Mein Standort:', text:' Dort steht jetzt genau, wohin dein Ort geht. „Ausschliesslich lokal“ stimmte nicht.'},
       ]
   },
   {

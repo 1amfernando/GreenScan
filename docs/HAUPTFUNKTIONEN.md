@@ -773,7 +773,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 9. ✅ v33.165 (`nutzersicht_check` E25, E25b) — **Standort unbekannt:** Die App fragte hinter Startbild und Anmeldebildschirm und danach bei jedem Wechsel auf die Startseite; das Band
    „Standort nicht ermittelt“ lag im Scanner über Auslöser und Galerie und bei Lina über dem Eingabefeld, „Erlauben“ tat bei gesperrtem Standort nichts, ✕ hielt nicht, und
    ein gesetzter Ort nahm es nicht weg. Jetzt: gefragt wird auf der Startseite und je Start einmal, das Band wohnt dort, führt zu „Mein Standort“ und geht mit dem Ort.
-   Offen: der Satz „ausschliesslich lokal“ in diesem Fenster stimmt nicht (der Ort reist im Konto-Stand); den Wortlaut entscheidet Fernando.
+   Den falschen Satz „ausschliesslich lokal“ in diesem Fenster hat v33.170 ersetzt (Wortlaut: Fernando, 25.12.2026; `nutzersicht_check` E31).
 10. ✅ v33.170 (`atelier_check`) — **„Von innen gesehen“ im Gartenwissen:** Pflanze und Pilz in 3D, vom Baum bis zur Membran, an der Licht eingefangen und Sauerstoff frei wird, vom Hut bis zur Spore, die
     abgeschossen wird. Fünfzehn Ansichten zum Drehen, Antippen und Hineingehen, sechs Reisen, fünf Sprachen, jede Aussage belegt. Geladen wird erst beim Öffnen. Nächster Schritt: Fernandos Eindruck auf dem Telefon.
 

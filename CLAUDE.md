@@ -845,7 +845,10 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
 - **Ein Standort geht an Dritte nur gerundet** — `_gsOrtGrob(lat, lng)`, zwei
   Nachkommastellen (rund 1 km), `null` ohne Zahl. Das gilt für jede öffentliche
   Zeile (ein freigegebener Fund, mit Rückfrage vorher) und für Open-Meteo und
-  Nominatim; serverseitig rundet `daily-push-checker` ebenso (nicht ausgeliefert).
+  Nominatim; serverseitig runden `daily-push-checker` und `weather-alert-checker` ebenso (live seit 16.11.2026,
+  nachgelesen 25.12.2026). **An die KI** geht er auf drei Nachkommastellen (rund 100 m): `gsBuildScanContext`
+  und, seit v33.170, `gsRunGardenScan`. Was mit dem Ort geschieht, steht in „Mein Standort“; `nutzersicht_check`
+  E31 misst jede Aussage dort — wer den Ort auf einem neuen Weg weitergibt, ändert den Satz mit.
   Der Kartenlink im Scan-Ergebnis (OSM, nur auf Knopfdruck der Person) bleibt
   genau — so vorgeschlagen, als Entscheidung offen. **Ausnahme mit Absicht:** die
   Darf-ich-hier-Ampel (`_gsDihUrl`) schickt den angetippten Punkt ungerundet an swisstopo, nur auf Knopfdruck
