@@ -8663,6 +8663,35 @@ const FAELLE = [
     },
   },
   {
+    name: 'S0c · Lateinischer Name · das x am Ende der Art geht nicht verloren, wenn ein Zusatz folgt: „Hedera helix L.“, „… \'Goldheart\'“, „… subsp. hibernica“ und „Begonia rex Putz.“ zeigen dieselbe Giftwarnung wie der Name allein — der Hybrid-Marker fällt weiter, und kein gespeicherter Schlüssel der Liste ändert sich (brett 2026-12-08-e46a)',
+    lauf: () => {
+      const K = __s0b, f = [], ki = { edible: true, toxic: false, toxicity: 0 };
+      const alt = (s) => String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b(ssp|subsp|var|f|agg|cv|sp|spp)\.?\b/g, ' ').replace(/[×x]\s/g, ' ').replace(/[^a-zäöü ]/g, ' ').replace(/ö/g, 'o').replace(/ä/g, 'a').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
+      let lagen = 0;
+      for (const [art, name, formen] of [['Hedera helix', 'Efeu', ['Hedera helix L.', "Hedera helix 'Goldheart'", 'Hedera helix subsp. hibernica', 'Hedera helix (L.)']], ['Begonia rex', 'Rex-Begonie', ['Begonia rex Putz.']]]) {
+        const b = K.karte(art, name, ki), bc = _gsScanChatGift(b.r), bz = _gsListeZumEssen({ name, latin: art, edible: true, toxicity: 0 }).zustand;
+        if (!/[Gg]iftig/.test(b.plakette)) return { ok: false, warum: 'Aufbau: „' + art + '“ zeigt keine Giftwarnung („' + b.plakette + '“) — der Fall misst nichts' };
+        for (const lat of formen) {
+          lagen++;
+          const k = K.karte(lat, name, ki), c = _gsScanChatGift(k.r), z = _gsListeZumEssen({ name, latin: lat, edible: true, toxicity: 0 }).zustand;
+          if (_gsNormLat(lat) !== _gsNormLat(art)) f.push('„' + lat + '“ hat den Schlüssel „' + _gsNormLat(lat) + '“ statt „' + _gsNormLat(art) + '“');
+          if (!/[Gg]iftig/.test(k.plakette)) f.push('„' + lat + '“: Plakette „' + k.plakette + '“ statt „' + b.plakette + '“');
+          if (/Giftig/.test(b.fakten) !== /Giftig/.test(k.fakten)) f.push('„' + lat + '“: Fakten „' + k.fakten + '“ statt „' + b.fakten + '“');
+          if (z !== bz) f.push('„' + lat + '“: zum Essen „' + z + '“ statt „' + bz + '“');
+          if (/giftig/i.test(bc) && !/giftig/i.test(c)) f.push('„' + lat + '“: der Scan-Chat verliert die Giftangabe („' + c.slice(0, 120) + '“)');
+        }
+      }
+      // der Hybrid-Marker ist ein eigenes Wort und fällt; eine Gattung auf x behält ihren bisherigen Schlüssel
+      for (const [roh, soll] of [['× Cupressocyparis leylandii', 'cupressocyparis leylandii'], ['x Cupressocyparis leylandii', 'cupressocyparis leylandii'], ['Mentha × piperita', 'mentha piperita'], ['Mentha x piperita', 'mentha piperita'], ['Larix decidua Mill.', _gsNormLat('Larix decidua')], ['Salix alba L.', _gsNormLat('Salix alba')]]) {
+        if (_gsNormLat(roh) !== soll) f.push('„' + roh + '“ → „' + _gsNormLat(roh) + '“ statt „' + soll + '“');
+      }
+      // gespeicherte Schlüssel (Üben, Kartei, Favoriten, Verlauf): für jeden Namen der Liste derselbe wie bisher
+      const anders = []; DB.forEach((p) => [p.latin, p.lat].forEach((l) => { if (l && alt(l) !== _gsNormLat(l) && anders.indexOf(String(l)) < 0) anders.push(String(l)); }));
+      if (anders.length > 1 || anders.some((l) => !/^Aspidium filix[- ]mas/.test(l))) f.push('Schlüssel der Liste ändern sich: ' + anders.slice(0, 6).join(', ') + (anders.length > 6 ? ' … (' + anders.length + ')' : ''));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: lagen + ' Formen wie der Name allein · Hybrid-Marker fällt · ' + anders.length + ' Name der Liste mit neuem Schlüssel (Aspidium filix-mas)' };
+    },
+  },
+  {
     name: 'S0b-4 · Varietät · die anderen Leser derselben Antwort: Linas SCAN-Zeile, der Scan-Chat, die Verzehr-Zeile der Gegenprobe und die Marke einer Alternative sagen für eine nicht gelistete Varietät weder „essbar“ noch „nicht giftig“ — und geben jede Warnung der Liste weiter',
     lauf: () => {
       const K = __s0b, f = [], JA = { urteil: 'bestaetigt', verzehr: 'ja' };

@@ -19273,7 +19273,8 @@ function _gsNormLat(s){
   return String(s||'').toLowerCase()
     .replace(/\([^)]*\)/g,' ')                                 // (Lodd.) Engl. raus
     .replace(/\b(ssp|subsp|var|f|agg|cv|sp|spp)\.?\b/g,' ')    // Qualifier raus
-    .replace(/[×x]\s/g,' ')                                     // Hybrid-Marker "× "/"x "
+    .replace(/(^|\s)[×x](?=\s)/g,'$1')                         // Hybrid-Marker als eigenes Wort: "× "/"x "
+    .replace(/^(\s*\S*?)[×x]\s/,'$1 ')                          // v33.172: das x am Ende der GATTUNG faellt weiter (gespeicherte Schluessel: "sali alba"), das der Art nicht mehr ("Hedera helix L." war "hedera heli")
     .replace(/[^a-zäöü ]/g,' ')
     .replace(/ö/g,'o').replace(/ä/g,'a').replace(/ü/g,'u').replace(/ß/g,'ss')
     .replace(/\s+/g,' ').trim()
@@ -19411,7 +19412,7 @@ window.gsArtenZahlen = gsArtenZahlen;
 function _gsNormLatVoll(s) {
   return String(s || '').toLowerCase()
     .replace(/\([^)]*\)/g, ' ')
-    .replace(/[×x]\s/g, ' ')
+    .replace(/(^|\s)[×x](?=\s)/g, '$1').replace(/^(\s*\S*?)[×x]\s/, '$1 ')   // wie _gsNormLat
     .replace(/[^a-zäöü ]/g, ' ')
     .replace(/ö/g, 'o').replace(/ä/g, 'a').replace(/ü/g, 'u').replace(/ß/g, 'ss')
     .replace(/\s+/g, ' ').trim()
@@ -92034,11 +92035,12 @@ window.GS_RELEASES = [
   {
     v: 'v33.172', date: '25.12.2026',
       headline: 'Scanner: eine Varietät erbt die Entwarnung ihrer Art nicht mehr',
-      summary: 'Erkannte der Scanner eine Varietät, Unterart oder Form, deren Art in unserer Liste als ungiftig oder essbar steht, zeigte er diese Angabe auch für die Varietät. Bei der Bittermandel (Prunus dulcis var. amara) stand so „Ungiftig“, obwohl nur die Süssmandel gemeint ist. Jetzt steht ein Vorbehalt da: Die Liste führt nur die Art, die genannte Form ist nicht geprüft. Die Plakette „Essbar“ entfällt, im Scan-Chat und bei Lina gilt dasselbe, und im Verlauf steht kein „Essbar“ mehr. Warnungen der Art bleiben stehen. Übliche Küchenformen wie Rotkohl, Grünkohl oder Nektarine und die Grundform einer Art sind ausgenommen. Sortennamen in Anführungszeichen sind davon nicht berührt.',
+      summary: 'Erkannte der Scanner eine Varietät, Unterart oder Form, deren Art in unserer Liste als ungiftig oder essbar steht, zeigte er diese Angabe auch für die Varietät. Bei der Bittermandel (Prunus dulcis var. amara) stand so „Ungiftig“, obwohl nur die Süssmandel gemeint ist. Jetzt steht ein Vorbehalt da: Die Liste führt nur die Art, die genannte Form ist nicht geprüft. Die Plakette „Essbar“ entfällt, im Scan-Chat und bei Lina gilt dasselbe, und im Verlauf steht kein „Essbar“ mehr. Warnungen der Art bleiben stehen. Übliche Küchenformen wie Rotkohl, Grünkohl oder Nektarine und die Grundform einer Art sind ausgenommen. Sortennamen in Anführungszeichen sind davon nicht berührt. Dazu ein zweiter Fehler: Stand hinter einem lateinischen Namen, dessen Artname auf x endet, noch ein Zusatz („Begonia rex Putz.“, „Hedera helix L.“), fand der Scanner die Art nicht mehr in der Liste, und die Giftwarnung der Liste fehlte. Das betraf 19 Arten und ist behoben.',
       user_summary: 'Der Scanner sagt bei einer Varietät nicht mehr „ungiftig“, nur weil die Art es ist.',
       user_items: [
         {emoji:'🔍', bold:'Varietäten:', text:' Steht nur die Art in unserer Liste, sagt der Scanner das und verspricht nichts.'},
         {emoji:'⚠️', bold:'Bittermandel:', text:' Sie galt als ungiftig, weil die Süssmandel es ist. Das ist behoben.'},
+        {emoji:'☠️', bold:'Efeu und Rex-Begonie:', text:' Die Giftwarnung steht auch, wenn die KI den Namen mit Zusatz schreibt.'},
         {emoji:'🥬', bold:'Küchenformen:', text:' Rotkohl, Grünkohl, Nektarine und ähnliche bleiben, wie sie waren.'},
       ]
   },
