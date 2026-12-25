@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Atelier · Prüfbühne</title>
+<!-- Pruefseite fuer das Atelier (nicht Teil der App). Aufruf:
+     buehne.html?szene=blatt-innen&sprache=de&still=1&stufe=2&dpr=1&ruhig=1&ohnewebgl=1&r.zeit=nacht&r.trocken=1
+     still=1   die Uhr steht; Bilder kommen nur ueber GSAtelier._still(t)   (so arbeitet scripts/atelier/foto.js)
+     stufe/dpr legen die Qualitaet fest (sonst regelt der Kern selbst)
+     r.<id>    Startwert eines Reglers -->
+<style>
+@font-face{font-family:'DM Sans';font-weight:400;font-display:block;src:url(../../assets/fonts/dm-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:500;font-display:block;src:url(../../assets/fonts/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:600;font-display:block;src:url(../../assets/fonts/dm-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:700;font-display:block;src:url(../../assets/fonts/dm-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:700;font-display:block;src:url(../../assets/fonts/playfair-display-latin-700-normal.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#f6f1e7;font-family:'DM Sans',system-ui,sans-serif}
+#start{margin:24px;padding:12px 18px;font:inherit;font-weight:700;border-radius:22px;border:0;background:#1f6b2f;color:#fff}
+</style>
+</head>
+<body>
+<button id="start" type="button">Atelier öffnen</button>
+<script src="../../assets/three.min.js"></script>
+<script src="../../assets/atelier/1/kern.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), regler = {}, fest = null, gemerkt = {};
+  q.forEach(function (v, k) { if (k.indexOf('r.') === 0) regler[k.slice(2)] = v === '1' || v === 'true' ? true : (v === '0' || v === 'false' ? false : (isNaN(Number(v)) || v === '' ? v : Number(v))); });
+  if (q.has('stufe') || q.has('dpr')) { fest = {}; if (q.has('stufe')) fest.stufe = Number(q.get('stufe')); if (q.has('dpr')) fest.dpr = Number(q.get('dpr')); }
+  window.__fehler = []; window.__ereignisse = [];
+  window.addEventListener('error', function (e) { window.__fehler.push(String(e.message || e)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__fehler.push('Promise: ' + String(e.reason && e.reason.message || e.reason)); });
+  window.__oeffne = function (mehr) {
+    var o = {
+      szene: q.get('szene') || 'blatt-innen', sprache: q.get('sprache') || 'de', basis: '../../assets/atelier/1/', regler: regler,
+      speicher: { lies: function () { return gemerkt; }, schreib: function (x) { gemerkt = JSON.parse(JSON.stringify(x)); window.__gemerkt = gemerkt; } },
+      amEnde: function () { window.__ereignisse.push(['amEnde']); }, ereignis: function (n, d) { window.__ereignisse.push([n, d]); },
+      _steh: q.get('still') === '1', _fest: fest, _ohneWebgl: q.get('ohnewebgl') === '1'
+    }, k;
+    if (q.has('ruhig')) o.ruhig = q.get('ruhig') === '1';
+    if (mehr) for (k in mehr) o[k] = mehr[k];
+    return GSAtelier.oeffnen(o).then(function (r) { window.__bereit = r; return r; });
+  };
+  document.getElementById('start').addEventListener('click', function () { window.__oeffne(); });
+  var schrift = document.fonts && document.fonts.ready ? Promise.all([document.fonts.load('600 13px "DM Sans"'), document.fonts.load('700 20px "Playfair Display"')]).catch(function () {}) : Promise.resolve();
+  if (q.get('auto') !== '0') schrift.then(function () { window.__oeffne(); });
+})();
+</script>
+</body>
+</html>
