@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-23-6cd49ad8",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "12:35:04",
+  "von": "sitzung/claude/focused-volta-3uhkvp",
+  "stand": "v33.141",
+  "titel": "Nachtrag zu: Feste Schrift auf einer Themenfläche (--bg-*-soft): 28 Stellen in Fenstern, die contrast_check nicht mit Daten öffnet — gerechnet unter AA, nicht gem…",
+  "text": "Die gezaehlte Farbe #827717 auf --bg-yellow-soft steht seit v33.141 nirgends mehr. Offen sind die Stellen, die contrast_check namentlich in FEST_OFFEN fuehrt; sie liegen in Funktionen, an denen eine andere Sitzung arbeitet.",
+  "anker": [
+    {
+      "datei": "scripts/contrast_check.js",
+      "text": "const FEST_OFFEN = {"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-d233"
+    }
+  ]
+}

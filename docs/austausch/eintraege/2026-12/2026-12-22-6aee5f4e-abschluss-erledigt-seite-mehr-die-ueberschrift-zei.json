@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-6aee5f4e",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "13:37:35",
+  "von": "sitzung/claude/bildpruefung-stand",
+  "stand": "v33.117",
+  "titel": "erledigt: Seite „Mehr“: die Überschrift-Zeile (display:flex) umschliesst Statistik, Artendatenbank und XP — die Seite steht in Spalten, rechts abgeschnitten",
+  "ergebnis": "erledigt",
+  "wohin": "PR #405 (claude/mehr-layout-koepfe)",
+  "geschwister": "gesucht: touch_check misst jede .screen bei 412, 360 und 320 px → alter Stand 36 Befunde, danach 0",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-1163bce8"
+    }
+  ]
+}

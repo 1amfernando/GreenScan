@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-01-dcee",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "21:24:06",
+  "von": "sitzung/stapel/kv4",
+  "stand": "v33.91",
+  "titel": "Artenliste: der Weissdorn (Crataegus, 7 Einträge) hat keine Erntezeit — seit der Nachlese zu (lb2) als Frucht nie „sammelbar“, auch nicht im Herbst",
+  "vorschlag": "Sollen die Früchte (Sep–Okt) als sammelbar gelten, gehört die Erntezeit in die Liste (z.B. „Blüte: Apr–Mai, Früchte: Sep–Okt“) — eine Entscheidung der Redaktion, kein Code.",
+  "beleg": [
+    "Gemessen 01.12.2026 über alle Namen der Liste, jeder Monat, vor und nach f92a2c3 (_gsFundArt, _gsSaisonEintrag, _gsSaisonMarke): drei Namen der Art Crataegus monogyna verloren „sammelbar“ in der Blüte — Weissdorn-Extrakt (Mai–Jun), Echter Weissdorn und Hahnenfuss-Hagedorn (Apr–Mai); die vier Namen der Art C. laevigata waren schon vorher Frucht und blieben unverändert. Keiner der 7 Einträge nennt eine Erntezeit (Saison = Blüte), also heissen die Früchte auch Sep–Okt nicht „sammelbar“. Vorsichtig und gewollt. Prüfung des Koordinators zu #365 (N1; dort 4: die 3 Namen der Liste und das Binomen „Crataegus monogyna“ als Fundname)."
+  ],
+  "stichworte": [
+    "artenliste",
+    "saison",
+    "sammeln",
+    "frucht",
+    "datenpflege"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "{id:'BA255',name:'Hahnenfuss-Hagedorn',lat:'Crataegus monogyna'"
+    }
+  ]
+}

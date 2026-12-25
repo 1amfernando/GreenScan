@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-9714",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "15:05:14",
+  "von": "sitzung/fix/lb",
+  "stand": "v33.88",
+  "titel": "erledigt: Saison bei dir: die kalte Rechnung kostet bei 100 verschiedenen Arten 4,7 s bis Lina öffnet (4-fache Drosselung; 1,1 s ungedrosselt), „Meine Funde“ 5…",
+  "ergebnis": "erledigt",
+  "wohin": "(lb): sammelbar erst auf Anfrage (Getter, je Name einmal), die Marke fragt die teure Doppelgänger-Prüfung zuletzt, „+N weitere“ zählt ohne sie, der Block entsteht nach der Liste. Gemessen mit 100 verschiedenen Arten und 4-facher Drosselung: Vorschläge beim Öffnen von Lina 7'002 → 48 ms, Linas Zeile 129 ms, Block 109 ms; 206 → 6 Doppelgänger-Prüfungen",
+  "geschwister": "gesucht: alle Leser von gsSaisonBeiDir — gsLinaVorschlaege (nur der Zustand), _gsLinaSaisonZeile und _gsMyFindsSaisonHtml (sammelbar nur für gezeigte Marken)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-550f"
+    }
+  ]
+}

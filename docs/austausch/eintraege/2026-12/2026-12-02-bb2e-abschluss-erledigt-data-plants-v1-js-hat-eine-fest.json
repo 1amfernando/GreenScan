@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-02-bb2e",
+  "art": "abschluss",
+  "datum": "2026-12-02",
+  "zeit": "09:16:52",
+  "von": "sitzung/claude/arten-daten-p1",
+  "stand": "v33.92",
+  "titel": "erledigt: data/plants.v1.js hat eine feste Adresse (?v=1) und gilt ein Jahr als unveränderlich — kein Wächter merkt, wenn sich der Inhalt ohne neue Nummer ände…",
+  "ergebnis": "erledigt",
+  "wohin": "robust_check „Adressen ziehen mit“ (TAFEL, Prüfsumme je Datei) — dieser Kopf erhöht ?v=1 auf ?v=2 und zieht die Summe nach; der Wächter hat gegriffen",
+  "geschwister": "gesucht: alle Dateien unter /data und /assets stehen in der TAFEL (robust_check), apk_check/offline_check nennen die Adresse; keine weitere feste Adresse ohne Wächter",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-16-0a7f"
+    }
+  ]
+}

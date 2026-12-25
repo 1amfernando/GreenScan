@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-09-7588",
+  "art": "befund",
+  "datum": "2026-12-09",
+  "zeit": "01:00:55",
+  "von": "sitzung/lokal/a0b",
+  "stand": "v33.106",
+  "titel": "Scan → Lina: ein Ergebnis ohne erkannten Namen verliert den ganzen Bezug, und die Verwechslungszeile über den Knopf kennt die Alternativen der KI nicht",
+  "vorschlag": "Zuerst eine SCAN-Zeile ohne Art für ein Ergebnis ohne Namen („nicht bestimmt; die KI nannte als Möglichkeiten …“, die Giftigkeit der Alternativen aus der Artenliste) und ein Bezug, der r.alternatives mitträgt; erst danach die Erkennung leerer Namen erweitern. Gemessen werden beide Richtungen: ein Ergebnis ohne Namen mit giftiger Alternative warnt, eines mit harmlosen Alternativen bleibt still.",
+  "beleg": [
+    "Gemessen am 09.12.2026 auf main 3196b35 mit A0b (Runde 2 der Lese-Prüfung #384, K1-Rest): _gsScanNameLeer erkennt 4 von 19 Namen, mit denen eine KI „nicht bestimmt“ sagt — nicht z. B. „Nicht erkennbar“, „Unidentified“, „Unbestimmt“, „Pilz (unbestimmt)“, „Keine eindeutige Bestimmung“, „Non identifié“, „Non identificato“, „No identificado“ und die Gattungswörter „Pflanze“, „Pilz“, „Gras“. Erkennt sie den Namen als leer, gibt gsScanZuLina keinen Bezug (_gsScanHatNamen): keine SCAN-Zeile, kein zweiter Durchgang — auch wenn die Alternativen der KI giftige Arten nennen. Und der Bezug trägt nur {name, latin}: _gsLinaScanVerwechslung liest r.alternatives, bekommt über den Knopf aber keine; die Zeile „kann mit … verwechselt werden“ kommt dort nur aus der Artenliste. Die zwei Hälften widersprechen sich: wer mehr leere Namen erkennt, nimmt mehr Ergebnissen ihre Alternativen."
+  ],
+  "stichworte": [
+    "scanner",
+    "lina",
+    "scan-bezug",
+    "k1"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "r: { name: r.name || '', latin: r.latin || '' } }"
+    }
+  ]
+}

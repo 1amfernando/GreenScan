@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-550f",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:38:41",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "Saison bei dir: die kalte Rechnung kostet bei 100 verschiedenen Arten 4,7 s bis Lina öffnet (4-fache Drosselung; 1,1 s ungedrosselt), „Meine Funde“ 5,8 s",
+  "vorschlag": "_gsSammelSicher je Eintrag-id merken, nur für die gezeigten Arten rechnen; gsLinaVorschlaege braucht nur „gibt es eine Art mit Saison“; den Block in „Meine Funde“ nach der Liste rechnen. (lb).",
+  "beleg": [
+    "Gemessen mit 100 verschiedenen Arten: die Doppelgänger-Prüfung je Art (_gsSammelSicher mit gsMatchScanToDb je Verwechslungsname) läuft beim ersten Rechnen für jede Art. Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "lina",
+    "saison",
+    "leistung"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var sammelbar = essbar && !pilz && !geschuetzt && alle.every(function (e) { return _gsSammelSicher(e); });"
+    }
+  ]
+}

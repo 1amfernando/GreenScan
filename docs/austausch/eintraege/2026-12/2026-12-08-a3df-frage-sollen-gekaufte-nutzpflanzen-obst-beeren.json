@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-08-a3df",
+  "art": "frage",
+  "datum": "2026-12-08",
+  "zeit": "09:52:33",
+  "von": "sitzung/claude/arten-daten-ablage-p5",
+  "stand": "v33.96",
+  "titel": "Sollen gekaufte Nutzpflanzen (Obst, Beeren, Gemüse, Kräuter) als eigene Einträge mit edible:true in die Artenliste?",
+  "an": "alle",
+  "haengt_daran": "Paket 8 der Arten-Erweiterung (rund 20 Nutzpflanzen); die Koordination legt es Fernando vor",
+  "stichworte": [
+    "arten-daten",
+    "essbar",
+    "nutzpflanzen"
+  ]
+}

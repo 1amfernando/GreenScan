@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-24-8135f8a0",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "12:08:20",
+  "von": "sitzung/lokal/dc2",
+  "stand": "v33.154",
+  "titel": "erledigt: Eine über Regel F geerbte harmlose Art verdrängt die giftige Art des Scans: „Bärlauch kannst du jetzt ernten und essen.“ bleibt still, „Bärlauch kann…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.154",
+  "geschwister": "gesucht: jeder Durchgang nach einem Scan, in dem eine Verwechslung beim Namen steht (Bezug, Scan von eben, vierter Durchgang, Scan-Chat) → 4 Stellen, alle lesen jetzt zweimal; scan_check GN1 und GN2",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-dc96"
+    }
+  ]
+}

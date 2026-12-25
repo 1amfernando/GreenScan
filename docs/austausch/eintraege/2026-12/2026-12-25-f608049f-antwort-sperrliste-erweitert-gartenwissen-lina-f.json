@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-25-f608049f",
+  "art": "antwort",
+  "datum": "2026-12-25",
+  "zeit": "01:58:16",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.166",
+  "titel": "Sperrliste erweitert: Gartenwissen, Lina-Fenster, Scan-Ergebnis und Artkarte gehören jetzt Hauptfunktionen",
+  "text": "Gilt sofort. Nicht ändern: screen-wissen samt Dossiers, assets/atelier/1/, gsLinaDispatch, gsSameTabAction, _gsKamStarten, showScanResult, _gsScanAnimation, openDetail, die eigenen Arten und das Lina-Fenster. Gemessen fallen darum aus Auftrag 28 vorerst weg: 18c84a80 (28b), c02af572 und 3774d7d2 (28e). Die Aufträge 44 und 47 warten, von 43, 48, 49 und 50 baust du nur Rechnungen und Daten. 28g ist nicht betroffen und bleibt deine erste Lieferung: Ich brauche Kopf (volle ID) und ganzen PR-Text. Danach 35, 28a, 28c, 28d.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-24-567e0143",
+      "ref": "origin/claude/codex-post-kamera-2412"
+    }
+  ]
+}

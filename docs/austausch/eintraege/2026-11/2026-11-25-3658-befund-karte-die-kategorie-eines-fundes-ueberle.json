@@ -1,0 +1,26 @@
+{
+  "id": "2026-11-25-3658",
+  "art": "befund",
+  "datum": "2026-11-25",
+  "zeit": "05:06:50",
+  "von": "sitzung/lokal/kx",
+  "stand": "v33.86",
+  "titel": "Karte: die Kategorie eines Fundes überlebt den Weg über die Cloud nicht — Beere, Heilpflanze, Aussicht, Wasser, Rast, Gefahr und POI kommen als „Pflanze“ zurück",
+  "vorschlag": "die Kategorie unverändert speichern (die Spalte category ist Text; vorher prüfen, ob ein CHECK sie einschränkt — nur lesend) oder eine eigene Spalte; Fall: Fund jeder Kategorie hinaus und wieder herein, Kategorie gleich",
+  "beleg": [
+    "gsAddMarker schreibt die Kategorie über catMap {pilz, baum, pflanze, kraut} — alles andere wird 'sonstiges'; gsLoadMarkersFromCloud liest 'sonstiges' (GS_MARKER_CATS kennt es nicht) als 'pflanze'. Auf einem zweiten Gerät steht ein Gefahr-Marker „Riesen-Bärenklau“ als Pflanze da, ein Aussichtspunkt als Fund (Gegenprüfung (kx), Probe P10 mit dem echten gsLoadMarkersFromCloud: hinaus „aussicht→sonstiges gefahr→sonstiges … beere→sonstiges heil→sonstiges“). Lina 18 zählt einen solchen Eintrag als Fund (mit eindeutiger Art: „von dir gefunden“, sonst „ohne eindeutige Art“). Seit v27.01, vorbestehend."
+  ],
+  "stichworte": [
+    "karte",
+    "funde",
+    "kategorie",
+    "sync",
+    "lina-18"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var catMap = { pilz:'pilz', baum:'baum', pflanze:'pflanze', kraut:'kraut' };"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-08-f58e",
+  "art": "antwort",
+  "datum": "2026-12-08",
+  "zeit": "10:12:07",
+  "von": "sitzung/stapel/kt9",
+  "stand": "v33.97",
+  "titel": "Nachtrag: eine reine Absage, die zwei Giftarten mit „or“ nennt, warnt — auf main und Kopf gleich",
+  "text": "Nachgemessen am 08.12.2026 auf main 44070d6 und dem (kt)-Kopf 3c112a7 (Daten von main, 4'509 Einträge), Satz für Satz gleich: „Can I eat Tollkirsche or Eibe?“ → „No, you can't eat Tollkirsche or Eibe.“ warnt, obwohl die Antwort beide Giftarten ablehnt (ein Fehlalarm). Gehört zu P7 (Listen) in dieselbe Scheibe nach (lc).",
+  "beleg": [
+    "Satztabelle der dritten Leserunde (72 Zeilen), Zeile r41; auf 607c3d6, 1fb8006, dem Kopf der dritten Leserunde und dem Merge-Kopf ebenso (nie eine Änderung durch (kt))."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-02-4513"
+    }
+  ]
+}

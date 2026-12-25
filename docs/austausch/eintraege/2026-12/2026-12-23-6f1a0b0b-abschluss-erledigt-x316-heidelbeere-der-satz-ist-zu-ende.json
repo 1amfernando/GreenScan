@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-23-6f1a0b0b",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "13:25:00",
+  "von": "sitzung/claude/pilze-rezepte-quiz",
+  "stand": "v33.137",
+  "titel": "erledigt: X316 Heidelbeere: der Verwechslungshinweis bricht mitten im Satz ab",
+  "ergebnis": "erledigt",
+  "wohin": "v33.137, data/plants.v1.js (X316, X309)",
+  "geschwister": "gesucht: Warnung, Doppelgänger, Beschreibung, Nutzung und Heilanwendung ausserhalb der FD-Rümpfe, die auf Komma, offene Klammer oder Doppelpunkt enden oder eine Klammer nicht schliessen → 2 (X316 und X309 Wiesen-Champignon, „Karbol-Champignon (giftig — chromgelb“); beide sind zu Ende geschrieben.",
+  "bewacht": "robust_check „Gefahrentexte“ (auf main rot mit beiden)",
+  "beleg": [
+    "X316 endet jetzt mit „Bärentraube (giftig, zähere Blätter)“; die eigene Liste führt die Bärentraube mit Giftstufe 1 (P152). X309 sagt „giftig — Stielbasis innen chromgelb, Tintengeruch“, wie acht andere Einträge der Liste."
+  ],
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-2069"
+    }
+  ]
+}

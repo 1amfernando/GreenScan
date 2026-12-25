@@ -1,0 +1,33 @@
+{
+  "id": "2026-12-08-e46a",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "19:48:16",
+  "von": "sitzung/lokal/a0",
+  "stand": "v33.103",
+  "titel": "Lese-Prüfung #382, nicht in A0: zwei Toasts bei vollem Speicher, _gsNormLat streicht ein x vor einem Leerzeichen, ein toter Zweig im Üben",
+  "vorschlag": "N7: /(^|\\s)[×x]\\s/g mit Fällen (Hedera helix, Mentha × piperita) in der nächsten Scheibe der Artenliste. N6: eine Meldung, die beides sagt. N11: den toten Zweig entfernen, agg./s.l. in die Kürzel, die Diagnose nur bei einer Änderung.",
+  "beleg": [
+    "Gemessen vom Koordinator am 08.12.2026 (docs/LESEFUNDE-NACHLESE.md auf claude/quirky-ritchie-7fkc3f, Commit 0762b8d; je zwei Skeptiker, nachgestellt), Kopf 6f8dbbe: N6 · bei vollem Gerätespeicher stehen zwei Meldungen nebeneinander, „… steht bis zum Neuladen in der Artenliste — der Gerätespeicher ist voll.“ und „… ist gespeichert, konnte aber nicht in die Cloud übertragen werden“ (vorbestehend). N7 · _gsNormLat ersetzt [×x] vor einem Leerzeichen auch mitten im Wort: 18 Einträge, u. a. Hedera helix → „hedera heli“; beidseitig gleich verfälscht, in den Fällen kein falsches Ergebnis, eine Kollision nur denkbar — _gsLatTeile, _gsGattungInListe und _gsArtSchonDa stützen sich neu darauf. N11 · _fremdText in gsTrainingAntwort ist tot (der Frühausstieg von R2 greift vorher); agg. und s.l. gelten nicht als Unterart-Kürzel; die Felder geladen/entfernt bei unveraendert zeigen den Bestand, nicht die Änderung."
+  ],
+  "stichworte": [
+    "lesepruefung-382",
+    "eigene-arten",
+    "normlat",
+    "speicher-voll"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": ".replace(/[×x]\\s/g,' ')"
+    },
+    {
+      "datei": "index.html",
+      "text": "var _fremdText = !!(t.sp && (t.sp._eigen || t.sp._community) && sp.warning === t.sp.warning);"
+    },
+    {
+      "datei": "index.html",
+      "text": "ist gespeichert, konnte aber nicht in die Cloud übertragen werden"
+    }
+  ]
+}

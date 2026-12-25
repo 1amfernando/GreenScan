@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-a89ed489",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:21:31",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "erledigt: Ein gescheiterter Start-Abgleich legt einen leeren „Mein Garten“ an, der danach neben den Cloud-Gärten steht",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/sync, _gsGartenVorlageWeg im Garten-Merge des Abgleichs (sync_check LF2)",
+  "geschwister": "gesucht: grep _gsRestoreKey('gs_gardens' und _gsMergeById. Der Rueckweg aus dem Backup hat dieselbe Luecke (eigener Befund); gsGardenSync.pullAll ist als offen dokumentiert (STATUS jn)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-19-4b64"
+    }
+  ]
+}

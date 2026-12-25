@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-e577",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "21:24:29",
+  "von": "sitzung/stapel/kv4",
+  "stand": "v33.91",
+  "titel": "Die Erntezeit wird an „ / “ nur MIT Leerraum getrennt — in der Liste steht heute in keiner Saison ein „/“ (0 von 4'337), die Regel kennt nur der Fall (ae)",
+  "vorschlag": "In docs/ARTEN-DATEN.md für die Pflege festhalten: Blüte und Ernte mit Komma oder mit „ / “ (Leerraum davor und danach) trennen — „Apr/Mai Früchte Sep“ liest die App als eine Angabe.",
+  "beleg": [
+    "Nachlese zu (lb2) (e): „Mai–Jun / Zapfen: Sep–Okt“ → zwei Teile, „Früchte: Sep/Okt“ → ein Teil (sonst ginge der Oktober verloren). Gemessen dort: 0 von 4'337 Saisons enthalten „/“. Wer Blüte und Ernte in EIN Feld schreibt, muss das wissen. Prüfung des Koordinators zu #365 (N5)."
+  ],
+  "stichworte": [
+    "artenliste",
+    "saison",
+    "frucht",
+    "datenpflege"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "String(t).split(/[,;]|\\s\\/\\s/).forEach(function (teil) {"
+    }
+  ]
+}

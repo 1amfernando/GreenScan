@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-2b98",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "15:05:11",
+  "von": "sitzung/fix/lb",
+  "stand": "v33.88",
+  "titel": "erledigt: Saison bei dir: giftige Namen mit Zusatz, Mehrzahl oder Satzzeichen unter „ohne eindeutige Art“ bleiben stumm (117 von 117 mit tox ≥ 4)",
+  "ergebnis": "erledigt",
+  "wohin": "(lb): _gsFundArtRechnen fragt für einen Fund ohne eindeutige Art die Gift-Gegenprobe (_gsLinaGiftGenannt) — „Gefleckter Schierling?“ zählt als giftiger Name",
+  "geschwister": "gesucht: der Hinweis „darunter ein Name, den die Artenliste auch für eine giftige Art führt“ hat einen Leser (_gsLinaSaisonZeile); der Block zählt Funde ohne eindeutige Art nur",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-1b99"
+    }
+  ]
+}

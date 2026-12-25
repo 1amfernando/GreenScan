@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-25-6ce93614",
+  "art": "idee",
+  "datum": "2026-12-25",
+  "zeit": "01:58:02",
+  "von": "sitzung/lokal/r168",
+  "stand": "v33.168",
+  "titel": "Scan-Chat und Sprachmodus: „Trag das ein“ — „Klar!“, und nichts geschieht",
+  "nutzen": "Wer im Scan-Chat „Trag die Pflanze ein“ schreibt, erfährt, dass nichts gespeichert ist und wo es geht",
+  "pruefbar": "scan_check: gestellte Antwort „Klar!“ auf „Trag das ein“, der Satz steht darunter; auf eine Frage zur Art nicht",
+  "vorschlag": "Im Scan-Chat _gsLinaBittet(frage, antwort) fragen und auf „Zu meinen Pflanzen“ oder Lina verweisen; im Sprachmodus denselben Satz sprechen, wie er es für „Erinnere mich“ schon tut",
+  "beleg": [
+    "Beide rufen die KI ohne schreibende Aktionen; eine Bitte um einen Eintrag kann dort nie etwas speichern. Lina prüft das seit v33.168 (_gsLinaBittet, _gsLinaBehauptet), diese zwei nicht. Nicht gemessen, wie die KI dort antwortet."
+  ],
+  "stichworte": [
+    "lina",
+    "scan-chat",
+    "sprachmodus"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsLinaBittet"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-ff5e",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "17:47:34",
+  "von": "sitzung/fix/lb363",
+  "stand": "v33.89",
+  "titel": "Ein-Wort-Sätze wie _gsSatz('giftig') übersetzt niemand — „(davon 4 giftig …)“ bleibt in fr/it/en/es deutsch",
+  "vorschlag": "Die Marken über _t-Schlüssel in GS_I18N_JS_STRINGS führen (dann prüft i18n_check sie) statt über den Phrasen-Weg.",
+  "beleg": [
+    "gsI18nMeldungenAusQuelltext nimmt aus „_gsSatz('giftig'); _gsSatz('ohne Sammelzusage'); _gsSatz('nur ansehen'); _gsSatz('sammelbar')“ nur die zwei mehrwortigen (gemessen 01.12.2026). Betrifft die kurzen Marken von „Saison bei dir“ (_gsSaisonMarke: giftig, geschützt, sammelbar, Pilz) im Block und in „+N weitere“. Vorbestehend; Prüfung des Koordinators zu #363 (7)."
+  ],
+  "stichworte": [
+    "i18n",
+    "lina",
+    "saison"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "kurz: _gsSatz('giftig'), lina: 'giftig'"
+    }
+  ]
+}

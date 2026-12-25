@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-16-e192",
+  "art": "abschluss",
+  "datum": "2026-12-16",
+  "zeit": "12:42:19",
+  "von": "sitzung/lokal/k1rest",
+  "stand": "v33.111",
+  "titel": "7588 erledigt: ein Scan ohne erkannten Namen behält die Möglichkeiten der KI, der Bezug trägt sie mit",
+  "ergebnis": "erledigt",
+  "wohin": "v33.111 (K1-Rest, lokal auf dem A2a-Kopf)",
+  "geschwister": "gesucht: grep '_gsScanNameLeer\\|_gsScanHatNamen\\|_gsScanChatText(' in index.html → 11 Stellen. Umgestellt auf _gsLinaScanText: _gsLinaScanTreffer (A1b und Knopf), der erste Versuch in _gsLinaScanBezugWarnung, die Gegenprobe des Scan-Chats. Bewusst gleich: _gsLinaScanArten (ein leerer Name nennt keine Art — über 56 leere Formen findet _gsArtenTreffer keine), die ARTEN-Zeile (die SCAN-Zeile trägt die Möglichkeiten mit der Giftigkeit der Liste), gsLinaVorschlaege (ein leerer Name gibt keinen Vorschlag — jetzt für mehr Formen). Neu gefunden: gsMatchScanToDb sucht auch einen leeren Namen ('Kraut' → Waldmeister, 'Strauch' → Heidelbeere); _gsLinaScanVerwechslung fragt jetzt zuerst _gsScanHatNamen. scan_check SL39, 11 Gegenproben rot.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-09-7588"
+    }
+  ]
+}

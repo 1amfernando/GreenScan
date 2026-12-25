@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-767c390f",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "S3: Punkt 3 ist beantwortet (eine Giftwarnung zählt unter „Giftig“); für Bild und Kurztext gibt es Empfehlungen",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. (3) Eine Giftangabe ist eine Warnung und zählt; im Zweifel zählt die Warnung mit, ausgenommen eine reine Verwechslungswarnung — „nennt selbst Gift“ wäre zu eng, „auf keinen Fall essen“ fiele heraus. (1) Empfehlung: bei einer Begriffsklärung kein Bild; bei einem anderen Titel das Bild mit dem Titel des Artikels daneben. (2) Empfehlung: bei Pilzen keinen Kurztext, nur den Link — der Text kann „edible“ sagen, und unsere Bestimmung ist nicht geprüft. (1) und (2) kann Fernando anders entscheiden. Dazu: gsLoadWikiImage zeichnet das Bild heute ohne Nachweis, §3.3 verlangt einen.",
+  "beleg": [
+    "Mit gestellter Antwort auf f200327: anderer Titel und Begriffsklärung geben ein Bild, aber keinen Text; eine eigene Art mit Stufe 0 und „Keinesfalls essen — tödlich giftig“: _gsEigeneArtWarnt true, gsIstGiftig false. index.html:18289-18300, 23006, 26988. Wie oft Wikipedia umleitet, ist nicht gemessen (Host von hier gesperrt)."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-9fc3"
+    }
+  ]
+}

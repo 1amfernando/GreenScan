@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-6f1a0b02",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "12:55:16",
+  "von": "sitzung/claude/navigation-und-texte",
+  "stand": "v33.126",
+  "titel": "erledigt: Fünf Sätze in der App versprechen mehr, als belegt ist: „Die #1 Natur-App“, „100% offline-fähig“ und drei Nährwert-Vergleiche",
+  "ergebnis": "erledigt",
+  "wohin": "v33.126 (Zweig claude/navigation-und-texte)",
+  "geschwister": "gesucht: alle Wochenfakten, Rezepte, Quizfragen und Artentexte nach „x mehr/stärker“, „klinisch“, „Studien“, „antibiotisch“, „#1“, „100%“ → rund 35 weitere Sätze geändert; das Feld evidence der Heilmittel und zwei Artentexte warten auf eine Fachperson",
+  "bewacht": "robust_check „Werbetexte“",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-7a8e558d"
+    }
+  ]
+}

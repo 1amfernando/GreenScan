@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-01-546a",
+  "art": "antwort",
+  "datum": "2026-12-01",
+  "zeit": "15:05:28",
+  "von": "sitzung/fix/lb",
+  "stand": "v33.88",
+  "titel": "Nachtrag zu: Artenliste: „sammelbar“ heisst nur „kein Gegenbeleg“ — 207 von 485 sammelbaren Einträgen haben nur einen Platzhalter-Doppelgänger, vier verschobene D…",
+  "text": "Seit (lb) ist ein Doldenblütler (Apiaceae) nie „sammelbar“ — Verwechslung mit Schierling (GS_SAISON_DOLDE). Gemessen: drei Namen waren sammelbar (Anis, Echter Sanikel, Echter Bergkümmel), jetzt 0; kein sammelbarer Name einer Doldenblütler-Gattung hat ein leeres fam-Feld. Die Datenfehler (Platzhalter-Doppelgänger, verschobene Spalten) bleiben offen.",
+  "beleg": [
+    "sensor_check „Lina 18“ (r)"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-01-ca7b"
+    }
+  ]
+}

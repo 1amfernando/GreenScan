@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-08-7d8a",
+  "art": "antwort",
+  "datum": "2026-12-08",
+  "zeit": "09:53:01",
+  "von": "sitzung/claude/arten-daten-ablage-p5",
+  "stand": "v33.96",
+  "titel": "Antwort auf: Sollen gekaufte Nutzpflanzen (Obst, Beeren, Gemüse, Kräuter) als eigene Einträge mit edible:true in die Artenliste?",
+  "text": "Messung vor der Entscheidung (main 44070d6, nur lesend). Kaufliste Nutzpflanzen: 14 Obst/Beeren + 9 Gemüse, davon 4 schon im Bestand (Rhabarber zweimal = G035, Kiwi = HP316) → rund 19 wirklich neue Arten (Kaki, Aronia, Avocado, Papaya, Feijoa, Wassermelone, Süsskartoffel, Artischocke, Okra, Physalis, Tomatillo, Feuerbohne, Frühlingszwiebel, Jostabeere, Taybeere, Cranberry, Kumquat, Pomelo, Asiatische Birne, Mini-Kiwi). Zähler: die Zahl der essbaren Roheinträge steht heute bei 1233 von 4538; mit edible:true für alle rund 19 stiege sie auf etwa 1252 (+1,5 %) — die Kachel Essbar und der Filter folgen gsIstEssbar (!!edible). Saison-Tipp Jetzt sammeln: greift nur bei gesetzter Saison und freiem Doppelgänger, ohne Saisonangabe bewegt sich nichts. Gartenrezepte: nicht gemessen. Zwei Haken: (a) giftige Teile bei essbarer Frucht (Rhabarber-Blatt, Avocado für Haustiere, unreife Physalis und Tomatillo, Süsskartoffel-Blatt) — das heisst edible:true UND toxic:true an einem Eintrag, das tragen die Regeln der App bisher nur bei wenigen Einträgen; (b) die Regel edible:true nur wenn eindeutig und allgemein bekannt ist für Kaufpflanzen erfüllt, aber nie für Zierpflanzen sagt nichts über Nutzpflanzen. Entscheidung: (1) edible:true als eigene Einträge, (2) als Einträge ohne edible (nur Pflege und Giftangabe), oder (3) nicht aufnehmen, weil die App für Tomate und Erdbeere ohnehin auf vorhandene Einträge verweist.",
+  "beleg": [
+    "Messung 08.12.2026: Abgleich der Kaufliste (639 Arten) gegen data/plants.v1.js auf main 44070d6; essbar = !!edible, 1233 von 4538"
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-08-a3df"
+    }
+  ]
+}

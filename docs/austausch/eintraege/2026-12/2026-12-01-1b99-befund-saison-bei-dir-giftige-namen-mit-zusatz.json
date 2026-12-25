@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-1b99",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:38:21",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "Saison bei dir: giftige Namen mit Zusatz, Mehrzahl oder Satzzeichen unter „ohne eindeutige Art“ bleiben stumm (117 von 117 mit tox ≥ 4)",
+  "vorschlag": "_gsLinaGiftGenannt für Funde ohne Binom (binome.length === 0) fragen. (lb).",
+  "beleg": [
+    "„Gefleckter Schierling?“, „Pfifferlinge“, „Knollenblätterpilz“: der Hinweis „darunter ein Name, den die Artenliste auch für eine giftige Art führt“ (giftigerName) greift nur am genauen Namen. Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "lina",
+    "saison",
+    "gift"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (!a.binom) { aus.ohneArt.push({ grund: a.grund, giftigerName: !!a.giftigerName }); return; }"
+    }
+  ]
+}

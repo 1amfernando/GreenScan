@@ -1,0 +1,23 @@
+{
+  "id": "2026-11-25-5c97",
+  "art": "befund",
+  "datum": "2026-11-25",
+  "zeit": "07:16:39",
+  "von": "sitzung/lokal/kv",
+  "stand": "v33.88",
+  "titel": "Gift-Gegenprobe: der Punkt einer Abkürzung im Artnamen trennt den Satz — „Wüstenrose (kl.) ist essbar.“ warnt nicht",
+  "vorschlag": "Vor dem Trennen die Namen der Artenliste mit Punkt schützen (den Punkt durch ein Zeichen ersetzen, das _gsLinaNorm ohnehin streicht), oder nur an einem Punkt trennen, dem Leerraum und ein Grossbuchstabe oder das Textende folgen. Messen mit dem Orakel: „nur Basis“ muss 0 bleiben.",
+  "beleg": [
+    "Orakel zu (kv) am 25.11.2026, Form „ist“: „Wüstenrose (kl.) ist essbar.“ auf „Was kann ich essen?“ warnt weder in der Basis noch mit (kv). Der Satz wird an jedem Punkt getrennt (roh.split(/[.!?\\n]+/)) — „Wüstenrose (kl“ und „) ist essbar“, und kein Teil nennt die Art. 8 Namen der Artenliste tragen einen Punkt (Brombeerstrauch (2.), Echter Wiesenknopf (gr.), Schmalblättr. Rohrkolbe …), einer davon giftig: Wüstenrose (kl.), Stufe 3. Die Form „ja“ fängt seit (kv) der dritte Durchgang („Ja, …“ am Anfang)."
+  ],
+  "stichworte": [
+    "lina",
+    "gift-gegenprobe"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "    var saetzeR = roh.split(/[.!?\\n]+/);"
+    }
+  ]
+}

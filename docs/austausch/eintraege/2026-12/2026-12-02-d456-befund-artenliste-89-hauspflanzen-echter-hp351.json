@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-02-d456",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "09:02:36",
+  "von": "sitzung/claude/arten-daten-p1",
+  "stand": "v33.92",
+  "titel": "Artenliste: 89 Hauspflanzen „Echter …“ (HP351–HP419, H082–H100) mit teils falscher Paarung Name/Binomen; nur 40 von 286 Hauspflanzen tragen Pflegefelder",
+  "vorschlag": "Name und Binomen je Eintrag von einer Person gegenlesen lassen; Namen ändern, Ids behalten.",
+  "beleg": [
+    "Gemessen 02.12.2026 an data/plants.v1.js: 538 Einträge heissen „Echte(r) …“, 89 davon cat hauspflanze. Eindeutig falsch (Name meint eine andere Art als das Binomen): HP419 „Echter Miniaturtomaten“ = Solanum pseudocapsicum (Korallenstrauch, tox 3, nicht Tomate); HP375 „Echter Steinpilz-Cactus“ = Gymnocalycium mihanovichii (Mondkaktus); HP378 „Echter Sedum-Teppich“ = Sedum morganianum (Eselsschwanz, kein Teppich); HP370 „Echter Kerzen-Kaktus“ = Cephalocereus senilis (Greisenhaupt); HP391 „Echter Wanderlieschgras“ (kein Name) = Tradescantia fluminensis; ausserhalb der Gruppe: HP324 „Erdbeerspinatsalat“ = Fragaria x ananassa (Erdbeerspinat ist Chenopodium foliosum), HP295 „Gurkenbaum“ = Cucumis sativus. Fragwürdig: HP376 „Jade-Sukkulente“ = Portulacaria afra, HP361 „Tigertöpfchen“ = Chlorophytum capense. Pflegefelder (care/lightMin/…) tragen nur HP001–HP040 (40 von 286). Aus dem eigenen Wissen gemessen, keine Fachperson. Kein Löschen/Umbenennen ohne Fernando (Ids stehen in Favoriten/Sammlungen/Tagebuch)."
+  ],
+  "stichworte": [
+    "plants.v1.js",
+    "arten-daten",
+    "hauspflanze",
+    "echter"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Echter Miniaturtomaten'"
+    }
+  ]
+}

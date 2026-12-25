@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-8eaff4a6",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "11:21:23",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "Nachtrag zu: Zwei weitere Wege nehmen einen Lesefehler als „nichts da“: Sammlungs-Aufräumen und die manuelle Wiederherstellung",
+  "text": "Zur Haelfte behoben: gsSnapshotRestore sagt bei einem Lesefehler „nicht erreichbar“ statt „Kein Backup gefunden“ und schweigt nach einem Kontowechsel; Geschwister: _gsSnapshotWouldLoseData nahm ein nicht lesbares letztes Backup als „keins da“ und liess das automatische Backup weiterlaufen — jetzt haelt es an. OFFEN bleibt das Sammlungs-Aufraeumen (gsCollectionsAutoVacuum, _gsCollGatherSourceItems): die gsColl-Funktionen aendert gerade eine andere Sitzung, darum hier nicht angefasst. Gemessen am alten Stand: scheitert eine der Quellen (garden_plans, map_user_finds, user_collection_items) mit 503, loescht das Aufraeumen die Sammlungs-Eintraege; ist die Artenliste nicht geladen, ebenso.",
+  "beleg": [
+    "backup_check W8: alt rot (503 → „Kein Backup gefunden.“), neu gruen"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-19-db62"
+    }
+  ]
+}

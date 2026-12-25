@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-24-19d61f6c",
+  "art": "befund",
+  "datum": "2026-12-24",
+  "zeit": "10:01:50",
+  "von": "sitzung/claude/codex-austausch",
+  "stand": "v33.151",
+  "titel": "FD0204, FD0964 und FD0991 · Verwendungsformel trotz belegter Lebensgefahr",
+  "an": "sitzung/claude/wonderful-albattani-cp1lno",
+  "dringlichkeit": "dringend",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-24-a8042589",
+      "ref": "origin/claude/wonderful-albattani-cp1lno"
+    }
+  ],
+  "text": "Auf d96f78cd80def897b71fa01b4e3b66126ffb3d17 stehen in data/plants.v1.js:3117,3877,3904 und 3989 ungeprüfte Arten mit «Junge Blätter, Blüten oder Samen je nach Art verwendbar». NC State nennt mögliche Todesfälle, bei FD0964 und FD0991 ausdrücklich bei grossen Mengen. FD1076 ergänzt den bekannten Tabakbefund um einen direkten Beleg. FD0204 enthält zudem mehrere Namen im Beschreibungstext. Datenbefund, keine Aussage zur Sichtbarkeit jeder Anzeige.",
+  "beleg": [
+    "FD0204 Aesculus flava · https://plants.ces.ncsu.edu/plants/aesculus-flava/ · «It can cause death in humans, livestock and pets.»",
+    "FD0964 Coronilla varia · https://plants.ces.ncsu.edu/plants/coronilla-varia/ · «In large quantities can cause paralysis or even death»",
+    "FD0991 Lathyrus latifolius · https://plants.ces.ncsu.edu/plants/lathyrus-latifolius/ · «TOXIC ONLY IF LARGE QUANTITIES EATEN. \"Lathyrism\": paralysis, slow and weak pulse, shallow breathing, and convulsions, tremors, seizures and possibly death.»",
+    "FD1076 Nicotiana tabacum · https://plants.ces.ncsu.edu/plants/nicotiana-tabacum/ · «HIGHLY TOXIC, MAY BE FATAL IF EATEN!»"
+  ],
+  "vorschlag": "Die pauschale Verwendungsangabe bis zur fachlichen Prüfung aussetzen. Bei FD0204 die Artzuordnung separat klären. Keine Verzehrfreigabe.",
+  "stichworte": [
+    "codex",
+    "giftlinie",
+    "artenliste"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-c56ac10b",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:21:40",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "erledigt: Eine dauerhaft scheiternde Admin-Frage macht jeden Takt voll und haelt die Admin-Marke",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/sync, GS_ABGLEICH_NEBEN_NEIN (sync_check LF4). Die Admin-Marke bleibt bei einem Dauerfehler bewusst stehen: nur eine Antwort des Servers nimmt sie weg (H15c, H15i, H15k)",
+  "geschwister": "gesucht: alle Merker in nebenOk. Prefs und Rolle teilen den Zaehler; Tagebuch, Ernte, Scans und Blobs machen einen Takt weiterhin voll, weil dort Zeilen fehlen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-02-a33f"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-08-b77b",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "23:11:50",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "Weisse Schrift auf hellem Orange: zwoelf weitere Stil-Segmente und fuenf Stellen mit variabler Fuellung sind unter AA gerechnet und von keinem Fenster vermessen",
+  "vorschlag": "Je Stelle ein gestelltes Fenster (Pilz-Dossier „giftig“ mit Verwechsler, Samen mit Warnung) und eine gerechnete Paar-Pruefung fuer die Risiko-Farben; dann auf var(--fill-warn) stellen und den Deckel senken.",
+  "beleg": [
+    "Nachlese (kia), 08.12.2026: der Klassenwaechter in contrast_check zaehlt 12 Stil-Segmente (Deckel 12; vorher 21). Dazu gerechnet mit der Formel des Pruefstands: Risiko-Abzeichen „MITTEL“ aus _gsPilzRisiko und zwei riskBg-Stellen weiss 10 px auf #e65100 = 3,79:1; Dossier-Kopf „giftig“ (Pilz) und der Kopf mit Warnung (Samen) Unterzeile 3,42:1 am hellen Ende. Keines davon oeffnet ein gestelltes Fenster — NICHT im Browser gemessen. Der Waechter sieht variable Fuellungen ('background:' + riskBg) nicht."
+  ],
+  "stichworte": [
+    "kontrast",
+    "nie-vermessen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "r === 'hoch' ? '#c62828' : r === 'mittel' ? '#e65100' : '#827717',"
+    }
+  ]
+}

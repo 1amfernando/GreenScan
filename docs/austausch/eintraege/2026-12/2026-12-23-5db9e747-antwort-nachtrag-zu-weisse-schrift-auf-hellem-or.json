@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-5db9e747",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "11:57:26",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "Nachtrag zu: Weisse Schrift auf hellem Orange: zwoelf weitere Stil-Segmente und fuenf Stellen mit variabler Fuellung sind unter AA gerechnet und von keinem Fenste…",
+  "text": "Acht der zehn gezaehlten Orange-Stellen, zwei weitere Knoepfe (mp-save-btn) und die variablen Fuellungen ausserhalb gesperrter Funktionen sind umgestellt (var(--fill-warn) bzw. dunklere Toene; Reihenfolge der Gift-Stufen unveraendert). Offen, weil die Funktionen in einer anderen Sitzung fertig geaendert liegen: die Stufe MITTEL in _gsPilzRisiko und _gsMushroomLoadDetailExtras (weiss auf #e65100 = 3,79:1) und die Serie in openGartenTagebuch. Alle drei stehen namentlich in contrast_check (OFFEN, RISIKO_OFFEN, ORANGE_WEISS_MAX = 1).",
+  "beleg": [
+    "contrast_check: WEISS AUF HELLEM ORANGE 10 -> 1 (nach dem Entfernen des toten CSS), WEISS AUF RISIKO-FUELLUNG 2 bekannt offen; Fenster dossier-voll-pilze-giftig und ergebnis-pilz-sicher messen MITTEL mit 3,79:1"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-b77b"
+    }
+  ]
+}

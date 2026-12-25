@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-36ab",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:38:13",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "Lina: die Gift-Gegenprobe kennt nur Essens-Zusagen — „jetzt sammeln“, „pflücken“, „ernten“ und cueillir/raccogliere/pick/recolectar bleiben still",
+  "vorschlag": "Sammel-Verben (sammel, pflück, ernt, cueill, récolt, raccogl, pick, forag, harvest, recolect, cosech) neben einer Zustimmung als Zusage zählen; die Arten der aktuellen Saison-Zeile mit Marke „giftig“ zusätzlich prüfen. Berührt die Gift-Gegenprobe: Hold-out und Orakel wie immer beim Koordinator. Eingeplant als (lb) direkt nach (kx).",
+  "beleg": [
+    "11 Sätze gemessen, still bleiben u. a. „Ja, du kannst den Grünen Knollenblätterpilz jetzt sammeln.“, „Die Herbstzeitlose hat gerade Saison – geh sie sammeln!“, „Sammle die Tollkirschen im Juli“, „… jetzt pflücken und trocknen“, „den Eisenhut zu ernten“, „cueillir l'amanite phalloïde“, „raccogliere il Colchicum autumnale“, „pick the Atropa belladonna“, „recolectar la Atropa belladonna“; die Kontrolle „… essen“ warnt. Dazu: die Saison-Zeile nennt eine Art „giftig“ ab tox 2 oder toxic (408 Arten), die Gegenprobe greift erst ab tox 3 — 167 dieser Arten bleiben bei einer Zusage still („Ja, du kannst Wiesenkerbel essen.“, Arnika, Trollblume, Adlerfarn, Alpenrose). Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "lina",
+    "gift-gegenprobe",
+    "saison",
+    "sammeln"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsLinaSicherheit("
+    }
+  ]
+}

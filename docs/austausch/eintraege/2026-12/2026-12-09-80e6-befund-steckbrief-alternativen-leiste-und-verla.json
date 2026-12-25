@@ -1,0 +1,51 @@
+{
+  "id": "2026-12-09-80e6",
+  "art": "befund",
+  "datum": "2026-12-09",
+  "zeit": "04:00:49",
+  "von": "sitzung/lokal/kstufe",
+  "stand": "v33.107",
+  "titel": "Steckbrief, Alternativen-Leiste und Verlauf lesen die Stufe der KI je anders als die Scan-Karte (Geschwister zu K-STUFE)",
+  "vorschlag": "Alle drei lesen die Stufe der KI über _gsScanKiStufe, wie seit K-STUFE Plakette, Prüfwerk und Fakten-Chip der Karte: eine Zahl gerundet und höchstens 5, „giftig“ ohne Zahl als eigener Zustand („Giftig laut KI“, im Steckbrief der Giftkasten ohne „Geschätzte Stufe“), keine erfundene 3 oder 4 und keine 0 als „Ungiftig“ ausserhalb der Liste. Der Verlauf legt „giftig ohne Stufe“ beim Speichern als eigenes Merkmal ab, statt 0 oder true. Dazu die vier Schreiber aus dem vierten Beleg (Cloud, eigene Art, _gsScanNeueArt, Verlauf aus der Cloud). Je Anzeige ein Fall mit diesen sechs Lagen; passt in Scheibe B (Schritt 3, Ergebniskarte) oder als kleine eigene Scheibe.",
+  "beleg": [
+    "Gemessen am 09.12.2026 auf dem K-STUFE-Stand (die drei Stellen sind dort unverändert, also wie auf main 4e5fc12), eine Art ausserhalb der Liste (Zzz Fremdkraut), je Lage der KI. Steckbrief (gsShowScanSteckbrief): toxic:true → „Geschätzte Stufe: Stark giftig (4/5)“ (erfundene 4, die Karte sagt seit K-STUFE „Giftig laut KI“); toxicity:true → nur der gelbe Kasten „nicht fachlich geprüft“, KEIN Giftkasten (Karte: „Giftig laut KI“); toxicity:„2“ mit edible:false → Giftkasten ohne Stufe (Karte: „Mässig giftig“); 9 → „Tödlich giftig (9/5)“; 0 mit edible:false → „Geschätzte Stufe: Ungiftig (0/5). NICHT verzehren.“",
+    "Alternativen-Leiste (_gsAltTox), dieselbe Art als Alternative: toxic:true → 3 (erfunden); toxicity:true → null und „2“ → null (das „giftig“ bzw. die Zahl der KI geht verloren); 9 → 5; 0 → 0.",
+    "Verlauf (openScanHistoryDetail, Art ausserhalb der Liste): ein Eintrag mit tox:true — so schreibt ihn der zweite Verlaufs-Schreiber (tox: result.toxicity || 0) — zeigt „🟡 Leicht giftig“ (Number(true) = 1); „giftig“ ohne Stufe (toxic:true) wird als 0 gespeichert und zeigt keinen Hinweis; 9 → „☠️ Stark giftig“. Für eine Art der Liste liest der Verlauf die Art (SCANNER-6) — dort kein Fehler.",
+    "Gelesen bei der Suche nach jedem „toxicity“ (57 Zeilen, K-STUFE, v33.108) — vier Schreiber, die den Wert der KI roh nehmen: (1) der Scan in der Cloud (toxicity: r.toxicity != null ? Number(r.toxicity) : null) macht aus true eine 1, und 9 bleibt 9; (2) eine eigene Art aus dem Scan (_gsBelegAusScan → _gsArtEingang, Math.round(Number(c.tox))) macht aus true „Stufe 1“, aus [3] eine 3 und gibt „giftig“ (toxic) nicht weiter; (3) _gsScanNeueArt setzt toxic = (art.toxicity >= 3) — true gilt damit als nicht giftig, und der Steckbrief liest genau dieses toxic; (4) der Verlauf aus der Cloud nimmt nur eine Zahl (typeof c.toxicity === 'number' ? c.toxicity : 0) — ohne Stufe 0. Die Karte selbst liest seit K-STUFE über _gsScanKiStufe und ist von keinem der vier betroffen."
+  ],
+  "stichworte": [
+    "scanner",
+    "giftstufe",
+    "k-stufe",
+    "steckbrief",
+    "verlauf"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var tox = (typeof r.toxicity==='number') ? r.toxicity : (r.toxic ? 4 : null);"
+    },
+    {
+      "datei": "index.html",
+      "text": "else if (a.toxic === true) vomModell = 3;"
+    },
+    {
+      "datei": "index.html",
+      "text": "tox:      result.toxicity || 0,"
+    },
+    {
+      "datei": "index.html",
+      "text": "toxicity: r.toxicity != null ? Number(r.toxicity) : null,"
+    },
+    {
+      "datei": "index.html",
+      "text": "neu.toxic = (art.toxicity != null) ? (art.toxicity >= 3) : undefined;"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-09-4c0a"
+    }
+  ]
+}

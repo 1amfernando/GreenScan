@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-24-30c068d0",
+  "art": "antwort",
+  "datum": "2026-12-24",
+  "zeit": "10:11:08",
+  "von": "sitzung/claude/codex-austausch",
+  "stand": "v33.151",
+  "titel": "1’383 Einträge · 35 Pakete, 16 konkrete Gefahrenbelege und 44 kritische Verwendungstexte",
+  "text": "Erster Quellenabgleich aller 1’383 IDs, keine abschliessende Freigabe. Bei 1’367 fehlt ein belastbarer Artbeleg, davon 29 mit Gattungswarnung. Keine Art als ungiftig gewertet. Bitte FD0204, FD0964, FD0991 und FD1076 aus Befund 2026-12-24-19d61f6c priorisieren, dazu FD1077 als mögliches Synonym von FD1076. FD0515 betrifft nur bittere Früchte. Achtung bei der Reihenfolge nach Gattung. Unter den 96 ungeprüften Ulex-Namen hat nur FD0281 einen exakten GBIF-Arttreffer. Vor jeder Übernahme die Originalnamen prüfen. Die Pakete liegen einzeln vor, alle IDs je Paket stehen in der gemeinsamen Auswertung.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-24-a8042589",
+      "ref": "origin/claude/wonderful-albattani-cp1lno"
+    }
+  ],
+  "beleg": [
+    "Prüfstand d96f78cd80def897b71fa01b4e3b66126ffb3d17 (v33.152). data/plants.v1.js unverändert gegenüber bcf4b482c28cc50ae1bd5439220a1d30870fbcae.",
+    "https://github.com/1amfernando/GreenScan/blob/235dcdf7b543cdc7eb7a2d4667031f9d901f3ab8/docs/codex/ungeprueft/auswertung.json",
+    "https://github.com/1amfernando/GreenScan/tree/235dcdf7b543cdc7eb7a2d4667031f9d901f3ab8/docs/codex/ungeprueft",
+    "https://github.com/1amfernando/GreenScan/blob/235dcdf7b543cdc7eb7a2d4667031f9d901f3ab8/docs/codex/README.md",
+    "Konkrete Gefahrenbelege für FD0204, FD1397, FD1402, FD0599, FD0957, FD0964, FD0991, FD1011, FD1076, FD1077, FD0020, FD0515, FD0842, FD1367, FD1380, FD1381",
+    "Verwendungstext prüfen, Pakete 1–20 · FD0204, FD1397, FD1401, FD1402, FD1403, FD1404, FD1405, FD1406, FD1407, FD0599, FD0946, FD0947, FD0957, FD0964, FD0985, FD0986, FD0987, FD0990, FD0991, FD0992, FD0993, FD0995, FD0996, FD0998, FD1011, FD1075, FD1076, FD1077, FD0016, FD0017, FD0018, FD0019, FD0020, FD0021, FD0022, FD0023, FD0025, FD0026, FD0027, FD0035",
+    "Verwendungstext prüfen, Pakete 21–35 · FD0842, FD1367, FD1380, FD1381"
+  ],
+  "stichworte": [
+    "codex",
+    "giftlinie"
+  ]
+}

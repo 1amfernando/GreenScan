@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-08-a072",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "14:16:00",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "gsGardenSync ist auch fuer Gaerten, Pflanzungen und das Tagebuch ein zweiter Schreiber — mit derselben Bauform wie der entfernte Ernte-Weg",
+  "vorschlag": "Den zweiten Schreiber auch fuer diese drei Tabellen entfernen (die Blobs sichern dieselben Daten) — eine eigene Scheibe mit eigenem Fall, wie H15l fuer die Ernte.",
+  "beleg": [
+    "Quelltext (08.12.2026): pushPlanting baut species_name: pl.plantName || pl.species_name || '?' und notes/position/harvested_at als null; pushDiary und pushGarden setzen fehlende Felder ebenfalls auf null; alle gehen als Upsert mit merge-duplicates hinaus, ausgeloest von Haken auf gsTagebuchSave und saveGardenData (bei JEDEM Speichern alle Gaerten und alle Pflanzungen). Das Tagebuch hat daneben den Hauptweg tb_add als nacktes INSERT — dieselbe Dubletten-Lage wie bei der Ernte. NICHT gemessen, ob es heute etwas ueberschreibt: laut Kommentar von v30.96 tragen diese Eintraege keine uuid-Ids, die Vorgaenge scheitern dauerhaft und werden verworfen (gardens, garden_plantings, garden_diary hatten damals 0 Zeilen). Sobald ein Eintrag eine uuid traegt, gilt dasselbe wie bei der Ernte."
+  ],
+  "stichworte": [
+    "gsgardensync",
+    "zwei-schreiber",
+    "upsert"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "species_name: pl.plantName || pl.species_name || '?'"
+    }
+  ]
+}

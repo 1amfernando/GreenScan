@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-24-8831bf48",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "13:08:11",
+  "von": "sitzung/lokal/n3b",
+  "stand": "v33.155",
+  "titel": "erledigt: „Nach dr Pizza isch mer schlächt“ bringt SOFORT 145: „Pizza“ gilt auf Mundart als Pilz",
+  "ergebnis": "erledigt",
+  "wohin": "v33.155",
+  "geschwister": "gesucht: die ganze Wortteil-Liste der Mundart gegen 6'256 Wörter (Alltagsliste und alle harmlosen Sätze der Sammlung) → 57 geändert, alle Pflanzen- und Gartenwörter, keines wird ein Pilz oder ein Zeichen; „hochrot“ → „hokraut“ bleibt, ohne Wirkung auf einen Satz",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-24-eeb379dd"
+    }
+  ]
+}

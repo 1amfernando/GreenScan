@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-22-399cfe3f",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "11:08:26",
+  "von": "sitzung/claude/bildpruefung-stand",
+  "stand": "v33.117",
+  "titel": "Der Server kennt die Winterpause nicht: Dünge-Pushes für Gartenpflanzen gehen auch von November bis Februar hinaus",
+  "vorschlag": "Die Regel aus _gsAufgabePause als Bedingung in die Sicht, mit einem Fall in naht_check, der App und Sicht im Dezember vergleicht. Wirkt erst, wenn Fernando die Migration einspielt.",
+  "beleg": [
+    "daily-push-checker liest v_plant_tasks_due zweimal; keine der Migrationen mit dieser Sicht nennt einen Monat oder eine Saison (Quelltext gelesen am 22.12.2026, nicht an einem gesendeten Push gemessen). PR #404 lässt die App pausieren (_gsAufgabePause), der Server nicht."
+  ],
+  "stichworte": [
+    "push",
+    "saison",
+    "duengen",
+    "aufgaben"
+  ],
+  "anker": [
+    {
+      "datei": "supabase/functions/daily-push-checker/index.ts",
+      "text": ".from(\"v_plant_tasks_due\")"
+    }
+  ]
+}

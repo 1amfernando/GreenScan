@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-0ac668e9",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "04:34:32",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.115",
+  "titel": "erledigt: Drei giftige Arten nennen auf ihrer Karte eine Küchenverwendung: Gemeine Eibe (Stufe 5), Gemeiner Schneeball und Trauben-Holunder (Stufe 3)",
+  "ergebnis": "erledigt",
+  "wohin": "v33.114 (#393, robust_check „Giftlinie · Daten“)",
+  "geschwister": "gesucht: robust_check hält uses jeder Art ab Stufe 3 gegen Zubereitungswörter. Hier nachgemessen auf v33.115: die Karten von T118, T095 und BA339 sagen „GIFTIG – nicht essen“, keine nennt mehr eine Zubereitung. Übrig ist W845 Schlafmohn („Samen (backfähig), Kuchenbelag“), dort als Ausnahme mit Grund geführt; ob sie bleibt, entscheidet Fernando.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-9258c8f2"
+    }
+  ]
+}

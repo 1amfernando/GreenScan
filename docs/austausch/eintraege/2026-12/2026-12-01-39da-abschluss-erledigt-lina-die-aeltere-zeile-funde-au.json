@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-39da",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "15:05:18",
+  "von": "sitzung/fix/lb",
+  "stand": "v33.88",
+  "titel": "erledigt: Lina: die ältere Zeile „Funde auf deiner Karte“ kennt user_id und Herkunft nicht — ein fremder Fund geht als „deiner“ an die KI",
+  "ergebnis": "erledigt",
+  "wohin": "(lb): _gsEigeneFunde — EINE Antwort auf „welche Funde sind meine?“ für „Saison bei dir“ und „Funde auf deiner Karte“",
+  "geschwister": "gesucht: Leser von greenscan_markers, deren Ergebnis an die KI geht — genau diese zwei Zeilen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-6209"
+    }
+  ]
+}

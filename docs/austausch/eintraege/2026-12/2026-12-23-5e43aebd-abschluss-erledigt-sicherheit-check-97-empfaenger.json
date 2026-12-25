@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-5e43aebd",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:56:09",
+  "von": "sitzung/hilfe/werkzeug",
+  "stand": "v33.133",
+  "titel": "erledigt: sicherheit_check 97_empfaenger: der GPS-Fall von loadHomeWeather wartet im Geolocation-Stub per setTimeout — dort kann nach dem Ab-Punkt noch ein Zei…",
+  "ergebnis": "erledigt",
+  "wohin": "scripts/sicherheit/97_empfaenger.js: der GPS-Stub antwortet ohne Zeitgeber, und W.ab() stellt vor jedem eigenen Aufruf eine fremde, sofort faellige Anfrage (1.11/2.22) dazwischen",
+  "geschwister": "alle fuenf Faelle mit W.ab() laufen gegen die fremde Anfrage: mit dem alten Stub ist nur der GPS-Fall rot (gelesen 1.11/2.22), die vier anderen sind frei von Zeitgebern; mit dem neuen 9 von 9 gruen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-7706"
+    }
+  ]
+}

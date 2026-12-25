@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-9bed",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:38:50",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "GS_LINA_SAISON_FRAGE: nur auf Deutsch eng gefasst — fr/it/en/es „pousse“, „cresc“, „crece“, „growing“ treffen auch Fragen nach einem Fehler",
+  "vorschlag": "Dieselbe Enge wie auf Deutsch („was/welche … wächst“) in allen fünf Sprachen. (lb).",
+  "beleg": [
+    "F9 hat „Warum wächst meine Tomate nicht?“ auf Deutsch ausgeschlossen, die fremdsprachigen Stämme nicht. Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "lina",
+    "saison",
+    "sprachen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_LINA_SAISON_FRAGE ="
+    }
+  ]
+}

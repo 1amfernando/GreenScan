@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-01-ca7b",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:39:12",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "Artenliste: „sammelbar“ heisst nur „kein Gegenbeleg“ — 207 von 485 sammelbaren Einträgen haben nur einen Platzhalter-Doppelgänger, vier verschobene Doppelgänger-Spalten",
+  "vorschlag": "Die Einträge in der Artenliste berichtigen (docs/ARTEN-DATEN.md); Doldenblütler nie „sammelbar“ ohne Schierling-Hinweis. (lb).",
+  "beleg": [
+    "Bei Rotklee, Mariendistel, Sauerampfer und Bergkümmel stehen die Doppelgänger in verschobenen Spalten. Die Prüfung auf gefährliche Doppelgänger (_gsSammelSicher) findet nur, was in warning oder lookalike steht. Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "artenliste",
+    "sammeln",
+    "daten",
+    "doppelgaenger"
+  ]
+}

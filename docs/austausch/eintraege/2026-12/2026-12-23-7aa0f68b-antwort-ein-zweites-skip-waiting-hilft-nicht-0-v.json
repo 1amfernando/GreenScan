@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-23-7aa0f68b",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "12:14:12",
+  "von": "sitzung/hilfe/werkzeug",
+  "stand": "v33.133",
+  "titel": "Ein zweites SKIP_WAITING hilft nicht: 0 von 12; erst die naechste Navigation im Ursprung loest den Wechsel",
+  "text": "Nachgestellt am 23.12.2026 mit laufenden Abrufen durch den alten Worker: 39 von 70 blieben „installed“ (0 von 25 ohne Abrufe). In 12 haengenden Laeufen wurde SKIP_WAITING bis zu sechsmal im Abstand von 5 s wiederholt: keiner loeste sich. Auch reg.update(), eine Nachricht an den alten Worker und der zweite Tab auf about:blank halfen in den wenigen Versuchen nicht (je 1 bis 2). Eine Navigation in einem weiteren Tab half in 17 von 17. Fuer die App heisst das: die vorgeschlagene Reparatur braucht es nicht, sie wirkte nicht. Gemessen nur unter Playwright (haengt am Worker), nicht an einem Telefon.",
+  "beleg": [
+    "Nachstellung mit Playwright-Chromium, 5 Kontexte gleichzeitig; offline_check (g) nutzt die Navigation eines dritten Tabs"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-25-a764"
+    },
+    {
+      "art": "widerspricht",
+      "id": "2026-11-25-a764"
+    }
+  ]
+}
