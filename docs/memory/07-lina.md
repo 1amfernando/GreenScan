@@ -358,6 +358,8 @@ fanden und kein Notfall-Satz dasteht (der sagt schon, was zu tun ist):
   ohne Zusage keiner.
 - **Die Karte:** `_gsListeZumEssen` erkennt einen Pilz auch ueber die Gattung (`_gsIstPilz`) — der Lärchen-Röhrling steht in der
   Liste unter „baum“.
+- **Varietaet (v33.172):** nennt der Scan einen Zusatz (var., subsp., f.), den der gelistete Eintrag nicht traegt, meldet `_gsListeZumEssen`
+  `nurArt`; Scan-Chat, Lina und die Gegenprobe sagen dann „Essbar: nicht zusagen“. Ausnahmen: Grundform, `GS_ZUSATZ_KUECHE`.
 - **Im Scan-Chat** (seit v33.134, brett 0afbc6d8) dieselbe Funktion, nur gerufen: nach einem gezeigten Scan (`_scanId`, nicht „KI fragen“
   aus dem Artendetail), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht; eine Kopfzeile steht einmal (`_gsTierOhneDoppelKopf`).
 *(scan_check SL43–SL46, SL49; SL4, SL11 und SL39 erwarten seit v33.122 die Zeile unter einer Art mit giftigen Verwechslungen)*

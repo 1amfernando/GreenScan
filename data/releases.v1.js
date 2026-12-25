@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.152', date: '24.12.2026',
+      headline: 'Lina meldet Notfälle, die keine Liste kennt',
+      summary: 'Sicherheit: Bis jetzt erkannte die App einen Notfall an festen Wörtern. „Nach dem Wespenangriff ist mein Vater ganz still geworden“ blieb deshalb ohne Nummer. Jetzt darf auch die KI melden, dass etwas passiert ist: Dann stehen die Notfallnummern über ihrer Antwort, in Lina, im Scan-Chat und im Sprachmodus „Hey GreenScan“. Bei einer blossen Frage, etwa ob eine Pflanze giftig ist, bleibt es beim Antworten; das prüft die App selbst. Die KI kann sich irren und einen Notfall übersehen: Ruf im Zweifel an.',
+      user_summary: 'Lina zeigt die Notfallnummern jetzt auch, wenn die KI selbst merkt, dass etwas passiert ist.',
+      user_items: [
+        {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' Merkt die KI, dass etwas passiert ist, stehen die Nummern über ihrer Antwort.'},
+        {emoji:'🎙️', bold:'Überall gleich:', text:' In Lina, im Scan-Chat und bei „Hey GreenScan“ zum Antippen.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Auch die KI erkennt nicht alles. 144 und 145 sind rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.151', date: '24.12.2026',
       headline: 'Lina erkennt gefährliche Stiche und Bisse',
       summary: 'Sicherheit: „Wespenstich, der Hals schwillt zu“ brachte bis jetzt keine Nummer. Jetzt steht der Notruf 144 sofort da, bei einem Tier die Tierarztpraxis: für Wespen, Bienen, Hornissen, Bremsen, Zecken und Schlangen, in Lina, im Scan-Chat und im Chat ohne Internet. Ein Stich, der nur juckt, bringt keinen Alarm. Dazu versteht Lina Notfälle auf Mundart auch in ungewohnter Schreibweise und erkennt Rauch, Gas, Medikamente und verschluckte Knopfbatterien. Der Sprachmodus „Hey GreenScan“ kannte bisher gar keinen Notfall; jetzt zeigt er die Nummer zum Antippen und warnt vor falschen Zusagen wie der Chat. Und nach der Nummer kommt jetzt auch wieder Linas Antwort: Bisher stand dort „Die KI antwortet gerade nicht“. Lina erkennt nicht jeden Satz: Ruf im Zweifel an.',
