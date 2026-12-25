@@ -1386,6 +1386,7 @@ body.dark .ak .dsec{background:none;}
 .ak-band b,.ak-band i{max-width:100%;overflow-wrap:break-word;hyphens:auto;}
 .ak-band b{font-size:var(--fs-md);font-weight:700;line-height:1.3;}
 .ak-band i{font-size:var(--fs-sm);line-height:1.35;color:var(--muted);}
+.ak-band em{margin-top:auto;padding-top:4px;font-style:normal;font-size:var(--fs-sm);font-weight:700;color:var(--c-danger-d);}
 .ak-schluss{height:18px;}
 /* Breites Fenster: Plaketten neben dem lateinischen Namen, knappere Kästen — dort liefen die alten Kästen einzeilig */
 @media (min-width:600px){.ak-unter{display:flex;flex-wrap:wrap;align-items:center;}.ak-unter .ak-lat{padding-right:12px;}.ak-unter .ak-marken{padding:2px 18px 0 0;}.ak-lat+.ak-marken:first-child{padding-left:18px;}.ak-warn{gap:6px;}.ak-kasten{padding:8px 14px 9px;}}
@@ -21763,22 +21764,34 @@ function gsCheckWaterNeeded() {
 }
 
 // ══ ÄHNLICHE ARTEN ═══════════════════════════════════════════
+// v33.169: verwandt heisst gleiche Gattung, sonst gleiche Familie. Bisher genügte dieselbe Kategorie: Zur Birke stand hier die Walderdbeere, zum
+// Zimmerfarn die Fittonie. Gemessen an jedem fünften Eintrag: 44 % der Vorschläge waren nicht verwandt, jeder zwanzigste war dieselbe Art unter einem
+// zweiten Namen. Jetzt steht je Art ein Eintrag da, und wo nichts Verwandtes in der Liste ist, fehlt der Abschnitt.
+var GS_FAMILIE_ALT = { cruciferae: 'brassicaceae', gramineae: 'poaceae', umbelliferae: 'apiaceae', labiatae: 'lamiaceae', papilionaceae: 'fabaceae', compositae: 'asteraceae' };   // ältere Namen derselben Familie
 function gsFindSimilar(sp, count) {
   if (!DB || !sp || sp.cat === 'tier') return [];   // zur Hornisse stand hier sonst „Geissblatt“
-  count = count || 4;
-  var scored = [];
-  DB.forEach(function(s) {
-    if (s.id === sp.id) return;
-    var score = 0;
-    if (s.cat === sp.cat) score += 3;
-    if (s.fam && sp.fam && s.fam === sp.fam) score += 4;
-    if (s.habitat && sp.habitat && s.habitat.split(',')[0] === sp.habitat.split(',')[0]) score += 2;
-    if (s.season && sp.season && s.season === sp.season) score += 1;
-    if (s.tox === sp.tox) score += 1;
-    if (score > 2) scored.push({sp:s, score:score});
+  var gattung = function (x) { return String(x.lat || '').trim().replace(/^[x×]\s+/i, '').split(/[\s(]/, 1)[0].toLowerCase(); };
+  var familie = function (x) { var f = String(x.fam || '').toLowerCase(); return /^[a-z]{4,}$/.test(f) ? _gsNachschlag(GS_FAMILIE_ALT, f, f) : ''; };   // 20 Einträge tragen „–“
+  var g = gattung(sp), von = new Map();
+  DB.forEach(function (s) { var f = familie(s), x = f && gattung(s); if (x && !von.has(x)) von.set(x, f); });   // vier von zehn Einträgen nennen keine Familie; ihre Gattung verrät sie
+  var fam = familie(sp) || von.get(g) || '', selbst = _gsNormLat(sp.lat), ort = String(sp.habitat || '').split(',')[0], je = new Map();
+  DB.forEach(function (s) {
+    if (s.id === sp.id || s.cat === 'tier') return;
+    var gs = gattung(s), nah = g && gs === g ? 100 : (fam && (familie(s) || von.get(gs)) === fam ? 50 : 0); if (!nah) return;
+    var art = _gsNormLat(s.lat); if (!art || art === selbst) return;
+    // darunter zuerst, was geprüft und beschrieben ist und am gleichen Ort wächst
+    var punkte = nah + (s._unverified ? 0 : 20) + (s.desc ? 5 : 0) + (ort && String(s.habitat || '').split(',')[0] === ort ? 3 : 0) + (s.season && s.season === sp.season ? 1 : 0);
+    if (!je.has(art) || punkte > je.get(art).punkte) je.set(art, { sp: s, punkte: punkte });
   });
-  scored.sort(function(a,b){ return b.score - a.score; });
-  return scored.slice(0, count).map(function(x){ return x.sp; });
+  return Array.from(je.values())
+    .sort(function (a, b) { return b.punkte - a.punkte || String(a.sp.name).localeCompare(String(b.sp.name), 'de'); })
+    .slice(0, count || 4).map(function (x) { return x.sp; });
+}
+/** Ein giftiger Verwandter sagt es auf seiner Karte im Band: die Stufe der ART, nie die eines Eintrags. */
+function _gsVerwandtMarke(s) {
+  if (!gsIstGiftig(s)) return '';
+  var n = Number(_gsArtAnzeige(s).tox) || 0, stufe = toxInfo(n >= 1 ? n : 2);
+  return '<em>' + escHtml(stufe.sym + ' ' + _gsToxWort(stufe)) + '</em>';
 }
 
 // ══ KONFIDENZ-RING (SVG animiert) ════════════════════════════
@@ -46173,7 +46186,8 @@ function openDetail(id){
   const sim = (typeof gsFindSimilar === 'function') ? gsFindSimilar(sp, 4) : [];
   const aehnlich = !sim.length ? '' : '<div class="ak-aehnlich"><h3>' + _gsAkWort(_t('detail_similar','🔎 Ähnliche Arten')) + '</h3><div class="ak-band">' + sim.map(function (s) {
     // v33.59: Name/Latein/Id einer Art koennen aus KI oder Community stammen
-    return '<button type="button" onclick="openDetail(\'' + _gsOcStr(s.id) + '\')"><span aria-hidden="true">' + getEmoji(s) + '</span><b>' + escHtml(s.name) + '</b><i>' + escHtml(s.lat || '') + '</i></button>';
+    return '<button type="button" onclick="openDetail(\'' + _gsOcStr(s.id) + '\')"><span aria-hidden="true">' + getEmoji(s) + '</span><b>' + escHtml(s.name) + '</b><i>' + escHtml(s.lat || '') + '</i>' +
+      _gsVerwandtMarke(s) + '</button>';
   }).join('') + '</div></div>';
 
   var html = '<div class="ak">' + kopfHtml + (warnHtml ? '<div class="ak-warn">' + warnHtml + '</div>' : '') + (!warnHtml && sp.tox === 0 && !sp.toxic ? bildHtml + stufeHtml : stufeHtml + bildHtml) + zahlenHtml +

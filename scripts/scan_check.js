@@ -2842,6 +2842,33 @@ const FAELLE = [
     },
   },
   {
+    // v33.169: Zur Birke stand unter „Ähnliche Arten“ die Walderdbeere. Gemessen an jedem zehnten Eintrag mit eigenem Massstab: Gattung aus dem Latein,
+    // Familie aus dem Feld `fam` irgendeines Eintrags derselben Gattung. Dazu die gezeichnete Karte.
+    name: 'VW1 · „Ähnliche Arten“ auf der Infokarte: gleiche Gattung oder Familie, nie dieselbe Art, keine zweimal; giftige Verwandte tragen ihre Stufe; ohne Verwandte kein Abschnitt',
+    lauf: async () => {
+      const f = [], warte = (ms) => new Promise(r => setTimeout(r, ms));
+      const gat = (s) => (String(s.lat || '').replace(/^[x×]\s+/i, '').match(/^[A-Za-z]+/) || [''])[0].toLowerCase(), gleich = { cruciferae: 'brassicaceae', gramineae: 'poaceae', umbelliferae: 'apiaceae', labiatae: 'lamiaceae', papilionaceae: 'fabaceae', compositae: 'asteraceae' };
+      const fams = {}; DB.forEach(s => { const x = String(s.fam || '').toLowerCase(), g = gat(s); if (g && /^[a-z]{4,}$/.test(x)) (fams['.' + g] = fams['.' + g] || new Set()).add(gleich[x] || x); });
+      const teilt = (a, b) => { const x = fams['.' + gat(a)], y = fams['.' + gat(b)]; return !!(x && y && [...x].some(z => y.has(z))); }, binom = (s) => String(s.lat || '').toLowerCase().replace(/\([^)]*\)|[×]|\bx\s/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+      let n = 0, mit = 0;
+      for (let i = 3; i < DB.length; i += 10) {
+        const s = DB[i], r = gsFindSimilar(s, 4), arten = r.map(binom); if (r.length) mit++;
+        r.forEach(x => { n++; if (gat(x) !== gat(s) && !teilt(x, s)) f.push(s.name + ' → ' + x.name + ' ist nicht verwandt'); if (binom(x) === binom(s)) f.push(s.name + ' → ' + x.name + ' ist dieselbe Art'); });
+        if (new Set(arten).size !== arten.length) f.push(s.name + ': eine Art steht zweimal da (' + r.map(x => x.name).join(', ') + ')');
+      }
+      if (mit < DB.length / 10 * 0.6) f.push('nur ' + mit + ' Karten haben überhaupt Verwandte');
+      const band = async (name) => { const s = DB.find(x => x.name === name); if (!s) return null; openDetail(s.id); await warte(120); const b = [...document.querySelectorAll('#modal-content .ak-band button')].map(x => x.textContent.replace(/\s+/g, ' ').trim()); closeModal('detail'); await warte(260); return b; };
+      const birke = await band('Hänge-Birke'), pilz = await band('Fliegenpilz'), lauch = await band('Bärlauch'), kaffee = await band('Kaffeestrauch');
+      if (!birke || !birke.some(x => /Moorbirke/.test(x)) || birke.some(x => /Walderdbeere/.test(x))) f.push('Birke: ' + JSON.stringify(birke));
+      // Dieser Eintrag nennt keine Familie („–“); seine Gattung verrät sie: Erle oder Hasel gehören auch zu den Birkengewächsen.
+      if (!birke || !birke.some(x => /Alnus|Corylus|Carpinus/.test(x))) f.push('Birke: die Familie fehlt, obwohl die Gattung sie verrät ' + JSON.stringify(birke));
+      if (!pilz || !pilz.some(x => /Knollenblätterpilz.*Tödlich giftig/.test(x)) || pilz.some(x => /Knollenblätterpilz/.test(x) && !/giftig/i.test(x))) f.push('Fliegenpilz: ein tödlicher Verwandter ohne Zeichen ' + JSON.stringify(pilz));
+      if (!lauch || !lauch.some(x => /Schnittlauch/.test(x)) || lauch.some(x => /Schnittlauch/.test(x) && /giftig/i.test(x))) f.push('Bärlauch: ' + JSON.stringify(lauch));
+      if (!kaffee || kaffee.length) f.push('Kaffeestrauch: ohne Verwandte in der Liste steht trotzdem etwas da ' + JSON.stringify(kaffee));
+      return f.length ? { ok: false, warum: f.slice(0, 8).join(' · ') + (f.length > 8 ? ' (' + f.length + ')' : '') } : { ok: true, info: n + ' Vorschläge zu ' + mit + ' Arten, alle verwandt · ' + birke.length + ' zur Birke' };
+    },
+  },
+  {
     name: 'D1b · Artendetail · die Karte zeigt die vorsichtigere Angabe UND sagt es — ohne Dublette sagt sie nichts',
     lauf: async () => {
       if (typeof openDetail !== 'function') return { ok: false, warum: 'openDetail fehlt' };
