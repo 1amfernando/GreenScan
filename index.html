@@ -41071,7 +41071,8 @@ function _gsScanNurArt(res, t) {
     if (!t || !t.lat || t._nur_ungeprueft) return '';
     var bin = _gsNormLat(t.lat);
     var artTeile = (String(t.lat).toLowerCase().split(/\s+/)[1] || '').split('-').slice(1);   // „uva ursi“ ist die Art uva-ursi, kein Zusatz
-    var z = _gsRangZusaetze(res && res.latin).filter(function (x) { return x.e !== _gsNormLat(res.latin).split(' ')[1] && artTeile.indexOf(x.e) < 0; });
+    var roh2 = String((res && res.latin) || '').toLowerCase().trim().split(/\s+/)[1] || '';   // „var. noli-tangere“ ist die Art selbst
+    var z = _gsRangZusaetze(res && res.latin).filter(function (x) { return x.e !== _gsNormLat(res.latin).split(' ')[1] && x.e !== roh2 && artTeile.indexOf(x.e) < 0; });
     if (!z.length) return '';
     var zusatz = z[z.length - 1];   // der engste Rang entscheidet („convar. botrytis var. italica“ → „var. italica“)
     if ((' ' + (_gsNachschlag(GS_ZUSATZ_KUECHE, bin, '')) + ' ').indexOf(' ' + zusatz.e + ' ') >= 0) return '';

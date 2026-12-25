@@ -8659,7 +8659,12 @@ const FAELLE = [
       const o = { name: 'Aprikose', latin: 'Prunus armeniaca', confidence: 60, category: 'baum' };
       const u = (lat) => (_gsScanNeueArt(o, { name: 'Mandelbaum', latin: lat, confidence: 20 }) || {}).uses;
       if (!u('Prunus dulcis')) f.push('Aufbau: der Mandelbaum trägt keine Verwendung'); if (u('Prunus dulcis var. amara')) f.push('gewählte Alternative trägt „' + u('Prunus dulcis var. amara') + '“');
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Scan-Chat in 6 Lagen, ARTEN-Zeile, Kleiner Perlpilz, Verlauf und Alternative ohne Zusage; die Art selbst unverändert' };
+      // Die Grundform mit Bindestrich im Artnamen ist die Art selbst, ein anderer Zusatz daran nicht
+      for (const [lat, soll] of [['Impatiens noli-tangere var. noli-tangere', ''], ['Arctostaphylos uva-ursi var. uva-ursi', ''], ['Arctostaphylos uva-ursi subsp. uva-ursi', ''], ['Impatiens noli-tangere var. foo', 'var. foo']]) {
+        const na = _gsListeZumEssen({ name: 'Probe', latin: lat, edible: true, toxicity: 0 }).nurArt || '';
+        if (na !== soll) f.push('„' + lat + '“: Vorbehalt „' + na + '“ statt „' + soll + '“');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Scan-Chat in 6 Lagen, ARTEN-Zeile, Kleiner Perlpilz, Verlauf und Alternative ohne Zusage; die Art selbst unverändert, auch als Grundform mit Bindestrich' };
     },
   },
   {
