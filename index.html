@@ -41048,15 +41048,19 @@ var GS_KEIN_ZUSATZ = /^(ex|et|in|de|van|von|der|und|and|agg|aggr|nom|sect|ser|hy
 function _gsRangZusaetze(lat) {
   var roh = String(lat || '').replace(/[*_]/g, ' ');
   if (roh === roh.toUpperCase()) roh = roh.toLowerCase();
-  roh = roh.replace(/\b((?:subsp|ssp|convar|var|forma|f)\.?\s*)["'‘’“”„]([a-zäöü-]+)["'‘’“”]/gi, '$1$2')   // var. "amara" ist keine Sorte
-    .replace(/["'‘’“”„][^"'‘’“”„]*["'‘’“”]/g, ' ')                                                       // 'Nana' ist eine (E6)
+  roh = roh.replace(/\(([^)]*)\)/g, function (m, in_) { return /(^|[\s.])(subsp|ssp|subspec|nothosubsp|convar|nothovar|subvar|var|forma|fo|f)\.?(\s|$)/i.test(in_) || /\b(subsp|ssp|convar|var|forma)\.\S/i.test(in_) || !(/^\s*syn\b/i.test(in_) || /\S\s+\S/.test(in_)) ? m : ' | '; })   // (syn. …), (sweet almond): kein Zusatz; ein Rang oder EIN Wort in Klammern zählt weiter
+    .replace(/\b((?:subsp|ssp|convar|var|forma|f)\.?\s*)["'‘’‚“”„]([a-zäöü-]+)["'‘’‚“”]/gi, '$1$2')   // var. "amara" ist keine Sorte
+    .replace(/["'‘’‚“”„][^"'‘’‚“”„]*["'‘’‚“”]/g, ' ')                                                       // 'Nana' ist eine (E6)
     .replace(/\s(syn|auct|non|nec|sensu|hort|cv)\b[\s\S]*/i, ' ')                                          // dahinter steht ein anderer Name
-    .replace(/\b(subsp|ssp|convar|var)\.(?=\S)/gi, '$1. ').replace(/[()\[\],;]/g, ' | ');
+    .replace(/\b(subsp|ssp|subspec|nothosubsp|convar|nothovar|subvar|var|forma|fo|f)\.(?=[a-zäöü])/g, '$1. ').replace(/\b(subsp|ssp|convar|var)\.(?=\S)/gi, '$1. ').replace(/[()\[\],;\/]/g, ' | ');
   var w = roh.trim().split(/\s+/), aus = [], rang = '';
   for (var i = 2; i < w.length; i++) {
     var k = w[i].toLowerCase(), klein = w[i] === k;
     if (k === '|') { rang = ''; continue; }        // „(L. f.) Aiton“ ist ein Autor
     if (GS_RANG_WORT.test(k)) { rang = k.replace('.', ''); continue; }
+    // „var. amara.“ / „amara!“: ein Satzzeichen am Beiwort. Der Punkt fällt nur hinter einem Rang („Mill.“ und „cons.“ bleiben, was sie sind)
+    k = k.replace(/[,;:!?)\]}"”’»]+$/, ''); if (rang) k = k.replace(/[.,;:!?]+$/, '');
+    if (w[i].toLowerCase() !== k) klein = w[i].slice(0, k.length) === k;
     if (/^[a-zäöü][a-zäöü-]{2,}$/.test(k) && !GS_KEIN_ZUSATZ.test(k) && (klein || (rang && rang !== 'f'))) {
       if (rang === 'ssp' || rang === 'subspec') rang = 'subsp';
       if (rang === 'forma' || rang === 'fo') rang = 'f';
@@ -41072,7 +41076,8 @@ function _gsScanNurArt(res, t) {
     var bin = _gsNormLat(t.lat);
     var artTeile = (String(t.lat).toLowerCase().split(/\s+/)[1] || '').split('-').slice(1);   // „uva ursi“ ist die Art uva-ursi, kein Zusatz
     var roh2 = String((res && res.latin) || '').toLowerCase().trim().split(/\s+/)[1] || '';   // „var. noli-tangere“ ist die Art selbst
-    var z = _gsRangZusaetze(res && res.latin).filter(function (x) { return x.e !== _gsNormLat(res.latin).split(' ')[1] && x.e !== roh2 && artTeile.indexOf(x.e) < 0; });
+    var art2 = _gsNormLat(res && res.latin).split(' ')[1];
+    var z = _gsRangZusaetze(res && res.latin).filter(function (x) { return x.e !== art2 && x.e !== roh2 && artTeile.indexOf(x.e) < 0; });
     if (!z.length) return '';
     var zusatz = z[z.length - 1];   // der engste Rang entscheidet („convar. botrytis var. italica“ → „var. italica“)
     if ((' ' + (_gsNachschlag(GS_ZUSATZ_KUECHE, bin, '')) + ' ').indexOf(' ' + zusatz.e + ' ') >= 0) return '';
@@ -92040,7 +92045,7 @@ window.GS_RELEASES = [
       user_summary: 'Der Scanner sagt bei einer Varietät nicht mehr „ungiftig“, nur weil die Art es ist.',
       user_items: [
         {emoji:'🔍', bold:'Varietäten:', text:' Steht nur die Art in unserer Liste, sagt der Scanner das und verspricht nichts.'},
-        {emoji:'⚠️', bold:'Bittermandel:', text:' Sie galt als ungiftig, weil die Süssmandel es ist. Das ist behoben.'},
+        {emoji:'⚠️', bold:'Bittermandel:', text:' Sie galt als ungiftig, weil die Süssmandel es ist. Das ist behoben, wenn die KI die Varietät im lateinischen Namen nennt.'},
         {emoji:'☠️', bold:'Efeu und Rex-Begonie:', text:' Die Giftwarnung steht auch, wenn die KI den Namen mit Zusatz schreibt.'},
         {emoji:'🥬', bold:'Küchenformen:', text:' Rotkohl, Grünkohl, Nektarine und ähnliche bleiben, wie sie waren.'},
       ]

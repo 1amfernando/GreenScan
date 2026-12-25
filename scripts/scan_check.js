@@ -8668,6 +8668,25 @@ const FAELLE = [
     },
   },
   {
+    name: 'S0b-7 · Varietät · Schreibweisen der KI: ein Satzzeichen am Beiwort („var. amara.“), ein Rang ohne Leerzeichen („f.amara“), „amara/dulcis“ und ‚amara‘ zählen als Zusatz; ein Synonym oder Volksname in Klammern zählt nicht — und tausend Zusätze kosten keine Sekunden',
+    lauf: () => {
+      const f = [], na = (lat) => _gsListeZumEssen({ name: 'Probe', latin: lat, edible: true, toxicity: 0 }).nurArt || '';
+      for (const lat of ['Prunus dulcis var. amara.', 'Prunus dulcis var. amara,', 'Prunus dulcis var. amara!', 'Prunus dulcis var. ‚amara‘', 'Prunus dulcis var. amara/dulcis', 'Prunus dulcis amara!', 'Prunus dulcis (amara)', 'Prunus dulcis (Mill.) D.A.Webb var. amara.']) {
+        if (na(lat) !== 'var. amara' && na(lat) !== 'amara') f.push('„' + lat + '“: Vorbehalt „' + na(lat) + '“');
+      }
+      for (const [lat, soll] of [['Prunus dulcis f.amara', 'f. amara'], ['Prunus dulcis forma.amara', 'f. amara'], ['Prunus dulcis subvar.amara', 'subvar. amara']]) if (na(lat) !== soll) f.push('„' + lat + '“: Vorbehalt „' + na(lat) + '“ statt „' + soll + '“');
+      for (const lat of ['Prunus dulcis (syn. Prunus amygdalus)', 'Prunus dulcis (sweet almond)', 'Prunus dulcis Mill. nom. cons.', 'Prunus dulcis s. str.', 'Prunus dulcis (Mill.) D.A.Webb', 'Prunus dulcis Mill.', 'Prunus dulcis (L. f.) Aiton', 'Prunus dulcis et al.']) {
+        if (na(lat)) f.push('„' + lat + '“: Vorbehalt „' + na(lat) + '“, erwartet keiner');
+      }
+      if (na('Prunus dulcis (var. amara)') !== 'var. amara') f.push('ein Rang in Klammern geht verloren: „' + na('Prunus dulcis (var. amara)') + '“');
+      if (na('Prunus dulcis (Syn.: Amygdalus communis var. amara)') !== 'var. amara') f.push('ein Synonym MIT Rang in Klammern verliert den Vorbehalt');
+      const t0 = performance.now(); const lang = na('Prunus dulcis' + ' var. amara'.repeat(3000)); const ms = performance.now() - t0;
+      if (lang !== 'var. amara') f.push('3000 Zusätze: Vorbehalt „' + lang + '“');
+      if (ms > 400) f.push('3000 Zusätze dauern ' + Math.round(ms) + ' ms');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '11 Schreibweisen mit Vorbehalt, 8 ohne, Rang in Klammern bleibt · 3000 Zusätze in ' + Math.round(ms) + ' ms' };
+    },
+  },
+  {
     name: 'S0c · Lateinischer Name · das x am Ende der Art geht nicht verloren, wenn ein Zusatz folgt: „Hedera helix L.“, „… \'Goldheart\'“, „… subsp. hibernica“ und „Begonia rex Putz.“ zeigen dieselbe Giftwarnung wie der Name allein — der Hybrid-Marker fällt weiter, und kein gespeicherter Schlüssel der Liste ändert sich (brett 2026-12-08-e46a)',
     lauf: () => {
       const K = __s0b, f = [], ki = { edible: true, toxic: false, toxicity: 0 };
