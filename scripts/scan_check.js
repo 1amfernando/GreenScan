@@ -3454,13 +3454,13 @@ const FAELLE = [
   {
     // v33.161 (G-04) — derselbe Satz „Junge Blätter, Blüten oder Samen je nach Art verwendbar" stand auf 1'408 Einträgen. v31.89 nahm ihn von den 25, die als
     // giftig eingestuft sind. Bei den übrigen 1'383 fragte niemand, ob die Stufe je geprüft wurde: Er stand weiter bei Tabak und Gelber Narzisse, auf der Karte,
-    // im Chat ohne Internet und auf der Scan-Karte. Verglichen wird mit der rohen Datei: Jeder Eintrag mit eigener Angabe behält sie, Wort für Wort.
+    // im Chat ohne Internet und auf der Scan-Karte. v33.172: 26 Bäume tragen einen zweiten Vorlagensatz, derselbe Fall. Verglichen wird mit der rohen Datei: Jeder Eintrag mit eigener Angabe behält sie, Wort für Wort.
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
       const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=21'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
-      roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
+      roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
       if (falsch.length) f.push(falsch.length + ' Einträge mit falscher Verwendung: ' + falsch.slice(0, 3).join(' · '));
       if (window.GS_USES_UNGEPRUEFT !== NEU || GS_I18N_JS_STRINGS.uses_ungeprueft !== NEU) f.push('der Satz und sein Eintrag für die Übersetzung sind verschieden');

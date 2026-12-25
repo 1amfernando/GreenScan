@@ -105496,12 +105496,15 @@ function _gsLinaArtenZeile(text, frage) {
       // sich. Eine herauszugreifen wäre eine Zusage, die die Daten nicht decken.
       // v33.142: `null` (nicht geprüft) ist keine Stufe — die höchste geprüfte steht da, und dass manche ungeprüft sind, auch
       var stufen = t.tox.filter(function (x) { return x != null; }), hoechste = stufen[stufen.length - 1], ungeprueft = stufen.length < t.tox.length;
-      zeile = _gsArtenNamen(t.arten).join(', ')
-        + ' — ' + t.zahl + ' Arten, und sie unterscheiden sich'
+      var schluss = ' — ' + t.zahl + ' Arten, und sie unterscheiden sich'
         + ((stufen.length > 1 || (ungeprueft && hoechste >= 1)) ? ' (bis ' + giftWort(hoechste) + ')' : '')
         + (ungeprueft ? '; bei manchen Giftigkeit nicht geprüft' : '')
         + (t.essbar.length > 1 ? '; essbar sind nur manche' : '')
         + '. Frag nach, welche gemeint ist, statt zu raten.';
+      // v33.172: gekürzt werden die NAMEN, nie die Aussage dahinter — mit „nicht geprüft“ fiel sonst „Frag nach“ unter den Deckel (Wacholder)
+      var namenTxt = _gsArtenNamen(t.arten).join(', '), platz = GS_LINA_ARTEN_MAX - 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): '.length - schluss.length;
+      if (namenTxt.length > platz && platz > 20) namenTxt = namenTxt.slice(0, platz - 1) + '…';
+      zeile = namenTxt + schluss;
     }
     var txt = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + zeile;
     if (txt.length > GS_LINA_ARTEN_MAX) txt = txt.slice(0, GS_LINA_ARTEN_MAX - 1) + '…';
