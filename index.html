@@ -17873,6 +17873,7 @@ window.GS_I18N_JS_STRINGS = {
   // ── L3 (v33.118): „Mir fällt auf" im leeren Gespräch ──
   'lina_auf_titel':            '💡 Mir fällt auf',
   'lina_auf_aria':             'Mir fällt auf',
+  'lina_auf_noch1':            '+1 Hinweis',
   'lina_auf_fragen':           '🌿 Lina fragen',
   // ── Scheibe A (08.12.2026): vom Scan-Ergebnis zu Lina ──
   'scan_lina_fragen':          '🌿 Lina fragen',
@@ -107279,6 +107280,7 @@ async function gsOpenLina(){
     window._gsLinaMsgs = _spiegel.msgs.slice();
     window._gsLinaConvId = _spiegel.convId || null;
   }
+  window._gsLinaAufNach = { nr: _gsLinaGespraechNr, n: (window._gsLinaMsgs || []).length };   // „Mir fällt auf" nach dem Öffnen
   gsLinaRender(false);
   // Foto-Brücke: wer ohne Ergebnis zurückkommt, findet seine Frage wieder — im Feld, nicht gesendet.
   try { var _fi = document.getElementById('gs-lina-input'); if (_fi && !_fi.value) _fi.value = _gsLinaFotoFrageNehmen(); } catch(_){}
@@ -107693,24 +107695,57 @@ function _gsLinaAuffaellig() {
   } catch (_) {}
   return punkte.slice(0, GS_LINA_AUFFAELLIG_MAX);
 }
-// Der Block im leeren Gespräch — '' ohne Punkt. Namen nur über escHtml; im onclick steht kein Wert, die Frage trägt das
-// Attribut data-frage (escHtml), gelesen mit getAttribute.
-function _gsLinaAuffaelligHtml() {
+// Der Block — '' ohne Punkt. Namen nur über escHtml; im onclick steht kein Wert, die Frage trägt das Attribut data-frage
+// (escHtml), gelesen mit getAttribute. `klein` (unter einem laufenden Gespräch): der wichtigste Punkt in einem Satz, die übrigen
+// hinter „+1 Hinweis" — auf 360×640 bleibt so auch Linas letzte Antwort zu sehen.
+function _gsLinaAuffaelligHtml(klein) {
   var punkte = [];
   try { punkte = _gsLinaAuffaellig(); } catch (_) { punkte = []; }
   if (!punkte.length) return '';
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
-  var h = '<div data-lina-auffaellig="1" role="group" aria-label="' + escHtml(_t('lina_auf_aria', 'Mir fällt auf')) + '" style="text-align:left;margin:0 6px 12px;padding:10px 12px 4px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);">'
-    + '<div style="font-weight:800;color:var(--text);font-size:var(--fs-md);">' + escHtml(_t('lina_auf_titel', '💡 Mir fällt auf')) + '</div>';
-  punkte.forEach(function (p, i) {
-    h += '<div data-lina-auffaellig-punkt="' + escHtml(p.art) + '" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;' + (i ? 'border-top:1px solid var(--border);' : '') + '">'
+  var h = '<div data-lina-auffaellig="1" role="group" aria-label="' + escHtml(_t('lina_auf_aria', 'Mir fällt auf')) + '" style="text-align:left;' + (klein ? 'margin:0;padding:8px 12px 10px' : 'margin:0 6px 12px;padding:10px 12px 4px') + ';background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);">';
+  var titel = escHtml(_t('lina_auf_titel', '💡 Mir fällt auf')), knopf = 'style="margin-top:6px;min-height:32px;padding:6px ' + (klein ? 10 : 12) + 'px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">';
+  var fragen = function (p, i) {
+    return '<button type="button" data-lina-auffaellig-fragen="' + i + '" data-frage="' + escHtml(p.frage) + '" onclick="gsLinaAuffaelligFragen(this)" ' + knopf + escHtml(_t('lina_auf_fragen', '🌿 Lina fragen')) + '</button>';
+  };
+  var zeile = function (p, i) {
+    return '<div data-lina-auffaellig-punkt="' + escHtml(p.art) + '" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;' + (i ? 'border-top:1px solid var(--border);' : '') + '">'
       + '<span aria-hidden="true" style="font-size:18px;line-height:1.4;">' + _gsEmoji(p.emoji, '•') + '</span>'
-      + '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);">' + escHtml(p.satz) + '</div>'
-      + '<button type="button" data-lina-auffaellig-fragen="' + i + '" data-frage="' + escHtml(p.frage) + '" onclick="gsLinaAuffaelligFragen(this)" style="margin-top:6px;min-height:32px;padding:6px 12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
-      + escHtml(_t('lina_auf_fragen', '🌿 Lina fragen')) + '</button></div></div>';
-  });
+      + '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);">' + escHtml(p.satz) + '</div>' + fragen(p, i) + '</div></div>';
+  };
+  if (!klein) return h + '<div style="font-weight:800;color:var(--text);font-size:var(--fs-md);">' + titel + '</div>' + punkte.map(zeile).join('') + '</div>';
+  h += '<div data-lina-auffaellig-punkt="' + escHtml(punkte[0].art) + '" style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);"><b>' + titel + ':</b> ' + escHtml(punkte[0].satz)
+    + '<div style="display:flex;flex-wrap:wrap;gap:0 8px;">' + fragen(punkte[0], 0);
+  if (punkte.length > 1) h += '<button type="button" data-lina-auffaellig-mehr="1" aria-expanded="false" onclick="gsLinaAuffaelligMehr(this)" ' + knopf
+    + escHtml(punkte.length === 2 ? _t('lina_auf_noch1', '+1 Hinweis') : _gsSatz('+{1} Hinweise', punkte.length - 1)) + '</button>';
+  h += '</div></div>';
+  if (punkte.length > 1) h += '<div data-lina-auffaellig-rest="1" hidden style="margin-top:10px;">' + punkte.slice(1).map(function (p, i) { return zeile(p, i + 1); }).join('') + '</div>';
   return h + '</div>';
 }
+// „+1 Hinweis": den Rest zeigen, der Knopf hat danach nichts mehr zu tun; der Fokus geht auf den ersten neuen Knopf
+function gsLinaAuffaelligMehr(el) {
+  try {
+    var rest = el.closest('[data-lina-auffaellig]').querySelector('[data-lina-auffaellig-rest]'), k = rest.querySelector('button');
+    rest.hidden = false; el.remove();
+    if (k) { k.focus({ preventScroll: true }); rest.scrollIntoView({ block: 'nearest' }); }
+    return true;
+  } catch (_) { return false; }
+}
+window.gsLinaAuffaelligMehr = gsLinaAuffaelligMehr;
+// Brett 1bb8becb: Lina öffnet meist mit dem letzten Gespräch, und dort stand der Block nie — gerade wer sie oft braucht, sah Frost
+// und Schädlinge erst nach „＋ Neu". Jetzt steht er nach dem ÖFFNEN unter dem letzten Gespräch (das Fenster rollt dorthin).
+// Er geht mit der nächsten Nachricht, mit „＋ Neu" und mit einem Gespräch aus dem Verlauf (_gsLinaGespraechNr), und er steht nie
+// unter einem Notfall. _gsLinaAufNach merkt nur zwei Zahlen: welches Gespräch, wie viele Nachrichten.
+function _gsLinaAuffaelligImGespraech(msgs) {
+  try {
+    var st = window._gsLinaAufNach, frage = '';
+    if (!st || st.nr !== _gsLinaGespraechNr || !msgs.length || msgs.length !== st.n) return '';
+    for (var i = msgs.length - 1; i >= 0 && !frage; i--) if (msgs[i] && msgs[i].role === 'user') frage = String(msgs[i].content || '');
+    if (frage && _gsNotfallStufe(frage.toLowerCase()) !== 'keiner') return '';
+    return _gsLinaAuffaelligHtml(true);
+  } catch (_) { return ''; }
+}
+window._gsLinaAuffaelligImGespraech = _gsLinaAuffaelligImGespraech;
 // „Lina fragen": nur das Feld füllen — kein Senden, kein Eintrag im Verlauf, keine Anfrage
 function gsLinaAuffaelligFragen(el) {
   try {
@@ -107822,6 +107857,7 @@ function gsLinaRender(typing){
         if (mi >= _akAb) body += _gsLinaArtKartenHtml(_gsLinaArtKarten(_gsLinaAnzeigeText(m)), mi);   // A2a: die Arten aus dieser Antwort (mit dem Vorsatz)
       }
     });
+    body += _gsLinaAuffaelligImGespraech(msgs);   // brett 1bb8becb
   }
   // Die Vorschlaege nur im LEEREN Verlauf: wer schon schreibt, braucht sie nicht.
   if (!msgs.length) {

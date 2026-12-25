@@ -8207,6 +8207,106 @@ const FAELLE = [
     },
   },
   {
+    name: 'Lina 24c · „Mir fällt auf" steht nach dem Öffnen auch unter dem letzten Gespräch (Brett 1bb8becb): klein, der wichtigste Punkt zuerst, weg mit der nächsten Nachricht — nie unter einem Notfall, nie in einem Gespräch aus dem Verlauf, nie ohne Einblick, und nie ein Teil des Gesprächs',
+    lauf: async () => {
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      if (typeof _gsLinaAuffaelligImGespraech !== 'function' || typeof gsLinaAuffaelligMehr !== 'function') return { ok: false, warum: 'es fehlt _gsLinaAuffaelligImGespraech oder gsLinaAuffaelligMehr' };
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, mp: myPlants, pl: plantings, ga: gardens };
+      const klagen = []; let ki = 0, hist = [], sys = [], posts = [], netz = true;
+      const jetzt = Date.now(), heute = gsHeuteTag(), plus = (n) => _gsKalTagPlus(heute, n);
+      const G = { c24: [['user', 'Wie giesse ich Tomaten?'], ['assistant', 'Morgens, direkt an die Wurzel.'], ['user', 'Danke! Und wie oft?'], ['assistant', 'Im Topf täglich prüfen.']], c23: [['user', 'Welche Erde nehme ich?'], ['assistant', 'Gemüseerde ohne Torf.']], n24: [['user', 'Mein Kind hat Tollkirschen gegessen'], ['assistant', 'Ruf sofort an.']] };
+      let neuestes = 'c24';
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {};
+        window.sbFetch = async (pfad, o) => {
+          const get = !o || !o.method || o.method === 'GET', id = decodeURIComponent((/conversation_id=eq\.([^&]+)/.exec(pfad) || [])[1] || '');
+          if (!netz) return { data: null, error: { message: 'Failed to fetch', status: 0 } };
+          if (/coach_conversations/.test(pfad)) return { data: get ? [{ id: neuestes, title: 'T', updated_at: new Date(jetzt - 864e5).toISOString() }] : [{ id: 'neu24' }], error: null };
+          if (/coach_messages/.test(pfad) && get) return { data: (G[id] || []).map(([role, content]) => ({ role, content })).reverse(), error: null };
+          if (!get) posts.push(String((o && o.body) || ''));
+          return { data: [{}], error: null };
+        };
+        window.callAI = async (h, s) => { ki++; hist.push(h); sys.push(String(s)); return 'Gerne.'; };
+        ['gs_lina_einblick', 'gs_lina_verlauf', 'gs_lina_profil', 'gs_garden_diary_cache', 'gs_ernte_log'].forEach(k => localStorage.removeItem(k)); window._gsErnteLog = null; localStorage.setItem('gs_gartentagebuch', '[]');
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        const alle = (name) => {
+          localStorage.setItem('gs_weather_cache', JSON.stringify({ lat: 47.37, lon: 8.55, ts: jetzt - 3 * 3600e3, data: { daily: { time: [heute, plus(1), plus(2)], temperature_2m_min: [9, 1, 9], temperature_2m_max: [16, 16, 16] } } }));
+          gardens = [{ id: 'L24g', name: 'Beet', kind: 'freiland' }]; plantings = [{ id: 'L24p', name: 'Radieschen', date: plus(-27), gardenId: 'L24g' }];
+          myPlants = [{ id: 'L24t', name: name || 'Tomate', species: 'Solanum lycopersicum', location: 'Balkon', tasks: {}, diary: [] }, { id: 'L24r', name: 'Rose', location: 'Garten', tasks: {}, diary: [{ ts: new Date(jetzt - 2 * 864e5).toISOString(), action: 'pest', title: 'Blattläuse' }] }];
+        };
+        const oeffnen = async () => { window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; await gsOpenLina(); await warte(120); return document.getElementById('gs-lina-scroll'); };
+        const block = () => document.querySelector('#gs-lina-scroll [data-lina-auffaellig]'), text = () => (document.getElementById('gs-lina-scroll') || { innerText: '' }).innerText;
+        alle(); const soll = _gsLinaAuffaellig();
+        if (JSON.stringify(soll.map(x => x.art)) !== '["frost","schaedling","ernte"]') return { ok: false, warum: 'misst nichts: Punkte ' + JSON.stringify(soll.map(x => x.art)) };
+
+        // (a) geöffnet mit dem letzten Gespräch: darunter der Block, nur der Frost, sichtbar im Fenster
+        let sc = await oeffnen(), b = block();
+        if ((window._gsLinaMsgs || []).length !== 4 || text().indexOf('Im Topf täglich prüfen.') < 0) klagen.push('(a) misst nichts: das Gespräch ist nicht geladen');
+        else if (!b) klagen.push('(a) unter dem geladenen Gespräch steht der Block nicht');
+        else {
+          const R = b.getBoundingClientRect(), S = sc.getBoundingClientRect();
+          if (b !== sc.lastElementChild) klagen.push('(a) der Block steht nicht am Ende');
+          if (R.bottom > S.bottom + 1 || R.top < S.top) klagen.push('(a) der Block ist nicht ganz zu sehen: ' + Math.round(R.top) + '–' + Math.round(R.bottom) + ' in ' + Math.round(S.top) + '–' + Math.round(S.bottom));
+          if (b.innerText.indexOf('Mir fällt auf: ' + soll[0].satz) < 0 || b.innerText.indexOf(soll[1].satz) >= 0 || b.innerText.indexOf(soll[2].satz) >= 0) klagen.push('(a) nicht nur der wichtigste Punkt: „' + b.innerText.slice(0, 200) + '"');
+          const mehr = b.querySelector('[data-lina-auffaellig-mehr]');
+          if (!mehr || mehr.innerText.trim() !== '+2 Hinweise') klagen.push('(b) der Knopf für die übrigen: „' + (mehr && mehr.innerText) + '"');
+          else {
+            mehr.click(); await warte(60);
+            if (soll.some(x => b.innerText.indexOf(x.satz) < 0) || b.querySelector('[data-lina-auffaellig-mehr]')) klagen.push('(b) nach dem Tippen stehen nicht alle drei Punkte da: „' + b.innerText.slice(0, 260) + '"');
+            if (!b.contains(document.activeElement) || document.activeElement.tagName !== 'BUTTON') klagen.push('(b) der Fokus ist weg');
+          }
+          // (c) „Lina fragen" füllt nur das Feld; der Block ist kein Teil des Gesprächs
+          const kn = [...b.querySelectorAll('[data-lina-auffaellig-fragen]')]; if (kn[1]) kn[1].click();
+          const feld = document.getElementById('gs-lina-input');
+          if (!feld || feld.value !== soll[1].frage) klagen.push('(c) das Feld trägt „' + (feld && feld.value) + '"');
+          const sp = String(localStorage.getItem('gs_lina_verlauf') || '');
+          if (ki || posts.length || (window._gsLinaMsgs || []).length !== 4 || sp.indexOf('Im Topf') < 0 || /Mir fällt auf|frostempfindlich/.test(sp)) klagen.push('(c) der Block hat mehr getan: ' + JSON.stringify({ ki, posts: posts.length, msgs: (window._gsLinaMsgs || []).length, sp: sp.slice(0, 80) }));
+          // (d) mit der nächsten Nachricht geht er, schon während Lina denkt, und nichts davon geht an die KI
+          let waehrend = null; const echt = window.callAI; window.callAI = async (h, s) => { waehrend = !!block(); return echt(h, s); };
+          await gsLinaSend(); await warte(120); window.callAI = echt;
+          if (ki < 1 || !hist[0] || hist[0].length !== 5) klagen.push('(d) misst nichts: ' + JSON.stringify({ ki, h: hist[0] && hist[0].length }));
+          else if (waehrend || block()) klagen.push('(d) nach dem Senden steht der Block noch da (' + (waehrend ? 'während Lina denkt' : 'unter der Antwort') + ')');
+          else if (JSON.stringify(hist[0]).indexOf('Mir fällt auf') >= 0 || soll.some(x => sys[0].indexOf(x.satz) >= 0)) klagen.push('(d) ein Satz des Blocks geht an die KI');
+        }
+        // (e) wieder geöffnet: wieder da · (f) „＋ Neu": der grosse Block des leeren Gesprächs
+        await oeffnen(); if (!block()) klagen.push('(e) beim zweiten Öffnen fehlt er');
+        gsLinaNew(); await warte(60); b = block();
+        if (!b || soll.some(x => b.innerText.indexOf(x.satz) < 0) || b.querySelector('[data-lina-auffaellig-mehr]')) klagen.push('(f) im leeren Gespräch steht nicht der ganze Block');
+        // (g) ein Gespräch aus dem Verlauf, auch eines mit gleich vielen Nachrichten — dort sucht jemand etwas Bestimmtes
+        G.c23 = G.c24.map(([r, c]) => [r, c + ' (alt)']); await oeffnen(); await gsLinaGespraechOeffnen('c23'); await warte(80);
+        if (text().indexOf('(alt)') < 0) klagen.push('(g) misst nichts: das frühere Gespräch steht nicht da'); else if (block()) klagen.push('(g) in einem Gespräch aus dem Verlauf steht der Block');
+        // (h) ohne Einblick · (i) unter einem Notfall · (j) ohne Punkt
+        localStorage.setItem('gs_lina_einblick', '0'); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        await oeffnen(); if (text().indexOf('Im Topf') < 0) klagen.push('(h) misst nichts'); else if (block()) klagen.push('(h) ohne Einblick steht der Block da');
+        localStorage.removeItem('gs_lina_einblick'); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        neuestes = 'n24'; localStorage.removeItem('gs_lina_verlauf'); await oeffnen();
+        if (text().indexOf('Tollkirschen') < 0) klagen.push('(i) misst nichts'); else if (block()) klagen.push('(i) unter einem Notfall steht „Mir fällt auf"');
+        neuestes = 'c24'; localStorage.removeItem('gs_lina_verlauf'); myPlants = []; plantings = []; localStorage.removeItem('gs_weather_cache'); await oeffnen();
+        if (text().indexOf('Im Topf') < 0) klagen.push('(j) misst nichts'); else if (block() || /Mir fällt auf/.test(text())) klagen.push('(j) ohne Punkt steht etwas da');
+        // (k) ohne Netz kommt das Gespräch aus dem Spiegel — der Block auch · (l) genau ein weiterer Punkt · (m) Fremdtext bleibt Text
+        alle(); netz = false; await oeffnen(); if (text().indexOf('Im Topf') < 0) klagen.push('(k) misst nichts: ohne Netz ist das Gespräch leer'); else if (!block()) klagen.push('(k) ohne Netz fehlt der Block');
+        netz = true; plantings = []; await oeffnen(); b = block(); const m1 = b && b.querySelector('[data-lina-auffaellig-mehr]');
+        if (!m1 || m1.innerText.trim() !== '+1 Hinweis') klagen.push('(l) bei zwei Punkten: „' + (m1 && m1.innerText) + '"');
+        alle('<img src=x onerror="window.__pwned=1">Tomate'); window.__pwned = undefined; await oeffnen(); await warte(300); b = block();
+        if (!b || b.querySelector('img') || window.__pwned !== undefined || b.innerText.indexOf('<img src=x') < 0) klagen.push('(m) der Name einer Pflanze steht nicht als Text da');
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 7).join(' · ') + (klagen.length > 7 ? ' · (+' + (klagen.length - 7) + ')' : '') };
+        return { ok: true, info: 'unter dem letzten Gespräch der Frost, dahinter „+2 Hinweise" · weg beim Senden, bei „＋ Neu" der ganze Block · nicht im Verlauf, nicht ohne Einblick, nicht unter einem Notfall, nicht ohne Punkt · ohne Netz aus dem Spiegel · nichts davon in Spiegel, Cloud oder KI' };
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt;
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; window._gsErnteLog = null;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaAufNach = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Lina 24b · „Mir fällt auf" (L3, Halt des Koordinators, Brett 865e4e4c): keine Ernte für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — seit v33.120 schätzt schon der Kalender keine (R3); _gsPflanzeGiftig liest _gsPflanzeArt UND jedes Latein-Feld (in variety legt die Übernahme eines KI-Plans das Latein); ein Sortenname zählt nicht',
     lauf: async () => {
       const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
