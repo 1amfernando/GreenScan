@@ -2474,6 +2474,29 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 .overlay-modal.open{display:flex;}
 .obox{background:var(--card);border-radius:var(--r-xl);padding:26px 22px;width:100%;max-width:380px;max-height:82vh;overflow-y:auto;}
 .obox h3{font-family:"Playfair Display",serif;font-size:var(--fs-xl);font-weight:800;color:var(--g-dark);margin-bottom:10px;}
+/* v33.169 · Lina: Auf dem Telefon gehört der Bildschirm dem Gespräch. Gemessen auf 320×568: 131 px Gespräch (23 %), der Kopf 143 px in fünf Zeilen, und ab 360 px lag
+   das ✕ auf „＋ Neu". Jetzt: ein Kopf in einer Zeile mit festem Platz für das ✕, und das Fenster füllt den Bildschirm bis auf einen Streifen oben. Ein Browser ohne :has()
+   (vor Chrome 105 / Safari 15.4) behält das Fenster in alter Grösse, mit dem neuen Kopf. */
+.gs-lina{display:flex;flex-direction:column;height:72vh;}
+.gs-lina-kopf{display:flex;align-items:center;gap:8px;min-height:64px;box-sizing:border-box;padding:8px 62px 8px 14px;border-bottom:1px solid var(--border);}
+.gs-lina-name{flex:1 1 0;min-width:36px;overflow:hidden;line-height:1.3;}
+.gs-lina-unter{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--fs-sm);color:var(--muted);}
+.gs-lina-kopf button{display:flex;align-items:center;gap:5px;flex:0 1 auto;min-width:44px;min-height:44px;padding:6px 10px;overflow:hidden;white-space:nowrap;background:var(--surface2);color:var(--text);border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;}
+.gs-lina-wort{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.gs-lina-leer{display:flex;flex-direction:column;}
+.gs-lina-leer::before,.gs-lina-leer::after{content:"";margin:auto;}
+.gs-lina-leer>*{flex-shrink:0;}
+.gs-lina-zeile{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 6px;padding:3px 12px 2px;border-bottom:1px solid var(--border);font-size:var(--fs-xs);color:var(--muted);line-height:1.4;text-align:center;}
+.gs-lina-eingabe{display:flex;gap:8px;padding:10px 12px calc(10px + var(--sb));border-top:1px solid var(--border);}
+#gs-nl-modal:has(.gs-lina) .obox{display:flex;flex-direction:column;padding:0;max-width:620px!important;height:min(86vh,820px);max-height:none!important;overflow:hidden!important;}
+#gs-nl-modal:has(.gs-lina) #gs-nl-body{flex:1;min-height:0;display:flex;flex-direction:column;}
+#gs-nl-modal:has(.gs-lina) .gs-lina{flex:1;min-height:0;height:auto;}
+#gs-nl-modal:has(.gs-lina) .modal-close-btn{top:10px;right:10px;}
+@media (max-width:459px){.gs-lina-unter{display:none;}}
+@media (max-width:640px),(max-height:560px){
+  #gs-nl-modal:has(.gs-lina){align-items:stretch;padding:calc(var(--st) + 8px) 0 0;}
+  #gs-nl-modal:has(.gs-lina) .obox{max-width:none!important;height:auto;border-radius:var(--r-xl) var(--r-xl) 0 0;}
+}
 .obox p{font-size:var(--fs-md);color:var(--text2);line-height:1.55;margin-bottom:12px;}
 .oinput{width:100%;padding:12px 14px;border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-md);font-family:inherit;margin-bottom:10px;outline:none;}
 .oinput:focus{border-color:var(--g-main);}
@@ -107892,25 +107915,27 @@ function gsLinaRender(typing){
   if (typing) body += '<div style="display:flex;justify-content:flex-start;margin:8px 0;"><div style="padding:10px 13px;border-radius:var(--r-lg);background:var(--surface2);color:var(--muted);font-size:var(--fs-md);">' + _t('lina_thinking','🌿 Lina denkt nach…') + ' <span id="gs-lina-denkt-zeit" style="font-variant-numeric:tabular-nums;"></span></div></div>';
   if (window._gsLinaProfilOffen === true) body = _gsLinaProfilHtml();   // L1: „👤 Profil" — „Zurück zum Gespräch" zeigt den Verlauf wieder
   else if (window._gsLinaFotoWegOffen === true) body = _gsLinaFotoWegHtml(_entwurf);
-  var html = '<div style="display:flex;flex-direction:column;height:72vh;max-width:520px;margin:0 auto;">'
-    + '<div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);">'
-      + '<div style="font-size:var(--fs-2xl);">🌿</div><div><div style="font-weight:900;color:var(--text);font-size:var(--fs-lg);">' + _t('lina_name','Lina') + '</div><div style="font-size:var(--fs-sm);color:var(--muted);">' + _t('lina_subtitle','Dein Garten-Coach · immer gratis') + '</div></div>'
+  // v33.169: Zeichen und Wort getrennt — reicht der Platz nicht (320 px, „🕘 Historique"), kürzt das Wort und nicht der Name daneben
+  var _kopfWort = function (satz) { var i = satz.indexOf(' '); return i > 0 ? '<span aria-hidden="true">' + escHtml(satz.slice(0, i)) + '</span><span class="gs-lina-wort">' + escHtml(satz.slice(i + 1)) + '</span>' : '<span class="gs-lina-wort">' + escHtml(satz) + '</span>'; };
+  var html = '<div class="gs-lina">'
+    + '<div class="gs-lina-kopf">'
+      + '<div aria-hidden="true" style="font-size:var(--fs-2xl);">🌿</div><div class="gs-lina-name"><div style="font-weight:900;color:var(--text);font-size:var(--fs-lg);">' + _t('lina_name','Lina') + '</div><div class="gs-lina-unter">' + _t('lina_subtitle','Dein Garten-Coach · immer gratis') + '</div></div>'
       // LINA-4: fruehere Gespraeche — ohne diesen Knopf war ein Gespraech nach „＋ Neu" nicht mehr erreichbar
-      + '<button data-lina-verlauf="1" onclick="gsLinaGespraeche()" style="margin-left:auto;padding:6px 10px;background:var(--surface2);color:var(--text);border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">' + escHtml(_t('lina_verlauf','🕘 Verlauf')) + '</button>'
-      + '<button onclick="gsLinaNew()" style="padding:6px 10px;background:var(--surface2);color:var(--text);border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('lina_new','＋ Neu') + '</button>'
+      + '<button data-lina-verlauf="1" onclick="gsLinaGespraeche()">' + _kopfWort(_t('lina_verlauf','🕘 Verlauf')) + '</button>'
+      + '<button onclick="gsLinaNew()">' + _kopfWort(_t('lina_new','＋ Neu')) + '</button>'
     + '</div>'
     // Lina · Einblick ehrlich (Brett 6bbf): der Schalter steht auch im LAUFENDEN Gespräch — bis hierher nur
     // im leeren Verlauf, wer schon ein Gespräch hatte, fand ihn nach dem Öffnen nicht.
     + (msgs.length ? (function () {
         var _an = (typeof gsLinaEinblickAn === 'function') ? gsLinaEinblickAn() : true;
-        return '<div data-lina-einblick-zeile="1" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;padding:4px 12px;border-bottom:1px solid var(--border);font-size:var(--fs-xs);color:var(--muted);line-height:1.4;text-align:center;">'
+        return '<div data-lina-einblick-zeile="1" class="gs-lina-zeile">'
           + escHtml(_an ? _gsSatz('Lina sieht deine Gartendaten — keine Fotos, keine Koordinaten.') : _gsSatz('Einblick aus — nichts aus deinen Gartendaten; das bisherige Gespräch geht mit.'))
-          + '<button data-lina-einblick="' + (_an ? '1' : '0') + '" onclick="gsLinaEinblickSchalten()" style="background:none;border:none;padding:4px 6px;min-height:24px;color:var(--g-dark);font-weight:700;font-size:var(--fs-xs);font-family:inherit;text-decoration:underline;cursor:pointer;">'
+          + '<span style="white-space:nowrap;"><button data-lina-einblick="' + (_an ? '1' : '0') + '" onclick="gsLinaEinblickSchalten()" style="background:none;border:none;padding:4px 6px;min-height:24px;color:var(--g-dark);font-weight:700;font-size:var(--fs-xs);font-family:inherit;text-decoration:underline;cursor:pointer;">'
           + escHtml(_an ? _gsSatz('Ausschalten') : _gsSatz('Einschalten')) + '</button>'
-          + _gsLinaProfilKnopf('var(--fs-xs)') + '</div>';   // L1
+          + _gsLinaProfilKnopf('var(--fs-xs)') + '</span></div>';   // L1
       })() : '')
-    + '<div id="gs-lina-scroll" style="flex:1;overflow-y:auto;padding:12px 16px;">' + body + '</div>'
-    + '<div style="display:flex;gap:8px;padding:12px 4px;border-top:1px solid var(--border);">'
+    + '<div id="gs-lina-scroll"' + (msgs.length || window._gsLinaFotoWegOffen || window._gsLinaProfilOffen ? '' : ' class="gs-lina-leer"') + ' style="flex:1;overflow-y:auto;padding:12px 16px;">' + body + '</div>'
+    + '<div class="gs-lina-eingabe">'
       + '<button type="button" data-lina-foto="1" onclick="gsLinaFotoWegOeffnen()" aria-label="' + escHtml(_t('lina_foto_knopf', 'Foto zeigen')) + '" title="' + escHtml(_t('lina_foto_knopf', 'Foto zeigen')) + '" style="flex:none;min-width:44px;min-height:44px;padding:0;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-xl);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">📷</button>'
       + '<input id="gs-lina-input" placeholder="' + _t('lina_input_ph','Frag Lina etwas…') + '" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();gsLinaSend();}" style="flex:1;min-width:0;padding:11px 14px;border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;">'
       + '<button onclick="gsLinaSend()" style="padding:11px 17px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-xl);font-weight:800;cursor:pointer;font-family:inherit;">➤</button>'
