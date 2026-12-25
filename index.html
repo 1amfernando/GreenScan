@@ -16809,6 +16809,7 @@ window.GS_I18N_JS_STRINGS = {
   'tour_hoehe_hinweis': 'Dafür geht deine genaue Strecke an swisstopo, ohne Anfang und Ende (je 200 m).',
   'tour_hoehe_knopf': 'Genaue Höhen holen',
   'tour_hoehe_laedt': 'Höhen werden geholt …',
+  'tour_hoehe_voll': 'Höhen geholt, aber nicht gespeichert. Ist der Speicher voll, mach Platz und tippe nochmals.',
   'tour_keine': 'Noch keine Tour. Tippe auf der Karte auf «Aufzeichnen», dann misst GreenScan Strecke, Zeit und Höhe.',
   'tour_keine_hoehe': 'Das Telefon hat keine Höhen geliefert.',
   'tour_keine_zeitraum': 'Keine Tour in diesem Zeitraum.',
@@ -69636,7 +69637,7 @@ function gsTrackStop() {
 
 // Abmelden: eine laufende Aufzeichnung gehoert dieser Person. Bis v33.167 lief sie weiter und landete beim naechsten Konto.
 function _gsTrackAbmelden() {
-  _gsTrack.active = false; _gsTrack.points = []; _gsTrack.lastGood = null;
+  _gsTrack.active = false; _gsTrack.points = []; _gsTrack.lastGood = null; window._gsTourHoeheMerk = null;
   _gsTrackDetachWatch(); _gsTrackReleaseWakeLock();
   clearInterval(_gsTrack.watchdog); clearInterval(_gsTrack.uhr); _gsTrack.watchdog = _gsTrack.uhr = null;
   [_gsTrack.layer, _gsTrack.head, window._gsTrackReplay, window._gsHeatmapLayer].forEach(function (l) { try { if (l && gsMap) gsMap.removeLayer(l); } catch (_) {} });
@@ -70018,7 +70019,7 @@ function _gsTrackMessen(pts) {
   var q = [], letzte = null, fern = [], neu = false, i, j;
   for (i = 0; i < (pts || []).length; i++) {
     var p = pts[i];
-    if (!p || !p.ll || !isFinite(p.ll[0]) || !isFinite(p.ll[1]) || !isFinite(p.t)) continue;
+    if (!p || !p.ll || p.ll[0] == null || p.ll[1] == null || p.t == null || !isFinite(p.ll[0]) || !isFinite(p.ll[1]) || !isFinite(p.t)) continue;   // isFinite(null) ist wahr
     if (p.neu) neu = true;                                    // nach einer Pause von Hand: neues Stueck
     if (p.acc != null && p.acc > 60) continue;                // Funkzelle statt GPS
     if (letzte && p.t <= letzte.t) continue;
@@ -70106,7 +70107,7 @@ function _gsTrackHoehen(h, schwelle) {
 // Telefons, ueber zwei Minuten gemittelt (roh treibt es um ±10 m).
 function _gsTrackProfil(track, weg) {
   var n = weg.length, H = track && track.hoehe, out = [], i;
-  if (n > 1 && H && H.q === 'swisstopo' && Array.isArray(H.h) && H.h.length > 1) {
+  if (n > 1 && H && H.q === 'swisstopo' && Array.isArray(H.h) && H.h.length > 1 && H.h.every(function (x) { return typeof x === 'number' && x > -500 && x < 9000; })) {
     var ges = weg[n - 1].d || 1, m = H.h.length - 1;
     for (i = 0; i < n; i++) {
       var x = weg[i].d / ges * m, j = Math.min(m - 1, Math.floor(x)), u = Number(H.h[j]), o = Number(H.h[j + 1]);
@@ -70246,7 +70247,23 @@ function _gsTrackSchutz(weg) {
   var nah = function (p) { return _gsHaversine(p.ll, weg[0].ll) <= 200 || _gsHaversine(p.ll, weg[n - 1].ll) <= 200; };
   while (a < n && nah(weg[a])) a++;
   while (b > a && nah(weg[b])) b--;
-  return a < b && weg[b].d - weg[a].d >= 500 ? [a, b] : null;
+  if (!(a < b && weg[b].d - weg[a].d >= 500)) return null;
+  for (var i = a; i <= b; i++) if (nah(weg[i])) return null;   // unterwegs noch einmal an Start oder Ziel vorbei: nichts geht hinaus
+  return _gsInCH(weg[0].ll) && _gsInCH(weg[n - 1].ll) ? [a, b] : null;
+}
+// Grober Umriss der Schweiz mit Liechtenstein (Laenge, Breite; wenige Kilometer grosszuegig). Ausserhalb hat swisstopo keine Hoehen.
+var GS_CH_UMRISS = [5.93,46.11, 5.94,46.28, 6.03,46.44, 6.08,46.58, 6.38,46.80, 6.40,46.93, 6.64,47.06, 6.83,47.20, 6.90,47.33, 6.85,47.40, 6.96,47.53, 7.20,47.52, 7.30,47.45, 7.50,47.54,
+  7.55,47.60, 7.60,47.62, 7.72,47.61, 7.95,47.59, 8.22,47.64, 8.38,47.62, 8.38,47.70, 8.45,47.80, 8.60,47.83, 8.75,47.78, 8.92,47.74, 9.05,47.69, 9.20,47.67, 9.45,47.62, 9.60,47.54,
+  9.70,47.47, 9.70,47.36, 9.58,47.28, 9.62,47.20, 9.66,47.06, 9.75,47.07, 9.90,47.03, 10.14,46.86, 10.25,46.91, 10.33,47.01, 10.50,47.00, 10.50,46.84, 10.47,46.75, 10.51,46.63,
+  10.47,46.52, 10.28,46.55, 10.19,46.64, 10.04,46.53, 10.06,46.43, 10.19,46.35, 10.15,46.21, 10.04,46.24, 9.95,46.36, 9.75,46.28, 9.50,46.31, 9.44,46.50, 9.30,46.52, 9.30,46.40,
+  9.27,46.22, 9.14,46.16, 9.10,46.11, 9.10,46.05, 9.04,46.00, 9.04,45.94, 9.11,45.90, 9.06,45.81, 8.99,45.80, 8.89,45.82, 8.89,45.92, 8.84,45.96, 8.77,46.02, 8.80,46.09, 8.70,46.09,
+  8.59,46.14, 8.42,46.24, 8.42,46.34, 8.45,46.42, 8.42,46.47, 8.36,46.47, 8.29,46.39, 8.18,46.32, 8.14,46.27, 8.19,46.18, 8.02,46.10, 7.99,45.98, 7.87,45.90, 7.66,45.96, 7.35,45.89,
+  7.17,45.85, 7.02,45.90, 6.93,46.04, 6.78,46.12, 6.78,46.36, 6.52,46.44, 6.24,46.33, 6.32,46.25, 6.24,46.18, 6.14,46.12];
+function _gsInCH(ll) {
+  var U = GS_CH_UMRISS, x = Number(ll && ll[1]), y = Number(ll && ll[0]), drin = false;
+  if (!ll || ll[0] == null || ll[1] == null || !isFinite(x) || !isFinite(y)) return false;
+  for (var i = 0, j = U.length - 2; i < U.length; j = i, i += 2) if ((U[i + 1] > y) !== (U[j + 1] > y) && x < (U[j] - U[i]) * (y - U[i + 1]) / (U[j + 1] - U[i + 1]) + U[i]) drin = !drin;
+  return drin;
 }
 // Gelaendehoehen entlang der Tour (Fernando, 25.12.2026: „Du wählst das selber aus“). Die Linie geht dafuer genau an swisstopo:
 // nur auf Knopfdruck, der Hinweis steht am Knopf, ohne Anfang und Ende. Dort zaehlt der Hoehenunterschied des GPS, ab 10 m
@@ -70261,8 +70278,10 @@ async function gsTrackHoeheHolen(ts, knopf) {
   var teil = _gsTrackSchutz(weg);
   if (!teil) return;
   if (knopf) { knopf.disabled = true; knopf.textContent = _t('tour_hoehe_laedt', 'Höhen werden geholt …'); }
-  var hoehen = null;
-  try {
+  var hoehen = null, merk = window._gsTourHoeheMerk;            // geholt, aber nicht gespeichert: nicht noch einmal senden
+  if (merk && merk.wer === wer && merk.ts === String(ts) && merk.n === weg.length) hoehen = merk.h;
+  window._gsTourHoeheMerk = null;
+  if (!hoehen) try {
     var w = _gsTrackThin(weg.slice(teil[0], teil[1] + 1), 900), gps = _gsTrackProfil({}, weg).h, lv = w.map(function (p) { return _gsLV95(p.ll[0], p.ll[1]); }), kum = [0], i;
     for (i = 1; i < lv.length; i++) kum.push(kum[i - 1] + Math.hypot(lv[i][0] - lv[i - 1][0], lv[i][1] - lv[i - 1][1]));
     var zahl = Math.max(2, Math.min(600, Math.ceil(weg[weg.length - 1].d / 15)));
@@ -70294,9 +70313,13 @@ async function gsTrackHoeheHolen(ts, knopf) {
   if (!gut) {
     if (knopf) { knopf.disabled = false; knopf.textContent = _t('tour_hoehe_knopf', 'Genaue Höhen holen'); }
     if (!hoehen) showProfileToast(fehler, 'warn');
+    else {                                                    // der Speicher ist voll, oder die Tour ist nicht mehr da
+      if (idx >= 0) window._gsTourHoeheMerk = { wer: wer, ts: String(ts), n: weg.length, h: hoehen };
+      showProfileToast(_t('tour_hoehe_voll', 'Höhen geholt, aber nicht gespeichert. Ist der Speicher voll, mach Platz und tippe nochmals.'), 'warn');
+    }
     return;
   }
-  if (document.getElementById('modal-track-detail') && window._gsTourOffen === ts) gsTrackOpenDetail(idx);
+  if (document.getElementById('modal-track-detail') && String(window._gsTourOffen) === String(ts)) gsTrackOpenDetail(idx);
 }
 
 // Three.js lazy-Loader (nur wenn 3D-View geöffnet)
