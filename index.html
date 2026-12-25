@@ -53319,7 +53319,7 @@ async function gsMushroomRenderResult(j, gilt) {
         '<div style="margin-top:10px;padding:9px 12px;background:var(--bg-danger-soft);border-left:3px solid #c62828;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-danger-d);line-height:1.5;font-weight:700;">' +
           _t('mush_dont_eat_vapko','🚫 NICHT essen! Geh zur offiziellen VAPKO-Pilzkontrolle.') +
         '</div>' +
-        gsMushroomVapkoBox(j, ed) +
+        gsMushroomWarnBox() + gsMushroomVapkoBox(j, ed) + gsMushroomExpertKnopf(ed) +
       '</div>';
     return;
   }
@@ -53360,13 +53360,14 @@ async function gsMushroomRenderResult(j, gilt) {
     red:    { bg:'#ffebee', border:'#c62828', col:'#b71c1c', lbl:'🚫 ' + (m.edibility === 'toedlich' ? _t('mush_deadly','TÖDLICH') : _t('tag_toxic','GIFTIG')), prom:true },
     orange: { bg:'#fff3e0', border:'#e65100', col:'#bf360c', lbl:_t('mush_cond_edible','⚠️ NUR JUNG / BEDINGT ESSBAR'), prom:true },
     yellow: { bg:'#fff8e1', border:'#fbc02d', col:'#bf360c', lbl:_t('mush_caution','⚠️ Vorsicht'), prom:false },
-    green:  { bg:'#e8f5e9', border:'#2e7d32', col:'#1b5e20', lbl:_t('mush_edible','✅ Speisepilz'), prom:false }
+    green:  { bg:'#e8f5e9', border:'#2e7d32', col:'#1b5e20', lbl:_t('mush_edible','🍽️ Hinweis: Speisepilz laut KI'), prom:false }
   };
   var sm = _gsNachschlag(safetyMap, safety, null) || safetyMap.yellow;
 
   var html = '<div style="margin-top:14px;border-radius:var(--r-lg);overflow:hidden;border:2px solid ' + sm.border + ';background:var(--card);">';
   html += '<div style="background:' + sm.bg + ';color:' + sm.col + ';padding:11px 16px;font-size:var(--fs-md);font-weight:900;text-align:center;border-bottom:1px solid ' + sm.border + ';">' + sm.lbl + ' · ' + _t('confidence','Confidence') + ' ' + conf + '%</div>';
   html += '<div style="padding:14px 16px;">';
+  html += gsMushroomWarnBox();
   html += '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--text);margin-bottom:2px;">' + ed(_gsMushName(m)) + '</div>';
   if (m.scientific_name) html += '<div style="font-size:var(--fs-sm);font-style:italic;color:var(--muted);margin-bottom:6px;">' + ed(m.scientific_name) + (m.family ? ' · ' + ed(m.family) : '') + '</div>';
   // VAPKO-Klasse
@@ -53435,10 +53436,14 @@ async function gsMushroomRenderResult(j, gilt) {
   // Scanner 13: dein Foto neben Referenzbildern der Art und ihrer Verwechsler — erst auf Antippen. Was der
   // Vergleich zeigt, wird beim ZEICHNEN gemerkt (wie Scanner 12), nicht beim Antippen.
   try { _gsPilzVglMerken(j, m, _pilzReg); } catch (_) {}
-  html += '<button type="button" class="sr2-cta sr2-cta-secondary gs-pilz-vgl-knopf" onclick="gsPilzVergleichOeffnen()" style="width:100%;margin-top:12px;">🔍 ' + ed(_gsSatz('Mit Bildern vergleichen')) + '</button>';
+  html += '<div class="gs-pilz-frage" style="margin-top:12px;padding:11px 13px;border:1.5px solid #6a1b9a;border-radius:var(--r-md);">' +
+    '<div style="font-weight:900;font-size:var(--fs-sm);margin-bottom:4px;">❓ ' + ed(_t('mush_lookalike_q','Verwechslungskandidat?')) + '</div>' +
+    '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:8px;">' + ed(j.lookalikes && j.lookalikes.length ? _t('mush_lookalike_q_body','Vergleiche dein Foto mit der erkannten Art und ihren Verwechslern. Ein Bildvergleich ersetzt keine Pilzkontrolle.') : _t('mush_lookalike_none','Zu dieser Art ist in unserer Datenbank kein Verwechsler hinterlegt. Das ist keine Entwarnung.')) + '</div>' +
+    '<button type="button" class="sr2-cta sr2-cta-secondary gs-pilz-vgl-knopf" onclick="gsPilzVergleichOeffnen()" style="width:100%;">🔍 ' + ed(_gsSatz('Mit Bildern vergleichen')) + '</button></div>';
 
-  // VAPKO-Pflicht-Hinweis (immer)
+  // VAPKO-Pflicht-Hinweis (immer) · Expertenmarkierung
   html += gsMushroomVapkoBox(j, ed);
+  html += gsMushroomExpertKnopf(ed);
 
   // Footer Disclaimer
   html += '<div style="margin-top:12px;padding:9px 12px;background:#fffde7;border:1px dashed #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-xs);color:#827717;line-height:1.5;text-align:center;"><b>' + _t('mush_note_label','Hinweis:') + '</b> ' + _t('mush_disclaimer_text','Diese KI ist eine erste Einschätzung. Sie ersetzt KEINE offizielle Pilzkontrolle (VAPKO). Im Zweifel: nie essen.') + '</div>';
@@ -53464,6 +53469,33 @@ function gsMushroomVapkoBox(j, ed) {
   html += '</div>';
   return html;
 }
+
+// Warnhinweis an JEDER Pilzbestimmung (PDF-A8/A20): Tox Info Suisse 145 und VAPKO. Kein Urteil über die Art.
+function gsMushroomWarnBox() {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
+  return '<div role="note" style="margin-top:10px;padding:11px 13px;background:#b71c1c;color:#fff;border-radius:var(--r-md);line-height:1.5;">' +
+    '<div style="font-size:var(--fs-sm);font-weight:900;margin-bottom:4px;">' + _t('mush_warn_title','Bei Verzehr-Verdacht sofort: Tox Info Suisse 145 (24/7) · Notruf 144') + '</div>' +
+    '<div style="font-size:var(--fs-sm);">' + _t('mush_warn_tox','Tox Info Suisse') + ': <a href="tel:145" style="color:#fff;font-weight:800;text-decoration:underline;">145</a> · <a href="https://www.toxinfo.ch/" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;">toxinfo.ch</a></div>' +
+    '<div style="font-size:var(--fs-sm);margin-top:3px;">' + _t('mush_warn_vapko','Pilzkontrolle') + ': <a href="https://vapko.ch/" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;">VAPKO · vapko.ch</a></div>' +
+    '<div style="font-size:var(--fs-xs);margin-top:4px;">' + _t('mush_warn_nie','Diese Bestimmung ist ein Hinweis, keine Freigabe zum Essen.') + '</div>' +
+  '</div>';
+}
+// Unsicherer Fund: nur eine Markierung auf dem Bildschirm. Es wird nichts gesendet und nichts gespeichert.
+function gsMushroomExpertKnopf(ed) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
+  return '<div class="gs-pilz-expert" style="margin-top:10px;">' +
+    '<button type="button" class="gs-pilz-expert-knopf" onclick="gsPilzExpertMarkieren(this)" style="width:100%;padding:10px 12px;background:var(--card);border:1.5px dashed #6a1b9a;color:#4a148c;border-radius:var(--r-md);font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">🙋 ' + ed(_t('mush_expert_btn','Unsicherer Fund: Expertenprüfung')) + '</button>' +
+    '<div class="gs-pilz-expert-satz" style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px;line-height:1.45;">' + ed(_t('mush_expert_hint','Nur auf diesem Bildschirm markiert. Es wird nichts gesendet.')) + '</div></div>';
+}
+function gsPilzExpertMarkieren(btn) {
+  if (!btn) return;
+  btn.disabled = true;
+  btn.style.opacity = '.7';
+  btn.textContent = '✔ Markiert';
+  var satz = btn.parentNode && btn.parentNode.querySelector('.gs-pilz-expert-satz');
+  if (satz) satz.textContent = 'Markiert. Nichts wurde gesendet — zeig den Pilz einer VAPKO-Kontrollstelle.';
+}
+window.gsPilzExpertMarkieren = gsPilzExpertMarkieren;
 
 // VOLLBILD-ROT-Overlay bei toedlich/giftig — User MUSS aktiv dismissen.
 function gsShowMushroomDangerOverlay(j) {
