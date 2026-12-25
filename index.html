@@ -23793,7 +23793,7 @@ function _gsKarteiKarte(g) {
 function _gsKarteiZeichnen() {
   var el = document.getElementById('scan-history-list'), kopf = document.getElementById('scan-history-header');
   if (!el) return;
-  var k = _gsKarteiLesen(), aus = typeof userPrefs !== 'undefined' && userPrefs && userPrefs.scanHistory === false, html;
+  var k = _gsKarteiLesen(), aus = _gsScanMerkenAus(), html;
   if (kopf) kopf.hidden = !k.karten.length;   // nichts da, nichts zu suchen
   if (!k.karten.length) {
     html = '<div class="gs-kartei-leer"><span class="gs-kartei-leer-z" aria-hidden="true">🌿</span><p>' +
@@ -24431,6 +24431,9 @@ function _gsVerlaufStelle(hist, r) {
 // v33.169: Zeigt `_gsLastScanB64` DIESEN Scan? Lehnte der Server die Zeile eines Scans ab, ging sie später noch einmal hinaus, mit dem Foto
 // des inzwischen neuesten: In der Cloud stand dann eine andere Pflanze unter seinem Namen.
 function _gsFotoVon(r) { return (r._fotoNr || '') === (window._gsLastScanFotoNr || ''); }
+// Der Schalter „Scan-Verlauf speichern · Gescannte Arten merken“ (Einstellungen). Bis v33.172 las ihn nur gsAddScanHistory: Aus hiess, der Scan stand nicht im Verlauf, aber seine Zeile,
+// sein Foto und die gelernte Art gingen trotzdem in die Cloud, und der nächste Abgleich holte ihn in den Verlauf (Brett). Es gilt, was beim Scannen eingestellt ist.
+function _gsScanMerkenAus() { try { return typeof userPrefs !== 'undefined' && !!userPrefs && userPrefs.scanHistory === false; } catch (_) { return false; } }
 // v23.86: Scan zu Supabase persistieren — Bild + Metadata für DB-Wachstum
 // 1) Foto zu scan-images Storage
 // 2) Eintrag zu user_scans
@@ -24443,6 +24446,7 @@ async function gsScanPersistToCloud(r) {
   if (_gsScanIstWeg(r._scanId)) return true;   // v33.173: inzwischen gelöscht
   // v24.35: Engagement-Tracking — Scan zählt 20 Punkte → triggert Auto-Install
   try { window.gsTrackEngagement && window.gsTrackEngagement('scan'); } catch(e){}
+  if (!r._nachgeholt && _gsScanMerkenAus()) return true;   // v33.173: kein Foto, keine Zeile, kein Art-Vorschlag, nichts in der Warteschlange
   // v24.35: Wenn offline → in IndexedDB-Queue statt direkt zu Supabase
   if (!navigator.onLine && typeof window.gsQueueOffline === 'function') {
     // v31.06: Das Foto reist MIT dem Warteschlangen-Eintrag. Vorher las
@@ -24664,7 +24668,7 @@ function _gsVerlaufFotosKuerzen(hist, max) {
 function gsAddScanHistory(item) {
   if (!item) return;
   // v29.21 SET-03: Datenschutz-Opt-out respektieren — wenn 'Scan-Verlauf speichern' AUS ist, nichts merken.
-  try { if (typeof userPrefs !== 'undefined' && userPrefs && userPrefs.scanHistory === false) return; } catch(_){}
+  if (_gsScanMerkenAus()) return;
   // v33.59: die EINE Schreibstelle des Verlaufs — Emoji und Vorschaubild kommen
   // aus dem KI-JSON (Fremdtext). Die Senken escapen trotzdem (Altbestand, Cloud).
   if (item.emoji != null) item.emoji = _gsEmoji(item.emoji, '🔬');
@@ -28832,7 +28836,7 @@ function _gsFotoWort(verlauf) {
 function _gsEigeneFotosNachtragen(frisch) {
   var neu = 0;
   if (window._gsInitialSyncDone !== true) return 0;
-  if (frisch && (!frisch.id || (typeof userPrefs !== 'undefined' && userPrefs && userPrefs.scanHistory === false))) return 0;   // „Scan-Verlauf speichern“ aus: nichts merken
+  if (frisch && (!frisch.id || _gsScanMerkenAus())) return 0;   // „Scan-Verlauf speichern“ aus: nichts merken
   try {
     var ablagen = _gsEigeneAblagen(), verlauf = getScanHistory();
     if (!ablagen.some(function (a) { return a.mein.length; })) return 0;
@@ -40052,7 +40056,7 @@ function _gsBelegAusScan(r) {
 window._gsBelegAusScan = _gsBelegAusScan;
 async function gsAutoEnrichNewSpecies(r){
   try {
-    if (!r || !r.name || (r.confidence || 0) < 75) return;
+    if (!r || !r.name || (r.confidence || 0) < 75 || _gsScanMerkenAus()) return;   // v33.173: Schalter aus
     // Bereits in der Artenliste? Lesefund F5 der dritten Linse (08.12.2026): dieselbe Regel wie der Lader (_gsArtSchonDa) — vorher
     // genau gleiche Zeichen: „Amanita muscaria (L.) Lam.“ kam an „Amanita muscaria“ vorbei, wurde gespeichert, und der Lader
     // nahm sie als Dublette nicht auf. Im Scan-Ergebnis stand trotzdem „In deiner Artenliste gespeichert“.
@@ -40178,7 +40182,7 @@ window._gsEigeneArtHinweis = _gsEigeneArtHinweis;
 
 // Bei >= 95% Konfidenz: Scan-Ergebnis als bestätigte Infokarte speichern
 function gsSaveConfirmedScan(r) {
-  if (!r || !r.name || (r.confidence || 0) < 95) return;
+  if (!r || !r.name || (r.confidence || 0) < 95 || _gsScanMerkenAus()) return;   // v33.173: Schalter aus — auch die Art wird nicht gemerkt
 
   // Prüfen ob bereits in DB vorhanden
   var already = DB && DB.find(function(s) {
@@ -97014,6 +97018,7 @@ function gsRegisterServiceWorker() {
             // Routing nach Typ
             if (it.type === 'scan' && typeof window.gsScanPersistToCloud === 'function') {
               // v30.30: nur aus der Queue entfernen, wenn der Cloud-Insert WIRKLICH gelang (sonst stiller Scan-Verlust bei 401/RLS/5xx)
+              if (it.data) it.data._nachgeholt = true;   // v33.173: gescannt, als „Scan-Verlauf speichern“ an war — sein Satz hiess „wird synchronisiert“
               ok = (await window.gsScanPersistToCloud(it.data) === true);
             } else if (it.type === 'find') {
               // v30.30 (Bug-Fix): Funde NICHT mehr separat inserten — der LS-Marker wird vom Finds-Screen

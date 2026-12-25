@@ -334,4 +334,25 @@ exports.faelle = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Frist statt Warten · späte Antwort räumt auf · verlorene Antwort: 0 Fotos übrig · zwei zugleich: 2 DELETE · Liste sofort' };
     },
   },
+  {
+    name: 'GL9 · „Scan-Verlauf speichern“ aus heisst aus: kein Foto, keine Zeile, kein Art-Vorschlag und keine gelernte Art, weder hier noch in der Cloud, auch ohne Empfang — an ändert sich nichts',
+    lauf: async () => {
+      const W = __wolke, K = __ka, zurueck = W.an(), f = [], zahl = {};
+      try {
+        switchTab('scanner'); const les = (k) => (K.les(k) || []).map((x) => x.name || x).join('|');
+        const lage = async (an, netz) => {
+          W.neu(W.A); await W.leeren(); K.lege([], [], []); userPrefs.scanHistory = an; W.online(netz !== false); W.log.length = 0;
+          for (const [name, konf] of [['Zzz Sicherkraut', 97], ['Zzz Mittelkraut', 80]]) { window._gsCurrentScanId = ''; window._gsLastScanB64 = 'QUJD'; window._gsLastScanMt = 'image/jpeg'; showScanResult({ name, latin: 'Zzzus ' + name.slice(4).toLowerCase(), category: 'wildpflanze', confidence: konf, toxicity: 0, edible: false, alternatives: [], description: 'x' }); await K.warte(500); }
+          await K.warte(150); const post = (t) => W.rufe('POST', t).length, z = { scans: W.zeilen.length, fotos: Object.keys(W.fotos).length, vorschlag: post('species_proposals'), arten: post('user_species'), wartet: (await W.lager('pending_scans')).length, bestaetigt: les('gs_confirmed_species'), gelernt: les('gs_user_species_db'), verlauf: W.namen() };
+          await gsLoadCloudScans(); z.danach = W.namen(); return z;
+        };
+        const an = zahl.an = await lage(true); if (an.scans !== 2 || an.fotos !== 2 || an.vorschlag !== 2 || an.arten !== 1 || an.wartet || an.bestaetigt !== 'Zzz Sicherkraut' || an.gelernt !== 'Zzz Mittelkraut' || an.verlauf !== 'Zzz Mittelkraut|Zzz Sicherkraut' || an.danach !== an.verlauf) f.push('Schalter an: ' + JSON.stringify(an));
+        const leer = { scans: 0, fotos: 0, vorschlag: 0, arten: 0, wartet: 0, bestaetigt: '', gelernt: '', verlauf: '', danach: '' };
+        for (const [was, netz] of [['aus', true], ['aus, ohne Empfang', false]]) { W.saetze.length = 0; const z = zahl[was] = await lage(false, netz), mehr = Object.keys(leer).filter((k) => z[k] !== leer[k]); if (mehr.length) f.push('Schalter ' + was + ': ' + mehr.map((k) => k + ' ' + z[k]).join(', ')); const s = W.saetze.filter((x) => /gespeichert|Artenliste|synchronisiert/i.test(x)); if (s.length) f.push('Schalter ' + was + ', und gesagt wird „' + s.join(' / ') + '“'); }
+        // Gescannt, als er an war (ohne Empfang), dann ausgestellt: Der Scan steht im Verlauf, sein Satz hiess „wird synchronisiert“, und das gilt
+        W.neu(W.A); await W.leeren(); K.lege([], [], []); userPrefs.scanHistory = true; W.online(false); await W.scan('w', 'Zzz Wartekraut').los; userPrefs.scanHistory = false; W.online(true); await W.flush(); if (W.zeilen.length !== 1 || (await W.lager('pending_scans')).length) f.push('vorher gescannt, dann ausgestellt: ' + W.zeilen.length + ' Zeilen, ' + (await W.lager('pending_scans')).length + ' warten noch');
+      } finally { await zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'an: 2 Zeilen, 2 Fotos, 2 Vorschläge, 1 gelernte Art · aus: überall 0, auch nach dem Abgleich, mit und ohne Empfang' };
+    },
+  },
 ];
