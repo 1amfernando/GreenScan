@@ -3989,9 +3989,9 @@ window.gsArtenKorrigieren();
      einer zweiten Überschrift „Mehr" erst vor „Feedback": Statistik, Artendatenbank, XP und Navigation lagen als Spalten
      darin (479 px breit bei 360 px Bildschirm). Jeder Block schliesst jetzt vor dem nächsten. Prüfstand: render_check „Seiten". -->
 <div style="padding:12px 16px 8px;">
-  <button onclick="openScanHistoryFull()" style="width:100%;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;text-align:left;-webkit-tap-highlight-color:transparent;">
-    <span style="font-size:var(--fs-xl);">📷</span>
-    <div><div data-i18n="more_scan_hist" data-i18n-fallback="Scan-History" style="font-size:var(--fs-md);font-weight:800;">Scan-History</div><div data-i18n="more_scan_hist_sub" data-i18n-fallback="Alle deine Scans anzeigen" style="font-size:var(--fs-sm);color:var(--muted);font-weight:500;margin-top:1px;">Alle deine Scans anzeigen</div></div>
+  <button onclick="openScanHistoryFull('kartei')" style="width:100%;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;text-align:left;-webkit-tap-highlight-color:transparent;">
+    <span style="font-size:var(--fs-xl);">📇</span>
+    <div><div data-i18n="more_kartei" data-i18n-fallback="Kartei und Scan-Verlauf" style="font-size:var(--fs-md);font-weight:800;">Kartei und Scan-Verlauf</div><div data-i18n="more_kartei_sub" data-i18n-fallback="Deine gescannten Arten mit Foto" style="font-size:var(--fs-sm);color:var(--muted);font-weight:500;margin-top:1px;">Deine gescannten Arten mit Foto</div></div>
     <span style="margin-left:auto;color:var(--muted);font-size:var(--fs-xl);">›</span>
   </button>
 </div>
@@ -22332,7 +22332,9 @@ function gsInitSwipeClose(modalId) {
   if (!sheet) return;
   var startY = 0, dragging = false;
   sheet.addEventListener('touchstart', function(e) {
+    // v33.169: Wer in der Liste nach oben zurückrollt, zog das ganze Blatt mit. Gezogen wird nur, wenn darunter nichts mehr zu rollen ist.
     startY = e.touches[0].clientY; dragging = true;
+    for (var x = e.target; x && x !== sheet; x = x.parentElement) if (x.scrollTop > 0) dragging = false;
   }, {passive:true});
   sheet.addEventListener('touchmove', function(e) {
     if (!dragging) return;
@@ -22340,13 +22342,14 @@ function gsInitSwipeClose(modalId) {
     if (dy > 0) sheet.style.transform = 'translateY(' + dy + 'px)';
   }, {passive:true});
   sheet.addEventListener('touchend', function(e) {
+    if (!dragging) return;
     var dy = e.changedTouches[0].clientY - startY;
     sheet.style.transform = '';
     sheet.style.transition = 'transform .25s';
     dragging = false;
     if (dy > 80) {
       // Schliessen
-      var closeFn = window['close' + modalId.charAt(0).toUpperCase() + modalId.slice(1).replace(/-([a-z])/g, function(m,l){return l.toUpperCase();})];
+      var closeFn = window[(GS_VOLLBILD_OVERLAYS.find(function (v) { return v.id === modalId; }) || {}).zu];   // v33.169: der gebaute Name („closeModalScanHistoryFull“) gehörte zu keiner Funktion
       if (typeof closeFn === 'function') closeFn();
     }
     setTimeout(function(){ sheet.style.transition=''; }, 300);
@@ -22966,15 +22969,16 @@ function _gsBuildScanHistList() {
 }
 
 function gsScanHistSetFilter(f) { window._gsScanHistFilter = f; renderScanHistFull(); }
-function gsScanHistSetQuery(q)  { window._gsScanHistQuery = (q||'').toLowerCase().trim(); renderScanHistFull(); }
+function gsScanHistSetQuery(q)  { window._gsScanHistQuery = (q||'').toLowerCase().trim(); if (window._gsScanHistAnsicht === 'kartei') _gsKarteiSieben(); else renderScanHistFull(); }
 async function gsScanHistDelete(uid) {
   if (!(await gsConfirmModal('Diesen Scan löschen?'))) return;
   try {
     if (uid && uid.indexOf('h_') === 0) {
       var idx = parseInt(uid.slice(2));
       var hist = JSON.parse(localStorage.getItem(SCAN_HISTORY_KEY)||'[]');
-      hist.splice(idx, 1);
+      var _fort = hist.splice(idx, 1)[0];
       localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(hist));
+      _gsEigeneFotosVergessen(_fort);   // v33.169
     } else if (uid && uid.indexOf('c_') === 0) {
       var idx2 = parseInt(uid.slice(2));
       var conf = JSON.parse(localStorage.getItem('gs_confirmed_species')||'[]');
@@ -22998,6 +23002,7 @@ async function gsScanHistDeleteAll() {
     localStorage.removeItem('gs_confirmed_species');
     try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch(_){}   // S2: wie oben
     try { if (typeof _gsEigeneArtVergessen === 'function') _gsEigeneArtVergessen('scan'); } catch(_){}   // S2: auch was nur in der Sitzung stand
+    _gsEigeneFotosVergessen(null);   // v33.169: die gelernten Arten bleiben, ihre Fotos gehen mit
   } catch(_){}
   try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('geloescht'); } catch(_){}   // S2: die Artenliste folgt dem Speicher
   renderScanHistFull();
@@ -23006,7 +23011,10 @@ async function gsScanHistDeleteAll() {
 }
 
 function renderScanHistFull() {
-  var content = document.getElementById('scan-history-list');
+  if (window._gsScanHistAnsicht === 'kartei') return _gsKarteiZeichnen();   // v33.169
+  _gsKarteiSig = '';
+  var content = document.getElementById('scan-history-list'), kopf = document.getElementById('scan-history-header');
+  if (kopf) kopf.hidden = false;
   var statsEl = document.getElementById('scan-history-stats');
   if (!content) return;
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
@@ -23015,8 +23023,8 @@ function renderScanHistFull() {
   var totalScans = all.length;
   // SCANNER-6: dieselbe Zuordnung wie die Ergebniskarte — einmal je Durchgang gerechnet,
   // fuer Kopf, Filter und Zeilen gemeinsam.
-  var _merk = {};
-  var _art = function (x) { return _gsVerlaufArt(x, _merk); };
+  // v33.169: mit dem Merker der Kartei — jede Taste in der Suche rechnete alles neu, bei 200 Scans auf einem langsamen Telefon fast eine Sekunde.
+  var _art = _gsKarteiArt;
   // „Arten" zaehlt ARTEN, nicht Namen: zwei deutsche Namen fuer Allium ursinum sind eine Art.
   var uniqueSpecies = (function(){ var s={}; all.forEach(function(x){
     var a = _art(x), lat = (a && a.lat) || x.lat || '';
@@ -23096,7 +23104,208 @@ function renderScanHistFull() {
   }).join('');
 }
 
-function openScanHistoryFull() {
+// ══ v33.169 · KARTEI: je Art eine Karte ═══════════════════════════════════════════════════════════════════════════
+// Der Verlauf zeigt jeden Scan, die Kartei jede ART: das eigene Foto, der Name, der letzte Fund. Gerechnet aus dem, was schon da ist (Verlauf,
+// bestätigte und eigene Arten), kein eigener Speicher. Welche Art ein Scan meint, sagt dieselbe Zuordnung wie auf der Ergebniskarte. Die Giftmarke
+// kommt aus der Liste, nie aus der Antwort der KI. Hier fragt niemand Wikipedia: Das geschieht erst, wenn man eine Art öffnet (Datenschutz).
+var _gsKarteiMerk = Object.create(null), _gsKarteiMerkN = -1, _gsKarteiSig = '', _gsKarteiSichert = false;
+// Eine unbekannte Art zu suchen kostet Millisekunden: einmal je Name, für Karten und Verlauf
+function _gsKarteiArt(x) {
+  var n = (typeof DB !== 'undefined' && Array.isArray(DB)) ? DB.length : 0;
+  if (_gsKarteiMerkN !== n) { _gsKarteiMerk = Object.create(null); _gsKarteiMerkN = n; }
+  return _gsVerlaufArt(x, _gsKarteiMerk);
+}
+function _gsKarteiLesen() {
+  var nach = Object.create(null), alle = [], offen = 0, klein = function (x) { return String(x || '').toLowerCase().trim(); };
+  var karte = function (name, lat) {
+    if (!_gsScanHatNamen({ name: name, latin: lat })) return null;
+    var sp = _gsKarteiArt({ name: name, lat: lat || '' }), nur = null;
+    // „Wulstling (Amanita sp.)“: Die Zuordnung nimmt zur Vorsicht die giftigste Art der Gattung, bestimmt hat sie niemand. Die Karte behält den
+    // Namen des Fundes und die Warnung, führt aber zum Scan und nicht zu dieser Art.
+    if (sp && _gsNormLat(lat).indexOf(' ') < 0 && !_gsFundFilter(sp)(name, lat)) { nur = sp; sp = null; }
+    var eigen = sp ? null : _gsEigeneArtZu(name, lat);
+    if (eigen && !_gsFundFilter(eigen)(name, lat)) eigen = null;   // gleicher Name, anderes Binomen: zwei Arten, zwei Karten
+    var q = sp || eigen, l = _gsNormLat(q ? q.lat : lat);
+    var k = q && _gsHatQualifier(q) ? 'v:' + _gsNormLatVoll(q.lat) : l.indexOf(' ') > 0 ? 'l:' + l : q ? 's:' + q.id : 'n:' + klein(name);
+    var g = nach[k];
+    if (!g) { g = nach[k] = { key: k, sp: sp, eigen: eigen, nur: nur, name: name, lat: lat || '', n: 0, ts: null, uid: '', foto: null, fehlt: false, stufe: 0, giftig: false, sicher: 0, such: '', urls: Object.create(null), vor: null }; alle.push(g); }
+    g.such += ' ' + klein(name) + ' ' + klein(lat);
+    return g;
+  };
+  var verlauf = getScanHistory();
+  if (!Array.isArray(verlauf)) verlauf = [];
+  var wort = _gsFotoWort(verlauf);
+  verlauf.map(function (h, i) { return { h: h, i: i, ts: _gsScanZeit(h) }; }).filter(function (x) { return x.h && typeof x.h === 'object'; })
+    .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).forEach(function (x) {
+      var h = x.h, url = _gsSichereAdresse(h.photoUrl);
+      if (url && wort[url] && wort[url] !== h && wort[url].geaendert) return;   // dieselbe Aufnahme aus der Cloud, noch unter dem alten Namen
+      var lokal = _gsLokalesBild(h.photo), g = karte(h.name, h.latin);
+      if (lokal && !url) offen++;
+      if (!g) return;
+      // Nach dem Abgleich steht derselbe Scan manchmal zweimal da (hier und aus der Cloud): Er zählt einmal.
+      var v = g.vor, doppelt = !!(url && g.urls[url]) || !!(v && v.ts && x.ts && v.ts - x.ts <= 120000 && (v.cloud || h._cloud) && !(v.url && url));
+      if (url) g.urls[url] = 1;
+      g.vor = { ts: x.ts, cloud: !!h._cloud, url: !!url || !!(doppelt && v && v.url) };
+      if (!g.uid) { g.uid = 'h_' + x.i; g.ts = x.ts; g.zeichen = h.emoji; g.fehlt = !!h._needsPhotoSync && !url && !lokal; }
+      if (!doppelt) g.n++;
+      if (!g.foto && (url || lokal)) g.foto = { src: lokal || url, gesichert: !!url };   // das kleinere Bild vom Gerät braucht kein Netz
+      var st = _gsScanKiStufe(h.tox);
+      g.stufe = Math.max(g.stufe, st.n || 0); g.giftig = g.giftig || h.toxic === true || st.giftig;
+      g.sicher = Math.max(g.sicher, h.geaendert ? 100 : _gsScanKonfidenz(h) || 0);   // von der Person bestimmt: Die Zahl der KI galt einer anderen Art
+    });
+  _gsEigeneAblagen().forEach(function (a) {
+    a.mein.forEach(function (x) {
+      var g = karte(x.name, x.lat), ts = _gsScanZeit({ timestamp: x.scannedAt }), url = _gsSichereAdresse(x.foto);
+      if (!g) return;
+      if (ts && (!g.ts || ts > g.ts)) g.ts = ts;
+      g.sicher = Math.max(g.sicher, _gsScanKonfidenz(x.sourceScan) || 0);
+      if (!g.foto && url) g.foto = { src: url, gesichert: true };
+    });
+    // Bestand vor v33.59: nur der botanische Name, ohne Datum und Foto. Den Namen nennt die Liste.
+    if (a.key === 'gs_confirmed_species') a.liste.forEach(function (x) { var s = typeof x === 'string' ? _gsKarteiArt({ name: x, lat: x }) : null; if (s) karte(s.name, s.lat); });
+  });
+  alle = alle.filter(function (g) { return g.sp || g.eigen || g.uid; });   // eine Karte, die nirgends hinführt, ist keine
+  alle.forEach(function (g) {
+    var q = g.sp || g.eigen, rein = function (x) { return x ? _gsArtEingangName(x) : ''; };
+    g.n = g.n || 1;
+    if (g.sp) {
+      // Der Name, unter dem die Person den Fund kennt — ausser er gehört in unserer Liste einer anderen Art: Dann gilt der Name der Liste.
+      var nm = klein(g.name), lat = _gsNormLat(g.sp.lat), kennt = _gsArtGruppe(g.sp, g.sp.lat).some(function (x) { return klein(x.name) === nm; });
+      if (!kennt && (_gsNormLat(g.lat) !== lat || DB.some(function (x) { return x && klein(x.name) === nm && _gsNormLat(x.lat || '') !== lat; }))) g.name = g.sp.name;
+      else g.name = rein(g.name);
+      g.lat = g.sp.lat || rein(g.lat);
+    } else if (g.eigen) { g.name = g.eigen.name; g.lat = g.eigen.lat || ''; }
+    else { g.name = rein(g.name); g.lat = rein(g.lat); if (_gsScanNameLeer(g.name)) { g.name = g.lat; g.lat = ''; } }
+    g.such += ' ' + klein(g.name) + ' ' + klein(g.lat) + ' ' + klein(q && q.name);
+    g.zeichen = q ? getEmoji(q) : _gsEmoji(g.zeichen, '🌿');
+  });
+  alle.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  return { karten: alle, offen: offen };
+}
+// Die Marke WARNT oder nennt einen Vorbehalt („Noch nicht geprüft“). Eine Entwarnung steht hier nie: Neben dem eigenen Foto läse sich „Ungiftig“ als
+// Aussage über DIESEN Fund. Für eine Art der Liste gilt deren Stufe, sonst nur eine Warnung der KI, als solche genannt.
+function _gsKarteiMarke(g) {
+  var sp = g.sp || g.nur, a = sp ? _gsArtAnzeige(sp) : null, offen = !!sp && _gsArtOffen(sp), _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  if (a) {
+    if (Math.round(Number(a.tox)) >= 1) return _gsToxInfo(a);
+    if (a.toxic) return Object.assign({}, toxInfo(3), { label: _t('badge_giftig', 'Giftig') });   // „giftig“ ohne Stufe, etwa eine Community-Art
+    if (g.sp && !offen) return null;
+  }
+  var st = g.eigen ? { toxicity: Math.max(g.stufe, g.eigen.tox || 0), toxic: g.giftig || g.eigen.toxic === true } : { toxicity: g.stufe, toxic: g.giftig };
+  // Niemand hat die Art geprüft oder bestimmt: Dann zählt die Warnung der KI. Schwiege die Karte ohne sie, sähe eine ungeprüfte Art aus wie eine geprüfte.
+  if (!(st.toxicity >= 1) && !st.toxic) return offen ? _gsToxInfo(a) : null;
+  var t = _gsScanKarteTox(st, true);
+  return st.toxicity >= 1 ? Object.assign({}, t, { label: _gsSatz('{1} laut KI', _gsToxWort(t)) }) : t;
+}
+function _gsKarteiKarte(g) {
+  var m = _gsKarteiMarke(g), ok = gsArtenStand().zustand === 'ok', q = g.sp || g.eigen, tag = '';
+  if (g.ts) {
+    var d = new Date(g.ts), o = { day: 'numeric', month: 'short' };
+    if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+    tag = d.toLocaleDateString(gsLocale(), o);
+  }
+  var wort = String(g.name).split(/[\s\/-]+/).reduce(function (a, w) { return Math.max(a, w.length); }, 8);
+  return '<button type="button" class="gs-kk" data-such="' + escHtml(g.such) + '" style="--w:' + wort + '" onclick="' +
+      (q ? 'openDetail(\'' + _gsOcStr(q.id) + '\')' : 'gsKarteiScan(\'' + _gsOcStr(g.key) + '\')') + '">' +
+    '<span class="gs-kk-bild"><span class="gs-kk-zeichen" aria-hidden="true">' + escHtml(g.zeichen) + '</span>' +
+      (g.foto ? '<img src="' + g.foto.src + '" alt="" loading="lazy" decoding="async" onerror="this.remove();_gsKarteiSig=\'\'">' : '') +
+      (g.foto && !g.foto.gesichert ? '<span class="gs-kk-offen">' + escHtml(_gsSatz('Foto noch nicht gesichert')) + '</span>' : !g.foto && g.fehlt ? '<span class="gs-kk-offen">' + escHtml(_gsSatz('Foto nicht mehr da')) + '</span>' : '') + '</span>' +
+    '<span class="gs-kk-text"><span class="gs-kk-name">' + escHtml(g.name) + '</span>' + (g.lat ? '<span class="gs-kk-lat">' + escHtml(g.lat) + '</span>' : '') +
+      (m ? '<span class="gs-kk-marke" style="background:' + m.bg + ';color:' + m.color + '">' + m.sym + ' ' + escHtml(_gsToxWort(m)) + '</span>' : '') +
+      (g.eigen ? '<span class="gs-kk-marke gs-kk-neu">' + escHtml(_gsSatz('neu gelernt · nicht geprüft')).replace(' · ', '<i> · </i>') + '</span>' : g.nur ? '<span class="gs-kk-fremd">' + escHtml(_gsSatz('Art nicht bestimmt')) + '</span>' : !q && ok ? '<span class="gs-kk-fremd">' + escHtml(_gsSatz('nicht in der Artenliste')) + '</span>' : '') +
+      // Unter „Wahrscheinlich“ (_gsKonfidenzStufe): Ohne diesen Satz sieht die Karte aus wie eine sichere Bestimmung
+      (g.sicher > 0 && g.sicher < 70 ? '<span class="gs-kk-fremd gs-kk-unsicher">' + escHtml(_gsSatz('nur {1} % sicher', Math.round(g.sicher))) + '</span>' : '') +
+      '<span class="gs-kk-fuss">' + escHtml((tag ? tag + ' · ' : '') + (g.n === 1 ? _gsSatz('1× gescannt') : _gsSatz('{1}× gescannt', g.n))) + '</span>' +
+    '</span></button>';
+}
+function _gsKarteiZeichnen() {
+  var el = document.getElementById('scan-history-list'), kopf = document.getElementById('scan-history-header');
+  if (!el) return;
+  var k = _gsKarteiLesen(), aus = typeof userPrefs !== 'undefined' && userPrefs && userPrefs.scanHistory === false, html;
+  if (kopf) kopf.hidden = !k.karten.length;   // nichts da, nichts zu suchen
+  if (!k.karten.length) {
+    html = '<div class="gs-kartei-leer"><span class="gs-kartei-leer-z" aria-hidden="true">🌿</span><p>' +
+      escHtml(aus ? _gsSatz('Der Scan-Verlauf ist in den Einstellungen ausgeschaltet, darum entstehen hier keine Karten.')
+        : _gsSatz('Scanne eine Pflanze oder einen Pilz: Jede Art bekommt hier ihre Karte mit deinem Foto.')) +
+      '</p><button type="button" class="gs-kartei-knopf" onclick="closeScanHistoryFull();switchTab(\'scanner\')">📷 ' + escHtml(_gsSatz('Zum Scanner')) + '</button></div>';
+  } else {
+    html = '<div class="gs-kartei-zeile"><span><span id="gs-kartei-zahl" aria-live="polite"></span>' +
+        escHtml(k.offen ? ' · ' + (k.offen === 1 ? _gsSatz('1 Foto nur auf diesem Gerät') : _gsSatz('{1} Fotos nur auf diesem Gerät', k.offen)) : '') + '</span>' +
+        (k.offen && _gsPersonJetzt() ? '<button type="button" onclick="gsKarteiSichern(this)">' + escHtml(_gsSatz('Jetzt sichern')) + '</button>' : '') + '</div>' +
+      '<div class="gs-kartei">' + k.karten.map(_gsKarteiKarte).join('') + '</div>' +
+      '<div class="gs-kartei-leer" id="gs-kartei-nichts" hidden><p>' + escHtml(_gsSatz('Keine Karte mit diesem Namen.')) + '</p><button type="button" class="gs-kartei-knopf" onclick="_gsKarteiSucheLeeren()">' + escHtml(_gsSatz('Suche leeren')) + '</button></div>';
+  }
+  // Nur neu zeichnen, wenn sich etwas geändert hat oder ein Foto nicht lud (ohne Empfang): sonst laden alle Fotos noch einmal und flackern
+  var sig = html.replace(/data:image\/[^"]+/g, function (x) { return x.length + x.slice(-40); });
+  if (sig !== _gsKarteiSig || !el.querySelector('.gs-kartei,.gs-kartei-leer')) { el.innerHTML = html; _gsKarteiSig = sig; }
+  _gsKarteiSieben();
+}
+function _gsKarteiSieben() {
+  var q = window._gsScanHistQuery || '', n = 0, nichts = document.getElementById('gs-kartei-nichts'), zahl = document.getElementById('gs-kartei-zahl');
+  var alle = document.querySelectorAll('#scan-history-list .gs-kk');
+  alle.forEach(function (k) {
+    k.hidden = !!q && (k.getAttribute('data-such') || '').indexOf(q) < 0;
+    if (!k.hidden) n++;
+  });
+  if (nichts) nichts.hidden = n > 0;
+  if (zahl) zahl.textContent = q ? _gsSatz('{1} von {2} Arten', n, alle.length) : n === 1 ? _gsSatz('1 Art') : _gsSatz('{1} Arten', n);
+}
+function _gsKarteiSucheLeeren() {
+  var f = document.getElementById('scan-history-search');
+  if (f) f.value = '';
+  gsScanHistSetQuery('');
+}
+// Steht die Kartei gerade offen, folgt sie dem Speicher: das Foto ist oben, eine Art kam dazu oder ging.
+function _gsKarteiAuffrischen() {
+  var m = document.getElementById('modal-scan-history-full');
+  if (m && m.style.display !== 'none' && window._gsScanHistAnsicht === 'kartei') _gsKarteiZeichnen();
+}
+window._gsKarteiAuffrischen = _gsKarteiAuffrischen;
+// Eine Art ausserhalb der Liste hat keine Seite: Die Karte öffnet ihren neuesten Scan. Gesucht wird beim Tippen, der Verlauf kann sich geändert haben.
+function gsKarteiScan(key) {
+  var g = _gsKarteiLesen().karten.find(function (x) { return x.key === key; });
+  if (g && g.uid) gsScanHistoryOpen(g.uid);
+}
+// Fotos hochladen, deren Hochladen beim Scannen scheiterte. Nur auf Wunsch: Das Öffnen der Kartei schickt nichts nach draussen.
+async function gsKarteiSichern(knopf) {
+  if (_gsKarteiSichert) return;
+  if (navigator.onLine === false) { gsToast(_gsSatz('Kein Empfang. Die Fotos bleiben auf diesem Gerät.'), 'warning'); return; }
+  _gsKarteiSichert = true;
+  var wer = _gsPersonJetzt(), n = 0, m = 0;
+  if (knopf) { knopf.disabled = true; knopf.textContent = _gsSatz('Wird gesichert …'); }
+  try { do { m = await gsRetryPhotoUploads(); n += m; } while (m >= 8 && !_gsPersonAnders(wer)); } catch (_) {}   // je Durchgang höchstens acht
+  _gsKarteiSichert = false;
+  if (_gsPersonAnders(wer)) return;
+  _gsKarteiSig = '';   // der Knopf ist umbeschriftet: neu zeichnen, auch wenn sich sonst nichts geändert hat
+  _gsKarteiAuffrischen();
+  var rest = _gsKarteiLesen().offen;
+  if (!rest) gsToast(_gsSatz('Alle Fotos sind gesichert.'), 'success');
+  else gsToast(n ? _gsSatz('{1} gesichert, {2} noch offen.', n, rest) : _gsSatz('Das Sichern hat nicht geklappt. Die Fotos bleiben auf diesem Gerät.'), 'warning');
+}
+// Beim Abmelden: weder Karten noch Zuordnungen der vorigen Person (GS_ABMELDEN_ZEICHNER)
+function _gsKarteiLeeren() {
+  _gsKarteiMerk = Object.create(null); _gsKarteiMerkN = -1; _gsKarteiSig = '';
+  window._gsScanHistAnsicht = 'verlauf'; window._gsScanHistQuery = ''; window._gsScanHistFilter = 'all';
+  ['scan-history-list', 'scan-history-stats'].forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; });
+}
+window._gsKarteiLeeren = _gsKarteiLeeren;
+function gsScanHistAnsicht(a) {
+  var m = document.getElementById('modal-scan-history-full'), l = document.getElementById('scan-history-list'), neu = (a === 'kartei') ? 'kartei' : 'verlauf';
+  var bleibt = neu === window._gsScanHistAnsicht && m && m.style.display !== 'none';   // nur aufgefrischt: Die Liste bleibt, wo sie ist
+  window._gsScanHistAnsicht = neu;
+  if (m) m.setAttribute('data-ansicht', window._gsScanHistAnsicht);
+  ['kartei', 'verlauf'].forEach(function (x) {
+    var b = document.getElementById('gs-vf-' + x);
+    if (b) b.setAttribute('aria-pressed', String(window._gsScanHistAnsicht === x));
+  });
+  // Auch wer seine Arten vor dieser Fassung gelernt hat, bekommt ihre Fotos
+  if (window._gsScanHistAnsicht === 'kartei') _gsEigeneFotosNachtragen();
+  renderScanHistFull();
+  if (l && !bleibt) l.scrollTop = 0;
+}
+
+// `ansicht`: 'kartei' oder, ohne Angabe, der Verlauf — Mitteilungen und Kalender meinen den einzelnen Scan.
+function openScanHistoryFull(ansicht) {
   var modal = document.getElementById('modal-scan-history-full');
   if (!modal) return;
   var content = document.getElementById('scan-history-list');
@@ -23106,10 +23315,10 @@ function openScanHistoryFull() {
   // v23.98: Header mit Stats + Suche + Filter dynamisch einfügen wenn fehlt
   if (!document.getElementById('scan-history-header')) {
     var headerHtml =
-      '<div id="scan-history-header" style="position:sticky;top:0;background:var(--card);z-index:5;padding:10px 14px;border-bottom:1px solid var(--border);">' +
-        '<div id="scan-history-stats" style="margin-bottom:8px;"></div>' +
-        '<input type="search" id="scan-history-search" placeholder="' + _t('scan_search_placeholder','🔍 Nach Name oder lateinisch suchen…') + '" oninput="gsScanHistSetQuery(this.value)" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-family:inherit;background:var(--surface2);color:var(--text);box-sizing:border-box;margin-bottom:8px;">' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<div id="scan-history-header">' +
+        '<input type="search" id="scan-history-search" placeholder="' + _t('scan_search_placeholder','🔍 Nach Name oder lateinisch suchen…') + '" oninput="gsScanHistSetQuery(this.value)">' +
+        '<div id="scan-history-stats"></div>' +
+        '<div class="gs-vf-filter">' +
           ['all|' + _t('scan_filter_all','Alle'),'indb|' + _t('scan_filter_indb','✓ in DB'),'unknown|' + _t('scan_filter_unknown','? unbekannt'),'high|' + _t('scan_filter_high','≥85%')].map(function(pair){
             var p = pair.split('|');
             return '<button onclick="gsScanHistSetFilter(\'' + _gsOcStr(p[0]) + '\')" id="scanhist-chip-' + p[0] + '" style="padding:5px 10px;font-size:var(--fs-sm);font-weight:700;border-radius:var(--r-lg);cursor:pointer;font-family:inherit;border:1px solid var(--border);background:var(--card);color:var(--text2);">' + p[1] + '</button>';
@@ -23128,7 +23337,7 @@ function openScanHistoryFull() {
     c.style.borderColor = active ? '#1b5e20' : 'var(--border)';
   });
 
-  renderScanHistFull();
+  gsScanHistAnsicht(ansicht);
 
   _gsEinblenden(modal);
   if (typeof gsHaptic === 'function') gsHaptic('light');
@@ -23517,7 +23726,7 @@ async function gsRetryPhotoUploads(){
     // Verlauf von A im Speicher von B. Wechselt die Person: aufhoeren, nichts schreiben.
     var _wer=_gsPersonJetzt();
     var hist=[]; try{ hist=JSON.parse(localStorage.getItem(SCAN_HISTORY_KEY)||'[]'); }catch(_){ return 0; }
-    var fixed=0;
+    var fixed=0, _oben=[];
     for(var i=0;i<hist.length;i++){
       if(_gsPersonAnders(_wer)) return 0;
       var e=hist[i]; if(!e) continue;
@@ -23529,10 +23738,20 @@ async function gsRetryPhotoUploads(){
       var _k = 'scan-' + (e.ts || '') + '-' + String(e.name || '').slice(0,24);
       try{ url=await gsUploadImage(raw,'scan-images','jpg',_k); }catch(_){ url=null; }
       if(_gsPersonAnders(_wer)) return 0;
-      if(url){ e.photoUrl=url; if(!e.thumb) e.thumb=url; if(e._needsPhotoSync) delete e._needsPhotoSync; fixed++; }
+      if(url){ e.photoUrl=url; if(!e.thumb) e.thumb=url; if(e._needsPhotoSync) delete e._needsPhotoSync; fixed++; _oben.push(e); }
       if(fixed>=8) break;
     }
-    if(fixed){ try{ localStorage.setItem(SCAN_HISTORY_KEY,JSON.stringify(hist)); }catch(_){} }
+    // v33.169: Während des Hochladens kann ein Scan dazugekommen oder einer gelöscht worden sein. Der Stand von vorher machte beides rückgängig.
+    if(fixed){
+      var _jetzt=getScanHistory(); if(!Array.isArray(_jetzt)) _jetzt=[];
+      _oben.forEach(function(x){
+        var z=_jetzt.find(function(h){ return h && (x.id ? h.id===x.id : (h.ts===x.ts && h.name===x.name)); });
+        if(z){ z.photoUrl=x.photoUrl; if(!z.thumb) z.thumb=x.photoUrl; delete z._needsPhotoSync; }
+      });
+      // Nimmt der volle Speicher die Adresse nicht an, ist nichts gesichert: Das Bild bleibt hier, der nächste Versuch schreibt auf denselben Pfad.
+      if(localStorage.setItem(SCAN_HISTORY_KEY,JSON.stringify(_jetzt))===false) return 0;
+      _gsEigeneFotosNachtragen();
+    }
     return fixed;
   }catch(_){ return 0; }
 }
@@ -23543,6 +23762,16 @@ function closeScanHistoryFull() {
   if (modal) _gsAusblenden(modal);
 }
 
+// v33.169: der Verlaufseintrag DIESER Aufnahme, über ihre Kennung. „Der neueste, gleicher Name, keine Minute alt“ verfehlte ihn bei
+// langsamem Netz, nach einer Umbenennung und bei jedem ohne Empfang gemachten Scan: Das Foto lag oben, und niemand fand es wieder.
+function _gsVerlaufStelle(hist, r) {
+  if (!Array.isArray(hist) || !r) return -1;
+  if (r._scanId) return hist.findIndex(function (h) { return h && h.id === r._scanId; });
+  return (hist[0] && hist[0].name === r.name && Date.now() - (hist[0].ts || 0) < 60000) ? 0 : -1;
+}
+// v33.169: Zeigt `_gsLastScanB64` DIESEN Scan? Lehnte der Server die Zeile eines Scans ab, ging sie später noch einmal hinaus, mit dem Foto
+// des inzwischen neuesten: In der Cloud stand dann eine andere Pflanze unter seinem Namen.
+function _gsFotoVon(r) { return (r._fotoNr || '') === (window._gsLastScanFotoNr || ''); }
 // v23.86: Scan zu Supabase persistieren — Bild + Metadata für DB-Wachstum
 // 1) Foto zu scan-images Storage
 // 2) Eintrag zu user_scans
@@ -23564,7 +23793,7 @@ async function gsScanPersistToCloud(r) {
     // dafuer; genau deshalb liegt die Warteschlange dort und nicht im
     // localStorage.
     try {
-      if (window._gsLastScanB64 && !r._photoB64) {
+      if (window._gsLastScanB64 && !r._photoB64 && !r._fotoUrl && _gsFotoVon(r)) {   // v33.169
         r._photoB64 = window._gsLastScanB64;
         r._photoMt  = window._gsLastScanMt || 'image/jpeg';
       }
@@ -23586,11 +23815,11 @@ async function gsScanPersistToCloud(r) {
   var _weg = function(){ return _gsPersonAnders(uid); };
   try {
     // Foto zu Storage hochladen (falls vorhanden)
-    var photoUrl = null;
+    var photoUrl = _gsSichereAdresse(r._fotoUrl) || null;   // v33.169: beim ersten Versuch schon oben, nur die Zeile fehlte
     // v31.06: Zuerst das Foto, das MIT diesem Scan eingereiht wurde (Offline-Flush),
     // erst danach die globale Variable (Live-Pfad, direkt nach dem Scannen).
     // Vorher stand hier nur die globale — siehe Kommentar im Offline-Zweig oben.
-    var _scanB64 = (r && r._photoB64) ? r._photoB64 : window._gsLastScanB64;
+    var _scanB64 = photoUrl ? null : r._photoB64 ? r._photoB64 : _gsFotoVon(r) ? window._gsLastScanB64 : null;
     // Stabiler Schluessel pro Scan: eine Wiederholung nach Timeout schreibt damit
     // auf denselben Storage-Pfad statt eine verwaiste zweite Datei anzulegen.
     var _photoKey = null;
@@ -23608,20 +23837,25 @@ async function gsScanPersistToCloud(r) {
     // v24.11: photoUrl zurück in die lokale Scan-History schreiben damit Detail-View
     // das volle Bild zeigen kann (nicht nur das kleine Thumbnail)
     if (photoUrl) {
+      r._fotoUrl = photoUrl;
       try {
         var hist = JSON.parse(localStorage.getItem(SCAN_HISTORY_KEY) || '[]');
-        if (hist.length && hist[0] && hist[0].name === r.name && (Date.now() - (hist[0].ts||0) < 60000)) {
-          hist[0].photoUrl = photoUrl;
-          if (hist[0]._needsPhotoSync) delete hist[0]._needsPhotoSync;
+        var _hs = _gsVerlaufStelle(hist, r);   // v33.169
+        if (_hs >= 0) {
+          hist[_hs].photoUrl = photoUrl;
+          if (hist[_hs]._needsPhotoSync) delete hist[_hs]._needsPhotoSync;
           localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(hist));
         }
       } catch(_){}
+      _gsEigeneFotosNachtragen({ id: r._scanId, url: photoUrl });   // v33.169: die Adresse kommt auch in den Eintrag der Art
+      _gsKarteiAuffrischen();
     } else if (_scanB64) {
       // v30.10: Upload fehlgeschlagen — Foto bleibt lokal (Medium 480px), Eintrag fuer spaeteren Re-Sync markieren (gsRetryPhotoUploads / Galerie-Sync)
       try {
         var histF = JSON.parse(localStorage.getItem(SCAN_HISTORY_KEY) || '[]');
-        if (histF.length && histF[0] && histF[0].name === r.name && (Date.now() - (histF[0].ts||0) < 60000)) {
-          histF[0]._needsPhotoSync = true;
+        var _hf = _gsVerlaufStelle(histF, r);   // v33.169
+        if (_hf >= 0) {
+          histF[_hf]._needsPhotoSync = true;
           localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(histF));
         }
       } catch(_){}
@@ -23744,6 +23978,15 @@ function _gsBumpScanCatAch(hist, newCat){
     if (n > 0) gsAchBump(metric, n, true); // isSet = distinct-Arten dieser Metrik (idempotent, kein Re-Scan-Doppelzählen)
   } catch(_){}
 }
+// v33.169: höchstens `max` Bilder im Verlauf. Zuerst gehen die ältesten, die schon im eigenen Speicher liegen. Bis hier entschied nur das Alter:
+// Ein Foto, das es nur auf diesem Gerät gab, verschwand, während gesicherte blieben. Geht doch eines, merkt es sein Eintrag, und die Karte sagt es.
+function _gsVerlaufFotosKuerzen(hist, max) {
+  var mit = hist.filter(function (h) { return h && h.photo; }).reverse(), oben = function (h) { return !!_gsSichereAdresse(h.photoUrl); };
+  mit.filter(oben).concat(mit.filter(function (h) { return !oben(h); })).slice(0, Math.max(0, mit.length - max)).forEach(function (h) {
+    delete h.photo;
+    if (!oben(h)) h._needsPhotoSync = true;
+  });
+}
 function gsAddScanHistory(item) {
   if (!item) return;
   // v29.21 SET-03: Datenschutz-Opt-out respektieren — wenn 'Scan-Verlauf speichern' AUS ist, nichts merken.
@@ -23769,17 +24012,15 @@ function gsAddScanHistory(item) {
   if (hist.length > 200) hist = hist.slice(0, 200);
   // v29.80: Scan-Foto (photo) nur auf den 24 jüngsten Einträgen behalten (Quota-Schutz HL#10) —
   // ältere behalten Metadaten + 64px-thumb, verlieren nur das grössere photo.
-  var _pk = 0;
-  for (var _pi = 0; _pi < hist.length; _pi++) {
-    if (hist[_pi] && hist[_pi].photo) {
-      if (_pk < 24) _pk++; else { try { delete hist[_pi].photo; } catch(_){ hist[_pi].photo = ''; } }
-    }
-  }
+  _gsVerlaufFotosKuerzen(hist, 24);   // v33.169
   // Quota-safe: schlägt das Speichern fehl (Fotos zu gross), erst Fotos abwerfen + Metadaten retten.
   var _saved = false;
   try { _saved = (gsStore.set(SCAN_HISTORY_KEY, JSON.stringify(hist)) !== false); } catch(e){ _saved = false; }
   if (!_saved) {
-    try { for (var _qi = 0; _qi < hist.length; _qi++){ if (hist[_qi]) delete hist[_qi].photo; } gsStore.set(SCAN_HISTORY_KEY, JSON.stringify(hist)); } catch(_){}
+    try {
+      _gsVerlaufFotosKuerzen(hist, hist.filter(function (h) { return h && h.photo && !_gsSichereAdresse(h.photoUrl); }).length);   // v33.169: erst die gesicherten …
+      if (gsStore.set(SCAN_HISTORY_KEY, JSON.stringify(hist)) === false) { _gsVerlaufFotosKuerzen(hist, 0); gsStore.set(SCAN_HISTORY_KEY, JSON.stringify(hist)); }   // … dann alle
+    } catch(_){}
   }
   if (typeof updateScanHistoryBadge === 'function') updateScanHistoryBadge();
   try { if (typeof gsCollectionsAutoVacuumDebounced === 'function') gsCollectionsAutoVacuumDebounced(); } catch(_){} // v30.43: gescannte Art → Auto-Sammlung
@@ -24012,6 +24253,32 @@ function _gsWikiTextArt(lat) {
   return { art: unter ? 'unterart' : 'art', binom: w[0] + ' ' + w[1] };
 }
 window._gsWikiTextArt = _gsWikiTextArt;
+// v33.169 — zeigt das Bild dieses Artikels DIESE Art? Wikipedia leitet kleine Arten oft auf den Artikel der Gattung um, und dessen Bild zeigt
+// eine andere Art. Bis hier zählte jedes Bild. Jetzt zählt es, wenn (1) der Titel das Binomen ist, (2) nur die Gattung wechselte (Sansevieria →
+// Dracaena trifasciata; Endungen und alte Schreibweisen wie silvatica/sylvatica gelten gleich) oder (3) der erste Satz das Binomen erklärt, also vor
+// „is“ nennt („The tomato (…), Solanum lycopersicum, is a plant“; „Mushroom poisoning is …“ nennt den Knollenblätterpilz erst danach). Nennt der Artikel einer Gattung oder einer anderen Art unseren Namen nur nebenbei, etwa als Verwechslung, gilt sein Bild nicht.
+function _gsWikiBildPasst(info, d) {
+  if (!info || !info.bild || !d || d.type === 'disambiguation') return false;
+  var n = function (x) { return String(x == null ? '' : x).normalize('NFC').replace(/<[^>]*>/g, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); };
+  var bin = n(info.bin), b = bin.split(' '), titel = n(info.titel).replace(/\s*\([^)]*\)$/, ''), w = titel.split(' ');
+  if (!titel) return false;
+  if (titel === bin) return true;
+  if (b.length !== 2 || !/^\p{L}[\p{L}-]+$/u.test(b[1])) return false;   // „Mentha ×“, „Amanita sp.“, nur eine Gattung
+  var stamm = function (x) {
+    var s = x.replace(/y/g, 'i').replace(/ii\b/g, 'i').replace(/[ao]e/g, 'e'), k = s.replace(/(?:us|um|is|a|e)$/, '');
+    return k.length > 2 ? k : s;
+  };
+  if (w.length === 2) {
+    if (stamm(w[1]) === stamm(b[1])) return true;
+    // ein anderes Binomen: dieselbe Gattung, kursiv gesetzt (so schreibt Wikipedia Artnamen) oder in unserer Liste
+    if (w[0] === b[0] || /^(?:<[^>]*>)*<i>/i.test(String(d.displaytitle || '')) || DB.some(function (x) { return x && _gsNormLat(x.lat || '') === titel; })) return false;
+  }
+  var text = n(d.extract), ganz = new RegExp('(^|[^\\p{L}-])' + bin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}-])', 'u');
+  if (titel !== b[0]) return ganz.test(text.split(/\s(?:is|are|was|were|ist|sind|wird|est|sont|è|sono|es|son)\s/)[0].slice(0, 400));
+  return ganz.test(text) && /\b(?:monotypic|monospecific|(?:single|only|sole|one) (?:known |living |extant |accepted )?(?:species|member))\b/.test(text) &&
+    !/\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|several|many|some|dozens|hundreds|other) (?:[a-z-]+ ){0,3}species\b/.test(text);
+}
+window._gsWikiBildPasst = _gsWikiBildPasst;
 function _gsWikiAuswerten(d, name) {
   var src = (d && d.thumbnail && typeof d.thumbnail.source === 'string') ? d.thumbnail.source.replace(/\/\d+px-/, '/400px-') : null;
   if (src && src.indexOf('https://upload.wikimedia.org/') !== 0) src = null;
@@ -24033,6 +24300,7 @@ function _gsWikiAuswerten(d, name) {
     info.text = t;
     info.zustand = t ? 'text' : 'ohne_text';
   }
+  if (!_gsWikiBildPasst(info, d)) info.bild = null;   // v33.169: lieber kein Bild als das einer anderen Art
   return info;
 }
 // Eine Anfrage je Binomen, geteilt, solange sie laeuft. Merkt nichts — das tut jeder Aufrufer fuer SEINEN Schluessel.
@@ -27619,6 +27887,7 @@ function _gsArtenListeNeu() {
   try { _gsLinaScanMerkEintrag = null; } catch (_) {}   // v33.122: Verwechslungen und Lesart je Scan rechnen mit der Liste
   try { _gsPilzSchluesselMemo = null; } catch (_) {}   // v33.122 (Nachtrag): die Binomen der Pilze für „ein Pilz ist kein Doppelgänger einer Pflanze“
   try { _gsRezWarnMemo = null; } catch (_) {}   // v33.123: die Angaben der Liste je Pflanze eines Rezepts
+  try { _gsKarteiMerk = Object.create(null); _gsKarteiMerkN = -1; setTimeout(_gsKarteiAuffrischen, 0); } catch (_) {}   // v33.169: welche Art ein Scan meint
 }
 // S1 (08.12.2026): Felder, die eine KI ueber eine Art SCHRIEB (nicht auf dem Foto sah). Bei einer eigenen Art stehen sie in
 // `ki_alt` und nur zugeklappt im Detail — nie als Angabe der Liste (Suche, Filter „Heilpflanze“, Offline-Chat, Lichtmesser).
@@ -27831,6 +28100,136 @@ function _gsEigeneArtZu(name, lat) {
   return null;
 }
 window._gsEigeneArtZu = _gsEigeneArtZu;
+
+// ── v33.169 · Das eigene Foto zur Art ──────────────────────────────────────────────────────────────────────────────
+// Der Scan-Verlauf hält ein Foto auf Zeit: 200 Scans, das Bild selbst nur bei 24. Eine neu gelernte Art bleibt länger. Ihr Eintrag
+// merkt sich darum die Kennung des Scans (`scan_id`) und, sobald das Foto im eigenen Speicher liegt, dessen ADRESSE (`foto`). Nie das
+// Bild selbst: Der eine Speicher reist im Abgleich mit, und beide teilen sich die fünf Megabyte des Geräts.
+function _gsSichereAdresse(u) { return /^https:/i.test(String(u || '')) ? _gsFremdBild(u) : ''; }
+function _gsLokalesBild(u) { return /^data:image\//i.test(String(u || '')) ? _gsFremdBild(u) : ''; }
+// Zeigt ein Fund (Name, Latein) DIESE Art? Zwei Binomen entscheiden, fehlt eines, nur derselbe Name. Ein anderes Binomen unter demselben
+// Namen zählt nur, wenn die Liste den Fund selbst hierher stellt (Matricaria recutita ist die Echte Kamille). Im Zweifel kein Foto.
+function _gsFundFilter(sp) {
+  var klein = function (x) { return _gsArtEingangName(x || '').toLowerCase().trim(); };
+  var lat = _gsNormLat(sp.lat || ''), namen = Object.create(null);
+  [sp].concat(_gsArtGruppe(sp, sp.lat)).forEach(function (x) { var n = klein(x && x.name); if (n) namen[n] = 1; });
+  return function (name, fundLat) {
+    var l = _gsNormLat(fundLat || ''), gleich = namen[klein(name)] === 1;
+    if (lat.indexOf(' ') < 0 || l.indexOf(' ') < 0) return gleich;
+    if (l === lat) return !(_gsHatQualifier(sp) && _gsHatQualifier({ lat: fundLat })) || _gsNormLatVoll(fundLat) === _gsNormLatVoll(sp.lat);   // zwei verschiedene Unterarten
+    if (!gleich || sp._eigen) return false;
+    var z = _gsVerlaufArt({ name: name, lat: fundLat });
+    return !!z && _gsNormLat(z.lat) === lat;
+  };
+}
+// Die gespeicherten Einträge DIESER Person, roh (nur dort stehen scan_id und foto) — dazu, was der volle Gerätespeicher ablehnte.
+function _gsEigeneAblagen() {
+  var wer = _gsPersonJetzt(), aus = [];
+  if (!wer) return aus;
+  GS_EIGENE_ARTEN.forEach(function (ab) {
+    var l = null;
+    try { l = JSON.parse(localStorage.getItem(ab.key) || 'null'); } catch (_) {}
+    if (Array.isArray(l)) aus.push({ key: ab.key, liste: l, mein: l.filter(function (x) { return x && typeof x === 'object' && (ab.quelle !== 'ki' || x.uid === wer); }) });
+  });
+  aus.push({ key: '', liste: [], mein: _gsEigeneSitzung.filter(function (s) { return s.wer === wer; }).map(function (s) { return s.roh; }) });
+  return aus;
+}
+function _gsAblageSchreiben(a) {
+  if (!a.key || localStorage.setItem(a.key, JSON.stringify(a.liste)) === false) return false;
+  try { if (a.key === 'gs_confirmed_species' && window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {}
+  return true;
+}
+// Wessen Foto ist das? Je Adresse der Eintrag im Verlauf, der es entscheidet. Hat die Person den Scan anders benannt, gilt ihr Wort, auch wenn
+// dieselbe Aufnahme aus der Cloud noch einmal unter dem alten Namen dasteht (dort fehlen Kennung und Änderung).
+function _gsFotoWort(verlauf) {
+  var m = Object.create(null);
+  verlauf.forEach(function (h) {
+    var u = h && (h.id || h.geaendert) ? _gsSichereAdresse(h.photoUrl) : '';
+    if (u && (!m[u] || (h.geaendert && !m[u].geaendert))) m[u] = h;
+  });
+  return m;
+}
+// Der Abgleich Eintrag ↔ Verlauf, beliebig oft gefahrlos: trägt die Adresse nach, sobald es eine gibt, und nimmt sie weg, wenn die Person
+// den Scan inzwischen anders benannt hat — dann zeigt das Foto eine andere Art. `frisch` ({id, url}): das Foto, das eben oben ankam; dann geht es
+// nur um den Eintrag dieses Scans. Vor dem ersten Abgleich geschieht nichts: Ein hier geänderter Eintrag käme zurück, obwohl ein anderes Gerät ihn
+// gelöscht hat. Bis dahin entscheidet der Verlauf, was auf der Karte steht (_gsArtEigeneFotos).
+function _gsEigeneFotosNachtragen(frisch) {
+  var neu = 0;
+  if (window._gsInitialSyncDone !== true) return 0;
+  if (frisch && (!frisch.id || (typeof userPrefs !== 'undefined' && userPrefs && userPrefs.scanHistory === false))) return 0;   // „Scan-Verlauf speichern“ aus: nichts merken
+  try {
+    var ablagen = _gsEigeneAblagen(), verlauf = getScanHistory();
+    if (!ablagen.some(function (a) { return a.mein.length; })) return 0;
+    if (!Array.isArray(verlauf)) verlauf = [];
+    var oben = verlauf.map(function (h) { return { h: h, url: h ? _gsSichereAdresse(h.photoUrl) : '' }; }).filter(function (o) { return o.url; });
+    var wort = _gsFotoWort(verlauf);
+    ablagen.forEach(function (a) {
+      var g = 0;
+      a.mein.forEach(function (x) {
+        if (frisch && x.scan_id !== frisch.id) return;
+        var passt = null, zeigt = function (h) { passt = passt || _gsFundFilter({ name: x.name, lat: x.lat }); return passt(h.name, h.latin); };
+        var fremd = function (u) { return !!wort[u] && !zeigt(wort[u]); };
+        if (x.foto && fremd(x.foto)) { delete x.foto; g++; }
+        if (x.foto) return;
+        var von = x.scan_id ? verlauf.find(function (h) { return h && h.id === x.scan_id; }) : null, url = '', o;
+        if (x.scan_id && (!von || zeigt(von))) url = _gsSichereAdresse((von && von.photoUrl) || (frisch && frisch.id === x.scan_id && frisch.url));
+        if (!url && (o = oben.find(function (o) { return zeigt(o.h) && !fremd(o.url); }))) url = o.url;
+        if (url) { x.foto = url; g++; }
+      });
+      if (g) { neu += g; _gsAblageSchreiben(a); }
+    });
+  } catch (_) {}
+  return neu;
+}
+window._gsEigeneFotosNachtragen = _gsEigeneFotosNachtragen;
+// Wer einen Scan löscht, löscht sein Foto auch auf der Karte (`scan` null: alle) — sonst stünde dort weiter, was „gelöscht“ hiess.
+function _gsEigeneFotosVergessen(scan) {
+  try {
+    if (scan === undefined) return;
+    var url = scan ? _gsSichereAdresse(scan.photoUrl) : '';
+    _gsEigeneAblagen().forEach(function (a) {
+      var g = 0;
+      a.mein.forEach(function (x) {
+        if (x.foto && (!scan || (url ? x.foto === url : !!scan.id && x.scan_id === scan.id))) { delete x.foto; g++; }
+      });
+      if (g) _gsAblageSchreiben(a);
+    });
+  } catch (_) {}
+}
+window._gsEigeneFotosVergessen = _gsEigeneFotosVergessen;
+// Die eigenen Aufnahmen einer Art, die neueste zuerst: [{src, ts, conf, id, gesichert, lokal}]. `src` ist die Adresse im eigenen Speicher
+// oder, solange es keine gibt, das Bild auf diesem Gerät (`gesichert` false) — nie das 64-Pixel-Vorschaubild.
+function _gsArtEigeneFotos(sp, max) {
+  var aus = [], da = Object.create(null);
+  try {
+    if (!sp || (!sp.name && !sp.lat)) return [];
+    var passt = _gsFundFilter(sp), verlauf = getScanHistory();
+    verlauf = Array.isArray(verlauf) ? verlauf : [];
+    var wort = _gsFotoWort(verlauf), fremd = function (u) { return !!u && !!wort[u] && !passt(wort[u].name, wort[u].latin); };   // der Scan heisst inzwischen anders
+    var nimm = function (url, lokal, ts, conf, id) {
+      var src = url || lokal;
+      if (!src || da[src] || (id && da['#' + id])) return;
+      da[src] = 1; if (id) da['#' + id] = 1;
+      aus.push({ src: src, ts: ts, conf: conf, id: id || '', gesichert: !!url, lokal: lokal });
+    };
+    verlauf.forEach(function (h) {
+      if (!h || !(h.photoUrl || h.photo)) return;
+      var url = _gsSichereAdresse(h.photoUrl);
+      if (!fremd(url) && passt(h.name, h.latin)) nimm(url, _gsLokalesBild(h.photo), _gsScanZeit(h), _gsScanKonfidenz(h), h.id);
+    });
+    _gsEigeneAblagen().forEach(function (a) {
+      a.mein.forEach(function (x) {
+        var url = _gsSichereAdresse(x.foto);
+        if (url && !fremd(url) && passt(x.name, x.lat)) nimm(url, '', _gsScanZeit({ timestamp: x.scannedAt }), _gsScanKonfidenz(x.sourceScan), x.scan_id);
+      });
+    });
+    aus.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  } catch (_) {}
+  return max > 0 ? aus.slice(0, max) : aus;
+}
+window._gsArtEigeneFotos = _gsArtEigeneFotos;
+function _gsArtEigenesFoto(sp) { var f = _gsArtEigeneFotos(sp, 1)[0]; return f ? f.src : ''; }
+window._gsArtEigenesFoto = _gsArtEigenesFoto;
 
 // ── S1 (08.12.2026): Belege einer EIGENEN Art ────────────────────────────────────────────────────────────────────────
 // Das Detail einer Art, die du gescannt hast, zeigt statt einer Beschreibung, was sie BELEGT — und woher:
@@ -38384,7 +38783,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
     if (window._gsRescanMode) gsRescanEnde();
   } catch(_){}
   // v23.86: Bild für Cloud-Persist merken (gsScanPersistToCloud nach Identifikation)
-  try { window._gsLastScanB64 = b64 || null; window._gsLastScanMt = mt || 'image/jpeg'; } catch(_){}
+  try { window._gsLastScanB64 = b64 || null; window._gsLastScanMt = mt || 'image/jpeg'; window._gsLastScanFotoNr = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); } catch(_){}   // v33.169: zu welchem Scan es gehört
   // v33.16: und ALLE Fotos dieses Scans, neuestes zuerst — der naechste
   // „Zweites/Drittes Foto"-Weg nimmt sie mit (Deckel GS_SCAN_FOTOS_MAX).
   try {
@@ -38996,14 +39395,17 @@ async function gsAutoEnrichNewSpecies(r){
     eintrag.uid = _wer || null;    // S2: der Eintrag gehoert dem Konto, das gescannt hat (Brett e3ad)
 
     // In User-DB speichern — der Rueckgabewert sagt, ob es geklappt hat (setItem wirft nie, §3.5)
-    userDb.unshift(eintrag);
+    // v33.169: mit der Kennung des Scans, ueber sie findet der Eintrag sein Foto. Nur in der Ablage — was unten zum Server geht, bleibt gleich.
+    var _ablage = r._scanId ? Object.assign({}, eintrag, { scan_id: String(r._scanId) }) : eintrag;
+    userDb.unshift(_ablage);
     if (userDb.length > 500) userDb = userDb.slice(0, 500);
     var _gespeichert = localStorage.setItem(USER_KEY, JSON.stringify(userDb)) !== false;
 
     // In die Artenliste ueber DENSELBEN Weg wie beim Start (S2) — ein zweiter Weg daneben waere ein zweiter Zustand (v33.48).
     // Ging das Speichern daneben, steht die Art bis zum Neuladen in der Liste, und der Satz unten sagt das.
-    if (!_gespeichert) _gsEigeneArtMerken(eintrag, 'ki');
+    if (!_gespeichert) _gsEigeneArtMerken(_ablage, 'ki');
     gsEigeneArtenLaden('neu');
+    _gsEigeneFotosNachtragen();   // v33.169: war das Foto schneller oben, steht seine Adresse schon im Verlauf
     var _sichtbar = _gsEigeneArtZu(eintrag.name, eintrag.lat);   // F5: nur was der Lader wirklich aufnahm, steht in der Liste
     // Stats aktualisieren — v29.08: war updateStats (Phantom, HL#9)
     try { if (typeof gsUpdateMoreStats === 'function') gsUpdateMoreStats(); } catch(_){}
@@ -39078,12 +39480,18 @@ function _gsEigeneArtHinweis(sp, gespeichert) {
     var vorher = body.querySelector('.gs-eigene-art-hinweis'); if (vorher) vorher.remove();
     var info = document.createElement('div');
     info.className = 'gs-eigene-art-hinweis';
-    info.style.cssText = 'margin:8px 0;padding:10px 12px;background:linear-gradient(135deg,#fffbe6,#fff4c7);border:1px solid rgba(212,175,55,.4);border-radius:var(--r-md);font-size:var(--fs-sm);color:#6b5400;font-weight:700;';
-    info.innerHTML = '📒 ' + escHtml(gespeichert ? _gsSatz('In deiner Artenliste gespeichert:') : _gsSatz('Bis zum Neuladen in deiner Artenliste:')) +
-      ' <b>' + escHtml(sp.name) + '</b> — ' + escHtml(_gsSatz('nicht geprüft.')) +
-      ' <button type="button" class="gs-eigene-art-oeffnen" onclick="openDetail(\'' + _gsOcStr(sp.id) + '\')" style="margin-left:4px;padding:4px 10px;background:#fff;color:#6b5400;border:1px solid rgba(107,84,0,.45);border-radius:var(--r-sm);font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">' +
-      escHtml(_gsSatz('📒 Steckbrief öffnen')) + '</button>';
-    body.insertBefore(info, body.firstChild);
+    // v33.169: eine kleine Karteikarte mit dem Foto DIESER Aufnahme — nur, wenn das Ergebnis auf dem Bildschirm noch diese Art nennt
+    var b = String(window._gsLastScanB64 || ''), lr = (typeof _lastScanResult !== 'undefined') ? _lastScanResult : null, foto = '';
+    if (b && lr && _gsFundFilter(sp)(lr.name, lr.latin)) foto = _gsFremdBild(/^data:/.test(b) ? b : 'data:' + (window._gsLastScanMt || 'image/jpeg') + ';base64,' + b);
+    info.innerHTML = '<span class="gs-ek-bild">' + (foto ? '<img src="' + foto + '" alt="' + escHtml(_gsSatz('Dein Foto')) + '">' : '<span aria-hidden="true">' + escHtml(getEmoji(sp)) + '</span>') + '</span>' +
+      '<div class="gs-ek-text"><div class="gs-ek-titel"><span>' + escHtml(_gsSatz('In deiner Kartei:')) + '</span> <b>' + escHtml(sp.name) + '</b></div>' +
+      '<div class="gs-ek-satz">' + escHtml(gespeichert ? _gsSatz('In deiner Artenliste gespeichert:') : _gsSatz('Bis zum Neuladen in deiner Artenliste:')) +
+      ' ' + escHtml(sp.name) + ' — ' + escHtml(_gsSatz('nicht geprüft.')) + '</div></div>' +
+      '<button type="button" class="gs-eigene-art-oeffnen" onclick="openDetail(\'' + _gsOcStr(sp.id) + '\')">' + escHtml(_gsSatz('📒 Steckbrief öffnen')) + '</button>';
+    // Eine Warnung steht nie tiefer wegen dieser Karte: nach der Prüfung, sonst vorn wie bisher
+    var platz = body.querySelector('[data-sr2-eigen]'), pruef = body.querySelector('.sr2-pruef');
+    if (platz) { platz.hidden = false; platz.appendChild(info); }
+    else body.insertBefore(info, pruef ? pruef.nextSibling : body.firstChild);
   } catch (_) {}
 }
 window._gsEigeneArtHinweis = _gsEigeneArtHinweis;
@@ -39123,6 +39531,7 @@ function gsSaveConfirmedScan(r) {
   newSpecies.isUserScan = true;
   newSpecies.inMainDB = !!already;
   newSpecies._unverified = true;
+  if (r._scanId) newSpecies.scan_id = String(r._scanId);   // v33.169: ueber die Kennung findet der Eintrag sein Foto
 
   confirmed.unshift(newSpecies);
   if (confirmed.length > 100) confirmed = confirmed.slice(0, 100);
@@ -39135,6 +39544,7 @@ function gsSaveConfirmedScan(r) {
   // Ging das Speichern daneben, steht sie bis zum Neuladen in der Liste (wie bisher).
   if (!_gespeichert) _gsEigeneArtMerken(newSpecies, 'scan');
   gsEigeneArtenLaden('neu');
+  _gsEigeneFotosNachtragen();   // v33.169
   // Lesefund F7 der dritten Linse (08.12.2026): legte der Scan eine EIGENE Art an (die Liste kennt sie nicht), sagt das Ergebnis
   // dasselbe wie unter 95 %: Hinweis mit dem Weg zum Steckbrief, und der Satz „nicht geprüft“ — vorher nur „gespeichert!“.
   var _eigenNeu = already ? null : _gsEigeneArtZu(newSpecies.name, newSpecies.lat);
@@ -39733,6 +40143,7 @@ function _gsScanVerlaufAendern(r) {
   if (!_gsVerlaufEintragUmbenennen(hist[i], r)) return false;
   var ok = false;
   try { ok = (gsStore.set(SCAN_HISTORY_KEY, JSON.stringify(hist)) !== false); } catch (e) { ok = false; }
+  if (ok) _gsEigeneFotosNachtragen();   // v33.169: Heisst der Scan jetzt anders, zeigt sein Foto eine andere Art
   try { if (ok && typeof gsCollectionsAutoVacuumDebounced === 'function') gsCollectionsAutoVacuumDebounced(); } catch (_) {}
   return ok;
 }
@@ -41603,8 +42014,10 @@ function showScanResult(r, opts){
   // Offline-Queue legen, sonst wird der fehlgeschlagene user_scans-Insert NIE retried (Scan blieb nur lokal).
   try {
     if (!_erneut && typeof gsScanPersistToCloud === 'function') {
+      r._fotoNr = window._gsLastScanFotoNr || '';
+      var _fb = window._gsLastScanB64, _fm = window._gsLastScanMt;   // v33.169: bis die Antwort da ist, läuft vielleicht schon der nächste Scan
       Promise.resolve(gsScanPersistToCloud(r)).then(function(ok){
-        if (ok === false && typeof window.gsQueueOffline === 'function') { try { window.gsQueueOffline('scan', r); } catch(_){} }
+        if (ok === false && typeof window.gsQueueOffline === 'function') { try { if (_fb && !r._photoB64 && !r._fotoUrl) { r._photoB64 = _fb; r._photoMt = _fm || 'image/jpeg'; } window.gsQueueOffline('scan', r); } catch(_){} }
       }).catch(function(){});
     }
   } catch(_){}
@@ -43776,6 +44189,10 @@ async function gsLoadCloudScans(_nebenZiel) {
         if (e.warning && !seen[k].warning) seen[k].warning = e.warning;
         // K-STUFE 2: „giftig“ ohne Stufe kennt user_scans nicht (nur eine Zahl) — das Merkmal bleibt auf dem Gerät
         if (e.toxic === true && !seen[k].toxic) seen[k].toxic = true;
+        // v33.169: das Foto dieses Geräts. War sein Hochladen gescheitert, warf dieser Abgleich hier das einzige Bild weg.
+        if (e.id && !seen[k].id) seen[k].id = e.id;
+        if (e.photoUrl && !seen[k].photoUrl) seen[k].photoUrl = e.photoUrl;
+        if (!seen[k].photoUrl) { if (e.photo && !seen[k].photo) seen[k].photo = e.photo; if (e._needsPhotoSync) seen[k]._needsPhotoSync = true; }
         return;
       }
       seen[k] = e;
@@ -43808,7 +44225,9 @@ window.gsLoadCloudScans = gsLoadCloudScans;
 // reiche openScanHistoryFull (Stats/Suche/Filter/Detail + ☁️-Sync) ersetzt.
 // Bleibt als Alias, damit alle Alt-Aufrufer (Hauptmenü etc.) eine View teilen.
 function openScanHistory() {
-  if (typeof openScanHistoryFull === 'function') return openScanHistoryFull();
+  // v33.169: Steht das Fenster offen, bleibt seine Ansicht. Wer aus der Kartei heraus einen Scan löscht oder berichtigt, kommt zur Kartei zurück.
+  var m = document.getElementById('modal-scan-history-full');
+  if (typeof openScanHistoryFull === 'function') return openScanHistoryFull(m && m.style.display !== 'none' ? window._gsScanHistAnsicht : 'verlauf');
 }
 
 // v24.05: Manueller Sync der Scan-History aus user_scans-Cloud
@@ -44001,6 +44420,7 @@ window.gsScanHistoryReportWrong = async function(idx) {
     if (_h2[_i2] && _h2[_i2].name === e.name && e.name.toLowerCase() !== correctName.trim().toLowerCase()) {
       var _n2 = _gsScanNeueArt({ name: _h2[_i2].ki_name || e.name, category: e.category }, { name: correctName.trim() }, 'korrektur');
       if (_gsVerlaufEintragUmbenennen(_h2[_i2], _n2) && localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(_h2)) !== false) {
+        _gsEigeneFotosNachtragen();   // v33.169
         try { if (typeof openScanHistory === 'function') { var _lm = document.getElementById('scan-history-modal'); if (_lm && _lm.style.display !== 'none') openScanHistory(); } } catch (_) {}
         try { openScanHistoryDetail(_i2); } catch (_) {}
       }
@@ -44025,8 +44445,9 @@ window.gsScanHistoryDelete = async function(idx) {
   if (!(await gsConfirmModal('Diesen Scan aus der History entfernen?\n(Die Cloud-Kopie bleibt erhalten.)'))) return;
   try {
     var hist = getScanHistory();
-    hist.splice(idx, 1);
+    var _fort = hist.splice(idx, 1)[0];
     localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(hist));
+    _gsEigeneFotosVergessen(_fort);   // v33.169
     closeScanDetail();
     if (typeof openScanHistory === 'function') openScanHistory();
     if (typeof updateScanHistoryBadge === 'function') updateScanHistoryBadge();
@@ -66448,6 +66869,7 @@ const MENU_ITEMS = [
   {label:'❄️ Frost-Warnung', sub:'Automatisch für deinen Ort', action:"if(typeof gsCheckFrostWarning==='function')gsCheckFrostWarning();menuNav('garden')", tags:['frost','warnung','kälte','temperatur','schutz','vorhersage']},
   // v31.48: sprang auf „Meine Pflanzen" und tippte auf #tab-scans — den Reiter
   // gibt es dort nicht. Die Historie ist ein eigenes Fenster.
+  {label:'📇 Kartei', sub:'Deine gescannten Arten mit Foto', action:"openScanHistoryFull('kartei')", tags:['kartei','meine arten','neue arten','gelernt','steckbrief','herbarium']},
   {label:'📜 Scan-Historie', sub:'Deine letzten Scans', action:"openScanHistory()", tags:['historie','verlauf','letzte scans','history','archiv']},
   {label:'🧠 Tages-Quiz', sub:'Eine Frage pro Tag', action:"openDailyQuiz()", tags:['quiz','lernen','täglich','daily','challenge','wissen','punkte']},
   {label:'💬 Feedback & Ideen', sub:'Uns helfen GreenScan zu verbessern', action:"menuNav('more')", tags:['feedback','idee','vorschlag','bug','melden','verbesserung','hilfe']},
@@ -100405,7 +100827,7 @@ function _gsAbmeldenFelder(){
 // von A (geschrieben nur von savePlantsToStorage und 200 ms nach dem Start). Wer eine Zahl aus
 // Kontodaten in die Leiste oder auf die Startseite schreibt, traegt ihren Zeichner hier ein.
 // #360 (N5): dazu der Spiegel der Push-Schalter — gs_push_settings geht beim Abmelden, der Schalter blieb auf der Wahl von A.
-var GS_ABMELDEN_ZEICHNER = ['updatePlantStat', 'gsUpdateGardenBadge', '_gsPushSettingsSpiegeln'];
+var GS_ABMELDEN_ZEICHNER = ['updatePlantStat', 'gsUpdateGardenBadge', '_gsPushSettingsSpiegeln', '_gsKarteiLeeren'];   // v33.169: die Karten der vorigen Person
 
 function _gsAbmeldenStartseite(){
   // Ein Neuladen landet auf der Startseite. Bis hier blieb der Tab stehen, auf dem A sich
@@ -114767,6 +115189,65 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 
 #scan-history-list > div:last-child { border-bottom: none !important; }
 
+/* v33.169 · die kleine Karteikarte im Scan-Ergebnis */
+.gs-eigene-art-hinweis{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;margin:0 0 12px;padding:12px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--elev-1);color:var(--text);}
+.gs-ek-bild{display:grid;place-items:center;width:72px;height:72px;overflow:hidden;border-radius:var(--r-md);background:var(--surface2);font-size:32px;line-height:1;}
+.gs-ek-bild img{width:100%;height:100%;object-fit:cover;}
+.gs-ek-titel span{display:block;font-size:var(--fs-sm);font-weight:700;line-height:1.4;color:var(--text2);}
+.gs-ek-titel b{display:block;font-family:"Playfair Display",serif;font-size:18px;font-weight:700;line-height:1.25;color:var(--g-dark);overflow-wrap:anywhere;}
+.gs-ek-satz{margin-top:3px;font-size:var(--fs-sm);line-height:1.45;color:var(--text2);overflow-wrap:anywhere;}
+.gs-eigene-art-oeffnen{grid-column:1/-1;min-height:44px;margin-top:6px;padding:0 16px;border:1.5px solid var(--border);border-radius:var(--r-pill);background:var(--surface2);color:var(--text);font-family:inherit;font-size:var(--fs-md);font-weight:800;cursor:pointer;}
+
+/* ══ v33.169 · Scan-Fenster: Umschalter „Kartei | Verlauf“ und die Karten ══ */
+/* Feste Höhe: Beim Suchen und Umschalten bleiben Blatt und Feld, wo sie sind. */
+.gs-vf-blatt{display:flex;flex-direction:column;width:100%;max-width:560px;height:88vh;height:88dvh;background:var(--g-bg);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--elev-4);animation:gsVfAuf .24s ease-out;}
+@keyframes gsVfAuf{from{transform:translateY(28px);}}
+.gs-vf-griff{flex-shrink:0;width:40px;height:4px;margin:10px auto 0;background:var(--border);border-radius:var(--r-xs);}
+.gs-vf-kopf{display:flex;align-items:center;gap:10px;flex-shrink:0;padding:4px 14px 8px 16px;}
+.gs-vf-um{display:flex;flex:1;gap:24px;}
+.gs-vf-um button{position:relative;min-width:44px;min-height:46px;padding:0;border:0;background:none;color:var(--muted);font-family:"Playfair Display",serif;font-size:22px;font-weight:700;cursor:pointer;}
+.gs-vf-um button::after{content:"";position:absolute;right:0;bottom:4px;left:0;height:3px;border-radius:2px;background:var(--g-main);transform:scaleX(0);transition:transform var(--dur) ease;}
+.gs-vf-um button[aria-pressed="true"]{color:var(--g-dark);}
+.gs-vf-um button[aria-pressed="true"]::after{transform:none;}
+.gs-vf-zu{flex-shrink:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--text2);font-family:inherit;font-size:var(--fs-lg);line-height:1;cursor:pointer;}
+#scan-history-header{flex-shrink:0;padding:0 14px 10px;border-bottom:1px solid var(--border);}
+#scan-history-search{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:9px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--card);color:var(--text);font-family:inherit;font-size:var(--fs-lg);text-overflow:ellipsis;}   /* unter 16 px vergrössert iOS beim Antippen die Seite */
+#scan-history-stats:not(:empty){margin-top:10px;}
+.gs-vf-filter{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+[data-ansicht="kartei"] #scan-history-stats,[data-ansicht="kartei"] .gs-vf-filter{display:none;}
+#scan-history-list{overscroll-behavior:contain;}
+
+.gs-kartei-zeile{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;padding:12px 16px 0;font-size:13px;line-height:1.45;color:var(--text2);}
+.gs-kartei-zeile button{min-height:44px;margin:-13px 0;padding:0;border:0;background:none;color:var(--g-dark);font-family:inherit;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.gs-kartei{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:12px 14px calc(26px + env(safe-area-inset-bottom,0px));}
+.gs-kk{container-type:inline-size;display:flex;flex-direction:column;min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--elev-1);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;}
+.gs-kk[hidden],.gs-kartei-leer[hidden]{display:none;}
+.gs-kk:focus-visible{outline:3px solid var(--g-main);outline-offset:2px;}
+.gs-kk-bild{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;overflow:hidden;background:radial-gradient(120% 90% at 50% 15%,var(--bg-success-soft),var(--surface2) 78%);}   /* festes Verhältnis: beim Laden springt nichts */
+.gs-kk-zeichen{font-size:46px;line-height:1;}
+.gs-kk-bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.gs-kk-offen{position:absolute;bottom:8px;left:8px;max-width:calc(100% - 16px);box-sizing:border-box;padding:3px 7px;border-radius:var(--r-sm);background:var(--card);color:var(--c-warn-d);font-size:var(--fs-sm);font-weight:700;line-height:1.35;}
+.gs-kk-text{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:11px 12px 0;}
+.gs-kk-name{font-family:"Playfair Display",serif;font-size:17px;font-size:clamp(13px,calc((100cqi - 24px)/(var(--w)*.56)),19px);font-weight:700;line-height:1.2;color:var(--g-dark);overflow-wrap:anywhere;}   /* --w: das längste Wort — so gross, dass es ganz in die Karte passt */
+.gs-kk-lat{margin-top:2px;font-size:var(--fs-sm);font-style:italic;line-height:1.35;color:var(--muted);overflow-wrap:anywhere;}
+.gs-kk-marke{margin-top:9px;padding:2px 9px;border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:700;line-height:1.45;}
+.gs-kk-neu{border-radius:var(--r-sm);background:var(--bg-yellow-soft);color:var(--c-brown-d);}
+.gs-kk-neu i{font-style:normal;}
+@container (max-width:199px){.gs-kk-neu i{display:block;height:0;overflow:hidden;}}   /* schmale Karte: zwei Zeilen statt eines hängenden Punkts */
+.gs-kk-marke + .gs-kk-marke{margin-top:5px;}
+.gs-kk-fremd{margin-top:6px;font-size:var(--fs-sm);line-height:1.4;color:var(--text2);}
+.gs-kk-unsicher{color:var(--c-warn-d);font-weight:700;}
+.gs-kk-fuss{align-self:stretch;margin-top:auto;padding:9px 0 10px;font-size:var(--fs-sm);line-height:1.4;color:var(--text2);}
+.gs-kartei-leer{display:flex;flex-direction:column;align-items:center;gap:18px;padding:64px 28px;text-align:center;}
+.gs-kartei-leer-z{font-size:52px;line-height:1;}
+.gs-kartei-leer p{margin:0;max-width:20em;font-family:"Playfair Display",serif;font-size:18px;font-weight:700;line-height:1.4;color:var(--g-dark);text-wrap:balance;}
+.gs-kartei-knopf{min-height:48px;padding:0 24px;border:0;border-radius:var(--r-pill);background:var(--fill-brand);color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+@media (min-width:340px){.gs-kartei{grid-template-columns:repeat(2,minmax(0,1fr));}.gs-kk-bild{aspect-ratio:1;}}
+@media (min-width:760px){.gs-vf-blatt{max-width:760px;}.gs-kartei{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-left:18px;padding-right:18px;}}
+@media (hover:hover){.gs-kk:hover{box-shadow:var(--elev-2);}}
+/* Drücken und Übergänge kommen von der allgemeinen Knopfregel. Sie trägt !important, darum hier auch. */
+@media (prefers-reduced-motion:reduce){.gs-vf-blatt{animation:none;}.gs-vf-um button::after{transition:none;}.gs-vf-blatt button:not([disabled]){transition:none!important;}.gs-vf-blatt button:not([disabled]):active{transform:none;}}
+
 
 .sp-row, [onclick] {
   -webkit-tap-highlight-color: transparent;
@@ -116349,15 +116830,15 @@ if (typeof window.gsGoBack !== 'function') {
   style="display:none;opacity:0;position:fixed;inset:0;z-index:5400;background:rgba(0,0,0,.6);
   backdrop-filter:blur(var(--blur-lg));-webkit-backdrop-filter:blur(var(--blur-lg));
   align-items:flex-end;justify-content:center;transition:opacity var(--dur);">
-  <div style="background:var(--g-bg);border-radius:var(--r-xl) var(--r-xl) 0 0;max-width:500px;width:100%;
-    max-height:88vh;display:flex;flex-direction:column;box-shadow:var(--elev-4);">
-    <div style="width:40px;height:4px;background:var(--border);border-radius:var(--r-xs);margin:10px auto 0;flex-shrink:0;"></div>
-    <div style="padding:12px 18px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-      <div>
-        <div style="font-size:var(--fs-lg);font-weight:900;color:var(--text);">📷 Scan-History</div>
-        <div style="font-size:var(--fs-sm);color:var(--muted);margin-top:1px;">Deine letzten Scans</div>
+  <div class="gs-vf-blatt">
+    <div class="gs-vf-griff"></div>
+    <!-- v33.169: Der Umschalter ist der Titel. Kartei: je Art eine Karte. Verlauf: jeder Scan. -->
+    <div class="gs-vf-kopf">
+      <div class="gs-vf-um" role="group" aria-label="Deine Scans">
+        <button type="button" id="gs-vf-kartei" aria-pressed="false" onclick="gsScanHistAnsicht('kartei')" data-i18n="vf_kartei" data-i18n-fallback="Kartei">Kartei</button>
+        <button type="button" id="gs-vf-verlauf" aria-pressed="true" onclick="gsScanHistAnsicht('verlauf')" data-i18n="vf_verlauf" data-i18n-fallback="Verlauf">Verlauf</button>
       </div>
-      <button onclick="closeScanHistoryFull()" style="background:var(--surface2);border:none;border-radius:50%;width:32px;height:32px;font-size:var(--fs-md);cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+      <button type="button" class="gs-vf-zu" onclick="closeScanHistoryFull()" aria-label="Schliessen">✕</button>
     </div>
     <div id="scan-history-list" style="overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;"></div>
   </div>
