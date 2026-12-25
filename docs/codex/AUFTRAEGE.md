@@ -194,6 +194,8 @@ Einzeln gemessen gegen `96f0dc4c`: Von 62 Commits passen 31 ohne Konflikt. Bei d
    **Reihenfolge (Koordination, 24.12., 23:46 UTC): 28g zuerst, noch im Dezember.** 28a, 28c und 28d kommen zusammen in eine Version, 28b, 28e und 28f in eine zweite, beide im
    Januar. Je Paket ein eigener Commit-Block, einzeln zurücknehmbar, mit eigener Messung „auf `main` rot, danach grün“. Gepusht wird je Version einmal.
    In 28b fiele jeder Commit weg, der `gsTrack*`, `_gsTrack*` oder das Markup von `screen-map` ändert (gemessen: keiner der acht tut es, `ee283b3c`, `5440268a` und `da9dc5cc` ändern aber andere Kartenstellen): Dort baut die Karten-Sitzung.
+   **Warten auf Hauptfunktionen** (seit dem 25.12., gemessen an den geänderten Stellen): `18c84a80` aus 28b (Wissens-Suche), `c02af572` und `3774d7d2` aus 28e
+   (Wissens-Dossiers). Lass sie weg und nenne sie im PR. Für 28g gibt es nichts zu beachten, es ändert keine dieser Stellen.
 5. Gegenprobe an der Sicherheitslinie je Paket: `_gsNotfallStufe` auf deinen 1000 Sätzen, `_gsLinaSicherheit` auf deinen 162 Paaren und Stufe, essbar und giftig für alle
    Einträge der Liste sind gleich wie auf `main`. Bei 28g darf nichts leiser werden.
 

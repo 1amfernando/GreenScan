@@ -5642,6 +5642,8 @@ const FAELLE = [
         //    geteilt (5b: je Branch ein Abruf mit gerechtem Anteil) — die aeltere Fassung der berichtigten Lage auf
         //    claude/c kommt trotzdem, `nehme` sagt „schon uebernommen: sitzung/claude/c" und nennt den Branch, dessen Fassung nicht
         //    kam. Vor 5b war es EIN Stapel ohne Teilen: alle drei fehlten, und Ziel 2 hiess fuer jeden „nicht entscheidbar".
+        //    Frist 12 s statt 4 s (25.12.2026): die Haelfte geht fuer den haengenden Abruf drauf, der Rest muss fuer das Teilen reichen.
+        //    Auf einem ausgelasteten Rechner tat er das mit 4 s nicht (3 von 3 rot mit 20 Lastprozessen auf 4 Kernen, mit 12 s 3 von 3 gruen).
         if (fahre('T4')) {
           const lageE = mk('lage', Object.assign({ id: tn.datum + '-e5b10004', von: 'sitzung/claude/a-evil', titel: 'Fremde Lage', phase: 'laeuft', bis: bisIn(6), bezug: [{ art: 'baut_auf', id: ziel1.id }] }, tn));
           zweig(srcA, 'claude/a-evil', [[lageE]]);
@@ -5662,7 +5664,7 @@ const FAELLE = [
             "process.stdin.on('end', () => { if (!haengt) c.stdin.end(); });",
           ].join('\n') + '\n');
           helfer(k4, 'helfer-T4', 'exec "' + process.execPath + '" "' + proxy + '" "' + bareA + '" "' + evilAlt + '" "' + m4 + '" "' + merk4 + '"');
-          const r = werkzeug(k4, ['nehme', ziel2.id, '--bis', '1h'], { AUSTAUSCH_HOLEN_FRIST_MS: '4000' }); toeten(m4);
+          const r = werkzeug(k4, ['nehme', ziel2.id, '--bis', '1h'], { AUSTAUSCH_HOLEN_FRIST_MS: '12000' }); toeten(m4);
           const ae = zeileMit(r.aus, /aeltere Fassung\(en\) von Lagen und Halts kamen nicht/);
           if (!fs.existsSync(merk4)) f.push('Aufbau T4: kein Abruf verlangte die aeltere Fassung der fremden Lage — der Fall misst nichts · ' + fall(r.aus));
           else {
