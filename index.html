@@ -1987,6 +1987,21 @@ body.dark #social-inline-composer{background:var(--card);}
 body.dark #inline-post-text{color:var(--text);}
 
 .menu-search-wrap{padding:8px 16px 4px;position:sticky;top:0;background:var(--card);z-index:2;}
+/* v33.170 · Karte „Von innen gesehen“: feste dunkle Fläche, feste helle Schrift — in beiden Modi derselbe Kontrast */
+.gs-atk{margin:12px 16px 0;padding:14px;border-radius:var(--r-xl);background:linear-gradient(160deg,#1c3f33,#0b1a15);color:#f3f6ef;box-shadow:var(--elev-3);}
+.gs-atk h2{font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;margin:0 0 3px;color:#f3f6ef;}
+.gs-atk p{margin:0;font-size:var(--fs-sm);line-height:1.45;color:#d5e0d6;}
+.gs-atk-reihe{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.gs-atk-kachel{position:relative;display:block;padding:0;border:0;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:4/3;background:#0b1a15;color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.14);transition:transform .18s ease;}
+.gs-atk-kachel:active{transform:scale(.97);}
+.gs-atk-kachel img{display:block;width:100%;height:100%;object-fit:cover;}
+.gs-atk-kachel span{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;font-size:var(--fs-md);font-weight:800;text-align:left;background:linear-gradient(180deg,rgba(6,14,11,0),rgba(6,14,11,.88) 62%);}
+.gs-atk-kachel[aria-busy="true"]{pointer-events:none;}
+.gs-atk-kachel[aria-busy="true"]::after{content:"";position:absolute;left:50%;top:42%;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:gsAtkKreis .8s linear infinite;}
+@keyframes gsAtkKreis{to{transform:rotate(360deg);}}
+/* Das Atelier liegt auf Ebene 8900: Meldungen (Toast) und Rückfragen ab 9000 stehen immer davor. Nur die Bänder am Rand warten darunter, solange es offen ist; sie bleiben stehen und lägen sonst auf seinem „Zurück“. */
+html.gs-atelier-da #gs-conn-banner,html.gs-atelier-da #gs-past-due-banner,html.gs-atelier-da #gs-sw-update-banner,html.gs-atelier-da #gs-battle-resume-banner{z-index:8890!important;}
+@media (prefers-reduced-motion:reduce){.gs-atk-kachel,.gs-atk-kachel::after{transition:none;animation-duration:2.4s;}}
 .menu-search-inp{width:100%;padding:9px 14px;border-radius:var(--r-md);border:1.5px solid var(--g-light);background:#f8fdf8;font-size:var(--fs-md);font-family:inherit;color:var(--text);outline:none;box-sizing:border-box;}
 .menu-search-inp:focus{border-color:var(--g-main);background:var(--card);}
 .menu-search-result{padding:6px 10px;font-size:var(--fs-md);font-weight:700;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:10px;border-radius:var(--r-sm);transition:var(--dur-fast);}
@@ -7084,6 +7099,16 @@ html, body{ scroll-behavior: smooth; }
       </div>
     </div>
   </div>
+
+  <!-- v33.170: Das Atelier — Pflanze und Pilz von innen, in 3D (docs/ATELIER.md) -->
+  <section class="gs-atk" aria-labelledby="gs-atk-titel">
+    <h2 id="gs-atk-titel" data-i18n="atelier_titel" data-i18n-fallback="Von innen gesehen">Von innen gesehen</h2>
+    <p data-i18n="atelier_unter" data-i18n-fallback="Geh hinein: vom Baum bis ins Blattgrün, vom Pilzhut bis zur Spore. In 3D, zum Drehen und Antippen.">Geh hinein: vom Baum bis ins Blattgrün, vom Pilzhut bis zur Spore. In 3D, zum Drehen und Antippen.</p>
+    <div class="gs-atk-reihe">
+      <button type="button" class="gs-atk-kachel" onclick="gsAtelierOeffnen('baum', this)"><img src="assets/atelier/1/karte-pflanze.webp" alt="" loading="lazy" decoding="async" width="480" height="360"><span data-i18n="atelier_pflanze" data-i18n-fallback="Pflanze">Pflanze</span></button>
+      <button type="button" class="gs-atk-kachel" onclick="gsAtelierOeffnen('pilz', this)"><img src="assets/atelier/1/karte-pilz.webp" alt="" loading="lazy" decoding="async" width="480" height="360"><span data-i18n="atelier_pilz" data-i18n-fallback="Pilz">Pilz</span></button>
+    </div>
+  </section>
 
   <!-- v23.55: Wissen Hero / Tipp des Tages + Suche -->
   <div id="wissen-hero" style="padding:12px 16px 0;"></div>
@@ -30423,6 +30448,8 @@ function gsZurueck() {
     schichten.forEach(function (x) {
       if (x.vorn > top.vorn || (x.vorn === top.vorn && (top.el.compareDocumentPosition(x.el) & 4))) top = x;
     });
+    // v33.170: ein Fenster mit eigenen Stufen (das Atelier) geht eine Stufe hinaus; erst wenn es keine mehr gibt, schliesst es
+    if (typeof top.el._gsStufe === 'function') { try { if (top.el._gsStufe()) { setTimeout(_gsHistSyncBald, 420); return top.art; } } catch (_) {} }
     top.el._gsGeht = Date.now();              // v33.126: ein zweiter, schneller Druck gilt der Schicht DARUNTER
     setTimeout(_gsHistSyncBald, 420);         // danach zaehlt wieder, was sich nicht schliessen liess
     try {
@@ -30496,7 +30523,7 @@ function _gsHistSync() {
     var st = history.state;
     if (st && typeof st.gsBack === 'number') _gsHistTiefe = st.gsBack;
     if (verpasst || _gsHistOben < _gsHistTiefe) _gsHistOben = _gsHistTiefe;
-    var soll = _gsZurueckSchichten().length + _gsTabTiefe();
+    var soll = _gsZurueckSchichten().reduce(function (n, x) { return n + 1 + (typeof x.el._gsStufen === 'function' ? x.el._gsStufen() : 0); }, _gsTabTiefe());   // v33.170: je Stufe darin ein Eintrag
     // Zu viele → zuruecknehmen, aber erst im zweiten Takt: „Zu Garten“ schliesst den Steckbrief und oeffnet gleich Tab und Formular.
     // Sofort zurueckgenommen, galt der Tipp nicht mehr, ein Eintrag fehlte, und ein Doppeldruck verliess die App.
     // Zu wenige → erst die Eintraege wieder benutzen, die nach einem Zurueck noch vorn liegen; NEUE kommen nur nach einem Tipp dazu.
@@ -30586,7 +30613,9 @@ try {
 // dynamischen Dialoge, dann zusaetzlich das oberste gestapelte Fenster — war
 // ZWEI Schichten in einem Druck.
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') {
+  // v33.170: Rückfrage, Eingabe-Dialog, Suche und Tour behandeln Escape selbst und sagen es mit preventDefault(). Ohne diese Frage schloss
+  // ein Druck auch noch das Fenster darunter (Lina, Wetterwarnungen, das Atelier).
+  if (e.key === 'Escape' && !e.defaultPrevented) {
     try { gsZurueck(); } catch (_) {}
     try { _gsHistSyncBald(); } catch (_) {}
   }
@@ -45888,6 +45917,65 @@ async function gsArt3dOeffnen(id) {
   return true;
 }
 window.gsArt3dOeffnen = gsArt3dOeffnen;
+
+// ── v33.170 · Das Atelier: Pflanze und Pilz von innen, in 3D (Bauplan und Vertrag: docs/ATELIER.md) ───────────
+// Die Dateien liegen unter assets/atelier/<version>/ und kommen erst beim Öffnen. /assets/* gilt ein Jahr lang als unverändert: Wer dort
+// etwas ändert, vergibt einen neuen Ordner (robust_check „Adressen ziehen mit“). Der Kern bringt Bühne, Bedienung und Texte in fünf Sprachen mit.
+var GS_ATELIER_ORT = 'assets/atelier/1/';
+var GS_ATELIER_FRIST_MS = 30000;   // so lange darf es laden; danach sagt die App es, statt ewig zu drehen
+var _gsAtelierLadung = null, _gsAtelierNr = 0;
+function _gsAtelierLaden() {
+  if (window.GSAtelier && typeof GSAtelier.oeffnen === 'function') return Promise.resolve();
+  if (!_gsAtelierLadung) _gsAtelierLadung = new Promise(function (ja, nein) {
+    var uhr = setTimeout(function () { nein(new Error('atelier')); }, GS_ATELIER_FRIST_MS), aus = function (fn) { return function (x) { clearTimeout(uhr); fn(x); }; };
+    _gsLoadThree().then(function () {
+      return new Promise(function (gut, weg) {
+        var s = document.createElement('script'); s.src = GS_ATELIER_ORT + 'kern.js'; s.async = true;
+        s.onload = function () { window.GSAtelier && GSAtelier.oeffnen ? gut() : weg(new Error('atelier')); };
+        s.onerror = function () { s.remove(); weg(new Error('atelier')); };
+        document.head.appendChild(s);
+      });
+    }).then(aus(ja), aus(nein));
+  }).catch(function (e) { _gsAtelierLadung = null; throw e; });   // ein Fehlschlag gilt nur für diesen Versuch
+  return _gsAtelierLadung;
+}
+async function gsAtelierOeffnen(szene, knopf) {
+  var nr = ++_gsAtelierNr, wer = _gsPerson(), m = document.getElementById('main-menu'), ausMenue = !!m && m.classList.contains('open'), warte = 0;
+  if (ausMenue) closeMainMenu();                                    // über die Menü-Suche geöffnet: danach steht die App da, nicht das Menü
+  if (knopf) knopf.setAttribute('aria-busy', 'true');
+  else warte = setTimeout(function () { showProfileToast(_gsSatz('Die 3D-Ansicht wird geladen …')); }, 700);
+  var tab = _gsCurrentTab, schichten = _gsZurueckSchichten().length;
+  try {
+    await _gsAtelierLaden();
+    // Inzwischen abgemeldet, weggegangen, etwas anderes geöffnet oder ein zweites Mal getippt: Dieser Versuch gilt nicht mehr
+    if (_gsPerson() !== wer) return false;
+    if (nr !== _gsAtelierNr || _gsCurrentTab !== tab || _gsZurueckSchichten().length > schichten) return false;
+    var auf = GSAtelier.oeffnen({
+      szene: szene, sprache: (window.gsI18n && gsI18n.getLang) ? gsI18n.getLang() : 'de', basis: GS_ATELIER_ORT,
+      speicher: { lies: function () { return safeGetItem('gs_atelier', {}); }, schreib: function (x) { localStorage.setItem('gs_atelier', JSON.stringify(x)); } },
+      ereignis: function () { _gsHistSyncBald(); },
+      amEnde: function () {
+        document.documentElement.classList.remove('gs-atelier-da');
+        window._gsOrphanOverlays = (window._gsOrphanOverlays || []).filter(function (x) { return x !== el; });
+        if (ausMenue) { try { document.getElementById('tab-menu').focus({ preventScroll: true }); } catch (_) {} }
+        _gsHistSyncBald();
+      }
+    });
+    // Ein Fenster wie jedes andere: „Zurück“, Escape, Abmelden und ein Tabwechsel schliessen es. „Zurück“ geht darin zuerst Stufe um Stufe hinaus.
+    var el = document.getElementById('gs-atelier');
+    if (el) {
+      document.documentElement.classList.add('gs-atelier-da');
+      el._gsStufen = function () { return GSAtelier.stufen(); };
+      el._gsStufe = function () { return GSAtelier.zurueck(); };
+      gsRegisterOverlay(el, function () { GSAtelier.schliessen(); });
+    }
+    return (await auf).ok;
+  } catch (_) {
+    showProfileToast(_gsSatz('Die 3D-Ansicht liess sich nicht laden. Prüfe die Verbindung und versuche es noch einmal.'));
+    return false;
+  } finally { clearTimeout(warte); if (knopf) knopf.removeAttribute('aria-busy'); }
+}
+window.gsAtelierOeffnen = gsAtelierOeffnen;
 
 // v33.137: Wie lange muss dieser Pilz garen? 15 Minuten (BfR 27/2026), diese Gruppen 20: Parasol, Safranschirmling, Perlpilz, Hexenröhrling, Ledertäubling und
 // Hallimasch nach der Schweizer Verordnung (VLpH, SR 817.022.17, Anhang 4, Stand 1.1.2026), Morcheln nach dem Merkblatt von Tox Info Suisse.
@@ -66988,6 +67076,8 @@ const MENU_ITEMS = [
   // Gruppe, die man kennen musste, um sie zu finden.
   {label:'🩺 Pflanzendoktor', sub:'Diagnose aus Foto und Fragebogen', action:"openDoctorModal()", tags:['doktor','arzt','diagnose','krank','krankheit','schädling','schaedling','blatt','blätter','blaetter','flecken','welk','gelb','pflanzendoktor','hilfe','symptom']},
   {label:'🏆 Achievements', sub:'Meilensteine & Garten-Score', action:"openAchievementsModal()", tags:['achievement','achievements','erfolge','meilenstein','score','abzeichen','trophäe','trophae','fortschritt']},
+  {label:'🌳 Pflanze von innen', sub:'Baum, Blatt, Zelle: in 3D hineingehen', action:"gsAtelierOeffnen('baum')", tags:['atelier','3d','baum','krone','stamm','rinde','borke','jahrringe','blatt','blattform','blattrand','stiel','wurzel','blüte','bluete','zelle','chloroplast','blattgrün','blattgruen','photosynthese','fotosynthese','sauerstoff','aufbau','anatomie','innen']},
+  {label:'🍄 Pilz von innen', sub:'Hut, Lamellen, Sporen, Myzel: in 3D hineingehen', action:"gsAtelierOeffnen('pilz')", tags:['atelier','3d','pilz','hut','lamelle','lamellen','röhren','roehren','ring','stiel','knolle','sporen','myzel','mykorrhiza','aufbau','anatomie','innen']},
   {label:'📖 Garten-Bibliothek', sub:'10 Grundlagen-Artikel', action:"gsOpenGardenLibrary()", tags:['bibliothek','artikel','grundlagen','lesen','wissen','garten','ratgeber']},
   {label:'📅 Kalender', sub:'Aufgaben, Tagebuch und Pflanzungen nach Tag', action:"gsKalenderOeffnen()", tags:['kalender','aufgaben','tagebuch','heute','termine','faellig']},
   {label:'📊 Messwerte', sub:'Geräte, Sensoren und Werte von Hand — mit Verlauf und Regeln', action:"gsMesswerteOeffnen()", tags:['messwerte','sensor','geraet','bodenfeuchte','dashboard','werte','smarthome','smart','home','feuchtigkeit','messung','cloud','esp32']},
@@ -70091,7 +70181,8 @@ function _gsLoadThree() {
     var s = document.createElement('script');
     s.src = src; s.async = true;
     s.onload = function(){ poll(20); };
-    s.onerror = function(){ window._gsThreeLoading = null; reject(new Error('Three.js konnte nicht geladen werden (self-hosted!)')); };
+    // v33.170: Das tote <script> muss weg — der nächste Versuch fand es, wartete darauf und lud nie wieder (bis zum Neuladen der App)
+    s.onerror = function(){ s.remove(); window._gsThreeLoading = null; reject(new Error('Three.js konnte nicht geladen werden (self-hosted!)')); };
     document.head.appendChild(s);
   });
   return window._gsThreeLoading;
@@ -95472,6 +95563,7 @@ function _gsAppRuhig(){
     if (_gsSichtbar(document.getElementById('scan-result'))) g.push('scan-ergebnis');
     if (_gsEingabeOffen()) g.push('eingabe');
     if (window._gsTeilenOffen) g.push('teilen');   // v33.55: ein geteiltes Foto wartet
+    if (document.getElementById('gs-atelier')) g.push('atelier');   // v33.170: mitten in einer Reise durchs Blatt wird nicht neu geladen
     if (_gsLinaFotoFrageGilt()) g.push('lina_frage');   // Foto-Brücke: die gemerkte Frage liegt nur im Arbeitsspeicher
   } catch(_){ g.push('unklar'); }
   return { ruhig: g.length === 0, grund: g.join(', ') };
@@ -100800,6 +100892,7 @@ var GS_USER_KEYS = [
   'gs_kal_filter',    // v33.35: was der Kalender zeigt — eine Wahl der Person
   'gs_sync_basis_state',   // Scheibe 4: der gemeinsame Stand mit der Cloud (Pruefsummen)
   'gs_dq_training',   // v33.28: der Lernstand der Lernkarten
+  'gs_atelier',       // v33.170: welche Teile im Atelier entdeckt sind; Namen, Bewegung und Drehen an oder aus
   'gs_sync_klemmt_tag',   // v33.46: die Tages-Sperre der Klemm-Meldung - geht mit dem Konto
   'gs_sync_offen_seit',   // v33.164: seit wann eine Änderung auf die Cloud wartet
   'gs_notif_state','gs_lux_calib','gs_lux_calib_points','gs_light_pro10_latest',
