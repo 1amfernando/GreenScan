@@ -1,0 +1,238 @@
+diff --git a/index.html b/index.html
+index 5b478d00..47dad0ac 100644
+--- a/index.html
++++ b/index.html
+@@ -76708,14 +76708,26 @@ function gsP4Flaeche(W, L, formText, poly, frei, opt) {
+     if (kurz <= BREIT) { beete.push({ x: r.x, y: r.y, w: r.w, h: r.h, label: r.label }); return; }
+     var n = Math.max(2, Math.round((kurz + WEG) / (BEET + WEG))), bw = (kurz - (n - 1) * WEG) / n;
+     if (bw > BREIT) { n++; bw = (kurz - (n - 1) * WEG) / n; }
++    // Bei freier Einteilung eine breite Wunschkultur wirklich unterbringen.
++    // Die Wege und die Gesamtfläche bleiben gleich, kein Beet unter 50 cm.
++    var erst = opt && opt.minBreite || 0;
++    if (!(erst > bw && erst <= BREIT && (bw * n - erst) / (n - 1) >= 0.5)) erst = bw;
++    var restB = (bw * n - erst) / (n - 1), o = 0;
+     for (var i = 0; i < n; i++) {
+-      var o = i * (bw + WEG);
+-      beete.push(quer ? { x: r.x + o, y: r.y, w: bw, h: lang } : { x: r.x, y: r.y + o, w: lang, h: bw });
+-      if (i < n - 1) wege.push(quer ? { x: r.x + o + bw, y: r.y, w: WEG, h: lang } : { x: r.x, y: r.y + o + bw, w: lang, h: WEG });
++      var teil = i ? restB : erst;
++      beete.push(quer ? { x: r.x + o, y: r.y, w: teil, h: lang } : { x: r.x, y: r.y + o, w: lang, h: teil });
++      o += teil;
++      if (i < n - 1) wege.push(quer ? { x: r.x + o, y: r.y, w: WEG, h: lang } : { x: r.x, y: r.y + o, w: lang, h: WEG });
++      o += WEG;
+     }
+   });
+-  beete.forEach(function (b, i) { b.label = b.label || 'Beet ' + (i + 1); ['x', 'y', 'w', 'h'].forEach(function (q) { b[q] = n2(b[q]); }); });
+-  wege.forEach(function (b) { ['x', 'y', 'w', 'h'].forEach(function (q) { b[q] = n2(b[q]); }); });
++  // Erst die gemeinsamen Kanten runden. Sonst werden aus zweimal 1,125 m zwei Beete à 1,13 m.
++  var kanten = function (b) {
++    var rechts = n2(b.x + b.w), unten = n2(b.y + b.h);
++    b.x = n2(b.x); b.y = n2(b.y); b.w = n2(rechts - b.x); b.h = n2(unten - b.y);
++  };
++  beete.forEach(function (b, i) { b.label = b.label || 'Beet ' + (i + 1); kanten(b); });
++  wege.forEach(kanten);
+   var kontur = _gsKontur(form, W, L, poly); return { weg: WEG, form: poly ? 'gezeichnet' : form.art, formOk: !!poly || form.ok, zuviel: !!form.zuviel, kontur: kontur, brutto: n2(_gsPolyFlaeche(kontur)), beete: beete, wege: wege, netto: n2(beete.reduce(function (s, b) { return s + b.w * b.h; }, 0)), drin: drin, poly: poly || (eckig || form.art === 'beete' ? null : kontur) };
+ }
+ window.gsP4Flaeche = gsP4Flaeche;
+@@ -76856,9 +76868,9 @@ function _gsP4Waehlen(W, C) {
+ // Ein Block belegt ein Beet in voller oder halber Breite. Die Reihen laufen quer oder laengs — was mehr Pflanzen je Meter
+ // bringt. Abstand in der Reihe und Reihenabstand bleiben IMMER eingehalten; gestaucht wird nie.
+ function _gsP4Raster(k, B) {
+-  var o = [[k.a, k.r], [k.r, k.a]].map(function (x) { var n = Math.floor(B / x[0] + 0.02); return n > 0 ? { nv: n, schritt: x[1], quer: x[0] } : null; }).filter(Boolean);
+-  if (!o.length && (/^(baum|strauch)$/.test(k.form) && B >= 0.5 || k.form === 'kuerbis' && B >= 0.8)) return { nv: 1, schritt: Math.max(k.a, k.r), quer: B };
+-  if (!o.length) { var m = Math.min(k.a, k.r); if (B >= m * 0.75) return { nv: 1, schritt: Math.max(k.a, k.r), quer: B, eng: true }; return null; }
++  var o = [[k.a, k.r], [k.r, k.a]].map(function (x) { var n = Math.floor(B / x[0] + 1e-8); return n > 0 ? { nv: n, schritt: x[1], quer: x[0] } : null; }).filter(Boolean);
++  if (!o.length && /^(baum|strauch)$/.test(k.form) && B >= 0.5) return { nv: 1, schritt: Math.max(k.a, k.r), quer: B };
++  if (!o.length) return null;
+   o.sort(function (a, b) { return b.nv / b.schritt - a.nv / a.schritt; });
+   return o[0];
+ }
+@@ -76943,7 +76955,7 @@ function _gsP4Wert(lage, N, zonen, paar, vor) {
+   for (var i = 0; i < lage.length; i++) for (var j = i + 1; j < lage.length; j++) {
+     var a = lage[i], b = lage[j]; if (a.t.k === b.t.k) { continue; }
+     var d = _gsP4Rect(a, b), q = paar(a.t.k, b.t.k);
+-    if (q > 0 && d < 0.45) s += 3; else if (q < 0 && d < GS_NAH_M - 0.005) s -= 22 - d * 10;
++    if (q > 0 && d < 0.45) s += 3; else if (q < 0 && d < GS_NAH_M - 1e-8) s -= 22 - d * 10;
+     var hoch = a.t.k.h >= b.t.k.h ? a : b, tief = hoch === a ? b : a, dh = hoch.t.k.h - tief.t.k.h;
+     if (dh > 0.5) {
+       var nord = (hoch.x + hoch.w / 2 - tief.x - tief.w / 2) * N[0] + (hoch.y + hoch.h / 2 - tief.y - tief.h / 2) * N[1];
+@@ -76981,7 +76993,7 @@ function _gsP4Setzen(wahl, W, C) {
+   bloecke.forEach(function (teile) {
+     var tun = function (ts) {
+       var ziel = -1, bl = null, bestRest = 1e9;
+-      for (var i = 0; i < L.length; i++) { var c = block(ts, B[i]); if (!c) continue; var rest = L[i] - belegt[i] - c.len; if (rest < -0.011) continue; if (dunkel[i]) rest += ts.some(function (t) { return t.k.licht === 's'; }) ? 100 : -10; if (rest < bestRest) { bestRest = rest; ziel = i; bl = c; } }
++      for (var i = 0; i < L.length; i++) { var c = block(ts, B[i]); if (!c) continue; var rest = L[i] - belegt[i] - c.len; if (rest < -1e-8) continue; if (dunkel[i]) rest += ts.some(function (t) { return t.k.licht === 's'; }) ? 100 : -10; if (rest < bestRest) { bestRest = rest; ziel = i; bl = c; } }
+       if (ziel < 0) return false;
+       folgen[ziel].push(bl); belegt[ziel] += bl.len; return true;
+     };
+@@ -76999,7 +77011,7 @@ function _gsP4Setzen(wahl, W, C) {
+   });
+   // Suchlauf — nach dem Auffuellen noch einmal, weil sich die Bloecke dabei verschieben
+   var pm = new Map(), paar = function (a, b) { var z = pm.get(a); if (!z) pm.set(a, z = new Map()); var v = z.get(b); if (v === undefined) z.set(b, v = gsP4Paar(a, b)); return v; };
+-  var nah = function (F) { var l = _gsP4Auslegen(F, C), n = 0; for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) if (l[i].t.k !== l[j].t.k && paar(l[i].t.k, l[j].t.k) < 0 && _gsP4Rect(l[i], l[j]) < GS_NAH_M - 0.005) n++; return n; };
++  var nah = function (F) { var l = _gsP4Auslegen(F, C), n = 0; for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) if (l[i].t.k !== l[j].t.k && paar(l[i].t.k, l[j].t.k) < 0 && _gsP4Rect(l[i], l[j]) < GS_NAH_M - 1e-8) n++; return n; };
+   var suche = function (hitze) {
+   var wert = function () { return _gsP4Wert(_gsP4Auslegen(folgen, C), N, C.zonen, paar, C.vorBeet); }, akt = wert(), best = akt, bestF = folgen.map(function (f) { return f.slice(); });
+   var nB = folgen.reduce(function (s, f) { return s + f.length; }, 0), laeufe = nB > 1 ? 2600 : 0;
+@@ -77007,16 +77019,16 @@ function _gsP4Setzen(wahl, W, C) {
+     var p1 = Math.floor(rnd() * folgen.length), p2 = Math.floor(rnd() * folgen.length); if (!folgen[p1].length) continue;
+     var i1 = Math.floor(rnd() * folgen[p1].length), alt1 = folgen[p1].slice(), alt2 = folgen[p2].slice(), art = rnd(), T = hitze * (1 - it / laeufe) + 0.05;
+     // Ein Block, der ein ganzes Beet fuellt, kann mit keinem kleinen tauschen: dann tauschen die Beete, oder eines dreht sich um
+-    if (it % 9 === 0 && p1 !== p2 && Math.abs(B[p1] - B[p2]) < 0.011 && Math.abs(L[p1] - L[p2]) < 0.011) { folgen[p1] = alt2; folgen[p2] = alt1; }
++    if (it % 9 === 0 && p1 !== p2 && Math.abs(B[p1] - B[p2]) < 1e-8 && Math.abs(L[p1] - L[p2]) < 1e-8) { folgen[p1] = alt2; folgen[p2] = alt1; }
+     else if (it % 9 === 4 && p1 === p2) folgen[p1].reverse();
+     else if (p1 === p2) { var i2 = Math.floor(rnd() * folgen[p1].length), t0 = folgen[p1][i1]; folgen[p1][i1] = folgen[p1][i2]; folgen[p1][i2] = t0; }
+     else {
+       var x1 = folgen[p1][i1], n1 = block(x1.teile.map(function (t) { return { k: t.k, n: t.n, x: t.x }; }), B[p2]); if (!n1) continue;
+       var i3 = folgen[p2].length ? Math.floor(rnd() * folgen[p2].length) : -1;
+-      if (art < 0.5 || i3 < 0) { if (alt2.reduce(function (s, b) { return s + b.len; }, 0) + n1.len > L[p2] + 0.011) continue; folgen[p1].splice(i1, 1); folgen[p2].splice(Math.floor(rnd() * (folgen[p2].length + 1)), 0, n1); }
++      if (art < 0.5 || i3 < 0) { if (alt2.reduce(function (s, b) { return s + b.len; }, 0) + n1.len > L[p2] + 1e-8) continue; folgen[p1].splice(i1, 1); folgen[p2].splice(Math.floor(rnd() * (folgen[p2].length + 1)), 0, n1); }
+       else {
+         var x2 = folgen[p2][i3], n2 = block(x2.teile.map(function (t) { return { k: t.k, n: t.n, x: t.x }; }), B[p1]); if (!n2) continue;
+-        if (alt1.reduce(function (s, b) { return s + b.len; }, 0) - x1.len + n2.len > L[p1] + 0.011 || alt2.reduce(function (s, b) { return s + b.len; }, 0) - x2.len + n1.len > L[p2] + 0.011) continue;
++        if (alt1.reduce(function (s, b) { return s + b.len; }, 0) - x1.len + n2.len > L[p1] + 1e-8 || alt2.reduce(function (s, b) { return s + b.len; }, 0) - x2.len + n1.len > L[p2] + 1e-8) continue;
+         folgen[p1][i1] = n2; folgen[p2][i3] = n1;
+       }
+     }
+@@ -77035,7 +77047,7 @@ function _gsP4Setzen(wahl, W, C) {
+     for (var r = 0; r < 60 && rest > 0.05; r++) {
+       var c = null;
+       f.forEach(function (b) {
+-        var t = b.teile[0], m = W.muss[t.k.name]; if (b.voll || (m && m.n) || t.r.schritt > rest + 0.005) return;
++        var t = b.teile[0], m = W.muss[t.k.name]; if (b.voll || (m && m.n) || t.r.schritt > rest + 1e-8) return;
+         if (b.teile.some(function (q) { return q.r.schritt > t.r.schritt; })) return;
+         if (b.teile.some(function (q) { var mm = W.muss[q.k.name]; return (mm && mm.n) || q.n + q.r.nv > _gsP4Deckel(q.k, W, C) * 1.25; })) return;
+         var v = (m ? 2 : 1) / (b.len + 0.3); if (!c || v > c.v) c = { b: b, v: v, s: t.r.schritt };
+@@ -77047,7 +77059,13 @@ function _gsP4Setzen(wahl, W, C) {
+     }
+   });
+   for (var vz = 0; vz < 3 && nah(folgen); vz++) suche(vz ? 9 : 4);
+-  return _gsP4Auslegen(folgen, C);
++  // Halbe Beete teilen sich eine Kante, auch bei ungerader Breite in cm.
++  return _gsP4Auslegen(folgen, C).map(function (l) {
++    var x = Math.round(l.x * 100), y = Math.round(l.y * 100);
++    l.w = (Math.round((l.x + l.w) * 100) - x) / 100;
++    l.h = (Math.round((l.y + l.h) * 100) - y) / 100;
++    l.x = x / 100; l.y = y / 100; return l;
++  });
+ }
+
+ // Was ist am Tag im Beet zu tun? EIN Wort fuer Plan, Schritte und Kalender — nie „säen“ fuer etwas, das vorgezogen oder gekauft wird
+@@ -77057,6 +77075,11 @@ function _gsP4Tun(p, k) { return p.setzling || p.kaufen ? 'setzen' : /^(Kartoffe
+ // Ein freier Platz wird mit mehreren Kulturen gefuellt, jede nur so gross, wie der Haushalt sie gleichzeitig essen kann. Wird ein Stueck noch
+ // einmal frei, folgt eine dritte Kultur. Jede Folge traegt ihr eigenes Rechteck.
+ function _gsP4Gleich(C, name, hf, ht) { return C.reif.reduce(function (s, r) { return s + (r.name === name && r.hf <= ht && r.ht >= hf ? r.n : 0); }, 0); }
++// In Zehntelkg runden, erst nach der ganzen Rechnung. 1,35 kg soll 1,4 ergeben.
++function _gsP4Ertrag(k, n, licht) {
++  var gramm = k.kg * Math.round(k.a * 100) * Math.round(k.r * 100) * n / 10;
++  return Math.round(gramm * (licht === 'part_sun' && k.licht === 's' ? 0.7 : 1) / 100 + 1e-9) / 10;
++}
+ function _gsP4Folge(k, f, l, C, W, neben) {
+   var out = [], quer = l.quer == null ? l.w > l.h : l.quer, B = quer ? l.h : l.w, zr = C.zr;
+   var such = function (vonD, bisD, ausser, platz, vorg) {
+@@ -77071,9 +77094,9 @@ function _gsP4Folge(k, f, l, C, W, neben) {
+       if (_gsP4Hat(n, 'j')) return;
+       if (bisD.getMonth() < 9 && (fe.hf > _gsP4Plus(bisD, -Math.min(n.dauer, 10)) || n.dauer > 60)) return;   // muss vor dem Raeumen auch wirklich geerntet sein
+       var r = _gsP4Raster(n, B); if (!r || r.eng) return;
+-      var ende = fe.ht < bisD || bisD.getMonth() >= 9 ? fe.ht : bisD; if (C.folgen.some(function (o) { return o.von <= ende && o.bis >= fe.beet && (gsP4Paar(n, o.k) < 0 || o.k !== n && o.k.fam && o.k.fam === n.fam && /^(Kreuzblütler|Nachtschattengewächse|Doldenblütler)$/.test(n.fam)) && _gsP4Rect(o, l) < 0.45; })) return;   // die Vorkultur nebenan steht zur selben Zeit da
++      var ende = fe.ht < bisD || bisD.getMonth() >= 9 ? fe.ht : bisD; if (C.folgen.some(function (o) { return o.von <= ende && o.bis >= fe.beet && (gsP4Paar(n, o.k) < 0 || o.k !== n && o.k.fam && o.k.fam === n.fam && /^(Kreuzblütler|Nachtschattengewächse|Doldenblütler)$/.test(n.fam)) && _gsP4Rect(o, l) < GS_NAH_M - 1e-8; })) return;   // die Vorkultur nebenan steht zur selben Zeit da
+       var m = will || {}, haus = m.n ? m.n - (C.stueck[n.name] || 0) : m.max || Math.max(1, Math.round(n.maxPP * C.pers * (will ? 1.3 : 1) * (W.ziele.ertrag ? 1.4 : 1)));
+-      var darf = (m.n ? haus : haus - _gsP4Gleich(C, n.name, fe.hf, ende)), reihen = Math.min(Math.floor(platz / r.schritt + 0.02), Math.ceil(darf / r.nv)); if (darf < 1 || reihen < 1 || (darf < r.nv && darf < haus * 0.5 && !m.n)) return;
++      var darf = (m.n ? haus : haus - _gsP4Gleich(C, n.name, fe.hf, ende)), reihen = Math.min(Math.floor(platz / r.schritt + 1e-8), Math.ceil(darf / r.nv)); if (darf < 1 || reihen < 1 || (darf < r.nv && darf < haus * 0.5 && !m.n)) return;
+       var stueck = m.n ? Math.min(darf, reihen * r.nv) : reihen * r.nv, len = Math.min(platz, reihen * r.schritt); if (len < Math.min(platz * 0.6, 0.35 / Math.max(0.35, B)) && !m.n) return;   // keine Schnipsel
+       var p = _gsP4Punkte(n, W, C) + (will ? (fehlt ? 60 : -150) : 0) - (C.schon[n.name] || 0) * 9 + (n.tracht > vorg.tracht ? 4 : 0) - Math.max(0, _gsTage(vonD, fe.beet)) * 0.15 + Math.min(6, len * 3);
+       if (!best || p > best.p) best = { p: p, k: n, f: fe, n: stueck, len: len, ende: ende };
+@@ -77083,7 +77106,7 @@ function _gsP4Folge(k, f, l, C, W, neben) {
+   var pack = function (b, rolle, u) {
+     C.schon[b.k.name] = (C.schon[b.k.name] || 0) + 1; C.stueck[b.k.name] = (C.stueck[b.k.name] || 0) + b.n; C.reif.push({ name: b.k.name, hf: b.f.hf, ht: b.ende, n: b.n }); C.folgen.push({ k: b.k, x: quer ? l.x + u : l.x, y: quer ? l.y : l.y + u, w: quer ? b.len : l.w, h: quer ? l.h : b.len, von: b.f.beet, bis: b.ende }); var q2 = function (x) { return Math.round(x * 100) / 100; };
+     return { rolle: rolle, name: b.k.name, latin: b.k.latin, family: b.k.fam, icon: _gsP4Icon(b.k), count: b.n, x_m: q2(quer ? l.x + u : l.x), y_m: q2(quer ? l.y : l.y + u), w_m: q2(quer ? b.len : l.w), h_m: q2(quer ? l.h : b.len), spacing_cm: Math.round(b.k.a * 100), row_cm: Math.round(b.k.r * 100), depth_cm: _gsP4Tiefe(b.k) || undefined, setzling: !!b.k.vk, kaufen: b.f.kaufen,
+-      sow_date: _gsDayKey(b.f.kaufen ? b.f.beet : b.f.saat), plant_date: _gsDayKey(b.f.beet), harvest_from: _gsDayKey(b.f.hf), harvest_to: _gsDayKey(b.ende), yield_kg: Math.round(b.k.kg * b.n * b.k.a * b.k.r * (C.licht === 'part_sun' && b.k.licht === 's' ? 0.7 : 1) * 10) / 10 };
++      sow_date: _gsDayKey(b.f.kaufen ? b.f.beet : b.f.saat), plant_date: _gsDayKey(b.f.beet), harvest_from: _gsDayKey(b.f.hf), harvest_to: _gsDayKey(b.ende), yield_kg: _gsP4Ertrag(b.k, b.n, C.licht) };
+   };
+   var fuelle = function (rolle, vonD, bisD, u0, lang, vorg, tiefe) {
+     var u = u0, ende = u0 + lang, fam = []; for (var i = 0; i < 3 && ende - u >= 0.1; i++) {
+@@ -77104,9 +77127,9 @@ function _gsP4Folge(k, f, l, C, W, neben) {
+ function _gsP4Staffeln(lage, C, W) {
+   var out = [];
+   lage.forEach(function (l) {
+-    var k = l.t.k, f = l.f || _gsP4Fenster(k, _gsP4ZrK(k, C), C.kl), r = l.t.r, LL = l.quer ? l.w : l.h, reihen = r ? Math.floor(LL / r.schritt + 0.02) : 1, m = W.muss[k.name] || {}, gier = W.ziele.staffel ? 0.2 : 0.75;
++    var k = l.t.k, f = l.f || _gsP4Fenster(k, _gsP4ZrK(k, C), C.kl), r = l.t.r, LL = l.quer ? l.w : l.h, reihen = r ? Math.floor(LL / r.schritt + 1e-8) : 1, m = W.muss[k.name] || {}, gier = W.ziele.staffel ? 0.2 : 0.75;
+     l.f = f; if (!f.ok || !r || reihen < 2 || k.dauer > 28 || !k.tage || k.tage > 80 || _gsP4Hat(k, 'm') || l.t.n <= Math.max(3, k.maxPP * C.pers * gier)) { out.push(l); return; }
+-    var s = [f], dt = Math.max(9, Math.round(k.dauer * 0.75)), max = Math.min(W.ziele.staffel ? 4 : 3, reihen, Math.max(1, Math.floor(LL * (l.quer ? l.h : l.w) / 0.25))); for (var i = 1; i < max; i++) { var vd = _gsP4Plus(f.beet, i * dt), g = _gsP4Fenster(k, Object.assign({}, C.zr, { von: vd, bis: vd > C.zr.bis ? _gsP4Plus(vd, 2) : C.zr.bis }), C.kl); if (!g.ok || g.beet < _gsP4Plus(vd, -1) || _gsTage(f.beet, g.beet) > 60) break; s.push(g); }
++    var s = [f], dt = Math.max(9, Math.round(k.dauer * 0.75)), max = Math.min(W.ziele.staffel ? 4 : 3, reihen, Math.max(1, Math.floor(LL * (l.quer ? l.h : l.w) / 0.25))); for (var i = 1; i < max; i++) { var vd = _gsP4Plus(f.beet, i * dt), g = _gsP4Fenster(k, Object.assign({}, C.zr, { von: vd, bis: C.zr.bis }), C.kl); if (!g.ok || g.beet < _gsP4Plus(vd, -1) || _gsTage(f.beet, g.beet) > 60) break; s.push(g); }
+     if (s.length < 2) { out.push(l); return; }
+     var u = 0, restN = l.t.n; for (i = 0; i < s.length; i++) { var re = Math.floor(reihen / s.length) + (i < reihen % s.length ? 1 : 0), len = i === s.length - 1 ? LL - u : re * r.schritt, n = i === s.length - 1 ? restN : Math.min(restN - (s.length - 1 - i), re * r.nv); restN -= n; if (n < 1) continue; out.push({ x: l.quer ? l.x + u : l.x, y: l.quer ? l.y : l.y + u, w: l.quer ? len : l.w, h: l.quer ? l.h : len, t: Object.assign({}, l.t, { n: n }), bi: l.bi, quer: l.quer, f: s[i], satz: i + 1, saetze: s.length }); u += len; }
+   });
+@@ -77186,7 +77209,14 @@ function gsP4Plan(data, opts) {
+   // Zeitangaben aus dem Text bekommen ihr Jahr
+   var log0 = []; _gsP4ZeitAus(zr, W.zeit);
+   var wegB = +data.wegBreite || (W.ziele.breit ? 0.9 : 0), beetB = +data.beetBreite || 0, fest = Array.isArray(opts.fest) ? opts.fest : [];
+-  var fl = gsP4Flaeche(bw, bl, data.shape, data.umriss || null, twB, { weg: wegB, beet: beetB }), bestand = twin && Array.isArray(twin.plants) ? twin.plants.filter(function (p) { return p && isFinite(+p.x_m) && isFinite(+p.y_m); }) : (Array.isArray(data.bestand) ? data.bestand : []).filter(function (p) { return p && isFinite(+p.x_m) && isFinite(+p.y_m); }), frei = _gsP4Freie(fl.beete, bestand.map(function (p) { return p; }).concat(fest.map(function (p) { return { x_m: p.x_m + 0.05, y_m: p.y_m + 0.05, w_m: Math.max(0.01, p.w_m - 0.1), h_m: Math.max(0.01, p.h_m - 0.1) }; })));
++  var minBreite = 0;
++  if (!beetB && !twB && !fest.length && !data.umriss && !data.bestand && _gsP4Form(data.shape).art === 'recht') {
++    Object.keys(W.muss).forEach(function (n) {
++      var k = _gsP4K(n), b = k && Math.min(k.a, k.r);
++      if (b > minBreite && b <= 1.4 && !W.nicht[n] && _gsP4Fenster(k, zr, kl).ok) minBreite = b;
++    });
++  }
++  var fl = gsP4Flaeche(bw, bl, data.shape, data.umriss || null, twB, { weg: wegB, beet: beetB, minBreite: minBreite }), bestand = twin && Array.isArray(twin.plants) ? twin.plants.filter(function (p) { return p && isFinite(+p.x_m) && isFinite(+p.y_m); }) : (Array.isArray(data.bestand) ? data.bestand : []).filter(function (p) { return p && isFinite(+p.x_m) && isFinite(+p.y_m); }), frei = _gsP4Freie(fl.beete, bestand.map(function (p) { return p; }).concat(fest.map(function (p) { return { x_m: p.x_m + 0.05, y_m: p.y_m + 0.05, w_m: Math.max(0.01, p.w_m - 0.1), h_m: Math.max(0.01, p.h_m - 0.1) }; })));
+   if (!frei.length) frei = [{ x: 0, y: 0, w: 0.01, h: 0.01, label: '' }];
+   var netto = bestand.length || fest.length ? frei.reduce(function (s, b) { return s + b.w * b.h; }, 0) : fl.netto;
+   var C = { zr: zr, kl: kl, licht: data.light || 'part_sun', boden: (data.soil || {}).type, feucht: (data.soil || {}).moisture, ph: (data.soil || {}).ph, level: data.level || 'medium', netto: Math.max(0.2, netto), beete: frei, zonen: twin && Array.isArray(twin.zones) && twin.zones.length ? twin.zones : Array.isArray(data.zonen) ? data.zonen : [], nord: data.nord || 'oben', verlauf: _gsP4Verlauf(data), saatgut: _gsP4Saatgut(), regen: data.giessart === 'regen', kiPlus: opts.kiPlus || {}, vorFam: {}, festN: {}, reif: [], stueck: {}, garten: bw * bl, log: [], nein: {}, schon: {}, spaet: {}, topf: /balkon|topf/i.test(data.gartenArt || '') };
+@@ -77214,8 +77244,8 @@ function gsP4Plan(data, opts) {
+     C.nein = {};
+     wahl = _gsP4Mengen(_gsP4Waehlen(W, C), W, C); lage = _gsP4Setzen(wahl, W, C);
+     var streit = null, drin = {}, voll = lage.reduce(function (s, l) { drin[l.t.k.name] = 1; return s + l.t.n * l.t.k.a * l.t.k.r; }, 0) / C.netto;
+-    for (var i = 0; i < lage.length; i++) for (var j = i + 1; j < lage.length; j++) if (gsP4Paar(lage[i].t.k, lage[j].t.k) < 0 && _gsP4Rect(lage[i], lage[j]) < GS_NAH_M - 0.005) streit = streit || [lage[i].t.k, lage[j].t.k];
+-    if (!streit && festL.length) lage.forEach(function (l) { festL.forEach(function (o) { if (!streit && gsP4Paar(l.t.k, o.t.k) < 0 && _gsP4Rect(l, o) < GS_NAH_M - 0.005 && !W.muss[l.t.k.name]) streit = [l.t.k, l.t.k, o.t.k]; }); });
++    for (var i = 0; i < lage.length; i++) for (var j = i + 1; j < lage.length; j++) if (gsP4Paar(lage[i].t.k, lage[j].t.k) < 0 && _gsP4Rect(lage[i], lage[j]) < GS_NAH_M - 1e-8) streit = streit || [lage[i].t.k, lage[j].t.k];
++    if (!streit && festL.length) lage.forEach(function (l) { festL.forEach(function (o) { if (!streit && gsP4Paar(l.t.k, o.t.k) < 0 && _gsP4Rect(l, o) < GS_NAH_M - 1e-8 && !W.muss[l.t.k.name]) streit = [l.t.k, l.t.k, o.t.k]; }); });
+     var fehlt = Object.keys(W.muss).filter(function (k) { return !drin[k] && !C.aus[k]; }).length + W.gruppen.filter(function (g) { return !GS_P4_GRUPPEN[g].k.some(function (k) { return drin[k]; }) && C.moeglich.some(function (x) { return GS_P4_GRUPPEN[g].k.indexOf(x.k.name) >= 0; }); }).length;
+     var note = -fehlt * 10 - (streit ? 5 : 0) + Math.min(voll, 0.9) * 4;
+     if (!bestes || note > bestes.note + 0.05) bestes = { note: note, lage: lage, nein: C.nein, aus: C.aus };
+@@ -77230,23 +77260,40 @@ function gsP4Plan(data, opts) {
+   lage = bestes.lage; C.nein = bestes.nein; C.aus = bestes.aus;
+   if (!twin && C.zonen.length) { var zs = C.zonen.filter(function (z) { return z.kind === 'Schatten'; }).length; C.log.push('Haus und Bäume aus deinem 3D-Garten werfen Schatten aufs Beet (gerechnet aus dem Sonnenlauf)' + (zs ? ' — in den schattigsten Teil kommt nur, was das verträgt, solange anderswo Platz ist.' : ' — überall bleiben mindestens 3 Stunden Sonne.')); }
+   lage.forEach(function (l) { delete gruende[l.t.k.name]; }); Object.keys(gruende).forEach(function (n) { C.log.push(gruende[n]); });
+-  // beide gewuenscht, aber zu wenig Platz fuer den Abstand: gesagt, nicht verschwiegen
+-  var nah = {}; lage.forEach(function (l, i) { lage.slice(i + 1).forEach(function (o) { var kk = [l.t.k.name, o.t.k.name].sort().join(' und '); if (!nah[kk] && gsP4Paar(l.t.k, o.t.k) < 0 && _gsP4Rect(l, o) < GS_NAH_M - 0.005) { nah[kk] = 1; C.log.push(kk + ' vertragen sich schlecht und stehen hier näher als 50 cm — du wolltest beide, und für mehr Abstand fehlt der Platz.'); } }); });
+   lage.forEach(function (l) { if (_gsP4ZuHoch(l.t.k, kl) && !C.log.some(function (t) { return t.indexOf(l.t.k.name + ' ') === 0; })) C.log.push(l.t.k.name + ' ist auf ' + Math.round(kl.hoehe) + ' m ohne Gewächshaus ein Wagnis — nimm eine frühe Sorte und einen geschützten Platz an der Hauswand.'); });
+   // Gleiche Kultur an zwei Stellen bleibt zwei Eintraege (zwei Rechtecke, beide wahr)
+-  lage = _gsP4Staffeln(lage, C, W).filter(function (l) { return l.f.ok; }); lage.forEach(function (l) { C.reif.push({ name: l.t.k.name, hf: l.f.hf, ht: l.f.ht, n: l.t.n }); C.stueck[l.t.k.name] = (C.stueck[l.t.k.name] || 0) + l.t.n; });
++  lage = _gsP4Staffeln(lage, C, W).filter(function (l) { return l.f.ok; });
++  // Auch bei zwei ausdrücklichen Wünschen bleibt der Abstand verbindlich.
++  // Bereits festgelegte Kulturen bleiben stehen. Die freie Fläche und die
++  // Wünsche werden erst nach dieser letzten Prüfung gezählt.
++  var behalten = festL.map(function (l) {
++    l.f = { beet: _gsPD(l.fest.plant_date), ht: _gsPD(l.fest.harvest_to) }; return l;
++  });
++  var rang = function (l) { return W.muss[l.t.k.name] ? 2 : C.gewollt(l.t.k) ? 1 : 0; };
++  lage.slice().sort(function (a,b) { return rang(b) - rang(a); }).forEach(function (l) {
++    var streit = behalten.find(function (o) {
++      return _gsP4Rect(l, o) < GS_NAH_M - 1e-8 && gsP4Paar(l.t.k, o.t.k) < 0 &&
++        (!o.f.ht || !o.f.beet || l.f.beet <= o.f.ht && o.f.beet <= l.f.ht);
++    });
++    if (!streit) { behalten.push(l); return; }
++    var name = l.t.k.name;
++    C.nein[name] = 'weniger als 50 cm Abstand zu ' + streit.t.k.name;
++    C.log.push(name + ' an diesem Platz weggelassen — ' + C.nein[name] + '.');
++  });
++  lage = lage.filter(function (l) { return behalten.indexOf(l) >= 0; });
++  lage.forEach(function (l) { C.reif.push({ name: l.t.k.name, hf: l.f.hf, ht: l.f.ht, n: l.t.n }); C.stueck[l.t.k.name] = (C.stueck[l.t.k.name] || 0) + l.t.n; });
+   var alle = lage.concat(festL.map(function (l) { l.f = { beet: _gsPD(l.fest.plant_date), hf: _gsPD(l.fest.harvest_from), ht: _gsPD(l.fest.harvest_to) }; return l; }));
+   var q2 = function (x) { return Math.round(x * 100) / 100; };
+   // Schatten zaehlt, wenn beide stehen: gerechnet am Tag in der Mitte zwischen Setzen und Ernte, nicht pauschal am 21. Juni
+   var sonneAm = function (l) { var k = l.t.k, t = _gsP4Hat(k, 'm') ? new Date(l.f.beet.getFullYear(), 5, 21) : _gsP4Plus(l.f.beet, Math.round(_gsTage(l.f.beet, l.f.hf) * 0.6)), hoch = alle.filter(function (o) { return o !== l && o.f.beet && o.f.beet <= t && (o.f.ht >= t || _gsP4Hat(o.t.k, 'm')); }).map(function (o) { var w = _gsP4Hat(o.t.k, 'm') ? 1 : Math.min(1, _gsTage(o.f.beet, t) / Math.max(20, o.t.k.tage || 60)); return { x: o.x, y: o.y, w: o.w, h: o.h, hoch: o.t.k.h * w }; }); return { frei: gsP4Sonnenstunden([], l.x + l.w / 2, l.y + l.h / 2, t, kl.lat, N, k.h * 0.6), std: gsP4Sonnenstunden(hoch, l.x + l.w / 2, l.y + l.h / 2, t, kl.lat, N, k.h * 0.6) }; };
+-  var nachb = function (l) { return alle.filter(function (o) { return o !== l && _gsP4Rect(o, l) < 0.45; }); };
++  var nachb = function (l) { return alle.filter(function (o) { return o !== l && _gsP4Rect(o, l) < GS_NAH_M - 1e-8; }); };
+   var plants = lage.map(function (l, i) {
+     var k = l.t.k, f = l.f, jung = _gsNachschlag(GS_P4_JUNG, k.name, null), warum = [], fl2 = l.t.n * k.a * k.r; _gsP4Punkte(k, W, C, warum);
+     var so = sonneAm(l), frei = so.frei, std = so.std;
+     var gut = alle.filter(function (o) { return o !== l && o.t.k !== k && gsP4Paar(o.t.k, k) > 0 && _gsP4Rect(o, l) < 0.45; }).map(function (o) { return o.t.k.name; }).filter(function (x, a, b) { return b.indexOf(x) === a; });
+     var ist = W.gruppen.some(function (g) { return GS_P4_GRUPPEN[g].k.indexOf(k.name) >= 0; }) || !!W.muss[k.name];
+     var p = { name: k.name, latin: k.latin, family: k.fam, count: l.t.n, x_m: q2(l.x), y_m: q2(l.y), w_m: q2(l.w), h_m: q2(l.h), icon: _gsP4Icon(k), color: _gsNachschlag(GS_P4_FARBE, k.form, '66bb6a'), spacing_cm: Math.round(k.a * 100), row_cm: Math.round(k.r * 100), height_cm: Math.round(k.h * 100),
+-      yield_kg: jung ? 0 : Math.round(k.kg * fl2 * (C.licht === 'part_sun' && k.licht === 's' ? 0.7 : 1) * 10) / 10, yield_unit: 'kg', water_l_per_week: Math.max(1, Math.round(fl2 * [0, 8, 14, 20][k.wasser])), light: _gsNachschlag({ s: 'sonne', h: 'halbschatten', c: 'schatten' }, k.licht, ''), difficulty: ['', 'leicht', 'mittel', 'anspruchsvoll'][k.stufe],
++      yield_kg: jung ? 0 : _gsP4Ertrag(k, l.t.n, C.licht), yield_unit: 'kg', water_l_per_week: Math.max(1, Math.round(fl2 * [0, 8, 14, 20][k.wasser])), light: _gsNachschlag({ s: 'sonne', h: 'halbschatten', c: 'schatten' }, k.licht, ''), difficulty: ['', 'leicht', 'mittel', 'anspruchsvoll'][k.stufe],
+       sow_date: _gsDayKey(f.saat < zr.heute && f.kaufen ? f.beet : f.saat), plant_date: _gsDayKey(f.beet), harvest_from: _gsDayKey(f.hf), harvest_to: _gsDayKey(f.ht), setzling: !!k.vk, kaufen: f.kaufen, perennial: _gsP4Hat(k, 'm'), nutrient: k.tracht, sun_h: std, sun_free_h: frei, good_neighbours: gut, why: warum.slice(0, 4), matches_wish: ist, matches_constraint: true, existing: false,
+       note: (gut.length ? 'Steht neben ' + _gsP4Und(gut.slice(0, 3)) + ' — gute Nachbarn.' : '') + (l.saetze ? ' Satz ' + l.satz + ' von ' + l.saetze + ': so wird nicht alles auf einmal reif.' : '') + (/^(Apfel|Birne|Kirsche)$/.test(k.name) ? ' Braucht meist eine zweite Sorte in der Nähe zur Befruchtung.' : '') + (jung ? (gut.length ? ' ' : '') + (jung[1] ? 'Trägt erst nach ' + jung[1] + '.' : 'Trägt erst nach einigen Jahren, je nach Sorte und Grösse beim Kauf.') : '') };
+     var ti = _gsP4Tiefe(k); if (ti) p.depth_cm = ti;

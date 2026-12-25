@@ -1,0 +1,38 @@
+{
+  "regel": "WunschWeg",
+  "garten": {
+    "nr": 997,
+    "tag": "2027-04-06",
+    "sprache": "de",
+    "data": {
+      "width": 0.4,
+      "length": 0.4,
+      "shape": "Rechteck",
+      "season": "spring",
+      "light": "full_sun",
+      "hoehe": 450,
+      "level": "beginner",
+      "soil": {},
+      "personen": 1,
+      "gartenArt": "Balkon",
+      "greenhouse": false
+    },
+    "betten": [],
+    "ziel": [
+      "Knoblauch",
+      "Karotte"
+    ],
+    "text": [
+      "Knoblauch",
+      "Karotte"
+    ],
+    "extra": "",
+    "verboten": [],
+    "zusatz": ""
+  },
+  "befund": [
+    "Knoblauch",
+    "Karotte"
+  ],
+  "aufrufe": 5
+}

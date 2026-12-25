@@ -1,0 +1,165 @@
+{
+  "basis": "7ad55bc5ec761ecdaf469ea00caf0580d96b03a5",
+  "original": {
+    "start": 351226,
+    "gaerten": 10000,
+    "plaene": 40000,
+    "haupt": 40747,
+    "vor": 6084,
+    "nach": 32443,
+    "leer": 27,
+    "sprachen": {
+      "de": 2525,
+      "es": 1825,
+      "en": 1917,
+      "it": 1827,
+      "fr": 1906
+    },
+    "profile": {
+      "DreissigWuensche": 250,
+      "Balkonkasten": 2500,
+      "Schatten": 2521,
+      "NeunBeete": 250,
+      "L-Form": 1762,
+      "Giftname": 1000,
+      "AllergieGericht": 500,
+      "Jahreswechsel": 1666,
+      "Hochlage": 1406
+    },
+    "wiederholt": 10000,
+    "vergroessert": 10000,
+    "gekuerzt": 10000,
+    "mitRegelverstoss": 1098,
+    "mitVergleichsverlust": 927,
+    "betroffen": 1891,
+    "proRegel": {
+      "Umriss": 230,
+      "MehrFläche": 764,
+      "Beet": 226,
+      "Kilo": 183,
+      "Summe": 183,
+      "Nachbarschaft": 379,
+      "WunschWeg": 175,
+      "NachbarschaftFolge": 56,
+      "Plätze": 308,
+      "Pflanzzeit": 19,
+      "Überlappung": 8
+    }
+  },
+  "entwurf": {
+    "start": 351226,
+    "gaerten": 10000,
+    "plaene": 10000,
+    "haupt": 40080,
+    "vor": 5827,
+    "nach": 32099,
+    "leer": 27,
+    "sprachen": {
+      "de": 2525,
+      "es": 1825,
+      "en": 1917,
+      "it": 1827,
+      "fr": 1906
+    },
+    "profile": {
+      "DreissigWuensche": 250,
+      "Balkonkasten": 2500,
+      "Schatten": 2521,
+      "NeunBeete": 250,
+      "L-Form": 1762,
+      "Giftname": 1000,
+      "AllergieGericht": 500,
+      "Jahreswechsel": 1666,
+      "Hochlage": 1406
+    },
+    "wiederholt": 0,
+    "vergroessert": 0,
+    "gekuerzt": 0,
+    "mitRegelverstoss": 0,
+    "mitVergleichsverlust": 0,
+    "betroffen": 0,
+    "proRegel": {}
+  },
+  "vergleichOriginal": {
+    "start": 351226,
+    "gaerten": 200,
+    "plaene": 800,
+    "haupt": 770,
+    "vor": 101,
+    "nach": 654,
+    "leer": 1,
+    "sprachen": {
+      "de": 38,
+      "es": 51,
+      "en": 33,
+      "it": 36,
+      "fr": 42
+    },
+    "profile": {
+      "DreissigWuensche": 5,
+      "Balkonkasten": 50,
+      "Schatten": 59,
+      "NeunBeete": 5,
+      "L-Form": 34,
+      "Giftname": 20,
+      "AllergieGericht": 10,
+      "Jahreswechsel": 29,
+      "Hochlage": 26
+    },
+    "wiederholt": 200,
+    "vergroessert": 200,
+    "gekuerzt": 200,
+    "mitRegelverstoss": 15,
+    "mitVergleichsverlust": 16,
+    "betroffen": 29,
+    "proRegel": {
+      "Umriss": 4,
+      "MehrFläche": 13,
+      "Beet": 4,
+      "Kilo": 4,
+      "Summe": 4,
+      "Nachbarschaft": 2,
+      "WunschWeg": 3,
+      "NachbarschaftFolge": 2,
+      "Plätze": 2
+    }
+  },
+  "vergleichEntwurf": {
+    "start": 351226,
+    "gaerten": 200,
+    "plaene": 800,
+    "haupt": 767,
+    "vor": 99,
+    "nach": 664,
+    "leer": 1,
+    "sprachen": {
+      "de": 38,
+      "es": 51,
+      "en": 33,
+      "it": 36,
+      "fr": 42
+    },
+    "profile": {
+      "DreissigWuensche": 5,
+      "Balkonkasten": 50,
+      "Schatten": 59,
+      "NeunBeete": 5,
+      "L-Form": 34,
+      "Giftname": 20,
+      "AllergieGericht": 10,
+      "Jahreswechsel": 29,
+      "Hochlage": 26
+    },
+    "wiederholt": 200,
+    "vergroessert": 200,
+    "gekuerzt": 200,
+    "mitRegelverstoss": 0,
+    "mitVergleichsverlust": 21,
+    "betroffen": 21,
+    "proRegel": {
+      "MehrFläche": 18,
+      "WunschWeg": 4
+    }
+  },
+  "entwurfIndexBlob": "47dad0acde1092035615556981bc6210b0e2b61c"
+}

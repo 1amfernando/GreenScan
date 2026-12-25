@@ -1,0 +1,236 @@
+[
+  {
+    "regel": "Umriss",
+    "nr": 3177,
+    "vorher": [
+      "Basilikum",
+      [
+        0,
+        36,
+        40,
+        61
+      ]
+    ],
+    "danach": {},
+    "kg": 0.1,
+    "mehr": 0.8,
+    "weniger": [
+      "Radieschen",
+      "Basilikum",
+      "Nüsslisalat",
+      "Basilikum",
+      "Radieschen",
+      "Winterportulak"
+    ]
+  },
+  {
+    "regel": "MehrFläche",
+    "nr": 5081,
+    "vorher": [
+      1,
+      0.9
+    ],
+    "danach": {
+      "MehrFläche": [
+        0.8,
+        0.7
+      ]
+    },
+    "kg": 0.8,
+    "mehr": 0.7,
+    "weniger": [
+      "Erbse",
+      "Mangold",
+      "Nüsslisalat",
+      "Karotte",
+      "Winterportulak"
+    ]
+  },
+  {
+    "regel": "Beet",
+    "nr": 3177,
+    "vorher": [
+      "Basilikum",
+      [
+        0,
+        36,
+        40,
+        61
+      ]
+    ],
+    "danach": {},
+    "kg": 0.1,
+    "mehr": 0.8,
+    "weniger": [
+      "Radieschen",
+      "Basilikum",
+      "Nüsslisalat",
+      "Basilikum",
+      "Radieschen",
+      "Winterportulak"
+    ]
+  },
+  {
+    "regel": "Kilo",
+    "nr": 4616,
+    "vorher": [
+      "Randen",
+      1.3,
+      1.4
+    ],
+    "danach": {},
+    "kg": 1.5,
+    "mehr": 1.5,
+    "weniger": [
+      "Mangold",
+      "Petersilie",
+      "Schnittlauch"
+    ]
+  },
+  {
+    "regel": "Summe",
+    "nr": 4616,
+    "vorher": [
+      1.4,
+      1.5
+    ],
+    "danach": {},
+    "kg": 1.5,
+    "mehr": 1.5,
+    "weniger": [
+      "Mangold",
+      "Petersilie",
+      "Schnittlauch"
+    ]
+  },
+  {
+    "regel": "Nachbarschaft",
+    "nr": 2697,
+    "vorher": [
+      "Zwiebel",
+      "Erbse",
+      0
+    ],
+    "danach": {},
+    "kg": 0.2,
+    "mehr": 0.7,
+    "weniger": [
+      "Erbse",
+      "Nüsslisalat"
+    ]
+  },
+  {
+    "regel": "WunschWeg",
+    "nr": 8197,
+    "vorher": [
+      "Knoblauch",
+      "Salat"
+    ],
+    "danach": {
+      "WunschWeg": [
+        "Knoblauch",
+        "Salat"
+      ]
+    },
+    "kg": 0.3,
+    "mehr": 0.9,
+    "weniger": [
+      "Mangold"
+    ]
+  },
+  {
+    "regel": "NachbarschaftFolge",
+    "nr": 347,
+    "vorher": [
+      "Randen",
+      "Mangold",
+      49
+    ],
+    "danach": {},
+    "kg": 4.6,
+    "mehr": 5.7,
+    "weniger": [
+      "Salat",
+      "Kerbel",
+      "Nüsslisalat",
+      "Radieschen",
+      "Frühlingszwiebel",
+      "Kerbel",
+      "Salat",
+      "Randen",
+      "Randen",
+      "Winterportulak"
+    ]
+  },
+  {
+    "regel": "Plätze",
+    "nr": 9978,
+    "vorher": [
+      "Tomate",
+      1,
+      0,
+      50,
+      80,
+      60,
+      80
+    ],
+    "danach": {
+      "MehrFläche": [
+        1.5,
+        1.2
+      ]
+    },
+    "kg": 1.5,
+    "mehr": 1.2,
+    "weniger": [
+      "Mangold",
+      "Buschbohne",
+      "Radieschen",
+      "Nüsslisalat"
+    ]
+  },
+  {
+    "regel": "Pflanzzeit",
+    "nr": 8388,
+    "vorher": [
+      "Spinat",
+      "2027-09-04"
+    ],
+    "danach": {
+      "MehrFläche": [
+        2.6,
+        2.5
+      ]
+    },
+    "kg": 2.6,
+    "mehr": 2.5,
+    "weniger": [
+      "Lauch",
+      "Mangold",
+      "Petersilie"
+    ]
+  },
+  {
+    "regel": "Überlappung",
+    "nr": 1778,
+    "vorher": [
+      "Zwiebel",
+      "Karotte",
+      40,
+      1
+    ],
+    "danach": {},
+    "kg": 3.4,
+    "mehr": 4.2,
+    "weniger": [
+      "Paprika",
+      "Spinat",
+      "Knoblauch",
+      "Zwiebel",
+      "Spinat",
+      "Spinat",
+      "Paprika",
+      "Karotte"
+    ]
+  }
+]

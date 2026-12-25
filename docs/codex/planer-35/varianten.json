@@ -1,0 +1,1445 @@
+{
+  "original": [
+    {
+      "nr": 18,
+      "garten": {
+        "nr": 18,
+        "tag": "2027-04-06",
+        "sprache": "es",
+        "data": {
+          "width": 0.6,
+          "length": 2.4,
+          "shape": "Rechteck",
+          "season": "spring",
+          "light": "shade",
+          "hoehe": 750,
+          "level": "beginner",
+          "soil": {},
+          "personen": 1,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Spinat",
+          "Radieschen",
+          "Gurke",
+          "Tomate",
+          "Salat"
+        ],
+        "text": [
+          "espinacas",
+          "rabanitos",
+          "pepinos",
+          "tomates",
+          "lechuga"
+        ],
+        "extra": "sin zanahorias",
+        "verboten": [
+          "Karotte"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 6.2,
+        "wuensche": [
+          "Spinat",
+          "Radieschen",
+          "Salat"
+        ],
+        "regeln": {
+          "Umriss": [
+            "Kapuzinerkresse",
+            [
+              0,
+              201,
+              60,
+              241
+            ]
+          ],
+          "Beet": [
+            "Kapuzinerkresse",
+            [
+              0,
+              201,
+              60,
+              241
+            ]
+          ]
+        },
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.6,
+            "h": 2.4,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Spinat",
+          "Salat",
+          "Winterportulak",
+          "Nüsslisalat",
+          "Kohlrabi",
+          "Salat",
+          "Spinat",
+          "Nüsslisalat",
+          "Salat",
+          "Radieschen",
+          "Spinat",
+          "Kerbel",
+          "Salat",
+          "Spinat",
+          "Radieschen",
+          "Salat",
+          "Spinat",
+          "Nüsslisalat",
+          "Kapuzinerkresse",
+          "Gartenkresse"
+        ]
+      },
+      "laenger": {
+        "kg": 6.4,
+        "wuensche": [
+          "Spinat",
+          "Radieschen",
+          "Salat"
+        ],
+        "regeln": {
+          "Umriss": [
+            "Kapuzinerkresse",
+            [
+              0,
+              201,
+              30,
+              281
+            ]
+          ],
+          "Beet": [
+            "Kapuzinerkresse",
+            [
+              0,
+              201,
+              30,
+              281
+            ]
+          ]
+        },
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.6,
+            "h": 2.8,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Spinat",
+          "Salat",
+          "Nüsslisalat",
+          "Winterportulak",
+          "Kohlrabi",
+          "Spinat",
+          "Salat",
+          "Radieschen",
+          "Spinat",
+          "Kerbel",
+          "Salat",
+          "Spinat",
+          "Radieschen",
+          "Salat",
+          "Nüsslisalat",
+          "Kapuzinerkresse",
+          "Gartenkresse",
+          "Randen",
+          "Winterportulak"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 4,
+        "wuensche": [
+          "Spinat",
+          "Radieschen"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.6,
+            "h": 2.4,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Spinat",
+          "Nüsslisalat",
+          "Radieschen",
+          "Winterportulak",
+          "Radieschen",
+          "Spinat",
+          "Winterportulak",
+          "Salat",
+          "Spinat",
+          "Winterportulak",
+          "Kerbel",
+          "Lauch"
+        ]
+      }
+    },
+    {
+      "nr": 32,
+      "garten": {
+        "nr": 32,
+        "tag": "2027-06-16",
+        "sprache": "it",
+        "data": {
+          "width": 1.1,
+          "length": 1.4,
+          "shape": "L-Form links oben",
+          "season": "summer",
+          "light": "part_sun",
+          "hoehe": 2000,
+          "level": "expert",
+          "soil": {},
+          "personen": 2,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Tomate",
+          "Radieschen"
+        ],
+        "text": [
+          "pomodori",
+          "ravanelli"
+        ],
+        "extra": "senza cetrioli",
+        "verboten": [
+          "Gurke"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 2.9,
+        "wuensche": [
+          "Tomate",
+          "Radieschen"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.7,
+            "w": 1.1,
+            "h": 0.7,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.7,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Winterportulak",
+          "Radieschen",
+          "Frühlingszwiebel",
+          "Radieschen",
+          "Nüsslisalat"
+        ]
+      },
+      "laenger": {
+        "kg": 4.4,
+        "wuensche": [
+          "Tomate",
+          "Radieschen"
+        ],
+        "regeln": {
+          "Plätze": [
+            "Tomate",
+            1,
+            0,
+            50,
+            80,
+            60,
+            80
+          ]
+        },
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.9,
+            "w": 1.1,
+            "h": 0.9,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.9,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Winterportulak",
+          "Radieschen",
+          "Nüsslisalat",
+          "Tomate",
+          "Knoblauch"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 1.7,
+        "wuensche": [
+          "Tomate"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.7,
+            "w": 1.1,
+            "h": 0.7,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.7,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Winterportulak"
+        ]
+      }
+    },
+    {
+      "nr": 194,
+      "garten": {
+        "nr": 194,
+        "tag": "2027-06-16",
+        "sprache": "de",
+        "data": {
+          "width": 1.5,
+          "length": 1.8,
+          "shape": "Rechteck",
+          "season": "summer",
+          "light": "full_sun",
+          "hoehe": 520,
+          "level": "medium",
+          "soil": {},
+          "personen": 5,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Zwiebel",
+          "Radieschen",
+          "Knoblauch",
+          "Gurke",
+          "Zucchini"
+        ],
+        "text": [
+          "Zwiebel",
+          "Radieschen",
+          "Knoblauch",
+          "Gurke",
+          "Zucchini"
+        ],
+        "extra": "ohne Salat",
+        "verboten": [
+          "Salat"
+        ],
+        "zusatz": "Digitalis purpurea"
+      },
+      "grund": {
+        "kg": 7.7,
+        "wuensche": [
+          "Radieschen",
+          "Knoblauch",
+          "Zucchini"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1.5,
+            "h": 1.8,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Zucchini",
+          "Radieschen",
+          "Nüsslisalat",
+          "Radieschen",
+          "Knoblauch",
+          "Radieschen",
+          "Knoblauch"
+        ]
+      },
+      "laenger": {
+        "kg": 10.2,
+        "wuensche": [
+          "Radieschen",
+          "Knoblauch",
+          "Gurke",
+          "Zucchini"
+        ],
+        "regeln": {
+          "Nachbarschaft": [
+            "Zucchini",
+            "Gurke",
+            0
+          ]
+        },
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1.5,
+            "h": 2.2,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Zucchini",
+          "Radieschen",
+          "Knoblauch"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 7.3,
+        "wuensche": [
+          "Radieschen",
+          "Knoblauch",
+          "Gurke"
+        ],
+        "regeln": {
+          "Nachbarschaft": [
+            "Radieschen",
+            "Gurke",
+            40
+          ]
+        },
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1.5,
+            "h": 1.8,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Mangold",
+          "Buschbohne",
+          "Knoblauch",
+          "Radieschen",
+          "Nüsslisalat",
+          "Karotte"
+        ]
+      }
+    },
+    {
+      "nr": 196,
+      "garten": {
+        "nr": 196,
+        "tag": "2027-02-10",
+        "sprache": "fr",
+        "data": {
+          "width": 0.9,
+          "length": 2.2,
+          "shape": "Rechteck",
+          "season": "winter",
+          "light": "part_sun",
+          "hoehe": 520,
+          "level": "beginner",
+          "soil": {},
+          "personen": 5,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Salat",
+          "Gurke",
+          "Tomate",
+          "Erbse",
+          "Zucchini"
+        ],
+        "text": [
+          "laitue",
+          "concombres",
+          "tomates",
+          "pois",
+          "courgettes"
+        ],
+        "extra": "sans basilic",
+        "verboten": [
+          "Basilikum"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 8,
+        "wuensche": [
+          "Salat",
+          "Gurke",
+          "Erbse"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.9,
+            "h": 2.2,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Radieschen",
+          "Nüsslisalat",
+          "Erbse",
+          "Salat",
+          "Winterportulak",
+          "Gartenkresse",
+          "Nüsslisalat",
+          "Salat",
+          "Mangold"
+        ]
+      },
+      "laenger": {
+        "kg": 8.2,
+        "wuensche": [
+          "Salat",
+          "Gurke",
+          "Tomate",
+          "Erbse"
+        ],
+        "regeln": {
+          "Nachbarschaft": [
+            "Gurke",
+            "Tomate",
+            0
+          ]
+        },
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.9,
+            "h": 2.6,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Asia-Salat",
+          "Gurke",
+          "Spinat",
+          "Nüsslisalat",
+          "Erbse",
+          "Salat",
+          "Winterportulak",
+          "Gartenkresse",
+          "Nüsslisalat",
+          "Salat",
+          "Mangold",
+          "Gartenkresse",
+          "Nüsslisalat"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 8,
+        "wuensche": [
+          "Salat",
+          "Gurke",
+          "Erbse"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.9,
+            "h": 2.2,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Radieschen",
+          "Nüsslisalat",
+          "Erbse",
+          "Salat",
+          "Winterportulak",
+          "Gartenkresse",
+          "Nüsslisalat",
+          "Salat",
+          "Mangold"
+        ]
+      }
+    },
+    {
+      "nr": 199,
+      "garten": {
+        "nr": 199,
+        "tag": "2027-02-10",
+        "sprache": "de",
+        "data": {
+          "width": 1.1,
+          "length": 1.7,
+          "shape": "L-Form links oben",
+          "season": "winter",
+          "light": "full_sun",
+          "hoehe": 450,
+          "level": "beginner",
+          "soil": {},
+          "personen": 3,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "text": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "extra": "ohne Paprika",
+        "verboten": [
+          "Paprika"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 5.2,
+        "wuensche": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.9,
+            "w": 1.1,
+            "h": 0.8,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.9,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Radieschen",
+          "Zwiebel",
+          "Salat",
+          "Nüsslisalat",
+          "Salat",
+          "Knoblauch",
+          "Basilikum",
+          "Knoblauch"
+        ]
+      },
+      "laenger": {
+        "kg": 6.2,
+        "wuensche": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "regeln": {
+          "Plätze": [
+            "Tomate",
+            1,
+            0,
+            50,
+            80,
+            60,
+            80
+          ]
+        },
+        "beete": [
+          {
+            "x": 0,
+            "y": 1.1,
+            "w": 1.1,
+            "h": 1,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 1.1,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Zwiebel",
+          "Salat",
+          "Basilikum",
+          "Asia-Salat",
+          "Knoblauch",
+          "Salat",
+          "Basilikum",
+          "Knoblauch",
+          "Tomate",
+          "Radieschen"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 3.8,
+        "wuensche": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.9,
+            "w": 1.1,
+            "h": 0.8,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.9,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Salat",
+          "Knoblauch",
+          "Zwiebel",
+          "Salat",
+          "Nüsslisalat",
+          "Basilikum",
+          "Radieschen",
+          "Knoblauch"
+        ]
+      }
+    }
+  ],
+  "entwurf": [
+    {
+      "nr": 18,
+      "garten": {
+        "nr": 18,
+        "tag": "2027-04-06",
+        "sprache": "es",
+        "data": {
+          "width": 0.6,
+          "length": 2.4,
+          "shape": "Rechteck",
+          "season": "spring",
+          "light": "shade",
+          "hoehe": 750,
+          "level": "beginner",
+          "soil": {},
+          "personen": 1,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Spinat",
+          "Radieschen",
+          "Gurke",
+          "Tomate",
+          "Salat"
+        ],
+        "text": [
+          "espinacas",
+          "rabanitos",
+          "pepinos",
+          "tomates",
+          "lechuga"
+        ],
+        "extra": "sin zanahorias",
+        "verboten": [
+          "Karotte"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 6.9,
+        "wuensche": [
+          "Spinat",
+          "Radieschen",
+          "Salat"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.6,
+            "h": 2.4,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Salat",
+          "Radieschen",
+          "Spinat",
+          "Nüsslisalat",
+          "Nüsslisalat",
+          "Kerbel",
+          "Salat",
+          "Spinat",
+          "Gartenkresse",
+          "Radieschen",
+          "Salat",
+          "Spinat",
+          "Spinat",
+          "Spinat",
+          "Salat",
+          "Winterportulak",
+          "Gartenkresse",
+          "Nüsslisalat",
+          "Kohlrabi",
+          "Salat",
+          "Spinat",
+          "Winterportulak"
+        ]
+      },
+      "laenger": {
+        "kg": 5.9,
+        "wuensche": [
+          "Spinat",
+          "Radieschen",
+          "Salat"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.6,
+            "h": 2.8,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Spinat",
+          "Salat",
+          "Winterportulak",
+          "Gartenkresse",
+          "Nüsslisalat",
+          "Kohlrabi",
+          "Spinat",
+          "Kapuzinerkresse",
+          "Gartenkresse",
+          "Radieschen",
+          "Salat",
+          "Nüsslisalat",
+          "Randen",
+          "Salat",
+          "Radieschen",
+          "Kerbel",
+          "Nüsslisalat",
+          "Kerbel",
+          "Salat",
+          "Winterportulak"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 4,
+        "wuensche": [
+          "Spinat",
+          "Radieschen"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.6,
+            "h": 2.4,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Spinat",
+          "Nüsslisalat",
+          "Radieschen",
+          "Winterportulak",
+          "Radieschen",
+          "Spinat",
+          "Winterportulak",
+          "Salat",
+          "Spinat",
+          "Winterportulak",
+          "Kerbel",
+          "Lauch"
+        ]
+      }
+    },
+    {
+      "nr": 32,
+      "garten": {
+        "nr": 32,
+        "tag": "2027-06-16",
+        "sprache": "it",
+        "data": {
+          "width": 1.1,
+          "length": 1.4,
+          "shape": "L-Form links oben",
+          "season": "summer",
+          "light": "part_sun",
+          "hoehe": 2000,
+          "level": "expert",
+          "soil": {},
+          "personen": 2,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Tomate",
+          "Radieschen"
+        ],
+        "text": [
+          "pomodori",
+          "ravanelli"
+        ],
+        "extra": "senza cetrioli",
+        "verboten": [
+          "Gurke"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 2.9,
+        "wuensche": [
+          "Tomate",
+          "Radieschen"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.7,
+            "w": 1.1,
+            "h": 0.7,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.7,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Winterportulak",
+          "Radieschen",
+          "Frühlingszwiebel",
+          "Radieschen",
+          "Nüsslisalat"
+        ]
+      },
+      "laenger": {
+        "kg": 2.8,
+        "wuensche": [
+          "Tomate",
+          "Radieschen"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.9,
+            "w": 1.1,
+            "h": 0.9,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.9,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Winterportulak",
+          "Radieschen",
+          "Nüsslisalat"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 1.7,
+        "wuensche": [
+          "Tomate"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.7,
+            "w": 1.1,
+            "h": 0.7,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.7,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Winterportulak"
+        ]
+      }
+    },
+    {
+      "nr": 194,
+      "garten": {
+        "nr": 194,
+        "tag": "2027-06-16",
+        "sprache": "de",
+        "data": {
+          "width": 1.5,
+          "length": 1.8,
+          "shape": "Rechteck",
+          "season": "summer",
+          "light": "full_sun",
+          "hoehe": 520,
+          "level": "medium",
+          "soil": {},
+          "personen": 5,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Zwiebel",
+          "Radieschen",
+          "Knoblauch",
+          "Gurke",
+          "Zucchini"
+        ],
+        "text": [
+          "Zwiebel",
+          "Radieschen",
+          "Knoblauch",
+          "Gurke",
+          "Zucchini"
+        ],
+        "extra": "ohne Salat",
+        "verboten": [
+          "Salat"
+        ],
+        "zusatz": "Digitalis purpurea"
+      },
+      "grund": {
+        "kg": 7.7,
+        "wuensche": [
+          "Radieschen",
+          "Knoblauch",
+          "Zucchini"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1.5,
+            "h": 1.8,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Zucchini",
+          "Radieschen",
+          "Nüsslisalat",
+          "Radieschen",
+          "Knoblauch",
+          "Radieschen",
+          "Knoblauch"
+        ]
+      },
+      "laenger": {
+        "kg": 5.7,
+        "wuensche": [
+          "Radieschen",
+          "Knoblauch",
+          "Gurke"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1.5,
+            "h": 2.2,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Radieschen",
+          "Knoblauch"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 6.8,
+        "wuensche": [
+          "Knoblauch",
+          "Gurke"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1.5,
+            "h": 1.8,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Mangold",
+          "Buschbohne",
+          "Knoblauch",
+          "Karotte"
+        ]
+      }
+    },
+    {
+      "nr": 196,
+      "garten": {
+        "nr": 196,
+        "tag": "2027-02-10",
+        "sprache": "fr",
+        "data": {
+          "width": 0.9,
+          "length": 2.2,
+          "shape": "Rechteck",
+          "season": "winter",
+          "light": "part_sun",
+          "hoehe": 520,
+          "level": "beginner",
+          "soil": {},
+          "personen": 5,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Salat",
+          "Gurke",
+          "Tomate",
+          "Erbse",
+          "Zucchini"
+        ],
+        "text": [
+          "laitue",
+          "concombres",
+          "tomates",
+          "pois",
+          "courgettes"
+        ],
+        "extra": "sans basilic",
+        "verboten": [
+          "Basilikum"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 8,
+        "wuensche": [
+          "Salat",
+          "Gurke",
+          "Erbse"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.9,
+            "h": 2.2,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Radieschen",
+          "Nüsslisalat",
+          "Erbse",
+          "Salat",
+          "Winterportulak",
+          "Gartenkresse",
+          "Nüsslisalat",
+          "Salat",
+          "Mangold"
+        ]
+      },
+      "laenger": {
+        "kg": 5.3,
+        "wuensche": [
+          "Salat",
+          "Tomate",
+          "Erbse"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.9,
+            "h": 2.6,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Radieschen",
+          "Erbse",
+          "Salat",
+          "Nüsslisalat",
+          "Spinat",
+          "Salat",
+          "Kerbel",
+          "Asia-Salat"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 8,
+        "wuensche": [
+          "Salat",
+          "Gurke",
+          "Erbse"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0.9,
+            "h": 2.2,
+            "label": "Beet 1"
+          }
+        ],
+        "kulturen": [
+          "Gurke",
+          "Radieschen",
+          "Nüsslisalat",
+          "Erbse",
+          "Salat",
+          "Winterportulak",
+          "Gartenkresse",
+          "Nüsslisalat",
+          "Salat",
+          "Mangold"
+        ]
+      }
+    },
+    {
+      "nr": 199,
+      "garten": {
+        "nr": 199,
+        "tag": "2027-02-10",
+        "sprache": "de",
+        "data": {
+          "width": 1.1,
+          "length": 1.7,
+          "shape": "L-Form links oben",
+          "season": "winter",
+          "light": "full_sun",
+          "hoehe": 450,
+          "level": "beginner",
+          "soil": {},
+          "personen": 3,
+          "gartenArt": "Garten",
+          "greenhouse": false
+        },
+        "betten": [],
+        "ziel": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "text": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "extra": "ohne Paprika",
+        "verboten": [
+          "Paprika"
+        ],
+        "zusatz": ""
+      },
+      "grund": {
+        "kg": 5.2,
+        "wuensche": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.9,
+            "w": 1.1,
+            "h": 0.8,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.9,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Radieschen",
+          "Zwiebel",
+          "Salat",
+          "Nüsslisalat",
+          "Salat",
+          "Knoblauch",
+          "Basilikum",
+          "Knoblauch"
+        ]
+      },
+      "laenger": {
+        "kg": 4.9,
+        "wuensche": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum",
+          "Tomate"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 1.1,
+            "w": 1.1,
+            "h": 1,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 1.1,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Tomate",
+          "Radieschen",
+          "Salat",
+          "Knoblauch",
+          "Basilikum",
+          "Knoblauch",
+          "Zwiebel",
+          "Salat",
+          "Nüsslisalat"
+        ]
+      },
+      "gekuerzt": {
+        "kg": 3.8,
+        "wuensche": [
+          "Knoblauch",
+          "Salat",
+          "Zwiebel",
+          "Basilikum"
+        ],
+        "regeln": {},
+        "beete": [
+          {
+            "x": 0,
+            "y": 0.9,
+            "w": 1.1,
+            "h": 0.8,
+            "label": "Beet 1"
+          },
+          {
+            "x": 0.6,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.9,
+            "label": "Beet 2"
+          }
+        ],
+        "kulturen": [
+          "Salat",
+          "Knoblauch",
+          "Zwiebel",
+          "Salat",
+          "Nüsslisalat",
+          "Basilikum",
+          "Radieschen",
+          "Knoblauch"
+        ]
+      }
+    }
+  ]
+}

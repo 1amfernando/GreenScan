@@ -1,0 +1,446 @@
+[
+  {
+    "regel": "Umriss",
+    "garten": {
+      "nr": 3177,
+      "tag": "2027-12-21",
+      "sprache": "de",
+      "data": {
+        "width": 0.4,
+        "length": 0.6,
+        "shape": "Rechteck",
+        "season": "winter",
+        "light": "part_sun",
+        "hoehe": 520,
+        "level": "expert",
+        "soil": {},
+        "personen": 4,
+        "gartenArt": "Balkon",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Radieschen",
+        "Basilikum",
+        "Tomate"
+      ],
+      "text": [
+        "Radieschen",
+        "Basilikum",
+        "Tomate"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Basilikum",
+      [
+        0,
+        36,
+        40,
+        61
+      ]
+    ],
+    "aufrufe": 15
+  },
+  {
+    "regel": "MehrFläche",
+    "garten": {
+      "nr": 5081,
+      "tag": "2027-03-15",
+      "sprache": "it",
+      "data": {
+        "width": 0.4,
+        "length": 0.7,
+        "shape": "Rechteck",
+        "season": "spring",
+        "light": "full_sun",
+        "hoehe": 250,
+        "level": "beginner",
+        "soil": {},
+        "personen": 3,
+        "gartenArt": "Balkon",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Erbse",
+        "Zwiebel",
+        "Karotte",
+        "Spinat"
+      ],
+      "text": [
+        "piselli",
+        "cipolle",
+        "carote",
+        "spinaci"
+      ],
+      "extra": "senza ravanelli",
+      "verboten": [
+        "Radieschen"
+      ],
+      "zusatz": ""
+    },
+    "befund": [
+      1,
+      0.9
+    ],
+    "aufrufe": 10
+  },
+  {
+    "regel": "Beet",
+    "garten": {
+      "nr": 3177,
+      "tag": "2027-12-21",
+      "sprache": "de",
+      "data": {
+        "width": 0.4,
+        "length": 0.6,
+        "shape": "Rechteck",
+        "season": "winter",
+        "light": "part_sun",
+        "hoehe": 520,
+        "level": "expert",
+        "soil": {},
+        "personen": 4,
+        "gartenArt": "Balkon",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Radieschen",
+        "Basilikum",
+        "Tomate"
+      ],
+      "text": [
+        "Radieschen",
+        "Basilikum",
+        "Tomate"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Basilikum",
+      [
+        0,
+        36,
+        40,
+        61
+      ]
+    ],
+    "aufrufe": 15
+  },
+  {
+    "regel": "Kilo",
+    "garten": {
+      "nr": 4616,
+      "tag": "2027-02-10",
+      "sprache": "en",
+      "data": {
+        "width": 0.6,
+        "length": 1.5,
+        "shape": "L-Form links oben",
+        "season": "winter",
+        "light": "part_sun",
+        "hoehe": 1500,
+        "level": "medium",
+        "soil": {},
+        "personen": 1,
+        "gartenArt": "Garten",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Zucchini"
+      ],
+      "text": [
+        "zucchini"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Randen",
+      1.3,
+      1.4
+    ],
+    "aufrufe": 54
+  },
+  {
+    "regel": "Summe",
+    "garten": {
+      "nr": 4616,
+      "tag": "2027-02-10",
+      "sprache": "en",
+      "data": {
+        "width": 0.6,
+        "length": 1.5,
+        "shape": "L-Form links oben",
+        "season": "winter",
+        "light": "part_sun",
+        "hoehe": 1500,
+        "level": "medium",
+        "soil": {},
+        "personen": 1,
+        "gartenArt": "Garten",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Zucchini"
+      ],
+      "text": [
+        "zucchini"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      1.4,
+      1.5
+    ],
+    "aufrufe": 54
+  },
+  {
+    "regel": "Nachbarschaft",
+    "garten": {
+      "nr": 2697,
+      "tag": "2027-12-21",
+      "sprache": "de",
+      "data": {
+        "width": 0.4,
+        "length": 0.7,
+        "shape": "Rechteck",
+        "season": "winter",
+        "light": "full_sun",
+        "hoehe": 1100,
+        "level": "medium",
+        "soil": {},
+        "personen": 3,
+        "gartenArt": "Balkon",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Erbse",
+        "Zwiebel"
+      ],
+      "text": [
+        "Erbse",
+        "Zwiebel"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Zwiebel",
+      "Erbse",
+      0
+    ],
+    "aufrufe": 16
+  },
+  {
+    "regel": "WunschWeg",
+    "garten": {
+      "nr": 8197,
+      "tag": "2027-04-06",
+      "sprache": "en",
+      "data": {
+        "width": 0.4,
+        "length": 0.4,
+        "shape": "Rechteck",
+        "season": "spring",
+        "light": "full_sun",
+        "hoehe": 2000,
+        "level": "beginner",
+        "soil": {},
+        "personen": 4,
+        "gartenArt": "Balkon",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Knoblauch",
+        "Salat"
+      ],
+      "text": [
+        "garlic",
+        "lettuce"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Knoblauch",
+      "Salat"
+    ],
+    "aufrufe": 3
+  },
+  {
+    "regel": "NachbarschaftFolge",
+    "garten": {
+      "nr": 347,
+      "tag": "2027-12-21",
+      "sprache": "es",
+      "data": {
+        "width": 0.6,
+        "length": 1.6,
+        "shape": "Rechteck",
+        "season": "winter",
+        "light": "shade",
+        "hoehe": 520,
+        "level": "expert",
+        "soil": {},
+        "personen": 3,
+        "gartenArt": "Garten",
+        "greenhouse": true
+      },
+      "betten": [],
+      "ziel": [
+        "Salat",
+        "Radieschen"
+      ],
+      "text": [
+        "lechuga",
+        "rabanitos"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Randen",
+      "Mangold",
+      49
+    ],
+    "aufrufe": 38
+  },
+  {
+    "regel": "Plätze",
+    "garten": {
+      "nr": 9978,
+      "tag": "2027-12-21",
+      "sprache": "fr",
+      "data": {
+        "width": 1,
+        "length": 0.8,
+        "shape": "L-Form links oben",
+        "season": "winter",
+        "light": "full_sun",
+        "hoehe": 520,
+        "level": "beginner",
+        "soil": {},
+        "personen": 2,
+        "gartenArt": "Garten",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Tomate"
+      ],
+      "text": [
+        "tomates"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Tomate",
+      1,
+      0,
+      50,
+      80,
+      60,
+      80
+    ],
+    "aufrufe": 30
+  },
+  {
+    "regel": "Pflanzzeit",
+    "garten": {
+      "nr": 8388,
+      "tag": "2027-06-16",
+      "sprache": "it",
+      "data": {
+        "width": 0.5,
+        "length": 2.2,
+        "shape": "Rechteck",
+        "season": "summer",
+        "light": "part_sun",
+        "hoehe": 750,
+        "level": "beginner",
+        "soil": {},
+        "personen": 1,
+        "gartenArt": "Garten",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Spinat"
+      ],
+      "text": [
+        "spinaci"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Spinat",
+      "2027-09-04"
+    ],
+    "aufrufe": 49
+  },
+  {
+    "regel": "Überlappung",
+    "garten": {
+      "nr": 1778,
+      "tag": "2027-12-21",
+      "sprache": "fr",
+      "data": {
+        "width": 0.8,
+        "length": 1.8,
+        "shape": "L-Form links unten",
+        "season": "winter",
+        "light": "full_sun",
+        "hoehe": 520,
+        "level": "medium",
+        "soil": {},
+        "personen": 2,
+        "gartenArt": "Garten",
+        "greenhouse": false
+      },
+      "betten": [],
+      "ziel": [
+        "Paprika",
+        "Spinat",
+        "Zwiebel",
+        "Karotte"
+      ],
+      "text": [
+        "poivrons",
+        "épinards",
+        "oignons",
+        "carottes"
+      ],
+      "extra": "",
+      "verboten": [],
+      "zusatz": ""
+    },
+    "befund": [
+      "Zwiebel",
+      "Karotte",
+      40,
+      1
+    ],
+    "aufrufe": 50
+  }
+]

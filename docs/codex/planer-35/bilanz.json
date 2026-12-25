@@ -1,0 +1,76 @@
+{
+  "gaerten": 10000,
+  "kg": {
+    "vorher": 43103.8,
+    "nachher": 42163,
+    "gesunken": 777,
+    "gleich": 8881,
+    "gestiegen": 342
+  },
+  "wuensche": {
+    "vorher": 22759,
+    "nachher": 22197,
+    "gesunken": 547,
+    "gleich": 9432,
+    "gestiegen": 21
+  },
+  "mitEntfallenemWunsch": 563,
+  "mitNeuemWunsch": 43,
+  "hauptfelder": {
+    "vorher": 40747,
+    "nachher": 40080,
+    "gesunken": 647,
+    "gleich": 9291,
+    "gestiegen": 62
+  },
+  "neuLeer": [],
+  "nichtMehrLeer": [],
+  "vorherGueltig": {
+    "gaerten": 8902,
+    "kg": {
+      "vorher": 34552.8,
+      "nachher": 34552.4,
+      "gesunken": 41,
+      "gleich": 8825,
+      "gestiegen": 36
+    },
+    "wuensche": {
+      "vorher": 18196,
+      "nachher": 18197,
+      "gesunken": 3,
+      "gleich": 8894,
+      "gestiegen": 5
+    },
+    "mitEntfallenemWunsch": 3,
+    "mitNeuemWunsch": 5
+  },
+  "vorherMitVerstoss": {
+    "gaerten": 1098,
+    "kg": {
+      "vorher": 8551,
+      "nachher": 7610.6,
+      "gesunken": 736,
+      "gleich": 56,
+      "gestiegen": 306
+    },
+    "wuensche": {
+      "vorher": 4563,
+      "nachher": 4000,
+      "gesunken": 544,
+      "gleich": 538,
+      "gestiegen": 16
+    },
+    "mitEntfallenemWunsch": 560,
+    "mitNeuemWunsch": 38
+  },
+  "wunschverlustNachRegel": {
+    "Nachbarschaft": 361,
+    "Plätze": 196,
+    "Umriss": 28,
+    "NachbarschaftFolge": 9,
+    "Beet": 24,
+    "Pflanzzeit": 1,
+    "Kilo": 7,
+    "Summe": 7
+  }
+}
