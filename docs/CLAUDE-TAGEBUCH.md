@@ -778,8 +778,19 @@ Alles ist gerechnet (Three.js r128, kein Bild, kein Modell von aussen) und wird 
     rund 680 px Höhe fehlte so „Gesammelte Pilze gehören in die Pilzkontrolle“, und auf 360 × 640 waren 231 von 380 gemessenen Karten um eine bis zwei Zeilen kürzer. Der Prüfstand war grün: AT35 hiess „kein Text
     abgeschnitten“ und mass nur die Breite, AT20 mass den Hinweis auf EINEM Schirm. Gefunden hat es die Koordination vor dem Merge. Jetzt wächst das geschlossene Blatt mit seinem Text, der Hinweis wohnt in der Fusszeile
     neben „Mehr dazu“, und AT68 misst jede Karte auf elf Schirmen in fünf Sprachen, den Hinweis Zeile für Zeile mit dem Finger. **Ein Fall trägt den Namen dessen, was er misst.**
+18. **„In der CI nur langsam“ ist ein Telefon, das jemand hat.** Der erste Lauf in der CI machte acht Fälle rot, die hier grün waren. Fünf davon warteten feste Zeiten: In 400 ms zeigte die Software-Grafik dort kein einziges Bild. Einer las die
+    Kosten eines Bildes mit der echten Uhr und mass den Rechner. Einer nahm den Offline-Schalter von Playwright, der dort den Service Worker nicht trennt. Und einer rief drei Meldungen und mass dreimal die erste. Aber dahinter lagen drei
+    echte Schwächen: Ohne Grafikchip lief alles in Zeitlupe (die Uhr war auf 0,05 s je Bild gedeckelt), die passende Stufe kam erst nach zwanzig Sekunden, und eine Meldung der App musste warten, bis ein Bild fertig war. Jetzt misst der Kern
+    gleich nach dem Öffnen, fliegt in echter Zeit und lässt zwischen zwei teuren Bildern Luft (AT69).
+19. **Unscharf nur, wenn es hilft.** Eine einzelne Messung machte das Bild gröber, auch wenn das Telefon gerade wegen etwas anderem stockte. Und wo das Rechnen bremst und nicht die Fläche, ging die Auflösung bis ganz unten, ohne etwas zu bringen. Jetzt
+    müssen zwei Messungen dasselbe sagen, und bringt die kleinere Fläche nichts, kommt die Schärfe zurück (AT62, mit gestellter Uhr).
+20. **Wer etwas neu baut, lässt es vor dem Push von jemandem angreifen, der es nicht gebaut hat.** Alle Fälle waren grün, zweimal unter Last. Die Gegenlese fand trotzdem vier Stellen im neuen Kern, eine davon ernst: Die Pause zwischen zwei teuren
+    Bildern hielt sich selbst am Leben, bis zu einer Minute lang (`bremse`). Dazu eine Stufe zu viel Unschärfe, eine Landung, die nach drei teuren Bildern die halbe Fahrt übersprang (AT70), und grosse Schrift auf kleinen Schirmen, bei der neben dem
+    Hinweis 0 px Text blieben (AT68). Eine meiner Zutaten dagegen machte keine Gegenprobe rot: Sie kam wieder heraus.
+21. **Eine Sperre gilt dem Vorgang, nicht einer Zeitspanne.** Nach jedem Drehen schluckte der Kern 350 ms lang jeden Tipp auf einen Punkt. Gemeint war der eine Klick, den der Browser am Ende desselben Zugs schickt. Auf einem langsamen Rechner fiel es nie
+    auf; der schnellste Lauf machte AT31 rot. Jetzt hebt ein neuer Finger die Sperre auf, und der Fall schickt Zug und Tipp ohne Pause hintereinander.
 
-Prüfstand: `atelier_check`. 120 Gegenproben, jede einzeln rot. Nicht gemessen: ein echtes Telefon (Bildrate, Wärme), Safari.
+Prüfstand: `atelier_check`. 150 Gegenproben, jede einzeln rot. Nicht gemessen: ein echtes Telefon (Bildrate, Wärme), Safari.
 
 ## 7.1 · Optische Änderungen überprüfen (seit v31.30)
 

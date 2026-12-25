@@ -26,7 +26,7 @@ const BUDGET = [45000, 90000, 180000], AUFRUFE = 80;
 const ARG = process.argv.slice(2), NUR = (ARG.find(a => a.startsWith('szenen=')) || '').slice(7).split(',').filter(Boolean);
 const GRUPPEN = ARG.map(a => a.split('=')[0]).filter(Boolean), will = (g) => !GRUPPEN.length || GRUPPEN.includes(g);
 
-let rot = 0, n = 0;
+let rot = 0, n = 0; const seit = Date.now(), dauer = [];
 const fall = (name, ok, mehr) => { n++; if (!ok) rot++; console.log((ok ? '  ok  ' : '  !!  ') + name + (mehr !== undefined && mehr !== '' ? '\n        ' + (typeof mehr === 'string' ? mehr : JSON.stringify(mehr)).slice(0, 900) : '')); };
 const ohneKommentar = (t) => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');
 
@@ -66,13 +66,28 @@ function paket() {
 /* ------------------------------------------------------------------ Browser */
 const BUEHNE = 'file://' + path.join(__dirname, 'atelier', 'buehne.html');
 let br, konsole = [];
+/* Warten, wie es auf jedem Rechner gilt: so lange, wie die Uhr der ANSICHT dafür braucht. Feste Zeiten massen den Rechner und nicht das Atelier: In der CI zeigt die Software-Grafik in einer halben Sekunde
+   manchmal kein einziges Bild, und acht Fälle waren rot, ohne dass etwas kaputt war. Steht die Uhr (angehaltenes Bild, Grafik weg, nichts offen), zählt die Zeit allein */
+const WARTE = () => {
+  // leer=1 (oder später window.__leer): Es wird gebaut, gerechnet und bedient wie sonst, nur nichts gemalt. Für Fälle, die Knöpfe, Texte und Wege messen: In der Software-Grafik kostet das Malen mehr als alles andere zusammen
+  window.__leer = /[?&]leer=1/.test(location.search);
+  for (const P of [window.WebGL2RenderingContext, window.WebGLRenderingContext].filter(Boolean).map(x => x.prototype)) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const malt = P[n]; if (malt) P[n] = function () { if (!window.__leer) malt.apply(this, arguments); }; }
+  const lage = () => { const A = window.GSAtelier, p = A && A.offen && A._pruef ? A._pruef() : null; return p && p.zaehler && p.zaehler.laeuft ? p : null; };
+  window.__warte = (ms) => new Promise((gut) => { const vor = lage(), t0 = Date.now(), nach = () => { const p = lage(), t = Date.now() - t0;
+    if (t >= ms && (!p || !vor || p.zaehler.uhr < vor.zaehler.uhr || p.zaehler.uhr - vor.zaehler.uhr >= ms / 1100) || t > ms + 90000) gut(1); else setTimeout(nach, Math.max(4, Math.min(50, ms - t))); }; setTimeout(nach, ms); });
+  // Bis die Kamera steht: drei Bilder hintereinander, zwischen denen sich nichts mehr bewegt, was ein Fall messen könnte
+  window.__ruhe = () => new Promise((gut) => { let vor = null, gleich = 0, bild = -1; const t0 = Date.now(), nach = () => { const p = lage(); if (!p || Date.now() - t0 > 90000) return gut(!p);
+    if (p.zaehler.bilder !== bild) { const k = p.kamera; bild = p.zaehler.bilder; gleich = vor && !p.flug && Math.abs(k.winkel - vor.winkel) < 0.004 && Math.abs(k.hoehe - vor.hoehe) < 0.004 && Math.abs(Math.log(k.abstand / vor.abstand)) < 2e-5 && Math.hypot(...k.auf.map((v, i) => v - vor.auf[i])) < 2e-5 * k.abstand ? gleich + 1 : 0; vor = k; }
+    if (gleich >= 3) gut(true); else setTimeout(nach, 8); }; nach(); });
+};
+const warte = (s, ms) => s.evaluate((ms) => window.__warte(ms), ms);
 async function seite(frage, sicht, mehr) {
   const c = await br.newContext(Object.assign({ viewport: sicht || { width: 412, height: 915 }, hasTouch: true, isMobile: true, locale: 'de-CH' }, mehr || {})), s = await c.newPage();
   s.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) konsole.push(m.text().slice(0, 300)); });
   s.on('pageerror', e => konsole.push('Seite: ' + e.message)); s.on('requestfailed', r => { if (!/\/s-[a-z0-9-]+\.js$/.test(r.url())) konsole.push('laden: ' + r.url()); });
-  await s.goto(BUEHNE + '?' + frage); return s;
+  s.setDefaultTimeout(120000); await s.addInitScript(WARTE); await s.goto(BUEHNE + '?' + frage); return s;
 }
-const offen = (s) => s.waitForFunction(() => window.__bereit, null, { timeout: 90000 });
+const offen = (s) => s.waitForFunction(() => window.__bereit);
 const pruef = (s) => s.evaluate(() => window.GSAtelier._pruef());
 const schliess = async (s) => { try { await s.context().close(); } catch (e) { /* schon zu */ } };
 
@@ -198,7 +213,7 @@ async function eineSzene(id) {
     if (t.length < 4) f.push('nur ' + t.length + ' Teile');
     // Auf dem kleinsten Bildschirm bleibt das Blatt klein genug. Dass kein Satz gekürzt ist und der Hinweis bei einem Pilz ganz dasteht, misst AT68 auf elf Bildschirmen
     await s.setViewportSize({ width: 320, height: 568 });
-    const k = await s.evaluate(async () => {
+    const k = await s.evaluate(async () => { window.__leer = true;      // ab hier zählen nur noch Blatt und Knöpfe
       const aus = []; for (const sp of ['de', 'fr', 'es']) { await window.__oeffne({ _fest: { stufe: 0, dpr: 0.3 }, sprache: sp }); window.GSAtelier._still(1); await new Promise(r => setTimeout(r, 60)); const b = document.querySelector('.ga-blatt').getBoundingClientRect(); aus.push([sp, Math.round(b.height / innerHeight * 100)]); window.GSAtelier.schliessen(); } return aus; });
     // Jeder Regler und jeder Stoff ist zu erreichen: ganz im Bild oder durch Schieben SEINER Zeile, gross genug, keiner über einem anderen; höchstens zwei Zeilen
     for (const [w, h] of [[412, 780], [360, 640], [320, 568]]) {
@@ -222,7 +237,7 @@ async function eineSzene(id) {
 
 /* Teile und Regler aller Szenen mit ihren Schlüsseln lesen (für die Texte): gebaut wird auf der kleinsten Stufe, gezeichnet nichts */
 async function bauplaene() {
-  const s = await seite('auto=0&still=1&stufe=0&dpr=0.3', { width: 320, height: 480 });
+  const s = await seite('auto=0&still=1&stufe=0&dpr=0.3&leer=1', { width: 320, height: 480 });
   const r = await s.evaluate(async (plan) => {
     const A = window.GSAtelier, aus = [];
     for (const id of plan) {
@@ -243,18 +258,18 @@ async function reisen(bau) {
   fall('AT10 · Jeder Reiseschritt meint eine Ansicht, ein Teil, einen Regler und einen Stoff, die es gibt', !f.length, f.slice(0, 14).join(' · ') || R.map(r => r.id + ' ' + r.schritte.length).join(' · '));
   const nicht = [];
   const offene = R.slice(), geh = async () => { while (offene.length) await eine(offene.shift()); }, eine = async (r) => {
-    const s = await seite('szene=' + r.schritte[0].szene + '&stufe=0&dpr=0.3&ruhig=1&sprache=fr', { width: 360, height: 640 });
+    const s = await seite('szene=' + r.schritte[0].szene + '&stufe=0&dpr=0.3&ruhig=1&sprache=fr&leer=1', { width: 360, height: 640 });
     try {
       await offen(s); await s.evaluate((id) => window.GSAtelier._tu('reise', id), r.id);
       for (let i = 0; i < r.schritte.length; i++) {
         const x = r.schritte[i];
-        const da = await s.waitForFunction(([sz, te]) => { const p = window.GSAtelier._pruef(); return p.szene === sz && !p.flug && (!te || p.teil === te); }, [x.szene, x.teil || null], { timeout: 45000 }).then(() => true, () => false);
+        const da = await s.waitForFunction(([sz, te]) => { const p = window.GSAtelier._pruef(); return p.szene === sz && !p.flug && (!te || p.teil === te); }, [x.szene, x.teil || null]).then(() => true, () => false);
         const p = await pruef(s); if (!da || p.modus !== 'reise') { nicht.push(r.id + ' ' + (i + 1) + ': ' + JSON.stringify([p.szene, p.teil, p.modus])); break; }
         for (const g in x.regler || {}) if (p.regler[g] !== x.regler[g]) nicht.push(r.id + ' ' + (i + 1) + ': ' + g + ' steht auf ' + p.regler[g]);
         if (p.fehler.length) nicht.push(r.id + ' ' + (i + 1) + ': ' + p.fehler[0]);
         await s.evaluate(() => { const b = document.querySelector('.ga-fuss .ga-haupt'); if (b) b.click(); });
       }
-      await s.waitForTimeout(150); const p = await pruef(s); if (p.modus === 'reise') nicht.push(r.id + ' endet nicht');
+      await warte(s, 150); const p = await pruef(s); if (p.modus === 'reise') nicht.push(r.id + ' endet nicht');
     } catch (e) { nicht.push(r.id + ': ' + e.message.split('\n')[0]); }
     await schliess(s);
   };
@@ -262,11 +277,11 @@ async function reisen(bau) {
   fall('AT11 · Jede Reise lässt sich bis zum Ende gehen und kommt bei jedem Schritt an', !nicht.length, nicht.slice(0, 8).join(' · '));
 }
 
-module.exports = { fall, seite, offen, pruef, schliess, HILFEN, W, ORT, PLAN };
+module.exports = { fall, seite, offen, pruef, schliess, warte, HILFEN, WARTE, W, ORT, PLAN };
 
 /* Alles auf einmal läuft in zwei Reihen nebeneinander, jede mit eigenem Browser: Die Software-Grafik rechnet je Browser auf einem Faden, und so kostet der ganze Prüfstand halb so viel Zeit */
 async function inZweiReihen() {
-  const halb = PLAN.length >> 1, S1 = ['szenen=' + PLAN.slice(0, halb)], S2 = ['szenen=' + PLAN.slice(halb)], K = ['ware', 'texte', 'kern'], A = ['reisen', 'app'], aus = new Map();
+  const halb = PLAN.length >> 1, S1 = ['szenen=' + PLAN.slice(0, halb)], S2 = ['szenen=' + PLAN.slice(halb)], K = ['ware', 'texte', 'kern'], A = ['reisen', 'app'], aus = new Map(), zeiten = [];
   const kind = (a) => new Promise((gut) => {
     const k = require('child_process').spawn(process.execPath, [__filename, ...a], { stdio: ['ignore', 'pipe', 'pipe'] }); let t = '';
     k.stdout.on('data', (d) => { t += d; }); k.stderr.on('data', (d) => { t += d; }); k.on('error', (e) => { t += e.message; gut(); }); k.on('close', () => { aus.set(a, t); gut(); });
@@ -274,15 +289,17 @@ async function inZweiReihen() {
   await Promise.all([[S1, K], [S2, A]].map(async (reihe) => { for (const a of reihe) await kind(a); }));
   for (const a of [K, S1, S2, A]) {
     const t = aus.get(a) || '', ende = t.match(/Fälle gesamt: (\d+) · kaputt: (\d+)/);
-    console.log(t.replace(/\n\s*Fälle gesamt: .*\s*$/, '').trimEnd());
+    const lang = t.match(/\n {2}Dauer: (\[.*\])\n/); if (lang) { const [was, s, je] = JSON.parse(lang[1]); zeiten.push(was.replace(/^szenen=.*/, 'Ansichten') + ' ' + s + ' s'); dauer.push(...je); }
+    console.log(t.replace(/\n {2}Dauer: .*/, '').replace(/\n\s*Fälle gesamt: .*\s*$/, '').trimEnd());
     if (!ende) { fall('Gruppe „' + a.join(' ') + '“ kam nicht bis zum Ende', false, t.slice(-300)); continue; }
     n += Number(ende[1]); rot += Number(ende[2]);
   }
+  console.log('\n  Dauer: ' + Math.round((Date.now() - seit) / 1000) + ' s (' + zeiten.join(' · ') + ') · am längsten: ' + dauer.sort((x, y) => y[1] - x[1]).slice(0, 8).map(x => x.join(' ') + ' s').join(' · '));
 }
 
 (async () => {
   if (require.main !== module) return;
-  if (!ARG.length) { await inZweiReihen(); console.log('\n  Fälle gesamt: ' + n + ' · kaputt: ' + rot); process.exit(rot ? 1 : 0); }
+  if (!ARG.length) { await inZweiReihen(); console.log('  Fälle gesamt: ' + n + ' · kaputt: ' + rot); process.exit(rot ? 1 : 0); }
   if (will('ware')) { ware(); paket(); }
   if (['texte', 'szenen', 'reisen', 'kern', 'app'].some(will)) {
     br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
@@ -291,16 +308,16 @@ async function inZweiReihen() {
       if (will('texte')) await texte(bau);
       if (will('szenen')) {
         const liste = PLAN.filter(id => !NUR.length || NUR.includes(id)), warte = liste.slice(), erg = {};
-        const lauf = async () => { while (warte.length) { const id = warte.shift(); erg[id] = await eineSzene(id); } };
+        const lauf = async () => { while (warte.length) { const id = warte.shift(); const t0 = Date.now(); erg[id] = await eineSzene(id); dauer.push([id, Math.round((Date.now() - t0) / 1000)]); } };
         await Promise.all(Array.from({ length: Number(process.env.GS_GLEICH || 2) }, lauf));
         for (const id of liste) { const { f, aus } = erg[id]; fall('AT20 · Ansicht ' + id + ' · Budget, gleiches Bild, jedes Teil frei, jeder Regler und Stoff wirkt, nichts bleibt zurück', !f.length, f.length ? f.slice(0, 14).join(' · ') : aus.zeile); }
       }
       if (will('reisen')) await reisen(bau);
-      if (will('kern')) await require('./atelier/kern_faelle.js')({ fall, seite, offen, pruef, schliess, HILFEN, PLAN, konsole });
-      if (will('app')) await require('./atelier/app_faelle.js')({ fall, br, W, konsole });
+      if (will('kern')) await require('./atelier/kern_faelle.js')({ fall, seite, offen, pruef, schliess, warte, HILFEN, PLAN, konsole, dauer });
+      if (will('app')) await require('./atelier/app_faelle.js')({ fall, br, W, konsole, dauer, warte, WARTE });
       fall('AT90 · Kein Fehler in der Konsole, in keiner Gruppe', !konsole.length, [...new Set(konsole)].slice(0, 6).join(' · '));
     } catch (e) { fall('Prüfstand abgebrochen', false, e.stack.split('\n').slice(0, 3).join(' ')); }
     await br.close();
   }
-  console.log('\n  Fälle gesamt: ' + n + ' · kaputt: ' + rot); process.exit(rot ? 1 : 0);
+  console.log('\n  Dauer: ' + JSON.stringify([ARG.join(' '), Math.round((Date.now() - seit) / 1000), dauer])); console.log('  Fälle gesamt: ' + n + ' · kaputt: ' + rot); process.exit(rot ? 1 : 0);
 })();

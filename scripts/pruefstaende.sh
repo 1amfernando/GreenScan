@@ -19,11 +19,11 @@ ROT=0; WARN=0; N=0
 # In welchem CI-Teil laeuft ein Pruefstand? Gemessen am 22.12.2026 (#404, #410), Sekunden: sicherheit 1030 ·
 # sensor 650 · contrast 470 · austausch 356 · scan 318 · sync 174 · offline 163 · apk 126 · quiz 112 · robust 93 —
 # je Teil rund 22 min. Wer hier nicht steht, laeuft in Teil 3: ein neuer Pruefstand ist damit immer dabei.
-# quiz und quizgen bleiben im selben Teil (Reihenfolge wie bisher). atelier (rund 450 s in zwei Reihen) laeuft in Teil 1: der war am 25.12.2026 mit 26 min der kuerzeste.
+# quiz und quizgen bleiben im selben Teil (Reihenfolge wie bisher). atelier laeuft in Teil 2: der war am 25.12.2026 mit 23 min der kuerzeste (Teil 1 ohne atelier 27, Teil 3 40).
 teil_von() {
   case "$1" in
-    sicherheit|quiz|quizgen|robust|rls|kamera|atelier) echo 1 ;;
-    sensor|contrast|apk) echo 2 ;;
+    sicherheit|quiz|quizgen|robust|rls|kamera) echo 1 ;;
+    sensor|contrast|apk|atelier) echo 2 ;;
     *) echo 3 ;;
   esac
 }

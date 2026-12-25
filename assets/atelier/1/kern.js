@@ -250,10 +250,16 @@
     '.ga-mehr{margin:6px 0 0;font-size:14px;color:#cdd8cf}',
     '.ga-hinweis{margin:8px 0 0;padding-left:9px;border-left:3px solid #e0a83f;font-size:13px;line-height:1.35;color:#e6ede4}',
     /* In der Karte steht er in der Fusszeile, rechts vom Knopf: Dort wird nichts geschoben und nichts gekuerzt, auf keiner Hoehe */
-    '.ga-fuss .ga-hinweis{order:1;flex:1 1 0;min-width:0;margin:0;-webkit-user-select:text;user-select:text}',
+    '.ga-fuss.ga-mit{flex-wrap:wrap}.ga-fuss .ga-hinweis{order:1;flex:1 1 9.5em;min-width:0;margin:0;-webkit-user-select:text;user-select:text}',
     '.ga-mehr[hidden]{display:none}',
+    /* Kleines Telefon quer oder grosse Schrift: Neben dem Hinweis bliebe fuer den Text nichts uebrig. Dann rollt die ganze Karte, und der Hinweis klebt oben */
+    '.ga-eng .ga-karte{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-top:0}.ga-eng .ga-text{flex:none;overflow:visible}',
+    '.ga-eng .ga-karte.ga-weiter{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent)}',
     '.ga-fuss{flex:0 0 auto;display:flex;gap:8px;align-items:center;margin-top:8px;min-height:44px}',
     '.ga-fuss:empty{display:none}',
+    '.ga-eng .ga-fuss{display:contents}.ga-eng .ga-fuss .ga-knopf{flex:none;align-self:flex-start;margin-top:8px}',
+    '.ga-eng .ga-fuss .ga-hinweis{order:-1;flex:none;position:sticky;top:0;z-index:1;margin:0 0 4px;padding:9px 0 5px 9px;background:#07100d;box-shadow:0 7px 7px -1px #07100d}',
+    '.ga-lose .ga-fuss .ga-hinweis{position:relative;box-shadow:none}',
     '.ga-knopf{min-height:44px;padding:0 16px;border-radius:22px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}',
     '#gs-atelier .ga-knopf.ga-haupt{background:#efe3bd;color:#14221a;flex:1 1 auto;min-width:0;white-space:normal;line-height:1.12;text-align:center;padding:4px 14px}',
     /* Drei Tasten in einer Zeile: Auf dem Telefon zeigt „Überblick“ nur den Pfeil (der Name bleibt für den Bildschirmleser), sonst quetscht es „Hineingehen“ */
@@ -333,7 +339,7 @@
       zuhoerer: [], zeitgeber: [], fehler: [], fehlend: {}, gebaut: {}, pfad: [], reglerWerte: {}, startRegler: opt.regler || {},
       inst: null, teil: null, folge: null, modus: null, flug: null, menueAuf: false, raf: 0, steht: !!opt._steh, fest: opt._fest || null,
       zeit: 0, letzt: 0, bilder: 0, ohne3d: false, lader: null, vorFokus: document.activeElement, gesehenHilfe: false,
-      stimmung: { hell: 1, ton: null }, stimmungIst: 1, folgeIst: 1, sp: {}, namen: true, drehen: true, bewegt: true, pause: 0, setze: 0
+      stimmung: { hell: 1, ton: null }, stimmungIst: 1, folgeIst: 1, sp: {}, namen: true, drehen: true, bewegt: true, pause: 0, setze: 0, takt: 0.016
     };
     try { Z.sp = (opt.speicher && opt.speicher.lies && opt.speicher.lies()) || {}; } catch (e) { Z.sp = {}; }
     /* Gespeichertes kann alt oder verdorben sein: Es gilt nur, was die bekannte Form hat */
@@ -369,8 +375,9 @@
           Z.dom.mitte.hidden = true;
           Z.letzt = performance.now();
           if (!Z.steht) Z.raf = requestAnimationFrame(schleife); else einBild(0);
-          if (!Z.sp.hilfe && !Z.steht) { spaeter(function () { sag('k_hilfe', 5200); Z.sp.hilfe = 1; merke(); }, 1400); }
-          if (!Z.bewegt && Z.sp.bewegung === undefined && !Z.sp.steht && !Z.steht) { spaeter(function () { sag('k_steht', 7000); Z.sp.steht = 1; merke(); }, Z.sp.hilfe ? 1400 : 7200); }
+          var einmal = Z.sp.hilfe ? [] : [['k_hilfe', 5200, 'hilfe']];
+          if (!Z.bewegt && Z.sp.bewegung === undefined && !Z.sp.steht) einmal.push(['k_steht', 7000, 'steht']);
+          if (!Z.steht) hinweisEinmal(einmal, 1400);
           return { ok: true, szene: start };
         });
       });
@@ -420,7 +427,7 @@
     d.karte.appendChild(d.zeile); d.karte.appendChild(d.titel); d.karte.appendChild(d.text); d.karte.appendChild(d.fuss);
     d.blatt.appendChild(d.stoffe); d.blatt.appendChild(d.regler); d.blatt.appendChild(d.karte);
     [d.stoffe, d.regler].forEach(function (r) { an(r, 'scroll', function () { reihenrand(r); }, { passive: true }); });
-    an(d.text, 'scroll', textrand, { passive: true });
+    an(d.text, 'scroll', textrand, { passive: true }); an(d.karte, 'scroll', textrand, { passive: true });
     /* Menue */
     d.menue = el('div', 'ga-menue'); d.menue.setAttribute('role', 'dialog'); d.menue.setAttribute('aria-label', t('k_menue'));
     var mk = el('div', 'ga-mkopf');
@@ -654,6 +661,8 @@
 
   /* ================================================================ Szene aktivieren: Knoepfe, Blatt, Regler, Legende */
   function aktiviere(inst, alt) {
+    if (Z.regel) { Z.regel.rechnet = false; Z.regel.probe = null; Z.regel.verdacht = Z.regel.unten = Z.regel.pruefe = 0; }      // was in der einen Ansicht bremst, sagt nichts ueber die andere
+    Z.tausch = 4;                                                   // die Bilder rund um einen Tausch dauern auf jedem Telefon einmal laenger
     var d = Z.dom, i;
     if (alt) alt.gruppe.visible = false;
     if (Z.teil) hebeHervor(null);
@@ -717,7 +726,13 @@
   }
   /** Liegt rechts in der Reihe noch etwas, verblasst ihr Rand. */
   function reihenrand(r) { r.classList.toggle('ga-weiter', !r.hidden && r.scrollWidth - r.clientWidth - r.scrollLeft > 6); }
-  function textrand() { var x = Z.dom.text; x.classList.toggle('ga-weiter', x.scrollHeight - x.clientHeight - x.scrollTop > 3); x.classList.toggle('ga-davor', x.scrollTop > 3); }
+  function textrand() { [Z.dom.text, Z.dom.karte].forEach(function (x) { x.classList.toggle('ga-weiter', x.scrollHeight - x.clientHeight - x.scrollTop > 3); x.classList.toggle('ga-davor', x.scrollTop > 3); }); }
+  /** Bleiben neben dem Hinweis keine drei Zeilen Text, rollt die ganze Karte. Nimmt er mehr als die Haelfte davon, klebt er nicht oben, sondern rollt mit. */
+  function passe() {
+    var d = Z.dom, b = d.blatt.classList, x = d.text, k = d.karte, gelesen = k.scrollTop; b.remove('ga-eng', 'ga-lose');
+    if (d.hinweis.parentNode !== d.fuss || x.scrollHeight - x.clientHeight <= 3 || x.clientHeight >= 2.8 * (parseFloat(getComputedStyle(d.satz).lineHeight) || 21)) return;
+    b.add('ga-eng'); b.toggle('ga-lose', d.hinweis.offsetHeight * 2 > k.clientHeight); k.scrollTop = gelesen;                          // wer schon gescrollt hat, liest an derselben Stelle weiter (Chromium merkt sie sich selbst, darauf soll es nicht ankommen)
+  }
   function baueStoffe(inst) {
     var d = Z.dom.stoffe, liste = inst.ret.stoffe || [], i;
     while (d.firstChild) d.removeChild(d.firstChild);
@@ -803,9 +818,10 @@
   function zeigeKarte() {
     var d = Z.dom, inst = Z.inst, p = Z.teil, m = Z.modus;
     if (!inst) return;
-    leereFuss(); d.mehr.hidden = true; d.blatt.classList.remove('ga-offen'); d.text.scrollTop = 0;
+    leereFuss(); d.mehr.hidden = true; d.blatt.classList.remove('ga-offen'); d.text.scrollTop = d.karte.scrollTop = 0;
     /* Bei jedem Pilz steht im Ueberblick, was das Modell nicht kann — im Kern, damit es keine Szene vergisst */
     if (!p && !m && inst.def.reihe === 'pilz') { d.hinweis.textContent = t('k_pilz_hinweis'); d.fuss.appendChild(d.hinweis); }
+    d.fuss.classList.toggle('ga-mit', d.hinweis.parentNode === d.fuss);
     if (m && m.art === 'reise') { karteReise(); Z.massNeu = true; return; }
     if (m && m.art === 'finde') { karteFinde(); Z.massNeu = true; return; }
     var mehrText = '';
@@ -823,7 +839,8 @@
     if (mehrText) {
       var mb = knopf(t('k_mehr'), 'ga-neben', function () {
         d.mehr.hidden = !d.mehr.hidden; d.blatt.classList.toggle('ga-offen', !d.mehr.hidden); mb.setAttribute('aria-expanded', d.mehr.hidden ? 'false' : 'true');
-        mb.firstChild.textContent = t(d.mehr.hidden ? 'k_mehr' : 'k_weniger'); if (!d.mehr.hidden) d.text.scrollTop = d.satz.offsetHeight; Z.massNeu = true;
+        mb.firstChild.textContent = t(d.mehr.hidden ? 'k_mehr' : 'k_weniger'); passe(); Z.massNeu = true;
+        if (!d.mehr.hidden) { d.text.scrollTop = d.satz.offsetHeight; d.karte.scrollTop = d.mehr.offsetTop - (d.blatt.classList.contains('ga-lose') ? 8 : d.hinweis.offsetHeight); }      // es rollt immer nur eines von beiden
       });
       mb.setAttribute('aria-expanded', 'false'); d.fuss.appendChild(mb);
     }
@@ -833,7 +850,7 @@
       if (!gibt) hb.disabled = true;
       d.fuss.appendChild(hb);
     }
-    Z.massNeu = true;
+    passe(); Z.massNeu = true;
   }
 
   /** Waehlt ein Teil (oder mit null: zurueck zum Ueberblick). */
@@ -875,9 +892,9 @@
   }
   function vorarbeit() {
     if (Z.steht || Z.flug || Z.zug.zahl || Z.verloren || Z.misst || Z.ohneVorarbeit || Z.zeit < 0.8) return;
-    var w = Z.wunsch, inst = w && Z.gebaut[w], def = w && SZ[w];
-    if (inst && inst.kalt && inst.kalt.length) { var t0 = performance.now(); do waerme(inst); while (inst.kalt.length && performance.now() - t0 < 5); Z.nebenbei = true; return; }
-    if ((def && !inst || Z.zeit > 4) && A.H.vorrat(2.5, def && !inst ? def.flaechen || [] : null)) { Z.nebenbei = true; return; }   // ohne Wunsch erst nach vier Sekunden: Bis dahin misst `regle`, was das Geraet schafft
+    var w = Z.wunsch, inst = w && Z.gebaut[w], def = w && SZ[w], mal = klemm(Z.takt / 0.02, 1, 12);      // kommen die Bilder selten, darf je Bild mehr getan werden: Sonst laege die naechste Ansicht auf einem langsamen Telefon erst nach einer Minute bereit
+    if (inst && inst.kalt && inst.kalt.length) { var t0 = performance.now(); do waerme(inst); while (inst.kalt.length && performance.now() - t0 < 5 * mal); Z.nebenbei = true; return; }
+    if ((def && !inst || Z.zeit > 4) && A.H.vorrat(2.5 * mal, def && !inst ? def.flaechen || [] : null)) { Z.nebenbei = true; return; }   // ohne Wunsch erst nach vier Sekunden: Bis dahin misst `regle`, was das Geraet schafft
     if (def && !inst && ruht()) { lichte(Z.pfad.map(function (x) { return x.szene; }).concat([Z.inst.id])); if (!baueSzene(w, true)) Z.wunsch = null; Z.letzt = performance.now(); Z.nebenbei = true; }
   }
   /** Zeichnet EIN Teil der kommenden Ansicht in einen einzigen Bildpunkt, bevor das richtige Bild darueber kommt: Programm, Texturen und Form liegen danach auf der Grafik. */
@@ -970,7 +987,7 @@
       if (e.pointerType === 'mouse' && e.button > 2) return;
       if (e.currentTarget === b) { try { b.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } }
       zg.finger[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: zeitVon(e), schieb: e.button === 2 || e.button === 1 || e.shiftKey };
-      zg.zahl++; zg.vw = zg.vh = 0; zg.bewegt = 0; Z.dreh.aktiv = false; zg.letzteBeruehrung = Z.zeit;
+      zg.zahl++; zg.vw = zg.vh = 0; zg.bewegt = 0; zg.zugEnde = 0; Z.dreh.aktiv = false; zg.letzteBeruehrung = Z.zeit;      // ein neuer Finger: Was er antippt, gilt, auch gleich nach einem Zug
       b.classList.add('ga-zieht');
       if (zg.zahl === 2) { var p = zwei(); zg.d0 = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1; zg.mx = (p[0].x + p[1].x) / 2; zg.my = (p[0].y + p[1].y) / 2; }
     }
@@ -1062,7 +1079,7 @@
   /* ================================================================ Masse: freie Flaeche, Massstab-Leiste */
   function messe() {
     var d = Z.dom, w = d.wurzel.clientWidth || window.innerWidth || 360, h = d.wurzel.clientHeight || window.innerHeight || 640;
-    Z.breite = w; Z.hoch = h;
+    Z.breite = w; Z.hoch = h; passe();
     var kopf = d.kopf.offsetHeight || 56, br = d.blatt.getBoundingClientRect(), wr = d.wurzel.getBoundingClientRect();
     var breit = w >= 820 || h <= 430, frei, kerbe = Math.max(0, (parseFloat(getComputedStyle(d.kopf).paddingRight) || 6) - 6);      // quer gehalten liegt rechts vielleicht die Kerbe
     if (breit) frei = { x0: br.right - wr.left + 8, x1: w - kerbe, y0: kopf, y1: h - 6 };
@@ -1276,6 +1293,14 @@
     if (Z.sagZeit) { clearTimeout(Z.sagZeit); var i = Z.zeitgeber.indexOf(Z.sagZeit); if (i >= 0) Z.zeitgeber.splice(i, 1); }
     Z.sagZeit = spaeter(function () { d.classList.remove('ga-an'); Z.sagZeit = 0; }, ms || 4200);
   }
+  /** Hinweise, die nur einmal kommen, der Reihe nach: Der zweite wartet auf den ersten. Auf einer Reise, im Suchspiel, im Flug und solange etwas anderes
+      dasteht, warten sie. [Text, Dauer, Merker] je Hinweis. */
+  function hinweisEinmal(reihe, nach) {
+    if (reihe.length) spaeter(function () {
+      if (Z.modus || Z.flug || Z.sagZeit) { hinweisEinmal(reihe, 800); return; }
+      var h = reihe.shift(); sag(h[0], h[1]); Z.sp[h[2]] = 1; merke(); hinweisEinmal(reihe, h[1] + 600);
+    }, nach);
+  }
   function merke() {
     if (!Z || !Z.opt.speicher || !Z.opt.speicher.schreib) return;
     Z.sp.namen = Z.namen; Z.sp.drehen = Z.drehen;
@@ -1451,35 +1476,59 @@
 
   /* ================================================================ Qualitaet regeln: Bildzeit messen, in Schritten nachstellen */
   /** Was EIN Bild wirklich kostet: rechnen, zeichnen und warten, bis die Grafik fertig ist. Die Bildrate sagt das nicht, wenn das Telefon sie selbst klein haelt. */
-  function bildkosten() {
+  function bildkosten(dt) {
     var gl = Z.renderer.getContext(), p = new Uint8Array(4), t0;
     function fertig() { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); }
-    fertig(); t0 = performance.now(); Z.misst = true; einBild(0); Z.misst = false; fertig(); return performance.now() - t0;
+    fertig(); t0 = performance.now(); Z.misst = true; einBild(dt || 0); Z.misst = false; fertig(); return performance.now() - t0;
   }
   function schoener(r) {
     if (r.dichte < 1) { r.dichte = Math.min(1, r.dichte + 0.3); A.H.dichte = r.dichte; }
     else if (r.di < DPR_STUFEN.length - 1 && DPR_STUFEN[r.di + 1] <= r.dprMax + 0.01 && !(r.sperre > 0 && r.di + 1 >= r.gesperrtAb)) { r.di++; r.zuletztHoch = Z.zeit; Z.massNeu = true; }
   }
-  function regle(dtRoh) {
+  /** Groeber, so weit die Messung es verlangt: Kostet ein Bild das Fuenffache, hilft EIN Schritt nichts, und bis zum letzten saesse jemand zwanzig Sekunden vor einem stockenden Bild. */
+  function groeber(r, ms, jetzt) {
+    var war = r.di, soll = DPR_STUFEN[war] * Math.sqrt(16 / ms);
+    if (r.di > 0 && !r.rechnet) {
+      do r.di--; while (r.di > 0 && DPR_STUFEN[r.di] > soll);
+      r.probe = { ms: ms, di: war }; Z.massNeu = true; if (ms < 60) return;
+    }
+    if (r.dichte > 0.4) { r.dichte = ms < 60 ? Math.max(0.4, r.dichte - 0.3) : 0.4; A.H.dichte = r.dichte; }
+    else if (r.di < war) return;
+    else if (Z.renderer.shadowMap.enabled) { Z.renderer.shadowMap.enabled = false; Z.haupt.castShadow = false; if (Z.q.stufe > 0) { Z.q.stufe--; Z.q.teilchen = [0.35, 0.7, 1][Z.q.stufe]; Z.q.schatten = false; } }
+    else if (Z.q.stufe > 0) { Z.q.stufe--; Z.q.teilchen = [0.35, 0.7, 1][Z.q.stufe]; }             // gilt fuer die naechste gebaute Szene
+    else r.unten = jetzt + 30000;                                     // groeber geht es nicht: nur noch selten nachmessen, denn jede Messung ist ein kleiner Ruck
+  }
+  /** Die Pause zwischen zwei sehr teuren Bildern. Ob sie noch noetig ist, zeigt nur eine Messung: Unter ihr kommt jedes Bild spaet, auch wenn das Telefon laengst wieder schnell ist. */
+  function bremse(r, ms, jetzt) {
+    var war = r.luft; r.luft = ms > (war ? 90 : 120) ? Math.min(ms * 1.6, 1500) : 0; r.pruefe = jetzt + 1200;
+    if (war && !r.luft) { r.unten = 0; r.ema = 16; r.langsam = 0; }
+  }
+  function regle(dtRoh, jetzt) {
     var r = Z.regel; if (Z.fest || Z.flug) return;
     if (Z.nebenbei) { Z.nebenbei = false; return; }                 // Vorarbeit im letzten Bild: Die Qualitaet haengt am Zeichnen, nicht daran
     var ms = Math.min(dtRoh * 1000, 400);                           // (war der Tab weg, hat visibilitychange die Uhr neu gestellt)
     dtRoh = ms / 1000;
+    /* Gleich nach dem Oeffnen einmal messen: Ohne Grafikchip kostet ein Bild das Zehnfache, und dann soll niemand warten, bis die Regel Schritt fuer Schritt unten ist */
+    if (!r.gestartet && Z.bilder > 2) { r.gestartet = true; ms = bildkosten(); if (ms > 60) ms = Math.min(ms, bildkosten()); if (ms > 60) { r.ruhe = 1.6; groeber(r, ms, jetzt); } return; }
     r.ema += (ms - r.ema) * (1 - Math.exp(-dtRoh / 0.4));           // Mittel ueber rund 0,4 s, gleich bei jeder Bildrate
     if (r.ruhe > 0) { r.ruhe -= dtRoh; r.langsam = r.schnell = 0; return; }
     if (r.sperre > 0) r.sperre -= dtRoh;
-    if (r.ema > 23.5) { r.langsam += dtRoh; r.schnell = 0; } else if (r.ema < 18.2) { r.schnell += dtRoh; r.langsam = 0; } else { r.langsam = r.schnell = 0; }
+    if (r.ema > 23.5) { r.langsam += dtRoh; r.schnell = 0; }
+    else { r.langsam = 0; r.verdacht = 0; r.probe = null; if (r.ema < 18.2) r.schnell += dtRoh; else r.schnell = 0; }
     if (r.langsam > 1.1) {
-      r.langsam = 0; r.ruhe = 1.6; if (Z.zeit < r.unten) return;
+      r.langsam = 0; if (jetzt < r.unten) { r.ruhe = 1.6; return; }
       ms = bildkosten();
+      /* Eine Messung allein gilt nicht: Stockt das Telefon gerade wegen etwas anderem, kostet jedes Bild viel, und das Bild wuerde fuer nichts unscharf. Erst wenn die zweite dasselbe sagt */
+      if (ms >= 12) { if (!r.verdacht) { r.verdacht = ms; r.langsam = 0.7; return; } ms = Math.min(ms, r.verdacht); }
+      r.verdacht = 0; r.ruhe = 1.6;
+      bremse(r, ms, jetzt);
       /* Fertig waere das Bild laengst, es kommt nur selten: Im Stromsparmodus zeigt ein Telefon 30 Bilder statt 60. Weniger Qualitaet braechte dort nichts, das Bild wuerde nur unscharf */
-      if (ms < 12) { r.ruhe = 5; if (ms < 6) schoener(r); return; }
+      if (ms < 12) { r.ruhe = 5; r.probe = null; if (ms < 6) schoener(r); return; }
+      /* Hat die kleinere Flaeche kaum etwas gebracht, haengt es am Rechnen und nicht an den Bildpunkten: Die Schaerfe kommt zurueck, und in dieser Ansicht bleibt sie */
+      if (r.probe && ms > r.probe.ms * (0.7 + 0.3 * Math.pow(DPR_STUFEN[r.di] / DPR_STUFEN[r.probe.di], 2))) { r.di = r.probe.di; r.rechnet = true; Z.massNeu = true; }
+      r.probe = null;
       if (r.zuletztHoch && Z.zeit - r.zuletztHoch < 8) { r.gesperrtAb = r.di; r.sperre = 45; }   // eben erst erhoeht und schon zu langsam: diese Stufe eine Weile meiden
-      if (r.di > 0) { r.di--; Z.massNeu = true; }
-      else if (r.dichte > 0.4) { r.dichte = Math.max(0.4, r.dichte - 0.3); A.H.dichte = r.dichte; }
-      else if (Z.renderer.shadowMap.enabled) { Z.renderer.shadowMap.enabled = false; Z.haupt.castShadow = false; if (Z.q.stufe > 0) { Z.q.stufe--; Z.q.teilchen = [0.35, 0.7, 1][Z.q.stufe]; Z.q.schatten = false; } }
-      else if (Z.q.stufe > 0) { Z.q.stufe--; Z.q.teilchen = [0.35, 0.7, 1][Z.q.stufe]; }           // gilt fuer die naechste gebaute Szene
-      else r.unten = Z.zeit + 30;                                   // groeber geht es nicht: nur noch selten nachmessen, denn jede Messung ist ein kleiner Ruck
+      groeber(r, ms, jetzt);
     } else if (r.schnell > 4) {
       r.schnell = 0; r.ruhe = 1.2; schoener(r);
     }
@@ -1489,10 +1538,14 @@
   function schleife(jetzt) {
     if (!Z || !Z.renderer) return;
     Z.raf = requestAnimationFrame(schleife);
-    var roh = (jetzt - Z.letzt) / 1000; Z.letzt = jetzt;
-    if (roh < 0) roh = 0;
-    regle(roh);
-    einBild(Math.min(roh, 0.05));
+    var roh = (jetzt - Z.letzt) / 1000, hoechst = Math.max(0.05, Math.min(0.25, Z.takt * 1.5));
+    /* Dauert ein Bild auch ganz unten laenger als eine Zehntelsekunde, bleibt zwischen zweien Zeit fuer alles andere: Eine Meldung der App erscheint, ein Knopf antwortet. Im Flug, unter dem Finger, kurz danach und nach einem Regler nicht */
+    var r = Z.regel; if (r.luft && roh * 1000 < r.luft && !Z.flug && !Z.zug.zahl && !Z.setze && Z.zeit - Z.zug.letzteBeruehrung > 0.6) return;
+    Z.letzt = jetzt; if (roh < 0) roh = 0;
+    /* Ein einzelner Aussetzer laesst nichts springen. Kommt aber JEDES Bild spaet, zaehlt die echte Zeit: Sonst dauerte ein Flug auf einem langsamen Telefon eine halbe Minute, in Zeitlupe */
+    if (Z.tausch > 0) Z.tausch--; else Z.takt += (Math.min(roh, 0.4) - Z.takt) * (1 - Math.exp(-Math.min(roh, 0.4) / 0.4));
+    regle(roh, jetzt); roh = Math.min(roh, hoechst);
+    if (r.luft && !Z.flug && jetzt >= r.pruefe) bremse(r, bildkosten(roh), jetzt); else einBild(roh);      // gemessen wird dieses Bild selbst, keines zusaetzlich
   }
   function einBild(dt) {
     var inst = Z.inst, zg = Z.zug, i; if (!inst) return;
@@ -1625,7 +1678,7 @@
       zaehler: {
         dreiecke: inst ? inst.dreiecke : 0, dreieckeBild: info ? info.render.triangles : 0, aufrufe: info ? info.render.calls : 0, geometrien: info ? info.memory.geometries : 0, texturen: info ? info.memory.textures : 0,
         programme: info && info.programs ? info.programs.length : 0, bauMs: inst ? inst.bauMs : 0, bildMs: Z.regel ? Math.round(Z.regel.ema * 10) / 10 : 0, dpr: Z.renderer ? Z.renderer.getPixelRatio() : 0, stufe: Z.q ? Z.q.stufe : -1,
-        dichte: A.H ? A.H.dichte : 1, bilder: Z.bilder, zuhoerer: Z.zuhoerer.length, zeitgeber: Z.zeitgeber.length, gebaut: Object.keys(Z.gebaut),
+        dichte: A.H ? A.H.dichte : 1, bilder: Z.bilder, uhr: Z.zeit, laeuft: !!Z.raf, zuhoerer: Z.zuhoerer.length, zeitgeber: Z.zeitgeber.length, gebaut: Object.keys(Z.gebaut),
         kommt: Z.wunsch ? [Z.wunsch, Z.gebaut[Z.wunsch] ? (Z.gebaut[Z.wunsch].kalt || []).length : -1] : null        // die naechste Ansicht und wie viele Teile noch kalt sind (−1: noch nicht gebaut)
       },
       reglerListe: inst ? (inst.ret.regler || []).map(function (r) { return { id: r.id, art: r.art, werte: (r.werte || []).map(function (x) { return x.id; }), min: r.min, max: r.max, schritt: r.schritt, start: r.start }; }) : [],

@@ -90,6 +90,7 @@ Szeneneinheiten sind frei, das Hauptobjekt soll in eine Kugel mit Radius 1–3 u
 - `teile[]` kennt zusätzlich `nur`: Teile, die es nur in einem bestimmten Zustand gibt (`nur: { pilz: 'mit' }` · `nur: { reife: { von: 0.4, bis: 1 } }` · eine Liste solcher Bedingungen: eine genügt).
   Sonst fehlt der Punkt; wählt jemand das Teil in der Liste, stellt der Kern den Zustand zuerst her.
 - Auf einer Reise und beim Suchen sind die Regler ausgeblendet: Der Platz gehört dem Bild. Auf einer Reise steht von den Stoffen nur der da, dem man folgt.
+  Die zwei Hinweise, die nur einmal kommen („Ein Finger dreht …“, „Die Bewegung ist aus …“), warten, bis die Reise vorbei ist, und kommen dann der Reihe nach (`hinweisEinmal`, AT40).
 - `regler[].wechsel(wert, w)` ruft der Kern **einmal nach dem Bau** mit dem Startwert (oder dem aus `oeffnen({ regler })`), danach bei jeder Änderung.
   In `bild()` nur nachführen (`H.geh`), in `wechsel` nur Ziele setzen — so springt nichts.
 - `w.stimmung({ hell: 0…1, ton: '#rrggbb' })` dimmt und tönt das Licht der Bühne (Nacht, Boden); `w.sag('<schluessel>')` zeigt gut 4 s einen Satz.
@@ -159,6 +160,8 @@ Ohne WebGL erscheint die Liste aller Teile mit ihren Texten.
 **Kein Satz ist gekürzt, auf keiner Höhe** (AT68). Das geschlossene Blatt wächst mit seinem Text und lässt der Bühne mindestens 90 px, auch mit grosser Schrift. Begrenzt ist nur der aufgeklappte Text (`.ga-offen`); geht
 er weiter, verblasst die Kante, hinter der er weitergeht. Bis 700 px Höhe gilt die knappe Anordnung (eine Zeile Regler), sonst nähme das Blatt mehr als die Hälfte. Quer auf einem kleinen Telefon (unter 340 px Höhe) passt
 nicht jeder Satz; dort zeigt es die Kante. Vorher schnitt eine feste Grenze von 50 % ab, und niemand sah, dass etwas fehlt.
+Bleiben neben dem Hinweis keine drei Zeilen Text (kleines Telefon quer, oder grosse Schrift in den Einstellungen), rollt die ganze Karte (`passe`, `.ga-eng`): Der Hinweis klebt oben, und jede Zeile und jeder Knopf lässt sich hinrollen. Neben
+einem breiten Knopf nimmt er eine eigene Zeile. Nimmt der Hinweis mehr als die Hälfte der Karte (doppelte Schrift), rollt er mit (`.ga-lose`). AT68 fährt das in 96 Lagen ab.
 
 **Wer „weniger Bewegung" eingestellt hat, sieht ein ruhendes Bild:** nichts fliesst, nichts dreht, Schnitte statt Flüge. Der Inhalt bleibt: Teile, Texte, Stoffe und Regler wirken wie sonst, und jede Änderung steht sofort.
 Dafür hält der Kern die Uhr der Ansicht an (`Z.bewegt`, `Z.pause`) und ruft `bild()` nur nach einer Änderung: vierzig Schritte zu 0,1 s auf einmal (`Z.setze`), dann ist jeder Übergang am Ziel. Der Schalter „Bewegung" im Menü
@@ -173,8 +176,17 @@ Programme, Texturen und Formen auf der Grafik, bevor jemand hineinfliegt. Eine R
 Ein Programm gilt nur für eine bestimmte Zahl Lichter, darum steht beim Aufwärmen nur die kommende Ansicht in der Welt; und Vorarbeit zählt nicht als langsames Bild, sonst senkt `regle` die Qualität. Auf Vorrat liegt höchstens EINE Ansicht, und nur solange sie noch gewollt ist. Scheitert die Vorarbeit, hört sie auf, und das Bild läuft weiter.
 
 **Die Qualität folgt den Kosten, nicht der Bildrate** (`regle`, `bildkosten`): Kommen die Bilder zu langsam, misst der Kern zuerst, was EINES wirklich kostet (rechnen, zeichnen, warten bis fertig). Sind es weniger als 12 ms,
-hält das Telefon die Bildrate selbst klein (Stromsparmodus: 30 statt 60). Gröber zu zeichnen hülfe dort nicht, das Bild würde nur unscharf. Erst ein wirklich teures Bild senkt Auflösung, Teilchen und Schatten, Schritt um Schritt.
+hält das Telefon die Bildrate selbst klein (Stromsparmodus: 30 statt 60). Gröber zu zeichnen hülfe dort nicht, das Bild würde nur unscharf. Erst ein wirklich teures Bild senkt Auflösung, Teilchen und Schatten.
 Geht es nicht mehr gröber, misst er nur noch alle 30 Sekunden nach: Jede Messung kostet selbst ein Bild und wäre auf einem schwachen Telefon ein Ruck alle drei Sekunden.
+Scharf bleibt das Bild, solange Unschärfe nichts brächte (AT62): Eine Messung allein gilt nicht, erst die zweite kurz danach, sonst kostet jeder Aussetzer eine Stufe. Die Auflösung sinkt so weit, wie die Messung verlangt, nicht weiter.
+Und bringt die kleinere Fläche kaum etwas, hängt es am Rechnen: Dann kommt die Schärfe zurück, und in dieser Ansicht bleibt sie.
+
+**Auch ohne Grafikchip bleibt es bedienbar** (AT69). Gleich nach dem Öffnen misst der Kern einmal und springt, wenn nötig, sofort auf die passende Stufe. Kommt JEDES Bild spät, zählt die echte Zeit: Ein Flug dauert so lange wie sonst, nur
+mit weniger Bildern (`hoechst` in `schleife`); ein einzelner Aussetzer lässt weiterhin nichts springen, und die vier Bilder rund um einen Ansichtswechsel zählen nicht mit (`Z.tausch`): Sie dauern auf jedem Telefon einmal länger, und die
+Landung übersprang sonst die halbe Fahrt (AT70). Kostet ein Bild auch ganz unten mehr als 120 ms, wartet der Kern vor dem nächsten (`luft`), damit eine Meldung der App erscheint und ein Knopf antwortet, ausser im Flug, unter dem Finger, kurz
+danach und nach einem Regler. **Ob die Pause noch nötig ist, sieht er am Abstand der Bilder nicht: Der kommt von der Pause selbst.** Darum misst er alle 1,2 Sekunden nach der echten Uhr ein Bild, das ohnehin fällig ist (`bremse`); wird das
+Telefon wieder schnell, läuft es gut eine Sekunde später wieder flüssig (AT62). Und die Vorarbeit nimmt sich je Bild mehr vor, wenn die Bilder selten kommen. Vorher brauchte ein solches Gerät bis zu zwanzig Sekunden bis zur passenden Stufe
+und flog in Zeitlupe.
 
 **Der letzte Wunsch gilt.** Wer während des Ladens ein anderes Teil wählt, eine Reise oder das Suchspiel beginnt, bleibt, wo er ist. Was man unterwegs aus der Liste wählt, gilt nach der Landung. Eine Reise wartet, solange das Menü sie
 verdeckt, und die offene Liste nennt immer die Teile der gezeigten Ansicht. Ist die Seite mit zwei Fingern vergrössert, gehören die Finger dem Browser (`ga-lupe`): Sonst käme man über der Bühne nicht mehr zurück.
@@ -193,6 +205,11 @@ bedient das Atelier aus einem Prüfskript. Meldungen „Failed to load resource"
 
 **Wer im Bild misst, bindet das Fenster an die freie Fläche** (von `.ga-kopf` bis `.ga-blatt`), nicht an Prozente der Bildhöhe. In der CI ist die Schrift 1 bis 3 % breiter, der Text bricht eine Zeile später um, und das Blatt rückt hoch:
 Ein festes Fenster mass dort den dunklen Auslauf statt der Rinde. Vor dem Push darum einmal mit `--font-render-hinting=full` fahren. Und eine Schwelle liegt zwischen zwei gemessenen Werten (leer · dünnster echter Inhalt), nie knapp unter dem einen.
+
+**Gewartet wird nach der Uhr der Ansicht** (`__warte`, `__ruhe` in `atelier_check.js`), nie nach festen Zeiten: In der CI zeigte die Software-Grafik in 400 ms manchmal kein einziges Bild, und acht Fälle waren rot, ohne dass etwas kaputt war.
+Was selbst von der Geschwindigkeit abhängt (Qualität, Dauer eines Flugs, freie Zeit), misst ein Fall mit gestellter Uhr (`gestellt(preis, takt)`): Der Bildschirm fragt alle `takt` ms, ein Bild kostet, was `preis` sagt, und das Ergebnis gilt
+auf jedem Rechner. „Ohne Empfang“ heisst: Der Server ist weg. Der Offline-Schalter von Playwright 1.56 (CI) trennt den Service Worker nicht. Wo kein Bild gemessen wird, wird keines gemalt (`leer=1`). Vor dem Push fährt der Prüfstand
+einmal unter Last: `taskset -c 0,1 node scripts/atelier_check.js`, daneben ein Prozess, der nur rechnet.
 
 `GSAtelier.oeffnen(…)` wirft nie: Es löst mit `{ ok, szene, grund?, ohne3d? }` auf. `amEnde` wird genau einmal gerufen, `ereignis(name, daten)` meldet
 `szene stand teil tiefer hoch folge regler reise reise_schritt reise_ende finde finde_fertig fehler ohne3d zu` (nur Kennungen, kein Text der Person).

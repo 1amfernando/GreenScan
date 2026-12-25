@@ -744,6 +744,19 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **25.12.2026 (v33.170)** Der Satz zur Pilzkontrolle fehlte auf Telefonen von 601 bis rund 680 px Hoehe: Er stand in einem Kasten mit fester Hoehe, der innen rollt, und das sieht niemand. Der Fall dazu hiess „kein Text
   abgeschnitten“ und mass nur die BREITE, ein zweiter mass nur EINEN Schirm. Regel: wer „nichts ist abgeschnitten“ behauptet, misst Breite und Hoehe (`scrollHeight` gegen `clientHeight`) auf den Hoehen, die Browser mit
   eingeblendeter Leiste haben (600 bis 700 px), und was unbedingt dastehen muss, wohnt ausserhalb des rollenden Kastens.
+- **25.12.2026 (v33.170)** Acht Faelle waren in der CI rot und hier gruen: Sie warteten feste Zeiten, und der langsamere Rechner zeigte in 400 ms kein einziges Bild. Regel: ein Fall wartet auf eine Bedingung oder auf die
+  Uhr dessen, was er misst; haengt das Ergebnis selbst an der Geschwindigkeit, ist die Uhr gestellt (`gestellt` in `scripts/atelier/kern_faelle.js`). Vor dem Push einmal unter Last fahren (`taskset -c 0,1`, daneben ein rechnender Prozess).
+- **25.12.2026 (v33.170)** Dieselben roten Faelle zeigten drei echte Schwaechen: Ohne Grafikchip lief das Atelier in Zeitlupe (die Uhr war auf 0,05 s je Bild gedeckelt), fand seine Stufe erst nach zwanzig Sekunden, und eine
+  Meldung der App musste warten, bis ein Bild fertig war. Regel: „in der CI nur langsam“ ist ein Telefon, das jemand hat. Zuerst den Code fragen, dann den Fall.
+- **25.12.2026 (v33.170)** `setOffline(true)` trennt in der Playwright-Fassung der CI (1.56) den Service Worker nicht: Er holte die Datei vom Pruefserver, und die „nie geladene“ Ansicht ging auf. Regel: „ohne Empfang“ stellt man
+  her, indem der Server weg ist (`srv.s.close()`), nicht mit einem Schalter.
+- **25.12.2026 (v33.170)** Ein Fall rief drei Meldungen und mass dreimal die erste: Die App zeigt sie nacheinander in EINEM Kasten. Regel: wer auf ein gemeinsames Element wartet, wartet auf SEINEN Inhalt, nicht auf das Element.
+- **25.12.2026 (v33.170)** Eine Bremse, die ihre eigene Messung bremst, loest sich nie: Zwischen zwei teuren Bildern machte das Atelier Pause, und weil danach jedes Bild spaet kam, hielt es das Telefon weiter fuer langsam, bis zu
+  einer Minute. Gefunden von einer Gegenlese vor dem Push. Regel: wer drosselt, misst die Ursache (was kostet EIN Bild?), nie den Abstand, den die Drossel selbst macht. Und eine Frist laeuft nach der echten Uhr, nicht nach einer, die er bremst.
+- **25.12.2026 (v33.170)** Der Hinweis stand auf elf Bildschirmen ganz da, und mit grosser Schrift blieben daneben fuer den Text 0 px. Regel: grosse Schrift ist eine eigene Bildschirmgroesse; gemessen wird sie mit (AT68: Faktor 1,15 bis
+  2 auf kleinen Schirmen), und gefragt wird nicht nur „steht A ganz da?“, sondern auch „was hat A dafuer verdraengt?“.
+- **25.12.2026 (v33.170)** Nach jedem Drehen ignorierte das Atelier 350 ms lang jeden Tipp auf einen Punkt; gemeint war nur der Klick am Ende desselben Zugs. Rot wurde der Fall erst im schnellsten Lauf. Regel: eine Sperre gilt dem
+  Vorgang (demselben Finger), nicht einer Zeitspanne; und ein Pruefstand wird auch einmal ohne Last gefahren, nicht nur mit.
 - **25.12.2026 (v33.170)** Ein Escape schloss die Rueckfrage UND das Fenster darunter: Beide Zuhoerer sahen denselben Druck. Regel: wer eine Taste verarbeitet, ruft `preventDefault()`, und wer nach ihm kommt, fragt `defaultPrevented`.
 - **25.12.2026 (v33.169)** Eine Zeile war hier 44 px hoch und in der CI 58: Der Browser dort zeichnet Schrift 1 bis 3 % breiter, und der Umbruch hing an 6 px. Nachstellen: Chromium mit `--font-render-hinting=full`.
   Regel: ein Mass, das an wenigen Pixeln haengt, haengt am Geraet; die Anordnung aendern, nicht die Grenze, und den Fall mit breiterer Schrift messen.

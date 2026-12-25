@@ -736,7 +736,7 @@ const FAELLE = [
         ['assets/fonts/', 'ed100ee5cbb55bdb', 'assets/fonts/'],
         ['assets/icons/', '9c766ffbe7e9d2a8', 'assets/icons/'],
         ['assets/leaflet-images/', '75565fe18566449e', 'assets/leaflet-images/'],
-        ['assets/atelier/1/', 'bcbdd8b2d8214d78', 'assets/atelier/1/'],   // docs/ATELIER.md: jede Aenderung bekommt einen neuen Ordner
+        ['assets/atelier/1/', '3d69fca11b93cac0', 'assets/atelier/1/'],   // docs/ATELIER.md: jede Aenderung bekommt einen neuen Ordner
         ['assets/pdfjs/4.0.379/', '4f120dde84ade124', 'assets/pdfjs/4.0.379/'],   // npm pdfjs-dist@4.0.379 (Apache-2.0)
       ];
       const code = fs.readFileSync(path.join(W, 'index.html'), 'utf8') + fs.readFileSync(path.join(W, 'sw.js'), 'utf8');
