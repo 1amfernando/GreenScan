@@ -15,8 +15,11 @@ aus dem Beet. Sechs Namen für den ganzen Monat.
 - Der Satz unter dem Namen bricht nicht mehr ab: Bei der Klette stand „Wurzel (1“ statt „Wurzel (1. Jahr) als Gemüse gekocht“, lange Sätze endeten mitten im Wort.
 - Die wöchentliche Mitteilung nennt weiter dieselbe Art wie die Karte, auch „im Garten“. An einem Naturtag bleibt sie aus und kommt spätestens zwei Tage später.
 
-**Geprüft:** `scan_check` HS1 bis HS8; der neue Fall HS8 liest die Karte an jedem Tag des Jahres und ist ohne diese Änderung rot. Verschiedene Arten je Monat jetzt mindestens 12, vorher im
-Januar 6. Alle 304 Tipps zum Essen hätte die alte Regel auch erlaubt: Es kommt keine Art dazu, die vorher nicht durfte. 38 Gegenproben rot.
+- Nachtrag vom 25.12. aus der Prüfung der Koordination: Nennt der Eintrag einer Giftpflanze die Art als Doppelgänger, steht sie nicht unter „Jetzt sammeln“. Rosmarinheide und Sumpfporst
+  nennen den Rosmarin, der Blaue Eisenhut „Blaue Glockenblumen“, die Zaunrübe die Rübe. Vier Arten fallen weg (17 Tage), unter „Jetzt im Garten“ dürfen sie stehen.
 
-**Offen:** brett:2026-12-24-d6e34f1c — ein Flechten-Eintrag heisst „Kartoffelkrankheit“
+**Geprüft:** `scan_check` HS1 bis HS9; HS8 liest die Karte an jedem Tag des Jahres, HS9 prüft beide Richtungen mit einer erfundenen Art, beide sind ohne diese Änderung rot. Verschiedene
+Arten je Monat jetzt mindestens 11, vorher im Januar 6. Alle 304 Tipps zum Essen hätte die alte Regel auch erlaubt: Es kommt keine Art dazu, die vorher nicht durfte. 38 und 14 Gegenproben rot.
+
+**Offen:** brett:2026-12-24-d6e34f1c — ein Flechten-Eintrag heisst „Kartoffelkrankheit“ · brett:2026-12-25-4eb24dcb — „Saison bei dir“ fragt die Rückrichtung noch nicht
 **Nicht geprüft:** ob eine Art, die laut Liste wild wächst, in der Schweiz auch häufig ist; ein echtes Telefon.
