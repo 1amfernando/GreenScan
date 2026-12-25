@@ -593,6 +593,15 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 20v9. ✅ v33.162 — Im Notfall die richtige Nummer zuerst (`nutzersicht_check` E24) — Eintrag und Fenster der Menü-Suche nennen je Treffer dasselbe wie der Satz der
     Chats: 145 bei Vergiftung, 144 bei Stich oder Biss, beim gestochenen Tier die Tierarztpraxis. Dieselbe Zeile steht jetzt über der Arten-Suche; „Tollkirsche gegessen“
     ergab dort „Keine Einträge gefunden“. Kein Artname und kein Anfang eines Artnamens löst sie aus. 18 Gegenproben rot.
+20v8. ✅ v33.168 (`sensor_check` „Lina 33“, „Lina 34“, `datum_check` T11) — Lina kennt das Datum. Bis dahin stand im Auftrag an die KI nur die Jahreszeit, und „Erinnere mich
+    am Freitag“ landete an einem geratenen Tag. Jetzt steht das Datum in jeder Anfrage (Lina, Scan-Chat, Sprachmodus), die Rückfrage nennt den Wochentag, und „Habe gestern
+    gegossen“ trägt gestern ein (brett 08fc). Ist nur der Tag bekannt, steht nirgends eine Uhrzeit. 32 Gegenproben rot. Offen: ob die echte KI den richtigen Tag nennt.
+20v10. ✅ v33.168 — „Mir fällt auf“ steht auch unter dem letzten Gespräch (Brett 1bb8becb; `sensor_check` „Lina 24c“) — **Lina geht mit dem letzten Gespräch auf, und dort
+    stand der Hinweis auf Frost, Schädling oder Ernte nie.** Jetzt steht er darunter, klein: der wichtigste Punkt, die übrigen hinter „+1 Hinweis“. Weg mit der
+    nächsten Nachricht; nie unter einem Notfall, nie in einem Gespräch aus dem Verlauf, nie ohne Einblick. 59 Gegenproben rot.
+20v11. ✅ v33.168 — „Klar, mache ich!“, und nichts ist eingetragen: Die App sagt es (Brett d726; `sensor_check` „Lina 35“) — **der Prompt verbietet Lina, „eingetragen“
+    zu schreiben, geprüft hat es niemand.** Wer um einen Eintrag oder eine Erinnerung bittet und keine Karte bekommt, liest jetzt, dass noch nichts eingetragen ist. Jede
+    offene Karte sagt: „Noch nichts geändert — erst dein Tipp speichert.“ Von 72 fremden Paaren erkennt die App 59; den Rest formuliert Lina zu frei. 59 Gegenproben rot.
 
 ## Offen — Suche
 
@@ -720,6 +729,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    Jede Art zum Essen hätte der Tipp auch vorher nennen dürfen. 38 Gegenproben rot.
    Rückrichtung (HS9, Fund der Koordination): Nennt der Eintrag einer Giftpflanze die Art als Doppelgänger, steht sie nicht unter „Jetzt sammeln“.
    Weg sind Rosmarin, Blaue Glockenblume, Rapunzel-Glockenblume und Weisse Rübe (17 Tage). 14 Gegenproben rot.
+   Dieselbe Frage an deinen Funden (v33.168, HS10, Brett 4eb24dcb): „Meine Funde“ und Lina nennen diese vier und die Scharlach-Johannisbeere
+   (die Tollkirsche nennt sie) nicht mehr „sammelbar“, Schwarzwurzel und Chinakohl schon. 6 Gegenproben rot.
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).

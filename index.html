@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.167.20261224">
+<meta name="app-version" content="33.168.20261225">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91386,6 +91386,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.168', date: '25.12.2026',
+      headline: 'Lina weiss, welcher Tag heute ist',
+      summary: 'Lina kannte bis jetzt nur die Jahreszeit, nicht das Datum. „Erinnere mich am Freitag“ konnte deshalb am falschen Tag landen. Jetzt bekommt sie das Datum mit jeder Frage, und die Rückfrage nennt den Wochentag. Nach „Habe gestern gegossen“ steht das Giessen bei gestern. Ihre Hinweise auf Frost, Schädlinge und die nächste Ernte siehst du jetzt auch unter dem letzten Gespräch, nicht nur in einem leeren. Und sagt Lina „Klar, mache ich!“, ohne dass eine Karte zum Antippen kommt, steht darunter, dass noch nichts eingetragen ist. In „Meine Funde“ heissen Blaue Glockenblume, Rapunzel-Glockenblume, Rosmarin, Weisse Rübe und Scharlach-Johannisbeere nicht mehr „sammelbar“, weil unsere Artenliste sie beim Eintrag einer Giftpflanze nennt.',
+      user_summary: 'Lina kennt das Datum, zeigt ihre Hinweise auch unter dem letzten Gespräch, und du siehst, wenn noch nichts eingetragen ist.',
+      user_items: [
+        {emoji:'📅', bold:'Lina kennt das Datum:', text:' Bei „Erinnere mich am Freitag“ nennt die Rückfrage den Wochentag.'},
+        {emoji:'💧', bold:'Auch für gestern:', text:' „Habe gestern gegossen“ trägt gestern ein, Notizen und Schädlinge ebenso.'},
+        {emoji:'💡', bold:'Mir fällt auf:', text:' Frost, Schädlinge und die nächste Ernte stehen auch unter dem letzten Gespräch mit Lina.'},
+        {emoji:'ℹ️', bold:'Wirklich eingetragen?', text:' Sagt Lina „mache ich“, und es kommt keine Karte, siehst du jetzt, dass noch nichts gespeichert ist.'},
+        {emoji:'🌼', bold:'Meine Funde:', text:' Die Blaue Glockenblume heisst nicht mehr „sammelbar“, weil man sie mit dem giftigen Eisenhut verwechseln kann. Vier weitere Arten auch nicht mehr.'},
+      ]
+  },
+  {
     v: 'v33.167', date: '25.12.2026',
       headline: 'Der Saison-Tipp zeigt, was es draussen wirklich gibt',
       summary: 'Unter „Jetzt sammeln“ standen auf der Startseite im Winter Yuzu und Kumquat aus dem Wintergarten oder Nüsslisalat aus dem Beet, und das oft mehrmals pro Woche. Jetzt sagt der Tipp, woher er kommt. „Jetzt sammeln“ nennt nur noch, was bei uns wild wächst, und keine Art, zu der unsere Liste einen giftigen Doppelgänger kennt. Deshalb fehlen dort jetzt auch Rosmarin und zwei Glockenblumen. „Jetzt im Garten“ zeigt, was im Beet reif ist. Und wenn es draussen nichts zu sammeln gibt, zeigt „Jetzt in der Natur“ etwas zum Anschauen: die blühende Hasel, ein Moos oder eine Flechte. Auch im Winter wechselt der Tipp jetzt von Tag zu Tag.',
@@ -91590,16 +91603,6 @@ window.GS_RELEASES = [
       user_items: [
         {emoji:'🌍', bold:'Scan-Ergebnis:', text:' Giftstufe, Warnungen und Hinweise sind jetzt übersetzbar. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind.'},
         {emoji:'🍄', bold:'Seite „KI-Antwort“:', text:' zeigt die Kategorie als Wort und bei einem Pilz das Pilz-Symbol.'},
-      ]
-  },
-  {
-    v: 'v33.148', date: '24.12.2026',
-      headline: 'Die Naturfakten der Woche passen wieder zur Jahreszeit',
-      summary: 'Startseite: Die Fakten zur Kalenderwoche standen teils Monate zu früh, zum Beispiel die Holunderblüte Mitte März, und 18 Wochen wiederholten die Vorwoche. 14 Blöcke stehen jetzt in der passenden Woche, jeder Text steht nur noch einmal in der Liste. Neue Texte sind keine dazugekommen: Im März und April bleiben dieselben zehn Fakten drei bis vier Wochen stehen. Artenliste: Die Asiatische Hornisse war als Wildpflanze eingetragen. Sie ist jetzt als Tier geführt und kommt im Blühkalender und im Quiz nicht mehr vor. Stichwarnung und Meldepflicht stehen unverändert auf ihrer Seite.',
-      user_summary: 'Die Naturfakten auf der Startseite passen wieder zur Jahreszeit.',
-      user_items: [
-        {emoji:'📅', bold:'Fakten zur Woche:', text:' Holunder, Pilze und Beeren kommen dann, wenn sie draussen dran sind.'},
-        {emoji:'🐝', bold:'Hornisse ist ein Tier:', text:' Die Asiatische Hornisse steht nicht mehr im Blühkalender und nicht im Pflanzenquiz. Die Warnung bleibt.'},
       ]
   },
 ];
@@ -91812,7 +91815,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.167';
+var GS_VERSION = 'v33.168';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
