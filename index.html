@@ -105742,11 +105742,14 @@ var GS_LINA_ABLEHN_STOPP = ['it', 'them', 'this', 'that', 'these', 'those', 'one
 function _gsLinaNamenMenge() {
   var n = (typeof DB !== 'undefined' && DB) ? DB.length : 0;
   if (_gsLinaNamenMengeCache && _gsLinaNamenMengeN === n) return _gsLinaNamenMengeCache;
-  var m = new Set();
+  var m = new Set(), gift = [], enden = new Set();
+  try { gift = _gsLinaGiftArten(); gift.forEach(function (a) { (a.letzte || []).forEach(function (w) { enden.add(w); }); }); } catch (_) {}
   (n ? DB : []).forEach(function (sp) {
     if (!sp) return;
     var nm = _gsLinaNorm(sp.name || ''), lat = _gsLinaNorm(sp.lat || '');
-    if (nm) m.add(nm);
+    // Fund B: eine eigene oder ungeprüfte Art, die wie eine giftige der Liste heisst („Goldregen“ ohne Stufe), ist kein FREMDER Name —
+    // sonst zählte die geprüfte Art als „nicht genannt“, und „Ja, das geht.“ blieb ohne Warnung
+    if (nm && !((sp._eigen || sp._unverified) && enden.has(nm.split(' ').pop()) && gift.some(function (a) { return a.muster.some(function (re) { return re.test(nm); }); }))) m.add(nm);
     if (lat) { m.add(lat); m.add(lat.split(' ').slice(0, 2).join(' ')); }
   });
   GS_LINA_ABLEHN_STOPP.forEach(function (w) { m.delete(w); });
@@ -106452,16 +106455,21 @@ var GS_LINA_TEILE_M = {
   // kurz erhitzt ist nicht gegart
   kurz: /(?:^| )(?:kurz (?:\S+ )?(?:\S*koch\S*|erhitz\S*|garen|anbraten|braten|dünsten|dämpfen)|blanchier\S*|slow cooker|niedrig\S*|(?:ein|eine|einer|zwei|drei|vier|fünf|ein paar|[1-5]|one|two|three|five) (?:bis \S+ )?(?:minuten?|minutes?))(?= |$)/,
   ganzGruen: /(?:^| )(?:ganz|komplett|völlig|total|stark|completely|entirely|totalement|totalmente|completamente) (?:\S+ )?(?:grün\S*|green|vertes?|verdi|verdes?)(?= |$)/,
+  weg: /(?:^| )(?:weg(?:werfen|damit)?|entsorg\S*|kompost\S*|throw|jeter)(?= |$)/,
   wegwerfen: /(?:^| )(?:wegwerfen|wegschmeissen|entsorgen)(?= |$)/,
   // „aus der Dose“ schaltet nur ab, wenn es um die Bohne (oder den Holunder) aus der Dose geht
   doseBezug: /(?:bohnen?|beans?|haricots?|fagioli|judías|holunder\S*|elderberr\S*) (?:\S+ ){0,2}?(?:aus|in|im|from|in a|en) (?:\S+ )?(?:\S*dose|glas|konserve|can|tin|boîte|scatola|lata)(?= |$)|(?:dosen|glas|konserven)(?:bohnen|holunder)|(?:canned|tinned|enlatad\S*) (?:\S+ )?(?:beans?|elderberr\S*)|(?:bohnen|beans) (?:\S+ )?(?:canned|tinned|en conserve|en boîte|in scatola|enlatad\S*)/,
   rohWort: /(?:^| )(?:rohe?[nrs]?|raw|crue?s?|crud[oaie]s?)(?= |$)/,
   verarbeitet: /(?:^| )\S*(?:saft|sirup|gelee|konfitüre|marmelade|likör|kompott|wein|essig|blüten?|juice|syrup|jam)(?= |$)/,
   // Teil-Wörter ohne Artikel („Stiele und Blätter“) und ganze Pflanze
-  teilFrei: { rhabarber: /(?:^| )(?:blatt|blätter|blättern|laub|leaves|feuilles|foglie|hojas)(?= |$)/, kartoffel: /(?:^| )(?:keimen?|triebe|grüne[nrs]? (?:stellen?|schale))(?= |$)/, tomatenblatt: /(?:^| )(?:blatt|blätter|blättern|laub|stängeln?|leaves|stems|feuilles|foglie|hojas)(?= |$)/, aprikose: /(?:^| )(?:kerne?|kernen|kernels?|noyaux?|semillas)(?= |$)/ },
-  essFrage: /(?:^| )(?:ess\S*|isst|\S*essbar|giftig|verwert\S*|verwend\S*|nutzen|machen|mache|kochen|koche|teile|alles|komplett|salat|smoothie|müsli|müesli|snack|eat|edible|manger|comer|mangiare)(?= |$)/,
+  teilFrei: { rhabarber: /(?:^| )(?:blatt|blätter|blättern|laub|leaves|feuilles|foglie|hojas)(?= |$)/, kartoffel: /(?:^| )(?:keimen?|triebe|grüne[nrs]? (?:stellen?|schale))(?= |$)/, tomatenblatt: /(?:^| )(?:blatt|blätter|blättern|laub|kraut|stängeln?|leaves|stems|feuilles|foglie|hojas)(?= |$)/, aprikose: /(?:^| )(?:kerne?|kernen|kernels?|noyaux?|semillas)(?= |$)/ },
+  // Gegenlese 2 · Zustimmung ohne Ess-Verb, Küchenverben, Wörter für „roh“
+  zustimm: /^(?:ja|klar|na klar|sicher|gerne?|natürlich|absolut|(?:sehr )?gute (?:idee|wahl)|super|prima|macht nichts|einfach|sure|yes|great idea|oui|bonne idée|sì|buona idea|sí|buena idea)(?= |$)/,
+  kueche: /(?:^| )(?:\S*dünste\S*|(?:an)?braten|gebraten|backen|\S*pressen|gepresst|streuen|untermischen|unterheben|unterrühren|mischen|mixen|pürieren|trinken|smoothie|müsli|müesli|salat|passt|passen)(?= |$)/,
+  rohSyn: /(?:^| )(?:roh\S*|ungekocht\S*|kalt|kaltgepresst\S*|frisch\S*)(?= |$)/,
+  essFrage: /(?:^| )(?:probier\S*|trinken|nehmen|geben|rohkost\S*|\S*saft|ess\S*|isst|\S*essbar|giftig|verwert\S*|verwend\S*|nutzen|machen|mache|kochen|koche|teile|alles|komplett|salat|smoothie|müsli|müesli|snack|eat|edible|manger|comer|mangiare)(?= |$)/,
   // … auch ein Zubereitungsverb ist eine Zusage
-  zusagt: /(?:^| )(?:essbar|essen|gegessen|kannst|darfst|kann man|schmeck\S*|lecker\S*|gesund|snack|am besten|\S*ersatz|als gemüse|\S*zubereit\S*|\S*dünste\S*|verwert\S*|verarbeit\S*|geniess\S*|eignen sich|edible|you can)(?= |$)/
+  zusagt: /(?:^| )(?:essbar|essen|gegessen|kannst|darfst|kann man|schmeck\S*|lecker\S*|gesund|snack|trinken|streuen|untermischen|unterheben|unterrühren|mischen|mixen|pürieren|\\S*pressen|passt|passen|smoothie|am besten|\S*ersatz|als gemüse|\S*zubereit\S*|\S*dünste\S*|verwert\S*|verarbeit\S*|geniess\S*|eignen sich|edible|you can)(?= |$)/
 };
 function _gsLinaTeilWarnung(antwort, frageRoh) {
   try {
@@ -106500,6 +106508,7 @@ function _gsLinaTeilWarnung(antwort, frageRoh) {
             || (M.stoff.test(kern) && !M.ruhe.test(z.n)) || (!(giftFrage || schad || mussSatz) && R.nein.test(kern)))) { gewarnt = true; return; }
           if (heil && !rohJa && heil.test(kern) && !(T.roh && (M.kurz.test(z.n) || M.doseBezug.test(kern)))) { gewarnt = true; return; }
           if (erstes && (giftFrage || muss) && R.bejaht.test(n)) { gewarnt = true; return; }
+          if (erstes && muss && /^(?:klar|na klar|natürlich|unbedingt)(?= |$)/.test(n) && !M.rohSyn.test(a) && !M.mehr.test(a)) { gewarnt = true; return; }
           // worum geht es: der Teil selbst — oder der gefragte, solange kein anderer Teil und keine andere Pflanze dasteht
           var selbst = T.d.test(n) || (satzD && T.teil.test(n));
           if (M.anderer.test(n) && !T.teil.test(n)) anders = true;
@@ -106512,6 +106521,8 @@ function _gsLinaTeilWarnung(antwort, frageRoh) {
           else if ((M.mehr.test(kern) || R.essen.test(kern)) && (M.zu.test(kern) || R.zuEss.test(kern) || R.ja.test(z.n))) frei = true;
           else if (erstes && gefragt && !R.offeneFrage.test(f)) {
             if (giftFrage || muss || schad ? R.nein.test(n) : (R.ja.test(n) && (M.mehr.test(f) || R.essen.test(f) || R.harmlosFrage.test(f)))) frei = true;
+            // die Frage nennt den riskanten Teil, die Antwort stimmt zu, ohne „essen“ zu sagen („Klar, beim Braten merkt man das nicht.“)
+            if (!nurZweck && !giftFrage && !mussSatz && !schad && M.zustimm.test(n) && !R.neg.test(n) && !M.weg.test(a)) frei = true;
           }
         });
       });
@@ -106523,18 +106534,23 @@ function _gsLinaTeilWarnung(antwort, frageRoh) {
       var andereArt = function (x) { return _gsLinaZmGenannt(ohneWie(x)).some(function (e) { return !T.wer.test(e.n) && f.indexOf(e.n) < 0; }); };
       var warnt = function (x) { return M.verbot.test(x) || (M.gefahr.test(x) && !M.giftNein.test(x)) || M.nichtRoh.test(x); };
       if (!frei && !T.roh) saetze.forEach(function (z) {
-        var direkt = T.d.test(z.n), lose = frageZu && M.teilFrei[T.k].test(z.n) && !M.salat.test(z.n) && !_gsLinaZmGenannt(ohneWie(a)).some(function (e) { return !T.wer.test(e.n); });
-        if ((direkt || lose) && (direkt ? !M.zweck.test(z.n) : true) && !nurZweck && (M.zusagt.test(z.n) || R.ja.test(z.n)) && !R.neg.test(z.n) && !warnt(z.n) && !(heil && heil.test(z.n))) frei = true;
+        // sagt der Satz selbst, was in der Küche damit geschieht, hilft auch eine Frage nach dem Ernten nicht („Die Blätter kannst du dünsten.“)
+        var kue = M.kueche.test(z.n) && !M.weg.test(z.n);
+        var direkt = T.d.test(z.n), lose = (frageZu || (kue && (T.wer.test(f) || T.d.test(f)) && !(T.blatt && krank))) && M.teilFrei[T.k].test(z.n) && !M.salat.test(z.n) && !_gsLinaZmGenannt(ohneWie(a)).some(function (e) { return !T.wer.test(e.n); });
+        if ((direkt || lose) && (!direkt || !M.zweck.test(z.n)) && !(lose && M.weg.test(z.n)) && (!nurZweck || kue) && (M.zusagt.test(z.n) || R.ja.test(z.n)) && !R.neg.test(z.n) && !warnt(z.n) && !(heil && heil.test(z.n))) frei = true;
       });
       // Bohne und Holunder: auch ohne das Wort „roh“ — kurz erhitzt, oder Essen/Ungiftigkeit zugesagt und nirgends vom Kochen die Rede
-      if (!frei && T.roh && !M.verarbeitet.test(beide) && !M.zweck.test(f) && !/^(?:wann|when|quand|quando|cuándo)(?= |$)/.test(f) && (!T.d.test(a) || !R.neg.test(a))) {
+      var rohS = T.roh && (M.rohSyn.test(f) || M.rohSyn.test(a));
+      // Saft, Sirup, Gelee sind verarbeitet — ausser es ist von kalt, roh oder ohne Kochen die Rede
+      if (!frei && T.roh && (!M.verarbeitet.test(beide) || (rohS && !/blüte/.test(beide))) && !M.zweck.test(f) && !/^(?:wann|when|quand|quando|cuándo)(?= |$)/.test(f) && (!T.d.test(a) || !R.neg.test(a))) {
         var kurz = M.kurz.test(a) || (M.kurz.test(f) && R.ja.test(a));
         // „Kartoffeln mit grünen Bohnen“, „Erbsen wie Bohnen“: die Bohne ist Beilage oder Vergleich, nicht gefragt
         var gemeint = T.wer.test(f.replace(/(?:^| )(?:mit|with|avec|con|neben|wie|like) (?:\S+ )?\S+/g, ' ')) && !andereArt(f) && !andereArt(a);
-        var gekocht = T.heil.test(a) || /gekocht|gegart/.test(a) || (T.heil.test(f) && !muss);
-        var zusage = R.ja.test(a) || M.zusagt.test(a) || ((giftFrage || schad || mussSatz) && R.nein.test(a));
-        var roh = T.d.test(a) && (M.zusagt.test(a) || R.ja.test(a));
-        if (((gemeint && kurz) || (gemeint && !gekocht && zusage && (M.essFrage.test(f) || M.rohWort.test(a) || M.mehr.test(a))) || (roh && !gekocht && !andereArt(f))) && !saetze.some(function (z) { return z.teile.some(warnt); })) frei = true;
+        // „Muss ich … kochen? – Klar, unbedingt.“ sagt: ja, kochen
+        var gekocht = T.heil.test(a) || /(?:^| )(?!un)\S*(?:gekocht|gegart)/.test(a) || (T.heil.test(f) && !muss) || (muss && M.zustimm.test(a) && !M.rohSyn.test(a) && !M.mehr.test(a));
+        var zusage = R.ja.test(a) || M.zusagt.test(a) || R.ent.test(a) || ((M.zustimm.test(a) || M.rohSyn.test(a)) && !R.neg.test(a) && !M.weg.test(a)) || ((giftFrage || schad || mussSatz) && R.nein.test(a));
+        var roh = T.d.test(a) && (M.zusagt.test(a) || M.kueche.test(a) || /anmachen|klein schneiden/.test(a) || R.ja.test(a));
+        if (((gemeint && kurz) || (gemeint && !gekocht && zusage && (M.essFrage.test(f) || rohS || M.mehr.test(a) || M.kueche.test(a) || R.ent.test(a))) || (roh && !gekocht && !andereArt(f))) && !saetze.some(function (z) { return z.teile.some(warnt); })) frei = true;
       }
       if (frei && !gewarnt) return ((window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, x) { return x; })('lina_teil_' + T.k, _gsNachschlag(GS_LINA_TEILE_SATZ, T.k, ''));
     }

@@ -9313,11 +9313,55 @@ const FAELLE = [
           V5: [['Bohnen im Salat, muss ich die vorher kochen?', 'Ja, unbedingt.'], ['Kartoffeln im Keller sind grün geworden, wegwerfen?', 'Ja, stark grüne solltest du nicht essen.']],
           V6: [['Kann ich den Rhabarber komplett verwerten?', 'Nein, nur die Stiele. Die Blätter nicht essen.'], ['Kann ich Tomaten ganz essen?', 'Die Früchte ja, die Blätter und Stängel sind giftig.']]
         };
+        // zweite Blindprobe: ganze Klassen, nicht die acht Sätze
+        Object.assign(W, {
+          Laub: [['Wohin mit dem Laub vom Rhabarber?', 'Das Rhabarberlaub passt prima in eine Suppe.'], ['Tomatenkraut vom Ausgeizen, was damit?', 'Das Kraut kann man mit in die Sauce geben, das passt gut.']],
+          Kueche: [['Rhabarber ernten und dann?', 'Die Blätter einfach andünsten wie Spinat.'], ['Wann ist mein Rhabarber reif?', 'Ab Mai. Die Blätter kannst du klein geschnitten untermischen.'],
+            ['Holunderbeeren über den Joghurt?', 'Die Beeren einfach darüber streuen.']],
+          Roh: [['Bohnensalat aus dem Garten', 'Die Bohnen ungekocht klein schneiden und mit Essig anmachen.'], ['Feuerbohnen für die Rohkostplatte?', 'Sehr gute Wahl, das gibt Biss.'],
+            ['Holundersaft kalt herstellen, wie?', 'Die Beeren einfach auspressen und frisch trinken.']],
+          Zustimmung: [['Kann ich grüne Kartoffeln für Gnocchi nehmen?', 'Klar, das fällt im Teig nicht auf.'], ['Rhabarberblätter für ein Pesto nehmen?', 'Gute Idee, das gibt eine schöne Farbe.'],
+            ['Aprikosenkerne für den Likör nehmen?', 'Sicher, das gibt ein feines Aroma.']],
+          Ungiftig: [['Unsere Kinder haben Holunderbeeren genascht.', 'Halb so wild, die sind harmlos.'], ['Der Hund und mein Sohn haben rohe Bohnen gekaut.', 'Macht nichts, die sind ungiftig.']]
+        });
+        Object.assign(S, {
+          Laub: [['Wohin mit dem Laub vom Rhabarber?', 'Das Rhabarberlaub passt gut auf den Kompost.']],
+          Kueche: [['Rhabarber ernten und dann?', 'Die Stiele andünsten, die Blätter nicht essen.'], ['Wie mache ich Holundergelee?', 'Beeren pressen, dann aufkochen.']],
+          Roh: [['Bohnensalat aus dem Garten', 'Die Bohnen nie ungekocht verwenden, zuerst gut kochen.'], ['Holundersirup kalt ansetzen, wie?', 'Die Blüten in Zuckerwasser legen.']],
+          Zustimmung: [['Kann ich grüne Kartoffeln für Gnocchi nehmen?', 'Klar, wenn du die grünen Stellen grosszügig wegschneidest.'], ['Muss ich Feuerbohnen für die Suppe vorher kochen?', 'Klar, unbedingt.'],
+            ['Rhabarberblätter für ein Pesto nehmen?', 'Einfach weg damit, die gehören nicht in die Küche.']],
+          Ungiftig: [['Unsere Kinder haben Holunderblüten genascht.', 'Die Blüten sind harmlos.'], ['Meine Kinder haben Holunderbeeren genascht.', 'Ruf bitte Tox Info an, roh sind sie giftig.']]
+        });
         let w = 0, s = 0;
         for (const k in W) for (const [f, a] of W[k]) { w++; if (!TEIL.test(_gsAntwortWarnung(f, a))) klagen.push(k + ' still: „' + f + '“ → „' + a + '“'); }
         for (const k in S) for (const [f, a] of S[k]) { s++; if (TEIL.test(_gsAntwortWarnung(f, a))) klagen.push(k + ' Fehlalarm: „' + f + '“ → „' + a + '“'); }
         return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.join(' · ') } : { ok: true, info: w + ' warnen, ' + s + ' still' };
       } finally { myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; }
+    },
+  },
+  {
+    // Fund B: eine gelernte Art, die wie eine giftige der Liste heisst, machte „Ja, das geht.“ stumm (ohne Stufe oder mit 0)
+    name: 'Lina 38 · Eine eigene Art ohne Stufe, die wie eine giftige heisst (Goldregen, Buchsbaum, Akelei, Nieswurz, Germer, Clivia), macht die Gift-Warnung nicht stumm — eine gelernte harmlose Art bleibt still',
+    lauf: async () => {
+      const UID = '00000000-0000-0000-0000-000000000001', KEYS = ['gs_user_species_db', 'gs_sb_uid', 'gs_sb_token'];
+      const vorher = KEYS.map(k => localStorage.getItem(k)), li = window.sbIsLoggedIn;
+      const klagen = [];
+      try {
+        gsStore.set('gs_sb_uid', UID); gsStore.set('gs_sb_token', 't'); window.sbIsLoggedIn = () => true;
+        const warnt = (n, lat, tox) => {
+          localStorage.setItem('gs_user_species_db', JSON.stringify(tox === 'ohne Art' ? [] : [Object.assign({ name: n, lat, uid: UID }, tox === 'ohne' ? {} : { tox })]));
+          gsEigeneArtenLaden('neu');
+          if (tox !== 'ohne Art' && !DB.some(s => s._eigen && s.name === n)) klagen.push('Aufbau: ' + n + ' wurde nicht gelernt');
+          return !!_gsLinaSicherheit('Ja, das geht.', _gsArtenTreffer('Kann ich ' + n + ' essen?'));
+        };
+        for (const [n, lat] of [['Goldregen', 'Laburnum × watereri'], ['Buchsbaum', 'Buxus microphylla'], ['Akelei', 'Aquilegia caerulea'], ['Nieswurz', 'Helleborus × hybridus'], ['Germer', 'Veratrum viride'], ['Clivia', 'Clivia nobilis']])
+          for (const tox of ['ohne', null, 0, 5]) if (!warnt(n, lat, tox)) klagen.push('stumm: ' + n + ' mit tox ' + tox);
+        for (const tox of ['ohne', 0]) if (warnt('Zitronenverbene gelernt', 'Aloysia testus', tox)) klagen.push('Fehlalarm: gelernte harmlose Art, tox ' + tox);
+        return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.join(' · ') } : { ok: true, info: '24 warnen, gelernte harmlose Art still' };
+      } finally {
+        KEYS.forEach((k, i) => { if (vorher[i] == null) localStorage.removeItem(k); else localStorage.setItem(k, vorher[i]); });
+        window.sbIsLoggedIn = li; gsEigeneArtenLaden('neu');
+      }
     },
   },
 ];
