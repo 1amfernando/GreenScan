@@ -339,7 +339,7 @@
       zuhoerer: [], zeitgeber: [], fehler: [], fehlend: {}, gebaut: {}, pfad: [], reglerWerte: {}, startRegler: opt.regler || {},
       inst: null, teil: null, folge: null, modus: null, flug: null, menueAuf: false, raf: 0, steht: !!opt._steh, fest: opt._fest || null,
       zeit: 0, letzt: 0, bilder: 0, ohne3d: false, lader: null, vorFokus: document.activeElement, gesehenHilfe: false,
-      stimmung: { hell: 1, ton: null }, stimmungIst: 1, folgeIst: 1, sp: {}, namen: true, drehen: true, bewegt: true, pause: 0, setze: 0, takt: 0.016
+      stimmung: { hell: 1, ton: null }, stimmungIst: 1, folgeIst: 1, sp: {}, namen: true, drehen: true, bewegt: true, uhr: 0, setze: 0, takt: 0.016
     };
     try { Z.sp = (opt.speicher && opt.speicher.lies && opt.speicher.lies()) || {}; } catch (e) { Z.sp = {}; }
     /* Gespeichertes kann alt oder verdorben sein: Es gilt nur, was die bekannte Form hat */
@@ -375,9 +375,9 @@
           Z.dom.mitte.hidden = true;
           Z.letzt = performance.now();
           if (!Z.steht) Z.raf = requestAnimationFrame(schleife); else einBild(0);
-          var einmal = Z.sp.hilfe ? [] : [['k_hilfe', 5200, 'hilfe']];
-          if (!Z.bewegt && Z.sp.bewegung === undefined && !Z.sp.steht) einmal.push(['k_steht', 7000, 'steht']);
-          if (!Z.steht) hinweisEinmal(einmal, 1400);
+          Z.hinweise = Z.sp.hilfe ? [] : [['k_hilfe', 5200, 'hilfe']];
+          if (!Z.bewegt && Z.sp.bewegung === undefined && !Z.sp.steht) Z.hinweise.push(['k_steht', 7000, 'steht']);
+          if (!Z.steht) hinweisEinmal(1400);
           return { ok: true, szene: start };
         });
       });
@@ -1289,17 +1289,27 @@
 
   /* ================================================================ Hinweis */
   function sag(k, ms) {
-    var d = Z.dom.sag; d.textContent = t(k); d.classList.add('ga-an');
+    var d = Z.dom.sag; still(); d.textContent = t(k); d.classList.add('ga-an');
+    Z.sagZeit = spaeter(function () { still(); }, ms || 4200);
+  }
+  function still() {
     if (Z.sagZeit) { clearTimeout(Z.sagZeit); var i = Z.zeitgeber.indexOf(Z.sagZeit); if (i >= 0) Z.zeitgeber.splice(i, 1); }
-    Z.sagZeit = spaeter(function () { d.classList.remove('ga-an'); Z.sagZeit = 0; }, ms || 4200);
+    Z.sagZeit = 0; Z.hinweis = null; Z.dom.sag.classList.remove('ga-an');
   }
   /** Hinweise, die nur einmal kommen, der Reihe nach: Der zweite wartet auf den ersten. Auf einer Reise, im Suchspiel, im Flug und solange etwas anderes
       dasteht, warten sie. [Text, Dauer, Merker] je Hinweis. */
-  function hinweisEinmal(reihe, nach) {
-    if (reihe.length) spaeter(function () {
-      if (Z.modus || Z.flug || Z.sagZeit) { hinweisEinmal(reihe, 800); return; }
-      var h = reihe.shift(); sag(h[0], h[1]); Z.sp[h[2]] = 1; merke(); hinweisEinmal(reihe, h[1] + 600);
+  function hinweisEinmal(nach) {
+    if (!Z.hinweise.length || Z.hinweisUhr) return;
+    Z.hinweisUhr = spaeter(function () {
+      Z.hinweisUhr = 0;
+      if (Z.modus || Z.flug || Z.sagZeit) { hinweisEinmal(800); return; }
+      var h = Z.hinweise.shift(); sag(h[0], h[1]); Z.hinweis = h; Z.sp[h[2]] = 1; merke(); hinweisEinmal(h[1] + 600);
     }, nach);
+  }
+  /** Eine Reise oder das Suchspiel beginnt: Was ueber dem Bild steht, geht. War es ein Hinweis, der nur einmal kommt, kommt er danach noch einmal: Gelesen hat ihn kaum jemand. */
+  function raeumeAnsage() {
+    var h = Z.hinweis; still();
+    if (h) { Z.hinweise.unshift(h); delete Z.sp[h[2]]; merke(); hinweisEinmal(800); }
   }
   function merke() {
     if (!Z || !Z.opt.speicher || !Z.opt.speicher.schreib) return;
@@ -1362,6 +1372,7 @@
     var r = null, i; for (i = 0; i < RS.length; i++) if (RS[i].id === id) r = RS[i];
     if (!r || !r.schritte || !r.schritte.length) { sag('k_reise_leer'); return; }
     if (Z.modus) beendeModus(true);
+    raeumeAnsage();
     Z.modus = { art: 'reise', reise: r, i: -1, spielt: false, uhr: 0, vorher: vorher || 0 };
     Z.dom.wurzel.classList.add('ga-reise'); Z.massNeu = true;
     melde('reise', { reise: id, schritt: 0 }); stand();
@@ -1431,7 +1442,7 @@
   function starteFinde() {
     var inst = Z.inst; if (!inst || inst.teile.length < 2) return;
     if (Z.modus) beendeModus(true);
-    waehle(null, { still: true });
+    raeumeAnsage(); waehle(null, { still: true });
     var ord = [], i, zf = A.H.zufall((Date.now() & 0xffff) + 3), j, x;
     for (i = 0; i < inst.teile.length; i++) if (inst.teile[i].da) ord.push(inst.teile[i]);
     for (i = ord.length - 1; i > 0; i--) { j = Math.floor(zf() * (i + 1)); x = ord[i]; ord[i] = ord[j]; ord[j] = x; }
@@ -1575,16 +1586,16 @@
     farbA.set(0xdff0e6); if (st.ton) { farbB.set(st.ton); farbA.lerp(farbB, (1 - hs) * 0.8); } Z.himmel.color.lerp(farbA, ks);
     Z.renderer.toneMappingExposure = 0.95 * (0.72 + 0.28 * hs) * (0.5 + 0.5 * Z.folgeIst);
     Z.staubMat.opacity = 0.38 * (0.35 + 0.65 * hl);
-    if (!Z.bewegt && !Z.steht) Z.pause += dt;                      // die Uhr der Ansicht steht
-    var uhr = Z.zeit - Z.pause; Z.staub.rotation.y = uhr * 0.012; Z.staub.rotation.x = Math.sin(uhr * 0.05) * 0.05;
+    if (Z.steht) Z.uhr = Z.zeit; else if (Z.bewegt) Z.uhr += dt;     // eine eigene Uhr: Ruht das Bild, steht sie genau (zwei wachsende Summen voneinander abgezogen wackelten in der letzten Stelle)
+    Z.staub.rotation.y = Z.uhr * 0.012; Z.staub.rotation.x = Math.sin(Z.uhr * 0.05) * 0.05;
     /* Hervorhebung pulsiert */
     var h = Z.hell, puls = Z.bewegt ? 0.5 + 0.5 * Math.sin(Z.zeit * 2.6) : 0.5;
     if (h) for (i = 0; i < h.length; i++) { if (h[i].schwarz) { h[i].m.emissive.copy(h[i].ziel); h[i].m.emissiveIntensity = 0.1 + 0.16 * puls; } else h[i].m.emissiveIntensity = h[i].i * (1.25 + 0.5 * puls); }
     /* Die Szene bewegt sich. Ruht sie, rechnet sie nur nach einer Aenderung: vier Sekunden auf einmal, damit jeder Uebergang sofort am Ziel ist, ohne dass man eine Bewegung sieht */
     if (inst.ret.bild) {
       try {
-        if (Z.bewegt || Z.steht) inst.ret.bild(dt, uhr);
-        else for (; Z.setze > 0; Z.setze--) { Z.pause -= 0.1; inst.ret.bild(0.1, Z.zeit - Z.pause); }
+        if (Z.bewegt || Z.steht) inst.ret.bild(dt, Z.uhr);
+        else for (; Z.setze > 0; Z.setze--) { Z.uhr += 0.1; inst.ret.bild(0.1, Z.uhr); }
       } catch (e) { if (!inst.bildFehler) { inst.bildFehler = true; fehler('bild ' + inst.id, e); } }
     }
     Z.setze = 0;

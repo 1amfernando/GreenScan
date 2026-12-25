@@ -790,8 +790,15 @@ Alles ist gerechnet (Three.js r128, kein Bild, kein Modell von aussen) und wird 
     Hinweis 0 px Text blieben (AT68). Eine meiner Zutaten dagegen machte keine Gegenprobe rot: Sie kam wieder heraus.
 21. **Eine Sperre gilt dem Vorgang, nicht einer Zeitspanne.** Nach jedem Drehen schluckte der Kern 350 ms lang jeden Tipp auf einen Punkt. Gemeint war der eine Klick, den der Browser am Ende desselben Zugs schickt. Auf einem langsamen Rechner fiel es nie
     auf; der schnellste Lauf machte AT31 rot. Jetzt hebt ein neuer Finger die Sperre auf, und der Fall schickt Zug und Tipp ohne Pause hintereinander.
+22. **Nach dem Wegwerfen liest niemand mehr eine Textur.** Vier Ansichten schneiden auf, indem der Schatter Bildpunkte mit `discard` wegwirft, bis dahin gleich am Anfang. Wie grob eine Textur zu lesen ist, rechnet die Grafik aber aus den
+    Nachbarpunkten, und ein weggeworfener rechnet nicht mehr mit: Der Wert ist undefiniert. Ein Fleck am Stamm wechselte so bei jedem Bild die Farbe, um bis zu 34 von 255 Stufen, auch wenn alles stillstand. Jetzt merkt sich der Schatter nur,
+    dass der Punkt wegfällt, und wirft ihn am Schluss weg (`H.wirfWeg`). Kein Bildpunkt sieht anders aus als vorher, und ein Bild kostet gleich viel. AT71 liest die Regel an jedem Schatter ab, den die Grafik bekommt, auf drei Stufen: Ein neuerer
+    Browser zeigt das Flackern hier nicht mehr, und AT36 fährt nur die unterste Stufe.
+23. **„Dort ist es eben langsam“ ist keine Erklärung, sondern eine Vermutung.** AT36 war schon im ersten Lauf der CI rot, in denselben zwei Ansichten. Weil der Fall dort auch an einer Zeitgrenze abbrach, hielt ich alles für die Last, und der Nachtrag ging mit
+    dem Fehler hinaus. Mit genau dem Browser der CI (Chromium 141, hier liegt 158) stand die Ursache nach einer Minute da. **Ein roter Fall gilt erst als erklärt, wenn man ihn hier rot gesehen hat.** Und AT40 hoffte auf die Zeit: Die Reise sollte
+    beginnen, bevor der erste Hinweis kommt. Auf dem langsamen Rechner stand er schon da, über dem Bild. Das war kein Fehler des Falls, sondern einer des Ateliers: Jetzt geht der Hinweis, wenn eine Reise beginnt, und kommt danach wieder.
 
-Prüfstand: `atelier_check`. 150 Gegenproben, jede einzeln rot. Nicht gemessen: ein echtes Telefon (Bildrate, Wärme), Safari.
+Prüfstand: `atelier_check`. 159 Gegenproben, jede einzeln rot. Nicht gemessen: ein echtes Telefon (Bildrate, Wärme), Safari.
 
 ## 7.1 · Optische Änderungen überprüfen (seit v31.30)
 

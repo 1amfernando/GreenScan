@@ -433,6 +433,13 @@
     m.needsUpdate = true;
   }
 
+  /** Bildpunkte wegwerfen, aber erst nach der letzten Textur. Wie grob eine Textur zu lesen ist, rechnet der Grafikchip aus den Nachbarpunkten; nach einem `discard` rechnen die
+   *  nicht mehr mit, und der Wert ist laut Norm undefiniert: Die Schnittkante flackert auf manchen Geraeten, auch wenn alles stillsteht. (Der Schatten-Durchgang liest keine Textur.) */
+  H.wirfWeg = function (sh, wann) {
+    var ort = sh.fragmentShader.indexOf('#include <dithering_fragment>') < 0 ? '#include <clipping_planes_fragment>' : '#include <dithering_fragment>';
+    sh.fragmentShader = sh.fragmentShader.replace(ort, ort + '\nif ( ' + wann + ' ) discard;');
+  };
+
   /** Weicher Rand: Das Material laeuft nach aussen aus (waagrecht gemessen, in Weltkoordinaten).
    *  rand(material, { mitte: [x, z], halb: [hx, hz] (bis hier voll sichtbar), weich: 0.6 (Breite des Auslaufs), vorn: true (Seite +Z bleibt hart),
    *                   grund: '#0e221c' (Farbe der Buehne dahinter) })

@@ -61,8 +61,8 @@
           sh.uniforms.gpSchnitt = uSchnitt;
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float gpZ;')
             .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 gpW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\ngpW = instanceMatrix * gpW;\n#endif\ngpZ = ( modelMatrix * gpW ).z;');
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float gpZ;\nuniform vec2 gpSchnitt;')
-            .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( gpSchnitt.x > 0.5 && gpZ > gpSchnitt.y ) discard;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float gpZ;\nuniform vec2 gpSchnitt;');
+          H.wirfWeg(sh, 'gpSchnitt.x > 0.5 && gpZ > gpSchnitt.y');
         };
         m.customProgramCacheKey = function () { return (hatte && altKey ? altKey.call(m) : '') + '|gp'; };
         m.needsUpdate = true;

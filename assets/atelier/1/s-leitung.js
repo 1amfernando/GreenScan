@@ -237,13 +237,13 @@
           '  float a = 1.0 - smoothstep(0.72, 1.0, length(f / vec2(0.36, 0.28))); vec2 m = f * vec2(0.1, 0.21) / 0.0135; m.x += 0.5 * mod(floor(m.y), 2.0); return vec2(a, 1.0 - smoothstep(0.2, 0.36, length(fract(m) - 0.5))); }',
           'float gsHoehe(vec2 p, float typ){ if (typ < 2.5) { vec2 h = gsHof(p); return h.x * 0.012 - h.y * 0.018; } return 0.0; }'
         ].join('\n')).replace('#include <color_fragment>', [
-          'if (gsM.y > uY || (gsFrei < 0.5 && gsM.z > uZ)) discard;',
-          'if (gsFrei > 0.5 && gsM.z < uZ && length(vec2(gsM.x - gsT.y, gsM.z)) > gsT.z) discard;',                       // was in der Wand steckt, sieht man nicht
+          'bool gsWeg = gsM.y > uY || (gsFrei < 0.5 && gsM.z > uZ);',                                                          // weggeworfen wird erst am Schluss: H.wirfWeg sagt, warum
+          'if (gsFrei > 0.5 && gsM.z < uZ && length(vec2(gsM.x - gsT.y, gsM.z)) > gsT.z) gsWeg = true;',                       // was in der Wand steckt, sieht man nicht
           'float typ = floor(gsT.x + 0.5), gsRau = 0.72, gsOff = 1.0; vec3 gsGlut = vec3(0.0), E = gsM; bool kappe = !gl_FrontFacing, oben = false; vec3 gsF, gsEin;',
           /* Schnittflaeche: Wo tritt der Blick in den Block ein? */
           '{ vec3 A0 = gsM - gsS; float tz = gsFrei < 0.5 && A0.z > uZ ? (uZ - A0.z) / gsS.z : 0.0, ty = A0.y > uY ? (uY - A0.y) / gsS.y : 0.0; gsEin = max(ty, tz) > 0.0 && gsFrei < 0.5 ? A0 + gsS * max(ty, tz) : gsM; if (kappe) { oben = ty > tz; E = gsFrei < 0.5 ? gsEin : A0 + gsS * ty; } }',
           /* Tritt der Blick neben dem Hohlraum ein, liegt dessen Rueckwand hinter der Schnittflaeche. An der Kante, wo beide gleich tief sind, bliebe sonst ein haarfeiner Riss. */
-          'if (!kappe && gsT.z > 0.0 && gsFrei < 0.5 && (typ < 6.5 || typ == 9.0) && length(gsEin.xz - gsC.yz) > gsT.z * 1.002) discard;',
+          'if (!kappe && gsT.z > 0.0 && gsFrei < 0.5 && (typ < 6.5 || typ == 9.0) && length(gsEin.xz - gsC.yz) > gsT.z * 1.002) gsWeg = true;',
           'vec2 gsE = oben ? E.xz : (kappe ? E.xy : gsT.z <= 0.0 || typ > 6.5 ? vec2(E.x + E.z, E.y) : vec2(gsT.y * 0.1, gsM.y)); vec4 rA = texture2D(uRausch, gsE * 0.7), rB = texture2D(uRausch, gsE * 2.9);',
           'if (kappe) {',
           '  gsF = gsSchnitt(gsT.w) * (0.84 + 0.2 * rA.g + 0.12 * rB.b); gsRau = 0.8;',
@@ -284,7 +284,7 @@
           .replace('#include <aomap_fragment>', st === 0
             ? 'if (kappe) { reflectedLight.directDiffuse = gsF * (oben ? 1.4 : 0.56); reflectedLight.indirectDiffuse = gsF * 0.2; } reflectedLight.indirectDiffuse *= gsOff; reflectedLight.directDiffuse *= gsOff;'
             : 'reflectedLight.indirectDiffuse *= gsOff; reflectedLight.directDiffuse *= 0.25 + 0.75 * gsOff; reflectedLight.indirectSpecular *= gsOff; reflectedLight.directSpecular *= gsOff;')
-          .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (gsA < 0.999) { float gsN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (gsA < 0.14 && gsA / 0.14 < gsN * 0.98 + 0.02) discard; gl_FragColor.rgb = mix(uGrund, gl_FragColor.rgb, smoothstep(0.1, 1.0, gsA)); }');
+          .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (gsWeg) discard;\nif (gsA < 0.999) { float gsN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (gsA < 0.14 && gsA / 0.14 < gsN * 0.98 + 0.02) discard; gl_FragColor.rgb = mix(uGrund, gl_FragColor.rgb, smoothstep(0.1, 1.0, gsA)); }');
       };
       wandMat.customProgramCacheKey = function () { return 'leitung' + st; };
 
@@ -326,7 +326,7 @@
         return new T.ShaderMaterial({ uniforms: uW, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec2 gsP, gsZ; void main(){ gsZ = position.xz; gsP = ' + (oben ? '(uv - 0.5) * 2.0' : 'position.xy') + '; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
           fragmentShader: 'uniform sampler2D uRausch; uniform float uWeg, uKraft, uR, uYo, uZ; uniform vec4 uRand, uTief; varying vec2 gsP, gsZ; void main(){ ' + (oben
             ? 'if (gsZ.y > uZ) discard; float r = length(gsP); float a = 0.3 + 0.35 * smoothstep(0.7, 1.0, r); a *= smoothstep(uRand.y, uRand.x, gsZ.x) * (1.0 - smoothstep(uTief.z, uTief.w, gsZ.x)) * smoothstep(uRand.w, uRand.z, gsZ.y); vec3 c = vec3(0.33, 0.66, 0.86) + 0.2 * smoothstep(0.86, 0.97, r);'
-            : 'float r = abs(gsP.x) / uR; if (gsP.y > uYo) discard; float s = texture2D(uRausch, vec2(gsP.x * 0.9, (gsP.y - uWeg) * 0.16)).r, f = texture2D(uRausch, vec2(gsP.x * 2.3 + 0.4, (gsP.y - uWeg) * 0.3)).g; float a = 0.13 + 0.24 * smoothstep(0.5, 0.75, s) * (0.6 + 0.6 * f) + 0.3 * smoothstep(0.72, 1.0, r); a *= smoothstep(-2.8, -2.0, gsP.y); vec3 c = vec3(0.3, 0.62, 0.84) + 0.3 * smoothstep(0.55, 0.8, s) * f;') +
+            : 'float r = abs(gsP.x) / uR; float s = texture2D(uRausch, vec2(gsP.x * 0.9, (gsP.y - uWeg) * 0.16)).r, f = texture2D(uRausch, vec2(gsP.x * 2.3 + 0.4, (gsP.y - uWeg) * 0.3)).g; float a = 0.13 + 0.24 * smoothstep(0.5, 0.75, s) * (0.6 + 0.6 * f) + 0.3 * smoothstep(0.72, 1.0, r); a *= smoothstep(-2.8, -2.0, gsP.y); vec3 c = vec3(0.3, 0.62, 0.84) + 0.3 * smoothstep(0.55, 0.8, s) * f; if (gsP.y > uYo) discard;') +
             ' gl_FragColor = vec4(c, a * uKraft); }' });
       }
       var fl = [], stufenG = bauch(DURCH, 0.07), saeuleG = new T.BufferGeometry(), sx = [];
