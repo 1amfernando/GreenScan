@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-25-d500eb99",
+  "art": "antwort",
+  "datum": "2026-12-25",
+  "zeit": "21:26:13",
+  "von": "sitzung/lokal/p173",
+  "stand": "v33.173",
+  "titel": "Nachtrag zu: Eine korrigierte Bestimmung erreicht auch das zweite Gerät — user_scans ersetzt die Zeile statt sie zu ändern",
+  "text": "Schritt 1 ist mit v33.173 gebaut: Die Zeile trägt die Kennung des Scans (context.scan_id), und der Eintrag im Verlauf kennt ihre Nummer (_zeilen). Zugeordnet wird in _gsScansPaaren, nicht mehr über Name und gerundete Minute. Offen ist Schritt 2: nach einer Korrektur eine neue Zeile mit dem neuen Namen schreiben und danach die alte löschen. Die Stelle, an der ein hier umbenannter Eintrag stehen bleibt, ist umgezogen.",
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "      if (c && (e.ki_name || String(e.name || '').toLowerCase().trim() !== c.name.toLowerCase().trim())) {"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-16-34d2"
+    }
+  ]
+}
