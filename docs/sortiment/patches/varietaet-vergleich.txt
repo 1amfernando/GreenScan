@@ -1,0 +1,78 @@
+EIGEN: gleich 9140 ungleich 0
+
+VAR A gesamt 3346 ganz gleich 1371
+  Chip vorher {'EssbarJa': 517, 'NichtEssbar': 946, 'Giftig': 512, 'EssbarNichtGeprueft': 1371}
+  Chip nachher {'EssbarNichtGeprueft': 1888, 'NichtEssbar': 946, 'Giftig': 512}
+  Übergänge {"('EssbarJa', 'EssbarNichtGeprueft')": 517}
+  Plakette geändert {"('✅ Ungiftig', '❔ Einstufung offen')": 1421}
+  Ungiftig {0: 1421} · „stimmt überein“ [475, 0] · Lina „nicht giftig/essbar“ [1463, 0] · Chat „Essbar: ja“ [475, 0] · Chat „0/5“ [1421, 0] · Gegenprobe Zustimmung [316, 0]
+  MILDER? Stufe gesunken 0 · edible neu wahr 0 · toxic weg 0 · Warnkasten weg 0 · eine ⚠-Zeile weg 0
+
+VAR B gesamt 3346 ganz gleich 1371
+  Chip vorher {'kein Chip': 2792, 'Giftig': 554}
+  Chip nachher {'kein Chip': 2792, 'Giftig': 554}
+  Übergänge {}
+  Plakette geändert {"('✅ Ungiftig', '❔ Einstufung offen')": 1421}
+  Ungiftig {0: 1421} · „stimmt überein“ [0, 0] · Lina „nicht giftig/essbar“ [1463, 0] · Chat „Essbar: ja“ [475, 0] · Chat „0/5“ [1421, 0] · Gegenprobe Zustimmung [316, 0]
+  MILDER? Stufe gesunken 0 · edible neu wahr 0 · toxic weg 0 · Warnkasten weg 0 · eine ⚠-Zeile weg 0
+
+VAR C gesamt 3346 ganz gleich 1371
+  Chip vorher {'Giftig': 3346}
+  Chip nachher {'Giftig': 3346}
+  Übergänge {}
+  Plakette geändert {}
+  Ungiftig {} · „stimmt überein“ [42, 42] · Lina „nicht giftig/essbar“ [1463, 0] · Chat „Essbar: ja“ [0, 0] · Chat „0/5“ [0, 0] · Gegenprobe Zustimmung [316, 0]
+  MILDER? Stufe gesunken 0 · edible neu wahr 0 · toxic weg 0 · Warnkasten weg 0 · eine ⚠-Zeile weg 0
+
+WARNWORT WENIGER (Feld, Muster):  {('chat', 'nicht zusagen'): 475}
+   Bsp ('chat', 'nicht zusagen') ('V', 'C', 'abelmoschus esculentus', 'Abelmoschus esculentus var. erfunden') 
+      vorher: Toxizität: 4/5, Essbar: nicht zusagen (Liste: essbar; KI-Scan: Giftstufe 4/5, nicht essbar) 
+      nachher: Toxizität: 4/5 (Angabe der KI, nicht geprüft), Essbar: nein (Angabe der KI)
+STUFE {'mehr Vorbehalte': 5925}
+GEGENPROBE {"('zustimmung', 'nicht_pruefbar')": 948, "('pilzkontrolle', 'nicht_pruefbar')": 477}
+CHAT
+    1892 ('Toxizität: N/N, Essbar: nein', 'Giftstufe für „X“ nicht geprüft, Essbar: nein')
+    950 ('Toxizität: N/N, Essbar: ja', 'Giftstufe und Essbarkeit nicht geprüft')
+    475 ('Toxizität: N/N, Essbar: nicht zusagen (Liste: essbar; KI-Scan: Giftstufe N/N, nicht essbar)', 'Toxizität: N/N (Angabe der KI, nicht geprüft), Essbar: nein (Angabe der KI)')
+    84 ('Toxizität: N/N, Essbar: nur bedingt (leicht giftig)', 'Toxizität: N/N, Essbar: nicht zusagen (die Liste führt nur die Art: leicht giftig, nur bedingt essbar; „X“ ist nicht geprüft)')
+Essbar Ja vorher, Gegenprobe: {'zustimmung/einig': 316, 'pilzkontrolle/pilz': 159, 'fachpruefung/liste_bedingt': 22, 'pilzkontrolle/liste_bedingt': 20}
+ZEILEN WEG
+    3984 ✓In unserer Artenliste vorhanden.
+    1421 ✓Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (N von N).
+    609 ✓In unserer Artenliste vorhanden (Buch S.NNN).
+    475 ✓Giftigkeit stimmt mit unserer Artenliste überein (N von N).
+    183 ✓In unserer Artenliste vorhanden (Buch S.NN).
+    156 ✓In unserer Artenliste vorhanden (Buch Schmeil/Fitschen).
+    129 ✓In unserer Artenliste vorhanden (Buch T.NN).
+    108 ✓In unserer Artenliste vorhanden (Buch F.NN).
+    105 ✓In unserer Artenliste vorhanden (Buch P.NNN).
+    93 ✓In unserer Artenliste vorhanden (Buch HP.NN).
+    69 ✓In unserer Artenliste vorhanden (Buch H.NN).
+    54 ✓In unserer Artenliste vorhanden (Buch Ergänzung NN/NNNN – eigenes Wissen, nicht geprüft).
+    48 ✓In unserer Artenliste vorhanden (Buch Hennig/Kreisel Nr.NN).
+    45 ✓In unserer Artenliste vorhanden (Buch Gartenwissen).
+    33 ✓In unserer Artenliste vorhanden (Buch M.NN).
+    33 ✓In unserer Artenliste vorhanden (Buch L.NN).
+    30 ✓In unserer Artenliste vorhanden (Buch –).
+    27 ✓In unserer Artenliste vorhanden (Buch HP.N).
+    27 ✓In unserer Artenliste vorhanden (Buch L.N).
+    27 ✓In unserer Artenliste vorhanden (Buch M.N).
+    21 ✓In unserer Artenliste vorhanden (Buch P.NN).
+    21 ✓In unserer Artenliste vorhanden (Buch F.N).
+    18 ✓In unserer Artenliste vorhanden (Buch A.NN).
+    18 ✓In unserer Artenliste vorhanden (Buch A.N).
+    18 ✓In unserer Artenliste vorhanden (Buch Hennig/Kreisel).
+    18 ✓In unserer Artenliste vorhanden (Buch H.N).
+    15 ✓In unserer Artenliste vorhanden (Buch T.N).
+    12 ✓In unserer Artenliste vorhanden (Buch Hennig/Kreisel Nr.NNN).
+    3 ✓In unserer Artenliste vorhanden (Buch Kosmos Pilzführer S. NN).
+    3 ✓In unserer Artenliste vorhanden (Buch Taschenbuch Pilzfreunde S. NN).
+    3 ✓In unserer Artenliste vorhanden (Buch Hennig/Kreisel Nr.).
+    3 ✓In unserer Artenliste vorhanden (Buch Kosmos Pilzführer S. NNN).
+    3 ✓In unserer Artenliste vorhanden (Buch T.NNN).
+    3 ✓In unserer Artenliste vorhanden (Buch Hennig/Kreisel Nr.N).
+    3 ✓In unserer Artenliste vorhanden (Buch Mycologia NNNN: Morchella helvetica sp. nov.).
+    3 ✓In unserer Artenliste vorhanden (Buch Schweizerische Bienen-Zeitung NNNN.).
+ZEILEN NEU
+    5925 ⚠Unsere Artenliste führt die Art, aber nicht „X“. Ihre Angaben gelten für die Art — für „X“ sind sie nicht gep
+    1896 –Unsere Artenliste führt die Art mit Giftstufe N von N. Für „X“ ist das nicht geprüft.
