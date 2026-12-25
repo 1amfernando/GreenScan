@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.169.20261225">
+<meta name="app-version" content="33.170.20261225">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91864,6 +91864,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.170', date: '25.12.2026',
+      headline: 'Geh hinein: Pflanze und Pilz von innen, in 3D',
+      summary: 'Im Gartenwissen steht jetzt „Von innen gesehen“. Du drehst einen Baum, tippst auf Rinde, Blatt oder Wurzel und gehst immer tiefer hinein: durch die Spaltöffnung ins Blatt, in die Zelle, in den Blattgrünkörper, bis zu der Stelle, an der die Pflanze Licht einfängt und Sauerstoff freisetzt. Beim Pilz siehst du Hut, Lamellen, Ring und Knolle, wie sich eine Spore abschiesst und wie das Geflecht im Boden wächst und mit einer Baumwurzel tauscht. Regler zeigen Jahreszeiten, Blattformen, Hutformen, Tag und Nacht. Sechs Reisen führen dich Schritt für Schritt. Alles läuft auf deinem Gerät, und jede Aussage ist belegt.',
+      user_summary: 'Vom Baum bis ins Blattgrün, vom Pilzhut bis zur Spore: drehen, antippen, hineingehen.',
+      user_items: [
+        {emoji:'🌳', bold:'Pflanze:', text:' Krone, Rinde, Wurzel, Blatt und Blüte, bis zur Fotosynthese in der Zelle.'},
+        {emoji:'🍄', bold:'Pilz:', text:' Hut, Lamellen, Sporen und das Geflecht im Boden.'},
+        {emoji:'🧭', bold:'Reisen:', text:' Folge dem Sauerstoff, dem Wasser oder einer Spore.'},
+        {emoji:'📚', bold:'Wo:', text:' Im Gartenwissen ganz oben, oder suche im Menü nach „von innen“.'},
+      ]
+  },
+  {
     v: 'v33.169', date: '25.12.2026',
       headline: 'Der Scanner ist ruhiger und sieht genauer hin',
       summary: 'Vom Foto bis zur Infokarte ist alles schlichter geworden. „Was ist das?“ bei Lina führt jetzt immer sofort zur Kamera, auch wenn noch ein altes Ergebnis offen war, und nach „Offline“ oder einem Fehler kommst du mit einem Tipp zurück zur Kamera. Der Auslöser sitzt in der Mitte, vergleicht mehrere Bilder in einer Viertelsekunde und nimmt das schärfste. Die KI bekommt dazu die Mitte deines Fotos in voller Schärfe. Dein Foto bleibt von der Analyse bis zum Ergebnis an derselben Stelle stehen, und auf der Ergebniskarte kommt zuerst, was dich warnt. Jede Art, die du scannst, bekommt eine Karte mit deinem Foto; du findest sie unter „Mehr → Kartei und Scan-Verlauf“. Ein Bild aus Wikipedia erscheint nur noch, wenn es wirklich diese Art zeigt. Die Infokarte einer Art nennt zuerst alle Warnungen, dann folgen ein grosses Bild und die wichtigsten Angaben, und „Ähnliche Arten“ sind jetzt wirklich verwandt. Lina füllt auf dem Telefon den ganzen Bildschirm.',
@@ -92072,17 +92084,6 @@ window.GS_RELEASES = [
         {emoji:'🗣️', bold:'Mehr Mundart:', text:' Schreib, wie du sprichst. Lina versteht jetzt viel mehr Schreibweisen.'},
         {emoji:'💬', bold:'Antwort nach der Nummer:', text:' Lina hilft nach einem erkannten Notfall jetzt auch mit Worten weiter.'},
         {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Lina erkennt nicht jeden Satz. 144 und 145 sind rund um die Uhr da.'},
-      ]
-  },
-  {
-    v: 'v33.150', date: '24.12.2026',
-      headline: 'Lina und „Saison“: drei Lücken bei Gift und Tieren geschlossen',
-      summary: 'Sicherheit: Fragst du Lina, was dein Hund im Wald fressen darf, gibt sie aus deinen Funden kein „sammelbar“ und kein „nur nach Pilzkontrolle“ mehr weiter; das gilt für Menschen. Sie nennt nur noch, was giftig ist, und weiss bei jeder Tierfrage, dass unsere Artenliste für Tiere keine Angaben führt. Die Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ auf der Startseite; bisher konnte sie einen Pilz oder eine geschützte Art nennen. Und wenn Lina einen Termin oder eine Notiz mit einer falschen Essbarkeit einträgt, warnt die Rückfrage vorher.',
-      user_summary: 'Lina gibt bei Fragen zu Tieren keine Sammeltipps mehr weiter, und die Saison-Mitteilung nennt nur noch Arten, die du sammeln darfst.',
-      user_items: [
-        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
-        {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
-        {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
       ]
   },
 ];
@@ -92295,7 +92296,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.169';
+var GS_VERSION = 'v33.170';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

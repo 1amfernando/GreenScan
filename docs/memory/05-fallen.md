@@ -726,3 +726,23 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Tiefe jeder Warnung gegen den alten Stand gemessen, bevor es jemand schoen findet.
 - **25.12.2026 (v33.169)** Fuer „Aehnliche Arten“ genuegte dieselbe Kategorie: zur Birke stand die Walderdbeere, 44 % der Vorschlaege waren nicht verwandt (jeder fuenfte Eintrag gemessen). Regel: was „aehnlich“
   heisst, wird aus der Verwandtschaft gerechnet (Gattung, dann Familie), und wo die Liste keine Verwandten kennt, steht nichts.
+- **25.12.2026 (v33.170)** „Folge dem Zucker“ daempfte alles andere, und man sah trotzdem keinen Zucker. Der Fall dazu war gruen: Er verglich zwei Bilder, deren Teilchen verschieden alt waren, und mass die
+  Bewegung. Regel: die Wirkung eines Schalters misst man an zwei GLEICH alten Bildern, und jeden Schalter auch gegen seine Nachbarn.
+- **25.12.2026 (v33.170)** Eine Datei kam wegen eines Funklochs nicht an und galt fuer den Rest der Sitzung als „gibt es nicht“. Regel: ein Netzfehler ist nie eine Eigenschaft der Sache; gemerkt wird nur, was ankam.
+- **25.12.2026 (v33.170)** „Zurueck“ im 3D-Fenster schloss die ganze App: Fuer die Stufen im Fenster gab es keinen Eintrag im Verlauf, und Chrome ueberspringt Eintraege ohne Antippen. `history.back()` im Pruefstand
+  verzeiht das. Regel: gezaehlt wird die Zahl der Eintraege (`history.state.gsBack`), nicht nur, wohin ein `back()` fuehrt.
+- **25.12.2026 (v33.170)** Der Text sagte „Buche und Birke bilden kein eigentliches Kernholz“, und das Modell daneben zeigte einen dunklen Kern. 641 Aussagen waren belegt, das Bild hatte niemand gegen die Quelle gehalten.
+  Regel: was ein Modell, eine Zeichnung oder ein Symbol zeigt, ist auch eine Aussage; belegt wie ein Satz und am BILD gemessen.
+- **25.12.2026 (v33.170)** Die naechste 3D-Ansicht wurde im Voraus gebaut, und beim Hineingehen stand das Bild trotzdem still: Gebaut war sie, aber Programme und Texturen lagen nicht auf der Grafik, und uebersetzt war fuer die
+  falsche Zahl Lichter. Regel: „vorbereitet“ misst man am ersten echten Bild (kommt noch etwas dazu?), nicht am Aufruf der Vorbereitung.
+- **25.12.2026 (v33.170)** Ein neues Vollbild lag auf Ebene 99990, und jede Meldung der App ging DAHINTER auf, auch eine Warnung. Alle Faelle waren gruen: Sie fragten, ob die Meldung da ist. Regel: „sichtbar“ misst `elementFromPoint` an ihrer
+  Stelle; ein Vollbild liegt unter 9000, und was am Rand stehen bleibt (Verbindung, Update, Zahlung), darf nicht auf dem einzigen Weg hinaus liegen.
+- **25.12.2026 (v33.170)** Der Qualitaetsregler machte das Bild auf Telefonen im Stromsparmodus unscharf: Er sah 30 Bilder je Sekunde und hielt das fuer Ueberlastung; in Wahrheit deckelt das Geraet die Rate selbst. Regel: wer auf eine
+  Folge regelt (Bildrate, Antwortzeit), misst zuerst, ob er selbst die Ursache ist, hier die Kosten EINES Bildes. Sonst dreht er an einem Knopf, der nichts bewirkt, bis zum Anschlag.
+- **25.12.2026 (v33.170)** Ein Ordner unter `/assets/` ist nach der Auslieferung ein Jahr lang unveraenderlich. Regel: die gegnerische Pruefung gehoert VOR die erste Auslieferung einer Version, nicht danach; hier fand sie zehn
+  Stellen; neun sind behoben und werden gemessen, die zehnte (Zurueck-Geste vom Bildschirmrand auf dem iPhone) laesst sich nicht abstellen.
+- **25.12.2026 (v33.170)** Ein Escape schloss die Rueckfrage UND das Fenster darunter: Beide Zuhoerer sahen denselben Druck. Regel: wer eine Taste verarbeitet, ruft `preventDefault()`, und wer nach ihm kommt, fragt `defaultPrevented`.
+- **25.12.2026 (v33.169)** Eine Zeile war hier 44 px hoch und in der CI 58: Der Browser dort zeichnet Schrift 1 bis 3 % breiter, und der Umbruch hing an 6 px. Nachstellen: Chromium mit `--font-render-hinting=full`.
+  Regel: ein Mass, das an wenigen Pixeln haengt, haengt am Geraet; die Anordnung aendern, nicht die Grenze, und den Fall mit breiterer Schrift messen.
+- **25.12.2026 (v33.169)** „Keine Warnzeile zugeklappt“ stimmte fuer die Liste, mit der verglichen wurde, und nicht fuer die Karte: Der Vorbehalt „eigenes Wissen, nicht geprueft“ stand in keiner Liste und war zugeklappt.
+  Regel: wer „nichts ist leiser“ beweist, vergleicht zuerst JEDE Zeile, die verschwindet oder zuklappt, und erst danach die, die er fuer Warnungen haelt.
