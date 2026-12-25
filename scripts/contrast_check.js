@@ -366,6 +366,16 @@ async function medianFarben(leser, pngBuffer, punkte) {
         gsPPgoStep(5); const l = document.getElementById('pp-plan-loader'), res = document.getElementById('pp-plan-result'); if (l) l.style.display = 'none';
         res.style.display = 'block'; res.innerHTML = gsPlanJahrBlock(p); return res;
       }],
+      // Umstellen mit Urteil (gut und schlecht) samt Ferien-Ergebnis, und der Pflanz-Begleiter als eigenes Vollbild
+      ['planer-umstellen', () => {
+        openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; }; s('pp-width', '3'); s('pp-length', '2'); s('pp-light', 'full_sun'); s('pp-season', 'winter');
+        const d = Object.assign(_gsP4Formular(), { wishes: '3 Tomaten, Karotten, Salat', extra: '' }), p = gsP4Plan(d); delete p._C; delete p._W; _gsPlanAufbereiten(p, d); _gsPP.plan = p; _gsPP.data = d;
+        gsPPgoStep(5); const l = document.getElementById('pp-plan-loader'), res = document.getElementById('pp-plan-result'); if (l) l.style.display = 'none'; res.style.display = 'block'; res.innerHTML = gsBeetbild(p) + _gsFerienBlock(p); gsBeetStart(p); gsBeetHeben(_gsBB.B.liste.findIndex(e => !e.rolle && !e.p.existing));
+        document.getElementById('gs-bb-urteil').innerHTML = '<div class="gs-bb-u s"><span>⚠️</span>Gartenkresse und Karotte vertragen sich nicht gut.</div><div class="gs-bb-u g"><span>☀️</span>Zwiebel: rund 3 Stunden mehr Sonne am Tag.</div>'; document.getElementById('gs-fe-aus').innerHTML = _gsFerienZeile('🪣', 'Sa 17. Jul', 'Beet 1: rund 110 l (Tomate).'); return res;
+      }],
+      ['pflanzhilfe', () => {
+        const d = { width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Tomaten, Karotten', extra: '' }, p = gsP4Plan(d); delete p._C; delete p._W; _gsPP.plan = p; _gsPP.data = d; gsPflanzhilfe(); gsPflanzhilfeZu(_gsPH.L.findIndex(x => x.e && x.n > 1)); return document.getElementById('gs-pflanzhilfe');
+      }],
       ['planer-wuensche', () => {
         openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; }; s('pp-width', '4'); s('pp-length', '3'); s('pp-season', 'summer');
         gsPPgoStep(4); s('pp-wishes', 'Tomaten, Salat, Mangold, viel Trampolin, bienenfreundlich'); s('pp-extra', 'ohne Fenchel'); gsPPverstehen(); return document.getElementById('pp-view-4');
