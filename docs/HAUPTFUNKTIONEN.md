@@ -716,8 +716,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    nichts zum Essen ist oder einen Doppelgänger hat, darunter an 4 Tagen im März der Dreieckige Lauch („Wie Bärlauch verwendbar“), ohne ein Wort zu
    Maiglöckchen und Herbstzeitlose.
    Jetzt: „Jetzt sammeln“ (262 Tage, nur Wildes), „Jetzt im Garten“ (42), „Jetzt in der Natur“ (62: Hasel, Moose, Flechten zum
-   Ansehen). Von November bis Februar wechselt der Tag ab. Januar 16 statt 6 verschiedene Arten, Dezember 21 statt 9, im ganzen Jahr 140 statt 87.
+   Ansehen). Von November bis Februar wechselt der Tag ab. Januar 16 statt 6 verschiedene Arten, Dezember 21 statt 9, im ganzen Jahr 137 statt 87.
    Jede Art zum Essen hätte der Tipp auch vorher nennen dürfen. 38 Gegenproben rot.
+   Rückrichtung (HS9, Fund der Koordination): Nennt der Eintrag einer Giftpflanze die Art als Doppelgänger, steht sie nicht unter „Jetzt sammeln“.
+   Weg sind Rosmarin, Blaue Glockenblume, Rapunzel-Glockenblume und Weisse Rübe (17 Tage). 14 Gegenproben rot.
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).

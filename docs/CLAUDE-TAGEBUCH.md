@@ -1843,6 +1843,12 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > **Was kein Fall fand, fand das Vorlesen.** Der Küstenmammutbaum stand unter „Jetzt in der Natur“ (er wächst im Park), „Thymian-Honig“ unter „Jetzt sammeln“. Alle Fälle
 > waren grün. Wer eine Auswahl aus einer Liste zeigt, liest sie einmal Zeile für Zeile, so wie sie auf dem Bildschirm steht. HS8 kennt seither beide Fragen.
 > (`scan_check` HS8, 38 Gegenproben.)
+>
+> **Eine Verwechslung steht oft nur auf EINER Seite.** Die Einträge zum Rosmarin nennen nur Harmloses (Lavendel, Thymian). Die Rosmarinheide und der Sumpfporst (beide Stufe 3) nennen den Rosmarin, der
+> Blaue Eisenhut (Stufe 5) nennt „Blaue Glockenblumen“. HS8 fragte nur die Sammel-Art, und Rosmarin (fünf Tage) und zwei Glockenblumen (sechs) standen unter „Jetzt sammeln“. Gefunden hat es
+> die Koordination in der Prüfung zu PR #478. `_gsGiftNennt` liest jetzt auch die Gegenrichtung: jeden Eintrag einer Art ab Stufe 3, Verwechslungshinweis und Warnsatz, verglichen wird das
+> Hauptwort ohne Endung. Der genaue Name allein hätte die Glockenblumen nicht gefunden, dort steht die Mehrzahl. **Wer eine Beziehung prüft, prüft sie von beiden Enden.**
+> (`scan_check` HS9 mit einer erfundenen Art, 14 Gegenproben.)
 
 > **Eine Rückfrage ist ein `await` — auch eine, die die Person selbst beantwortet** (v33.91, Lina 19 (ky); Brett 370c). Die Karten aus
 > Lina 16 prüften Person und Pflanze, die drei älteren Werkzeuge mit `gsConfirmModal` nicht: wer während der Rückfrage das Konto

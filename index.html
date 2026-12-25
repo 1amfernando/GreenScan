@@ -22720,6 +22720,30 @@ function _gsSaisonKost(sp) {
   var teile = String((sp && sp.uses) || '').split(/[,;.]/).filter(function (x) { return x.trim(); });
   return teile.length ? teile.some(function (x) { return !GS_SAISON_KEINE_KOST.test(x); }) : !!(sp && sp.desc);
 }
+// Die Rückrichtung: Nennt der Eintrag einer Giftpflanze (eine Art ab Stufe 3) die Art als Doppelgänger, ist sie kein Vorschlag zum Sammeln, auch
+// wenn ihr eigener Eintrag davon nichts sagt. Rosmarinheide und Sumpfporst nennen den Rosmarin, der Blaue Eisenhut „Blaue Glockenblumen".
+// Verglichen wird das Hauptwort des Namens ohne Endung („Glockenblumen" trifft auch die Rapunzel-Glockenblume) oder das ganze Binomen.
+// Einmal je Artenliste gerechnet: Der Merker gehört zum Stand von _gsFundArtStand.
+var _gsGiftNenntMerker = null;
+function _gsGiftNennt(sp) {
+  var stand = _gsFundArtStand(), m = _gsGiftNenntMerker, stamm = function (w) { var s = w.replace(/(?:er|es|en|em|e|n|s)$/, ''); return s.length >= 3 ? s : w; };
+  if (!m || m.stand !== stand) {
+    m = _gsGiftNenntMerker = { stand: stand, da: Object.create(null) };
+    _gsDbList().forEach(function (e) {
+      if (!e || _gsIstPilz(e)) return;   // ein Pilz ist kein Doppelgänger einer Pflanze
+      if (!(stand.binom[_gsBinom(e.lat || '')] || [e]).some(function (x) { return (Number(x.tox) || 0) >= 3; })) return;
+      var saetze = String(e.warning || '').split(/[.!?;]/).filter(function (x) { return /verwechs/i.test(x); });
+      if (e.lookalike && !e._lookalike_tpl) saetze.push(e.lookalike);
+      saetze.forEach(function (x) {
+        _gsRezWoerterF(x).forEach(function (w, i, l) { m.da[stamm(w)] = true; if (i) m.da[l[i - 1] + ' ' + w] = true; });
+      });
+    });
+  }
+  var b = _gsBinom((sp && sp.lat) || '');
+  return !!m.da[_gsRezFalten(b)] || (stand.binom[b] || [sp]).some(function (e) {
+    return String((e && e.name) || '').replace(/\([^)]*\)/g, ' ').split('/').some(function (x) { var w = _gsRezWoerterF(x); return !!w.length && !!m.da[stamm(w[w.length - 1])]; });
+  });
+}
 // „Thymian-Honig" und „Löwenzahn-Tinktur" sammelt niemand. Fast jede dieser Arten steht unter ihrem eigenen Namen noch einmal in der Liste.
 var GS_SAISON_PRODUKT = /(?:^|[\s(-])(?:tee|honig|tinktur|sirup|öl|salbe|pesto)\)?$/i;
 // Unter so vielen Wildarten, die man sammeln darf, gilt der Monat als karg. Gezählt am 24.12.2026: November 6, Dezember 0, Januar 0,
@@ -22806,7 +22830,11 @@ function _gsSaisonTippWahl(tag) {
     var zahl = function (s) { var b = _gsNormLat(s.lat || '') || s.name, q = 7; for (var i = 0; i < b.length; i++) q = (q * 31 + b.charCodeAt(i)) % 999983; return q; };
     var suche = function (l) {
       l = l.map(function (s) { return { s: s, z: zahl(s) }; }).sort(function (a, b) { return a.z - b.z; });
-      for (var j = 0; j < l.length; j++) { var x = l[(Math.floor(nr / 2) + j) % l.length]; if (darf(x.s)) return x.s; }
+      for (var j = 0, k = Math.floor(nr / 2); j < l.length; j++) {
+        var x = l[(k + j) % l.length];
+        if (_gsGiftNennt(x.s)) k += l.length >> 1;   // nicht die nächste: Die steht in zwei Tagen ohnehin da. Eine von der anderen Seite der Reihe
+        else if (darf(x.s)) return x.s;
+      }
       return null;
     };
     var w = suche(moeglich.filter(function (s) { return zahl(s) % 2 === nr % 2; })) || suche(moeglich);
@@ -22827,7 +22855,8 @@ function _gsSaisonTippWahl(tag) {
     var mm = gsSaisonMonate(s.season || '');
     return !!(mm && mm.length === 12) && harmlos(s);
   }));
-  var reihen = [{ art: 'sammeln', liste: moeglich, teuer: true }, { art: 'garten', liste: einmal(garten).filter(vielleicht), teuer: true },
+  // Ein Garten-Tipp braucht die Rückrichtung nicht: Dort steht die Art, weil jemand sie gepflanzt hat.
+  var reihen = [{ art: 'sammeln', liste: moeglich.filter(function (s) { return !_gsGiftNennt(s); }), teuer: true }, { art: 'garten', liste: einmal(garten).filter(vielleicht), teuer: true },
     { art: 'natur', liste: blueht }, { art: 'natur', liste: immer }].filter(function (r) { return r.liste.length; });
   for (var _r = 0; _r < reihen.length; _r++) {
     var r = reihen[(nr + _r) % reihen.length], l = r.liste, start = Math.floor(nr / reihen.length);
@@ -91341,10 +91370,10 @@ window.GS_RELEASES = [
   {
     v: 'v33.167', date: '25.12.2026',
       headline: 'Der Saison-Tipp zeigt, was es draussen wirklich gibt',
-      summary: 'Unter „Jetzt sammeln“ standen auf der Startseite im Winter Yuzu und Kumquat aus dem Wintergarten oder Nüsslisalat aus dem Beet, und das oft mehrmals pro Woche. Jetzt sagt der Tipp, woher er kommt. „Jetzt sammeln“ nennt nur noch, was bei uns wild wächst. „Jetzt im Garten“ zeigt, was im Beet reif ist. Und wenn es draussen nichts zu sammeln gibt, zeigt „Jetzt in der Natur“ etwas zum Anschauen: die blühende Hasel, ein Moos oder eine Flechte. Auch im Winter wechselt der Tipp jetzt von Tag zu Tag.',
+      summary: 'Unter „Jetzt sammeln“ standen auf der Startseite im Winter Yuzu und Kumquat aus dem Wintergarten oder Nüsslisalat aus dem Beet, und das oft mehrmals pro Woche. Jetzt sagt der Tipp, woher er kommt. „Jetzt sammeln“ nennt nur noch, was bei uns wild wächst, und keine Art, zu der unsere Liste einen giftigen Doppelgänger kennt. Deshalb fehlen dort jetzt auch Rosmarin und zwei Glockenblumen. „Jetzt im Garten“ zeigt, was im Beet reif ist. Und wenn es draussen nichts zu sammeln gibt, zeigt „Jetzt in der Natur“ etwas zum Anschauen: die blühende Hasel, ein Moos oder eine Flechte. Auch im Winter wechselt der Tipp jetzt von Tag zu Tag.',
       user_summary: 'Der Saison-Tipp auf der Startseite zeigt auch im Winter, was es wirklich gibt.',
       user_items: [
-        {emoji:'🌿', bold:'Jetzt sammeln:', text:' nur noch, was bei uns draussen wild wächst.'},
+        {emoji:'🌿', bold:'Jetzt sammeln:', text:' nur noch, was bei uns draussen wild wächst. Kennt unsere Liste einen giftigen Doppelgänger, fehlt die Art.'},
         {emoji:'🥬', bold:'Jetzt im Garten:', text:' Gemüse und Kräuter, die gerade reif sind.'},
         {emoji:'🌲', bold:'Jetzt in der Natur:', text:' im Winter auch Hasel, Moose und Flechten zum Anschauen.'},
       ]
