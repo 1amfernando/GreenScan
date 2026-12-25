@@ -22,8 +22,9 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 const SEED = require('./_seed.js');
 
 // wie kalender_check: fester Zeitpunkt, auf den _seed.js seit v33.02 selbst
-// ankert (setFixedTime laeuft vor addInitScript)
-const HEUTE_MS = 1756684800000 + 12 * 3600 * 1000;
+// ankert (setFixedTime laeuft vor addInitScript). Eine halbe Minute nach Mittag UTC: genau 12:00:00.000 ist die Form fuer
+// „nur der Tag ist bekannt" (_gsNurDatum), „jetzt gegossen" haette dann keine Uhrzeit
+const HEUTE_MS = 1756684800000 + 12 * 3600 * 1000 + 30000;
 
 const FAELLE = [
   {
@@ -4289,7 +4290,7 @@ const FAELLE = [
         await senden('Blattläuse am Basilikum', 'Oh.' + aktion('propose_pest_note', { plantName: 'Basilikum', what: 'Blattläuse', kind: 'pest' }));
         if (!/Schädling notieren — mit dem heutigen Datum\?/.test((letzteKarte() || {}).textContent || '')) klagen.push('(s) die Schädlings-Karte sagt nicht „mit dem heutigen Datum"');
         await tippe(-1);
-        if (!/nur, wenn die Person von heute spricht/.test(LINA_SYSTEM) || !/„gestern", „vorgestern", „letzte Woche"/.test(LINA_SYSTEM) || !/hänge KEINE Aktionszeile an/.test(LINA_SYSTEM)) klagen.push('(s) der Prompt nennt die Zeitregel nicht');
+        if (!/tragen ohne day für heute ein/.test(LINA_SYSTEM) || !/der schon war \(„gestern"/.test(LINA_SYSTEM) || !/Ist der Tag nicht klar[^.]*hänge KEINE Aktionszeile an und frag/.test(LINA_SYSTEM)) klagen.push('(s) der Prompt nennt die Zeitregel nicht');
 
         // (t) Prüfung des Koordinators, a: gsLinaResolvePlant nimmt nur einen EINDEUTIGEN Treffer — zwei Monstera, die der Kontext
         //     gleich kürzt, sind keiner (vorher: still die erste). propose_add_plant sagt bei zwei „Tomate" weiter „steht schon da",
@@ -6530,7 +6531,7 @@ const FAELLE = [
         } finally { localStorage.removeItem('gs_lina_einblick'); }
 
         // ── (j) die alte Form: die Aktionen in der Form vor (ky) — ein Termin nur mit Tag und Text, eine Erinnerung nur mit dem Namen
-        //     einer eindeutigen Pflanze — gehen weiter; und „Eingetragen für TT.MM." hat EINEN Punkt (ky-8, vorher „05.12..")
+        //     einer eindeutigen Pflanze — gehen weiter; und die Meldung nach dem Eintragen nennt den Tag und hat EINEN Punkt (ky-8, vorher „05.12..")
         { fragen = 0; toasts.length = 0;
           await senden('Trag ein: Saatgut bestellen', 'Gern.' + aktion('add_calendar_note', { day: gsHeuteTag(), text: 'Saatgut bestellen' }));
           await warte(150);
@@ -6538,7 +6539,7 @@ const FAELLE = [
           if (fragen !== 1 || !eJ || eJ.pflanze_id != null) klagen.push('(j) alte Form, Termin: ' + fragen + ' Rückfragen, ' + JSON.stringify(eJ || null));
           if (pflSatz.test(letzte())) klagen.push('(j) alte Form, Termin: ein Satz in der Antwort: ' + letzte().slice(-140));
           const tJ = toasts.find(t => /Eingetragen für/.test(t)) || '';
-          if (!/Eingetragen für \d\d\.\d\d\.$/.test(tJ.trim())) klagen.push('(j) die Meldung nach dem Eintragen: „' + tJ + '"');
+          if (!/Eingetragen für heute \(Montag, 1\. September\)\.$/.test(tJ.trim())) klagen.push('(j) die Meldung nach dem Eintragen: „' + tJ + '"');
           leerT(['m19c']); fragen = 0;
           await senden('Erinnere mich ans Giessen des Basilikums', 'Mache ich.' + aktion('propose_reminder', { task: 'water', plantName: 'Basilikum', intervalDays: 2 }));
           await warte(150);
@@ -8787,6 +8788,88 @@ const FAELLE = [
       }
     },
   },
+  {
+    // v33.168: Im Auftrag an die KI stand nirgends, welcher Tag heute ist, nur „Jahreszeit: Winter“. Für „Erinnere mich am Freitag“ verlangt der Auftrag aber ein Datum: Die KI hat es geraten.
+    // Gemessen wird, was wirklich an die KI geht, auf jedem Weg, auf dem jemand frei fragt. Der Aufbau (window.__nm) steht in scripts/_notfall_marke.js.
+    name: 'Lina 33 · Datum: Lina (mit und ohne Einblick), der Scan-Chat und der Sprachmodus sagen der KI genau einmal, welcher Tag heute ist — mit Wochentag und als JJJJ-MM-TT; der Auftrag nennt day für die drei Karten',
+    lauf: () => window.__nm.mit(async (H) => {
+      const f = [], d = new Date(), z = (n) => String(n).padStart(2, '0'), WT = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], MO = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+      const soll = 'Heute ist ' + WT[d.getDay()] + ', ' + d.getDate() + '. ' + MO[d.getMonth()] + ' ' + d.getFullYear() + ' (' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '). Jahreszeit: ', wege = [];
+      const pruefe = (was) => { const s = H.ki.sys[H.ki.sys.length - 1]; if (typeof s !== 'string' || !s) { f.push('Aufbau: ' + was + ' fragt die KI nicht'); return; } const n = s.split(soll).length - 1; wege.push(was); if (n !== 1) f.push(was + ': ' + n + '× „' + soll + '"'); };
+      await H.lina();
+      for (const aus of [false, true]) { if (aus) localStorage.setItem('gs_lina_einblick', '0'); else localStorage.removeItem('gs_lina_einblick'); await H.neu(); await H.frag('Erinnere mich am Freitag ans Umtopfen.'); pruefe(aus ? 'Lina ohne Einblick' : 'Lina'); }
+      localStorage.removeItem('gs_lina_einblick');
+      await H.chat(); await H.chatFrag('Kann ich das jetzt ernten?'); pruefe('Scan-Chat');
+      H.leer(); await H.sprich('Warum bekommt meine Rose gelbe Blätter?'); pruefe('Sprachmodus');
+      for (const w of ['propose_task_done', 'propose_diary_entry', 'propose_pest_note', 'add_calendar_note', 'open_calendar']) if ((LINA_SYSTEM.split('• ' + w + ' {')[1] || '').split('}')[0].indexOf('"day":"JJJJ-MM-TT"') < 0) f.push('der Auftrag nennt day bei ' + w + ' nicht');
+      if (/nur für heute eintragen kannst/.test(LINA_SYSTEM)) f.push('der Auftrag verbietet andere Tage noch');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '„' + soll + '…" genau einmal: ' + wege.join(', ') };
+    }),
+  },
+  {
+    // brett 08fc: „Habe gestern gegossen“ lehnte Lina ab, die Werkzeuge kannten kein Datum. Gemessen auf dem echten Weg: gestellte Antwort → Karte → Tipp → Speicher, Variable, Fälligkeit, Kalender
+    // und Verlauf. Dazu, was NICHT geschehen darf: ein späteres Erledigt zurücknehmen, dem Server „jetzt“ melden, eine Uhrzeit erfinden, einen Tag aus einem falschen Jahr eintragen.
+    name: 'Lina 34 · Karten mit Datum: „Habe gestern gegossen“ trägt gestern ein (Fälligkeit, Verlauf, Kalender ohne erfundene Uhrzeit), ein späteres Erledigt bleibt — ein Tag in der Zukunft, in einem falschen Jahr oder unlesbar gibt einen Satz; ein Termin nennt den Wochentag',
+    lauf: () => window.__nm.mit(async (H) => {
+      const f = [], T = 864e5, jetzt = Date.now(), iso = (ms) => new Date(ms).toISOString(), heute = gsHeuteTag(), vor = (n) => _gsKalTagPlus(heute, -n), warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const sp = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); sp[k] = localStorage.getItem(k); }
+      const alt = { mp: myPlants, pl: plantings, ga: gardens, si: localStorage.setItem, cm: window.gsConfirmModal, sf: window.sbFetch }; let rpc = 0;
+      const lang = (tag) => { const p = tag.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(gsLocale(), { weekday: 'long', day: 'numeric', month: 'long' }); };
+      const P = (id) => myPlants.find((p) => p.id === id), S = (id) => (JSON.parse(localStorage.getItem('ps_myplants') || '[]') || []).find((p) => p.id === id) || { tasks: {}, diary: [] };
+      const uhr = (tag, name) => gsKalenderEreignisse(tag, tag).filter((e) => e.art === 'tagebuch' && e.pflanze && e.pflanze.name === name);
+      const karte = () => { const k = [...document.querySelectorAll('#gs-lina-scroll [data-lina-karte]')]; return k[k.length - 1] || null; }, bild = () => (document.getElementById('gs-lina-scroll') || {}).textContent || '';
+      const sag = async (frage, tool, args) => { await H.neu(); H.ki.antwort = 'Gern.\n[[GS_ACTION]]' + JSON.stringify({ tool, args }); await H.frag(frage); return karte(); };
+      const tippe = async () => { const b = karte() && karte().querySelector('[data-lina-karte-wahl="0"]'); if (!b) return false; b.click(); await warte(30); return true; };
+      try {
+        window.sbFetch = async (pfad, o) => { if (/fn_plant_task_done/.test(pfad)) rpc++; return alt.sf(pfad, o); };
+        const w = (tage, mehr) => Object.assign({ active: true, intervalDays: 3, lastDone: iso(jetzt - tage * T) }, mehr);
+        myPlants = [{ id: 'mp34_b', name: 'Basilikum', diary: [], tasks: { water: w(4), fertilize: w(20, { intervalDays: 30 }) } }, { id: 'mp34_m', name: 'Minze', diary: [], tasks: { water: w(0, { snoozedUntil: iso(jetzt + 9 * T) }) } },
+          { id: 'mp34_s', name: 'Salbei', diary: [], tasks: { water: w(4, { vorgezogenAuf: iso(jetzt - 36e5), vorgezogenGrund: 'Sensor' }) } }, { id: 'mp34_r', name: 'Rosmarin', diary: [], tasks: { water: w(4) } }]; plantings = []; gardens = []; savePlantsToStorage(); saveGardenData(); await H.lina();
+        // (a) gestern
+        let k = await sag('Habe gestern das Basilikum gegossen.', 'propose_task_done', { task: 'water', plantName: 'Basilikum', day: vor(1) });
+        if (!k) f.push('(a) keine Karte: „' + bild().slice(-90) + '"'); else {
+          if (k.textContent.indexOf('gestern (' + lang(vor(1)) + ')') < 0) f.push('(a) die Karte nennt den Tag nicht: „' + k.textContent.slice(0, 70) + '"');
+          if (P('mp34_b').diary.length || _gsKalTag(P('mp34_b').tasks.water.lastDone) !== vor(4)) f.push('(a) vor dem Tipp ist schon etwas geschrieben');
+          await tippe(); for (const [wo, p] of [['Variable', P('mp34_b')], ['Speicher', S('mp34_b')]]) { const e = (p.diary || [])[0] || {}; if (_gsKalTag((p.tasks.water || {}).lastDone) !== vor(1) || p.diary.length !== 1 || _gsKalTag(e.ts) !== vor(1) || !_gsTbAbgehakt(e)) f.push('(a) ' + wo + ': erledigt ' + _gsKalTag((p.tasks.water || {}).lastDone) + ', Einträge ' + JSON.stringify(p.diary).slice(0, 110)); }
+          if (_gsTaskDays(P('mp34_b').tasks.water) !== 2) f.push('(a) fällig in ' + _gsTaskDays(P('mp34_b').tasks.water) + ' statt 2 Tagen');
+          const g = uhr(vor(1), 'Basilikum'); if (g.length !== 1 || g[0].zeit !== null || uhr(heute, 'Basilikum').length) f.push('(a) Kalender: gestern ' + JSON.stringify(g.map((x) => x.zeit)) + ', heute ' + uhr(heute, 'Basilikum').length);
+          if (rpc) f.push('(a) der Server bekam „jetzt erledigt" (' + rpc + '×)');
+        }
+        // (b) zwei Aufgaben am selben Tag: zwei Einträge mit eigener Zeit, beide ohne Uhrzeit — im Kalender und im Pflegeverlauf
+        await sag('Und gedüngt.', 'propose_task_done', { task: 'fertilize', plantName: 'Basilikum', day: vor(1) }); await tippe(); const zwei = P('mp34_b').diary.map((e) => e.ts);
+        if (zwei.length !== 2 || zwei[0] === zwei[1] || uhr(vor(1), 'Basilikum').some((x) => x.zeit !== null) || uhr(vor(1), 'Basilikum').length !== 2) f.push('(b) zwei Einträge am selben Tag: ' + zwei.join(' | ') + ' · ' + JSON.stringify(uhr(vor(1), 'Basilikum').map((x) => x.zeit)));
+        P('mp34_b').diary.push({ ts: iso(jetzt - 2 * T - 36e5), action: 'note', title: 'Notiz', note: 'MITUHR' }); openPlantDiary('mp34_b'); const pd = (document.getElementById('plant-diary-modal') || {}).innerText || ''; const zl = pd.split('\n').filter((x) => /\d{4}/.test(x)); if (zl.length < 3 || zl.filter((x) => /\d\d:\d\d/.test(x)).length !== 1) f.push('(b) Pflegeverlauf: ' + JSON.stringify(zl)); const pm = document.getElementById('plant-diary-modal'); if (pm) pm.remove();
+        // (c) heute schon gegossen: Das bleibt, die Verschiebung auch; der Eintrag für gestern kommt dazu. (d) Der Sensor meldet seither trocken: Das gilt weiter
+        await sag('Die Minze auch.', 'propose_task_done', { task: 'water', plantName: 'Minze', day: vor(1) }); await tippe(); const m = P('mp34_m'); if (_gsKalTag(m.tasks.water.lastDone) !== heute || !m.tasks.water.snoozedUntil || m.diary.length !== 1 || _gsKalTag(m.diary[0].ts) !== vor(1)) f.push('(c) Minze: erledigt ' + _gsKalTag(m.tasks.water.lastDone) + ', verschoben ' + !!m.tasks.water.snoozedUntil + ', Einträge ' + m.diary.length);
+        await sag('Den Salbei auch.', 'propose_task_done', { task: 'water', plantName: 'Salbei', day: vor(1) }); await tippe(); const s = P('mp34_s').tasks.water; if (_gsKalTag(s.lastDone) !== vor(1) || !s.vorgezogenAuf || _gsTaskDays(s) !== 0) f.push('(d) Salbei: erledigt ' + _gsKalTag(s.lastDone) + ', vorgezogen ' + !!s.vorgezogenAuf + ', fällig in ' + _gsTaskDays(s));
+        // (e) kein brauchbarer Tag: ein Satz, keine Karte, nichts geschrieben
+        const stand = JSON.stringify(myPlants);
+        for (const [day, muss] of [[vor(-1), 'morgen (' + lang(vor(-1)) + ')'], [vor(365), String(+heute.slice(0, 4) - 1)], ['gestern', 'nicht verstanden'], [heute.slice(0, 4) + '-02-31', 'nicht verstanden']]) for (const [tool, args] of [['propose_task_done', { task: 'water', plantName: 'Rosmarin' }], ['propose_diary_entry', { plantName: 'Rosmarin', text: 'N' }], ['propose_pest_note', { plantName: 'Rosmarin', what: 'Blattläuse', kind: 'pest' }]]) {
+          const kk = await sag('Trag das ein.', tool, Object.assign({ day }, args)); if (kk || bild().indexOf(muss) < 0) f.push('(e) ' + tool + ' mit ' + day + ': ' + (kk ? 'eine Karte' : 'kein Satz mit „' + muss + '"')); }
+        if (JSON.stringify(myPlants) !== stand) f.push('(e) trotzdem geschrieben');
+        // (f) Notiz und Schädling für einen anderen Tag
+        for (const [tool, args, n, muss] of [['propose_diary_entry', { text: 'Neue Triebe' }, 2, 'vorgestern (' + lang(vor(2)) + ')'], ['propose_pest_note', { what: 'Blattläuse', kind: 'pest' }, 5, 'Schädling für ' + lang(vor(5))], ['propose_pest_note', { what: 'Mehltau', kind: 'disease' }, 5, 'Krankheit für ' + lang(vor(5))]]) {
+          k = await sag('Notier das.', tool, Object.assign({ plantName: 'Rosmarin', day: vor(n) }, args)); if (!k || k.textContent.indexOf(muss) < 0) { f.push('(f) ' + tool + ': „' + (k ? k.textContent.slice(0, 70) : 'keine Karte') + '"'); continue; } const vorher = P('mp34_r').diary.length; await tippe(); const l = P('mp34_r').diary; if (l.length !== vorher + 1 || _gsKalTag(l[l.length - 1].ts) !== vor(n)) f.push('(f) ' + tool + ' steht am ' + _gsKalTag((l[l.length - 1] || {}).ts)); }
+        if (new Set(P('mp34_r').diary.map((e) => String(e.ts))).size !== 3) f.push('(f) zwei Einträge teilen sich eine Zeit');
+        // (g) ohne Tag wie bisher: heute, und der Server erfährt es. (h) Eine Karte von gestern, die erst nach Mitternacht getippt wird, meint gestern
+        rpc = 0; k = await sag('Habe den Rosmarin gegossen.', 'propose_task_done', { task: 'water', plantName: 'Rosmarin' }); if (!k || !/als heute erledigt/.test(k.textContent)) f.push('(g) „' + (k ? k.textContent.slice(0, 60) : 'keine Karte') + '"'); await tippe(); if (_gsKalTag(P('mp34_r').tasks.water.lastDone) !== heute || rpc !== 1) f.push('(g) heute: erledigt ' + _gsKalTag(P('mp34_r').tasks.water.lastDone) + ', Server ' + rpc + '×');
+        P('mp34_r').tasks.water.lastDone = iso(jetzt - 4 * T); savePlantsToStorage(); rpc = 0; await sag('Habe den Rosmarin gegossen.', 'propose_task_done', { task: 'water', plantName: 'Rosmarin' }); const mk = window._gsLinaMsgs.filter((x) => x.karte).pop(); if (mk) mk.karte.heute = vor(1); await tippe(); if (_gsKalTag(P('mp34_r').tasks.water.lastDone) !== vor(1) || rpc) f.push('(h) Karte von gestern: erledigt ' + _gsKalTag(P('mp34_r').tasks.water.lastDone));
+        // (i) voller Speicher: nichts bleibt halb stehen
+        P('mp34_r').tasks.water.lastDone = iso(jetzt - 4 * T); savePlantsToStorage(); const vr = JSON.stringify(P('mp34_r')); await sag('Gestern.', 'propose_task_done', { task: 'water', plantName: 'Rosmarin', day: vor(1) }); localStorage.setItem = () => false; await tippe(); localStorage.setItem = alt.si; if (JSON.stringify(P('mp34_r')) !== vr) f.push('(i) voller Speicher: die Pflanze hat sich geändert');
+        // (j) die Pflanzen-Stimme und die Sensor-Bestätigung: Vom Giessen ist nur der Tag bekannt, ein Messwert um 12:00 UTC hat eine Uhrzeit
+        const t12 = Date.parse(vor(1) + 'T12:00:00.000Z'); if (!/^gestern, \d+\.\s?\d+\.\s?\d{4}$/.test(_gsStimmeWann(t12, true)) || !/^gestern \d\d:\d\d$/.test(_gsStimmeWann(t12)) || !/\d\d:\d\d/.test(_gsStimmeWann(t12 - 36e5, true)) || /\d\d:\d\d/.test(_gsStimmeWann(t12 - 3 * T, true))) f.push('(j) Stimme: „' + _gsStimmeWann(t12, true) + '" · „' + _gsStimmeWann(t12) + '" · „' + _gsStimmeWann(t12 - 3 * T, true) + '"');
+        const g0 = gsGeraete()[0], gp = g0 && { id: g0.plant_id || 'x', gardenId: g0.garden_id }; if (!gp || !_gsPflanzeGeraete(gp).length) f.push('Aufbau: kein Gerät an einer Pflanze'); else if (!/kein Zeitpunkt/.test(gsGiessBestaetigung(gp, iso(t12)).text) || /kein Zeitpunkt/.test(gsGiessBestaetigung(gp, iso(t12 - 36e5)).text)) f.push('(j) Sensor: „' + gsGiessBestaetigung(gp, iso(t12)).text + '"');
+        // (k) ein Termin: Die Rückfrage nennt den Wochentag, im Kalender steht keine Uhrzeit; ein falsches Jahr wird nicht still eingetragen
+        let frage = ''; window.gsConfirmModal = async (o) => { frage = o.message; return true; }; const tb = () => (gsTagebuchLoad(true) || []).filter((e) => e.text === 'Umtopfen 34');
+        await sag('Erinnere mich.', 'add_calendar_note', { day: vor(-4), text: 'Umtopfen 34' }); await warte(30); const ev = gsKalenderEreignisse(vor(-4), vor(-4)).filter((e) => e.titel === 'Umtopfen 34'); if (frage.indexOf(lang(vor(-4))) < 0 || tb().length !== 1 || ev.length !== 1 || ev[0].zeit !== null) f.push('(k) Termin: „' + frage.slice(0, 80) + '", Einträge ' + tb().length + ', Kalender ' + JSON.stringify(ev.map((x) => x.zeit)));
+        frage = ''; H.toasts = []; const jahr = (+heute.slice(0, 4) - 1) + heute.slice(4); await sag('Erinnere mich.', 'add_calendar_note', { day: jahr, text: 'Umtopfen 34' }); await warte(30); if (frage || tb().length !== 1 || !H.toasts.some((x) => x[0].indexOf(jahr.slice(0, 4)) >= 0)) f.push('(k) falsches Jahr: Rückfrage „' + frage.slice(0, 60) + '", Einträge ' + tb().length + ', Meldung ' + JSON.stringify(H.toasts).slice(0, 90));
+        return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.slice(0, 7).join(' · ') } : { ok: true, info: 'gestern: erledigt, Verlauf und Kalender am ' + vor(1) + ', fällig in 2 Tagen, Server 0× · später Erledigtes bleibt · Notiz, Schädling, Krankheit · 12× ein Satz statt einer Karte · Karte über Mitternacht · voller Speicher · Termin mit Wochentag' };
+      } finally {
+        localStorage.setItem = alt.si; window.gsConfirmModal = alt.cm; window.sbFetch = alt.sf; myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga;
+        const da = []; for (let i = 0; i < localStorage.length; i++) da.push(localStorage.key(i)); da.forEach((x) => { if (!(x in sp)) localStorage.removeItem(x); }); Object.keys(sp).forEach((x) => { if (localStorage.getItem(x) !== sp[x]) localStorage.setItem(x, sp[x]); }); try { gsTagebuchLoad(true); } catch (_) {}
+      }
+    }),
+  },
 ];
 
 (async () => {
@@ -8806,6 +8889,7 @@ const FAELLE = [
     window.gsToast = () => {}; window.showProfileToast = () => {}; window.gsHaptic = () => {};
   });
 
+  await p.evaluate(require('./_notfall_marke.js'));   // window.__nm: Lina, Scan-Chat und Sprachmodus auf dem echten Weg (Lina 33, 34)
   console.log('\n=== sensor_check — funktioniert das Messwerte-Dashboard, bevor es ein Gerät gibt?');
   let kaputt = 0;
   await p.evaluate(require('./_saat.js'));   // jeder Fall beginnt mit den Beispieldaten, auch nach einem, der abmeldet (Lina L10)
