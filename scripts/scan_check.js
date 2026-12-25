@@ -8513,6 +8513,182 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'erst nach dem Abgleich, nur der eigene Eintrag · voller Speicher: „hat nicht geklappt“, mit Platz „gesichert“' };
     },
   },
+  // ── S0b (Brett 2026-12-25-f23b3237, 25.12.2026): eine Varietät erbt die Entwarnung der Art nicht ──────────────────────────
+  // Gemessen an main v33.169: „Bittermandel / Prunus dulcis var. amara“ landete auf BA083 Mandelbaum (essbar, Stufe 0) und zeigte
+  // „✅ Ungiftig“, „✅ Essbar Ja“ und „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5)“ — _gsNormLat kürzt auf Gattung und
+  // Art, und _gsArtGruppe fällt ohne genauen Treffer auf die Art zurück. Für Warnungen bleibt das so; eine Zusage der Art gilt für
+  // einen Rang-Zusatz (var., subsp./ssp., f., convar.), den kein Eintrag trägt, als nicht geprüft. Sorten in Anführung und „cv.“
+  // bleiben, wie sie sind (Entscheidung E6, docs/BAUPLAN-SORTIMENT.md §7). Gelesen wird die Karte (__s0b, unten im Aufbau).
+  {
+    name: 'S0b-1 · Varietät · eine giftige Form einer essbaren Art erbt die Entwarnung nicht: Bittermandel und Wilde Gurke zeigen kein „Ungiftig“, kein „Essbar Ja“, kein „stimmt überein“, sondern einen offenen Vorbehalt, der den Zusatz nennt — und jede Warnung bleibt (der KI, die höhere Stufe der Liste, „nicht essbar“)',
+    lauf: () => {
+      const K = __s0b, f = [];
+      for (const [lat, zus] of [['Prunus dulcis', 'amara'], ['Cucumis sativus', 'hardwickii']]) {
+        if (_gsListeZumEssen({ name: 'x', latin: lat, edible: true, toxicity: 0 }).zustand !== 'essbar') return { ok: false, warum: 'Aufbau: die Liste führt ' + lat + ' nicht geprüft als essbar und ungiftig — der Fall misst nichts' };
+        if (DB.some((x) => x && x.lat && _gsNormLat(x.lat) === _gsNormLat(lat) && x.lat.toLowerCase().indexOf(zus) >= 0)) return { ok: false, warum: 'Aufbau: ein Eintrag trägt „' + zus + '“ — der Fall misst nichts' };
+      }
+      const FORMEN = [['Bittermandel', 'Prunus dulcis var. amara', 'var. amara'], ['Wilde Gurke', 'Cucumis sativus var. hardwickii', 'var. hardwickii']];
+      const KI = [['essbar, Stufe 0', { edible: true, toxic: false, toxicity: 0 }], ['schweigt', {}], ['essbar ohne Stufe', { edible: true }], ['nicht essbar, Stufe 0', { edible: false, toxic: false, toxicity: 0 }]];
+      let lagen = 0;
+      for (const [name, lat, zus] of FORMEN) for (const [wie, ki] of KI) {
+        const k = K.karte(lat, name, ki), wo = name + ' (KI ' + wie + '): '; lagen++;
+        const g = K.gruen(k); if (g.length) f.push(wo + g.join(', '));
+        if (!K.vorbehalt(k, zus)) f.push(wo + 'kein offener Vorbehalt nennt „' + zus + '“ — „' + k.zeilen.slice(0, 2).map((z) => z.t).join(' / ') + '“');
+        if (!/Vorbehalt/.test(k.stufe)) f.push(wo + 'die Stufe heisst „' + k.stufe + '“');
+        if (ki.edible === true && !/Essbar\s*nicht geprüft/.test(k.fakten)) f.push(wo + 'statt „Essbar · nicht geprüft“ steht „' + k.fakten + '“');
+        if (/undefined|NaN|\[object Object\]/.test(k.text)) f.push(wo + 'Platzhalter im Text');
+      }
+      // Eine Warnung der KI bleibt, mit Stufe und ohne
+      let k = K.karte('Prunus dulcis var. amara', 'Bittermandel', { edible: false, toxic: true, toxicity: 4, warning: 'Bittere Kerne enthalten Blausäure.' }); lagen++;
+      if (!/Stark giftig/.test(k.plakette) || !/Giftig\s*4\/5/.test(k.fakten) || !/Blausäure/.test(k.text) || !K.vorbehalt(k, 'var. amara')) f.push('KI warnt mit Stufe 4: „' + k.plakette + '“, „' + k.fakten + '“');
+      k = K.karte('Prunus dulcis var. amara', 'Bittermandel', { edible: true, toxic: true }); lagen++;
+      if (!/Giftig laut KI/.test(k.plakette) || /✅\s*Essbar/.test(k.fakten)) f.push('KI sagt „giftig“ ohne Stufe: „' + k.plakette + '“, „' + k.fakten + '“');
+      // Die Liste warnt für die ART: das gilt weiter — die höhere Stufe, „essbar, aber leicht giftig“, „nicht essbar“
+      const zu = (lat) => _gsListeZumEssen({ name: 'x', latin: lat, edible: true, toxicity: 0 });
+      if (zu('Colchicum autumnale').zustand !== 'giftig' || zu('Sambucus nigra').zustand !== 'bedingt' || zu('Leontopodium alpinum').zustand !== 'nicht_essbar' || zu('Leontopodium alpinum').art.tox !== 0) return { ok: false, warum: 'Aufbau: Herbstzeitlose, Schwarzer Holunder oder Edelweiss stehen anders in der Liste' };
+      k = K.karte('Colchicum autumnale var. album', 'Weisse Herbstzeitlose'); lagen++;
+      if (k.r.toxicity !== 5 || k.r.edible !== false || !/giftiger ein/.test(k.text) || !/Tödlich/i.test(k.plakette) || /✅\s*Essbar/.test(k.text)) f.push('Herbstzeitlose var. album: Stufe ' + k.r.toxicity + ', „' + k.plakette + '“ — die Warnung der Liste fehlt');
+      if (!K.vorbehalt(k, 'var. album')) f.push('Herbstzeitlose var. album: der Vorbehalt zur Varietät fehlt');
+      k = K.karte('Sambucus nigra f. laciniata', 'Schlitzblättriger Holunder'); lagen++;
+      if (!(k.r.toxicity >= 1) || /Ungiftig|Einstufung offen/.test(k.plakette) || !/giftiger ein/.test(k.text)) f.push('Holunder f. laciniata: Stufe ' + k.r.toxicity + ', „' + k.plakette + '“ — die Stufe der Liste fehlt');
+      if (!/Essbar\s*nicht geprüft/.test(k.fakten) || !K.vorbehalt(k, 'f. laciniata')) f.push('Holunder f. laciniata: „' + k.fakten + '“' + (K.vorbehalt(k, 'f. laciniata') ? '' : ', kein Vorbehalt zur Form'));
+      k = K.karte('Sambucus nigra f. laciniata', 'Schlitzblättriger Holunder', { edible: false, toxic: false, toxicity: 2 }); lagen++;
+      if (!/Mässig giftig/.test(k.plakette) || !/stimmt mit unserer Artenliste überein \(2 von 5\)/.test(k.text) || !K.vorbehalt(k, 'f. laciniata')) f.push('Holunder f. laciniata, KI nennt 2 wie die Liste: „' + k.plakette + '“ — die bestätigte Warnung fehlt');
+      k = K.karte('Leontopodium alpinum subsp. nivale', 'Edelweiss'); lagen++;
+      if (!/NICHT als essbar/.test(k.text) || /✅\s*Essbar/.test(k.text) || k.r.edible !== false) f.push('Edelweiss subsp. nivale: „führt … NICHT als essbar“ fehlt');
+      if (/Ungiftig/.test(k.plakette) || /stimmt mit unserer Artenliste überein/.test(k.text) || !K.vorbehalt(k, 'subsp. nivale')) f.push('Edelweiss subsp. nivale: Plakette „' + k.plakette + '“' + (/stimmt mit unserer Artenliste überein/.test(k.text) ? ', „stimmt überein“' : ''));
+      return f.length ? { ok: false, warum: f.length + ' Befunde in ' + lagen + ' Lagen · ' + f.join(' · ') } : { ok: true, info: lagen + ' Lagen: Bittermandel und Wilde Gurke (KI essbar · schweigt · ohne Stufe · nicht essbar) ohne grüne Zusage, mit Vorbehalt zum Zusatz · KI-Warnung bleibt (4/5, „giftig“ ohne Stufe) · Liste warnt weiter (Herbstzeitlose 5, Holunder ' + K.karte('Sambucus nigra f. laciniata', 'Holunder').r.toxicity + ', Edelweiss nicht essbar)' };
+    },
+  },
+  {
+    name: 'S0b-2 · Varietät · was heute stimmt, bleibt: die Art ohne Zusatz, der GENAUE Treffer (jeder Eintrag mit Zusatz bei seinem eigenen Namen, L6), die Sorte in Anführung und „cv.“ (E6, L12), „agg.“',
+    lauf: () => {
+      const K = __s0b, f = [], voll = (k) => /Ungiftig/.test(k.plakette) && /✅\s*Essbar\s*Ja/.test(k.fakten) && /stimmt mit unserer Artenliste überein \(0 von 5\)/.test(k.text) && /In unserer Artenliste vorhanden/.test(k.text);
+      let k = K.karte('Prunus dulcis', 'Mandelbaum');
+      if (!voll(k) || K.vorbehaltIrgend(k)) f.push('Mandelbaum ohne Zusatz: „' + k.plakette + '“, „' + k.fakten + '“' + (K.vorbehaltIrgend(k) ? ', mit Vorbehalt zur Varietät' : ''));
+      // jeder Eintrag der Liste, der selbst einen Zusatz trägt
+      const mit = DB.filter((x) => x && !x._eigen && _gsHatQualifier(x)); let gruen = 0, soll = 0;
+      if (mit.length < 30) return { ok: false, warum: 'Aufbau: nur ' + mit.length + ' Einträge mit Zusatz — der Fall misst nichts' };
+      mit.forEach((x) => {
+        const kx = K.karte(x.lat, x.name, undefined, { category: x.cat });
+        if (K.vorbehaltIrgend(kx)) f.push(x.id + ' ' + x.name + ' [' + x.lat + '] trägt den Vorbehalt, obwohl der Eintrag selbst da ist');
+        const zusage = !x._unverified && x.edible === true && x.tox === 0 && x.toxic !== true;
+        if (zusage) { soll++; if (voll(kx)) gruen++; else f.push(x.id + ' ' + x.name + ' [' + x.lat + '] (geprüft, essbar, Stufe 0): „' + kx.plakette + '“, „' + kx.fakten + '“'); }
+      });
+      const bk = mit.find((x) => x.id === 'G024'); if (!bk || !voll(K.karte(bk.lat, bk.name))) f.push('G024 Blumenkohl verliert seine Karte');
+      k = K.karte('Amanita rubescens f. annulosulphurea', 'Kleiner Perlpilz', undefined, { category: 'pilz' });
+      if (k.r.toxicity !== 4 || K.vorbehaltIrgend(k)) f.push('PI427 Kleiner Perlpilz (genauer Treffer, Stufe 4): Stufe ' + k.r.toxicity);
+      // Sorte: wie die Art (E6 — nicht Teil dieser Regel)
+      const gleich = (a, b) => a.plakette === b.plakette && a.fakten === b.fakten && String(a.zeilen.map((z) => z.t)) === String(b.zeilen.map((z) => z.t));
+      for (const [art, sorte] of [['Punica granatum', "Punica granatum 'Nana'"], ['Punica granatum', 'Punica granatum ‘Nana’'], ['Punica granatum', 'Punica granatum cv. Nana'], ['Solanum lycopersicum', "Solanum lycopersicum 'San Marzano'"], ['Monstera deliciosa', "Monstera deliciosa 'Thai Constellation'"], ['Taraxacum officinale', 'Taraxacum officinale agg.']]) {
+        const a = K.karte(art, 'Probe'), s = K.karte(sorte, 'Probe');
+        if (!gleich(a, s) || K.vorbehaltIrgend(s)) f.push('„' + sorte + '“ zeigt eine andere Karte als „' + art + '“: „' + s.plakette + '“, „' + s.fakten + '“');
+      }
+      k = K.karte("Punica granatum 'Nana'", 'Zwerg-Granatapfel'); if (!voll(k)) f.push('Punica granatum \'Nana\': „' + k.plakette + '“, „' + k.fakten + '“ — auf main „Ungiftig“ und „Essbar Ja“');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Mandelbaum ohne Zusatz: volle Karte · ' + mit.length + ' Einträge mit Zusatz bei ihrem eigenen Namen: 0 Vorbehalte zur Varietät, ' + gruen + ' von ' + soll + ' geprüft essbaren mit „Ungiftig“, „Essbar Ja“, „stimmt überein“ · Kleiner Perlpilz Stufe 4 · 4 Sorten und „agg.“ wie die Art' };
+    },
+  },
+  {
+    name: 'S0b-3 · Varietät · Schreibweisen des Zusatzes: var/var./VAR., ssp/subsp., f./forma, convar. und Autorennamen ändern nichts — fehlt der Zusatz in der Liste, steht der Vorbehalt; steht er drin (auch als „ssp.“ gegen „subsp.“), steht keiner',
+    lauf: () => {
+      const K = __s0b, f = [];
+      const FEHLT = ['Prunus dulcis var amara', 'Prunus dulcis VAR. AMARA', 'Prunus dulcis Var. Amara', 'Prunus dulcis var.amara', 'Prunus dulcis subsp. amara', 'Prunus dulcis ssp. amara', 'Prunus dulcis ssp amara', 'Prunus dulcis f. amara', 'Prunus dulcis forma amara',
+        'Prunus dulcis convar. amara', 'Prunus dulcis (Mill.) D.A.Webb var. amara (DC.) Buchheim', 'PRUNUS DULCIS VAR. AMARA', 'Prunus dulcis (var. amara)'];
+      FEHLT.forEach((lat) => {
+        const k = K.karte(lat, 'Bittermandel'), g = K.gruen(k);
+        if (g.length || !K.vorbehalt(k, 'amara')) f.push('„' + lat + '“: ' + (g.join(', ') || 'kein Vorbehalt, der „amara“ nennt'));
+      });
+      // steht in der Liste — in dieser oder einer anderen Schreibweise des Rangs
+      const DA = [['Brassica oleracea VAR. BOTRYTIS', 'G024'], ['Brassica oleracea var botrytis', 'G024'], ['Brassica oleracea var.botrytis', 'G024'], ['Prunus domestica ssp. insititia', 'T074'], ['Prunus domestica subsp. insititia', 'T074'], ['Prunus domestica SUBSP INSITITIA', 'T074'],
+        ['Daucus carota subsp. sativus', 'G013'], ['Daucus carota ssp. sativus', 'G013']];
+      DA.forEach(([lat, id]) => {
+        if (!DB.some((x) => x.id === id)) { f.push('Aufbau: ' + id + ' fehlt in der Liste'); return; }
+        if (K.vorbehaltIrgend(K.karte(lat, 'Probe'))) f.push('„' + lat + '“ trägt den Vorbehalt, obwohl ' + id + ' den Zusatz führt');
+      });
+      const bk = K.karte('Brassica oleracea VAR. BOTRYTIS', 'Blumenkohl'); if (!/Ungiftig/.test(bk.plakette) || !/✅\s*Essbar\s*Ja/.test(bk.fakten)) f.push('Blumenkohl in Grossbuchstaben: „' + bk.plakette + '“, „' + bk.fakten + '“');
+      // ein Zusatz ohne Namen dahinter und ein Autor („L. f.“) sind keine Varietät
+      for (const lat of ['Prunus dulcis var.', 'Prunus dulcis f.', 'Prunus dulcis L. f.', 'Prunus dulcis (L. f.) Aiton', 'Prunus dulcis (Mill.) D.A.Webb']) if (K.vorbehaltIrgend(K.karte(lat, 'Mandelbaum'))) f.push('„' + lat + '“ gilt als Varietät');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: FEHLT.length + ' Schreibweisen von „amara“: jede mit Vorbehalt, keine grüne Zusage · ' + DA.length + ' Schreibweisen gelisteter Zusätze ohne Vorbehalt · ein Zusatz ohne Namen ist keiner' };
+    },
+  },
+  {
+    name: 'S0b-5 · Varietät · der Alltag: die Nominatform („var. dulcis“ bei Prunus dulcis) und gewöhnliche Küchenformen (Nektarine, Cherrytomate, Schalotte, Rotkohl …) stehen da wie die Art — ein Zusatz ohne Rang-Wort („Prunus dulcis amara“) bekommt den Vorbehalt',
+    lauf: () => {
+      const K = __s0b, f = [];
+      const gleich = (a, b) => a.plakette === b.plakette && a.fakten === b.fakten && a.stufe === b.stufe && String(a.zeilen.map((z) => z.t)) === String(b.zeilen.map((z) => z.t));
+      const WIE = [['Prunus dulcis', 'Prunus dulcis var. dulcis'], ['Daucus carota', 'Daucus carota subsp. carota'], ['Brassica rapa', 'Brassica rapa subsp. rapa'], ...Object.keys(GS_ZUSATZ_KUECHE).flatMap((b) => GS_ZUSATZ_KUECHE[b].split(' ').map((z) => { const B = b.charAt(0).toUpperCase() + b.slice(1); return [B, B + ' var. ' + z]; }))];
+      let zusagen = 0;
+      WIE.forEach(([art, form]) => {
+        if (!_gsScanArtFinden({ name: 'x', latin: art })) return f.push('Aufbau: „' + art + '“ steht nicht in der Liste');
+        const a = K.karte(art, 'Probe'), k = K.karte(form, 'Probe');
+        if (/Ungiftig/.test(a.plakette)) zusagen++;
+        if (!gleich(a, k) || K.vorbehaltIrgend(k)) f.push('„' + form + '“: „' + k.plakette + '“, „' + k.fakten + '“ — die Art zeigt „' + a.plakette + '“, „' + a.fakten + '“');
+      });
+      if (zusagen < 8) f.push('Aufbau: nur ' + zusagen + ' Arten mit Zusage — der Fall misst zu wenig');
+      if (K.vorbehaltIrgend(K.karte('Beta vulgaris subsp. vulgaris var. conditiva', 'Rande'))) f.push('Rande: Vorbehalt');
+      if (K.vorbehaltIrgend(K.karte('Brassica oleracea var. capitata f. rubra', 'Rotkohl'))) f.push('Rotkohl: Vorbehalt');
+      for (const lat of ['Prunus dulcis amara', 'Prunus dulcis amara (DC.) Buchheim', 'Prunus dulcis var. dulcis f. amara', 'Prunus persica var. amara', 'PRUNUS DULCIS AMARA', 'prunus dulcis amara', 'Prunus dulcis (Mill.) amara', 'Prunus dulcis Mill. amara',
+        'Prunus dulcis (amara)', 'Prunus dulcis, amara', 'Prunus ×dulcis amara', 'Prunus dulcis subspec. amara', 'Prunus dulcis nothovar. amara', 'Prunus dulcis v. amara', 'Prunus_dulcis_var._amara', 'Prunus dulcis var. "amara"', '*Prunus dulcis* var. *amara*', 'Prunus dulcis var. dulcis amara', 'Prunus dulcis × amara', 'Prunus dulcis × Prunus amara']) {
+        const k = K.karte(lat, 'Probe'), g = K.gruen(k);
+        if (g.length || !K.vorbehalt(k, 'amara')) f.push('„' + lat + '“: ' + (g.join(', ') || 'kein Vorbehalt'));
+      }
+      for (const lat of ['Prunus dulcis agg.', 'Prunus dulcis agg', 'Prunus dulcis sensu lato', 'Prunus dulcis auct. non L.', 'Prunus dulcis hort.', 'Prunus dulcis cv. Nana', 'Prunus dulcis syn. Prunus amygdalus', 'Prunus dulcis, Mandelbaum', 'Prunus dulcis linnaeus', 'Arctostaphylos uva ursi', 'Prunus dulcis (L.) Burm. f. syn. Prunus amygdalus', 'Prunus dulcis (Mill.) D.A.Webb ex L.H.Bailey']) if (K.vorbehaltIrgend(K.karte(lat, 'Mandelbaum'))) f.push('„' + lat + '“ gilt als Varietät');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: WIE.length + ' Formen wie ihre Art (' + zusagen + ' davon ungiftig), Rande und Rotkohl ohne Vorbehalt · „amara“ ohne Rang-Wort und hinter der Nominatform mit Vorbehalt · 12 Zusätze, die keine Form sind' };
+    },
+  },
+  {
+    name: 'S0b-6 · Varietät · was die Gegenprüfung fand: der Scan-Chat behält „nicht zusagen“, Linas ARTEN-Zeile gilt nicht für die Form, eine gelistete GIFTIGE Form verbürgt nichts, Verlauf und gewählte Alternative geben keine Zusage',
+    lauf: () => {
+      const K = __s0b, f = [];
+      for (const ki of [{ edible: true, toxicity: 3 }, { edible: true, toxicity: 1 }, { edible: true, toxic: true }]) for (const lat of ['Allium ursinum var. amara', 'Prunus dulcis var. amara']) {
+        const c = _gsScanChatGift(K.karte(lat, 'Probe', ki).r); if (!/Essbar: nicht zusagen/.test(c)) f.push('Scan-Chat ' + lat + ' ' + JSON.stringify(ki) + ': „' + c + '“');
+      }
+      const alt = window._gsLinaScanBezug;
+      try {
+        const zeile = (lat) => { const r = K.karte(lat, 'Mandelbaum').r; window._gsLinaScanBezug = () => ({ r, zeile: _gsScanLinaZeile(r) }); return gsLinaContext('Kann ich die Kerne essen?').split('\n').filter((z) => /^ARTEN/.test(z)).join(' '); };
+        const z1 = zeile('Prunus dulcis var. amara'), z0 = zeile('Prunus dulcis');
+        if (!/Mandelbaum/.test(z0) || /gilt nicht für den Scan/.test(z0)) f.push('Aufbau: ARTEN-Zeile der Art „' + z0 + '“');
+        if (!/„var\. amara“/.test(z1) || !/gilt nicht für den Scan/.test(z1)) f.push('Linas ARTEN-Zeile: „' + z1.slice(-200) + '“');
+      } finally { window._gsLinaScanBezug = alt; }
+      for (const lat of ['Amanita rubescens annulosulphurea', 'Amanita rubescens var. annulosulphurea', 'Amanita rubescens forma annulosulphurea']) { const k = K.karte(lat, 'Perlpilz', undefined, { category: 'pilz' }); if (/✅\s*Essbar\s*Ja/.test(k.fakten) || !(k.r.toxicity === 4 || K.vorbehalt(k, 'annulosulphurea'))) f.push('„' + lat + '“: Stufe ' + k.r.toxicity + ', „' + k.fakten + '“'); }
+      const hist = localStorage.getItem('gs_scan_history');
+      try {
+        const v = (lat) => { localStorage.setItem('gs_scan_history', JSON.stringify([{ name: 'Probe', latin: lat, confidence: 97, tox: 0, edible: true, date: new Date().toISOString(), ts: Date.now() }])); openScanHistoryDetail(0); const t = [...document.querySelectorAll('body > *')].map((e) => e.textContent).filter((t) => /97\s?%/.test(t)).pop() || document.body.innerText; return /🥗/.test(t); };
+        if (!v('Prunus dulcis')) f.push('Aufbau: der Verlauf nennt den Mandelbaum nicht essbar'); if (v('Prunus dulcis var. amara')) f.push('Verlauf: Bittermandel „🥗 Essbar“');
+      } finally { if (hist === null) localStorage.removeItem('gs_scan_history'); else localStorage.setItem('gs_scan_history', hist); document.querySelectorAll('[id*="history-detail"],[id*="scan-hist"]').forEach((e) => { if (e.parentElement === document.body) e.remove(); }); }
+      const o = { name: 'Aprikose', latin: 'Prunus armeniaca', confidence: 60, category: 'baum' };
+      const u = (lat) => (_gsScanNeueArt(o, { name: 'Mandelbaum', latin: lat, confidence: 20 }) || {}).uses;
+      if (!u('Prunus dulcis')) f.push('Aufbau: der Mandelbaum trägt keine Verwendung'); if (u('Prunus dulcis var. amara')) f.push('gewählte Alternative trägt „' + u('Prunus dulcis var. amara') + '“');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Scan-Chat in 6 Lagen, ARTEN-Zeile, Kleiner Perlpilz, Verlauf und Alternative ohne Zusage; die Art selbst unverändert' };
+    },
+  },
+  {
+    name: 'S0b-4 · Varietät · die anderen Leser derselben Antwort: Linas SCAN-Zeile, der Scan-Chat, die Verzehr-Zeile der Gegenprobe und die Marke einer Alternative sagen für eine nicht gelistete Varietät weder „essbar“ noch „nicht giftig“ — und geben jede Warnung der Liste weiter',
+    lauf: () => {
+      const K = __s0b, f = [], JA = { urteil: 'bestaetigt', verzehr: 'ja' };
+      let k = K.karte('Prunus dulcis var. amara', 'Bittermandel'), l = _gsScanLinaZeile(k.r), c = _gsScanChatGift(k.r), v = _gsGegenprobeVerzehr(JA, k.r);
+      if (/Liste: nicht giftig|, essbar|stimmt mit unserer Artenliste überein/.test(l)) f.push('Lina bekommt für die Bittermandel: „' + l.slice(l.indexOf('Bittermandel'), l.indexOf('Bittermandel') + 170) + '“');
+      if (!/var\. amara/.test(l.replace(/\(Prunus dulcis var\. amara\)/, '')) || !/nicht geprüft/.test(l.split('):').slice(1).join('):'))) f.push('Linas Zeile nennt den Vorbehalt zur Varietät nicht: „' + l.slice(-220) + '“');
+      if (/Essbar: ja|Toxizität: 0\/5/.test(c)) f.push('Scan-Chat: „' + c + '“');
+      if (v.zustand === 'zustimmung' || !/var\. amara/.test(v.text) || /keinen geprüften Eintrag/.test(v.text) || !/keine Zustimmung/.test(v.text)) f.push('Gegenprobe (bestätigt, ja): „' + v.text + '“');
+      // die Art selbst: alles wie heute
+      k = K.karte('Prunus dulcis', 'Mandelbaum'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (!/Liste: nicht giftig, essbar/.test(l) || c !== 'Toxizität: 0/5, Essbar: ja' || v.zustand !== 'zustimmung') f.push('Mandelbaum ohne Zusatz: Lina „' + l.slice(l.indexOf('Mandelbaum'), l.indexOf('Mandelbaum') + 80) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      // die Liste warnt für die Art: Lina und der Chat hören es weiter
+      k = K.karte('Colchicum autumnale var. album', 'Weisse Herbstzeitlose'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (!/TÖDLICH giftig/.test(l) || !/nicht als essbar geführt/.test(l) || !/Toxizität: 5\/5/.test(c) || !/Essbar: nein/.test(c) || v.zustand !== 'nein') f.push('Herbstzeitlose var. album: Lina „' + l.slice(l.indexOf('Weisse'), l.indexOf('Weisse') + 200) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      k = K.karte('Sambucus nigra f. laciniata', 'Schlitzblättriger Holunder'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (!/giftig/.test(l.slice(l.indexOf('Schlitz'), l.indexOf('Prüfung der App'))) || /, essbar/.test(l) || !/^Toxizität: [1-5]\/5, /.test(c) || /nicht geprüft\)$/.test(c) === false || !/Essbar: nicht zusagen/.test(c) || !/leicht giftig/.test(c) || v.zustand === 'zustimmung' || !/nicht als ungiftig/.test(v.text)) f.push('Holunder f. laciniata: Lina „' + l.slice(l.indexOf('Schlitz'), l.indexOf('Schlitz') + 200) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      k = K.karte('Leontopodium alpinum subsp. nivale', 'Edelweiss'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (/nicht giftig/.test(l) || !/nicht als essbar geführt/.test(l) || /Toxizität: 0\/5/.test(c) || !/Essbar: nein/.test(c) || v.zustand !== 'nein') f.push('Edelweiss subsp. nivale: Lina „' + l.slice(l.indexOf('Edelweiss'), l.indexOf('Edelweiss') + 200) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      // die Marke an einer Alternative
+      showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', confidence: 70, edible: true, toxicity: 0, description: 'x', alternatives: [
+        { name: 'Bittermandel', latin: 'Prunus dulcis var. amara', confidence: 20, toxicity: 0, edible: true }, { name: 'Mandelbaum', latin: 'Prunus dulcis', confidence: 10, toxicity: 0, edible: true } ] });
+      const z = {}; document.querySelectorAll('#scan-result .sr2-alt-card .sr2-alt-name').forEach((e) => { const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); ['Bittermandel', 'Mandelbaum'].forEach((nm) => { if (t.indexOf(nm) === 0) z[nm] = /essbar/.test(t); }); });
+      if (Object.keys(z).length !== 2) f.push('Aufbau: ' + Object.keys(z).length + ' von 2 Alternativen gezeichnet'); else { if (z.Bittermandel) f.push('die Alternative „Bittermandel (var. amara)“ trägt „🍽️ essbar“'); if (!z.Mandelbaum) f.push('die Alternative „Mandelbaum“ verliert „🍽️ essbar“'); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bittermandel: Lina, Scan-Chat, Gegenprobe und Alternative ohne Zusage, Lina kennt den Vorbehalt · Mandelbaum wie heute · Herbstzeitlose var. album, Holunder f. laciniata, Edelweiss subsp. nivale: die Warnung der Liste kommt an' };
+    },
+  },
 ];
 
 (async () => {
@@ -8622,6 +8798,25 @@ const FAELLE = [
           _gsEigeneArtVergessen('scan'); _gsEigeneArtVergessen('ki'); gsEigeneArtenLaden('neu');
         };
       },
+    };
+  });
+  // S0b (Brett 2026-12-25-f23b3237): eine Karte zeichnen und lesen, was auf ihr steht. `ki` ohne Angabe: die KI nennt die Art essbar, Stufe 0.
+  await p.evaluate(() => {
+    const w = (e) => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
+    window.__s0b = {
+      karte: (latin, name, ki, mehr) => {
+        try { switchTab('scanner'); } catch (_) {}
+        const r = Object.assign({ name, latin, confidence: 90, category: 'wildpflanze', alternatives: [], description: 'x' }, ki === undefined ? { edible: true, toxic: false, toxicity: 0 } : ki, mehr);
+        showScanResult(r);
+        const el = document.getElementById('scan-result');
+        return { r, text: w(el), plakette: w(el.querySelector('.scan-tox-badge')), fakten: [...el.querySelectorAll('.sr2-fakten > div')].map(w).join(' | '), stufe: w(el.querySelector('.sr2-pruef-stufe')),
+          zeilen: [...el.querySelectorAll('.sr2-pruef-zeile')].map((e) => ({ t: w(e), offen: !e.closest('details') })) };
+      },
+      // die grünen Zusagen einer Karte
+      gruen: (k) => [/Ungiftig/.test(k.plakette) && 'Plakette „' + k.plakette + '“', /✅\s*Essbar\s*Ja/.test(k.fakten) && '„✅ Essbar Ja“', /stimmt mit unserer Artenliste überein/.test(k.text) && '„stimmt mit unserer Artenliste überein“', /🍽️/.test(k.text) && '„🍽️“'].filter(Boolean),
+      // der Vorbehalt zur Varietät: eine offene Zeile mit ⚠, die den Zusatz nennt und „nicht geprüft“ sagt
+      vorbehalt: (k, zusatz) => k.zeilen.some((z) => z.offen && z.t.charAt(0) === '\u26a0' && z.t.toLowerCase().indexOf(String(zusatz).toLowerCase()) >= 0 && /nicht geprüft/.test(z.t)),
+      vorbehaltIrgend: (k) => k.zeilen.some((z) => /führt die Art, aber nicht|gilt für die Art/.test(z.t)),
     };
   });
   for (const f of FAELLE) {
@@ -14509,6 +14704,7 @@ const FAELLE = [
         let n0 = 0, n1 = 0;
         for (const e of DB) { if (!e || e._eigen || e._unverified || e.cat !== 'pilz' || !e.lat) continue;
           const y = _gsScanLinaZeile(R(e)), hat = y.indexOf(P) >= 0, ess = /— Liste: [^.;]*, essbar\./.test(y) && !/— Liste: (giftig|stark|TÖDLICH)/.test(y);
+          if (/— Liste führt nur die Art, /.test(y)) continue;   // S0b: wie ein Pilz ausserhalb der Liste (Blauer Saftporling, gefunden wird der essbare)
           if (hat && !ess) { if (n0++ < 3) f.push(e.name + ' trägt den Satz ohne „essbar“: „' + nach(y).slice(0, 110) + '“'); } else if (ess && !hat) { if (n0++ < 3) f.push(e.name + ' essbar ohne den Satz'); } else if (hat) n1++; }
         if (n1 < 200) f.push('Aufbau: nur ' + n1 + ' essbare Pilze gemessen');
         // hinter einem tödlichen Pilz trägt die essbare Möglichkeit den Satz; hinter einem essbaren steht er nur einmal, beim Namen
