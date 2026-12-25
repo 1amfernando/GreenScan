@@ -398,8 +398,7 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
 ### Giftige Teile essbarer Pflanzen (brett aac3959c)
 
 Rhabarberblatt, grüne oder keimende Kartoffel, rohe Gartenbohne, rohe Holunderbeere, Tomatenblatt, Aprikosenkern: Die ART ist essbar und trägt zu
-Recht keine hohe Stufe, darum schweigen alle Durchgänge oben. `GS_LINA_TEILE` nennt je Teil seine Wörter in fünf Sprachen, `_gsLinaTeilWarnung(antwort,
-frage)` setzt den Satz `lina_teil_<teil>` darüber, auch neben einer anderen Warnung und neben der Notfall-Zeile. Still bleibt sie, wenn die Antwort selbst
+Recht keine hohe Stufe, darum schweigen alle Durchgänge oben. `GS_LINA_TEILE` nennt je Teil seine Wörter in fünf Sprachen, `_gsLinaTeilWarnung` setzt den Satz `lina_teil_<teil>` darüber, auch neben einer anderen Warnung und neben der Notfall-Zeile. Still bleibt sie, wenn die Antwort selbst
 warnt oder den Teil entschärft (`heil`: gekocht, weggeschnitten), wenn es um einen anderen Teil oder eine andere Pflanze geht und bei Kompost, Pflanzen,
 Lagern. **Ein neuer Teil braucht einen gelesenen Beleg** (`docs/codex/giftpflanzen.json`); grüne Tomaten fehlen mit Absicht, dafür fand sich keiner.
 Prüfstand: `sensor_check` „Lina 36“.
