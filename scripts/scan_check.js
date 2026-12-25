@@ -2005,6 +2005,44 @@ const FAELLE = [
     },
   },
   {
+    name: 'SB9 · Schärfstes Bild · der Auslöser vergleicht die nächsten Kamerabilder und schickt das schärfste; ein Doppeltipp löst einmal aus; ohne Bilder der Kamera geht es ohne Warten weiter',
+    lauf: async () => {
+      const f = [], tab = _gsCurrentTab, warte = (ms) => new Promise((r) => setTimeout(r, ms)), video = document.getElementById('video'), rd = document.getElementById('scan-result');
+      const e = { ai: window.callVisionAI, pc: window.gsScanPersistToCloud, cfg: window.getApiConfig, cam: window.stopCamera, init: window.initScanner, hi: window.gsAddToScanHistory, bel: window._gsKamBelegt, frei: window._gsKamAusloeserFrei, zs: window.gsQualitaetZuSchlecht, ms: window._gsMultiShots };
+      const B = 1920, H = 1440, k = document.createElement('canvas'); k.width = B; k.height = H; const g = k.getContext('2d');
+      // vier von fünf Bildern sind verwackelt; jedes trägt seine Art als Farbe oben links: rot verwackelt, blau scharf
+      const blatt = (scharf) => { g.globalAlpha = 1; g.fillStyle = '#c9d9b4'; g.fillRect(0, 0, B, H); for (let s = 0; s < (scharf ? 1 : 9); s++) { g.globalAlpha = 1 / (s + 1); g.strokeStyle = '#2f6b34'; g.lineWidth = 5; g.beginPath(); for (let i = -30; i <= 30; i++) { g.moveTo(B / 2 + i * 22 + s * 3, 300); g.lineTo(B / 2 + i * 22 + 40 + s * 3, H - 300); } g.stroke(); } g.globalAlpha = 1; g.fillStyle = scharf ? '#0000ff' : '#ff0000'; g.fillRect(0, 0, 160, 160); };
+      let nr = 0, an = true; const mal = () => { if (!an) return; blatt(nr++ % 5 === 4); setTimeout(mal, 40); };
+      const farbe = async (b64) => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b64; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; c.getContext('2d').drawImage(i, 20, 20, 8, 8, 0, 0, 1, 1); const d = c.getContext('2d').getImageData(0, 0, 1, 1).data; return d[2] > d[0] ? 'scharf' : 'verwackelt'; };
+      const rufe = [];
+      try {
+        window.getApiConfig = () => ({ key: 'k' }); window.stopCamera = () => {}; window.initScanner = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true); window.gsQualitaetZuSchlecht = () => false;
+        window._gsKamBelegt = () => false; window._gsKamAusloeserFrei = () => true; window._gsMultiShots = [];
+        window.callVisionAI = async (b, m, pr, ex) => { rufe.push({ foto: b, nah: (ex || []).length }); return JSON.stringify({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); };
+        switchTab('scanner'); await warte(200);
+        mal(); video.muted = true; video.srcObject = k.captureStream(25); await video.play(); await warte(300);
+        const wie = [];
+        for (let i = 0; i < 5; i++) { rd.style.display = 'none'; rd.innerHTML = ''; const v = rufe.length; await shutterAndScan(); if (rufe.length === v) return { ok: false, warum: 'der Auslöser hat die KI nie gefragt — der Fall misst nichts' }; wie.push(await farbe(rufe[rufe.length - 1].foto)); await warte(70 + i * 37); }
+        if (wie.filter((x) => x === 'scharf').length < 4) f.push('von fünf Aufnahmen gehen hinaus: ' + wie.join(', '));
+        // zwei schnelle Tipps, bevor das Foto gemacht ist: eine Anfrage
+        rd.style.display = 'none'; rd.innerHTML = ''; const vor = rufe.length; await Promise.all([shutterAndScan(), shutterAndScan(), gsCaptureMultiShot()]); await warte(60);
+        if (rufe.length !== vor + 1) f.push('ein Doppeltipp fragt die KI ' + (rufe.length - vor) + '-mal');
+        if (window._gsMultiShots.length) f.push('ein gleichzeitiges „Foto dazu“ sammelt ein zweites Foto');
+        const t0 = performance.now(), leer = await _gsSchaerfstesBild(document.createElement('video')); if (leer !== null || performance.now() - t0 > 60) f.push('ohne Kamerabild: ' + leer + ' nach ' + Math.round(performance.now() - t0) + ' ms');
+        // Wer den Scanner verlässt, während die App das schärfste Bild wählt, bekommt keine Meldung und löst nichts aus
+        const saetze = [], toast = window.showProfileToast; window.showProfileToast = (x) => saetze.push(String((x && x.title) || x)); rd.style.display = 'none'; rd.innerHTML = ''; const v3 = rufe.length, hol = video.requestVideoFrameCallback;
+        try { const q0 = video.srcObject; video.requestVideoFrameCallback = () => 0; const lauf = shutterAndScan(); await warte(20); video.srcObject = null; await lauf; if (saetze.length || rufe.length !== v3) f.push('Kamera ging aus: ' + (saetze.join(' / ') || 'kein Satz') + ', ' + (rufe.length - v3) + ' Aufrufe'); if (_gsAusloeser) f.push('die Sperre bleibt zu'); video.srcObject = q0; await video.play(); } finally { video.requestVideoFrameCallback = hol; window.showProfileToast = toast; }
+        an = false; await warte(120); const t1 = performance.now(), still = await _gsSchaerfstesBild(video), dauer = performance.now() - t1;
+        if (!still || dauer > 900) f.push('steht das Bild still, wartet der Auslöser ' + Math.round(dauer) + ' ms' + (still ? '' : ' und hat keines'));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'vier von fünf Kamerabildern verwackelt, hinaus gehen: ' + wie.join(', ') + ' · Doppeltipp eine Anfrage · stehendes Bild nach ' + Math.round(dauer) + ' ms' };
+      } finally {
+        an = false; try { video.srcObject = null; } catch (_) {}
+        window.callVisionAI = e.ai; window.gsScanPersistToCloud = e.pc; window.getApiConfig = e.cfg; window.stopCamera = e.cam; window.initScanner = e.init; window.gsAddToScanHistory = e.hi; window._gsKamBelegt = e.bel; window._gsKamAusloeserFrei = e.frei; window.gsQualitaetZuSchlecht = e.zs; window._gsMultiShots = e.ms;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Enthüllung · der Ring zählt hoch, die Prüfzeilen haken nacheinander ab',
     lauf: async () => {
       window._gsLastScanB64 = 'AAAA';

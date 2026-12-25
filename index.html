@@ -37060,10 +37060,49 @@ function _gsNahaufnahme(quelle, B, H, klein) {
 // Bei schwachem Empfang oder Datensparen geht nur das ganze Foto hinaus: Der Ausschnitt ist noch einmal rund halb so gross.
 function _gsNetzSparsam() { var n = navigator.connection; return !!(n && (n.saveData || /^(slow-2g|2g|3g)$/.test(n.effectiveType || ''))); }
 
+// v33.169 · Aus mehreren Bildern das schärfste. Wer auf den Auslöser tippt, bewegt dabei das Telefon, und bisher ging genau dieses eine
+// Bild an die KI. Jetzt vergleicht der Auslöser die nächsten Bilder der Kamera, höchstens sechs in einer Viertelsekunde, und nimmt das mit den
+// klarsten Kanten. Gemessen wird in voller Auflösung in der Bildmitte: Verkleinert sieht ein verwackeltes Bild fast gleich aus wie ein scharfes.
+// null heisst: nicht vergleichbar (keine Bilder, Kamera weg) — dann gilt wie bisher das Bild, das gerade da ist.
+var GS_SCHARF_BILDER = 6, GS_SCHARF_MS = 260;
+function _gsKantenschaerfe(cx, B, H) {
+  var w = Math.min(384, B), h = Math.min(384, H), d = cx.getImageData((B - w) >> 1, (H - h) >> 1, w, h).data, summe = 0, n = 0;
+  for (var y = 1; y < h - 1; y += 2) for (var x = 1; x < w - 1; x += 2) {
+    var i = (y * w + x) * 4, v = 4 * d[i + 1] - d[i - 3] - d[i + 5] - d[i + 1 - w * 4] - d[i + 1 + w * 4];
+    summe += v * v; n++;
+  }
+  return n ? summe / n : 0;
+}
+function _gsSchaerfstesBild(video) {
+  return new Promise(function (fertig) {
+    var B = video && video.videoWidth, H = video && video.videoHeight, strom = video && video.srcObject;
+    if (!B || !H || video.readyState < 2) return fertig(null);
+    var best = null, frei = null, n = 0, aus = false, zeit = -1;
+    var ende = function () { if (aus) return; aus = true; clearTimeout(frist); fertig(video.srcObject === strom && best ? best.c : null); };
+    var frist = setTimeout(ende, GS_SCHARF_MS);
+    var naechstes = function () { if (aus) return; if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(nimm); else requestAnimationFrame(nimm); };
+    var nimm = function () {
+      if (aus) return;
+      if (video.srcObject !== strom || video.videoWidth !== B) return ende();
+      if (video.currentTime === zeit) return naechstes();        // ohne requestVideoFrameCallback: dasselbe Bild nicht zweimal messen
+      zeit = video.currentTime;
+      try {
+        var c = frei || document.createElement('canvas'); frei = null; if (c.width !== B) { c.width = B; c.height = H; }
+        var cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(video, 0, 0, B, H);
+        var s = _gsKantenschaerfe(cx, B, H);
+        if (!best || s > best.s) { frei = best && best.c; best = { c: c, s: s }; } else frei = c;
+      } catch (_) { return ende(); }
+      if (++n >= GS_SCHARF_BILDER) return ende();
+      naechstes();
+    };
+    nimm();
+  });
+}
+
 // Shutter: Foto schiessen + sofort scannen mit visueller Animation
 // v23.60: Sicherstellen, dass das Video-Element echte Frames liefert BEVOR wir capturen.
 // Behebt: „Scan lieferte Ergebnis erst beim 2. Seiten-Besuch" (erster Frame noch leer).
-function _gsGrabFrame(mit){                 // `mit.nah`: die Nahaufnahme aus demselben Bild
+function _gsGrabFrame(mit){                 // `mit.quelle`: das schärfste Bild (sonst das laufende Video); `mit.nah`: die Nahaufnahme daraus
   const video = document.getElementById('video');
   if (!video || !video.srcObject) return null;
   // Waehrend eine Kamera OEFFNET (Start, Objektiv- oder Seitenwechsel), steht im <video> hoechstens noch das
@@ -37082,13 +37121,14 @@ function _gsGrabFrame(mit){                 // `mit.nah`: die Nahaufnahme aus de
   if(wrap){ wrap.appendChild(flash); setTimeout(function(){ flash.style.opacity='0'; setTimeout(function(){ flash.remove(); }, 300); }, 80); }
   // v30.47 Scanner-Speed: auf maxDim 1280 runterskalieren. Anthropic cappt Bilder ohnehin bei ~1568px →
   // alles darüber kostet NUR Upload-Bytes/Zeit, KEINE Erkennungs-Qualität. q0.8 statt 0.92. Upload bis ~10× kleiner.
-  var _vw = video.videoWidth, _vh = video.videoHeight;
+  var quelle = (mit && mit.quelle) || video;
+  var _vw = quelle.videoWidth || quelle.width, _vh = quelle.videoHeight || quelle.height;
   var _ratio = Math.min(1280 / _vw, 1280 / _vh, 1);
   const canvas = document.createElement('canvas');
   canvas.width  = Math.max(1, Math.round(_vw * _ratio));
   canvas.height = Math.max(1, Math.round(_vh * _ratio));
   try {
-    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.getContext('2d').drawImage(quelle, 0, 0, canvas.width, canvas.height);
   } catch(e){
     console.warn('[_gsGrabFrame] drawImage failed:', e);
     return null;
@@ -37096,7 +37136,7 @@ function _gsGrabFrame(mit){                 // `mit.nah`: die Nahaufnahme aus de
   var dataUrl;
   try { dataUrl = canvas.toDataURL('image/jpeg', .8); } catch(e){ return null; }
   if (!dataUrl || dataUrl.length < 100) return null;
-  if (mit) mit.nah = _gsNahaufnahme(video, _vw, _vh, canvas);
+  if (mit) mit.nah = _gsNahaufnahme(quelle, _vw, _vh, canvas);
   return dataUrl.split(',')[1];
 }
 
@@ -37449,7 +37489,13 @@ function gsTapToFocus(ev){
 
 // v23.68: Shutter robust — statt "uploadImage()" als Fallback wird User jetzt klar informiert
 // dass die Kamera noch startet. Bis zu 5s auf echte Frames warten, Haptic-Feedback dazu.
+var _gsAusloeser = false;
 async function shutterAndScan(){
+  if (_gsAusloeser) return;
+  _gsAusloeser = true;
+  try { return await _gsAusloesen(function () { _gsAusloeser = false; }); } finally { _gsAusloeser = false; }
+}
+async function _gsAusloesen(frei){          // `frei`: das Foto ist gemacht, ab hier regelt analyzeImage den Vorgang
   const video = document.getElementById('video');
   const btn = document.getElementById('shutter-btn');
   // Sofort haptic + visuelles Feedback (sonst denkt User es passiert nichts)
@@ -37473,14 +37519,17 @@ async function shutterAndScan(){
     return;
   }
 
+  var bild = await _gsSchaerfstesBild(video);
+  if (!bild && !video.srcObject) return;   // inzwischen den Scanner verlassen: kein Bild, nichts zu melden
+
   // Qualitäts-Check vor dem Schuss (Hint, nicht blockierend)
-  var q = gsScannerQualityCheck(video);
+  var q = gsScannerQualityCheck(bild || video);
   if (!q.ok && q.warnings.length) {
     if (typeof showProfileToast === 'function') showProfileToast('⚠️ ' + q.warnings.join(' · '));
   }
 
   // v23.83: Single-Shot — User entscheidet selbst wann Multi-Shot
-  var mit = {}, b64 = _gsGrabFrame(mit);
+  var mit = { quelle: bild }, b64 = _gsGrabFrame(mit);
   if (!b64){
     try { if (typeof showProfileToast === 'function') showProfileToast('📷 Aufnahme fehlgeschlagen — bitte nochmal tippen.'); } catch(_){}
     return;
@@ -37496,6 +37545,7 @@ async function shutterAndScan(){
   if (q && typeof q.quality === 'number') {
     hint = 'Bildqualität: ' + q.quality + '/100' + (q.warnings.length?' ('+q.warnings.join(', ')+')':'');
   }
+  frei();
   await analyzeImage(b64, 'image/jpeg', hint, null, { nah: mit.nah });
 }
 
@@ -37508,8 +37558,12 @@ async function gsCaptureMultiShot(){
     showProfileToast('Max. 3 Fotos · jetzt Shutter drücken für Auswertung');
     return;
   }
-  var b64 = _gsGrabFrame();
-  if (b64) gsAddMultiShot(b64, 'image/jpeg');
+  if (_gsAusloeser) return;
+  _gsAusloeser = true;
+  try {
+    var b64 = _gsGrabFrame({ quelle: await _gsSchaerfstesBild(video) });
+    if (b64) gsAddMultiShot(b64, 'image/jpeg');
+  } finally { _gsAusloeser = false; }
 }
 
 // v23.74: Kamera-Wechsel zwischen Front/Rück-Kamera
