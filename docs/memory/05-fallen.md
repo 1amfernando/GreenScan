@@ -772,3 +772,5 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Regel: eine Angabe der Liste gilt fuer den Eintrag, den sie fuehrt. Nennt der Scan einen Rang-Zusatz, den der Eintrag nicht traegt (`_gsScanNurArt`), bleibt jede Warnung der Art, und jede Zusage faellt weg.
 - **25.12.2026 (v33.172)** „Begonia rex Putz.“ wurde zum Schluessel `begonia re`: Das Muster fuer den Hybrid-Marker („x “) traf jedes x am Wortende. Die Giftwarnung der Liste fehlte.
   Regel: ein Marker ist ein eigenes Wort (`(^|\s)x\s`). Und wer einen Schluessel repariert, rechnet ueber die ganze Liste nach, welche gespeicherten Schluessel sich aendern (hier: die Gattung behaelt ihre alte Form).
+- **25.12.2026 (v33.172)** 26 ungepruefte Buch-Eintraege (Geissblatt, Liguster, Schneebeere) galten als geprueft, weil die Erkennung an EINEM Vorlagensatz hing und sie einen zweiten trugen.
+  Regel: wer Platzhalter an einem Text erkennt, zaehlt danach, was sonst noch leer und ohne diesen Text ist.
