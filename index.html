@@ -6102,6 +6102,11 @@ window.gsArtenKorrigieren();
    Bildschirmhöhe: Die Liste und „Abbrechen“ haben auch bei 320 × 568 darunter Platz (v33.113). */
 .gs-scanfoto{position:relative;width:100%;height:var(--sr2-foto-h);overflow:hidden;background:var(--surface2);}
 .gs-scanfoto img{width:100%;height:100%;object-fit:cover;display:block;}
+/* Der Rahmen um den Ausschnitt, den die KI vergrössert bekommt. Bis v33.169 sassen hier vier Ringe, die nichts bedeuteten. */
+.gs-scannah{position:absolute;box-sizing:border-box;border:2px solid #fff;border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 4px 18px rgba(0,0,0,.3);opacity:0;transform:scale(1.12);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.3,1);pointer-events:none;}
+.gs-scannah.da{opacity:1;transform:none;}
+.gs-scannah i{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(12,24,14,.82);color:#fff;font-style:normal;font-size:var(--fs-xs);font-weight:800;line-height:1.5;white-space:nowrap;}
+@media (prefers-reduced-motion: reduce){ .gs-scannah{transition:none;} }
 /* v32.08: der CSS-Streifen ist raus. Er lag ueber der Pflanze, ohne sie zu
    kennen. Jetzt zeichnet eine Leinwand die aus dem Foto GERECHNETEN Kanten —
    Blattraender, Blattadern, Stiel — und der Balken laesst sie aufleuchten. */
@@ -37008,8 +37013,8 @@ async function gsScanDatei(file){
   // ein 12MP-Foto roh an die Vision-API ist der zweitgrößte Latenz-Treiber. Fallback: roher FileReader.
   try {
     if (typeof gsCompressImage === 'function') {
-      var c = await gsCompressImage(file, { maxDim: 1280, quality: 0.8 });
-      if (c && c.b64) { await analyzeImage(c.b64, c.mt || 'image/jpeg', '', null, { exif: _exif }); return; }
+      var c = await gsCompressImage(file, { maxDim: 1280, quality: 0.8, nah: true });
+      if (c && c.b64) { await analyzeImage(c.b64, c.mt || 'image/jpeg', '', null, { exif: _exif, nah: c.nah }); return; }
     }
   } catch(_){}
   const reader = new FileReader();
@@ -37022,10 +37027,43 @@ async function gsScanDatei(file){
 }
 
 
+// ── v33.169 · Nahaufnahme ─────────────────────────────────────────────────────────────────────────────────
+// Das ganze Foto geht mit höchstens 1280 px an die KI. Ein Telefonfoto hat dreimal so viele Bildpunkte je Seite; Blattrand, Haare, Poren und Lamellen
+// verschwinden beim Verkleinern. Darum geht EIN Ausschnitt desselben Fotos in (fast) voller Auflösung mit: dort, wo am meisten Kanten sitzen, zur Mitte hin
+// gewichtet. `null`, wenn er nichts bringt: Das Foto ist kaum grösser als 1280 px, der Ausschnitt ist unscharf oder es gibt keine Kanten.
+var GS_AUSSCHNITT_ANTEIL = 0.34;       // Seite des Ausschnitts, gemessen an der längeren Seite des Fotos
+var GS_AUSSCHNITT_MAX_PX = 1024;       // so gross geht er höchstens hinaus (rund 1'400 Token)
+var GS_AUSSCHNITT_GEWINN_MIN = 1.4;    // darunter zeigt er kaum mehr als das ganze Foto
+function _gsNahaufnahme(quelle, B, H, klein) {
+  try {
+    var lang = Math.max(B, H), seite = Math.round(Math.min(B, H, 1280, Math.max(480, lang * GS_AUSSCHNITT_ANTEIL)));
+    var px = Math.min(seite, GS_AUSSCHNITT_MAX_PX), gewinn = (px / seite) * Math.max(1, lang / 1280);
+    if (!(gewinn >= GS_AUSSCHNITT_GEWINN_MIN)) return null;
+    var kanten = _gsScanKanten(klein || quelle, 160);
+    if (!kanten) return null;
+    var b = seite / B, h = seite / H, best = null;
+    for (var iy = 0; iy <= 8; iy++) for (var ix = 0; ix <= 8; ix++) {
+      var x = (1 - b) * ix / 8, y = (1 - h) * iy / 8, summe = 0;
+      for (var k = 0; k < kanten.length; k += 3) if (kanten[k] >= x && kanten[k] <= x + b && kanten[k + 1] >= y && kanten[k + 1] <= y + h) summe += kanten[k + 2];
+      summe *= 1 - 0.7 * Math.hypot(x + b / 2 - 0.5, y + h / 2 - 0.5);
+      if (!best || summe > best.summe) best = { summe: summe, x: x, y: y };
+    }
+    if (!best.summe) return null;
+    var c = document.createElement('canvas'); c.width = c.height = px;
+    c.getContext('2d').drawImage(quelle, Math.round(best.x * B), Math.round(best.y * H), seite, seite, 0, 0, px, px);
+    var q = gsBildQualitaet(c);
+    if (!q.messbar || q.blur < 25) return null;      // dieselbe Schwelle wie „unscharf" in gsBildQualitaet
+    var d = c.toDataURL('image/jpeg', 0.85).split(',')[1];
+    return d ? { b64: d, mt: 'image/jpeg', x: best.x, y: best.y, b: b, h: h, gewinn: Math.round(gewinn * 10) / 10 } : null;
+  } catch (_) { return null; }
+}
+// Bei schwachem Empfang oder Datensparen geht nur das ganze Foto hinaus: Der Ausschnitt ist noch einmal rund halb so gross.
+function _gsNetzSparsam() { var n = navigator.connection; return !!(n && (n.saveData || /^(slow-2g|2g|3g)$/.test(n.effectiveType || ''))); }
+
 // Shutter: Foto schiessen + sofort scannen mit visueller Animation
 // v23.60: Sicherstellen, dass das Video-Element echte Frames liefert BEVOR wir capturen.
 // Behebt: „Scan lieferte Ergebnis erst beim 2. Seiten-Besuch" (erster Frame noch leer).
-function _gsGrabFrame(){
+function _gsGrabFrame(mit){                 // `mit.nah`: die Nahaufnahme aus demselben Bild
   const video = document.getElementById('video');
   if (!video || !video.srcObject) return null;
   // Waehrend eine Kamera OEFFNET (Start, Objektiv- oder Seitenwechsel), steht im <video> hoechstens noch das
@@ -37058,6 +37096,7 @@ function _gsGrabFrame(){
   var dataUrl;
   try { dataUrl = canvas.toDataURL('image/jpeg', .8); } catch(e){ return null; }
   if (!dataUrl || dataUrl.length < 100) return null;
+  if (mit) mit.nah = _gsNahaufnahme(video, _vw, _vh, canvas);
   return dataUrl.split(',')[1];
 }
 
@@ -37441,7 +37480,7 @@ async function shutterAndScan(){
   }
 
   // v23.83: Single-Shot — User entscheidet selbst wann Multi-Shot
-  var b64 = _gsGrabFrame();
+  var mit = {}, b64 = _gsGrabFrame(mit);
   if (!b64){
     try { if (typeof showProfileToast === 'function') showProfileToast('📷 Aufnahme fehlgeschlagen — bitte nochmal tippen.'); } catch(_){}
     return;
@@ -37457,7 +37496,7 @@ async function shutterAndScan(){
   if (q && typeof q.quality === 'number') {
     hint = 'Bildqualität: ' + q.quality + '/100' + (q.warnings.length?' ('+q.warnings.join(', ')+')':'');
   }
-  await analyzeImage(b64, 'image/jpeg', hint, null);
+  await analyzeImage(b64, 'image/jpeg', hint, null, { nah: mit.nah });
 }
 
 // Multi-Shot: nimmt ein zusätzliches Foto auf und speichert es in der Queue
@@ -37981,30 +38020,7 @@ function _gsScanStruktur(img, N) {
       }
     }
 
-    // ── Fokuszonen: wo sitzt die meiste Information? ─────────────────────
-    // Ein grobes Raster über die Kantendichte. Die dichtesten Zellen sind
-    // Blattspitzen, Aderkreuzungen, der Stielansatz — dort rastet der
-    // Scanner ein. Gerechnet, nicht gesetzt.
-    var F = 10, dichte = new Float32Array(F * F);
-    for (var p2 = 0; p2 < m; p2++) {
-      var fx = Math.min(F - 1, Math.floor(px[p2] * F)), fy = Math.min(F - 1, Math.floor(py[p2] * F));
-      dichte[fy * F + fx] += ps[p2];
-    }
-    var rang = [];
-    for (var c = 0; c < F * F; c++) if (dichte[c] > 0) rang.push([dichte[c], c]);
-    rang.sort(function (u, v) { return v[0] - u[0]; });
-    var fokus = [], genommen = [];
-    for (var rI = 0; rI < rang.length && fokus.length < 4; rI++) {
-      var zc = rang[rI][1], zx = (zc % F + 0.5) / F, zy = (Math.floor(zc / F) + 0.5) / F;
-      // Nicht zwei Ringe nebeneinander — sonst wirkt es wie ein Fehler.
-      var zuNah = genommen.some(function (g) {
-        return Math.abs(g[0] - zx) < 1.6 / F && Math.abs(g[1] - zy) < 1.6 / F;
-      });
-      if (zuNah) continue;
-      genommen.push([zx, zy]);
-      fokus.push({ x: zx, y: zy, staerke: rang[rI][0] / (rang[0][0] || 1) });
-    }
-    return { px: px, py: py, ps: ps, kanten: kanten, fokus: fokus, n: m };
+    return { px: px, py: py, ps: ps, kanten: kanten, n: m };
   } catch (_) { return null; }
 }
 window._gsScanStruktur = _gsScanStruktur;
@@ -38031,7 +38047,13 @@ window._gsScanStruktur = _gsScanStruktur;
 //
 // Die Phase wird von aussen gesetzt (`gsScanPhase`), aus dem echten Ablauf
 // heraus. Kein Timer erfindet einen Fortschritt.
-function _gsScanAnimation(host) {
+// Wo ein Punkt des Fotos (0..1) auf dem Bildschirm liegt: Das Foto füllt seinen Kasten (object-fit:cover), was übersteht, ist abgeschnitten. Das Netz lag bis
+// v33.169 auf dem GANZEN Foto und passte nur bei quadratischen Bildern auf die Blätter.
+function _gsAbbildung(img, W, H) {
+  var iw = img.naturalWidth || W, ih = img.naturalHeight || H, m = Math.max(W / iw, H / ih);
+  return { x: function (f) { return f * iw * m + (W - iw * m) / 2; }, y: function (f) { return f * ih * m + (H - ih * m) / 2; } };
+}
+function _gsScanAnimation(host, nah) {
   var stop = false, raf = null;
   window._gsScanPhase = 'tasten';
   window._gsScanPhaseSeit = performance.now();
@@ -38052,9 +38074,16 @@ function _gsScanAnimation(host) {
       if (!g) return;
       g.scale(dpr, dpr);
 
+      var ab = _gsAbbildung(img, W, H), rahmen = host.querySelector('.gs-scannah');
+      if (rahmen && nah) {
+        // im sichtbaren Teil des Fotos, mit 6 px Rand
+        var li = Math.max(6, ab.x(nah.x)), ob = Math.max(6, ab.y(nah.y)), re = Math.min(W - 6, ab.x(nah.x + nah.b)), un = Math.min(H - 6, ab.y(nah.y + nah.h));
+        if (re - li > 40 && un - ob > 40) { rahmen.style.cssText = 'left:' + li + 'px;top:' + ob + 'px;width:' + (re - li) + 'px;height:' + (un - ob) + 'px'; rahmen.classList.add('da'); }
+      }
       // Ohne Struktur (einfarbige Fläche, Fehler beim Lesen) wird NICHTS
       // gezeichnet. Ein Netz aus dem Nichts wäre eine Behauptung.
       if (!S) return;
+      for (var i0 = 0; i0 < S.n; i0++) { S.px[i0] = ab.x(S.px[i0]) / W; S.py[i0] = ab.y(S.py[i0]) / H; }
 
       if (ruhig) {
         // Wer Bewegung abgestellt hat, bekommt das Netz einmal ruhig gezeichnet.
@@ -38115,28 +38144,6 @@ function _gsScanAnimation(host) {
             if (S.px[i3] === undefined) continue;
             g.fillRect(S.px[i3] * W - 0.8, S.py[i3] * H - 0.8, 1.6, 1.6);
           }
-          // Die Fokusringe rasten NACHEINANDER ein — alle 900 ms einer mehr.
-          for (var f2 = 0; f2 < S.fokus.length; f2++) {
-            var an = seit - 500 - f2 * 900;
-            if (an < 0) continue;
-            var fz = S.fokus[f2];
-            var wachs = Math.min(1, an / 420);
-            var rad = (10 + 22 * fz.staerke) * (0.35 + 0.65 * wachs);
-            g.strokeStyle = 'rgba(210,255,215,' + (0.85 * wachs).toFixed(3) + ')';
-            g.lineWidth = 1.6;
-            g.beginPath(); g.arc(fz.x * W, fz.y * H, rad, 0, Math.PI * 2); g.stroke();
-            // Ecken-Winkel, wie ein Sucher, der zupackt
-            var ec = rad * 0.62;
-            g.lineWidth = 2;
-            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (v) {
-              g.beginPath();
-              g.moveTo(fz.x * W + v[0] * ec, fz.y * H + v[1] * ec - v[1] * 5);
-              g.lineTo(fz.x * W + v[0] * ec, fz.y * H + v[1] * ec);
-              g.lineTo(fz.x * W + v[0] * ec - v[0] * 5, fz.y * H + v[1] * ec);
-              g.stroke();
-            });
-          }
-
         } else {
           // treffer: alles zieht sich zusammen und verglimmt.
           var w2 = Math.min(1, seit / 620), rest = 1 - w2;
@@ -38470,6 +38477,8 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
     } catch (_) {}
   }
   var shotCount = 1 + (Array.isArray(extraImages) ? extraImages.length : 0);
+  // v33.169: der Ausschnitt zählt nicht als Foto (shotCount, Prüfung S5, „Zweites Foto"). Wer mehrere Fotos gemacht hat, hat die Einzelheiten schon.
+  var _nah = (shotCount === 1 && opts.nah && !_gsNetzSparsam()) ? opts.nah : null;
   // ── v31.99: das eigene Foto bleibt stehen ────────────────────────────
   //
   // Fernando: „waehrend der Diagnose soll das Foto gezeigt werden und wie
@@ -38493,6 +38502,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
       ? '<div class="gs-scanfoto" id="gs-scanfoto">' +
           '<img src="' + _vorschau + '" alt="Das Foto, das gerade bestimmt wird">' +
           '<canvas class="gs-scangitter" aria-hidden="true"></canvas>' +
+          (_nah ? '<span class="gs-scannah" aria-hidden="true"><i>' + escHtml(_gsSatz('Nahaufnahme')) + '</i></span>' : '') +
           (shotCount > 1 ? '<span class="gs-scanzahl">' + escHtml(_gsSatz('{1} Fotos', shotCount)) + '</span>' : '') +
         '</div>'
       : '<div class="spin">🔍</div>') +
@@ -38503,7 +38513,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
   // Die Animation starten, sobald das Bild da ist. Der Rueckgabewert haelt sie an.
   try {
     var _host = document.getElementById('gs-scanfoto');
-    if (_host && typeof _gsScanAnimation === 'function') window._gsScanAniStop = _gsScanAnimation(_host);
+    if (_host && typeof _gsScanAnimation === 'function') window._gsScanAniStop = _gsScanAnimation(_host, _nah);
   } catch (_) {}
   // Scanner 4: ab jetzt lässt sich dieser Scan abbrechen. `stopp` hält Zähler und Animation an;
   // `kiGefragt` sagt dem Abbrechen, ob das Foto schon zur KI unterwegs war.
@@ -38576,6 +38586,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
     (shotCount > 1
       ? 'Du erhältst ' + shotCount + ' Fotos der GLEICHEN Art (verschiedene Blickwinkel: Habitus, Blatt, Blüte, Rinde, Standort). Kombiniere die Informationen für deutlich höhere Genauigkeit.\n\n'
       : 'Bestimme die abgebildete Art autonom.\n\n') +
+    (_nah ? 'Foto 2 ist ein vergrösserter Ausschnitt aus Foto 1: dieselbe Aufnahme, kein zweites Foto. Nutze ihn für Blattrand, Behaarung, Adern, Poren oder Lamellen. Die App hat ihn gewählt, er kann danebenliegen; im Zweifel gilt Foto 1.\n\n' : '') +
     (ctxLines ? '📋 KONTEXT (nutze aktiv für Verbreitung + Phänologie):\n' + ctxLines + '\n\n' : '') +
     qualityHint +
     'Liefere jetzt deine Bestimmung AUSSCHLIESSLICH als EIN JSON-Objekt gemäss dem im System vorgegebenen Format (kein Text davor/danach, keine Markdown-Fences).';
@@ -38591,7 +38602,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
     // v32.11: ab hier baut sich das Netz auf — der lange Schritt beginnt.
     gsScanPhase('netz');
     scanWarten('ki');
-    const text = await callVisionAI(b64, mt, prompt, extraImages, { systemPrompt: SCAN_SYSTEM_PROMPT, quotaFeature: 'scan', maxTokens: 900 }); // v30.47: Scan-JSON braucht ~400-600 Tok → 900 reicht, kürzere Generierung
+    const text = await callVisionAI(b64, mt, prompt, _nah ? [{ b64: _nah.b64, mt: _nah.mt, label: 'Ausschnitt aus Foto 1, vergrössert' }] : extraImages, { systemPrompt: SCAN_SYSTEM_PROMPT, quotaFeature: 'scan', maxTokens: 900 }); // v30.47: Scan-JSON braucht ~400-600 Tok → 900 reicht, kürzere Generierung
     var _kiSek = Math.max(1, Math.round((Date.now() - _kiStart) / 1000));
     // Scanner 4 + §3.6: abgebrochen, von einem neuen Scan ersetzt oder eine andere Person —
     // dann wird nichts gezeichnet und nichts gespeichert (Verlauf, Cloud, „Zu meinen Pflanzen").
@@ -74594,7 +74605,7 @@ window.gsCompressImage = window.gsCompressImage || async function(file, opts) {
               .then(resolve).catch(function(){ resolve({b64: b64, mt: 'image/jpeg', sizeKB: Math.round(sizeBytes/1024)}); });
           }, 'image/jpeg', quality*0.85);
         } else {
-          resolve({b64: b64, mt: 'image/jpeg', sizeKB: Math.round(sizeBytes/1024)});
+          resolve({b64: b64, mt: 'image/jpeg', sizeKB: Math.round(sizeBytes/1024), nah: opts.nah ? _gsNahaufnahme(img, img.width, img.height, cv) : null});
         }
       };
       img.onerror = reject;

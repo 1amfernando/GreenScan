@@ -318,6 +318,49 @@ const FAELLE = [
     },
   },
   {
+    name: 'NA1 · Nahaufnahme · ein grosses Foto geht mit einem scharfen Ausschnitt an die KI, als Ausschnitt benannt und nicht als zweites Foto gezählt — kleine, unscharfe, mehrere Fotos und schwacher Empfang ohne',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { ai: window.callVisionAI, pc: window.gsScanPersistToCloud, cfg: window.getApiConfig, cam: window.stopCamera, init: window.initScanner, hi: window.gsAddToScanHistory };
+      const netz = Object.getOwnPropertyDescriptor(navigator, 'connection');
+      // ein gezacktes Blatt, links oben im Bild: Dort muss der Ausschnitt sitzen
+      const foto = (B, H, unscharf) => { const c = document.createElement('canvas'); c.width = B; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#c9d9b4'; g.fillRect(0, 0, B, H); if (unscharf) g.filter = 'blur(' + unscharf + 'px)';
+        g.translate(B * 0.36, H * 0.4); g.fillStyle = '#2f6b34'; g.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 60 * Math.PI, z = i % 2 ? 1 : 0.94; g.lineTo(Math.cos(a) * B * 0.17 * z, Math.sin(a) * H * 0.15 * z); } g.fill();
+        g.strokeStyle = '#a9d08a'; g.lineWidth = B * 0.003; g.beginPath(); for (let i = -8; i < 9; i++) { g.moveTo(i * B * 0.018, 0); g.lineTo(i * B * 0.018 + B * 0.02, H * 0.1); g.moveTo(i * B * 0.018, 0); g.lineTo(i * B * 0.018 + B * 0.02, -H * 0.1); } g.stroke(); return c; };
+      const datei = (c) => new Promise((r) => c.toBlob((b) => r(new File([b], 'x.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.9));
+      const masse = (b64) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth + '×' + i.naturalHeight); i.src = 'data:image/jpeg;base64,' + b64; });
+      const rufe = []; let ruf = null;
+      const scan = async (was) => { ruf = null; await Promise.race([was(), warte(6000)]); rufe.push(ruf); return ruf; };
+      try {
+        window.getApiConfig = () => ({ key: 'k' }); window.stopCamera = () => {}; window.initScanner = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true);
+        window.callVisionAI = async (b, m, p, ex) => { ruf = { foto: await masse(b), mehr: (ex || []).map((x) => x), prompt: p }; return JSON.stringify({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); };
+        switchTab('scanner'); await warte(200);
+        const gross = await scan(async () => gsScanDatei(await datei(foto(4000, 3000))));
+        if (!gross) return { ok: false, warum: 'die KI wurde nie gefragt — der Fall misst nichts' };
+        if (gross.foto !== '1280×960') f.push('das ganze Foto geht als ' + gross.foto + ' hinaus statt 1280×960');
+        if (gross.mehr.length !== 1) f.push(gross.mehr.length + ' weitere Bilder statt des einen Ausschnitts');
+        else { const m = await masse(gross.mehr[0].b64); if (m !== '1024×1024') f.push('Ausschnitt ' + m); if (!/Ausschnitt aus Foto 1/.test(gross.mehr[0].label || '')) f.push('der Ausschnitt heisst „' + gross.mehr[0].label + '“'); }
+        if (!/Ausschnitt aus Foto 1: dieselbe Aufnahme, kein zweites Foto/.test(gross.prompt)) f.push('der Auftrag sagt nicht, dass es kein zweites Foto ist');
+        if (_lastScanResult._shotCount !== 1 || window._gsLastScanBilder.length !== 1) f.push('der Ausschnitt zählt als Foto (' + _lastScanResult._shotCount + '/' + window._gsLastScanBilder.length + ')');
+        const c4 = foto(4000, 3000), n = _gsNahaufnahme(c4, 4000, 3000);
+        if (!n || !(n.x < 0.36 && n.x + n.b > 0.36 && n.y < 0.4 && n.y + n.h > 0.4)) f.push('der Ausschnitt sitzt neben dem Blatt: ' + JSON.stringify(n && [n.x, n.y, n.b, n.h].map((x) => +x.toFixed(2))));
+        const ohne = async (was, wie) => { const r = await scan(wie); if (!r) f.push(was + ': kein Aufruf'); else if (r.mehr.some((x) => /Ausschnitt/.test(x.label || '')) || /Ausschnitt/.test(r.prompt)) f.push(was + ': trotzdem ein Ausschnitt'); return r; };
+        await ohne('Foto 1280×960', async () => gsScanDatei(await datei(foto(1280, 960))));
+        if (_gsNahaufnahme(foto(3000, 2250, 60), 3000, 2250)) f.push('unscharfes Foto: trotzdem ein Ausschnitt');
+        const k = foto(640, 480).toDataURL('image/jpeg', 0.9).split(',')[1];
+        const zwei = await ohne('zwei Fotos', async () => analyzeImage(k, 'image/jpeg', '', [{ b64: k, mt: 'image/jpeg', label: 'Blatt' }], { trotzdem: true, nah: n }));
+        if (zwei && zwei.mehr.length !== 1) f.push('zwei Fotos: ' + (1 + zwei.mehr.length) + ' Bilder gehen hinaus');
+        Object.defineProperty(navigator, 'connection', { configurable: true, get: () => ({ effectiveType: '3g', saveData: false }) });
+        await ohne('schwacher Empfang', async () => analyzeImage(k, 'image/jpeg', '', null, { trotzdem: true, nah: n }));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '4000×3000 → 1280×960 und Ausschnitt 1024×1024 (' + n.gewinn + '× feiner), auf dem Blatt · zählt nicht als Foto · klein, unscharf, zwei Fotos, 3G: ohne' };
+      } finally {
+        if (netz) Object.defineProperty(navigator, 'connection', netz); else { try { delete navigator.connection; } catch (_) {} }
+        window.callVisionAI = e.ai; window.gsScanPersistToCloud = e.pc; window.getApiConfig = e.cfg; window.stopCamera = e.cam; window.initScanner = e.init; window.gsAddToScanHistory = e.hi;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'EXIF · S3 beurteilt nach dem Monat des FOTOS, nicht nach heute',
     lauf: () => {
       // Herbstzeitlose: Saison Aug–Okt. Im Juli aufgenommen → Widerspruch.
@@ -1882,7 +1925,7 @@ const FAELLE = [
   },
   // ── v32.11 · Netz, Fokuszonen, Phasen, Enthüllung ────────────────────
   {
-    name: 'Netz · Linien und Fokuszonen kommen aus dem echten Bild',
+    name: 'Netz · Linien kommen aus dem echten Bild und liegen auf dem Blatt, auch wenn das Foto beschnitten gezeigt wird',
     lauf: async () => {
       const mach = zeichne => new Promise(res => {
         const c = document.createElement('canvas'); c.width = 260; c.height = 260;
@@ -1920,17 +1963,13 @@ const FAELLE = [
         if (Math.sqrt(dx * dx + dy * dy) > 0.056) lang++;
       }
       if (lang) return { ok: false, warum: lang + ' Linien länger als die Nachbarschaft — das Netz würde quer durchs Bild gehen' };
-      if (!S.fokus.length) return { ok: false, warum: 'keine Fokuszone berechnet' };
-      if (S.fokus.length > 4) return { ok: false, warum: S.fokus.length + ' Fokuszonen — zu viele, das wirkt wie ein Fehler' };
-      // Die Fokuszonen müssen dort liegen, wo das Blatt ist, nicht am Rand.
-      const drin = S.fokus.filter(f => f.x > 0.12 && f.x < 0.88 && f.y > 0.12 && f.y < 0.95).length;
-      if (drin !== S.fokus.length) return { ok: false, warum: 'Fokuszonen liegen am Bildrand statt auf der Pflanze' };
-      // Und sie dürfen nicht aufeinander liegen.
-      for (let i = 0; i < S.fokus.length; i++) for (let j = i + 1; j < S.fokus.length; j++) {
-        if (Math.abs(S.fokus[i].x - S.fokus[j].x) < 0.1 && Math.abs(S.fokus[i].y - S.fokus[j].y) < 0.1)
-          return { ok: false, warum: 'zwei Fokusringe liegen übereinander' };
-      }
-      return { ok: true, info: S.n + ' Knoten · ' + (S.kanten.length / 2) + ' Linien · ' + S.fokus.length + ' Fokuszonen · leere Fläche: nichts' };
+      // Ein hochkantes Foto in einem breiten Kasten (object-fit:cover): die Mitte bleibt die Mitte, oben und unten ist abgeschnitten.
+      const hoch = document.createElement('img'); Object.defineProperty(hoch, 'naturalWidth', { value: 300 }); Object.defineProperty(hoch, 'naturalHeight', { value: 400 });
+      const ab = _gsAbbildung(hoch, 400, 200), rund = (x) => Math.round(x);
+      const soll = [[ab.x(0.5), 200], [ab.y(0.5), 100], [ab.x(0), 0], [ab.x(1), 400], [ab.y(0), -167], [ab.y(1), 367]];
+      const falsch = soll.filter(([a, b]) => rund(a) !== b);
+      if (falsch.length) return { ok: false, warum: 'das Netz sitzt nicht auf dem Foto: ' + JSON.stringify(falsch.map(([a, b]) => [rund(a), b])) };
+      return { ok: true, info: S.n + ' Knoten · ' + (S.kanten.length / 2) + ' Linien · leere Fläche: nichts · 300×400 in 400×200 richtig abgebildet' };
     },
   },
   {

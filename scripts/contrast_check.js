@@ -447,6 +447,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
         res.style.display = 'block';
         res.innerHTML = '<div class="analyzing gs-scanview">' +
           '<div class="gs-scanfoto" id="gs-scanfoto"><canvas class="gs-scangitter"></canvas>' +
+          '<span class="gs-scannah da" style="left:100px;top:60px;width:130px;height:130px"><i>Nahaufnahme</i></span>' +
           '<span class="gs-scanzahl">2 Fotos</span></div>' +
           _gsSchritteHtml() + '<button type="button" class="gs-scan-abbruch">✕ Abbrechen</button>' +
           '</div>';
