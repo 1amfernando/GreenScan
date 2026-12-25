@@ -5182,6 +5182,45 @@ const FAELLE = [
     },
   },
   {
+    // brett 4eb24dcb. HS9 fragt die Rückrichtung am Saison-Tipp. „Saison bei dir" (der Block in „Meine Funde" und Linas Zeile) fragte sie nicht: Wer den Blauen Eisenhut (Stufe 5) für eine
+    // Glockenblume hielt und so gespeichert hat, las im Juli „✅ sammelbar". Gemessen an beiden Anzeigen mit einem Fund auf der Karte: zuerst die echte Liste, dann eine erfundene Art, die ohne
+    // Giftpflanze „sammelbar" heissen muss. Ein Gemüse steht im Beet und behält die Marke. Stufe 2, ein Pilz und eine Vorlage der App sind kein Nein.
+    name: 'HS10 · „Saison bei dir" in beide Richtungen: Nennt eine Giftpflanze die Art als Doppelgänger, heisst dein Fund weder in „Meine Funde" noch bei Lina „sammelbar" — ein Gemüse aus dem Beet schon',
+    lauf: () => {
+      const f = [], n0 = DB.length, eM = Date.prototype.getMonth, spiegel = localStorage.getItem('greenscan_markers'), geladen = window._gsFundeGeladen, lang = window.gsI18n && gsI18n.getLang();
+      const mit = (arten, tun) => { arten.forEach((e) => DB.push(e)); _gsArtenListeNeu(); try { return tun(); } finally { DB.length = n0; _gsArtenListeNeu(); } };
+      // was die Person liest: der Block (jetzt oder „Später") und Linas Zeile, im Monat m; „ja" heisst sammelbar, „nein" etwas anderes, „fehlt" steht nicht da
+      const liest = (name, m) => {
+        const fund = [{ id: 'HS10F', name, cat: 'pflanze' }], sagt = (text, ja) => text.indexOf(name) < 0 ? 'fehlt' : ja.test(text) ? 'ja' : 'nein';
+        Date.prototype.getMonth = function () { return m; };
+        try {
+          localStorage.setItem('greenscan_markers', JSON.stringify(fund)); window._gsFundeGeladen = null;
+          const d = document.createElement('div'); d.innerHTML = _gsMyFindsSaisonHtml(fund);
+          return sagt(d.textContent, /✅/) + '/' + sagt(_gsLinaSaisonZeile('Was wächst gerade bei dir?'), /\(sammelbar/);
+        } finally { Date.prototype.getMonth = eM; }
+      };
+      const X = (o) => Object.assign({ id: 'HS10X', name: 'Probeblume', lat: 'Probatum edule', cat: 'wildpflanze', tox: 0, edible: true, season: 'Mai–Aug', habitat: 'Wiesen, Wegränder', uses: 'Blätter als Salat', desc: 'Eine erfundene Art für den Prüfstand, mit hellen Blüten.', lookalike: '', warning: '' }, o);
+      const Y = (o) => Object.assign({ id: 'HS10Y', name: 'Falsche Scheindolde', lat: 'Venenum fictum', cat: 'wildpflanze', tox: 3, edible: false, season: 'Mai–Jul', habitat: 'Moore', uses: '', desc: 'Erfunden und giftig.', lookalike: 'Probeblumen (anderer Geruch)', warning: 'Giftig!' }, o);
+      const erwarte = (wie, name, m, soll, arten) => { const ist = arten ? mit(arten, () => liest(name, m)) : liest(name, m); if (ist !== soll) f.push(wie + ': „' + name + '" im Monat ' + (m + 1) + ' heisst ' + ist + ' (Meine Funde/Lina), erwartet ' + soll); return ist; };
+      try {
+        if (lang && lang !== 'de') return { ok: false, warum: 'die App läuft nicht auf Deutsch — der Fall liest deutsche Wörter' };
+        // 1 · ohne Giftpflanze: sammelbar, jetzt (Juli) und unter „Später" (Februar) — sonst misst der Rest nichts
+        if (mit([X()], () => liest('Probeblume', 6) + ' ' + liest('Probeblume', 1)) !== 'ja/ja ja/ja') return { ok: false, warum: 'die erfundene Art heisst ohne Giftpflanze nicht „sammelbar" — der Fall misst nichts' };
+        // 2 · genannt: nein, in jeder Form, jetzt und später
+        for (const [wie, arten] of [['in der Mehrzahl genannt', [X(), Y()]], ['im Warnsatz genannt', [X(), Y({ lookalike: '', warning: 'Stark giftig! Verwechslung mit Probeblume möglich.' })]], ['lateinisch genannt', [X(), Y({ lookalike: 'Probatum edule' })]],
+          ['ein Name, der auch ein Gemüse ist', [X(), X({ id: 'HS10X2', cat: 'gemuese', habitat: 'Garten' }), Y()]], ['ein Zierstrauch aus dem Garten', [X({ cat: 'baum', habitat: 'Gärten, Parks' }), Y()]]]) { erwarte(wie, 'Probeblume', 6, 'nein/nein', arten); erwarte(wie + ', später', 'Probeblume', 1, 'nein/nein', arten); }
+        // 3 · die Gegenrichtung: kein Nein
+        for (const [wie, arten] of [['Stufe 2', [X(), Y({ tox: 2 })]], ['ein Pilz', [X(), Y({ cat: 'pilz' })]], ['eine Vorlage der App', [X(), Y({ _lookalike_tpl: true })]], ['nur im Satz ohne Verwechslung', [X(), Y({ lookalike: '', warning: 'Giftig, wächst neben der Probeblume.' })]]]) erwarte(wie + ' nennt sie', 'Probeblume', 6, 'ja/ja', arten);
+        // 4 · ein Gemüse behält die Marke, auch wenn dieselbe Art unter einem anderen Namen wild wächst: der eine Name ja, der andere nein
+        const beet = [X({ cat: 'gemuese', habitat: 'Gemüsegarten' }), X({ id: 'HS10X3', name: 'Ackerprobe' }), Y({ lookalike: 'Ackerprobe, Probeblume' })];
+        erwarte('Gemüse', 'Probeblume', 6, 'ja/ja', beet); erwarte('dieselbe Art, wild', 'Ackerprobe', 6, 'nein/nein', beet);
+        // 5 · die echte Liste (gemessen 25.12.2026): fünf Arten verlieren die Marke, zwei Gemüse und zwei nicht genannte behalten sie
+        for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja']]) erwarte('echte Liste', name, m, soll);
+      } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; window._gsFundeGeladen = geladen; if (spiegel === null) localStorage.removeItem('greenscan_markers'); else localStorage.setItem('greenscan_markers', spiegel); }
+      return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · neun Funde aus der echten Liste' };
+    },
+  },
+  {
     // brett c819. „Jetzt sammeln" fragte nie, WO eine Art wächst. Gemessen am 24.12.2026 (v33.165, 366 Tage): im Januar an 16 von 31 Tagen
     // Yuzu, Pomelo oder Kumquat aus dem Wintergarten und an 15 Gemüse aus dem Beet, im Dezember und Januar nichts aus der Natur; im
     // Januar sechs Namen für 31 Tage. Seither sagt der Kopf, woher der Tipp kommt: „Jetzt sammeln" (wild), „Jetzt im Garten" (angebaut),

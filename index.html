@@ -68262,7 +68262,14 @@ function _gsSaisonMarke(e, spaeter, ohnePruefung) {
   // B1: die teure Doppelgänger-Prüfung (e.sammelbar) zuletzt; mit `ohnePruefung` heisst „nur sie könnte entscheiden" null
   var zeitOk = (spaeter || e.saisonJetzt) && (!e.fruchtArt || (spaeter ? e.ernteBekannt : e.ernteJetzt));
   if (ohnePruefung && zeitOk && e.kandidat !== false) return null;
-  if (zeitOk && e.kandidat !== false && e.sammelbar) return { k: 'sammelbar', text: _gsSatz('sammelbar'), kurz: _gsSatz('sammelbar'), lina: 'sammelbar', emoji: '✅', farbe: 'var(--c-success-d)' };
+  // brett 4eb24dcb: Nennt eine Giftpflanze die Art als Doppelgänger, ist sie nicht „sammelbar", wie bei „Jetzt sammeln" (_gsGiftNennt). Wer den
+  // Blauen Eisenhut für eine Glockenblume hielt und so gespeichert hat, las es hier. Ein Gemüse steht im Beet und behält die Marke
+  // (Schwarzwurzel, Chinakohl). Ob jemand die Pflanze eines Fundes selbst gesetzt hat, weiss die App nicht; sonst gilt die Vorsicht.
+  var genannt = function () {
+    var beet = (_gsFundArtStand().name[_gsRezNameNorm(e.name)] || [{}]).every(function (x) { return x.cat === 'gemuese'; });
+    return !beet && _gsGiftNennt({ name: e.name, lat: e.binom });
+  };
+  if (zeitOk && e.kandidat !== false && !genannt() && e.sammelbar) return { k: 'sammelbar', text: _gsSatz('sammelbar'), kurz: _gsSatz('sammelbar'), lina: 'sammelbar', emoji: '✅', farbe: 'var(--c-success-d)' };
   return { k: 'ansehen', text: _gsSatz('nur ansehen'), kurz: _gsSatz('nur ansehen'), lina: 'nicht zum Sammeln', emoji: '👀', farbe: 'var(--text2)' };
 }
 // brett 97d98e4e: bei einer Frage zu einem Tier sagt Linas Saison-Zeile nur, was WARNT — „für Menschen“, denn für Tiere führt die

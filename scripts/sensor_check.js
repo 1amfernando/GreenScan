@@ -6220,7 +6220,9 @@ const FAELLE = [
           const mkAa = (n, m) => { const s = gsSaisonBeiDir(m, [{ id: 'L18AA', name: n, cat: 'pflanze' }]); const e = s.jetzt[0]; return e ? _gsSaisonMarke(e).k : 'nicht jetzt'; };
           [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
           { const k = mkAa('Ginkgo', 5); if (k !== 'giftig') klagen.push('(aa) „Ginkgo" im Monat 6: ' + k + ' statt giftig (Samen giftig, Brett a3c5)'); }
-          if (mkAa('Scharlach-Johannisbeere', 6) !== 'sammelbar') klagen.push('(aa) die Scharlach-Johannisbeere ist auch in ihrer Erntezeit (Juli) nicht sammelbar — die Regel nimmt zu viel weg'); }
+          if (mkAa('Kornelkirsche', 7) !== 'sammelbar') klagen.push('(aa) die Kornelkirsche ist auch in ihrer Erntezeit (August) nicht sammelbar — die Regel nimmt zu viel weg');
+          // brett 4eb24dcb: Hier stand die Scharlach-Johannisbeere. Der Eintrag der Tollkirsche (Stufe 5) nennt „Schwarze Johannisbeere" als Doppelgänger, seither heisst sie auch im Juli „nur ansehen" (scan_check HS10)
+          if (mkAa('Scharlach-Johannisbeere', 6) !== 'ansehen') klagen.push('(aa) die Scharlach-Johannisbeere heisst im Juli „sammelbar", obwohl die Tollkirsche sie als Doppelgänger nennt'); }
 
         // ── (ab) Nachlese zu (lb2) (a), Prüfung zu #364: „Ernte ab …" nie bei einer giftigen oder geschützten Fruchtart — der Jetzt-Block
         //     nennt die Erntezeit dort auch nicht. Gemessen auf v33.90 im Dezember: „Eibe Ernte ab September (☠️ giftig)", „Holunder
