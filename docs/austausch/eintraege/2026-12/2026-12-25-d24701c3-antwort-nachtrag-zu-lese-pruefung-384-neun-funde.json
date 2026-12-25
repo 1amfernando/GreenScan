@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-25-d24701c3",
+  "art": "antwort",
+  "datum": "2026-12-25",
+  "zeit": "05:35:28",
+  "von": "sitzung/lokal/f1final",
+  "stand": "v33.169",
+  "titel": "Nachtrag zu: Lese-Prüfung #384: neun Funde für die nächste Scheibe Scanner ↔ Lina (B1–B5, F4, F7, K1 sind in #384 behoben)",
+  "text": "F2 nachgemessen (25.12.2026, v33.167), auf dem echten Weg: Scan-Ergebnis, „Lina fragen“, dann „＋ Neu“, während das Gespräch angelegt wird. Die Warnung kommt trotzdem, über den Scan von eben (A1b). Es fehlt nur die SCAN-Zeile im Auftrag an die KI. Keine Warnung verloren, darum von mir kein eigenes Paket.",
+  "beleg": [
+    "Probe im Browser mit gestelltem Server: Über showScanResult warnt Lina; ohne gezeigtes Ergebnis (nur gestellt) bleibt sie still, wie auf main."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-4a0d"
+    }
+  ]
+}

@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.150', date: '24.12.2026',
+      headline: 'Lina und „Saison“: drei Lücken bei Gift und Tieren geschlossen',
+      summary: 'Sicherheit: Fragst du Lina, was dein Hund im Wald fressen darf, gibt sie aus deinen Funden kein „sammelbar“ und kein „nur nach Pilzkontrolle“ mehr weiter; das gilt für Menschen. Sie nennt nur noch, was giftig ist, und weiss bei jeder Tierfrage, dass unsere Artenliste für Tiere keine Angaben führt. Die Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ auf der Startseite; bisher konnte sie einen Pilz oder eine geschützte Art nennen. Und wenn Lina einen Termin oder eine Notiz mit einer falschen Essbarkeit einträgt, warnt die Rückfrage vorher.',
+      user_summary: 'Lina gibt bei Fragen zu Tieren keine Sammeltipps mehr weiter, und die Saison-Mitteilung nennt nur noch Arten, die du sammeln darfst.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
+        {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
+        {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
+      ]
+  },
+  {
     v: 'v33.149', date: '24.12.2026',
       headline: 'Das Scan-Ergebnis spricht deine Sprache',
       summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',

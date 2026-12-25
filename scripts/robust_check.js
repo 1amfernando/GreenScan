@@ -2866,7 +2866,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'Aufzeichnung · gemessen wird, was gegangen wurde (Gehen, Stehen, Rast, Wald, grobe Punkte), die Pause zählt nicht, das Feld über der Karte sagt es, swisstopo-Höhen landen an der richtigen Stelle (v33.176)',
+    name: 'Aufzeichnung · gemessen wird, was gegangen wurde (Gehen, Stehen, Rast, Wald, grobe Punkte), die Pause zählt nicht, das Feld über der Karte sagt es, swisstopo-Höhen landen an der richtigen Stelle (v33.171)',
     lauf: async () => {
       // Der Stand davor zählte je Punktepaar: 5,0 km Gehen ergaben 3,1 km, eine Stunde Stehen 1,3 km, ein ebener Weg 326 Höhenmeter.
       if (await __seite.evaluate(() => typeof L === 'undefined')) await __seite.addScriptTag({ path: path.resolve(__dirname, '..', 'assets', 'leaflet.js') });

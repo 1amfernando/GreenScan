@@ -1,6 +1,6 @@
 # Seitenplan — was jede Seite noch braucht
 
-Auftrag Fernando, 24.12.2026: „Mache für jede Seite einen Plan was es noch braucht.“ Stand v33.176.
+Auftrag Fernando, 24.12.2026: „Mache für jede Seite einen Plan was es noch braucht.“ Stand v33.171.
 **Gemessen** heisst: in der laufenden App gesehen. Der Rest ist im Code gelesen; wer einen Punkt nimmt, misst zuerst nach.
 Gesucht wird über den Funktionsnamen. Vor dem Bauen: `node scripts/austausch.mjs wer <Funktion>`.
 Aufwand: **k** unter 40 Zeilen · **m** eine eigene Scheibe · **F** braucht eine Entscheidung von Fernando.

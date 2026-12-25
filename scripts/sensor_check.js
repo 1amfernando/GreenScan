@@ -8224,9 +8224,10 @@ const FAELLE = [
         window.sbFetch = async (pfad, o) => {
           const get = !o || !o.method || o.method === 'GET', id = decodeURIComponent((/conversation_id=eq\.([^&]+)/.exec(pfad) || [])[1] || '');
           if (!netz) return { data: null, error: { message: 'Failed to fetch', status: 0 } };
+          // Gezählt wird nur, was ans GESPRÄCH geht: Abgleich, Sicherung und Einstellungen schreiben nach ihrer eigenen Uhr, auch in dieses Fenster (CI zu #480)
+          if (!get && /coach_(conversations|messages)/.test(pfad)) posts.push(o.method + ' ' + pfad.split('?')[0].split('/').pop() + ' ' + String(o.body || '').slice(0, 60));
           if (/coach_conversations/.test(pfad)) return { data: get ? [{ id: neuestes, title: 'T', updated_at: new Date(jetzt - 864e5).toISOString() }] : [{ id: 'neu24' }], error: null };
           if (/coach_messages/.test(pfad) && get) return { data: (G[id] || []).map(([role, content]) => ({ role, content })).reverse(), error: null };
-          if (!get) posts.push(String((o && o.body) || ''));
           return { data: [{}], error: null };
         };
         window.callAI = async (h, s) => { ki++; hist.push(h); sys.push(String(s)); return 'Gerne.'; };
@@ -8263,7 +8264,7 @@ const FAELLE = [
           const feld = document.getElementById('gs-lina-input');
           if (!feld || feld.value !== soll[1].frage) klagen.push('(c) das Feld trägt „' + (feld && feld.value) + '"');
           const sp = String(localStorage.getItem('gs_lina_verlauf') || '');
-          if (ki || posts.length || (window._gsLinaMsgs || []).length !== 4 || sp.indexOf('Im Topf') < 0 || /Mir fällt auf|frostempfindlich/.test(sp)) klagen.push('(c) der Block hat mehr getan: ' + JSON.stringify({ ki, posts: posts.length, msgs: (window._gsLinaMsgs || []).length, sp: sp.slice(0, 80) }));
+          if (ki || posts.length || (window._gsLinaMsgs || []).length !== 4 || sp.indexOf('Im Topf') < 0 || /Mir fällt auf|frostempfindlich/.test(sp)) klagen.push('(c) der Block hat mehr getan: ' + JSON.stringify({ ki, gesendet: posts, msgs: (window._gsLinaMsgs || []).length, sp: sp.slice(0, 80) }));
           // (d) mit der nächsten Nachricht geht er, schon während Lina denkt, und nichts davon geht an die KI
           let waehrend = null; const echt = window.callAI; window.callAI = async (h, s) => { waehrend = !!block(); return echt(h, s); };
           await gsLinaSend(); await warte(120); window.callAI = echt;

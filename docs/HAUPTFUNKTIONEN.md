@@ -152,6 +152,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Prüfung der Jahreszeit und auf der Karte. Bärlauch im Dezember bekam so „Passt zur Jahreszeit“ statt einer Warnung. Jetzt reisen die Angaben mit ihrem Foto.
 20. ✅ v33.166 (`scan_check` „Zweites Foto“, `sicherheit_check` „Abmelden · Scanner“) — **Nach „Zweites Foto“ ging das alte Foto unbemerkt mit dem nächsten mit**, drei Minuten
     lang und auch bei einer anderen Pflanze. Jetzt geht es nur mit, solange der Scanner es zeigt, und „Andere Art“ nimmt es heraus.
+21. ✅ v33.169 (`scan_check` EK1, EK2, NA1, SB9, `kamera_check`) — **Schlichter, und die Auswertung sieht mehr:** Auslöser in der Mitte, ein Hinweis, keine Ringe, Ecken und Linien ohne
+    Bedeutung. Dasselbe Foto steht in Analyse und Ergebnis an derselben Stelle. Auf der Karte kommt zuerst, was warnt (`GS_SR2_ORDNUNG`), unten stehen drei Tasten statt sieben Knöpfen. Der
+    Auslöser nimmt das schärfste von höchstens sechs Bildern, und die KI bekommt die Mitte des Fotos in voller Schärfe dazu.
+22. ✅ v33.169 (`scan_check` KA1–KA20) — **Kartei: jede Art, die du scannst, bekommt eine Karte mit deinem Foto:** „Mehr → Kartei und Scan-Verlauf“. Neu gelernte Arten behalten ihr Foto, auch wenn der
+    Verlauf den Scan vergisst. Nach dem Scan steht die Karte direkt im Ergebnis. Bilder von Wikipedia erscheinen nur noch, wenn sie wirklich diese Art zeigen.
 
 ## Offen — Lina
 
@@ -602,6 +607,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 20v11. ✅ v33.168 — „Klar, mache ich!“, und nichts ist eingetragen: Die App sagt es (Brett d726; `sensor_check` „Lina 35“) — **der Prompt verbietet Lina, „eingetragen“
     zu schreiben, geprüft hat es niemand.** Wer um einen Eintrag oder eine Erinnerung bittet und keine Karte bekommt, liest jetzt, dass noch nichts eingetragen ist. Jede
     offene Karte sagt: „Noch nichts geändert — erst dein Tipp speichert.“ Von 72 fremden Paaren erkennt die App 59; den Rest formuliert Lina zu frei. 59 Gegenproben rot.
+21. ✅ v33.169 (`nutzersicht_check` E26, `scan_check` UE1, UE2) — **Lina im ganzen Fenster, und „Was ist das?“ führt immer zur Kamera:** Dem Gespräch blieben auf 320×568 131 px (23 % des
+    Bildschirms); jetzt sind es 68 bis 80 %. Über einem offenen Ergebnis startete die Kamera nicht, von der Startseite nach 3,0 s; jetzt nach 0,3 bzw. 1,6 s. Gift- und Notfallkette unverändert.
 
 ## Offen — Suche
 
@@ -697,6 +704,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     (`warning`, `lookalike`) hält eine eigene Art neben einer gleichnamigen Community-Art — im Lader und in `_gsArtSchonDa`, EINE Regel
     (`_gsEigeneArtWarnt`). „giftig“ ohne Stufe steht oben im Detail („Giftig (Stufe unbekannt)“). „KI-Antwort“ liegt beim Sammler.
     7 Gegenproben, jede einzeln rot.
+16. ✅ v33.169 (`scan_check` AK1–AK4, VW1) — **Infokarte neu:** Warnungen zuerst und ganz, dann Skala, grosses Bild, Kennzahlen, Monatsleiste, Text; eine Haupttaste und kleine Tasten statt einer Wand aus
+    Knöpfen. Neben der Art steht das eigene Foto mit seinem Tag. „Ähnliche Arten“ sind verwandt: Zur Birke stand die Walderdbeere.
 
 ## Offen — Home
 
