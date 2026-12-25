@@ -245,4 +245,4 @@ erst, wenn das erste eingespielt ist — sonst misst das zweite gegen eine Liste
 - **Anthropic-Schlüssel erneuern:** der neue Schlüssel müsste durch Coworks Hände ins Admin-Panel. Das tippt Fernando selbst.
 - **Gift- und Artendaten der vorhandenen Einträge belegen:** läuft als Codex-Dauerauftrag (brett:2026-12-24-a8042589); ein Zweiter
   daneben wäre doppelt. A6 liefert nur, was FEHLT.
-- **Test auf einem echten Telefon** (brett:2026-12-23-0e76035d): Cowork hat keins.
+- **Test auf einem echten Telefon** (Frage `2026-12-23-0e76035d`, liegt nur auf dem Zweig `claude/focused-volta-3uhkvp`): Cowork hat keins.
