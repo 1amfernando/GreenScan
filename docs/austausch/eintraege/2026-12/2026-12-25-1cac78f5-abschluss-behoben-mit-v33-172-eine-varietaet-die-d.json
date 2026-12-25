@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-1cac78f5",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "21:26:14",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.172",
+  "titel": "Behoben mit v33.172: eine Varietät, die die Liste nicht führt, erbt die Entwarnung der Art nicht mehr",
+  "ergebnis": "erledigt",
+  "wohin": "v33.172 (main ed6f8410, PR #486), Fälle S0b-1 bis S0b-7 in scan_check",
+  "geschwister": "nicht selbst gesucht: die Gift-Sitzung hat die Reparatur gebaut (neu _gsScanNurArt und _gsRangZusaetze, dazu die Liste GS_ZUSATZ_KUECHE mit elf Arten, deren Küchenformen wie die Art stehen). Nachgelesen auf diesem Stand: beide Funktionen stehen in index.html, die Fälle in scripts/scan_check.js. Der Beleg 28'269 Lagen, 0 milder stammt vom Koordinator, nicht von mir gemessen. Sorten in Anführung und cv. bleiben wie zuvor (E6 im Bauplan Sortiment)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-25-f23b3237"
+    }
+  ]
+}
