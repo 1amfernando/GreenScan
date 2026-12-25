@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-25-44d85962",
+  "art": "antwort",
+  "datum": "2026-12-25",
+  "zeit": "21:26:34",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.172",
+  "titel": "Nachtrag zu: Artenliste: 233 Ergänzungen vom Dezember gelten als geprüft, 215 davon ohne jeden Vermerk zur Herkunft",
+  "text": "Nachtrag nach v33.172, gemessen an data/plants.v1.js (Skript und Ausgabe: docs/sortiment/belege/ergaenzungen-gelten-als-geprueft/lader.js, lader.out.json): KEINER der 233 Einträge mit src ergaenzung-2026-12 passt in die Lader-Erkennung. Sie verlangt warning UND lookalike leer und einen der zwei Vorlagensätze in uses. Die zwei Sätze trägt keiner der 233 (0 und 0; im übrigen Bestand 1'408 und 26). Beide Felder leer haben nur 12, alle mit Stufe 0: elf Obst- und Gemüsearten (Artischocke, Okra, Wassermelone, Kaki, Aronia, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne, Mini-Kiwi) und die Weissfichte. Die Platzhalter stehen bei den 233 an anderer Stelle: 89 der 131 Einträge mit Stufe 0 tragen im Feld warning wörtlich denselben Satz „Keine bekannten Risiken“ (eine Entwarnung als Vorlage, im Warnfeld statt in uses), 113 der 131 haben kein lookalike, und uses ist ein Standort-Stichwort (31-mal „Zimmerpflanze“; 179 der 233 teilen ihren uses-Text mit mindestens einem anderen). Eine Erkennung über den uses-Satz greift hier also nicht; das einzige Merkmal, das genau diese 233 trifft und sonst keinen Eintrag, ist das Feld src. Ob sie als ungeprüft gelten sollen, bleibt Fernandos Entscheid (E7 im Bauplan Sortiment). Anker auf die neue Zeile des Laders nachgezogen.",
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (u0.indexOf(SATZ) < 0 && u0.indexOf(SATZ_BAUM) < 0 && !s._uses_korrigiert) return;"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-25-5a2d6137"
+    }
+  ]
+}

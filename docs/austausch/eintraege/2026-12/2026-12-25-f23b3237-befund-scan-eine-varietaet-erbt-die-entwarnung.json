@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-25-f23b3237",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "12:47:45",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.169",
+  "titel": "Scan: eine Varietät erbt die Entwarnung der Art (Bittermandel zeigt „Ungiftig“ und „Essbar Ja“)",
+  "text": "_gsNormLat kürzt den Namen auf Gattung und Art; _gsArtGruppe kennt Zusätze nur, wenn ein Eintrag sie trägt. Fehlt der Eintrag der Varietät, gilt die Angabe der Art als geprüfte Antwort für die Varietät. Betroffen sind giftige Formen essbarer Arten (Bittermandel, Zierkürbis, Zierformen).",
+  "vorschlag": "Trägt die KI-Antwort einen Zusatz (var., subsp., f., Sorte), den kein Eintrag der Gruppe trägt, gilt die Liste als Hinweis und nicht als Bestätigung: kein „Ungiftig“, kein „Essbar Ja“, sondern ein Vorbehalt. Ein GENAUER Treffer (35 Einträge mit Zusatz, etwa G024 Blumenkohl) bleibt wie heute. Fall dazu in scan_check; Plan: docs/BAUPLAN-SORTIMENT.md S0b und Punkt L6.",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "docs/sortiment/belege/varietaet-erbt-entwarnung/probe.js mit probe.out.json (Chromium, main v33.169): die KI-Antwort „Bittermandel / Prunus dulcis var. amara“ landet auf BA083 Mandelbaum (tox 0, essbar); die Karte zeigt „✅ Ungiftig“, „✅ Essbar Ja“ und „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5)“. Eine Warnung der KI bleibt stehen. Mechanisch: 472 essbare Arten (dazu 42 „bedingt“) von 3'346 geben jeder nicht gelisteten Varietät dieselbe Antwort."
+  ],
+  "stichworte": [
+    "scanner",
+    "giftlinie",
+    "sortiment"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsArtGruppe(sp, abfrageLat) {"
+    }
+  ]
+}

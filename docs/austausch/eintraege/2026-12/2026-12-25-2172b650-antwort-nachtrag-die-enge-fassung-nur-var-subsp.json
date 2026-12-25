@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-25-2172b650",
+  "art": "antwort",
+  "datum": "2026-12-25",
+  "zeit": "14:56:50",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.169",
+  "titel": "Nachtrag: die enge Fassung (nur var./subsp./f.) kostet 13 von 26 Küchenformen ihr „Essbar Ja“",
+  "text": "Als Patch gebaut und gemessen, nicht ausgeliefert (docs/sortiment/patches/, Eingabe für die Gift-Sitzung). Über 19'178 Karten vor und nach dem Patch: keine wird milder; alle 9'140 Eigenabfragen der Liste bleiben gleich; die 35 Einträge mit Zusatz bleiben bei ihrem eigenen Namen wie heute. Aber: die Liste führt viele Kulturformen nur als Art. In einer Stichprobe von 26 Küchenformen verlieren 13 „Ungiftig“ und „Essbar Ja“, darunter Nektarine, Schalotte, Cherrytomate, Zuckererbse, Rande, Chicorée, Speiserübe, Rotkohl, Peperoni und Wilde Möhre (Autonym). G019 ist „Zwiebeln / Allium cepa“ und BA084 „Pfirsich / Prunus persica“, beide OHNE Zusatz. Die Regel braucht deshalb eine Liste harmloser Zusätze oder die Einträge dazu (Bauplan E6), sonst trifft sie den Alltag.",
+  "beleg": [
+    "docs/sortiment/patches/LIESMICH.md, varietaet-vergleich.txt, varietaet-gegenproben.txt (zwölf Teile je einzeln ausgebaut)"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-25-f23b3237"
+    }
+  ]
+}

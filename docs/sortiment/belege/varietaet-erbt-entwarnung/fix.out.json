@@ -1,0 +1,198 @@
+{
+ "A": {
+  "vor": {
+   "ba083_anzeige": {
+    "tox": 0,
+    "edible": true,
+    "korr": null,
+    "essbar": true,
+    "giftig": false
+   },
+   "abgleich": [
+    "Prunus dulcis var. amara → ZZBM01 tox 4 edible false | giftig/liste",
+    "Prunus dulcis → BA083 tox 0 edible true | essbar/liste"
+   ]
+  },
+  "scans": {
+   "i_bittermandel_ki_harmlos": {
+    "rufe": 1,
+    "name": "Bittermandel",
+    "plakette": "🔴 Stark giftig",
+    "fakten": [
+     "☠️Giftig4/5"
+    ],
+    "warnung": "⚠️ Wichtig — Verwechslungsgefahr / ToxizitätUnsere Artenliste stuft diese Art als giftiger ein (4 von 5) als die Bestimmung (0). Es gilt die vorsichtigere Angabe. ☎️ Bei Giftverdacht: Tox Info Suisse 145",
+    "zeilen": [
+     "⚠Unsere Artenliste stuft Bittermandel als giftiger ein (4 von 5) als die Bestimmung (0). Es gilt die vorsichtigere Angabe.",
+     "✓In unserer Artenliste vorhanden.",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   },
+   "iii_bittermandel_ki_schweigt": {
+    "rufe": 1,
+    "name": "Bittermandel",
+    "plakette": "🔴 Stark giftig",
+    "fakten": [
+     "☠️Giftig4/5"
+    ],
+    "warnung": "⚠️ Wichtig — Verwechslungsgefahr / ToxizitätToxizität 4/5 — Vorsicht geboten.☎️ Bei Giftverdacht: Tox Info Suisse 145",
+    "zeilen": [
+     "✓Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (4 von 5).",
+     "✓In unserer Artenliste vorhanden.",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   },
+   "ii_bittermandel_ki_giftig4": {
+    "rufe": 1,
+    "name": "Bittermandel",
+    "plakette": "🔴 Stark giftig",
+    "fakten": [
+     "☠️Giftig4/5"
+    ],
+    "warnung": "⚠️ Wichtig — Verwechslungsgefahr / ToxizitätToxizität 4/5 — Vorsicht geboten.☎️ Bei Giftverdacht: Tox Info Suisse 145",
+    "zeilen": [
+     "✓Giftigkeit stimmt mit unserer Artenliste überein (4 von 5).",
+     "✓In unserer Artenliste vorhanden.",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   },
+   "K2_mandelbaum_art": {
+    "rufe": 1,
+    "name": "Mandelbaum",
+    "plakette": "✅ Ungiftig",
+    "fakten": [
+     "✅EssbarJa"
+    ],
+    "warnung": null,
+    "zeilen": [
+     "✓In unserer Artenliste vorhanden.",
+     "✓Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   },
+   "KOST_cherrytomate_var": {
+    "rufe": 1,
+    "name": "Cherrytomate",
+    "plakette": "✅ Ungiftig",
+    "fakten": [
+     "✅EssbarJa"
+    ],
+    "warnung": null,
+    "zeilen": [
+     "✓In unserer Artenliste vorhanden (Buch Gartenwissen).",
+     "✓Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   },
+   "WARN_herbstzeitlose_var": {
+    "rufe": 1,
+    "name": "Weisse Herbstzeitlose",
+    "plakette": "☠️ Tödlich giftig",
+    "fakten": [
+     "☠️Giftig5/5"
+    ],
+    "warnung": "⚠️ Wichtig — Verwechslungsgefahr / ToxizitätUnsere Artenliste stuft diese Art als giftiger ein (5 von 5) als die Bestimmung (0). Es gilt die vorsichtigere Angabe. ☎️ Bei Giftverdacht: Tox Info Suisse 145",
+    "zeilen": [
+     "⚠Unsere Artenliste stuft Herbstzeitlose als giftiger ein (5 von 5) als die Bestimmung (0). Es gilt die vorsichtigere Angabe.",
+     "✓In unserer Artenliste vorhanden (Buch S.52).",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   }
+  },
+  "errs": []
+ },
+ "B": {
+  "vor": {
+   "ueberschrieben": true,
+   "abgleich": [
+    "Prunus dulcis var. amara → BA083 tox 0 edible true | nicht_pruefbar/ungeprueft",
+    "Prunus dulcis → BA083 tox 0 edible true | essbar/liste"
+   ]
+  },
+  "scans": {
+   "i_bittermandel_ki_harmlos": {
+    "rufe": 1,
+    "name": "Bittermandel",
+    "plakette": "❔ Einstufung offen",
+    "fakten": [
+     "❔Essbarnicht geprüft"
+    ],
+    "warnung": null,
+    "zeilen": [
+     "–Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.",
+     "–Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.",
+     "–Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich."
+    ]
+   },
+   "iii_bittermandel_ki_schweigt": {
+    "rufe": 1,
+    "name": "Bittermandel",
+    "plakette": "❔ Einstufung offen",
+    "fakten": [],
+    "warnung": null,
+    "zeilen": [
+     "–Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.",
+     "–Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.",
+     "–Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich."
+    ]
+   },
+   "ii_bittermandel_ki_giftig4": {
+    "rufe": 1,
+    "name": "Bittermandel",
+    "plakette": "🔴 Stark giftig",
+    "fakten": [
+     "☠️Giftig4/5"
+    ],
+    "warnung": "⚠️ Wichtig — Verwechslungsgefahr / ToxizitätToxizität 4/5 — Vorsicht geboten.☎️ Bei Giftverdacht: Tox Info Suisse 145",
+    "zeilen": [
+     "–Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.",
+     "–Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.",
+     "–Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich."
+    ]
+   },
+   "K2_mandelbaum_art": {
+    "rufe": 1,
+    "name": "Mandelbaum",
+    "plakette": "✅ Ungiftig",
+    "fakten": [
+     "✅EssbarJa"
+    ],
+    "warnung": null,
+    "zeilen": [
+     "✓In unserer Artenliste vorhanden.",
+     "✓Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   },
+   "KOST_cherrytomate_var": {
+    "rufe": 1,
+    "name": "Cherrytomate",
+    "plakette": "❔ Einstufung offen",
+    "fakten": [
+     "❔Essbarnicht geprüft"
+    ],
+    "warnung": null,
+    "zeilen": [
+     "–Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.",
+     "–Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.",
+     "–Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich."
+    ]
+   },
+   "WARN_herbstzeitlose_var": {
+    "rufe": 1,
+    "name": "Weisse Herbstzeitlose",
+    "plakette": "☠️ Tödlich giftig",
+    "fakten": [
+     "☠️Giftig5/5"
+    ],
+    "warnung": "⚠️ Wichtig — Verwechslungsgefahr / ToxizitätUnsere Artenliste stuft diese Art als giftiger ein (5 von 5) als die Bestimmung (0). Es gilt die vorsichtigere Angabe. ☎️ Bei Giftverdacht: Tox Info Suisse 145",
+    "zeilen": [
+     "⚠Unsere Artenliste stuft Herbstzeitlose als giftiger ein (5 von 5) als die Bestimmung (0). Es gilt die vorsichtigere Angabe.",
+     "✓In unserer Artenliste vorhanden (Buch S.52).",
+     "–Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+    ]
+   }
+  },
+  "errs": []
+ }
+}

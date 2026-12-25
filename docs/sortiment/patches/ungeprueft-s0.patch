@@ -1,0 +1,111 @@
+diff --git a/index.html b/index.html
+index 5b478d00..4f82be0c 100644
+--- a/index.html
++++ b/index.html
+@@ -41442,7 +41442,7 @@ function _gsScanPruefwerk(res, qual) {
+     } else if (db) {
+       regel('art', 'ok', db.bookRef ? _gsSatzZwei('In unserer Artenliste vorhanden (Buch {1}).', _e(db.bookRef)) : _gsSatzZwei('In unserer Artenliste vorhanden.'));
+     } else if (nurUngeprueft) {
+-      regel('art', 'unbekannt', _gsSatzZwei('Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.'));
++      regel('art', 'warn', _gsSatzZwei('Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.'));   // brett d75c9e08: ein Vorbehalt wie ohne Eintrag — als „unbekannt“ stand dieselbe KI-Antwort mit ungeprüftem Eintrag milder da als ohne (scan_check UG1)
+     } else {
+       regel('art', 'warn', _gsSaetze(_gsSatzZwei('Steht in keiner unserer {1} Arten.', gsTsd(gsArtenZahlen().arten)), _gsSatzZwei('Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.')));
+     }
+diff --git a/scripts/scan_check.js b/scripts/scan_check.js
+index e52a2fdc..17d7cbd3 100644
+--- a/scripts/scan_check.js
++++ b/scripts/scan_check.js
+@@ -1598,6 +1598,93 @@ const FAELLE = [
+       return { ok: true, info: '3 ungeprüfte Lagen: 0 grüne Zusagen, je „Essbar · nicht geprüft" · Bärlauch behält beide · Giftwarnung der KI bleibt' };
+     },
+   },
++  {
++    // Brett 2026-12-25-d75c9e08 (BAUPLAN-SORTIMENT §10, Punkt L1). Gemessen an v33.169: dieselbe KI-Antwort zeigte mit einem nur
++    // ungeprüften Eintrag „Nichts spricht dagegen“, ganz ohne Eintrag „Ein Vorbehalt“ — für Tabak, Kaiserkrone, Gelbe Narzisse, gerechnet
++    // für 1'378 der 1'383 Rümpfe. Die Lage mit WENIGER Wissen in der Liste war die vorsichtigere. Gelesen wird die Karte: die Stufe über
++    // der Prüftafel und die Zeile der Regel „art“, so wie sie ohne Antippen dasteht.
++    name: 'UG1 · Ein ungeprüfter Eintrag ist nie besser gestellt als gar keiner: dieselbe KI-Antwort (Giftstufe 4, 1 und 0) zeigt mit ihm mindestens so viele Vorbehalte wie ohne ihn, und sein Satz steht offen da — ein geprüfter Eintrag bleibt ein Beleg, eine eigene Art zählt wie bisher als kein Eintrag',
++    lauf: () => {
++      try { switchTab('scanner'); } catch (_) {}
++      const f = [], tText = gsI18n.tText;
++      const EINLESE = 'Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.', KEINE = /Steht in keiner unserer/, DA = /In unserer Artenliste vorhanden/;
++      const QUAL = { messbar: true, quality: 80, blur: 100, light: 68, warnings: [] };   // brauchbare Bildgrundlage, wie sie der echte Scan misst
++      const KI = { 4: { toxicity: 4, toxic: true, edible: false, warning: 'Stark giftig.' }, 1: { toxicity: 1, toxic: false, edible: false }, 0: { toxicity: 0, toxic: false, edible: true } };
++      const antwort = (name, latin, st, mitQual) => Object.assign({ name, latin, category: 'wildpflanze', confidence: 92, alternatives: [], description: 'x' }, KI[st], mitQual ? { _qual: QUAL } : {});
++      // was auf der Karte steht: die Stufe als Zahl der Vorbehalte, und die Zeile der Regel „art“ (offen = ohne Antippen sichtbar)
++      const karte = (r) => {
++        r = JSON.parse(JSON.stringify(r)); showScanResult(r);
++        const el = document.getElementById('scan-result'), kurz = (e) => (e ? e.textContent || '' : '').replace(/\s+/g, ' ').trim();
++        const stufe = kurz(el.querySelector('.sr2-pruef-stufe')).replace(/^[^\p{L}\d]+/u, ''), m = stufe.match(/^(\d+) Vorbehalte$/);
++        const zahl = stufe === 'Ein Vorbehalt' ? 1 : m ? Number(m[1]) : /^(Nichts spricht dagegen|Gut belegt|Nicht geprüft)$/.test(stufe) ? 0 : null;
++        const zeilen = Array.from(el.querySelectorAll('.sr2-pruef-zeile')).map((z) => { const d = z.closest('details'); return { t: kurz(z), offen: !d || d.open, warnt: /^⚠/.test(kurz(z)) }; });
++        return { stufe, zahl, art: zeilen.find((z) => z.t.indexOf(EINLESE) >= 0 || KEINE.test(z.t) || DA.test(z.t)) || null, lina: JSON.stringify(r._linaHinweise || null) };
++      };
++      // „ohne Eintrag“: jeder ungeprüfte Eintrag, den DIESE Antwort träfe, ist für die Dauer der Messung aus der Liste (zwei Rümpfe heissen
++      // „Tabak“); träfe sie danach einen geprüften, ist der Vergleich keiner (null)
++      const ohne = (r, tu) => {
++        const weg = [];
++        try {
++          for (let g; (g = _gsScanArtFinden(r)) && weg.length < 8;) { if (!g._nur_ungeprueft) return null; const i = DB.indexOf(g.art); weg.push([i, g.art]); DB.splice(i, 1); _gsArtenListeNeu(); }
++          return _gsScanArtFinden(r) ? null : tu();
++        } finally { weg.reverse().forEach(([i, e]) => DB.splice(i, 0, e)); _gsArtenListeNeu(); }
++      };
++      const neu = { id: 'zz_ug1', name: 'Zzz Kermesprobe', lat: 'Zzzphyto testiana', fam: 'Testaceae', cat: 'wildpflanze', edible: false, toxic: true, tox: 4, warning: 'STARK GIFTIG: alle Teile.', desc: 'Test.', uses: '', _unverified: true };
++      const com = { id: 'COM_zz-ug1', name: 'Zzz Gemeinprobe', lat: 'Zzzcommuna testiana', fam: 'Testaceae', cat: 'wildpflanze', edible: false, toxic: false, tox: null, desc: 'Test.', _community: true, _unverified: true };
++      const eig = { id: 'SCAN_zz-ug1', name: 'Zzz Eigenprobe', lat: 'Zzzpropria testiana', fam: 'Testaceae', cat: 'wildpflanze', edible: false, toxic: false, tox: null, desc: 'Test.', _eigen: true, _unverified: true };
++      const n0 = DB.length; let lagen = 0;
++      try {
++        DB.push(neu, com, eig); _gsArtenListeNeu();
++        // die drei Arten des Befunds aus der echten Liste, dazu ein Rumpf mit Stufe 4 und Warntext und eine Community-Art
++        // (der Name ist der, den eine KI nennt: der Rumpf der Narzisse heisst nur „Narzisse“, wie der geprüfte Eintrag „Narcissus sp.“)
++        const ARTEN = [['Tabak', 'Nicotiana tabacum'], ['Kaiserkrone', 'Fritillaria imperialis'], ['Gelbe Narzisse', 'Narcissus pseudonarcissus'], [neu.name, neu.lat], [com.name, com.lat]];
++        for (const [name, lat] of ARTEN) for (const st of [4, 1, 0]) for (const q of [true, false]) {
++          const r = antwort(name, lat, st, q), wo = name + ' · KI-Stufe ' + st + (q ? '' : ' · ohne Bildmessung');
++          const gef = _gsScanArtFinden(r); if (!gef || !gef._nur_ungeprueft || gef.art.lat !== lat) { f.push('Aufbau: ' + wo + ' trifft nicht den ungeprüften Eintrag'); continue; }
++          const mit = karte(r), leer = ohne(r, () => karte(r));
++          if (!leer) { f.push('Aufbau: ' + wo + ' trifft ohne den Eintrag einen anderen'); continue; }
++          if (mit.zahl == null || leer.zahl == null || !leer.art || !KEINE.test(leer.art.t)) { f.push('Aufbau: ' + wo + ' — Stufe „' + mit.stufe + '“ / „' + leer.stufe + '“ nicht lesbar oder ohne Eintrag fehlt „Steht in keiner …“'); continue; }
++          lagen++;
++          if (mit.zahl < leer.zahl) f.push(wo + ': mit ungeprüftem Eintrag „' + mit.stufe + '“, ohne Eintrag „' + leer.stufe + '“');
++          if (!mit.art || mit.art.t.indexOf(EINLESE) < 0) f.push(wo + ': der Satz zum ungeprüften Eintrag fehlt auf der Karte');
++          else if (!mit.art.offen || !mit.art.warnt) f.push(wo + ': der Satz zum ungeprüften Eintrag steht ' + (mit.art.offen ? 'offen, aber nicht als Vorbehalt' : 'nur zugeklappt') + ' da');
++        }
++        // Gegenrichtung 1: ein GEPRÜFTER Eintrag bleibt ein Beleg — seine Zeile ist ein Haken, kein Vorbehalt, und die Stufe bleibt „Gut belegt“
++        const gut = DB.find((s) => s && !s._unverified && !s._eigen && s.lat === 'Allium ursinum' && s.edible);
++        if (!gut) f.push('Aufbau: Bärlauch fehlt als geprüfter Eintrag');
++        else for (const st of [4, 1, 0]) {
++          const r = Object.assign(antwort(gut.name, gut.lat, st, true), { alternatives: [{ name: 'Maiglöckchen', latin: 'Convallaria majalis', confidence: 15 }], _ctx: { monthNum: 5 } });
++          const mit = karte(r);
++          if (!mit.art || !DA.test(mit.art.t) || mit.art.warnt || mit.art.t.indexOf(EINLESE) >= 0) f.push('Bärlauch (geprüft) · KI-Stufe ' + st + ': die Zeile der Liste ist kein Haken mehr: „' + (mit.art ? mit.art.t : 'fehlt') + '“');
++          if (mit.zahl !== 0 || mit.stufe !== 'Gut belegt') f.push('Bärlauch (geprüft) · KI-Stufe ' + st + ': „' + mit.stufe + '“ statt „Gut belegt“');
++        }
++        // Gegenrichtung 2 (L8): eine EIGENE Art ist für den Abgleich kein Eintrag — Stufe und Satz sind dieselben wie ohne sie (die Community-Art
++        // oben trägt den Satz des Einlese-Eintrags, wie bisher)
++        for (const st of [4, 0]) {
++          const r = antwort(eig.name, eig.lat, st, true), mit = karte(r), i = DB.indexOf(eig); DB.splice(i, 1); _gsArtenListeNeu(); const leer = karte(r); DB.splice(i, 0, eig); _gsArtenListeNeu();
++          const oz = (t) => String(t).replace(/\d[\d'’]*/g, '#');
++          if (!mit.art || !KEINE.test(mit.art.t) || mit.stufe !== leer.stufe || oz(mit.art.t) !== oz(leer.art.t)) f.push('eigene Art · KI-Stufe ' + st + ': „' + mit.stufe + '“ / „' + (mit.art ? mit.art.t.slice(0, 60) : 'fehlt') + '“ statt wie ohne sie „' + leer.stufe + '“');
++        }
++        // Der Satz in fünf Sprachen: er geht als ganzer Satz an den Übersetzer, kommt übersetzt auf die Karte und bleibt für Lina deutsch
++        const ges = Object.values(gsI18nMeldungenAusQuelltext(Array.from(document.scripts).map((x) => x.textContent).join('\n')));
++        if (ges.indexOf(EINLESE) < 0) f.push('der Satz zum ungeprüften Eintrag ist kein Literal, das der Übersetzungs-Sammler nimmt');
++        const de = karte(antwort(neu.name, neu.lat, 0, true)), rT = antwort(neu.name, neu.lat, 0, true);
++        gsI18n.tText = (s) => (s === EINLESE ? 'ЖЖЖ ЖЖ' : s);
++        showScanResult(rT);
++        const zT = Array.from(document.querySelectorAll('#scan-result .sr2-pruef-zeile')).map((z) => z.textContent || '');
++        if (!zT.some((t) => t.indexOf('ЖЖЖ ЖЖ') >= 0) || zT.some((t) => t.indexOf(EINLESE) >= 0)) f.push('der Satz zum ungeprüften Eintrag kommt nicht übersetzt auf die Karte');
++        if (JSON.stringify(rT._linaHinweise || null) !== de.lina || de.lina.indexOf('Einlese-Eintrag') < 0) f.push('Linas Hinweis zum ungeprüften Eintrag ist nicht mehr der deutsche Satz: ' + JSON.stringify(rT._linaHinweise || null).slice(0, 120));
++      } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
++      finally {
++        gsI18n.tText = tText;
++        [neu, com, eig].forEach((e) => { const i = DB.indexOf(e); if (i >= 0) DB.splice(i, 1); }); _gsArtenListeNeu();
++        const el = document.getElementById('scan-result'); if (el) el.innerHTML = '';
++      }
++      if (DB.length !== n0) f.push('Aufbau: Artenliste nicht wiederhergestellt (' + DB.length + ' statt ' + n0 + ')');
++      if (!f.length && lagen !== 30) f.push('Aufbau: nur ' + lagen + ' von 30 Lagen gemessen');
++      return f.length ? { ok: false, warum: f.length + (f.length === 1 ? ' Klage · ' : ' Klagen · ') + f.slice(0, 6).join(' · ') } : { ok: true, info: lagen + ' Lagen (5 ungeprüfte Einträge × Stufe 4, 1, 0 × mit/ohne Bildmessung): nie weniger Vorbehalte als ohne Eintrag, der Satz steht offen · Bärlauch (geprüft) dreimal „Gut belegt“ · eigene Art wie ohne Eintrag · Satz übersetzbar, für Lina deutsch' };
++    },
++  },
+   {
+     // Gemessen: „Zzz Fantasiekraut 🍽️ essbar" (die Art gibt es nicht) und
+     // „Edelweiss 🍽️ essbar" (Liste: edible=false).

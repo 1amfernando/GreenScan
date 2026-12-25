@@ -1,0 +1,124 @@
+{
+ "roh": 4575,
+ "erg": 233,
+ "beideLeer": 12,
+ "beideLeerTox": {
+  "0": 12
+ },
+ "satz1": 0,
+ "satz2": 0,
+ "passtInLader": 0,
+ "usesVerschieden": 83,
+ "usesTop": [
+  [
+   "Zimmerpflanze",
+   31
+  ],
+  [
+   "Beet, Schnittblume",
+   14
+  ],
+  [
+   "Zimmerpflanze, Blüte",
+   12
+  ],
+  [
+   "Kübel, Beet",
+   10
+  ],
+  [
+   "Zimmerpflanze, Sammlerpflanze",
+   9
+  ],
+  [
+   "Beet",
+   9
+  ],
+  [
+   "Beet, Kübel",
+   8
+  ],
+  [
+   "Balkon, Beet",
+   7
+  ]
+ ],
+ "usesMehrfach": 179,
+ "warnVerschieden": 66,
+ "warnTop": [
+  [
+   "Keine bekannten Risiken",
+   89
+  ],
+  [
+   "Giftwirkung nicht belegt; vorsorglich leicht giftig eingestuft",
+   15
+  ],
+  [
+   "Leicht giftig für Haustiere",
+   14
+  ],
+  [
+   "",
+   12
+  ],
+  [
+   "Stacheln – Handschuhe beim Umtopfen. Keine bekannten Giftstoffe",
+   11
+  ],
+  [
+   "Giftig für Haustiere und Menschen (Calciumoxalat), nicht essen",
+   9
+  ],
+  [
+   "Giftig für Haustiere",
+   8
+  ],
+  [
+   "Nicht essen; nur Nachzuchten kaufen, Wildentnahme und Einfuhr sind CITES-pflichtig",
+   4
+  ]
+ ],
+ "lookTop": [
+  [
+   "",
+   194
+  ],
+  [
+   "Echter Jasmin",
+   3
+  ],
+  [
+   "Agave americana",
+   3
+  ],
+  [
+   "Efeu",
+   2
+  ]
+ ],
+ "usesLeer": 0,
+ "tox0": 131,
+ "tox0_beideLeer": 12,
+ "tox0_warnKeineRisiken": 89,
+ "tox0_warnNennt_ungiftig": 107,
+ "tox0_lookLeer": 113,
+ "tox0_usesMehrfach": 102,
+ "rest_satz1": 1408,
+ "rest_satz2": 26,
+ "rest_satz2_leer": 26,
+ "beideLeerBsp": [
+  "G043 Artischocke tox0 uses:\"Gekocht, Blütenboden und Blätter der Knospe\"",
+  "G044 Okra tox0 uses:\"Gekocht, geschmort, gebraten\"",
+  "G045 Wassermelone tox0 uses:\"Frisch, Saft, Salat\"",
+  "BA454 Kaki tox0 uses:\"Frisch, getrocknet\"",
+  "BA455 Aronia tox0 uses:\"Saft, Konfitüre, getrocknet\"",
+  "BA458 Feijoa tox0 uses:\"Frisch, Konfitüre\"",
+  "BA459 Jostabeere tox0 uses:\"Frisch, Konfitüre, Saft\"",
+  "BA461 Cranberry tox0 uses:\"Saft, Sauce, getrocknet\"",
+  "BA462 Pomelo tox0 uses:\"Frisch\"",
+  "BA463 Asiatische Birne tox0 uses:\"Frisch\"",
+  "BA464 Mini-Kiwi tox0 uses:\"Frisch, ungeschält\"",
+  "BA465 Weissfichte tox0 uses:\"Zierbaum, Kübel, Beet\""
+ ]
+}
