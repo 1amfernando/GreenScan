@@ -237,9 +237,12 @@ Schritt 3 · Je Pflanze eine Zeile:
   in der Kandidatenliste? („ja“ · „nein, neu“).
   Der Abgleich läuft über den botanischen Namen, dann über den deutschen. Im Zweifel: Blatt „Zweifelsfälle“.
 Schritt 4 · Gift. Zwei Spalten „Mensch“ und „Haustier“ — nur mit Quelle (Tox Info Suisse, eine Hochschule,
-  ASPCA) und dem wörtlichen Satz daraus. Für eine Sorte gilt die Angabe ihrer Art: schreib „wie Art“ und
-  die Quelle der Art. Ohne Quelle bleibt die Zelle „kein Beleg“. Nie schätzen, nie aus der Gattung schliessen,
-  nie „ungiftig“ oder „essbar“ ohne wörtlichen Beleg.
+  ASPCA) und dem wörtlichen Satz daraus. Für eine Sorte oder Varietät gilt nur die
+  WARNUNG ihrer Art: schreib „wie Art“ und die Quelle der Art, wenn die Art giftig ist. Eine Entwarnung
+  („ungiftig“, „essbar“) erbt eine Sorte NIE von der Art (Bittermandel ist eine Form der Mandel): sie
+  braucht einen eigenen wörtlichen Beleg zu genau dieser Sorte, sonst steht „nicht geprüft“. Ohne Quelle
+  bleibt die Zelle „kein Beleg“. Nie schätzen, nie aus der Gattung schliessen, nie „ungiftig“ oder
+  „essbar“ ohne wörtlichen Beleg.
 Schritt 5 · Reihenfolge. Sortiere nach der Zahl der Anbieter, absteigend. Dieses Paket: die 300 obersten
   Zeilen, die fehlen oder deren Sorte fehlt. Beschreibungstexte der Anbieter kopierst du nicht.
 
