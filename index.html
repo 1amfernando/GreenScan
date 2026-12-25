@@ -799,8 +799,6 @@ input[type=range].gs-regler::-moz-range-thumb {
   pointer-events: none;
 }
 .sr-topbar > * { pointer-events: auto; }
-/* v33.113: der Tipp ist kein Bedienelement — Berührungen gehen durch ihn hindurch aufs Bild */
-.sr-topbar > .scan-tip { pointer-events: none; }
 .sr-topbtn {
   background: rgba(0,0,0,.48);
   backdrop-filter: blur(var(--blur-lg));
@@ -821,20 +819,11 @@ input[type=range].gs-regler::-moz-range-thumb {
 }
 .sr-topbtn:active { transform: scale(.95); background: rgba(255,255,255,.16); }
 .sr-topbtn .sr-ico { font-size: var(--fs-lg); }
-/* v23.55: alte .scan-overlay & .sf entfernt — ersetzt durch spätere Definitionen weiter unten */
-.sc { position: absolute; border-color: rgba(102, 187, 106, 0.9); border-style: solid; border-width: 0; filter: drop-shadow(0 0 8px rgba(102, 187, 106, 0.4)); }
-.sc.tl { top:0; left:0; border-top-width:3px; border-left-width:3px; border-top-left-radius:8px; }
-.sc.tr { top:0; right:0; border-top-width:3px; border-right-width:3px; border-top-right-radius:8px; }
-.sc.bl { bottom:0; left:0; border-bottom-width:3px; border-left-width:3px; border-bottom-left-radius:8px; }
-.sc.br { bottom:0; right:0; border-bottom-width:3px; border-right-width:3px; border-bottom-right-radius:8px; }
-/* v23.55: alte .sl-line & @keyframes scanLine entfernt — ersetzt durch scanLinePremium weiter unten */
-
 /* Zoom-Pille — v33.113: in der Spalte unten (.scan-unten), rechts */
 .scan-zoom {
   position: relative;
-  align-self: flex-end;
   display: flex;
-  flex-direction: column;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 2px;
   background: rgba(0, 0, 0, 0.5);
@@ -910,40 +899,6 @@ input[type=range].gs-regler::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tipp-Hinweis — v33.113: unter der oberen Leiste, nicht mehr unter der
-   Bedienleiste (dort war er seit v23.69 verdeckt). `top:100%` misst die
-   Leiste, wie hoch sie auch ist; `max-content` hält ihn in einer Zeile, solange
-   sie reicht. */
-.scan-tip {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 100%;
-  box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(var(--blur-lg));
-  -webkit-backdrop-filter: blur(var(--blur-lg));
-  color: #fff;
-  padding: 7px 14px;
-  border-radius: var(--r-lg);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  animation: tipFade 5s ease-in-out forwards;
-  pointer-events: none;
-}
-@keyframes tipFade {
-  0% { opacity: 0; transform: translate(-50%, 6px); }
-  15% { opacity: 1; transform: translate(-50%, 0); }
-  80% { opacity: 1; transform: translate(-50%, 0); }
-  100% { opacity: 0; transform: translate(-50%, -4px); }
-}
-
 /* Status-Bar */
 /* v23.69: Status-Bar schwebt knapp über den Controls — part des Floating-Overlays
    v33.113 (Scheibe B): Die PILLE sitzt jetzt am Kasten selbst. Bis hierher trug
@@ -1004,9 +959,10 @@ input[type=range].gs-regler::-moz-range-thumb {
    Mindestens 28px Abstand zum unteren Rand, mehr falls Home-Indicator vorhanden. */
 .scan-ctrls {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;   /* v33.169: der Auslöser steht in der Mitte, was immer daneben steht */
   align-items: center;
-  justify-content: space-between;
+  justify-items: center;
   gap: 8px;
   padding: 14px 14px max(28px, calc(env(safe-area-inset-bottom, 0px) + 14px));
   background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 70%, transparent 100%);
@@ -1030,8 +986,9 @@ input[type=range].gs-regler::-moz-range-thumb {
 .scan-unten-oben > * { pointer-events: auto; }
 .scan-unten-oben {
   display: flex;
-  flex-direction: column;
+  flex-flow: row wrap;                   /* v33.169: Zoom und Objektive in einer Zeile; der Zoom stand als Turm über dem Bild */
   align-items: center;
+  justify-content: center;
   gap: 8px;
   margin: 0 14px 8px;
 }
@@ -1061,22 +1018,7 @@ input[type=range].gs-regler::-moz-range-thumb {
   .scan-unten-oben > .scan-zoom { grid-area: 1 / 3; justify-self: start; align-self: center; flex-direction: row-reverse; }
   #gs-multishot-bar { grid-area: 2 / 1 / 3 / 4; justify-self: center; width: min(640px, 100%); box-sizing: border-box; padding: 4px 14px; min-height: 0; }
   .scan-ctrls { grid-area: 3 / 1 / 4 / 4; margin: 0 -14px; padding-top: 4px; }
-  /* Der Tipp rückt nach links unter den ersten Knopf — mittig läge er, sobald
-     die Spalte hoch ist, unter der Zeile mit Statuszeile und Zoom. */
-  .sr-topbar > .scan-tip { left: 0; transform: none; animation-name: tipFadeLinks; }
-  /* Mit gesammelten Fotos hat die Spalte drei Zeilen. Bei 360 px Höhe passt sie
-     nur unter die obere Leiste, wenn die Abstände enger sind (oben: 4 statt 6 und
-     8 px) und der Tipp Platz macht. Er ist ein Starthinweis und blendet sich nach
-     fünf Sekunden ohnehin aus. Gemessen bei 780 × 360 mit langem Statustext:
-     vorher lag die Statuszeile 7 px über dem 💡-Knopf und über dem Tipp. Ohne
-     `:has()` (vor Chrome 105 / Safari 15.4) bleibt der Tipp stehen. */
-  #cam-section:has(#gs-multishot-bar [data-msi]) .sr-topbar > .scan-tip { visibility: hidden; }
-}
-@keyframes tipFadeLinks {
-  0% { opacity: 0; transform: translateY(6px); }
-  15% { opacity: 1; transform: none; }
-  80% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-4px); }
+  /* Mit gesammelten Fotos hat die Spalte drei Zeilen; bei 360 px Höhe passt sie nur mit engeren Abständen unter die obere Leiste (oben: 4 statt 6 und 8 px). */
 }
 /* v33.113: Die Höhe des Kamerabereichs kommt aus dieser Regel, nicht aus
    einem Inline-Wert. Bis hierher stand `display:flex` nur im style-Attribut —
@@ -1088,7 +1030,7 @@ input[type=range].gs-regler::-moz-range-thumb {
    flex; `'none'` blendet weiter aus. */
 #cam-section { display: flex; }
 .scan-sidebtn {
-  width: 60px;
+  width: 68px;
   min-height: 52px;
   border-radius: var(--r-md);
   flex-direction: column;
@@ -3744,6 +3686,10 @@ window.gsArtenKorrigieren();
         <button class="sr-topbtn" onclick="gsShowScanTips()" aria-label="Tipps zum Scannen" title="Tipps zum Scannen">
           <span class="sr-ico" aria-hidden="true">💡</span><span>Tipps</span>
         </button>
+        <!-- v33.169: Der Wechsel zur Frontkamera stand neben dem Auslöser und schob ihn aus der Mitte. Für Pflanzen braucht ihn fast niemand. -->
+        <button class="sr-topbtn" onclick="gsToggleCamera()" aria-label="Zwischen Front- und Rückkamera wechseln" style="padding:8px 12px;" title="Front- oder Rückkamera">
+          <span class="sr-ico" aria-hidden="true">🔄</span>
+        </button>
         <button id="sr-flash-btn" class="sr-topbtn" onclick="gsToggleTorch()" aria-label="Licht ein/aus" aria-pressed="false" style="display:none;padding:8px 12px;" title="Licht">
           <span id="sr-flash-ico" class="sr-ico" aria-hidden="true">🔦</span>
         </button>
@@ -3751,35 +3697,6 @@ window.gsArtenKorrigieren();
         <button id="sr-apikey-chip" class="sr-topbtn" onclick="openApiKey()" aria-label="API-Key setzen" style="display:none;padding:8px 12px;background:linear-gradient(135deg,#d32f2f,#b71c1c);color:#fff;box-shadow:var(--elev-1);border-color:rgba(255,255,255,.25);">
           <span class="sr-ico">🔑</span><span style="font-weight:800;">Key setzen</span>
         </button>
-        <!-- Tipp-Hinweis (fade-in/out) · v23.67: kein "Scan"-Jargon.
-             v33.113 (Scheibe B): Er stand seit v23.69 mit `bottom:14px` an der
-             Unterkante — genau dort, wo seither die Bedienleiste über dem Bild
-             liegt. Gemessen: 0 von 21 Textpunkten sichtbar, bei 412 und 320 px.
-             Jetzt hängt er an der oberen Leiste (`top:100%` + Abstand): wie hoch
-             sie ist, sagt das Layout, keine Zahl. Er ist kein Knopf — er fängt
-             keine Berührung ab. -->
-        <div id="scan-tip" class="scan-tip">
-          <span>💡</span>
-          <span data-i18n="sr_tip_center" data-i18n-fallback="Art ruhig im Zentrum halten">Art ruhig im Zentrum halten</span>
-        </div>
-      </div>
-
-      <!-- Overlay: Ecken + Scan-Linie + v23.70 Drittel-Raster -->
-      <div class="scan-overlay">
-        <div class="sf">
-          <div class="sc tl"></div>
-          <div class="sc tr"></div>
-          <div class="sc bl"></div>
-          <div class="sc br"></div>
-          <div class="sl-line"></div>
-        </div>
-        <!-- v23.70: Drittel-Raster als Kompositions-Hilfe (dezent, nur bei ruhigem Zustand) -->
-        <div class="scan-grid" aria-hidden="true">
-          <div class="sg-v" style="left:33.33%"></div>
-          <div class="sg-v" style="left:66.66%"></div>
-          <div class="sg-h" style="top:33.33%"></div>
-          <div class="sg-h" style="top:66.66%"></div>
-        </div>
       </div>
 
     </div>
@@ -3841,6 +3758,11 @@ window.gsArtenKorrigieren();
         <div class="scan-sidebtn-lbl">Galerie</div>
       </button>
 
+      <!-- Shutter (mitte, gross) · v23.74: Burst-Mode (3 Bilder automatisch) -->
+      <button id="shutter-btn" onclick="shutterAndScan()" class="scan-shutter" aria-label="Foto aufnehmen und bestimmen">
+        <div class="scan-shutter-inner"></div>
+      </button>
+
       <!-- Multi-Shot manuell sammeln -->
       <!-- v33.133: „Sammeln" sagte nicht, was gesammelt wird. Es ist ein
            zweites (und drittes) Foto DERSELBEN Pflanze, das mit dem Auslöser
@@ -3848,17 +3770,6 @@ window.gsArtenKorrigieren();
       <button onclick="gsCaptureMultiShot()" class="scan-sidebtn" aria-label="Weiteres Foto derselben Pflanze aufnehmen (bis 3)" title="Weiteres Foto derselben Pflanze (Blatt, Blüte, Stamm) — der Auslöser wertet alle zusammen aus">
         <div style="font-size:var(--fs-xl);line-height:1;" aria-hidden="true">➕</div>
         <div class="scan-sidebtn-lbl">Foto dazu</div>
-      </button>
-
-      <!-- Shutter (mitte, gross) · v23.74: Burst-Mode (3 Bilder automatisch) -->
-      <button id="shutter-btn" onclick="shutterAndScan()" class="scan-shutter" aria-label="Foto aufnehmen und bestimmen">
-        <div class="scan-shutter-inner"></div>
-      </button>
-
-      <!-- Kamera-Wechsel (rechts) -->
-      <button onclick="if(typeof gsToggleCamera==='function')gsToggleCamera();else showProfileToast('Kamera-Wechsel nicht verfügbar');" class="scan-sidebtn" aria-label="Zwischen Front- und Rückkamera wechseln" title="Front/Rück-Kamera">
-        <div style="font-size:var(--fs-xl);line-height:1;">🔄</div>
-        <div class="scan-sidebtn-lbl">Wechseln</div>
       </button>
 
     </div>
@@ -6187,23 +6098,15 @@ window.gsArtenKorrigieren();
    Der Streifen ist Zierde. Er behauptet nichts: er sagt „es laeuft", und
    das stimmt. Die Texte daneben bleiben die gemessenen (v31.79). */
 .gs-scanview{display:flex;flex-direction:column;align-items:center;}
-/* v33.113: auf kurzen Bildschirmen wird das Foto kleiner (höchstens 32 % der kleinen
-   Bildschirmhöhe). Sonst ist die Wartefläche höher als die Karte, der Abbrechen-Knopf
-   klebt unten (sticky) und deckt die letzten Schritte ab: auf v33.112 bei 320 × 640 auch
-   den Sekundenzähler der KI (gemessen). Ohne `svh` (vor Chrome 108 / Safari 15.4) gilt
-   die erste Zeile. */
-.gs-scanfoto{position:relative;width:min(72vw,260px);width:min(72vw,260px,32svh);aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;background:var(--surface2);box-shadow:var(--elev-2);}
+/* v33.169: gleich hoch und an derselben Stelle wie danach auf der Ergebniskarte (--sr2-foto-h) — der Wechsel ist keiner. Die Höhe hängt an der kleinen
+   Bildschirmhöhe: Die Liste und „Abbrechen“ haben auch bei 320 × 568 darunter Platz (v33.113). */
+.gs-scanfoto{position:relative;width:100%;height:var(--sr2-foto-h);overflow:hidden;background:var(--surface2);}
 .gs-scanfoto img{width:100%;height:100%;object-fit:cover;display:block;}
 /* v32.08: der CSS-Streifen ist raus. Er lag ueber der Pflanze, ohne sie zu
    kennen. Jetzt zeichnet eine Leinwand die aus dem Foto GERECHNETEN Kanten —
    Blattraender, Blattadern, Stiel — und der Balken laesst sie aufleuchten. */
 .gs-scangitter{position:absolute;inset:0;pointer-events:none;}
 @media (prefers-reduced-motion: reduce){ .gs-scangitter{opacity:.55;} }
-.gs-scanecke{position:absolute;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.9);pointer-events:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.45));}
-.gs-se-lo{top:8px;left:8px;border-right:none;border-bottom:none;border-radius:4px 0 0 0;}
-.gs-se-ro{top:8px;right:8px;border-left:none;border-bottom:none;border-radius:0 4px 0 0;}
-.gs-se-lu{bottom:8px;left:8px;border-right:none;border-top:none;border-radius:0 0 0 4px;}
-.gs-se-ru{bottom:8px;right:8px;border-left:none;border-top:none;border-radius:0 0 4px 0;}
 .gs-scanzahl{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:var(--fs-xs);font-weight:800;letter-spacing:.3px;}
 /* Hauptfunktionen · Scanner 4 — der Weg hinaus, solange die KI rechnet.
    Zweitrangig neben dem, was gerade läuft, aber ganz da: 44 px hoch, Schrift
@@ -6216,16 +6119,15 @@ window.gsArtenKorrigieren();
 .gs-scan-abbruch:focus-visible{outline:3px solid var(--g-main);outline-offset:2px;}
 /* v32.08 — Die Schrittliste. Jede Zeile ein Schritt, der wirklich
    stattfindet; rechts sein gemessenes Ergebnis. */
-.gs-schritte{list-style:none;margin:14px 0 0;padding:0;width:min(86vw,320px);}
-.gs-schritte li{display:flex;align-items:center;gap:9px;padding:7px 2px;border-top:1px solid var(--border);
-  font-size:var(--fs-sm);line-height:1.35;transition:opacity .25s;}
-.gs-schritte li:first-child{border-top:none;}
+.screen .gs-schritte{list-style:none;margin:10px 0 0;padding:0 20px;width:100%;max-width:460px;box-sizing:border-box;}
+.gs-schritte li{display:grid;grid-template-columns:16px minmax(0,1fr) auto minmax(0,auto);align-items:center;column-gap:10px;padding:8px 0;
+  font-size:var(--fs-sm);line-height:1.35;text-align:left;}
+.gs-schritte li.laeuft{font-size:var(--fs-md);}
 /* v32.08: hier stand `opacity:.45` — das ergab 2,43:1 (hell) und 3,51:1
    (dunkel), gemessen. Ein noch offener Schritt soll zurueckhaltend
    aussehen, aber lesbar bleiben; der leere Kreis links sagt ohnehin, dass
    er noch nicht dran war. Deshalb das Token statt der Deckkraft. */
 .gs-schritte li.offen .gs-s-txt{color:var(--muted);font-weight:700;}
-.gs-schritte li.offen .gs-s-ico{opacity:.6;}
 .gs-s-mark{flex-shrink:0;width:16px;height:16px;border-radius:50%;border:2px solid var(--border);}
 li.laeuft .gs-s-mark{border-color:var(--g-main);border-top-color:transparent;animation:gsSpin .7s linear infinite;}
 li.fertig .gs-s-mark{border-color:var(--c-success-d);background:var(--c-success-d);
@@ -6238,11 +6140,9 @@ li.fertig .gs-s-mark{border-color:var(--c-success-d);background:var(--c-success-
    loescht die Kurzschreibweise das Haken-Bild gleich mit. */
 body.dark li.fertig .gs-s-mark{border-color:#2e7d32;background-color:#2e7d32;}
 @keyframes gsSpin{to{transform:rotate(360deg)}}
-.gs-s-ico{flex-shrink:0;font-size:var(--fs-md);}
 .gs-s-txt{flex:1;min-width:0;color:var(--text2);font-weight:700;}
 li.fertig .gs-s-txt{color:var(--text);}
-.gs-s-erg{flex-shrink:0;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:var(--fs-xs);font-weight:800;color:var(--c-success-d);}
+.gs-s-erg{grid-column:4;text-align:right;overflow-wrap:anywhere;font-size:var(--fs-sm);font-weight:700;color:var(--c-success-d);font-variant-numeric:tabular-nums;}   /* v33.169: bricht um, statt abzureissen */
 li.laeuft .gs-s-erg{color:var(--muted);}
 /* v32.12: die gemessenen Farben als Tupfen. Sie stehen NEBEN der Zahl, nicht
    statt ihr — ein Farbpunkt allein ist fuer niemanden lesbar, der die Farben
@@ -6437,7 +6337,7 @@ li.laeuft .gs-s-erg{color:var(--muted);}
 .gs-dp-sync{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:9px 12px;min-height:40px;border:1px solid #e0b400;border-radius:var(--r-md);background:#fff8e1;color:#4a3b00;font-family:inherit;font-size:var(--fs-sm);text-align:left;cursor:pointer;}
 .gs-dp-sync-tun{flex-shrink:0;font-weight:800;color:#1f6b2f;}
 @media (prefers-reduced-motion: no-preference){ .gs-kal-tag{transition:background .15s,border-color .15s;} }
-.gs-s-tupfen{flex-shrink:0;display:inline-flex;gap:3px;margin-right:6px;align-items:center;}
+.gs-s-tupfen{grid-column:3;display:inline-flex;gap:3px;align-items:center;}
 .gs-s-tupfen i{width:9px;height:9px;border-radius:50%;display:block;
   box-shadow:0 0 0 1px rgba(0,0,0,.18) inset;}
 @media (prefers-reduced-motion: reduce){ li.laeuft .gs-s-mark{animation:none;} }
@@ -6474,16 +6374,18 @@ li.laeuft .gs-s-erg{color:var(--muted);}
 
 /* v32.08 — Die Zurueck-Leiste ueber dem Ergebnis. Bleibt beim Scrollen
    stehen, damit der Weg heraus nicht am Ende einer langen Karte liegt. */
-.sr2-zurueck{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:10px;
-  padding:9px 12px;background:var(--card);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.06);}
-.sr2-zurueck-btn{flex-shrink:0;padding:8px 14px;min-height:36px;background:var(--surface2);color:var(--text);
-  border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;
-  cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}
-.sr2-zurueck-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:var(--fs-sm);font-weight:800;color:var(--text2);}
-.sr2-zurueck-x{flex-shrink:0;width:36px;height:36px;background:transparent;color:var(--text2);
-  border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;
-  cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}
+.sr2-zurueck{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:10px;height:60px;margin-bottom:-60px;padding:8px 12px;box-sizing:border-box;pointer-events:none;}
+.sr2-zurueck > *{pointer-events:auto;}
+.sr2-zurueck.fest{background:var(--card);border-bottom:1px solid var(--border);}
+.sr2-zurueck.fest:not(:has(+ .sr2-foto)){margin-bottom:0;}
+.sr2-zurueck-btn,.sr2-zurueck-x{flex-shrink:0;min-height:44px;background:rgba(12,24,14,.78);color:#fff;border:1px solid rgba(255,255,255,.3);
+  border-radius:999px;font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}
+.sr2-zurueck-btn{padding:8px 16px;}
+.sr2-zurueck-x{width:44px;font-size:var(--fs-md);margin-left:auto;}
+.sr2-zurueck.fest .sr2-zurueck-btn,.sr2-zurueck.fest .sr2-zurueck-x{background:var(--surface2);color:var(--text);border-color:var(--border);}
+.sr2-zurueck-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden;
+  font-size:var(--fs-sm);font-weight:800;color:var(--text);}
+.sr2-zurueck.fest .sr2-zurueck-txt{visibility:visible;}
 
 /* v31.99 — „Das habe ich gesehen": Foto plus die ECHTEN Merkmale. */
 .sr2-gesehen-reihe{display:flex;gap:11px;align-items:flex-start;}
@@ -6880,33 +6782,11 @@ button:not([disabled]):active{
   box-shadow: var(--rr-shadow-md);
 }
 
-/* Premium Ring-Pulse für Confidence-Ring */
-@keyframes rrRingBreathe{
-  0%, 100% { filter: drop-shadow(0 0 0 rgba(46,125,50,0)); }
-  50%      { filter: drop-shadow(0 0 6px rgba(46,125,50,.35)); }
-}
-.sr2-conf-ring svg{
-  animation: rrRingBreathe 3.5s var(--rr-ease) infinite;
-}
-
-/* Premium Page-Enter-Animation */
-@keyframes rrFadeSlideUp{
-  from { opacity: 0; transform: translateY(12px) scale(.995); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-/* v33.126: `.screen.active > *` ist hier weg (ein Uebergang je Wechsel, siehe screenFadeIn), und `backwards` statt
-   `both`: `both` liess am Ende einen transform stehen — position:fixed darin hing am Inhalt statt am Fenster. */
-.sr2-hero, .sr2-body > *{
-  animation: rrFadeSlideUp .42s var(--rr-ease-out) backwards;
-}
-.sr2-body > *:nth-child(1){ animation-delay: .04s; }
-.sr2-body > *:nth-child(2){ animation-delay: .08s; }
-.sr2-body > *:nth-child(3){ animation-delay: .12s; }
-.sr2-body > *:nth-child(4){ animation-delay: .16s; }
-.sr2-body > *:nth-child(5){ animation-delay: .20s; }
-.sr2-body > *:nth-child(6){ animation-delay: .24s; }
-.sr2-body > *:nth-child(7){ animation-delay: .28s; }
-.sr2-body > *:nth-child(n+8){ animation-delay: .32s; }
+/* v33.169: Die Karte schiebt sich ein. Vorher blendete jeder Abschnitt einzeln ab Deckkraft 0 ein, der achte nach 0,3 s: gemessen 100 ms leere Fläche
+   nach jedem Scan, und die Warnung war unter den Letzten. */
+.sr2-hero, .sr2-body{ animation: gsSr2Rein .3s var(--rr-ease-out); }
+@keyframes gsSr2Rein{ from { transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce){ .sr2-hero, .sr2-body{ animation: none; } }
 
 /* Premium Focus-Ring (accessibility + luxurious look) */
 button:focus-visible,
@@ -22438,39 +22318,6 @@ function gsScanStatusHide() {
   if (el) el.classList.add('fade-out');
 }
 
-// ══ SAISON-VISUALISIERUNG ════════════════════════════════════
-function gsBuildSeasonBar(seasonStr) {
-  if (!seasonStr || seasonStr === 'Ganzjährig') {
-    return '<div style="display:flex;gap:2px;margin:6px 0;">' +
-      Array.from({length:12}, function(_,i) {
-        return '<div style="flex:1;height:8px;background:#2e7d32;border-radius:var(--r-xs);" title="' + 
-          gsMonate(true)[i] + '"></div>';
-      }).join('') + '</div>';
-  }
-  var months = ['jan','feb','mär','apr','mai','jun','jul','aug','sep','okt','nov','dez'];
-  var monthsFull = gsMonate();
-  var active = new Array(12).fill(false);
-  var sl = seasonStr.toLowerCase();
-  months.forEach(function(m, i) {
-    if (sl.indexOf(m) >= 0 || sl.indexOf(monthsFull[i].toLowerCase()) >= 0) active[i] = true;
-  });
-  // Auch Kurzformen und Ranges
-  if (sl.indexOf('ganzjährig') >= 0 || sl.indexOf('ganzjaehrig') >= 0) active = active.map(function(){ return true; });
-  if (sl.indexOf('frühling') >= 0 || sl.indexOf('fruehling') >= 0) [2,3,4].forEach(function(i){active[i]=true;});
-  if (sl.indexOf('sommer') >= 0) [5,6,7].forEach(function(i){active[i]=true;});
-  if (sl.indexOf('herbst') >= 0) [8,9,10].forEach(function(i){active[i]=true;});
-  if (sl.indexOf('winter') >= 0) [11,0,1].forEach(function(i){active[i]=true;});
-  var currentMonth = new Date().getMonth();
-  return '<div style="display:flex;gap:2px;margin:6px 0;">' +
-    active.map(function(a, i) {
-      var isCurrent = i === currentMonth;
-      return '<div style="flex:1;height:8px;background:' + 
-        (a ? (isCurrent ? '#f57f17' : '#2e7d32') : '#e0e0e0') + 
-        ';border-radius:var(--r-xs);' + (isCurrent ? 'outline:2px solid #f57f17;outline-offset:1px;' : '') + '" ' +
-        'title="' + gsMonate(true)[i] + '"></div>';
-    }).join('') + '</div>';
-}
-
 // ══ SWIPE-TO-CLOSE für Bottom Sheets ════════════════════════
 function gsInitSwipeClose(modalId) {
   var modal = document.getElementById(modalId);
@@ -36773,7 +36620,7 @@ async function _gsKamStarten(gen){
       if (gen !== _gsKamGen) return;   // v33.133: inzwischen angehalten — der verspaetete Hinweis gehoert niemandem mehr
       _gsSrLoadingHide();
       // v23.87: Hint nur 4s — dann fadet er aus
-      gsScanStatusShow('<div class="scan-status-inner"><span style="font-size:var(--fs-lg);">✓</span> <span>Bereit — Art zentrieren und <b style="color:#69f0ae;">grünen Kreis ↓</b> tippen</span></div>', 4500);
+      gsScanStatusShow('<div class="scan-status-inner"><span style="font-size:var(--fs-lg);">✓</span> <span>' + escHtml(_gsSatz('Grünen Kreis antippen')) + '</span></div>', 3500);
     };
     // v32.34: Hier standen zwei Ereignis-Zuhoerer und ein Timer, die das
     // Seitenverhaeltnis des Streams in eine CSS-Variable schrieben. Sie sind
@@ -37580,14 +37427,9 @@ async function shutterAndScan(){
     return;
   }
 
-  // Scan-Linie erst JETZT aktivieren (vorher war sie statisch — täuschte Auto-Scan vor)
-  const wrap = document.querySelector('.scan-wrap');
-  if (wrap) wrap.classList.add('scanning');
-
   // Warten bis Frames da sind — jetzt bis zu 5s, mit klarem Status statt stumm
   var ready = await _gsWaitForVideoReady(video, 5000);
   if (!ready){
-    if (wrap) wrap.classList.remove('scanning');
     try { if (typeof showProfileToast === 'function') showProfileToast('📷 Kamera braucht noch einen Moment — nochmal tippen in 1-2 s.'); } catch(_){}
     return;
   }
@@ -37601,14 +37443,12 @@ async function shutterAndScan(){
   // v23.83: Single-Shot — User entscheidet selbst wann Multi-Shot
   var b64 = _gsGrabFrame();
   if (!b64){
-    if (wrap) wrap.classList.remove('scanning');
     try { if (typeof showProfileToast === 'function') showProfileToast('📷 Aufnahme fehlgeschlagen — bitte nochmal tippen.'); } catch(_){}
     return;
   }
   // Wenn schon Multi-Shots gesammelt sind: dieses Foto als zusätzlichen Shot dazu, NICHT direkt analysieren
   if (window._gsMultiShots && window._gsMultiShots.length > 0) {
     if (typeof gsAddMultiShot === 'function') gsAddMultiShot(b64, 'image/jpeg');
-    if (wrap) wrap.classList.remove('scanning');
     return;
   }
   // Sonst direkt analysieren mit nur diesem einen Bild — den Statusbalken
@@ -37617,11 +37457,7 @@ async function shutterAndScan(){
   if (q && typeof q.quality === 'number') {
     hint = 'Bildqualität: ' + q.quality + '/100' + (q.warnings.length?' ('+q.warnings.join(', ')+')':'');
   }
-  try {
-    await analyzeImage(b64, 'image/jpeg', hint, null);
-  } finally {
-    if (wrap) wrap.classList.remove('scanning');
-  }
+  await analyzeImage(b64, 'image/jpeg', hint, null);
 }
 
 // Multi-Shot: nimmt ein zusätzliches Foto auf und speichert es in der Queue
@@ -37747,7 +37583,7 @@ function gsRenderMultiShotBar() {
     // v33.113: das ✕ sitzt IM Vorschaubild (top/right 2px, 24 × 24). Vorher hing es mit −7 px über den Rand,
     // und `overflow:hidden` am Bild schnitt es auf 15 × 15 px zu — unter der Mindestgrösse für Antippen.
     shots.map(function(s,i){
-      var lbl = s.label ? '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.85);color:#fff;font-size:var(--fs-xs);text-align:center;padding:2px 0;font-weight:700;letter-spacing:.2px;">' + s.label.slice(0,12) + '</div>' : '';
+      var lbl = s.label ? '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.85);color:#fff;font-size:10px;text-align:center;padding:2px 0;font-weight:700;white-space:nowrap;">' + s.label.slice(0,12) + '</div>' : '';
       return '<div style="position:relative;width:64px;height:64px;border-radius:var(--r-sm);overflow:hidden;border:2px solid #fff;box-shadow:var(--elev-1);background:#000;cursor:pointer;flex-shrink:0;" data-msi="'+i+'" onclick="gsPreviewMultiShot('+i+')">' +
         '<img src="data:'+(s.mt||'image/jpeg')+';base64,'+s.b64+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' +
         lbl +
@@ -38372,12 +38208,13 @@ window._gsScanAnimation = _gsScanAnimation;
 // fliessen NICHT in den Prompt. Was danach uebereinstimmt, stimmt aus zwei
 // unabhaengigen Richtungen ueberein.
 var GS_SCAN_SCHRITTE = [
-  { id: 'bild',  ico: '\u{1F4F7}', txt: 'Bild geprüft' },
-  { id: 'ort',   ico: '\u{1F5FA}️', txt: 'Ort und Jahreszeit' },
-  { id: 'farbe', ico: '\u{1F3A8}', txt: 'Farben im Foto gemessen' },
-  { id: 'vorab', ico: '\u{1F4DA}', txt: 'Eigene Vorauswahl aus 4’570 Einträgen' },
-  { id: 'ki',    ico: '\u{1F310}', txt: 'Die KI vergleicht' },
-  { id: 'pruef', ico: '\u{1F50D}', txt: 'Gegenprüfung mit der Artenliste' },
+  // v33.169: Was der Schritt tut, in drei Wörtern. Eine Zahl steht rechts, wenn sie gemessen ist: Hier stand fest „4’570 Einträgen“ und rechts daneben 4’573.
+  { id: 'bild',  txt: 'Bild geprüft' },
+  { id: 'ort',   txt: 'Ort und Jahreszeit' },
+  { id: 'farbe', txt: 'Farben gemessen' },
+  { id: 'vorab', txt: 'Artenliste eingegrenzt' },
+  { id: 'ki',    txt: 'Die KI vergleicht' },
+  { id: 'pruef', txt: 'Mit unserer Liste geprüft' },
 ];
 
 function _gsSchritteHtml() {
@@ -38385,8 +38222,7 @@ function _gsSchritteHtml() {
     GS_SCAN_SCHRITTE.map(function (s) {
       return '<li id="schritt-' + s.id + '" class="offen">' +
                '<span class="gs-s-mark" aria-hidden="true"></span>' +
-               '<span class="gs-s-ico" aria-hidden="true">' + s.ico + '</span>' +
-               '<span class="gs-s-txt">' + s.txt + '</span>' +
+               '<span class="gs-s-txt">' + escHtml(_gsSatz(s.txt)) + '</span>' +
                '<span class="gs-s-erg"></span>' +
              '</li>';
     }).join('') + '</ul>';
@@ -38454,7 +38290,6 @@ function gsScanAbbrechen() {
   var l = _gsScanLaufLoesen();
   if (!l) return false;
   _gsScanNr++;                                   // die Antwort dieses Scans gilt nicht mehr
-  try { var w = document.querySelector('.scan-wrap'); if (w) w.classList.remove('scanning'); } catch (_) {}
   try { if (typeof gsResetScanner === 'function') gsResetScanner(); } catch (_) {}
   try {
     if (l.kiGefragt()) gsToast('Abgebrochen. Das Foto war schon zur KI unterwegs — dieser Versuch kann für heute zählen.', 'info', 5000);
@@ -38658,15 +38493,10 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
       ? '<div class="gs-scanfoto" id="gs-scanfoto">' +
           '<img src="' + _vorschau + '" alt="Das Foto, das gerade bestimmt wird">' +
           '<canvas class="gs-scangitter" aria-hidden="true"></canvas>' +
-          '<span class="gs-scanecke gs-se-lo" aria-hidden="true"></span>' +
-          '<span class="gs-scanecke gs-se-ro" aria-hidden="true"></span>' +
-          '<span class="gs-scanecke gs-se-lu" aria-hidden="true"></span>' +
-          '<span class="gs-scanecke gs-se-ru" aria-hidden="true"></span>' +
-          (shotCount > 1 ? '<span class="gs-scanzahl">' + shotCount + ' Fotos</span>' : '') +
+          (shotCount > 1 ? '<span class="gs-scanzahl">' + escHtml(_gsSatz('{1} Fotos', shotCount)) + '</span>' : '') +
         '</div>'
       : '<div class="spin">🔍</div>') +
     _gsSchritteHtml() +
-    (shotCount>1 ? '<p style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">Multi-Shot: '+shotCount+' Fotos werden kombiniert → höhere Genauigkeit</p>' : '') +
     // Scanner 4: der Weg hinaus, solange die KI rechnet — zurück zur Kamera, die späte Antwort zählt nicht.
     '<button type="button" class="gs-scan-abbruch" onclick="gsScanAbbrechen()"><span aria-hidden="true">✕</span> ' + _t('btn_cancel_generic', 'Abbrechen') + '</button>' +
     '</div>';
@@ -38702,9 +38532,9 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
   var ctxLines = gsFormatScanContext(ctx);
   // Schritt 2 — was wirklich zusammengekommen ist, samt Herkunft.
   scanSchritt('ort', [
-    ctx.month || '', ctx.season || '',
-    ctx.canton ? 'Kanton ' + ctx.canton : (ctx.lat ? ctx.lat + '°N' : ''),
-    ctx.ausFoto || ctx.ortAusFoto ? 'aus dem Foto' : ''
+    ctx.month || ctx.season || '',          // v33.169: „Winter“ steckt im Dezember, und 46.813°N sagt niemandem etwas
+    ctx.canton ? _gsSatz('Kanton {1}', ctx.canton) : (ctx.lat ? _gsSatz('mit Standort') : ''),
+    ctx.ausFoto || ctx.ortAusFoto ? _gsSatz('aus dem Foto') : ''
   ].filter(Boolean).join(' · ') || 'ohne Ortsangabe');
 
   // ── v32.12 · zwei Schritte, in denen die App selbst arbeitet ─────────
@@ -38733,11 +38563,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
 
   try { _vorab = (typeof gsScanVorauswahl === 'function') ? gsScanVorauswahl(ctx, _farben) : null; } catch (_) { _vorab = null; }
   scanSchritt('vorab', (_vorab && _vorab.messbar)
-    ? (gsTsd(_vorab.gesamt) + ' \u2192 ' + gsTsd(_vorab.uebrig) + ' (' +
-        _vorab.kriterien.map(function (k) {
-          var f = (k === 'Monat') ? 'monat' : (k === 'Farbe') ? 'farbe' : 'hoehe';
-          return _gsMitDeckung(k, f, _vorab.gesamt, _vorab.hinterlegt);
-        }).join(' \u00b7 ') + ')')
+    ? gsTsd(_vorab.gesamt) + ' \u2192 ' + gsTsd(_vorab.uebrig)   // nach welchen Angaben: steht auf der Karte
     : ((typeof DB === 'undefined' || !DB || !DB.length) ? 'Artenliste nicht geladen' : 'ohne Monat, Farbe und Ort nicht m\u00f6glich'));
 
   // v23.58: organContext enthält jetzt NUR noch den Qualitäts-Hint (autonom — kein Modus)
@@ -41603,6 +41429,25 @@ function _gsScanBildAus(b64, mt) {
 }
 window._gsScanBildAus = _gsScanBildAus;
 
+// v33.169: Was auf der Ergebniskarte zuerst kommt. Eine Warnung steht nie hinter etwas, das keine ist.
+var GS_SR2_ORDNUNG = ['geaendert', 'warnung', 'pruef', 'gegenprobe', 'hinweise', 'eigen', 'fakten', 'gesehen', 'alternativen', 'korrektur', 'art', 'ausfoto', 'mehr'];
+// Das Foto der Analyse bleibt stehen: dasselbe Bild an derselben Stelle, das Netz zieht sich darüber zusammen, die Karte schiebt sich darunter hervor.
+// Und die Kopfleiste bekommt erst eine Fläche, wenn das Foto unter ihr weg ist.
+function _gsSr2Uebergang(feld, vorher) {
+  var foto = feld.querySelector('.sr2-foto'), leiste = feld.querySelector('.sr2-zurueck');
+  var bild = vorher && vorher.querySelector('img'), netz = vorher && vorher.querySelector('canvas');
+  if (foto && bild && bild.src === foto.querySelector('img').src) {
+    bild.alt = foto.querySelector('img').alt;
+    foto.replaceChild(bild, foto.querySelector('img'));
+    if (netz) { foto.appendChild(netz); setTimeout(function () { netz.remove(); }, 1000); }
+  }
+  feld.scrollTop = 0;
+  if (window._gsSr2Wacht) { window._gsSr2Wacht.disconnect(); window._gsSr2Wacht = null; }
+  if (!foto || typeof IntersectionObserver !== 'function') { leiste.classList.add('fest'); return; }
+  window._gsSr2Wacht = new IntersectionObserver(function (e) { leiste.classList.toggle('fest', !e[e.length - 1].isIntersecting); }, { root: feld, rootMargin: '-60px 0px 0px 0px' });
+  window._gsSr2Wacht.observe(foto);
+}
+function _gsSr2FotoGross(k) { var b = k && k.querySelector('img'); if (b) gsFotoAnsicht(b.src, b.alt); }
 function showScanResult(r, opts){
   // Hauptfunktionen · Scanner 1: `opts.erneut` heisst „dieselbe Aufnahme, neu
   // gezeichnet" (Alternative gewaehlt, Bestimmung korrigiert). Dann wird NICHT
@@ -41724,6 +41569,8 @@ function showScanResult(r, opts){
 
   // Hero (v23.63 – Premium-Glanz bei ≥85% Confidence)
   var dbSp = typeof gsLinkScanToDb==='function' ? gsLinkScanToDb(r.name||r.plant, r.latin) : null;
+  // v30.70 SICHERHEIT: gsMatchScanToDb ist latein-verankert, nie ein deutscher Namens-Präfix („Gefleckter Aronstab“ → „Gefleckter Schierling“)
+  var _dbMatch = DB ? gsMatchScanToDb(r.name, r.latin) : null;
   // ── v32.08: der Weg zurueck ──────────────────────────────────────────
   //
   // Fernando: „Ich komme eben nicht ins Menue zurueck, sobald ein Resultat
@@ -41748,17 +41595,18 @@ function showScanResult(r, opts){
       '<button onclick="gsResetScanner&&gsResetScanner()" class="sr2-zurueck-x" aria-label="' + esc(_gsSatz('Ergebnis schliessen, zurück zum Scanner')) + '" title="' + esc(_gsSatz('Zurück zum Scanner')) + '">\u2715</button>' +
     '</div>';
 
-  var heroCls = 'sr2-hero' + (conf >= 85 ? ' rr-premium' : '');
-  var premiumChip = conf >= 85 ? '<span class="rr-signature" style="margin-left:8px;vertical-align:middle;">' + esc(_gsSatz('Top-Treffer')) + '</span>' : '';
+  // v33.169 (Fernando: „schlichter“): Das Foto geht über die ganze Breite, steht an derselben Stelle und ist gleich hoch wie während der Analyse,
+  // der Wechsel ist deshalb keiner. Name und Sicherheit stehen darunter auf der Kartenfarbe. „Top-Treffer“ neben „Sehr sicher“ ist weg.
   // v30.26 Teil A: das aufgenommene Scan-Foto direkt in der Resultat-Karte zeigen.
   // Quelle = window._gsLastScanB64 (in analyzeImage VOR showScanResult gesetzt, gilt für Kamera UND Galerie;
   // _lastScanThumb ist an dieser Stelle noch der vorige Scan → bewusst NICHT verwenden).
   var _scanPhotoSrc = '';
   try { if (window._gsLastScanB64) _scanPhotoSrc = 'data:' + (window._gsLastScanMt || 'image/jpeg') + ';base64,' + window._gsLastScanB64; } catch(_){}
-  var heroPhoto = _scanPhotoSrc ? '<div style="margin:0 0 12px;"><img src="' + _scanPhotoSrc + '" alt="' + esc(_gsSatz('Dein Scan-Foto')) + '" loading="lazy" style="width:100%;max-height:210px;object-fit:cover;border-radius:var(--r-lg);box-shadow:var(--elev-2);display:block;"></div>' : '';
-  var hero = zurueckLeiste + '<div class="' + heroCls + '">' +
-    heroPhoto +
-    '<div class="sr2-hero-cat">' + catEmoji + ' ' + esc(catLabel) + premiumChip + '</div>' +
+  var _fotoZahl = Number(r._shotCount || 1);
+  var heroPhoto = _scanPhotoSrc ? '<button type="button" class="sr2-foto" onclick="_gsSr2FotoGross(this)" aria-label="' + esc(_gsSatz('Dein Foto gross ansehen')) + '"><img src="' + _scanPhotoSrc + '" alt="' + esc(_gsSatz('Dein Scan-Foto')) + '">' +
+    (_fotoZahl > 1 ? '<span class="gs-scanzahl">' + esc(_gsSatz('{1} Fotos', _fotoZahl)) + '</span>' : '') + '</button>' : '';
+  var hero = zurueckLeiste + heroPhoto + '<div class="sr2-hero' + (heroPhoto ? ' mit-foto' : '') + '">' +
+    '<div class="sr2-hero-cat">' + catEmoji + ' ' + esc(catLabel) + '</div>' +
     '<div class="sr2-hero-name" role="heading" aria-level="2" tabindex="-1">' + esc(r.name || _gsSatz('Unbekannt')) + '</div>' +
     (r.latin ? '<div class="sr2-hero-lat">' + esc(r.latin) + (r.family ? ' · ' + esc(r.family) : '') + '</div>' : '') +
     '<div class="sr2-conf-card">' +
@@ -41769,23 +41617,15 @@ function showScanResult(r, opts){
         '<div style="margin-top:3px;"><span class="scan-tox-badge" style="background:' + t.bg + ';color:' + t.color + ';">' + t.sym + ' ' + esc(_gsToxWort(t)) + '</span></div>' +
       '</div>' +
     '</div>' +
-    // Scanner 12: die Bestimmung am Bild pruefen — Referenzbilder erst auf Antippen (Datenschutz:
-    // Wikipedia erfaehrt den Artnamen nur, „wenn du eine Art oeffnest").
-    ((r.name || r.latin)
-      ? '<button type="button" class="sr2-cta sr2-cta-secondary gs-vgl-knopf" onclick="gsScanVergleichOeffnen()" style="width:100%;margin-top:10px;">\ud83d\udd0d ' +
-          esc((r.alternatives && r.alternatives.length) ? _gsSatz('Mit Bildern vergleichen') : _gsSatz('Mit einem Bild vergleichen')) + '</button>'
-      : '') +
   '</div>';
 
-  // v23.69: Body neu strukturiert — klarer roter Faden
-  // Reihenfolge: 1) kritische Warnung 2) Quick-Facts-Strip 3) Beschreibung 4) Vorkommen/Saison
-  //              5) Zusammengefasste Tipps/Merkmale (Akkordeon) 6) Alternativen 7) Actions
-  var body = '<div class="sr2-body">';
+  // v33.169: Jeder Abschnitt hat einen Namen, und EINE Liste sagt, was zuerst kommt (GS_SR2_ORDNUNG). Vorn steht, was warnt.
+  var teil = {}, body = '';
   // Scanner 1–3: eine geaenderte Bestimmung sagt, dass sie geaendert ist, und
   // woher sie kommt (CLAUDE.md §4a.3).
   if (r._userPicked && !r._zurueck && r._ki_name) {
     var _kc = (typeof gsNormConfidence === 'function') ? gsNormConfidence(r._ki_confidence) : null;
-    body += '<div class="sr2-card sr2-geaendert" style="border-left:3px solid var(--border);margin-bottom:12px;">' +
+    teil.geaendert = '<div class="sr2-card sr2-kasten sr2-geaendert">' +
       '<div class="sr2-card-lbl">✏️ ' + esc(r._geaendert === 'korrektur' ? _gsSatz('Von dir korrigiert') : _gsSatz('Von dir gewählt')) + '</div>' +
       '<div class="sr2-card-body" style="font-size:var(--fs-sm);">' + (_kc ? _gsSatzHtml('Die KI hatte „{1}“ erkannt ({2} %).', esc(r._ki_name), _kc) : _gsSatzHtml('Die KI hatte „{1}“ erkannt.', esc(r._ki_name))) + ' ' +
         _gsSatzHtml('Was sie im Foto für jene Art gesehen hat, gilt hier nicht und steht deshalb nicht mehr da.') + ' ' +
@@ -41806,13 +41646,13 @@ function showScanResult(r, opts){
                     : '') +
                   (r._essbar_korrigiert ? _gsSatz('Unsere Artenliste führt diese Art NICHT als essbar.') + ' ' + _gsSatz('Es gilt die vorsichtigere Angabe.') + ' ' : '') +
                   ((gsWarnungLeer(r.lookalike_warning) ? '' : r.lookalike_warning) || (gsWarnungLeer(r.warning) ? '' : r.warning) || (r._tox_korrigiert || r._essbar_korrigiert ? '' : _gsSatz('Toxizität {1}/5 — Vorsicht geboten.', _kasten.n)));
-    body += '<div class="sr2-card" style="background:linear-gradient(135deg,rgba(198,40,40,.12),rgba(198,40,40,.03));border-left:4px solid #c62828;margin-bottom:14px;">' +
+    teil.warnung = '<div class="sr2-card sr2-kasten" data-sr2-warnung style="background:linear-gradient(135deg,rgba(198,40,40,.12),rgba(198,40,40,.03));border-left:4px solid #c62828;">' +
       '<div class="sr2-card-lbl" style="color:var(--c-danger-d);font-size:var(--fs-sm);">⚠️ ' + esc(_gsSatz('Wichtig — Verwechslungsgefahr / Toxizität')) + '</div>' +   /* v31.99: --c-danger war 4,47:1 auf dieser Flaeche */
       '<div class="sr2-card-body" style="font-size:var(--fs-md);">' + esc(warnTxt) +
         '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(198,40,40,.3);font-size:var(--fs-sm);color:var(--c-danger);font-weight:700;">☎️ ' + _gsSatzHtml('Bei Giftverdacht: {1}', 'Tox Info Suisse <b>' + GS_NOTFALL_NUMMERN.tox + '</b>') + '</div>' +
       '</div></div>';
   } else if (!gsWarnungLeer(r.warning) || (_kasten.n != null && _kasten.n >= 1) || _kastenGiftig) { /* v33.58 · P1-5: Vorgabe nur bei Giftstufe >= 1 — oder „giftig“ der KI ohne Zahl (K-STUFE) */
-    body += '<div class="sr2-card" style="background:linear-gradient(135deg,rgba(230,81,0,.10),rgba(230,81,0,.02));border-left:3px solid #e65100;margin-bottom:12px;">' +
+    teil.warnung = '<div class="sr2-card sr2-kasten" data-sr2-warnung style="background:linear-gradient(135deg,rgba(230,81,0,.10),rgba(230,81,0,.02));border-left:3px solid #e65100;">' +
       '<div class="sr2-card-lbl" style="color:#bf5600;">⚠️ ' + esc(_gsSatz('Hinweis')) + '</div>' +
       '<div class="sr2-card-body">' + esc(gsWarnungLeer(r.warning) ? _gsSatz('Nicht essen. Bei Vergiftung: {1}', 'Tox Info Suisse ' + GS_NOTFALL_NUMMERN.tox) : r.warning) + '</div>' +
     '</div>';
@@ -41828,6 +41668,9 @@ function showScanResult(r, opts){
   // der ganze Punkt.
   if (_pw && _pw.regeln && _pw.regeln.length) {
     var _stf = _pw.stufe || { schl: 'mittel', label: '', text: '' };
+    var _stTxt = _pw.unbekannt !== 1 || _pw.warn ? _stf.text
+      : _stf.schl === 'stark' ? _gsSatz('{1} unabhängige Prüfungen sprechen dafür, keine dagegen. Eine konnte nichts sagen.', _pw.regeln.length - 1)
+      : _stf.schl === 'mittel' ? _gsSatz('Keine Prüfung widerspricht — aber eine konnte nichts sagen.') : _stf.text;
     // v33.47: `keine` traegt die Warnfarbe — dasselbe Token wie `schwach`,
     // also in beiden Modi schon vermessen (contrast_check seit v32.25).
     var _stFarbe = _stf.schl === 'stark' ? 'var(--c-success-d)'
@@ -41841,10 +41684,10 @@ function showScanResult(r, opts){
     var _kopfTxt = (_stf.schl === 'keine')
       ? '\u26a0\ufe0f ' + _gsSatz('Nicht gegengeprüft')
       : '\ud83d\udd0d ' + _gsSatz('Gegengeprüft mit unserer Artenliste');
-    body += '<div class="sr2-card sr2-pruef" style="margin-bottom:12px;">' +
+    teil.pruef = '<div class="sr2-card sr2-pruef">' +
       '<div class="sr2-card-lbl">' + esc(_kopfTxt) + '</div>' +
       '<div class="sr2-pruef-stufe" style="color:' + _stFarbe + ';">' + _stIco + ' ' + esc(_stf.label) + '</div>' +
-      '<div class="sr2-card-body" style="margin-bottom:6px;">' + esc(_stf.text) + '</div>' +
+      '<div class="sr2-card-body" style="margin-bottom:6px;">' + esc(_stTxt) + '</div>' +
       // ── v32.01: das Urteil wird handlungsfaehig ─────────────────────
       // Der Knopf „Weiteres Foto" gab es schon (v30.74) — aber seine
       // Bedingung war die SELBSTEINSCHAETZUNG des Modells (`conf < 85`).
@@ -41868,51 +41711,33 @@ function showScanResult(r, opts){
           : (_pw.warn === 1 ? _gsSatz('📷 Zweites Foto — das klärt den Vorbehalt am schnellsten') : _gsSatz('📷 Zweites Foto — das klärt die Vorbehalte am schnellsten'));
         return '<button onclick="gsAddPhotoForRescan()" class="sr2-pruef-knopf">' + esc(_t) + '</button>';
       })() +
-      _pw.regeln.slice().sort(function (x, y) {
-        var rg = { warn: 0, ok: 1 };
-        return (rg[x.zustand] === undefined ? 2 : rg[x.zustand]) - (rg[y.zustand] === undefined ? 2 : rg[y.zustand]);
-      }).map(function (rr, ix) {
-        var f = rr.zustand === 'ok' ? 'var(--c-success-d)' : rr.zustand === 'warn' ? 'var(--c-warn-d)' : 'var(--muted)';
-        var m = rr.zustand === 'ok' ? '\u2713' : rr.zustand === 'warn' ? '\u26a0' : '\u2013';
-        // v32.11: die Staffelung steckt in der Verzoegerung, NICHT in einer
-        // Klasse, die per Timer wieder weggenommen wird. Der erste Anlauf
-        // setzte `opacity:0` und holte es nach 420 ms zurueck — faellt der
-        // Timer aus (Tab im Hintergrund, ein Fehler davor), waeren die
-        // Pruefzeilen fuer immer unsichtbar gewesen. Der Kontrast-Pruefstand
-        // hat es sofort gemeldet: 1:1.
-        // Mit `animation … both` gilt: laeuft die Animation nicht, ist die
-        // Zeile schlicht normal sichtbar. Der sichere Zustand ist der Normalfall.
-        return '<div class="sr2-pruef-zeile gs-pz" style="animation-delay:' + (120 + ix * 110) + 'ms;">' +
-                 '<span style="color:' + f + ';font-weight:900;flex-shrink:0;" aria-hidden="true">' + m + '</span>' +
-                 '<span>' + rr.text + '</span>' +
-               '</div>';
-      }).join('') +
-      // ── v32.12 · was die App VOR der Antwort schon wusste ────────────
-      //
-      // Keine eigene Pruefregel, mit Absicht: eine Art faellt genau dann aus
-      // der Vorauswahl, wenn Monat, Farbe oder Hoehe sie ausschliessen — und
-      // dafuer gibt es S3, S6 und S7. Als vierte Regel gezaehlt, stuende
-      // derselbe Einwand zweimal in der Bilanz und die Karte laese sich als
-      // doppelt so schlecht.
-      //
-      // Was hier steht, ist deshalb ein BELEG, kein Vorwurf: die App hat aus
-      // ihrer eigenen Artenliste eingegrenzt, bevor die Antwort da war, und
-      // sagt, ob die Antwort in dieser Menge lag.
-      ((_pw.vorauswahl && _pw.vorauswahl.uebrig)
-        ? '<div class="sr2-pruef-vorab">\ud83d\udcda ' +
-            ((_pw.vorauswahl.kriterien && _pw.vorauswahl.kriterien.length)
-              ? _gsSatzHtml('Vor der Antwort eingegrenzt: **{1} → {2}** Arten ({3}).', gsTsd(_pw.vorauswahl.gesamt), gsTsd(_pw.vorauswahl.uebrig), esc(_pw.vorauswahl.kriterien.map(_gsKriteriumWort).join(' \u00b7 ')))
-              : _gsSatzHtml('Vor der Antwort eingegrenzt: **{1} → {2}** Arten.', gsTsd(_pw.vorauswahl.gesamt), gsTsd(_pw.vorauswahl.uebrig))) + ' ' +
-            (_pw.vorauswahl.drin === true
-              ? _gsSatzHtml('{1} war darunter.', esc(String(r.name || _gsSatz('Die Bestimmung'))))
-              : _pw.vorauswahl.drin === false
-                ? _gsSatzHtml('{1} war **nicht** darunter — die Gründe stehen oben.', esc(String(r.name || _gsSatz('Die Bestimmung'))))
-                : '') +
-          '</div>'
-        : '') +
+      // v33.169: Jeder Vorbehalt steht offen da. Was dafür spricht oder nichts sagen konnte, ist einen Tipp entfernt. Konnte gar nichts prüfen
+      // (Stufe „keine“), steht alles offen: Sonst sähe die Karte geprüft aus.
+      (function () {
+        var rang = { warn: 0, ok: 1 }, wo = function (x) { return rang[x.zustand] === undefined ? 2 : rang[x.zustand]; };
+        // v32.11: Die Staffelung steckt in der Verzögerung, nicht in einer Klasse, die ein Timer wieder wegnimmt — die Zeile ist immer sichtbar.
+        var zeilen = _pw.regeln.slice().sort(function (x, y) { return wo(x) - wo(y); }).map(function (rr, ix) {
+          var f = rr.zustand === 'ok' ? 'var(--c-success-d)' : rr.zustand === 'warn' ? 'var(--c-warn-d)' : 'var(--muted)';
+          var m = rr.zustand === 'ok' ? '\u2713' : rr.zustand === 'warn' ? '\u26a0' : '\u2013';
+          return { offen: rr.zustand === 'warn' || (rr.id === 'gift' && (rr.zustand !== 'ok' || Number(r.toxicity) >= 1 || r.toxic === true)), html: '<div class="sr2-pruef-zeile gs-pz" style="animation-delay:' + (120 + ix * 110) + 'ms;">' +
+                   '<span style="color:' + f + ';font-weight:900;flex-shrink:0;" aria-hidden="true">' + m + '</span>' +
+                   '<span>' + rr.text + '</span>' +
+                 '</div>' };
+        });
+        // v32.12: Was die App vor der Antwort schon wusste, ist ein Beleg, keine eigene Regel — die Gründe stehen in S3, S6 und S7.
+        var v = _pw.vorauswahl;
+        if (v && v.uebrig) zeilen.push({ offen: v.drin === false, html: '<div class="sr2-pruef-vorab">\ud83d\udcda ' +
+            ((v.kriterien && v.kriterien.length)
+              ? _gsSatzHtml('Vor der Antwort eingegrenzt: **{1} → {2}** Arten ({3}).', gsTsd(v.gesamt), gsTsd(v.uebrig), esc(v.kriterien.map(_gsKriteriumWort).join(' \u00b7 ')))
+              : _gsSatzHtml('Vor der Antwort eingegrenzt: **{1} → {2}** Arten.', gsTsd(v.gesamt), gsTsd(v.uebrig))) + ' ' +
+            (v.drin === true ? _gsSatzHtml('{1} war darunter.', esc(String(r.name || _gsSatz('Die Bestimmung'))))
+              : v.drin === false ? _gsSatzHtml('{1} war **nicht** darunter — die Gründe stehen oben.', esc(String(r.name || _gsSatz('Die Bestimmung')))) : '') + '</div>' });
+        var html = function (offen) { return zeilen.filter(function (q) { return q.offen === offen; }).map(function (q) { return q.html; }).join(''); };
+        var rest = html(false);
+        return html(true) + (rest ? '<details class="sr2-auf"' + (_stf.schl === 'keine' ? ' open' : '') + '><summary>' + esc(_gsSatz('Alle Prüfungen ansehen')) + '</summary>' + rest + '</details>' : '');
+      })() +
     '</div>';
   }
-
 
   // ── v32.10 · 1b2) DIE GEGENPROBE ────────────────────────────────────
   //
@@ -41928,7 +41753,7 @@ function showScanResult(r, opts){
   // dazu (_gsLinaScanEben). Ein erneutes Zeigen derselben Aufnahme (`_scanId` bleibt) verschiebt das Fenster nicht.
   try { var _m0 = window._gsLetzterScanMeta; window._gsLetzterScanMeta = { r: r, id: r && r._scanId, wer: _gsPerson(), zeit: (_m0 && r && r._scanId && _m0.id === r._scanId) ? _m0.zeit : Date.now() }; } catch (_) {}
   if (gsGegenprobeNoetig(r)) {
-    body += '<div class="sr2-card gs-gp" id="gs-gegenprobe">' +
+    teil.gegenprobe = '<div class="sr2-card sr2-kasten gs-gp" id="gs-gegenprobe">' +
       '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">\u2696\ufe0f ' + esc(_gsSatz('Zweite Meinung einholen?')) + '</div>' +
       '<div class="sr2-card-body">' +
         (r._altGefahr >= 5 ? _gsSatzHtml('Diese Bestimmung sagt **essbar** — und eine der Verwechslungsmöglichkeiten ist **tödlich giftig**.')
@@ -41941,7 +41766,7 @@ function showScanResult(r, opts){
     '</div>';
   } else if (r._gegenprobe) {
     // Schon gelaufen (z.B. beim erneuten Rendern) — Ergebnis stehen lassen.
-    body += '<div class="sr2-card gs-gp" id="gs-gegenprobe"></div>';
+    teil.gegenprobe = '<div class="sr2-card sr2-kasten gs-gp" id="gs-gegenprobe"></div>';
   }
 
   // ── v31.99 · 1c) „Das habe ich im Foto gesehen" ──────────────────────
@@ -41964,7 +41789,7 @@ function showScanResult(r, opts){
   // wird. Eine Anzeige, die etwas behauptet, muss sagen koennen, woher.
   if (r._ctx && (r._ctx.ausFoto || r._ctx.ortAusFoto)) {
     var _wann = esc(String(r._ctx.aufnahme)), _wo = esc(String(r._ctx.lat)) + '°N, ' + esc(String(r._ctx.lng)) + '°E';
-    body += '<div class="sr2-card" style="margin-bottom:12px;">' +
+    teil.ausfoto = '<div class="sr2-card">' +
       '<div class="sr2-card-lbl">\ud83d\udcc5 ' + esc(_gsSatz('Aus dem Foto gelesen')) + '</div>' +
       '<div class="sr2-card-body">' + (r._ctx.ausFoto && r._ctx.ortAusFoto ? _gsSatzHtml('Dieses Bild wurde aufgenommen am **{1}** am Ort **{2}**.', _wann, _wo)
         : r._ctx.ausFoto ? _gsSatzHtml('Dieses Bild wurde aufgenommen am **{1}**.', _wann) : _gsSatzHtml('Dieses Bild wurde aufgenommen am Ort **{1}**.', _wo)) + ' ' +
@@ -41972,27 +41797,19 @@ function showScanResult(r, opts){
   }
 
   var _mk = Array.isArray(r.diagnostic_features) ? r.diagnostic_features.filter(Boolean).slice(0, 6) : [];
-  // v32.02: das Foto steht seit v30.26 SCHON im Kopf der Karte
-  // (`heroPhoto`). Ein zweites daneben ist kein Nutzen, sondern Doppelung —
-  // die habe ich in v31.99 selbst eingebaut. Die Merkmale allein genuegen
-  // hier; das Bild ist zwei Fingerbreit darueber.
-  var _foto = null;
-  if (_mk.length) {
-    body += '<div class="sr2-card sr2-gesehen" style="margin-bottom:12px;">' +
-      '<div class="sr2-card-lbl">\ud83d\udc41\ufe0f ' + esc(_gsSatz('Das habe ich im Foto gesehen')) + '</div>' +
-      '<div class="sr2-gesehen-reihe">' +
-        (_foto ? '<div class="sr2-gesehen-bild"><img src="data:image/jpeg;base64,' + _foto + '" alt="Dein Foto"></div>' : '') +
-        (_mk.length
-          ? '<ul class="sr2-merkmale">' + _mk.map(function (m, i2) {
-              return '<li style="animation-delay:' + (i2 * 110) + 'ms;">' + esc(String(m)) + '</li>';
-            }).join('') + '</ul>'
-          : '<div class="sr2-card-body" style="flex:1;">Zu diesem Foto wurden keine einzelnen Merkmale genannt.</div>') +
-      '</div>' +
-      (r.next_photo_hint
-        ? '<div class="sr2-naechstes">\ud83d\udcf8 <b>' + esc(_gsSatz('Was die Bestimmung absichern würde:')) + '</b> ' + esc(String(r.next_photo_hint)) + '</div>'
-        : '') +
-    '</div>';
-  }
+  // Ein Hinweis fürs nächste Foto steht EINMAL da (vorher hier und unten in einer zweiten Karte).
+  var _weiter = r.next_photo_hint || (conf > 0 && conf < 60 ? _gsSatz('Ein zusätzliches Foto aus anderem Blickwinkel (z.B. {1}) macht die Bestimmung deutlich sicherer.', _gsSatz('Blatt + Blüte, Rinde, Standort')) : '');
+  // v32.01/v33.16: Steht der Knopf schon in der Prüfung, wäre hier ein zweiter für dieselbe Handlung; und mehr als GS_SCAN_FOTOS_MAX Fotos gibt es nicht.
+  var _canRescan = conf < 85 && !!window._gsLastScanB64 && !(_pw && _pw.warn > 0) && Number(r._shotCount || 1) < GS_SCAN_FOTOS_MAX;
+  teil.gesehen = (_mk.length || _weiter || r.name || r.latin) ? '<div class="sr2-card sr2-gesehen">' +
+    (_mk.length ? '<div class="sr2-card-lbl">\ud83d\udc41\ufe0f ' + esc(_gsSatz('Das habe ich im Foto gesehen')) + '</div>' +
+      '<ul class="sr2-merkmale">' + _mk.map(function (m, i2) { return '<li style="animation-delay:' + (i2 * 110) + 'ms;">' + esc(String(m)) + '</li>'; }).join('') + '</ul>' : '') +
+    (_weiter ? '<div class="sr2-naechstes">\ud83d\udcf8 <b>' + esc(_gsSatz('Was die Bestimmung absichern würde:')) + '</b> ' + esc(String(_weiter)) +
+      (_canRescan ? '<button type="button" onclick="gsAddPhotoForRescan()" class="sr2-cta sr2-cta-secondary">\ud83d\udcf7 ' + esc(_gsSatz('Weiteres Foto aufnehmen')) + '</button>' : '') + '</div>' : '') +
+    // Scanner 12: die Bestimmung am Bild prüfen — Referenzbilder erst auf Antippen (Datenschutz: Wikipedia erfährt den Artnamen nur, „wenn du eine Art öffnest“)
+    ((r.name || r.latin) ? '<button type="button" class="sr2-cta sr2-cta-secondary gs-vgl-knopf" onclick="gsScanVergleichOeffnen()">\ud83d\udd0d ' +
+      esc((r.alternatives && r.alternatives.length) ? _gsSatz('Mit Bildern vergleichen') : _gsSatz('Mit einem Bild vergleichen')) + '</button>' : '') +
+  '</div>' : '';
 
   // ── 2) QUICK-FACTS-STRIP — 4 Chips auf einen Blick ─────────
   var facts = [];
@@ -42012,45 +41829,25 @@ function showScanResult(r, opts){
   else if (r.edible === true && _ungeprueft) facts.push({ico:'❔', lbl:esc(_gsSatz('Essbar')), val:esc(_i18n('tag_unverified', 'nicht geprüft')), bg:'#eceff1', fg:'#455a64'});
   else if (r.toxic === true || _chipSt.giftig || _chipN != null) facts.push({ico:'☠️', lbl:esc(_gsSatz('Giftig')), val:(_chipN != null ? String(_chipN) : '?') + '/5', bg:'#ffebee', fg:'#b71c1c'});
   else if (r.edible === false || r.edible === true) facts.push({ico:'⚪', lbl:esc(_gsSatz('Nicht essbar')), val:'—', bg:'#eceff1', fg:'#455a64'});
-  // Saison
-  if (r.season) facts.push({ico:'📅', lbl:esc(_gsSatz('Saison')), val:esc(String(r.season).slice(0,18)), bg:'#f3e5f5', fg:'#6a1b9a'});
-  // Habitat kurz
-  if (r.habitat) facts.push({ico:'🌍', lbl:esc(_gsSatz('Habitat')), val:esc(String(r.habitat).split(/[,.]/,2)[0].slice(0,22)), bg:'#e3f2fd', fg:'#0d47a1'});
-  // Familie
-  if (r.family) facts.push({ico:'🌱', lbl:esc(_gsSatz('Familie')), val:esc(String(r.family).slice(0,18)), bg:'#fff3e0', fg:'#6d4c41'});
+  // Saison: ganz, nie abgeschnitten. Lebensraum steht unter „Über die Art“, die Familie im Kopf.
+  if (r.season) facts.push({ico:'📅', lbl:esc(_gsSatz('Saison')), val:esc(String(r.season)), bg:'var(--surface2)', fg:'var(--text2)', ganz:true});
   if (facts.length) {
-    body += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">';
-    facts.slice(0,4).forEach(function(f){
-      body += '<div style="background:'+f.bg+';border-radius:var(--r-md);padding:9px 11px;display:flex;align-items:center;gap:8px;min-width:0;">' +
-        '<span style="font-size:var(--fs-xl);flex-shrink:0;">'+f.ico+'</span>' +
-        '<div style="min-width:0;overflow:hidden;">' +
-          '<div style="font-size:var(--fs-xs);color:'+f.fg+';text-transform:uppercase;font-weight:700;letter-spacing:.3px;">'+f.lbl+'</div>' +
-          '<div style="font-size:var(--fs-sm);color:'+f.fg+';font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+f.val+'</div>' +
-        '</div>' +
-      '</div>';
-    });
-    body += '</div>';
+    teil.fakten = '<div class="sr2-fakten" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">' +
+      facts.map(function(f){
+        return '<div style="background:'+f.bg+';border-radius:var(--r-md);padding:9px 11px;display:flex;align-items:center;gap:8px;min-width:0;">' +
+          '<span style="font-size:var(--fs-xl);flex-shrink:0;" aria-hidden="true">'+f.ico+'</span>' +
+          '<div style="min-width:0;overflow:hidden;">' +
+            '<div style="font-size:var(--fs-xs);color:'+f.fg+';font-weight:700;">'+f.lbl+'</div>' +
+            '<div style="font-size:var(--fs-sm);color:'+f.fg+';font-weight:800;line-height:1.25;' + (f.ganz ? 'overflow-wrap:anywhere;">' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">') + f.val + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
   }
 
-  // ── 3) ACTIONS (DB + Garten) — primärer Call-to-Action ────
-  // v30.46 FIX: Garten/Wohnung-Button IMMER anbieten (vorher nur bei DB-Treffer → bei nicht-gematchter KI-Art
-  // gab es GAR KEINEN Hinzufügen-Button). State-Bridge statt r.name in onclick (HL#12).
+  // Name, Latein und Zeichen für „Zu Garten/Wohnung“ (State-Bridge statt r.name im onclick, HL#12)
   try { window._gsLastScanForAdd = { name: (r.name||r.plant||''), latin: (r.latin||''), emoji: _gsEmoji(r.emoji, '🌿') }; } catch(_){}
-  body += '<div class="sr2-cta-row" style="margin-top:0;margin-bottom:14px;">' +
-    (dbSp ? '<button class="sr2-cta sr2-cta-primary" onclick="openDetail(\'' + _gsOcStr(dbSp.id) + '\')">🌿 ' + esc(_gsSatz('Details & mehr')) + '</button>' +
-            '<button class="sr2-cta sr2-cta-secondary" onclick="gsAddSpeciesToGarden(\'' + _gsOcStr(dbSp.id) + '\')">🌱 ' + esc(_gsSatz('Garten/Wohnung')) + '</button>'
-          : '<button class="sr2-cta sr2-cta-primary" onclick="if(typeof gsAddScanToGarden===\'function\')gsAddScanToGarden()">🌱 ' + esc(_gsSatz('Zu Garten/Wohnung')) + '</button>') +
-  '</div>';
 
-  // ── 4) BESCHREIBUNG ──────────────────────────────────────
-  if (r.description) {
-    body += '<div class="sr2-card">' +
-      '<div class="sr2-card-lbl">📖 ' + esc(_gsSatz('Beschreibung')) + '</div>' +
-      '<div class="sr2-card-body">' + esc(r.description) + '</div>' +
-    '</div>';
-  }
-
-  // ── 5) VORKOMMEN, NUTZUNG (kompakt, nur wenn Habitat/Uses da) ─
+  // ── Über die Art: Beschreibung, Vorkommen, Verwendung und der Weg zum ganzen Eintrag in EINEM Abschnitt (vorher vier Karten)
   var infoRows = '';
   if (r.habitat) infoRows += '<div class="sr2-row"><span class="sr2-row-ic">📍</span><span class="sr2-row-txt">' + esc(r.habitat) + '</span></div>';
   if (r.uses)    infoRows += '<div class="sr2-row"><span class="sr2-row-ic">🍽️</span><span class="sr2-row-txt">' + esc(_gsVerwendungText(r.uses)) + '</span></div>';
@@ -42085,56 +41882,24 @@ function showScanResult(r, opts){
       _saeCta = '<button type="button" class="sr2-cta sr2-cta-secondary sr2-sae-cta" style="width:100%;margin-top:8px;" onclick="openSaekalender()">📅 ' + esc(_gsSatz('Säkalender öffnen')) + '</button>';
     }
   }
-  if (infoRows) {
-    body += '<div class="sr2-card">' +
-      '<div class="sr2-card-lbl">🌍 ' + esc(_gsSatz('Vorkommen & Nutzung')) + '</div>' +
-      '<div class="sr2-card-body">' + infoRows + _saeCta + '</div>' +
-    '</div>';
-    if (r.season && typeof gsBuildSeasonBar === 'function') {
-      body += '<div style="margin:-6px 0 10px;padding:0 2px;">' + gsBuildSeasonBar(r.season) + '</div>';
-    }
-  }
+  // Der Eintrag der Liste — oder, für eine Art ausserhalb der Liste, die Antwort der KI (F6: „Steckbrief“ heisst seit S1 die Seite der Art)
+  teil.art = '<div class="sr2-card sr2-art"><div class="sr2-card-lbl">📖 ' + esc(_gsSatz('Über die Art')) + '</div>' +
+    (r.description ? '<div class="sr2-card-body">' + esc(r.description) + '</div>' : '') + infoRows + _saeCta +
+    (_dbMatch ? '<button type="button" class="sr2-cta sr2-cta-primary" onclick="openDetail(\'' + _gsOcStr(_dbMatch.id) + '\')">📖 ' + esc(_gsSatz('Vollständiger Eintrag')) + '</button>'
+              : '<button class="sr2-cta sr2-cta-primary" onclick="gsShowScanSteckbrief()">📋 ' + escHtml(_gsSatz('KI-Antwort')) + '</button>') + '</div>';
 
-  // ── 6) DETAIL-AKKORDEON (Tipps, Merkmale, Saison-Hinweis) ──
-  // Alles was „nice to know" ist, aber nicht kritisch — zusammengefasst zum Aufklappen
-  var extras = [];
-  if (r.tips) extras.push({ico:'💡', title:esc(_gsSatz('Tipps')), body: esc(r.tips)});
-  if (r.diagnostic_features && Array.isArray(r.diagnostic_features) && r.diagnostic_features.length) {
-    extras.push({
-      ico:'🔬',
-      title:esc(_gsSatz('Diagnostische Merkmale')),
-      body: '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.65;">' +
-            r.diagnostic_features.slice(0,5).map(function(f){ return '<li>' + esc(String(f)) + '</li>'; }).join('') +
-            '</ul>'
-    });
-  }
-  if (r.season_match === false) extras.push({ico:'📅', title:esc(_gsSatz('Saison-Hinweis')), body:esc(_gsSatz('Top-Kandidat passt nicht optimal zur aktuellen Jahreszeit/Region — prüfe die Alternativen!'))});
-  // v32.03: `!r.found_in_switzerland` war auch dann wahr, wenn das Feld
-  // schlicht FEHLTE — dann behauptete die Karte „kommt m\u00f6glicherweise nicht
-  // in der Schweiz vor" aus dem Nichts. Eine Aussage aus einer Leerstelle ist
-  // keine Aussage. Jetzt nur, wenn die Bestimmung es ausdr\u00fccklich verneint.
-  if (r.found_in_switzerland === false) extras.push({ico:'ℹ️', title:esc(_gsSatz('Regional-Hinweis')), body:esc(_gsSatz('Diese Art kommt nach der Bestimmung nicht in der Schweiz vor — das ist ein Grund, genauer hinzusehen.'))});
-  if (extras.length) {
-    body += '<details style="margin:8px 0 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;">' +
-      '<summary style="padding:11px 14px;cursor:pointer;font-weight:700;font-size:var(--fs-sm);color:var(--text2);list-style:none;display:flex;align-items:center;justify-content:space-between;">' +
-        '<span>🔎 ' + esc(_gsSatz('Mehr Infos ({1})', extras.length)) + '</span>' +
-        '<span style="font-size:var(--fs-sm);color:var(--muted);font-weight:500;">' + esc(_i18n('scan_aufklappen', 'aufklappen')) + '</span>' +
-      '</summary>' +
-      '<div style="padding:4px 14px 12px;border-top:1px solid var(--border);">';
-    extras.forEach(function(ex){
-      body += '<div style="padding:9px 0;border-bottom:1px dashed var(--border);">' +
-        '<div style="font-weight:700;font-size:var(--fs-sm);color:var(--g-dark);margin-bottom:3px;">'+ex.ico+' '+ex.title+'</div>' +
-        '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.55;">'+ex.body+'</div>' +
-      '</div>';
-    });
-    body += '</div></details>';
-  }
+  // Jahreszeit und Vorkommen, die nicht passen, sind ein Grund, genauer hinzusehen: Sie stehen offen da. Bis v33.168 lagen sie zugeklappt unter „Mehr Infos“.
+  // v32.03: nur, wenn die Bestimmung es ausdrücklich verneint — ein fehlendes Feld ist keine Aussage.
+  var _hinw = [];
+  if (r.season_match === false) _hinw.push(['📅', _gsSatz('Saison-Hinweis'), _gsSatz('Top-Kandidat passt nicht optimal zur aktuellen Jahreszeit/Region — prüfe die Alternativen!')]);
+  if (r.found_in_switzerland === false) _hinw.push(['ℹ️', _gsSatz('Regional-Hinweis'), _gsSatz('Diese Art kommt nach der Bestimmung nicht in der Schweiz vor — das ist ein Grund, genauer hinzusehen.')]);
+  if (_hinw.length) teil.hinweise = '<div class="sr2-card sr2-kasten sr2-hinweise">' + _hinw.map(function (h) {
+    return '<div class="sr2-row"><span class="sr2-row-ic" aria-hidden="true">' + h[0] + '</span><span class="sr2-row-txt"><b>' + esc(h[1]) + '</b> ' + esc(h[2]) + '</span></div>'; }).join('') + '</div>';
 
   // Alternative Arten (im neuen Card-Design)
   var _vglAlts = [];   // Scanner 12: die Schluessel der Alternativen DIESER Karte, fuer den Vergleich
   if (r.alternatives && r.alternatives.length) {
-    body += '<div style="margin:14px 0 8px;">' +
-      '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;padding:0 2px;">' + esc(_gsSatz('Top-Alternativen · tippen zum Wechseln')) + '</div>';
+    teil.alternativen = '<div class="sr2-card sr2-alts"><div class="sr2-card-lbl">' + esc(_gsSatz('Könnte auch sein')) + '</div>';
     // ── v31.92: die Giftigkeit der Alternativen wurde weggeworfen ───────
     //
     // Der System-Prompt verlangt sie ausdruecklich:
@@ -42155,7 +41920,7 @@ function showScanResult(r, opts){
     // Rechnung driften auseinander; das war die Lehre aus v32.02.
     var _gefahr = r._altGefahr != null ? r._altGefahr : _gsAltGefahr(r);
     if (_gefahr >= 3) {
-      body += '<div class="sr2-card" style="background:var(--bg-danger-soft);border-left:3px solid var(--c-danger);margin-bottom:8px;">' +
+      teil.alternativen += '<div class="sr2-card sr2-kasten" data-sr2-altwarnung style="background:var(--bg-danger-soft);border-left:3px solid var(--c-danger);">' +
         '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">\u2620\ufe0f ' + esc(_gsSatz('Achtung bei den Alternativen')) + '</div>' +
         '<div class="sr2-card-body">' +
         (_gefahr >= 5 ? _gsSatzHtml('Eine der Verwechslungsmöglichkeiten unten ist nach den vorliegenden Angaben **tödlich giftig**.')
@@ -42167,11 +41932,6 @@ function showScanResult(r, opts){
     window._gsAltCandidates = {};
     r.alternatives.slice(0,3).forEach(function(a, idx) {
       var ac = a.confidence || 0;
-      // v32.01: die Zahl steht WEISS auf dieser Flaeche. `#ef5350` gibt
-      // 3,49:1 und `#f9a825` noch weniger — beide waren fuer Flaechen ohne
-      // Text gedacht. Dunklere Toene, damit die Prozentzahl lesbar ist;
-      // gemessen, nicht geschaetzt (contrast_check, Fenster scan-ergebnis).
-      var acc = ac >= 70 ? '#1b7a43' : ac >= 50 ? '#8a5a00' : '#c0392b';
       var atox = _gsAltTox(a);
       var alt = { name:a.name||'', latin:a.latin||'', confidence:ac, distinguishing_feature:a.distinguishing_feature||a.reason||'',
                   toxicity:(a.toxicity != null ? a.toxicity : null), toxic:(a.toxic === true ? true : null), edible:(a.edible != null ? a.edible : null) };
@@ -42182,7 +41942,7 @@ function showScanResult(r, opts){
       // K-STUFE 2: `alt` traegt `toxic` mit — vorher fehlte es, und ein „giftig“ ohne Stufe ging beim Waehlen verloren.
       var _marke = _gsAltMarke(a);
       _vglAlts.push({ key: altKey, marke: _marke });
-      body += '<div class="sr2-alt-card" onclick="gsPickAlternative(\'' + _gsOcStr(altKey) + '\')">' +
+      teil.alternativen += '<div class="sr2-alt-card" onclick="gsPickAlternative(\'' + _gsOcStr(altKey) + '\')">' +
         '<div class="sr2-alt-emoji">' + catEmoji + '</div>' +
         '<div class="sr2-alt-info">' +
           '<div class="sr2-alt-name">' + esc(alt.name) +
@@ -42193,47 +41953,36 @@ function showScanResult(r, opts){
           (alt.latin ? '<div class="sr2-alt-lat">' + esc(alt.latin) + '</div>' : '') +
           (alt.distinguishing_feature ? '<div class="sr2-alt-reason">→ ' + esc(alt.distinguishing_feature) + '</div>' : '') +
         '</div>' +
-        '<span class="sr2-alt-conf" style="background:' + acc + ';">' + ac + '%</span>' +
+        '<span class="sr2-alt-conf">' + ac + '%</span>' +
       '</div>';
     });
-    body += '</div>';
+    teil.alternativen += '<div class="sr2-klein">' + esc(_gsSatz('Tippe an, was besser passt.')) + '</div></div>';
   }
 
   // Scanner 12: was der Vergleich zeigt, gehoert zu DIESER Karte (Foto, Art, Alternativen) —
   // gemerkt beim Zeichnen, nicht beim Antippen: bis dahin kann ein anderer Scan laufen.
   try { _gsVglMerken(r, _scanPhotoSrc, t, _vglAlts); } catch (_) {}
 
-  // Nächstes Foto Empfehlung — v30.74: bei niedriger Konfidenz ein 2. Foto KOMBINIEREN (nicht nur neu scannen).
-  if ((r.next_photo_hint && conf < 85) || (conf > 0 && conf < 60)) {
-    var _hintTxt = r.next_photo_hint || _gsSatz('Ein zusätzliches Foto aus anderem Blickwinkel (z.B. {1}) macht die Bestimmung deutlich sicherer.', _gsSatz('Blatt + Blüte, Rinde, Standort'));
-    // v32.01: nicht doppelt anbieten — steht der Knopf schon oben in der
-    // Pruefung, waere hier ein zweiter fuer dieselbe Handlung.
-    var _canRescan = !!window._gsLastScanB64 && !(_pw && _pw.warn > 0) && Number(r._shotCount || 1) < GS_SCAN_FOTOS_MAX;   // v33.16: Deckel
-    body += '<div class="sr2-card" style="background:linear-gradient(135deg,rgba(255,193,7,.12),rgba(255,193,7,.02));border-left:3px solid #ffa000;">' +
-      /* v31.99: erst #8d6e00 (4,26:1 hell), dann #6b5300 — und das war im
-         DUNKELMODUS 2,18:1. Genau die Falle aus CLAUDE.md §7.1: eine feste
-         Farbe bedient selten beide Modi. Also die Variable. */
-      '<div class="sr2-card-lbl" style="color:var(--c-warn-d);">📸 ' + esc(_gsSatz('Sicherere Bestimmung')) + '</div>' +
-      '<div class="sr2-card-body">' + esc(_hintTxt) +
-        (_canRescan ? '<button onclick="gsAddPhotoForRescan()" style="margin-top:8px;padding:9px 14px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">📷 ' + esc(_gsSatz('Weiteres Foto hinzufügen (kombinieren)')) + '</button>' : '') +
-      '</div></div>';
-  }
+  teil.korrektur = '<button type="button" class="sr2-zeile" onclick="gsReportScanMistake()">✏️ ' + esc(_gsSatz('Stimmt nicht? Selbst korrigieren')) + '</button>';
+  // Neu gelernte Art: Hier hängt _gsEigeneArtHinweis seine Zeile ein — nach den Warnungen, nie davor
+  teil.eigen = '<div data-sr2-eigen hidden></div>';
+  // „Zu meinen Pflanzen“ steht unten in der Leiste, ausser bei Pilz, Tier oder unter 60 %: Dann bleibt der Weg hier.
+  var _pflanze = conf >= 60 && !!r.name && !!r.category && !/(pilz|mushroom|tier|animal|insekt)/.test(String(r.category).toLowerCase());
+  var _mehr = (r.tips ? '<div class="sr2-row"><span class="sr2-row-ic" aria-hidden="true">💡</span><span class="sr2-row-txt">' + esc(r.tips) + '</span></div>' : '') +
+    (_pflanze ? '' : dbSp ? '<button type="button" class="sr2-zeile" onclick="gsAddSpeciesToGarden(\'' + _gsOcStr(dbSp.id) + '\')">🌱 ' + esc(_gsSatz('Zu Garten/Wohnung')) + '</button>'
+      : '<button type="button" class="sr2-zeile" onclick="gsAddScanToGarden()">🌱 ' + esc(_gsSatz('Zu Garten/Wohnung')) + '</button>');
+  // v30.26 Teil B: das Foto zur Art beitragen — nur ab 80 %, angemeldet, moderiert
+  try {
+    if (_dbMatch && conf >= 80 && window._gsLastScanB64 && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn())
+      _mehr += '<button type="button" class="sr2-zeile" onclick="gsContributeScanPhoto(\'' + _gsOcStr(_dbMatch.id) + '\',' + (Math.round(Number(r.confidence)) || 0) + ')">📸 ' + esc(_gsSatz('Dein Foto zur Art beitragen')) + '</button>';
+  } catch (_) {}
+  if (_mehr) teil.mehr = '<details class="sr2-card sr2-auf sr2-mehr"><summary>' + esc(_gsSatz('Mehr')) + '</summary>' + _mehr + '</details>';
 
-  // Multi-Shot Badge
-  if (r._shotCount && r._shotCount > 1) {
-    body += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--g-dark);text-align:center;font-weight:700;padding:6px;background:rgba(46,125,50,.07);border-radius:var(--r-xl);">✨ ' + esc(_gsSatz('Multi-Shot · {1} Fotos kombiniert', r._shotCount)) + '</div>';
-  }
+  body = '<div class="sr2-body">' + GS_SR2_ORDNUNG.map(function (k) { return teil[k] || ''; }).join('') + '</div>';
 
-  // Feedback-Loop
-  body += '<div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);">' +
-    '<div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;text-align:center;">' + esc(_gsSatz('Stimmt die Bestimmung nicht?')) + '</div>' +
-    '<button onclick="gsReportScanMistake()" style="width:100%;padding:11px;background:var(--card);color:var(--text);border:1.5px dashed var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">✏️ ' + esc(_gsSatz('Korrektur vorschlagen — hilft der KI besser zu werden')) + '</button>' +
-  '</div>';
-
-  // Body schliessen
-  body += '</div>';
-
-  document.getElementById('scan-result').innerHTML = hero + body;
+  var _feld = document.getElementById('scan-result'), _vorher = document.getElementById('gs-scanfoto');
+  _feld.innerHTML = hero + body;
+  try { _gsSr2Uebergang(_feld, _vorher); } catch (_) {}
   // ── v32.11: die Enthüllung ──────────────────────────────────────────
   //
   // Die Karte stand bisher fertig da. Jetzt baut sie sich auf — und zwar in
@@ -42282,83 +42031,16 @@ function showScanResult(r, opts){
     try { if (_verlaufId) gsAddScanHistory({ id: _verlaufId, thumb: b.klein }); } catch (_) {}
   });
   }   // Ende: nur beim ersten Zeichnen dieser Aufnahme
-  // In DB suchen und Direktlink zeigen
-  // v30.70 SICHERHEIT: _dbMatch nutzt jetzt den einheitlichen gsMatchScanToDb — der ist latein-verankert
-  // (exakter Name → Namens-Segment → normalisierte Gattung+Art), NIE deutscher Namens-Präfix. Damit bleibt
-  // die v30.41-Sicherheitsabsicht gewahrt (kein "Gefleckter Aronstab"→"Gefleckter Schierling"-Fehlhang),
-  // aber Autoren-Zusätze/Hybrid-Marker/Slash-Namen matchen jetzt korrekt.
-  var _dbMatch = DB ? gsMatchScanToDb(r.name, r.latin) : null;
-  // Appender: in sr2-body einhängen wenn möglich (konsistentes Styling)
-  var _container = document.querySelector('#scan-result .sr2-body') || document.getElementById('scan-result');
-  if (_dbMatch) {
-    var _extra = document.createElement('div');
-    _extra.className = 'sr2-cta-row';
-    _extra.style.marginTop = '12px';
-    _extra.innerHTML = '<button class="sr2-cta sr2-cta-primary" onclick="openDetail(\''+_gsOcStr(_dbMatch.id)+'\')">📖 ' + esc(_gsSatz('Vollständiger Eintrag')) + '</button>' +
-      '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 ' + esc(_gsSatz('KI fragen')) + '</button>';
-    _container.appendChild(_extra);
-    // v30.26 Teil B: Scan-Foto zur erkannten Art beitragen — nur bei hoher Konfidenz (>=80, weniger Fehl-IDs),
-    // eingeloggt + vorhandenem Foto. Beitrag geht moderiert (review_status='pending') + mit AI-Konfidenz an die Admin-Queue.
-    try {
-      if ((r.confidence||0) >= 80 && window._gsLastScanB64 && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) {
-        var _contribBtn = document.createElement('div');
-        _contribBtn.style.cssText = 'margin-top:10px;';
-        _contribBtn.innerHTML = '<button class="sr2-cta sr2-cta-secondary" style="width:100%;" onclick="gsContributeScanPhoto(\''+_gsOcStr(_dbMatch.id)+'\','+(Math.round(Number(r.confidence))||0)+')">📸 ' + esc(_gsSatz('Dein Foto zur Art beitragen')) + '</button>';
-        _container.appendChild(_contribBtn);
-      }
-    } catch(_){}
-  } else {
-    // v30.73: Nicht-in-DB-Arten bekommen trotzdem einen vollen KI-Steckbrief (Google-Lens-Gefühl) — sicher gerahmt.
-    var _extra2 = document.createElement('div');
-    _extra2.className = 'sr2-cta-row';
-    _extra2.style.marginTop = '12px';
-    // Lesefund F6 der dritten Linse (08.12.2026): der Knopf zeigt die Antwort der KI — „Steckbrief“ heisst seit S1 die Seite der Art
-    _extra2.innerHTML = '<button class="sr2-cta sr2-cta-primary" onclick="gsShowScanSteckbrief()">📋 ' + escHtml(_gsSatz('KI-Antwort')) + '</button>' +
-      '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 ' + esc(_gsSatz('KI fragen')) + '</button>';
-    _container.appendChild(_extra2);
-  }
-  // Scheibe A (08.12.2026): mit Lina weiter — sie kennt die eigenen Pflanzen und behaelt das Gespraech. Eine eigene
-  // Zeile, damit die zwei Knoepfe darueber bleiben, wie sie sind (ein dritter daneben bricht bei 320 px um).
-  try {
-    var _tLs = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
-    var _linaZeile = document.createElement('div');
-    _linaZeile.className = 'sr2-cta-row';
-    _linaZeile.style.marginTop = '8px';
-    _linaZeile.innerHTML = '<button class="sr2-cta sr2-cta-secondary" data-scan-lina="1" onclick="gsScanZuLina()">' + gsEscHtml(_tLs('scan_lina_fragen', '🌿 Lina fragen')) + '</button>';
-    _container.appendChild(_linaZeile);
-  } catch (_) {}
-  // v26.86: "Zu meinen Pflanzen hinzufügen" — prominent, vor allen anderen CTAs
-  // Nur wenn Confidence akzeptabel ist (>=60) — sonst macht es keinen Sinn, eine unklare Bestimmung in den Garten zu übernehmen.
-  // Pflanzen-Kategorie filtern (kein Pilz / kein Tier — die landen nicht in Mein-Garten).
-  try {
-    var _conf = (r && r.confidence) || 0;
-    var _cat = (r && (r.category || '') + '').toLowerCase();
-    var _isPlant = _conf >= 60 && _cat && !/(pilz|mushroom|tier|animal|insekt)/.test(_cat);
-    if (_isPlant && r && r.name) {
-      var _addBtn = document.createElement('div');
-      _addBtn.style.cssText = 'margin-top:14px;';
-      _addBtn.innerHTML =
-        '<button onclick="gsAddScanToMyPlants()" ' +
-        'style="width:100%;padding:16px 14px;background:linear-gradient(135deg,#1f6b2f,#1a6a1a);color:#fff;' +
-        'border:none;border-radius:var(--r-lg);font-weight:900;font-size:var(--fs-lg);cursor:pointer;font-family:inherit;' +
-        'display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--elev-brand);">' +
-        '<span style="font-size:var(--fs-2xl);">🌱</span> ' + esc(_gsSatz('Zu meinen Pflanzen hinzufügen')) +
-        '</button>';
-      _container.appendChild(_addBtn);
-    }
-  } catch(_){}
-
-  // ── "Neuer Scan" Button immer anhängen ──────────────────
-  var _newScanBtn = document.createElement('div');
-  _newScanBtn.style.cssText = 'margin-top:14px;';
-  _newScanBtn.innerHTML =
-    '<button onclick="gsResetScanner()" ' +
-    'style="width:100%;padding:14px;background:linear-gradient(135deg,#1a3d1a,#1f6b2f);color:#fff;' +
-    'border:none;border-radius:var(--r-lg);font-weight:800;font-size:var(--fs-lg);cursor:pointer;' +
-    'display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--elev-2);">' +
-    '<span style="font-size:var(--fs-xl);">📷</span> ' + esc(_gsSatz('Nächste Aufnahme')) +
-    '</button>';
-  _container.appendChild(_newScanBtn);
+  // v33.169: die drei Dinge, die man mit einem Ergebnis tut, stehen immer unten. Vorher standen sieben gleich laute Knöpfe am Ende einer langen Karte,
+  // darunter zwei Chats („KI fragen“ und „Lina fragen“). Lina kennt den Scan und die eigenen Pflanzen; der andere Chat steht weiter im Eintrag der Art.
+  var _tLs = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  var _leiste = document.createElement('div');
+  _leiste.className = 'sr2-leiste';
+  _leiste.innerHTML =
+    (_pflanze ? '<button type="button" class="sr2-l-haupt" onclick="gsAddScanToMyPlants()">🌱 <span>' + esc(_gsSatz('Zu meinen Pflanzen')) + '</span></button>' : '') +
+    '<button type="button" data-scan-lina="1" onclick="gsScanZuLina()">' + gsEscHtml(_tLs('scan_lina_fragen', '🌿 Lina fragen')).replace(/^(\S+) (.*)$/, '$1 <span>$2</span>') + '</button>' +
+    '<button type="button" onclick="gsResetScanner()">📷 <span>' + esc(_gsSatz('Nächste Aufnahme')) + '</span></button>';
+  _feld.appendChild(_leiste);
   // Kamera-Sektion wieder zeigen falls ausgeblendet
   var camSec = document.getElementById('cam-section');
   if (camSec) camSec.style.display = '';
@@ -114977,7 +114659,6 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 
 
 
-/* v23.55: dupliziertes @keyframes scanLine entfernt — einzige Animation ist scanLinePremium */
 
 
 
@@ -115041,98 +114722,10 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 
 
 /* v23.70: Drittel-Raster — dezent, Kompositions-Hilfe wie bei Profi-Kameras */
-.scan-grid{position:absolute;inset:0;pointer-events:none;opacity:.18;}
-.scan-grid .sg-v{position:absolute;top:10%;bottom:10%;width:1px;background:#fff;}
-.scan-grid .sg-h{position:absolute;left:10%;right:10%;height:1px;background:#fff;}
-.scan-wrap.scanning .scan-grid{opacity:0;transition:opacity var(--dur-slow);}
+
 
 /* v23.70: Torch-Toggle (Blitzlicht) — links oben, wie iOS-Camera */
 .sr-topbtn.on{background:rgba(255,204,0,.85);color:#000;box-shadow:var(--elev-3);}
-
-/* v23.68: Scan-Linie NICHT dauerhaft — nur während echter Analyse (.scan-wrap.scanning .sl-line) */
-.sl-line {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  height: 2.5px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    rgba(76,175,80,.4) 15%,
-    #69f0ae 35%,
-    #ffffff 50%,
-    #69f0ae 65%,
-    rgba(76,175,80,.4) 85%,
-    transparent 100%
-  );
-  border-radius: var(--r-xs);
-  opacity: 0;
-  pointer-events: none;
-  box-shadow: 0 0 6px #4caf50, 0 0 20px rgba(76,175,80,.4), 0 0 40px rgba(76,175,80,.15);
-}
-/* v23.68: nur animieren wenn wirklich analysiert wird (Klasse wird in shutterAndScan gesetzt) */
-.scan-wrap.scanning .sl-line {
-  animation: scanLinePremium 2.2s cubic-bezier(.45,.05,.55,.95) infinite;
-  opacity: 1;
-}
-@keyframes scanLinePremium {
-  0%   { top: 12%; opacity: 0; transform: scaleX(.6); }
-  8%   { opacity: 1; transform: scaleX(1); }
-  50%  { top: 82%; opacity: 1; }
-  92%  { opacity: 1; }
-  100% { top: 12%; opacity: 0; transform: scaleX(.6); }
-}
-
-
-.sc {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  pointer-events: none;
-  transition: opacity var(--dur-slow);
-}
-.sc::before, .sc::after {
-  content: '';
-  position: absolute;
-  background: rgba(255,255,255,.92);
-  border-radius: var(--r-xs);
-  box-shadow:var(--elev-1);
-}
-.sc::before { width: 3px; height: 100%; top: 0; }
-.sc::after  { width: 100%; height: 3px; top: 0; }
-.sc.tl { top: 10%; left: 8%; }
-.sc.tl::before { left: 0; border-radius: var(--r-xs) var(--r-xs) 0 0; }
-.sc.tl::after  { left: 0; border-radius: var(--r-xs) 0 0 0; }
-.sc.tr { top: 10%; right: 8%; }
-.sc.tr::before { right: 0; border-radius: var(--r-xs) var(--r-xs) 0 0; }
-.sc.tr::after  { right: 0; border-radius: 0 var(--r-xs) 0 0; }
-.sc.bl { bottom: 10%; left: 8%; }
-.sc.bl::before { left: 0; border-radius: 0 0 var(--r-xs) var(--r-xs); }
-.sc.bl::after  { bottom: 0; top: auto; left: 0; border-radius: 0 0 0 var(--r-xs); }
-.sc.br { bottom: 10%; right: 8%; }
-.sc.br::before { right: 0; border-radius: 0 0 var(--r-xs) var(--r-xs); }
-.sc.br::after  { bottom: 0; top: auto; right: 0; border-radius: 0 0 var(--r-xs) 0; }
-
-
-.sf {
-  position: absolute;
-  top: 10%; left: 8%; right: 8%; bottom: 10%;
-  pointer-events: none;
-}
-
-
-.scan-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(0,0,0,.35) 0%,
-    transparent 12%,
-    transparent 82%,
-    rgba(0,0,0,.35) 100%
-  );
-  pointer-events: none;
-}
-
 
 .conf-bar {
   height: 8px !important;
@@ -115564,84 +115157,39 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 
 /* ══ SCANNER RESULT — v23.53 visueller Neubau ══ */
 /* v23.72: Hero als abgeschlossener Block — Conf-Card im normal flow, nicht rausragend */
-.sr2-hero {
-  position:relative;
-  padding:20px 18px 18px;
-  background:
-    radial-gradient(1200px 260px at -10% -40%, rgba(255,255,255,.12), transparent 60%),
-    radial-gradient(800px 220px at 120% 120%, rgba(212,175,55,.14), transparent 60%),
-    linear-gradient(135deg,#1b5e20 0%,#2e7d32 50%,#43a047 100%);
-  color:#fff;
-  overflow:hidden;
-  box-shadow:var(--elev-2);
-}
-.sr2-hero::before {
-  content:"🌿";
-  position:absolute;
-  right:-22px; top:-18px;
-  font-size:140px;
-  opacity:.08;
-  transform:rotate(-10deg);
-  pointer-events:none;
-}
-/* v23.72: Deko-Linie entfernt — war an alter Conf-Card-Position ausgerichtet */
-.sr2-hero::after{ display:none; }
-/* Hero-High-Confidence: goldener Akzent-Shimmer */
-.sr2-hero.rr-premium{
-  background:
-    radial-gradient(900px 260px at -10% -30%, rgba(244,224,142,.22), transparent 60%),
-    radial-gradient(900px 220px at 120% 120%, rgba(212,175,55,.22), transparent 60%),
-    linear-gradient(135deg,#1b5e20 0%,#2e7d32 50%,#43a047 100%);
-}
-.sr2-hero.rr-premium .sr2-hero-name{
-  text-shadow: 0 1px 3px rgba(0,0,0,.2), 0 0 22px rgba(244,224,142,.22);
-}
-.sr2-hero-cat {
-  font-size:var(--fs-xs);
-  font-weight:800;
-  text-transform:uppercase;
-  letter-spacing:.9px;
-  /* v31.99: `opacity:.85` machte aus Weiss auf Gruen 4,45:1 — knapp unter AA.
-     Die Deckkraft war reine Zier; der Text ist die Kategorie der Art. */
-  opacity:1;
-  margin-bottom:6px;
-}
+/* v33.169 (Fernando: „schlichter“): das Foto über die ganze Breite, darunter EINE Fläche. Abschnitte trennt eine Haarlinie; einen farbigen Kasten
+   bekommt nur, was warnt. Während der Analyse steht das Foto an derselben Stelle und ist gleich hoch (--sr2-foto-h). */
+#scan-result { --sr2-foto-h:clamp(180px,34vh,300px); --sr2-foto-h:clamp(180px,34svh,300px); }
+.sr2-foto { position:relative; display:block; width:100%; height:var(--sr2-foto-h); margin:0; padding:0; border:0; border-radius:0; background:var(--surface2); overflow:hidden; cursor:zoom-in; }
+.sr2-foto img { width:100%; height:100%; object-fit:cover; display:block; }
+.sr2-foto .gs-scanzahl { bottom:34px; }
+button.sr2-foto:not([disabled]):active { transform:none; }
+.sr2-hero { position:relative; padding:16px 18px 12px; background:var(--card); color:var(--text); }
+.sr2-hero.mit-foto { margin-top:-22px; border-radius:22px 22px 0 0; }
+.sr2-hero-cat { font-size:var(--fs-sm); font-weight:700; color:var(--text2); margin-bottom:3px; }
 .sr2-hero-name {
   font-family:'Playfair Display', serif;
   font-size:var(--fs-3xl);
   font-weight:900;
   line-height:1.15;
-  margin-bottom:4px;
-  text-shadow:0 1px 3px rgba(0,0,0,.15);
+  margin-bottom:3px;
+  overflow-wrap:anywhere;
 }
 .sr2-hero-lat {
   font-size:var(--fs-md);
   font-style:italic;
-  opacity:.9;
-  margin-bottom:12px;
+  color:var(--text2);
 }
 /* v23.72: Conf-Card integriert in Hero — kein Rausragen mehr, kein Überlappen */
 .sr2-conf-card {
   position:relative;
-  margin-top:14px;
-  /* ── v31.99: die Karte war FEST hell ──────────────────────────────────
-     `rgba(255,255,255,.96)` blieb im Dunkelmodus weiss, waehrend `--text`
-     und `--muted` auf helle Toene wechselten: „71 %" stand mit 1,02:1 auf
-     der Karte, „KI-Sicherheit" mit 2,23:1. Beides praktisch unsichtbar —
-     und gemessen wurde es nie, weil das Scan-Ergebnis zu keinem der elf
-     Tabs gehoert (jetzt schon, contrast_check §FENSTER).
-     Genau der umgekehrte Fall aus CLAUDE.md §7.1: eine feste Flaeche mit
-     Theme-Schrift ist so falsch wie feste Schrift auf Theme-Flaeche. */
-  background:var(--card);
-  border-radius:var(--r-lg);
-  padding:12px 14px;
-  box-shadow:var(--elev-2);
+  margin-top:10px;
   display:flex;
   align-items:center;
   gap:12px;
 }
 .sr2-conf-ring {
-  width:64px; height:64px;
+  width:52px; height:52px;
   flex-shrink:0;
   position:relative;
 }
@@ -115651,18 +115199,18 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 .sr2-conf-ring .ring-lbl {
   position:absolute; inset:0;
   display:flex; align-items:center; justify-content:center;
-  font-size:var(--fs-lg); font-weight:900; color:var(--text);
+  font-size:var(--fs-sm); font-weight:900; color:var(--text);
 }
-.sr2-conf-text { flex:1; min-width:0; }
-.sr2-conf-lbl { font-size:var(--fs-sm); font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
-.sr2-conf-val { font-size:var(--fs-md); font-weight:700; color:var(--text); margin-top:2px; }
+.sr2-conf-text { flex:1; min-width:0; display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:10px; }
+.sr2-conf-lbl { font-size:var(--fs-sm); font-weight:600; color:var(--text2); }
+.sr2-conf-val { font-size:var(--fs-md); font-weight:800; color:var(--text); grid-column:1; }
+.sr2-conf-text > :last-child { grid-column:2; grid-row:1 / span 2; margin:0 !important; }
+.sr2-conf-text .scan-tox-badge { margin:0; }
+/* wird es eng (lange Wörter, grosse Schrift), rutscht die Giftmarke unter die Sicherheit statt abgeschnitten zu werden */
+@media (max-width:359px) { .sr2-conf-text { grid-template-columns:1fr; } .sr2-conf-text > :last-child { grid-column:1; grid-row:auto; margin-top:4px !important; } }
 
 /* v23.72: Normales Top-Padding — keine Kompensation für überlappende Conf-Card mehr */
-.sr2-body {
-  padding:16px 16px 24px;
-  background:var(--g-bg);
-  min-height:calc(100% - 200px);
-}
+.sr2-body { padding:2px 18px 18px; background:var(--card); }
 .sr2-card {
   background:var(--card);
   border-radius:var(--r-lg);
@@ -115671,20 +115219,43 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
   border:1px solid var(--border);
   box-shadow:var(--elev-1);
 }
+.sr2-body > .sr2-card { background:transparent; border:0; border-top:1px solid var(--border); border-radius:0; box-shadow:none; padding:14px 0; margin:0; }
+.sr2-body > .sr2-card:hover { transform:none; box-shadow:none; }
+.sr2-body > .sr2-kasten, .sr2-alts > .sr2-kasten { background:var(--surface2); border:0; border-radius:var(--r-md); padding:12px 14px; margin:0 0 12px; box-shadow:none; }
+.sr2-body > .sr2-kasten + .sr2-card:not(.sr2-kasten) { border-top:0; padding-top:4px; }
+.sr2-body > .sr2-fakten { margin:0 0 14px; }
+.sr2-fakten > :only-child { grid-column:1 / -1; }
 .sr2-card-lbl {
-  font-size:var(--fs-xs);
+  font-size:var(--fs-sm);
   font-weight:800;
-  color:var(--g-main);
-  text-transform:uppercase;
-  letter-spacing:.7px;
-  margin-bottom:6px;
+  color:var(--text);
+  margin-bottom:5px;
   display:flex; align-items:center; gap:6px;
 }
 .sr2-card-body {
   font-size:var(--fs-md);
   color:var(--text2);
-  line-height:1.6;
+  line-height:1.55;
 }
+.sr2-klein { font-size:var(--fs-xs); color:var(--muted); margin-top:4px; }
+/* Aufklappen: für Belege, nie für eine Warnung */
+.sr2-auf > summary { list-style:none; cursor:pointer; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:var(--fs-sm); font-weight:700; color:var(--c-success-d); -webkit-tap-highlight-color:transparent; }
+.sr2-auf > summary::-webkit-details-marker { display:none; }
+.sr2-auf > summary::after { content:''; flex-shrink:0; width:8px; height:8px; margin:-4px 4px 0 0; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); transition:transform var(--dur) ease; }
+.sr2-auf[open] > summary::after { transform:translateY(4px) rotate(225deg); }
+.sr2-body > .sr2-mehr { padding:4px 0; }
+.sr2-body .sr2-cta { width:100%; min-height:46px; margin-top:10px; }
+.sr2-body .sr2-cta-primary { background:var(--bg-success-soft); color:var(--c-success-d); box-shadow:none; }
+.sr2-zeile { display:block; width:100%; min-height:46px; padding:10px 0; background:transparent; color:var(--text); border:0; border-top:1px solid var(--border); text-align:left; font-size:var(--fs-sm); font-weight:700; cursor:pointer; font-family:inherit; -webkit-tap-highlight-color:transparent; }
+.sr2-alts + .sr2-zeile { border-top:0; padding-top:0; }
+/* Unten bleibt stehen, was man mit einem Ergebnis tut */
+.sr2-leiste { position:sticky; bottom:0; z-index:11; display:flex; gap:8px; padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px)); background:var(--card); border-top:1px solid var(--border); }
+.sr2-leiste button { flex:1 1 0; min-width:0; min-height:52px; padding:6px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:1px solid var(--border); border-radius:var(--r-md); background:var(--card); color:var(--text); font-size:var(--fs-lg); line-height:1.1; cursor:pointer; font-family:inherit; -webkit-tap-highlight-color:transparent; }
+.sr2-leiste span { font-size:var(--fs-xs); font-weight:800; line-height:1.2; text-align:center; }
+.sr2-leiste .sr2-l-haupt { background:var(--fill-brand); border-color:transparent; color:#fff; }
+#scan-result:has(.sr2-leiste) { padding-bottom:0 !important; }
+@media (min-width:700px) { .sr2-foto, .sr2-hero, .sr2-body, .sr2-leiste, .gs-scanview { max-width:640px; margin-left:auto; margin-right:auto; } }
+
 .sr2-row { display:flex; gap:10px; align-items:flex-start; margin-bottom:6px; }
 .sr2-row:last-child { margin-bottom:0; }
 .sr2-row-ic { font-size:var(--fs-lg); flex-shrink:0; width:20px; }
@@ -115693,11 +115264,9 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 
 .sr2-alt-card {
   display:flex; align-items:center; gap:10px;
-  padding:11px 13px;
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:var(--r-md);
-  margin-bottom:7px;
+  min-height:48px; padding:9px 0;
+  background:transparent;
+  border-top:1px solid var(--border);
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
   transition:transform var(--dur-fast), border-color var(--dur);
@@ -115705,7 +115274,8 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 .sr2-alt-card:active { transform:scale(.98); border-color:var(--g-main); }
 .sr2-alt-emoji { font-size:var(--fs-2xl); flex-shrink:0; }
 .sr2-alt-info { flex:1; min-width:0; }
-.sr2-alt-name { font-size:var(--fs-md); font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* ganz, nie abgeschnitten: Die Giftmarke steht hinter dem Namen und verschwand bei langen Namen mit ihm */
+.sr2-alt-name { font-size:var(--fs-md); font-weight:800; color:var(--text); line-height:1.3; overflow-wrap:anywhere; }
 .sr2-alt-lat { font-size:var(--fs-xs); color:var(--muted); font-style:italic; }
 .sr2-alt-reason { font-size:var(--fs-sm); color:var(--text2); margin-top:2px; line-height:1.4; }
 .sr2-alt-conf {
@@ -115713,7 +115283,7 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
   border-radius:var(--r-lg);
   font-size:var(--fs-sm); font-weight:800;
   flex-shrink:0;
-  color:#fff;
+  background:var(--surface2); color:var(--text2);   /* v33.169: Rot hiess hier nur „wenig wahrscheinlich“ und sah aus wie eine Warnung */
 }
 
 .sr2-cta-row {

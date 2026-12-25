@@ -2105,6 +2105,72 @@ const FAELLE = [
     },
   },
   {
+    name: 'EK1 · Ergebniskarte bei 320 px · was warnt, steht vorn, offen und ganz da: Warnkasten mit 145, Giftzeile der Prüfung, Widerspruch, Saison, Schweiz, Giftmarke an einem langen Namen',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), stil = rd.style.cssText, tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      // offen heisst: kein zugeklapptes <details>, nicht abgeschnitten, volle Deckkraft
+      const offen = (el) => { for (let x = el; x && x !== rd; x = x.parentElement) { const c = getComputedStyle(x); if ((x.tagName === 'DETAILS' && !x.open) || c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 1) return false; if (/hidden|clip/.test(c.overflowX) && x.scrollWidth > x.clientWidth + 1) return false; } return el.getClientRects().length > 0; };
+      const such = (re) => { const w = document.createTreeWalker(rd, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (re.test(n.nodeValue)) return n.parentElement; return null; };
+      const zeig = async (r) => { rd.style.cssText = stil; rd.style.display = 'block'; rd.style.width = '320px'; showScanResult(JSON.parse(JSON.stringify(Object.assign({ confidence: 88, alternatives: [], diagnostic_features: ['Merkmal eins'], season_match: true, found_in_switzerland: true, _ctx: { monthNum: 5 }, _shotCount: 1 }, r)))); await warte(60); };
+      const da = (re, was) => { const e = such(re); if (!e) f.push(was + ' fehlt'); else if (!offen(e)) f.push(was + ' ist zugeklappt oder abgeschnitten'); return e; };
+      try {
+        switchTab('scanner'); await warte(250);
+        await zeig({ name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', toxicity: 5, edible: false, warning: 'Tödlich giftig.' });
+        const kasten = rd.querySelector('[data-sr2-warnung]'), body = rd.querySelector('.sr2-body');
+        if (!kasten) f.push('kein Warnkasten bei Stufe 5');
+        else { if (body.firstElementChild !== kasten) f.push('vor dem Warnkasten steht: ' + body.firstElementChild.className); if (!offen(kasten) || !/145/.test(kasten.textContent)) f.push('Warnkasten ohne 145 oder nicht offen'); }
+        da(/\(5 von 5\)/, 'Giftzeile „5 von 5“');
+        await zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', toxicity: undefined, toxic: true, edible: false });
+        da(/nennt die Art giftig, unsere Artenliste führt sie als ungiftig/, 'Widerspruch „KI giftig, Liste ungiftig“');
+        await zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', toxicity: 0, edible: true, season_match: false, found_in_switzerland: false, _ctx: { monthNum: 11 },
+          alternatives: [{ name: 'Gewöhnliche Herbstzeitlose mit einem sehr langen Namen', latin: 'Colchicum autumnale', confidence: 22, toxicity: 5, edible: false }] });
+        da(/Ausserhalb der Saison ist eine Verwechslung/, 'Saison-Warnung der Prüfung'); da(/passt nicht optimal zur aktuellen Jahreszeit/, 'Saison-Hinweis der KI'); da(/kommt nach der Bestimmung nicht in der Schweiz vor/, 'Regional-Hinweis'); da(/Ein Vorbehalt/, 'Zahl der Vorbehalte');
+        const alt = rd.querySelector('.sr2-alt-card'), marke = alt && [...alt.querySelectorAll('*')].find((e) => !e.children.length && /tödlich/.test(e.textContent));
+        if (!marke || !offen(marke) || marke.getBoundingClientRect().right > alt.getBoundingClientRect().right + 1) f.push('die Marke „tödlich“ an der Alternative mit langem Namen ist nicht ganz zu sehen');
+        da(/Achtung bei den Alternativen/, 'Warnkasten der Alternativen');
+        const zu = such(/In unserer Artenliste vorhanden/); if (!zu || offen(zu)) f.push('was nur bestätigt, steht nicht unter „Alle Prüfungen ansehen“ — der Fall misst den Unterschied nicht');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'drei Karten · Warnkasten zuerst · sieben Warnzeilen offen · Bestätigungen zugeklappt' };
+      } finally { rd.style.cssText = stil; rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {} }
+    },
+  },
+  {
+    name: 'EK2 · Von der Analyse zum Ergebnis · dasselbe Foto an derselben Stelle, gleich hoch; die Karte ist dabei nie unsichtbar; drei Tasten unten, jede tut, was sie sagt',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), stil = rd.style.cssText, tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { ai: window.callVisionAI, pc: window.gsScanPersistToCloud, cfg: window.getApiConfig, cam: window.stopCamera, init: window.initScanner, hi: window.gsAddToScanHistory, pf: window.gsAddScanToMyPlants, li: window.gsScanZuLina, re: window.gsResetScanner };
+      try {
+        window.getApiConfig = () => ({ key: 'k' }); window.stopCamera = () => {}; window.initScanner = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true);
+        let los = null; window.callVisionAI = () => new Promise((r) => { los = r; });
+        switchTab('scanner'); await warte(300);
+        const c = document.createElement('canvas'); c.width = 320; c.height = 240; const g = c.getContext('2d'); g.fillStyle = '#4a3b2a'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#3f9142'; g.beginPath(); g.ellipse(160, 110, 100, 50, -0.5, 0, 7); g.fill();
+        const lauf = analyzeImage(c.toDataURL('image/jpeg', 0.9).split(',')[1], 'image/jpeg', '', null, { trotzdem: true });
+        for (let i = 0; i < 100 && !los; i++) await warte(30);
+        if (!los) return { ok: false, warum: 'die KI wurde nie gefragt — der Fall misst nichts' };
+        await warte(450);
+        const b1 = rd.querySelector('#gs-scanfoto img'), r1 = b1.getBoundingClientRect();
+        los(JSON.stringify({ name: 'Margerite', latin: 'Leucanthemum vulgare', category: 'wildpflanze', confidence: 91, edible: false, toxic: false, toxicity: 0, alternatives: [], diagnostic_features: ['weisse Strahlen'], description: 'x' })); await lauf;
+        const b2 = rd.querySelector('.sr2-foto img'), hero = rd.querySelector('.sr2-hero'), body = rd.querySelector('.sr2-body');
+        if (!b2 || b2 !== b1) f.push('das Foto wird neu gebaut statt stehen gelassen');
+        const r2 = b2 ? b2.getBoundingClientRect() : { top: -1, height: -1 };
+        if (Math.abs(r1.top - r2.top) > 1 || Math.abs(r1.height - r2.height) > 1) f.push('das Foto springt: ' + [r1.top, r1.height, r2.top, r2.height].map(Math.round).join('/'));
+        const blende = [hero, body].concat([...body.children]).filter((x) => +getComputedStyle(x).opacity < 1 || x.getAnimations().some((a) => a.effect.getKeyframes().some((k) => k.opacity != null && k.opacity !== '1')));
+        if (blende.length) f.push(blende.length + ' Teile blenden ab unsichtbar ein, zuerst .' + blende[0].className);
+        await warte(400);
+        // die drei Tasten: unten im Bild, ohne zu scrollen, und jede ruft das Ihre
+        rd.style.width = '320px'; rd.style.height = '460px'; await warte(60);
+        const rufe = []; window.gsAddScanToMyPlants = () => rufe.push('pflanzen'); window.gsScanZuLina = () => rufe.push('lina'); window.gsResetScanner = () => rufe.push('neu');
+        const tasten = [...rd.querySelectorAll('.sr2-leiste button')], unten = rd.getBoundingClientRect().bottom;
+        if (tasten.length !== 3) f.push(tasten.length + ' Tasten statt drei');
+        tasten.forEach((t) => { const r = t.getBoundingClientRect(); if (r.bottom > unten + 1 || r.height < 44 || t.scrollWidth > t.clientWidth + 1) f.push('Taste „' + t.textContent.trim() + '“ steht nicht ganz da (' + Math.round(r.width) + '×' + Math.round(r.height) + ')'); t.click(); });
+        if (rufe.join() !== 'pflanzen,lina,neu') f.push('die Tasten rufen: ' + rufe.join());
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'dasselbe Bildelement, ' + Math.round(r1.height) + ' px hoch · keine Blende · drei Tasten bei 320 px' };
+      } finally {
+        window.callVisionAI = e.ai; window.gsScanPersistToCloud = e.pc; window.getApiConfig = e.cfg; window.stopCamera = e.cam; window.initScanner = e.init; window.gsAddToScanHistory = e.hi; window.gsAddScanToMyPlants = e.pf; window.gsScanZuLina = e.li; window.gsResetScanner = e.re;
+        rd.style.cssText = stil; rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Vorauswahl · schliesst nur aus, was sich begründen lässt',
     lauf: () => {
       const v = gsScanVorauswahl({ monthNum: 1 }, null);          // nur Monat
@@ -7522,7 +7588,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'AB4 · Über den Auslöser: nach einem Fehler und nach dem Abbrechen wechseln über der Kamera keine erfundenen Meldungen („Prüfe Merkmale…"), und die Scan-Linie steht still',
+    name: 'AB4 · Über den Auslöser: nach einem Fehler und nach dem Abbrechen wechseln über der Kamera keine erfundenen Meldungen („Prüfe Merkmale…")',
     lauf: async () => {
       if (typeof shutterAndScan !== 'function' || typeof gsResetScanner !== 'function') return { ok: false, warum: 'shutterAndScan oder gsResetScanner fehlt' };
       const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -7569,8 +7635,6 @@ const FAELLE = [
         if (!k) f.push('auf der Wartefläche gibt es keinen Knopf „Abbrechen"');
         else {
           k.click(); await warte(50);
-          const wrap = document.querySelector('.scan-wrap');
-          if (wrap && wrap.classList.contains('scanning')) f.push('nach dem Abbrechen läuft die Scan-Linie weiter, als würde gescannt');
           const s2 = []; for (let i = 0; i < 3; i++) { await warte(700); s2.push(status()); }
           if (s2.some((t) => MELDUNG.test(t))) f.push('nach dem Abbrechen wechseln über der Kamera erfundene Meldungen: ' + s2.join(' → '));
         }
@@ -7585,7 +7649,7 @@ const FAELLE = [
         const s = sr(); if (s) { s.style.display = 'none'; s.innerHTML = ''; }
       }
       if (f.length) return { ok: false, warum: f.join(' · ') };
-      return { ok: true, info: 'nach Fehler und nach Abbrechen: keine erfundene Meldung in 2,1 s · Scan-Linie aus · späte Antwort über den Auslöser nicht gezeichnet' };
+      return { ok: true, info: 'nach Fehler und nach Abbrechen: keine erfundene Meldung in 2,1 s · späte Antwort über den Auslöser nicht gezeichnet' };
     },
   },
 ];

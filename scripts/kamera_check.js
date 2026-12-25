@@ -109,14 +109,13 @@ const KARTE = { name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 
 // Im Browser: liegt an jedem Punkt DIESES Element obenauf? Die Hinweise tragen
 // `pointer-events:none`. Für die Messung bekommen sie es zurück, sonst sähe
 // elementFromPoint durch sie hindurch, und ein verdeckter Hinweis wäre „frei“.
-// Den Tipp hält die Messung sichtbar, denn er blendet sich nach fünf Sekunden aus.
 // `nurKarte`: auf der Wartefläche zählen nur deren Teile, denn die Kamera
 // dahinter IST verdeckt, und zwar mit Absicht.
 function werLiegtOben(nurKarte) {
   var st = document.createElement('style');
-  st.textContent = '#scan-tip,#scan-tip *,#scan-status,#scan-status *,#gs-linsen,#gs-linsen *,.scan-zoom,.scan-zoom *,'
+  st.textContent = '#scan-status,#scan-status *,#gs-linsen,#gs-linsen *,.scan-zoom,.scan-zoom *,'
     + '#gs-multishot-bar,#gs-multishot-bar *{pointer-events:auto!important}'
-    + '#scan-tip{animation:none!important;opacity:1!important}#scan-status{opacity:1!important}';
+    + '#scan-status{opacity:1!important}';
   document.head.appendChild(st);
   var name = function (o) { return !o ? 'nichts' : o.id ? '#' + o.id : (typeof o.className === 'string' && o.className ? '.' + o.className.split(' ')[0] : o.tagName.toLowerCase()); };
   var sicht = function (el) { if (!el) return false; var r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
@@ -145,7 +144,7 @@ function werLiegtOben(nurKarte) {
   var knoepfe = nurKarte ? [['#scan-result .gs-scan-abbruch', 'Abbrechen']]
     : [['.sr-topbar > button', 'oben'], ['.scan-zoom-btn', 'Zoom'], ['#gs-linsen button', 'Objektiv'],
        ['#gs-multishot-bar button, #gs-multishot-bar [data-msi]', 'gesammelt'], ['.scan-ctrls > button', 'Leiste']];
-  var texte = nurKarte ? [['#schritt-ki .gs-s-erg', 'Sekunden']] : [['#scan-tip', 'Tipp'], ['#scan-status', 'Statuszeile']];
+  var texte = nurKarte ? [['#schritt-ki .gs-s-erg', 'Sekunden']] : [['#scan-status', 'Statuszeile']];
   knoepfe.forEach(function (z) { [].forEach.call(document.querySelectorAll(z[0]), function (el) { if (sicht(el)) pruefe(el, z[1], flaeche(el)); }); });
   texte.forEach(function (z) { var el = document.querySelector(z[0]); if (!sicht(el)) return; var pts = zeilen(el); if (pts.length) pruefe(el, z[1], pts); });
   st.remove();
@@ -1978,9 +1977,8 @@ async function objektive(melde, fehler) {
         arten[t.art] = (arten[t.art] || 0) + 1;
         if (t.frei < t.n) verdeckt.push(l.schirm + ' · ' + l.lage + ': ' + t.art + ' „' + t.was + '“ ' + t.frei + '/' + t.n + ' frei, darüber ' + Object.keys(t.von).join(', '));
       });
-      // Ein Teil, das gar nicht gemessen wurde, wäre sonst still „frei“. Ausnahme mit Absicht:
-      // quer und niedrig macht der Tipp gesammelten Fotos Platz (eine Zeile mehr in der Spalte).
-      (l.quer && /Fotos/.test(l.lage) ? ['oben', 'Leiste', 'Statuszeile'] : ['oben', 'Leiste', 'Tipp', 'Statuszeile']).forEach(a => { if (!arten[a]) fehlt.push(l.schirm + ' · ' + l.lage + ': ' + a); });
+      // Ein Teil, das gar nicht gemessen wurde, wäre sonst still „frei“.
+      ['oben', 'Leiste', 'Statuszeile'].forEach(a => { if (!arten[a]) fehlt.push(l.schirm + ' · ' + l.lage + ': ' + a); });
       // v33.133: das Soll je Lage, exakt (vorher: ein Muster auf dem Namen der Lage, nur nach unten)
       if ((arten.Zoom || 0) !== l.soll.zoom) fehlt.push(l.schirm + ' · ' + l.lage + ': Zoom ' + (arten.Zoom || 0) + ' statt ' + l.soll.zoom);
       if ((arten.Objektiv || 0) !== l.soll.objektiv) fehlt.push(l.schirm + ' · ' + l.lage + ': Objektiv ' + (arten.Objektiv || 0) + ' statt ' + l.soll.objektiv);
