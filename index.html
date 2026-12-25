@@ -24766,6 +24766,10 @@ function gsSameTabAction(t) {
     if (typeof renderFavs === 'function') renderFavs();
   } else if (t === 'social') {
     if (typeof initSocialFeed === 'function') setTimeout(initSocialFeed, 100);
+  } else if (t === 'scanner') {
+    // v33.169 (Fernando: „bugt beim Übergang zum Scanner"): Über einem offenen Ergebnis taten „Was ist das?" bei Lina und „Scanner" im
+    // Menü nichts, das alte Ergebnis blieb stehen. Jetzt steht die Kamera da. Eine laufende Analyse bleibt. Ein geteiltes Foto ist schon da: ohne Kamera.
+    if (_gsScanErgebnisWeg() && !window._gsScanOhneKamera) gsResetScanner();
   }
 }
 
@@ -30278,7 +30282,10 @@ function switchTab(t, btn) {
     window._gsScanOhneKamera = false;
     // v33.133: Die Kamera startet im SELBEN Takt wie der Tipp (vorher 200 ms
     // spaeter). Der Rest (Schluessel-Chip) darf warten.
-    if (!_ohneKamera && typeof initScanner === 'function') { try { initScanner(); } catch(e){ console.warn('[scanner] init', e); } }
+    // v33.169: Wer den Scanner öffnet, will scannen — ein altes Ergebnis geht weg (es steht im Verlauf). Wer mit „Zurück" kommt, sieht es wieder.
+    // Steht eine Karte da (Ergebnis, Analyse, Fehler mit dem Foto), bleibt die Kamera dahinter aus; „Nächste Aufnahme" und ✕ starten sie.
+    if (!_ohneKamera && !window._gsWegZurueck) _gsScanErgebnisWeg();
+    if (!_ohneKamera && !_gsScanKarteSteht() && typeof initScanner === 'function') { try { initScanner(); } catch(e){ console.warn('[scanner] init', e); } }
     setTimeout(() => {
       // v23.65: API-Key-Chip sichtbar machen wenn kein Key gesetzt
       try {
@@ -36777,6 +36784,9 @@ async function _gsKamStarten(gen){
       var _once = function(){ if(_done) return; _done = true; _fadeIn(); };
       v.addEventListener('loadeddata', _once, {once:true});
       v.addEventListener('playing', _once, {once:true});
+      // v33.169: Nach `await v.play()` sind beide Ereignisse meist schon vorbei. Dann räumte erst die Frist auf: Das Bild lief nach 1,3 s, darüber
+      // stand bis 2,8 s „Kamera wird gestartet…" (gemessen).
+      if (v.readyState >= 2 && v.videoWidth) _once();
       setTimeout(_once, 1400);
     } else {
       _fadeIn();
@@ -37989,10 +37999,7 @@ async function _gsRetryAfterKeyPull(){
   try {
     if (typeof _gsRetryLastScan === 'function') { await _gsRetryLastScan(); return; }
   } catch(_){}
-  try {
-    var el = document.getElementById('scan-result');
-    if (el) { el.style.display = 'none'; el.innerHTML = ''; }
-  } catch(_){}
+  try { gsResetScanner(); } catch(_){}
 }
 window._gsRetryAfterKeyPull = _gsRetryAfterKeyPull;
 
@@ -38521,12 +38528,13 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
             ? 'Die Verbindung zum KI-Dienst steht gerade nicht. Das ist meist nur ein kurzer Aussetzer — ein zweiter Versuch genügt in der Regel.'
             : 'Die KI-Arterkennung ist für angemeldete Nutzer kostenlos. Melde dich an, dann läuft der Scan sofort.');
       rdN.style.display = 'block';
-      rdN.innerHTML = '<div style="padding:32px 22px;text-align:center;background:var(--card);">'+
+      window._gsLastScanPayload = { b64: b64, mt: mt, organContext: organContext, extraImages: extraImages, opts: opts };   // v33.169: „Nochmal versuchen“ meint DIESES Foto; bis hier nahm es das vom vorletzten Fehler oder keines
+      rdN.innerHTML = '<div data-foto-wartet style="padding:32px 22px;text-align:center;background:var(--card);">'+
         '<div style="font-size:56px;margin-bottom:12px;">'+_ico+'</div>'+
         '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);margin-bottom:8px;">'+_ttl+'</div>'+
         '<div style="font-size:var(--fs-md);color:var(--text2);line-height:1.6;margin-bottom:20px;max-width:340px;margin-left:auto;margin-right:auto;">'+_sub+'</div>'+
         _gsKeyErrorCta()+
-        '<button onclick="document.getElementById(\'scan-result\').style.display=\'none\';document.getElementById(\'scan-result\').innerHTML=\'\';" style="display:block;width:100%;max-width:300px;margin:12px auto 0;padding:12px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">Zurück</button>'+
+        '<div style="margin-top:12px;">' + _gsScanNeuKnopf() + '</div>'+
       '</div>';
     }
     return;
@@ -38562,7 +38570,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
     if (gsQualitaetZuSchlecht(_qual)) {
       try { window._gsQualB64 = b64; window._gsQualMt = mt; window._gsQualCtx = organContext || ''; window._gsQualExtra = (Array.isArray(extraImages) && extraImages.length) ? extraImages : null; } catch (_) {}
       rd.innerHTML =
-        '<div style="padding:26px 20px;text-align:center;background:var(--card);">' +
+        '<div data-foto-wartet style="padding:26px 20px;text-align:center;background:var(--card);">' +
           '<div style="font-size:52px;margin-bottom:10px;">\ud83d\udcf7</div>' +
           '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);margin-bottom:8px;">Das Foto ist schwer zu lesen</div>' +
           '<div style="font-size:var(--fs-md);color:var(--text2);line-height:1.6;margin-bottom:6px;max-width:340px;margin-left:auto;margin-right:auto;">' +
@@ -38824,10 +38832,10 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
         ord.innerHTML = '<div style="text-align:center;padding:34px 22px;">'
           + '<div style="font-size:52px;margin-bottom:10px;">📡</div>'
           + '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);margin-bottom:8px;">Offline</div>'
-          + '<div style="font-size:var(--fs-md);color:var(--text2);line-height:1.6;max-width:340px;margin:0 auto;">Der KI-Scanner braucht eine Internet-Verbindung. Deine bereits gespeicherten Arten, Pflanzen und Funde bleiben offline verfügbar — die Bestimmung klappt wieder, sobald du online bist.</div></div>'
-          + '<button onclick="gsEingrenzenOeffnen()" style="margin-top:18px;padding:12px 24px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">\ud83e\udded Ohne Netz eingrenzen</button>'
+          + '<div style="font-size:var(--fs-md);color:var(--text2);line-height:1.6;max-width:340px;margin:0 auto;">Der KI-Scanner braucht eine Internet-Verbindung. Deine bereits gespeicherten Arten, Pflanzen und Funde bleiben offline verfügbar — die Bestimmung klappt wieder, sobald du online bist.</div>'
+          + '<button onclick="gsEingrenzenOeffnen()" style="margin-top:18px;min-height:44px;padding:12px 24px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">\ud83e\udded Ohne Netz eingrenzen</button>'
           + '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:8px;">Alle 3\u2019369 Arten liegen auf dem Ger\u00e4t. Monat und H\u00f6henlage kennt die App auch ohne Empfang.</div>'
-          + '</div>';
+          + '<div style="margin-top:14px;">' + _gsScanNeuKnopf() + '</div></div>';
       }
       return;
     }
@@ -38841,7 +38849,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
           + '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);margin-bottom:8px;">Heute schon viel entdeckt!</div>'
           + '<div style="font-size:var(--fs-md);color:var(--text2);line-height:1.6;max-width:340px;margin:0 auto 18px;">' + escHtml(errMsg) + '</div>'
           + '<button onclick="if(typeof gsOpenMyPlan===\'function\')gsOpenMyPlan()" style="padding:12px 26px;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">Mein Plan ansehen</button>'
-          + '</div>';
+          + '<div style="margin-top:12px;">' + _gsScanNeuKnopf() + '</div></div>';
       }
       return;
     }
@@ -38881,7 +38889,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
         + '</div>'
       : '';
     rd.innerHTML =
-      '<div class="analyzing" style="color:var(--c-danger);padding:20px 16px;">'+
+      '<div class="analyzing" data-foto-wartet style="color:var(--c-danger);padding:20px 16px;text-align:center;">'+
         '<div style="font-size:52px;margin-bottom:8px;filter:drop-shadow(0 2px 4px rgba(198,40,40,.25));">'+(isKeyErr?'🔑':(isNetErr?'📡':'⚠️'))+'</div>'+
         '<p style="margin:0;font-size:var(--fs-xl);font-weight:900;color:var(--c-danger-d);letter-spacing:.2px;">Scan fehlgeschlagen</p>'+
         '<p style="font-size:var(--fs-md);color:var(--text);max-width:320px;text-align:center;line-height:1.55;font-weight:600;margin:6px auto 0;">'+escHtml(_kAdm ? _fa.satzAdmin : _fa.satz)+'</p>'+
@@ -38891,6 +38899,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
           '<button onclick="_gsRetryLastScan()" style="padding:10px 18px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);cursor:pointer;font-size:var(--fs-md);font-family:inherit;font-weight:800;box-shadow:var(--elev-brand);">🔁 Nochmal versuchen</button>'+
           (_kAdm ? '<button onclick="gsTestApiKey()" style="padding:10px 18px;background:#37474f;color:#fff;border:none;border-radius:var(--r-md);cursor:pointer;font-size:var(--fs-md);font-family:inherit;font-weight:800;">🧪 Key testen</button>' : '')+
           (isRateErr ? '<button id="scan-warte-btn" onclick="gsScanSpaeterVersuchen(60)" style="padding:10px 18px;background:#b34700;color:#fff;border:none;border-radius:var(--r-md);cursor:pointer;font-size:var(--fs-md);font-family:inherit;font-weight:800;">⏱️ In einer Minute nochmal</button>' : '')+
+          _gsScanNeuKnopf()+
         '</div>'+
       '</div>';
     // v23.65: API-Key-Chip sofort sichtbar machen bei Key-Fehler
@@ -40214,6 +40223,19 @@ window.gsScanZumMenue = gsScanZumMenue;
   else document.addEventListener('DOMContentLoaded', los);
 })();
 
+function _gsScanKarteSteht() { var k = document.getElementById('scan-result'); return !!k && k.style.display !== 'none' && !!k.innerHTML; }
+// Wer den Scanner öffnet, will scannen: Jede fertige Karte geht weg, auch „Offline“ und „Heute schon viel entdeckt!“. Es bleiben eine laufende Analyse
+// und Karten, an denen das Foto noch hängt (`data-foto-wartet`: unscharf, gescheitert): Sie haben „Neues Foto“. Antwort: War eine Karte da?
+function _gsScanErgebnisWeg() {
+  var k = document.getElementById('scan-result');
+  if (_gsScanLaufend || !_gsScanKarteSteht() || k.querySelector('[data-foto-wartet]')) return false;
+  k.style.display = 'none'; k.innerHTML = '';
+  return true;
+}
+// v33.169: Jede Karte ohne Ergebnis braucht den Weg zurück zur Kamera. „Offline“ und das Tageslimit hatten keinen und standen bis zum Neuladen da.
+function _gsScanNeuKnopf() {
+  return '<button type="button" onclick="gsResetScanner()" style="min-height:44px;padding:10px 18px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">📷 ' + escHtml(_gsSatz('Neues Foto')) + '</button>';
+}
 function gsResetScanner() {
   try { _gsScanWarteStopp(); } catch(_){}
   // Scan-Ergebnis ausblenden
@@ -100227,7 +100249,7 @@ function gsOnLogout() {
   try { _lastScanResult = null; } catch(_){}
   // Die Vergleiche (Scanner 12/13) tragen das Foto der Person — es gehört ihr und liegt nur im Speicher (§3.6).
   try { _gsVglStand = null; _gsPilzVglStand = null; } catch(_){}
-  try { window._gsLastScanB64 = null; window._gsLastScanMt = null; window._gsLastScanBilder = []; window._gsLetzterScan = null; window._gsLetzterScanMeta = null; } catch(_){}
+  try { window._gsLastScanPayload = null; window._gsLastScanB64 = null; window._gsLastScanMt = null; window._gsLastScanBilder = []; window._gsLetzterScan = null; window._gsLetzterScanMeta = null; } catch(_){}
   try { window._gsFundeGeladen = null; window._gsMyFindsRows = []; } catch(_){}   // (kx) F3: die geladenen Funde (mit Ort) gehören der Person
   // Prüfung zu #363 (1): der Merker der Fund-Arten trägt die getippten Fundnamen als Schlüssel — auch sie gehören der Person
   try { _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null }; } catch(_){}
@@ -107839,7 +107861,7 @@ function _gsLinaFotoWegHtml(entwurf) {
     + (typeof openDoctorModal === 'function' ? wahl('doktor', _t('lina_foto_doktor', '🩺 Was fehlt meiner Pflanze?'), _t('lina_foto_doktor_sub', 'Schaden, Krankheit oder Schädling — mit dem Pflanzendoktor')) : '')
     + (String(entwurf || '').trim() ? satz('merken', _gsSatz('Was du schon getippt hast, merkt sich die App {1} Minuten lang und setzt es danach wieder ins Feld.', GS_LINA_SCAN_EBEN_MIN)) : '')
     + satz('weg', _t('lina_foto_weg', 'Das Foto geht an das gewählte Werkzeug und von dort zur Auswertung an den KI-Dienst, wie immer dort — nicht an Lina.'))
-    + '<button type="button" data-lina-foto-zurueck="1" onclick="gsLinaFotoWegSchliessen()" style="margin-top:14px;padding:7px 11px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;">' + escHtml(_t('lina_pf_zurueck', 'Zurück zum Gespräch')) + '</button>'
+    + '<button type="button" data-lina-foto-zurueck="1" onclick="gsLinaFotoWegSchliessen()" style="margin-top:12px;min-height:44px;padding:7px 14px;background:transparent;color:var(--c-success-d);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;">' + escHtml(_t('lina_pf_zurueck', 'Zurück zum Gespräch')) + '</button>'
     + '</div>';
 }
 function gsLinaFotoWegOeffnen() { window._gsLinaProfilOffen = false; window._gsLinaFotoWegOffen = true; gsLinaRender(!!window._gsLinaSending); }
@@ -109430,7 +109452,7 @@ async function gsLinaDispatch(act, frage){
     }
     // A3: der Scanner, wie über die Leiste — switchTab startet die Kamera (initScanner). Nichts geht an die KI.
     case 'open_scanner': {
-      _close(); setTimeout(function(){ try { if (typeof switchTab === 'function') switchTab('scanner', null); } catch(_){} }, 140);
+      _close(); try { switchTab('scanner', null); } catch(_){}   // v33.169: im selben Takt — Lina blendet über der startenden Kamera aus
       return;
     }
     // Foto-Brücke: der Pflanzendoktor mit Fragebogen und Diagnose (openDoctorModal) — nicht das ältere Fenster (gsOpenPlantDoctor)

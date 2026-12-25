@@ -4345,6 +4345,81 @@ const FAELLE = [
     },
   },
   {
+    name: 'UE1 · Lina → „Was ist das?“ über einem offenen Ergebnis · die Kamera startet im selben Takt, das alte Ergebnis ist weg, Lina ist zu; eine laufende Analyse bleibt; „Zurück“ zeigt das Ergebnis wieder',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { init: window.initScanner, cam: window.stopCamera, ai: window.callVisionAI, cfg: window.getApiConfig, pc: window.gsScanPersistToCloud, hi: window.gsAddToScanHistory };
+      let starts = 0;
+      const karte = () => { rd.style.display = 'block'; showScanResult({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); };
+      const steht = () => rd.style.display !== 'none' && !!rd.querySelector('.sr2-hero'), linaOffen = () => !!document.querySelector('#gs-nl-modal.open');
+      const wasIstDas = async () => { gsOpenLina(); await warte(250); gsLinaFotoWegOeffnen(); await warte(60); const k = document.querySelector('[data-lina-foto-wahl="scan"]'); if (!k) throw new Error('kein Knopf „Was ist das?“'); starts = 0; k.click(); };
+      try {
+        window.stopCamera = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true); window.initScanner = () => { starts++; };
+        switchTab('scanner'); await warte(200); karte(); await warte(60);
+        await wasIstDas(); await warte(20);
+        if (steht()) f.push('das alte Ergebnis steht noch vor der Kamera');
+        if (!starts) f.push('die Kamera startet nicht im selben Takt');
+        await warte(300); if (linaOffen()) f.push('Lina bleibt offen');
+        if (_gsCurrentTab !== 'scanner') f.push('nicht im Scanner, sondern in „' + _gsCurrentTab + '“');
+        // vom Startbildschirm, mit einem Ergebnis von vorhin
+        karte(); switchTab('home'); await warte(200); await wasIstDas(); await warte(20);
+        if (steht() || !starts || _gsCurrentTab !== 'scanner') f.push('vom Startbildschirm: Ergebnis ' + steht() + ', Starts ' + starts + ', Tab ' + _gsCurrentTab);
+        // „Zurück“ (Verlauf des Browsers, Menüpfeil) zeigt das Ergebnis wieder, und dahinter läuft keine Kamera an
+        await warte(300); karte(); switchTab('home'); await warte(200); starts = 0; window._gsWegZurueck = true; try { switchTab('scanner'); } finally { window._gsWegZurueck = false; }
+        await warte(60); if (!steht()) f.push('„Zurück“ zeigt das Ergebnis nicht wieder'); if (starts) f.push('hinter dem Ergebnis startet die Kamera');
+        // eine laufende Analyse gehört der Person: Sie bleibt, wenn der Scanner noch einmal angetippt wird
+        window.getApiConfig = () => ({ key: 'k' }); window.callVisionAI = () => new Promise(() => {}); rd.innerHTML = '';
+        const c = document.createElement('canvas'); c.width = c.height = 64; analyzeImage(c.toDataURL('image/jpeg').split(',')[1], 'image/jpeg', '', null, { trotzdem: true });
+        for (let i = 0; i < 80 && !document.getElementById('scan-schritte'); i++) await warte(25);
+        starts = 0; await wasIstDas(); await warte(60);
+        if (!document.getElementById('scan-schritte') || starts) f.push('„Was ist das?“ nimmt eine laufende Analyse weg (Starts ' + starts + ')');
+        gsScanAbbrechen();
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'über dem Ergebnis, vom Startbildschirm, mit „Zurück“ und während einer Analyse' };
+      } finally {
+        window.initScanner = e.init; window.stopCamera = e.cam; window.callVisionAI = e.ai; window.getApiConfig = e.cfg; window.gsScanPersistToCloud = e.pc; window.gsAddToScanHistory = e.hi; window._gsWegZurueck = false;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { closeModal('gs-nl-modal'); } catch (_) {} try { switchTab(tab || 'home'); } catch (_) {}
+      }
+    },
+  },
+  {
+    name: 'UE2 · Kein Scan endet in einer Sackgasse · nach „Offline“, Tageslimit, Fehler und „KI nicht erreichbar“ führt ein Knopf zur Kamera; „Was ist das?“ räumt fertige Karten weg und lässt nur stehen, woran das Foto noch hängt; ein geteiltes Foto startet keine Kamera',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { init: window.initScanner, cam: window.stopCamera, ai: window.callVisionAI, cfg: window.getApiConfig, pc: window.gsScanPersistToCloud, hi: window.gsAddToScanHistory, da: window.gsKiVerfuegbar, pull: window.gsPullGlobalApiKey };
+      let starts = 0, gefragt = [];
+      const bild = (farbe) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = farbe; g.fillRect(0, 0, 64, 64); return c.toDataURL('image/jpeg').split(',')[1]; };
+      const steht = () => rd.style.display !== 'none' && !!rd.innerHTML, knopf = (re) => [...rd.querySelectorAll('button')].find((b) => re.test(b.textContent));
+      const scan = async (fehler, foto) => { window.callVisionAI = async (b) => { gefragt.push(b); throw Object.assign(new Error(fehler.text || 'Der Server antwortet nicht.'), fehler); }; await analyzeImage(foto || bild('#3a7'), 'image/jpeg', '', null, { trotzdem: true }); };
+      const wasIstDas = async () => { gsOpenLina(); await warte(220); gsLinaFotoWegOeffnen(); await warte(60); const k = document.querySelector('[data-lina-foto-wahl="scan"]'); if (!k) throw new Error('kein Knopf „Was ist das?“'); starts = 0; k.click(); await warte(40); };
+      try {
+        window.stopCamera = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true); window.initScanner = () => { starts++; }; window.getApiConfig = () => ({ key: 'k' });
+        switchTab('scanner'); await warte(200);
+        for (const [was, lage, bleibt] of [['Offline', { code: 'offline' }, false], ['Tageslimit', { code: 'free_quota_reached' }, false], ['Fehler', { status: 500 }, true]]) {
+          await scan(lage); if (!steht()) { f.push(was + ': keine Karte, der Fall misst nichts'); continue; }
+          const karte = rd.getBoundingClientRect(), reihen = {}, texte = document.createTreeWalker(rd, NodeFilter.SHOW_TEXT); while (texte.nextNode()) { const r = document.createRange(); r.selectNodeContents(texte.currentNode); const q = (texte.currentNode.parentElement.closest('button') || r).getBoundingClientRect(); if (!q.width) continue; const z = reihen[Math.round(q.top / 12)] = reihen[Math.round(q.top / 12)] || [9999, 0]; z[0] = Math.min(z[0], q.left); z[1] = Math.max(z[1], q.right); }
+          const schief = Object.values(reihen).filter(([l, r]) => Math.abs((l + r) / 2 - (karte.left + karte.right) / 2) > 4 || l < karte.left + 12).length; if (Object.keys(reihen).length < 4 || schief) f.push(was + ': ' + schief + ' von ' + Object.keys(reihen).length + ' Zeilen stehen schief oder am Rand');
+          const k = knopf(/Neues Foto/); if (!k) f.push(was + ': kein Knopf „Neues Foto“'); else { starts = 0; k.click(); if (steht() || starts !== 1) f.push(was + ': „Neues Foto“ führt nicht zur Kamera (Starts ' + starts + ')'); }
+          await scan(lage); await wasIstDas(); if (bleibt ? !steht() || starts : steht() || !starts) f.push(was + ': nach „Was ist das?“ steht ' + (steht() ? 'die Karte' : 'keine Karte') + ', Starts ' + starts);
+          await warte(260); await scan(lage); switchTab('home'); await warte(120); starts = 0; switchTab('scanner'); await warte(40); if (bleibt ? !steht() || starts : steht() || !starts) f.push(was + ': nach dem Tabwechsel steht ' + (steht() ? 'die Karte' : 'keine Karte') + ', Starts ' + starts);
+          gsResetScanner();
+        }
+        // Die KI ist nicht erreichbar: „Neues Foto“ holt die Kamera auch nach einem Tabwechsel, „Nochmal versuchen“ schickt DIESES Foto
+        const alt = bild('#a33'), dies = bild('#33a'); await scan({ status: 500 }, alt); gsResetScanner(); window.gsPullGlobalApiKey = async () => {}; window.gsKiVerfuegbar = () => false; gefragt = [];
+        await analyzeImage(dies, 'image/jpeg', '', null, { trotzdem: true }); if (!/nicht erreichbar|Anmelden|API-Key/.test(rd.textContent)) f.push('KI nicht erreichbar: andere Karte');
+        switchTab('home'); await warte(120); switchTab('scanner'); await warte(40); const z = knopf(/Neues Foto/); starts = 0; if (!z) f.push('KI nicht erreichbar: kein „Neues Foto“'); else { z.click(); if (steht() || starts !== 1) f.push('KI nicht erreichbar: „Neues Foto“ zeigt einen schwarzen Sucher (Starts ' + starts + ')'); }
+        await analyzeImage(dies, 'image/jpeg', '', null, { trotzdem: true }); window.gsKiVerfuegbar = () => true; window.callVisionAI = async (b) => { gefragt.push(b); throw Object.assign(new Error('x'), { code: 'offline' }); }; await _gsRetryAfterKeyPull();
+        if (gefragt.length !== 1 || gefragt[0] !== dies) f.push('„Nochmal versuchen“ schickt ' + (gefragt.length ? 'ein anderes Foto' : 'kein Foto'));
+        // ein geteiltes Foto ist schon da: Das alte Ergebnis geht weg, die Kamera bleibt aus
+        gsResetScanner(); rd.style.display = 'block'; showScanResult({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); await warte(60);
+        starts = 0; window._gsScanOhneKamera = true; try { switchTab('scanner'); } finally { window._gsScanOhneKamera = false; } if (steht() || starts) f.push('geteiltes Foto: Ergebnis ' + steht() + ', Kamerastarts ' + starts);
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'vier Karten, jede mit Weg zur Kamera · der Fehler behält sein Foto · geteiltes Foto ohne Kamera' };
+      } finally {
+        window.initScanner = e.init; window.stopCamera = e.cam; window.callVisionAI = e.ai; window.getApiConfig = e.cfg; window.gsScanPersistToCloud = e.pc; window.gsAddToScanHistory = e.hi; window.gsKiVerfuegbar = e.da; window.gsPullGlobalApiKey = e.pull; window._gsLastScanPayload = null; window._gsScanOhneKamera = false;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { closeModal('gs-nl-modal'); } catch (_) {} try { switchTab(tab || 'home'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'SC1 · Der Scan-Chat hat Linas Schutz: Notfallnummer sofort, Warnzeile ueber einer Essbar-Zusage zu einer Giftart',
     lauf: async () => {
       var gift = DB.find(function (s) { return s.tox >= 5 && s.lat && _gsArtenTreffer(s.name + ' ' + s.lat).zahl; });

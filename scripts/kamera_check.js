@@ -334,10 +334,10 @@ async function oberflaeche() {
     window._gsRetryLastScan = undefined; window.gsPullGlobalApiKey = async () => {};
     try { await _gsRetryAfterKeyPull(); } finally { window._gsRetryLastScan = a; window.gsPullGlobalApiKey = g; }
   }));
-  // die Karte „KI gerade nicht erreichbar“ mit ihrem eigenen Schliessen-Knopf
-  await zu('ohne KI · Schliessen', () => klick(() => {
-    const k = [...document.querySelectorAll('#scan-result button')].find(x => /style\.display='none'/.test(x.getAttribute('onclick') || ''));
-    if (!k) throw new Error('kein Schliessen-Knopf auf der Karte ohne KI');
+  // die Karte „KI gerade nicht erreichbar“ mit ihrem Weg zurück zur Kamera
+  await zu('ohne KI · Neues Foto', () => klick(() => {
+    const k = [...document.querySelectorAll('#scan-result button')].find(x => /Neues Foto/.test(x.textContent));
+    if (!k) throw new Error('auf der Karte ohne KI führt kein Knopf zurück zur Kamera');
     k.click();
   }), async () => {
     await klick(async () => {
@@ -383,12 +383,18 @@ async function oberflaeche() {
   await p.setViewportSize({ width: 412, height: 915 });
   await p.waitForTimeout(400);
 
-  // Tabwechsel hin und zurück: die Karte bleibt offen (wie bisher), also bleibt
-  // die Kamera dahinter inert, bis die Karte zugeht.
+  // Fernando 25.12. (Lina → Scanner): Wer den Scanner öffnet, sieht die Kamera und nicht das Ergebnis von vorhin. Wer mit „Zurück“ kommt,
+  // sieht es wieder; die Kamera dahinter bleibt inert, bis die Karte zugeht.
   await oeffne();
   await p.evaluate(() => switchTab('home'));
   await p.waitForTimeout(500);
   await p.evaluate(() => switchTab('scanner'));
+  await p.waitForTimeout(800);
+  R.tabneu = await p.evaluate(karteZustand);
+  await oeffne();
+  await p.evaluate(() => switchTab('home'));
+  await p.waitForTimeout(500);
+  await p.evaluate(() => { window._gsWegZurueck = true; try { switchTab('scanner'); } finally { window._gsWegZurueck = false; } });
   await p.waitForTimeout(800);
   R.tabwechsel = await p.evaluate(karteZustand);
   await klick(() => document.querySelector('#scan-result .sr2-zurueck-x').click());
@@ -2020,18 +2026,19 @@ async function objektive(melde, fehler) {
 
     // G · jeder Weg zu
     const zuFehler = [];
-    const fokusZurueck = ['✕', 'Nächste Aufnahme', 'ohne KI · Schliessen', 'Abbrechen (Wartefläche)'];
+    const fokusZurueck = ['✕', 'Nächste Aufnahme', 'ohne KI · Neues Foto', 'Abbrechen (Wartefläche)'];
     Object.keys(R2.zu).forEach(k => {
       const z = R2.zu[k];
       if (!z.vorher.offen || !z.vorher.camInert) zuFehler.push(k + ': vorher nicht offen und inert (' + JSON.stringify(z.vorher) + ')');
       else if (z.nachher.offen || z.nachher.camInert || z.nachher.uplInert) zuFehler.push(k + ': danach ' + JSON.stringify(z.nachher));
       else if (fokusZurueck.includes(k) && z.nachher.fokus !== 'Kamera:shutter-btn') zuFehler.push(k + ': Fokus danach ' + z.nachher.fokus);
     });
+    if (R2.tabneu.offen || R2.tabneu.camInert) zuFehler.push('Scanner neu geöffnet: das alte Ergebnis steht vor der Kamera ' + JSON.stringify(R2.tabneu));
     if (!(R2.tabwechsel.offen && R2.tabwechsel.camInert && !R2.tabwechselZu.offen && !R2.tabwechselZu.camInert)) zuFehler.push('Tabwechsel: ' + JSON.stringify([R2.tabwechsel, R2.tabwechselZu]));
     if (!(R2.schnell.aufZu === false && R2.schnell.aufZuAuf === true && R2.schnell.zu === false)) zuFehler.push('schnell auf und zu: ' + JSON.stringify(R2.schnell));
     if (R2.abmelden.offen || R2.abmelden.camInert || R2.abmelden.uplInert) zuFehler.push('Abmelden: ' + JSON.stringify(R2.abmelden));
     melde('Jeder Weg zu gibt die Kamera wieder frei, der Fokus geht zurück zum Auslöser', !zuFehler.length,
-      !zuFehler.length ? Object.keys(R2.zu).length + ' Schliesser, Tabwechsel hin und zurück, schnelles Auf und Zu, Abmelden — danach nichts inert'
+      !zuFehler.length ? Object.keys(R2.zu).length + ' Schliesser, Scanner neu geöffnet, mit „Zurück“ zur Karte, schnelles Auf und Zu, Abmelden — danach nichts inert'
         : zuFehler.slice(0, 3).join(' | '));
   }
 
@@ -2235,6 +2242,10 @@ async function wirkung() {
     const t0 = performance.now();
     switchTab('scanner');
     const nachTipp = window.__gum.aufrufe.length ? Math.round(window.__gum.aufrufe[0].t - t0) : null;
+    // Fernando 25.12.: die Abdeckung „Kamera wird gestartet…“ geht mit dem ersten Bild weg, nicht erst mit der Frist von 1,4 s
+    { const v = document.getElementById('video'), lade = document.getElementById('sr-loading'); let bild = 0, weg = 0;
+      for (let i = 0; i < 400 && !(bild && weg); i++) { const j = performance.now(); if (!bild && stream && v.readyState >= 2 && v.videoWidth) bild = j; if (!weg && lade.classList.contains('hidden')) weg = j; await warte(15); }
+      aus.abdeckung = { bild: Math.round(bild - t0), weg: Math.round(weg - t0), da: !!(bild && weg) }; }
     for (let i = 0; i < 40 && !(stream && document.getElementById('video').srcObject); i++) await warte(100);
     await warte(300);
     aus.start = { ms: nachTipp, live: live(), bilder: await bilderKommen() };
@@ -2368,6 +2379,8 @@ async function wirkung() {
 
   const S = w.start;
   const sOk = S.ms !== null && S.ms < 100 && S.live === 1 && S.bilder;
+  melde('WIRKUNG · Die Abdeckung „Kamera wird gestartet…“ geht mit dem ersten Bild weg, nie davor', w.abdeckung.da && w.abdeckung.weg >= w.abdeckung.bild - 40 && w.abdeckung.weg - w.abdeckung.bild <= 400,
+    'erstes Bild nach ' + w.abdeckung.bild + ' ms, Abdeckung weg nach ' + w.abdeckung.weg + ' ms');
   melde('WIRKUNG · Tipp auf den Scanner: Kamera sofort angefragt, genau eine läuft, Bilder kommen', sOk,
     sOk ? 'angefragt nach ' + S.ms + ' ms · 1 laufender Track · Wiedergabe läuft'
       : JSON.stringify(S) + ' — bis v33.99 kam die Anfrage erst 200 ms nach dem Tipp');
