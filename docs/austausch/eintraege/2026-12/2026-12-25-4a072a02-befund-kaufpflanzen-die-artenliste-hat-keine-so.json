@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-25-4a072a02",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "10:43:17",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.169",
+  "titel": "Kaufpflanzen: die Artenliste hat keine Sorten-Ebene und nur 47 Gemüse — Fernando: der Scanner erkennt „Thai Constellation“ nicht",
+  "text": "Fernando, 25.12.2026: „Es fehlen viele Pflanzen die man kaufen kann. Thai Constellation usw. Diese können nicht erkannt werden vom Scaner. Ich will dass alles gefunden werde können bzw müssen. Egal mit welchen mitteln. Ich will dass auch alle Pflanzen/ Bäume/ Pilze/ Gemüse/ Kräuter und alles was dazu gehört die man Kaufen oder in der freien Natur scannen kann in der App existieren mit den dazugehörigen Informationen.“ NICHT gemessen: was die KI zu einem Foto der Thai Constellation antwortet und wo genau der Weg abbricht (gsMatchScanToDb nicht gelesen). Die Daten-Hälfte ist als Cowork-Auftrag A6 geplant (docs/COWORK-AUFTRAEGE.md auf claude/zen-euler-dihvz3): Tabelle „verkauft in der Schweiz, fehlt in der App“ mit Quellen.",
+  "vorschlag": "Drei Scheiben, die erste zuerst messen: (1) Scan einer Sorte nachstellen (KI-Antwort mit Sortenname) und rot beweisen, wo sie verloren geht; ein Feld für die Sorte, Abgleich erst Sorte, dann Art. (2) Eine Art ausserhalb der Liste endet nie ohne Karte: gekennzeichnet „nicht geprüft“, Gift- und Essaussagen nur nach der vorsichtigeren Angabe. (3) Einspielweg für die Tabelle aus A6 als _unverified über _gsArtEingang; Gift und Essbarkeit belegt Codex (2026-12-24-a8042589).",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "grep auf data/plants.v1.js (main c1a795bfb69f, v33.169): cat:'hauspflanze' 478, cat:'gemuese' 47; „Pink Princess“ 0 Treffer, „San Marzano“ 0 Treffer",
+    "HP001 „Monstera“, HP258 „Fensterblatt“ und HP385 „Echter Monstera Thai Constellation“ tragen alle lat:'Monstera deliciosa'; kein Eintrag hat ein Feld für die Sorte; bei 53 lateinischen Namen der Hauspflanzen steht mehr als ein Eintrag",
+    "_gsScanArtFinden: der Rückfall vergleicht den lateinischen Namen exakt und nimmt den ERSTEN Treffer der Liste — bei „Monstera deliciosa“ ist das HP001"
+  ],
+  "stichworte": [
+    "sortiment",
+    "sorte",
+    "scanner",
+    "artenliste",
+    "kaufpflanzen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsScanArtFinden(res) {"
+    }
+  ]
+}
