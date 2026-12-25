@@ -768,3 +768,5 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Regel: ein Mass, das an wenigen Pixeln haengt, haengt am Geraet; die Anordnung aendern, nicht die Grenze, und den Fall mit breiterer Schrift messen.
 - **25.12.2026 (v33.169)** „Keine Warnzeile zugeklappt“ stimmte fuer die Liste, mit der verglichen wurde, und nicht fuer die Karte: Der Vorbehalt „eigenes Wissen, nicht geprueft“ stand in keiner Liste und war zugeklappt.
   Regel: wer „nichts ist leiser“ beweist, vergleicht zuerst JEDE Zeile, die verschwindet oder zuklappt, und erst danach die, die er fuer Warnungen haelt.
+- **25.12.2026 (v33.172)** „Ungiftig“ stand bei der Bittermandel, weil die Liste die Art fuehrt und der Scan eine Varietaet nannte: Der Treffer auf den Artnamen galt als Treffer auf die Form.
+  Regel: eine Angabe der Liste gilt fuer den Eintrag, den sie fuehrt. Nennt der Scan einen Rang-Zusatz, den der Eintrag nicht traegt (`_gsScanNurArt`), bleibt jede Warnung der Art, und jede Zusage faellt weg.
