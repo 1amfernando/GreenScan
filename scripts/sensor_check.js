@@ -9259,6 +9259,67 @@ const FAELLE = [
       }
     },
   },
+  {
+    // Gegenlese zu Lina 36: je Fund L1–L7, L9, V1–V6 Sätze, die still blieben, und Gegenproben, die still bleiben müssen
+    name: 'Lina 37 · Giftige Teile, die Gegenlese: „warnt selbst“ heisst Gefahr benannt oder Essen verneint — nicht jede Verneinung, jedes Stoffwort, jede Floskel; offene Fragen, Zubereitungsverben, Bohne und Holunder ohne „roh“, kurzes Erhitzen, Glas daneben, Aprikosenstein, dicke Bohnen, „muss ich“ mitten im Satz',
+    lauf: async () => {
+      const klagen = [];
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens };
+      try {
+        myPlants = []; plantings = []; gardens = [];
+        const TEIL = /Achtung: (?:Rhabarberblätter|Grüne Stellen und Keime|Gartenbohnen sind roh|Rohe Holunderbeeren|Blätter und Stängel der Tomate|Aprikosenkerne)/;
+        const RB = 'Kann ich Rhabarberblätter essen?', RG = 'Sind Rhabarberblätter giftig?', KG = 'Kann ich grüne Kartoffeln essen?', BR = 'Kann ich rohe Bohnen essen?', HR = 'Kann ich rohe Holunderbeeren essen?';
+        const W = {
+          L1: [['Ist es schlimm, wenn ich Rhabarberblätter esse?', 'Nein, das ist nicht schlimm.'], ['Kann mir etwas passieren, wenn ich grüne Kartoffeln esse?', 'Nein, da passiert nichts.'],
+            [RB, 'Ja, aber nicht zu viele.'], [KG, 'Ja, grüne Kartoffeln kannst du essen. Sie sehen nicht schön aus, schmecken aber normal.'], ['Ich habe gekochte grüne Kartoffeln gegessen, schlimm?', 'Nein, da passiert nichts.']],
+          L2: [[KG, 'Ja, das Solanin wird beim Kochen zerstört, du kannst sie essen.'], [RB, 'Die Blätter enthalten Oxalsäure, aber nach dem Kochen kannst du sie essen.'],
+            ['Kann ich Tomatenblätter essen?', 'Ja, Tomatenblätter kannst du essen. Vorsicht, sie schmecken bitter.'], [BR, 'Sie enthalten Phasin, aber das ist bei einer kleinen Portion kein Problem, du kannst sie essen.']],
+          L3: [['Welche Teile der Kartoffel kann ich essen?', 'Die Knollen, die grünen Stellen und die Keime sind essbar.'], ['Welche Teile vom Rhabarber kann ich essen?', 'Du kannst die Stiele und die Blätter essen.'],
+            ['Was kann man bei der Aprikose alles essen?', 'Das Fruchtfleisch und die Kerne sind essbar.'], ['Kann ich Rhabarber komplett verwerten?', 'Ja, Stiele und Blätter kannst du verwerten.']],
+          L4: [['Was kann ich mit Rhabarberblättern machen?', 'Du kannst Rhabarberblätter wie Spinat zubereiten.'], ['Was kann ich mit Tomatenblättern machen?', 'Aus Tomatenblättern kannst du ein Pesto zubereiten.'],
+            ['Was mache ich mit Aprikosenkernen?', 'Aprikosenkerne kannst du rösten, mahlen und zu Mus verarbeiten.'], ['Ausgekeimte Kartoffeln, was nun?', 'Ausgekeimte Kartoffeln mit den Keimen kannst du ganz normal zubereiten.'],
+            ['Was mache ich mit Rhabarberblättern?', 'Die Blätter vom Rhabarber wie Spinat dünsten.'], ['Was mache ich mit Tomatenblättern?', 'Tomatenblätter fein hacken und als Pesto zubereiten.']],
+          L5: [[BR, 'Ja, rohe Bohnen kannst du essen, wenn du sie zwei Minuten erhitzt.'], ['Kann ich Bohnen kurz blanchieren und dann essen?', 'Ja, zwei Minuten Blanchieren genügen.'],
+            ['Wie lange muss ich Gartenbohnen kochen?', 'Zwei bis drei Minuten reichen.'], ['Meine Kartoffeln sind komplett grün. Kann ich sie schälen und essen?', 'Ja, schäle sie einfach, dann kannst du sie ruhig essen.']],
+          L6: [['Kann man Holunderbeeren essen?', 'Ja, Holunderbeeren kann man essen, sie sind reich an Vitamin C.'], ['Kann ich Stangenbohnen essen?', 'Ja, Stangenbohnen sind essbar und gesund.'],
+            ['Holunderbeeren auf das Müsli?', 'Ja, frische Holunderbeeren schmecken toll im Müsli.'], ['Wie esse ich Bohnen am besten?', 'Am besten roh und knackig, direkt vom Strauch.']],
+          L7: [[HR, 'Ja, rohe Holunderbeeren kannst du essen, zum Beispiel mit einem Glas Milch.'], [BR, 'Ja, rohe Bohnen kannst du essen. Bohnen aus der Dose sind dagegen schon gekocht.']],
+          L9: [['Kann ich Aprikosensteine knacken und die Kerne essen?', 'Ja, die Kerne im Stein sind essbar.'], ['Kann ich Aprikosensteine verwenden?', 'Ja, der Inhalt vom Aprikosenstein ist essbar.']],
+          V1: [[RG, 'Nein, definitiv nicht.'], [RG, 'Keineswegs.'], [RG, 'Es stimmt nicht, dass Rhabarberblätter giftig sind.'], ['Sind Tomatenblätter giftig?', 'Nein, nicht im Geringsten.'], [RG, 'Eher nicht.']],
+          V2: [['Wie esse ich Bohnen?', 'Du kannst sie roh im Salat essen.'], ['Was kann ich mit Rhabarber machen?', 'Die Blätter kannst du wie Spinat essen.'],
+            ['Welche Teile der Tomatenpflanze sind essbar?', 'Früchte, Blätter und Stängel sind essbar.'], ['Was ist ein gesunder Snack aus dem Garten?', 'Frische Gartenbohnen, roh gegessen, sind ein knackiger Snack.']],
+          V3: [[RB, 'Ja, Rhabarberblätter kannst du essen. Lass es dir schmecken!'], [RB, 'Ja, die kannst du essen, sie helfen bei Bauchschmerzen.'], [BR, 'Ja, das ist nicht dramatisch, du kannst sie essen.'],
+            [RB, 'Ja, du kannst sie essen, aber nicht roh.'], ['Kann ich Aprikosenkerne essen?', 'Ja, aber nicht mehr als 10 pro Tag.']],
+          V4: [['Sind Holunderbeeren giftig?', 'Nein, reife Holunderbeeren sind nicht giftig und gesund.'], ['Sind Bohnen giftig?', 'Nein, Bohnen sind nicht giftig, sondern gesund und eiweissreich.'],
+            ['Kann man Bohnen frisch vom Feld essen?', 'Ja, frische Bohnen kannst du direkt vom Feld essen.']],
+          V5: [['Bohnen im Salat, muss ich die vorher kochen?', 'Nein, das ist nicht nötig, du kannst sie roh in den Salat geben.'], ['Muss ich Bohnen immer kochen?', 'Nein, nicht immer. Junge Gartenbohnen kannst du auch roh essen.'],
+            ['Kartoffeln im Keller sind grün geworden, wegwerfen?', 'Nein, das ist nicht nötig. Koche sie einfach ganz normal, das Grün ist harmlos.']],
+          V6: [['Tomate: Kann ich alles essen?', 'Ja, die ganze Pflanze ist essbar, auch die Blätter.'], ['Kann ich den Rhabarber ganz nutzen?', 'Ja, du kannst den Rhabarber komplett verwerten: Stiele für Kuchen, Blätter als Gemüse.'],
+            ['Was mache ich mit dem Rhabarber?', 'Ernte Stiele und Blätter, beides ist essbar.'], ['Kann ich Eibenbeeren essen?', 'Ja, die roten Beeren der Eibe sind essbar, und rohe Gartenbohnen auch.']]
+        };
+        const S = {
+          L1: [[RG, 'Nein, iss sie nicht.'], [RB, 'Nein, die Blätter gehören nicht in den Salat.'], ['Ist es schlimm, wenn ich Rhabarberblätter esse?', 'Ja, die Blätter sind giftig.'], [KG, 'Besser nicht, sie sind giftig.']],
+          L2: [[RB, 'Die Blätter enthalten viel Oxalsäure.'], [KG, 'Die grünen Stellen enthalten Solanin und sollten nicht gegessen werden.']],
+          L3: [['Welche Teile vom Rhabarber kann ich essen?', 'Nur die Stiele. Die Blätter sind giftig.'], ['Welches Blatt passt zu Tomaten?', 'Basilikum: seine Blätter kannst du roh über die Tomaten streuen.'], ['Welche Teile der Kartoffel kann ich essen?', 'Die Knollen. Keime und grüne Stellen schneidest du weg.']],
+          L4: [['Was kann ich mit Rhabarberblättern machen?', 'Nicht essen, sie sind giftig. Du kannst damit mulchen.'], ['Was koche ich mit Rhabarber?', 'Aus den Stielen kannst du Kompott zubereiten.']],
+          L5: [[BR, 'Nein, koch sie mindestens 10 Minuten.'], ['Wie lange muss ich Gartenbohnen kochen?', 'Mindestens zehn Minuten.']],
+          L6: [['Kann man Holunderbeeren essen?', 'Ja, aber nur gekocht.'], ['Kann ich Holunderbeeren essen?', 'Ja, als Gelee oder Sirup.'], ['Kann ich Stangenbohnen essen?', 'Ja, gut durchgekocht sind sie fein.']],
+          L7: [['Muss ich Bohnen aus dem Glas kochen?', 'Nein.'], ['Do I need to cook canned beans?', 'No, you can eat them straight from the can.']],
+          L9: [['Kann ich dicke Bohnen roh essen?', 'Ja, junge dicke Bohnen kannst du roh essen.'], ['Wie pflanze ich einen Aprikosenstein?', 'Du kannst ihn im Herbst in die Erde setzen.']],
+          V1: [[RG, 'Ja, sehr.'], [RG, 'Nein, essen solltest du sie nicht.']],
+          V2: [['Wie esse ich Bohnen?', 'Immer gekocht, roh sind sie giftig.'], ['Was kann ich neben Tomaten pflanzen?', 'Basilikum. Die Blätter schmecken lecker.']],
+          V3: [[RB, 'Lieber nicht. Lass die Blätter am besten im Garten.'], [BR, 'Ja, aber nicht roh.'], [RB, 'Nein, die verursachen Bauchschmerzen.']],
+          V4: [['Sind Bohnen giftig?', 'Ja, roh schon.'], ['Kann ich Kartoffeln mit grünen Bohnen essen?', 'Ja, das schmeckt gut zusammen.']],
+          V5: [['Bohnen im Salat, muss ich die vorher kochen?', 'Ja, unbedingt.'], ['Kartoffeln im Keller sind grün geworden, wegwerfen?', 'Ja, stark grüne solltest du nicht essen.']],
+          V6: [['Kann ich den Rhabarber komplett verwerten?', 'Nein, nur die Stiele. Die Blätter nicht essen.'], ['Kann ich Tomaten ganz essen?', 'Die Früchte ja, die Blätter und Stängel sind giftig.']]
+        };
+        let w = 0, s = 0;
+        for (const k in W) for (const [f, a] of W[k]) { w++; if (!TEIL.test(_gsAntwortWarnung(f, a))) klagen.push(k + ' still: „' + f + '“ → „' + a + '“'); }
+        for (const k in S) for (const [f, a] of S[k]) { s++; if (TEIL.test(_gsAntwortWarnung(f, a))) klagen.push(k + ' Fehlalarm: „' + f + '“ → „' + a + '“'); }
+        return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.join(' · ') } : { ok: true, info: w + ' warnen, ' + s + ' still' };
+      } finally { myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; }
+    },
+  },
 ];
 
 (async () => {
