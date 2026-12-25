@@ -157,6 +157,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Auslöser nimmt das schärfste von höchstens sechs Bildern, und die KI bekommt die Mitte des Fotos in voller Schärfe dazu.
 22. ✅ v33.169 (`scan_check` KA1–KA20) — **Kartei: jede Art, die du scannst, bekommt eine Karte mit deinem Foto:** „Mehr → Kartei und Scan-Verlauf“. Neu gelernte Arten behalten ihr Foto, auch wenn der
     Verlauf den Scan vergisst. Nach dem Scan steht die Karte direkt im Ergebnis. Bilder von Wikipedia erscheinen nur noch, wenn sie wirklich diese Art zeigen.
+23. ✅ v33.173 (`scan_check` GL1–GL9) — **Gelöscht heisst gelöscht:** Ein Scan verschwindet hier und in der Cloud, samt Foto, auch ohne Empfang. Vorher stand er nach dem nächsten Abgleich wieder da, und
+    sein Foto blieb abrufbar. Sagt der Server Nein, bleibt der Scan stehen, und ein Satz sagt es. Ein sicher bestimmter Scan steht nicht mehr doppelt im Verlauf. Und „Scan-Verlauf speichern“ aus gilt jetzt
+    auch für die Cloud.
 
 ## Offen — Lina
 

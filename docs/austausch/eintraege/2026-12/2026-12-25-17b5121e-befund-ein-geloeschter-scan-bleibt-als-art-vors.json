@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-25-17b5121e",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "21:26:02",
+  "von": "sitzung/lokal/p173",
+  "stand": "v33.173",
+  "titel": "Ein gelöschter Scan bleibt als Art-Vorschlag stehen: species_proposals behält Name, Foto-Adresse und Ort",
+  "vorschlag": "Fernando entscheidet, ob ein Vorschlag nach dem Löschen des Scans bleiben darf (dann ohne Ort). Sonst braucht es ein Löschrecht für die eigene, noch offene Zeile (Server).",
+  "beleg": [
+    "Gelesen beim Bau von _gsScanWeg: Kennt die Artenliste den Scan nicht, legt gsScanPersistToCloud eine Zeile in species_proposals an, mit photo_url und dem ganzen Kontext (Ort, Zeit). Beim Löschen des Scans geht das Foto, die Zeile bleibt; der Client hat keinen Weg, den eigenen Vorschlag zurückzuziehen."
+  ],
+  "stichworte": [
+    "scanner",
+    "datenschutz",
+    "art-vorschlag"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "      await sbFetch('/rest/v1/species_proposals', {"
+    }
+  ]
+}

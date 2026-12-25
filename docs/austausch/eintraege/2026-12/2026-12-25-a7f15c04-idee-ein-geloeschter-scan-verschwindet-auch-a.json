@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-25-a7f15c04",
+  "art": "idee",
+  "datum": "2026-12-25",
+  "zeit": "21:26:09",
+  "von": "sitzung/lokal/p173",
+  "stand": "v33.173",
+  "titel": "Ein gelöschter Scan verschwindet auch auf dem zweiten Gerät",
+  "nutzen": "Seit v33.173 verschwindet ein Scan auf dem Gerät, das ihn löscht, und in der Cloud. Ein zweites Gerät, das ihn schon kennt, zeigt ihn weiter, mit einem Bild, das nicht mehr lädt. Eigener Schritt, weil dort Daten der Person von selbst entfernt würden: Fernando entscheidet. Nie aus Abwesenheit (eine leere Antwort sieht gleich aus, wenn der Server die Person nicht erkennt), sondern nur mit Löschmarke (reist seit v33.173 in gs_geloescht) UND der Nachfrage nach genau diesen Zeilen: Zwei Geräte haben zwei Uhren, und „alle bis 10.05 Uhr“ träfe sonst einen Scan von danach. Gebaut ist es, mit einem Fall und elf Gegenproben; es liegt bereit.",
+  "pruefbar": "scan_check GL5 und GL7 um ein zweites Gerät erweitern: gelöscht hier, Abgleich dort; dazu eine Uhr, die vorgeht, ein noch nicht hochgeladener Scan und ein Server, der nicht antwortet",
+  "stichworte": [
+    "scanner",
+    "verlauf",
+    "zwei-geraete"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsScanMarken(a, mehr) {"
+    }
+  ]
+}

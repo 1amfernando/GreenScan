@@ -936,7 +936,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
       let m;
       while ((m = re.exec(quelleTxt))) {
         let d = 0, i = re.lastIndex - 1, ende = -1;
-        while (i < quelleTxt.length && i < re.lastIndex + 40000) {
+        while (i < quelleTxt.length && i < re.lastIndex + 200000) {
           const c = quelleTxt[i];
           if (c === '{') d++;
           else if (c === '}') { d--; if (d === 0) { ende = i; break; } }
@@ -1021,7 +1021,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
       let m;
       while ((m = re.exec(quelleTxt))) {
         let d = 0, i = re.lastIndex - 1, ende = -1;
-        while (i < quelleTxt.length && i < re.lastIndex + 40000) {
+        while (i < quelleTxt.length && i < re.lastIndex + 200000) {
           const c = quelleTxt[i];
           if (c === '{') d++;
           else if (c === '}') { d--; if (d === 0) { ende = i; break; } }

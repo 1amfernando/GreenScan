@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-51df78a7",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "21:25:51",
+  "von": "sitzung/lokal/p173",
+  "stand": "v33.173",
+  "titel": "erledigt: Ein Scan ab 95 % schreibt zwei Zeilen nach user_scans, die zweite ohne Foto",
+  "ergebnis": "erledigt",
+  "wohin": "v33.173",
+  "geschwister": "gesucht: grep -c \"sbFetch('/rest/v1/user_scans'\" index.html — ein POST bleibt, der in gsScanPersistToCloud",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-25-56e907c6"
+    }
+  ]
+}

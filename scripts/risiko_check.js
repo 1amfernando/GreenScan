@@ -159,6 +159,7 @@ function r2() {
     const tab = (p.match(/\/rest\/v1\/([a-z0-9_]+)/) || [])[1];
     if (!tab) continue;
     if (/limit=/.test(p)) { gedeckelt++; continue; }
+    if (/method\s*:\s*['"]POST['"]/.test(ersterParam(QUELLE, m.index + m[0].length + p.length + 1))) { einzeln++; continue; }   // ein INSERT gibt mit `select=` nur zurück, was er eben schrieb (v33.173)
     if (/\bid=eq\./.test(p)) { einzeln++; continue; }
     if (KATALOG.indexOf(tab) >= 0) { katalog++; continue; }
     if (EINZELN.indexOf(tab) >= 0) { einzeln++; continue; }
