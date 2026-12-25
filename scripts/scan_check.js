@@ -2741,6 +2741,106 @@ const FAELLE = [
       return { ok: true, info: mitDubletten + ' Arten mit Dubletten · ' + unter.length + ' Eintraege mit niedrigerer Stufe · ' + essbarZuViel + ' mit „essbar" gegen die Art' };
     },
   },
+  // ── INFOKARTE (v33.169): der neue Aufbau von openDetail ──
+  {
+    // Fernando, 25.12.2026: „Die Infokarte soll verbessert und verschönert werden.“ Schöner darf sie werden, leiser nicht: Welche Warnungen eine Art trägt,
+    // rechnet dieser Fall selbst aus den Daten, gelesen wird die gezeichnete Karte.
+    name: 'AK1 · Infokarte: Jede Warnung steht gleich unter dem Namen, im Wortlaut, ganz und ohne Antippen, vor Skala und Bild — nur eine Art ohne jeden Hinweis beginnt mit dem Bild',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), norm = (x) => String(x || '').replace(/\s+/g, ' ').trim(), dunkel = document.body.classList.contains('dark');
+      const mitTitel = { F024: 1, F001: 1, P001: 1 }, probe = DB.filter((x, i) => x && x.id && (i % 45 === 0 || mitTitel[x.id]));
+      const dazu = (fn) => { const s = DB.find(x => { try { return x && fn(x, _gsArtAnzeige(x)); } catch (_) { return false; } }); if (s && !probe.includes(s)) probe.push(s); return !!s; };
+      if (!dazu((s, a) => a._unverified && a.desc) || !dazu((s, a) => a._korrigiert && a._korrigiert.hoeher && !a._unverified) || !dazu((s) => _gsNameUnbelegt(s)) || !dazu((s, a) => a.tox === 0 && !a.toxic && !a.warning && a.cat !== 'pilz' && !a._unverified && !a._korrigiert)) f.push('eine der vier besonderen Lagen fehlt in der Liste');
+      let n = 0, bildZuerst = 0, warnungen = 0; const schlecht = {};
+      openDetail(probe[0].id); await new Promise(r => setTimeout(r, 500));   // das Fenster blendet beim Öffnen ein; danach bleibt es offen
+      const da = (art, w) => { (schlecht[w] = schlecht[w] || []).push(art); };
+      for (const s of probe) {
+        openDetail(s.id); c.scrollTop = 0; n++;
+        const a = _gsArtAnzeige(s), w = c.querySelector('.ak-warn'), b = c.querySelector('.ak-bild'), sk = c.querySelector('.ak-stufe'), text = norm(w && w.textContent), soll = [];
+        if (!b || !sk || !c.querySelector('.ak-kopf h2')) { da(s.name, 'Bild, Skala oder Name fehlt'); continue; }
+        if (_gsNameUnbelegt(a)) soll.push('nicht bestätigt'); if (a._unverified) soll.push('nicht fachlich geprüft', 'im Zweifel nicht verzehren'); if (a._korrigiert) soll.push('Vorsichtigere Angabe gezeigt');
+        const leer = gsWarnungLeer(a.warning); if (!leer && a.warning !== 'Keine bekannte Heilwirkung') soll.push(norm(a.warning)); if (a.tox >= 1 && leer) soll.push('145'); if (a.tox >= 3) soll.push('145', a.tox >= 4 ? 'STARK GIFTIG' : 'VORSICHT: GIFTIG');
+        for (const x of soll) { warnungen++; if (!text.includes(x)) da(s.name, 'es fehlt „' + x.slice(0, 46) + '“'); }
+        const by = b.getBoundingClientRect(), sy = sk.getBoundingClientRect();
+        if (w) {
+          const wy = w.getBoundingClientRect(); if (!w.textContent.trim()) da(s.name, 'ein leerer Warnbereich'); if (wy.bottom > sy.top + 0.5 || wy.bottom > by.top + 0.5) da(s.name, 'die Warnung steht unter Skala oder Bild'); if (sy.bottom > by.top + 0.5) da(s.name, 'das Bild schiebt die Skala nach unten');
+          w.querySelectorAll('.ak-kasten,.gs-pilz-satz').forEach(k => {
+            const g = getComputedStyle(k); if (k.closest('details') || !k.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || g.opacity !== '1') da(s.name, 'ein Kasten ist nicht offen zu sehen');
+            if (k.scrollHeight > k.clientHeight + 1 || k.scrollWidth > k.clientWidth + 1) da(s.name, 'ein Kasten schneidet Text ab'); if (parseFloat(getComputedStyle(k.querySelector('.ak-kx') || k).fontSize) < 12) da(s.name, 'Warnschrift unter 12 px');
+          });
+        } else if (a.tox === 0 && !a.toxic) { bildZuerst++; if (by.top > sy.top) da(s.name, 'ohne Hinweis steht das Bild nicht vorn'); }
+        else da(s.name, 'Stufe ' + a.tox + ' ohne einen Hinweis');
+        const wort = norm(sk.textContent); if (!a._unverified && typeof a.tox === 'number' && !_gsToxOffen(a) && !wort.includes('Stufe ' + Math.round(a.tox))) da(s.name, 'die Skala nennt die Stufe nicht: ' + wort);
+      }
+      document.body.classList.toggle('dark', dunkel); closeModal('detail-modal');
+      Object.keys(schlecht).forEach(k => f.push(k + ': ' + schlecht[k].slice(0, 3).join(', ') + (schlecht[k].length > 3 ? ' und ' + (schlecht[k].length - 3) + ' weitere' : '')));
+      if (n < 90 || warnungen < 90 || bildZuerst < 5) f.push('misst zu wenig: ' + [n, warnungen, bildZuerst]);
+      return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: n + ' Karten · ' + warnungen + ' Warnungen im Wortlaut, alle zuoberst · ' + bildZuerst + ' ohne Hinweis beginnen mit dem Bild' };
+    },
+  },
+  {
+    name: 'AK2 · Infokarte: Jede Angabe steht einmal, und was die Liste nicht weiss, fehlt — kein „Keine“, kein „0m“, keine interne Nummer; ein roher Buchtext sagt, was er ist',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), norm = (x) => String(x || '').replace(/\s+/g, ' ').trim(), mal = (t, x) => t.split(x).length - 1; let n = 0, angaben = 0, roh = 0;
+      const mangel = {}, da = (w, art) => { (mangel[w] = mangel[w] || []).push(art); };
+      for (const s of DB.filter((x, i) => x && x.id && (i % 45 === 7 || /^(HP001|T039|P001|P002)$/.test(x.id)))) {
+        openDetail(s.id); n++; const a = _gsArtAnzeige(s), ak = c.querySelector('.ak'); if (!ak) { da('keine Karte', s.name); continue; }
+        ak.querySelectorAll('dd').forEach(d => { angaben++; const w = norm(d.textContent); if (!w || /^(–|-|Keine|Kein Nutzen|0 ?m|undefined|null|NaN)$/.test(w)) da('leere Angabe „' + w + '“', s.name); });
+        ak.querySelectorAll('.dsec').forEach(d => { const h = d.querySelector('h3'), rest = norm(d.textContent).slice(norm(h && h.textContent).length).trim(); if (!rest) da('leerer Abschnitt', s.name); if (/Heilwirkung|Verwendung/.test(h ? h.textContent : '') && /^(Keine|Kein Nutzen|Keine bekannte Heilwirkung|–)\.?$/.test(rest)) da('ein Abschnitt, der nur „' + rest + '“ sagt', s.name); });
+        const t = norm(ak.textContent); if ([...ak.querySelectorAll('dd')].some(d => /(^|\s)[A-Z]{1,2}\.\d+$/.test(norm(d.textContent)))) da('interne Nummer', s.name); if (a.lat && / /.test(a.lat) && mal(norm(ak.querySelector('.ak-unter').textContent + [...ak.querySelectorAll('dd')].map(x => x.textContent).join(' ')), a.lat) !== 1) da('der lateinische Name steht nicht genau einmal', s.name);
+        if (a._quelle_einlese && a.desc && a.desc !== '–' && !/^[A-Z]{1,2}\.\d+$/.test(a.bookRef || '–') && a.bookRef && a.bookRef !== '–') { roh++; if (!/maschinell eingelesen und nicht geprüft/.test(t)) da('roher Buchtext ohne Hinweis', s.name); }
+      }
+      closeModal('detail-modal'); Object.keys(mangel).forEach(k => f.push(k + ' (' + mangel[k].slice(0, 3).join(', ') + ')'));
+      if (n < 90 || angaben < 150 || roh < 5) f.push('misst zu wenig: ' + [n, angaben, roh]);
+      return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: n + ' Karten, ' + angaben + ' Angaben, keine leer · ' + roh + ' Rohtexte als solche genannt' };
+    },
+  },
+  {
+    name: 'AK3 · Infokarte: Neben der Art steht dein eigenes Foto mit seinem Tag — ohne eines nur die Art, ein kaputtes verschwindet, und das Laden schiebt nichts',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), warte = (ms) => new Promise(r => setTimeout(r, ms)), alt = localStorage.getItem('gs_scan_history'), echtHolen = window._gsCommunityBilderHolen, echtAnsicht = window.gsFotoAnsicht, echtFotos = window.GS_ARTFOTOS;
+      const flaeche = document.createElement('canvas'); flaeche.width = flaeche.height = 24; flaeche.getContext('2d').fillRect(2, 2, 9, 9); const bild = flaeche.toDataURL('image/jpeg', 0.9), s = DB.find(x => x.id === 'P001');
+      const auf = async () => { openDetail(s.id); await warte(120); return c.querySelector('.ak-bild'); }, verlauf = (l) => localStorage.setItem('gs_scan_history', JSON.stringify(l));
+      try {
+        window._gsCommunityBilderHolen = async () => [{ url: bild, attribution: 'Muster', license: 'CC BY 4.0' }]; window.GS_ARTFOTOS = undefined;
+        verlauf([]); let b = await auf(); if (!b || b.classList.contains('ak-zwei') || b.querySelector('.ak-eigen')) f.push('ohne eigenes Foto stehen zwei Bilder da');
+        const hoehe = b ? b.getBoundingClientRect().height : 0; if (!(hoehe > 200)) f.push('der Bildkasten ist ' + Math.round(hoehe) + ' px hoch');
+        window._gsCommunityBilderHolen = async () => []; b = await auf(); if (Math.abs(b.getBoundingClientRect().height - hoehe) > 1) f.push('ohne Artbild ist der Kasten anders hoch: die Karte springt');
+        if (!b.querySelector('.ak-zeichen') || !b.querySelector('.ak-zeichen').textContent.trim()) f.push('ohne Bild bleibt eine leere Fläche');
+        window._gsCommunityBilderHolen = async () => [{ url: bild, attribution: 'Muster', license: 'CC BY 4.0' }];
+        const tag = new Date(2026, 11, 3, 10), eintrag = { id: 'ak3', ts: tag.getTime(), name: s.name, latin: s.lat, conf: 90, category: s.cat, emoji: '🌿', tox: 0, edible: false, thumb: '', photo: bild, context: {} };
+        verlauf([eintrag]); b = await auf(); const e = b.querySelector('.ak-eigen img'), t = b.textContent;
+        if (!b.classList.contains('ak-zwei') || !e || e.getAttribute('src') !== bild) f.push('das eigene Foto fehlt'); if (!/Dein Foto vom 3\. Dez\.? 2026/.test(t)) f.push('der Tag fehlt: ' + t.slice(0, 80)); if (!/Die Art zum Vergleich/.test(t)) f.push('das zweite Bild ist nicht benannt');
+        let gross = ''; window.gsFotoAnsicht = (src) => { gross = src; }; const kn = b.querySelector('.ak-eigen'); if (kn) kn.click(); if (gross !== bild && !gross.startsWith('data:image/jpeg')) f.push('ein Tipp auf das eigene Foto zeigt es nicht gross');
+        // Ein älterer Browser kennt :has() nicht: Auch dort heisst das zweite Bild „Die Art zum Vergleich“ und nicht mit „Dein Foto“
+        const regel = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules].map((r, i) => [s, r, i]); } catch (_) { return []; } }).find(([, r]) => r instanceof CSSSupportsRule && /ak-vgl/.test(r.cssText)), vgl = b.querySelector('.ak-vgl'), mein = b.querySelector('.ak-meins');
+        if (!regel) f.push('die Regel für ältere Browser fehlt'); else { const text = regel[1].cssText; regel[0].deleteRule(regel[2]); const r1 = mein.getBoundingClientRect(), r2 = vgl.getBoundingClientRect(); if (!r2.width || r1.right > r2.left + 1) f.push('ohne :has() läuft „Dein Foto“ unter beiden Bildern durch'); regel[0].insertRule(text, regel[2]); }
+        // Nach dem Abmelden steht das Foto auch im geschlossenen Fenster nicht mehr
+        _gsKarteiLeeren(); if (c.querySelector('img')) f.push('nach dem Abmelden bleibt das eigene Foto im Dokument');
+        verlauf([Object.assign({}, eintrag, { name: 'Herbstzeitlose', latin: 'Colchicum autumnale' })]); b = await auf(); if (b.querySelector('.ak-eigen')) f.push('das Foto einer ANDEREN Art steht auf der Karte');
+        verlauf([Object.assign({}, eintrag, { photo: 'data:image/jpeg;base64,QUJD' })]); b = await auf(); for (let i = 0; i < 40 && b.querySelector('.ak-eigen'); i++) await warte(50); if (b.classList.contains('ak-zwei') || b.querySelector('.ak-eigen') || /Dein Foto/.test(b.textContent)) f.push('ein kaputtes Foto lässt eine leere Hälfte stehen');
+      } finally {
+        window._gsCommunityBilderHolen = echtHolen; window.gsFotoAnsicht = echtAnsicht; window.GS_ARTFOTOS = echtFotos; if (alt === null) localStorage.removeItem('gs_scan_history'); else localStorage.setItem('gs_scan_history', alt); closeModal('detail-modal');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'mit Tag und Vergleich · fremde Art und kaputtes Foto erscheinen nicht' };
+    },
+  },
+  {
+    name: 'AK4 · Infokarte: jede Taste ab 44 px mit Namen, der Stern sagt seinen Zustand, „Ähnliche Arten“ tauscht die Karte und nimmt den Fokus mit; bei 320 px ragt nichts hinaus',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), warte = (ms) => new Promise(r => setTimeout(r, ms)), favAlt = JSON.stringify(favs), rahmen = document.getElementById('detail-modal'); let tasten = 0;
+      try {
+        for (const id of ['P001', 'F024', 'HP001']) {
+          openDetail(id); await warte(80);
+          c.querySelectorAll('.ak button,.ak summary').forEach(b => { const r = b.getBoundingClientRect(); if (!r.width) return; tasten++; if (r.height < 43.5 || r.width < 43.5) f.push(id + ': „' + b.textContent.trim().slice(0, 20) + '“ ist ' + Math.round(r.width) + '×' + Math.round(r.height)); if (!(b.textContent.trim() || b.getAttribute('aria-label') || (b.querySelector('img[alt]') || { alt: '' }).alt.trim())) f.push(id + ': eine Taste ohne Namen'); });
+        }
+        openDetail('P001'); await warte(60); const fav = c.querySelector('#fav-btn'), vor = fav.getAttribute('aria-pressed'); fav.click(); const nach = c.querySelector('#fav-btn'); if (nach.getAttribute('aria-pressed') === vor || !/Favorit/.test(nach.textContent) || !nach.querySelector('svg')) f.push('der Stern sagt seinen Zustand nicht: ' + vor + ' → ' + nach.getAttribute('aria-pressed') + ' „' + nach.textContent.trim() + '“'); nach.click();
+        const weiter = c.querySelector('.ak-band button'), name = c.querySelector('h2').textContent; if (!weiter) f.push('Bärlauch hat keine ähnlichen Arten'); else { weiter.focus(); weiter.click(); await warte(80); if (c.querySelector('h2').textContent === name) f.push('ein Tipp auf eine ähnliche Art tut nichts'); if (!c.contains(document.activeElement) || !document.activeElement.classList.contains('modal-close-btn')) f.push('der Fokus fällt aus dem Fenster'); if (c.scrollTop > 1) f.push('die neue Karte beginnt nicht oben'); }
+        rahmen.style.width = '320px'; for (const id of ['F024', 'P001']) { openDetail(id); await warte(60); if (c.scrollWidth > c.clientWidth + 1) f.push(id + ': bei 320 px ' + (c.scrollWidth - c.clientWidth) + ' px zu breit'); }
+      } finally { rahmen.style.width = ''; favs = JSON.parse(favAlt); localStorage.setItem('ps_favs', favAlt); closeModal('detail-modal'); }
+      return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: tasten + ' Tasten gemessen' };
+    },
+  },
   {
     name: 'D1b · Artendetail · die Karte zeigt die vorsichtigere Angabe UND sagt es — ohne Dublette sagt sie nichts',
     lauf: async () => {

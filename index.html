@@ -1213,6 +1213,183 @@ details > summary::marker { content: ''; }
 .td.act{box-shadow:var(--elev-1);}
 .fav-btn{width:100%;padding:13px;border:2px solid var(--g-light);border-radius:var(--r-lg);background:transparent;font-size:var(--fs-md);font-weight:700;color:var(--g-main);cursor:pointer;margin-top:6px;transition:var(--dur);font-family:inherit;}
 .fav-btn.added{background:var(--fill-brand);color:#fff;border-color:var(--g-main);}
+/* ══ v33.169 · Karteikarte einer Art (openDetail) ══════════════════════════════
+   Alles hängt an .ak: #modal-content teilen sich rund dreissig Fenster.
+   Reihenfolge und Masse tragen eine Regel: Warnungen stehen nie tiefer als im alten Aufbau.
+   Darum ist der Kopf schmal, und das Bild kommt nach den Warnungen — mit fester Höhe, damit
+   beim Laden (oder ohne Bild) nichts springt. */
+#detail-modal .modal:has(.ak){max-width:720px;margin:0 auto;}
+.ak{color:var(--text);}
+.ak .mhandle{margin:0 auto 5px;background:var(--border);}
+.ak-kopf{position:sticky;top:0;z-index:6;padding-top:8px;background:var(--card);}
+.ak-kopf h2{margin:0;padding:0 66px 0 18px;font-family:"Playfair Display",serif;font-weight:800;font-size:clamp(min(20px,(min(100vw,720px) - 86px)/var(--wort)),(min(100vw,720px) - 86px)/var(--em),30px);line-height:1.14;color:var(--g-dark);overflow-wrap:anywhere;text-wrap:balance;}   /* --em, --wort: Breite des Namens und seines längsten Worts in em — so gross, dass er in eine Zeile passt, sonst 20px, und nie ein Wort zerrissen */
+#detail-modal .ak .modal-close-btn{top:6px;right:8px;margin:0;background-clip:content-box!important;padding:4px;}
+/* Rollt die Karte, trennt eine feine Linie den Kopf vom Text (nur wo der Browser das ohne Skript kann). */
+@supports (animation-timeline:scroll()){
+  @keyframes akLinie{to{box-shadow:0 5px 0 var(--card),0 6px 0 var(--border);}}
+  .ak-kopf{animation:akLinie linear both;animation-timeline:scroll(nearest);animation-range:20px 48px;}
+}
+.ak-lat{padding:2px 18px 0;font-size:clamp(11.5px,calc((min(100vw,720px) - 36px)/var(--em)),14px);line-height:1.4;color:var(--muted);}
+.ak-lat span{display:inline-block;}
+.ak-marken{display:flex;flex-wrap:wrap;gap:6px;padding:7px 18px 0;}
+.ak-marken span{padding:3px 10px;border-radius:var(--r-pill);font-size:var(--fs-sm);line-height:1.35;font-weight:700;}
+.ak-marken .gift{background:#ffe3e3;color:#a31515;}
+.ak-marken .schutz{background:#fce4ec;color:#a3124f;}
+.ak-marken .ess{background:#e4f3e5;color:#1f6325;}
+.ak-marken .heil{background:#e2f0fb;color:#0f5296;}
+body.dark .ak-marken .gift{background:#511818;color:#ffc2bd;}
+body.dark .ak-marken .schutz{background:#4b172e;color:#ffc1d7;}
+body.dark .ak-marken .ess{background:#214a27;color:#bfe9c2;}
+body.dark .ak-marken .heil{background:#153653;color:#bcdcff;}
+/* Warnungen: ganz, gleich unter dem Namen */
+.ak-warn{display:grid;gap:7px;padding:12px 18px 0;}
+.ak-kasten{padding:9px 14px 11px;border:0;border-radius:14px;overflow-wrap:break-word;}
+.ak-kt{font-size:var(--fs-md);font-weight:800;line-height:1.4;margin-bottom:1px;}
+.ak-kx{font-size:13px;line-height:1.5;}
+.ak-gelb{background:var(--bg-yellow-soft);box-shadow:inset 0 0 0 1px rgba(190,130,0,.28);}
+.ak-gelb .ak-kt{color:var(--c-warn-d);}
+.ak-gelb .ak-kx{color:var(--text2);}
+.ak .warn-box{background:#fff6df;color:#4a3600;}
+.ak .warn-box .ak-kt{color:#8a3b00;}
+.ak .danger-box{background:#fdeaea;color:#4a1212;}
+.ak .danger-box .ak-kt{color:#a31515;}
+.ak .warn-box .ak-kx,.ak .danger-box .ak-kx{font-size:var(--fs-md);}
+.ak .gs-pilz-satz{margin:0!important;padding:9px 14px 11px;border-radius:14px;background:var(--surface2);color:var(--text);font-size:13px;line-height:1.5;}
+.ak .gs-name-unbelegt .ak-kx{font-size:var(--fs-sm);}   /* nicht grösser: darunter folgt oft noch eine Warnung, sie rutschte sonst tiefer als früher */
+body.dark .ak .warn-box{background:#352a0e;color:#ffe9bd;}
+body.dark .ak .warn-box .ak-kt{color:#ffc46b;}
+body.dark .ak .danger-box{background:#431515;color:#ffdcdc;}
+body.dark .ak .danger-box .ak-kt{color:#ffaea6;}
+/* Giftskala: ein Lineal mit sechs Feldern (0 bis 5) */
+.ak-stufe{padding:13px 18px 14px;}
+.ak-stufe-z{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;}
+.ak-stufe-w{font-size:var(--fs-md);font-weight:800;line-height:1.4;padding:2px 11px 2px 9px;border-radius:var(--r-pill);}
+.ak-stufe-n{font-size:var(--fs-sm);color:var(--muted);}
+.ak .tox-scale{gap:4px;margin-top:9px;}
+.ak .td{flex:1;width:auto;height:6px;border-radius:3px;background:var(--border);}
+.ak-offen .td{background:none!important;box-shadow:inset 0 0 0 1px var(--border);}
+/* Bild: der Kasten ist immer gleich hoch. Unten liegt eine ruhige Fläche mit dem Zeichen der Art, das Foto legt sich darüber,
+   der Nachweis steht darunter auf fester Fläche. Die Lader schreiben eigene Masse (und „kein Bild") an ihren Behälter:
+   `display:contents` macht ihn durchsichtig, seine Kinder liegen direkt im Raster. */
+.ak-bild{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);height:clamp(284px,72vw,380px);overflow:hidden;background:var(--card);}
+.ak-unter+.ak-bild{height:clamp(284px,72vw,296px);margin-top:10px;}   /* gleich unter dem Namen: flacher, damit die Skala danach nie tiefer steht als früher */
+.ak-foto{display:contents!important;}
+.ak-zeichen,.ak-foto>img,.ak-3d{grid-row:1;grid-column:-2/-1;}
+.ak-zeichen{position:relative;display:grid;place-items:center;font-size:88px;line-height:1;background:radial-gradient(130% 95% at 50% 12%,var(--bg-success-soft),var(--surface2) 78%);}
+.ak-zeichen::before{content:"";position:absolute;inset:10px;border:1px solid var(--border);border-radius:var(--r-md);}
+.ak-foto>img{position:relative;width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover;}
+.ak-foto>div,.ak-foto>a,.ak-meins{grid-column:1/-1;margin:0!important;padding:7px 18px!important;background:var(--card);color:var(--text2)!important;font-size:11px!important;line-height:1.45!important;text-align:left!important;}
+.ak-foto>div+div{padding-top:0!important;}
+.ak-weich .ak-foto>img:not(.da){opacity:0;}
+@media (prefers-reduced-motion:no-preference){.ak-foto>img.da{animation:akDa .45s ease;}}
+@keyframes akDa{from{opacity:0;}}
+.ak-3d{position:relative;align-self:end;justify-self:end;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:18px;padding:0 15px;border:0;border-radius:var(--r-pill);background:var(--card);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;line-height:1;box-shadow:var(--elev-2);cursor:pointer;}
+/* Neben zwei Bildern steht am Knopf nur „3D“: das ganze Wort deckte ein Drittel des Vergleichsbildes zu */
+.ak-zwei .ak-3d>span+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.ak-zwei .ak-3d::after{content:"3D";content:"3D"/"";}
+.ak-zwei .ak-3d{margin:8px;padding:0 12px;}
+/* Zwei Bilder: links das eigene Foto, rechts die belegte Art zum Vergleich. Gibt es keines, nimmt das eigene die ganze Breite.
+   Der Platz für den Nachweis ist von Anfang an da, sonst schrumpfte das eigene Foto beim Laden. */
+.ak-zwei{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);column-gap:2px;height:clamp(310px,80vw,420px);}
+.ak-zwei::after{content:"";grid-row:3;grid-column:1/-1;min-height:46px;background:var(--card);}
+.ak-zwei .ak-foto>div:first-of-type,.ak-zwei .ak-foto>a{position:relative;z-index:1;grid-row:3;padding-top:0!important;}
+.ak-eigen{grid-row:1;grid-column:1;min-width:0;padding:0;border:0;background:none;cursor:zoom-in;}
+.ak-eigen img{display:block;width:100%;height:100%;object-fit:cover;}
+.ak-meins{grid-row:2;grid-column:1;padding-right:4px!important;}
+.ak-vgl{grid-column:2;padding:7px 18px 7px 8px!important;}
+/* Solange kein Bild der Art daneben steht, gehört die Zeile dem eigenen Foto. Ein älterer Browser ohne :has() nennt immer beide Seiten: Sonst
+   läse sich „Dein Foto vom …“ über zwei Bilder hinweg, und das Vergleichsbild gälte als eigenes. */
+@supports selector(:has(a)){
+.ak-zwei:not(:has(.ak-foto>img)) .ak-meins{grid-column:1/-1;padding-right:18px!important;}
+.ak-zwei:not(:has(.ak-foto>img)) .ak-vgl{display:none;}
+}
+.ak-zwei:has(.ak-foto[style*="display: none"])::after,.ak-zwei:has(.ak-foto[style*="display: none"]) .ak-zeichen{display:none;}
+.ak-zwei:has(.ak-foto[style*="display: none"]) .ak-eigen{grid-column:1/-1;}
+/* Kennzahlen und Saison */
+.ak-zahlen{display:grid;grid-template-columns:repeat(var(--n,3),auto);margin:16px 18px 0;}
+.ak-zahlen>div{padding:0 10px;border-left:1px solid var(--border);}
+.ak-zahlen>div:first-child{padding-left:0;border-left:0;}
+.ak-zahlen dt,.ak-liste dt{font-size:var(--fs-sm);line-height:1.4;color:var(--muted);}
+.ak-zahlen dd{margin:2px 0 0;font-size:15px;font-weight:700;line-height:1.3;color:var(--text);overflow-wrap:anywhere;}
+.ak-saison{margin:18px 18px 0;}
+.ak-saison-z{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:var(--fs-sm);line-height:1.4;color:var(--muted);}
+.ak-saison-z b{font-size:var(--fs-md);color:var(--text);}
+.ak-monate{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:8px;}
+.ak-monate span{font-size:var(--fs-xs);line-height:1.5;text-align:center;color:var(--muted);}
+.ak-monate span::before{content:"";display:block;height:8px;margin-bottom:4px;border-radius:3px;background:var(--border);}
+.ak-monate .an{color:var(--text);}
+.ak-monate .an::before{background:var(--g-main);}
+.ak-monate .jetzt{font-weight:800;color:var(--text);}
+.ak-monate .jetzt::after{content:"";display:block;width:4px;height:4px;margin:1px auto 0;border-radius:50%;background:var(--g-main);}
+/* Abschnitte: Luft und feine Linien statt grauer Kästen */
+.ak-text{padding:4px 18px 0;}
+.ak .dsec{margin:0;padding:18px 0 0;border-radius:0;background:none;}
+body.dark .ak .dsec{background:none;}
+.ak .dsec+.dsec{margin-top:18px;border-top:1px solid var(--border);}
+.ak .dsec h3,.ak-aehnlich h3{margin:0 0 6px;font-family:"Playfair Display",serif;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:0;text-transform:none;color:var(--g-dark);}
+.ak-z{display:none;}   /* die Zeichen vor den Überschriften: ruhig bleibt die Karte ohne sie, nur eine Warnung trägt eines */
+.ak-verw .ak-z{display:inline;font-size:16px;}
+.ak .dsec p{margin:0;font-size:15px;line-height:1.6;color:var(--text2);overflow-wrap:break-word;}
+.ak .dsec.ak-verw,.ak .dsec.ak-pflege{margin-top:18px;padding:14px 16px 15px;border:0;border-radius:var(--r-lg);}
+.ak .ak-verw,body.dark .ak .ak-verw{background:var(--bg-warn-soft);}
+.ak .ak-verw h3,.ak .ak-verw p{color:var(--c-warn-d);}
+.ak .ak-verw p{font-weight:600;}
+.ak .ak-ruhig,body.dark .ak .ak-ruhig{background:var(--surface2);}
+.ak .ak-ruhig h3{color:var(--g-dark);}
+.ak .ak-ruhig p{font-weight:400;color:var(--text2);}
+.ak-ruhig .ak-z{display:none;}
+.ak .ak-pflege,body.dark .ak .ak-pflege{background:var(--surface2);}
+.ak .ak-verw+.dsec:not(.ak-pflege),.ak .ak-pflege+.dsec:not(.ak-verw){margin-top:0;border-top:0;}
+.ak-liste{margin:0;}
+.ak-liste>div{display:grid;grid-template-columns:minmax(108px,34%) minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--border);}
+.ak-liste>div:first-child{border-top:0;}
+.ak-liste>div:last-child{padding-bottom:0;}
+.ak-pflege .ak-liste>div{grid-template-columns:minmax(76px,32%) minmax(0,1fr);}
+.ak-liste dt{padding-top:2px;}
+.ak-liste dd{margin:0;font-size:15px;line-height:1.45;color:var(--text);overflow-wrap:break-word;hyphens:auto;}
+.ak-pflege p+.ak-liste{margin-top:8px;border-top:1px solid var(--border);}
+#detail-modal .ak [data-gs-action]{flex:0 1 auto!important;min-height:44px;margin-top:10px;padding:0 18px!important;border:0!important;border-radius:var(--r-pill)!important;background:var(--surface2)!important;color:var(--text)!important;font-size:var(--fs-md)!important;}
+#detail-modal .ak .gs-belege button,#detail-modal .ak .gs-ki-alt summary{display:flex!important;align-items:center;justify-content:center;width:max-content!important;max-width:100%;min-height:44px;margin:8px 0 0!important;padding:0 18px!important;border:0!important;border-radius:var(--r-pill)!important;background:var(--surface2)!important;font-family:inherit;}
+.ak .gs-ki-alt summary::after{content:"";width:7px;height:7px;margin:-3px 0 0 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;}
+.ak .gs-ki-alt[open] summary::after{margin-top:3px;transform:rotate(225deg);}
+.ak p.ak-wenig,.ak .dsec p.ak-wenig{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--muted);}
+.ak .dsec p.ak-wenig{margin-top:6px;}
+/* Handlungen: eine Haupttaste, daneben kleine */
+.ak-tun{padding:22px 18px 0;}
+.ak-haupt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px;border:0;border-radius:var(--r-lg);background:var(--fill-brand);color:#fff;font-family:inherit;font-size:clamp(14.5px,4.4vw,16px);font-weight:700;line-height:1.3;cursor:pointer;}
+.ak-tasten{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px;}
+.ak .ak-taste{grid-column:span 2;}
+.ak .ak-taste{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:auto;min-width:0;min-height:62px;margin:0;padding:8px 4px;border:0;border-radius:14px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:var(--fs-sm);font-weight:600;line-height:1.25;text-align:center;cursor:pointer;}
+.ak-taste svg{width:22px;height:22px;fill:none;stroke:var(--g-main);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.ak .ak-taste.added svg{fill:var(--g-main);}
+.ak-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@media (hover:hover){.ak .ak-taste:hover{background:var(--border);}}
+@media (max-width:599px){.ak .ak-taste:nth-child(4):nth-last-child(2),.ak .ak-taste:nth-child(5):last-child{grid-column:span 3;}}   /* fünf Tasten: 3 + 2, ohne Lücke */
+@media (min-width:600px){.ak-tasten{grid-template-columns:repeat(var(--n,6),1fr);}.ak .ak-tasten>button{grid-column:auto;}}
+/* Der Heilpflanzen-Eintrag vom Server (gsLoadMedicinalProfile) trägt feste helle Flächen, im Dunkelmodus stand helle Schrift
+   darauf. Hier liegt er auf der Karte wie jeder Abschnitt; Gegenanzeigen und Wechselwirkungen behalten ihre Warnfarben. */
+.ak-heil>div{margin:22px 18px 0!important;padding:18px 0 0!important;border:0!important;border-top:1px solid var(--border)!important;border-radius:0!important;background:none!important;}
+.ak-heil>div>div:first-child{margin:0 0 8px!important;padding:0!important;border:0!important;}
+.ak-heil>div>div:first-child>span{display:none;}
+.ak-heil>div>div:first-child>div{font-size:18px!important;font-weight:700!important;color:var(--g-dark)!important;}
+.ak-heil>div>div[style*="background:#e"],.ak-heil>div>div[style*="background:#f3"],.ak-heil>div>div[style*="--surface2"],.ak-heil>div>div[style*="--bg-info-soft"]{background:var(--surface2)!important;color:var(--text)!important;}
+.ak-heil [style*="--fs-xs"]{font-size:var(--fs-sm)!important;}
+.ak-heil [style*="#bf360c"]{color:var(--c-warn-d)!important;}
+.ak .ak-heil>div>div[style*="#827717"]{padding:0!important;border:0!important;background:none!important;color:var(--muted)!important;text-align:left!important;}
+/* Ähnliche Arten: ein Band zum Wischen */
+.ak-aehnlich{margin-top:24px;}
+.ak-aehnlich h3{padding:0 18px;}
+.ak-band{display:flex;gap:10px;overflow-x:auto;padding:4px 18px 10px;scroll-padding:0 18px;scroll-snap-type:x proximity;scrollbar-width:none;}
+.ak-band::-webkit-scrollbar{display:none;}
+.ak-band button{flex:0 0 156px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:112px;padding:12px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;}
+.ak-band button>span:first-child{font-size:26px;line-height:1.2;margin-bottom:4px;}
+.ak-band b,.ak-band i{max-width:100%;overflow-wrap:break-word;hyphens:auto;}
+.ak-band b{font-size:var(--fs-md);font-weight:700;line-height:1.3;}
+.ak-band i{font-size:var(--fs-sm);line-height:1.35;color:var(--muted);}
+.ak-schluss{height:18px;}
+/* Breites Fenster: Plaketten neben dem lateinischen Namen, knappere Kästen — dort liefen die alten Kästen einzeilig */
+@media (min-width:600px){.ak-unter{display:flex;flex-wrap:wrap;align-items:center;}.ak-unter .ak-lat{padding-right:12px;}.ak-unter .ak-marken{padding:2px 18px 0 0;}.ak-lat+.ak-marken:first-child{padding-left:18px;}.ak-warn{gap:6px;}.ak-kasten{padding:8px 14px 9px;}}
+@media (max-width:359px){.ak-zahlen dd{font-size:var(--fs-md);}.ak-warn{gap:6px;}.ak-kasten{padding:8px 13px 10px;}.ak-kx{font-size:12.5px;}}
 
 
 .light-screen{padding:16px;}
@@ -23286,7 +23463,7 @@ async function gsKarteiSichern(knopf) {
 function _gsKarteiLeeren() {
   _gsKarteiMerk = Object.create(null); _gsKarteiMerkN = -1; _gsKarteiSig = '';
   window._gsScanHistAnsicht = 'verlauf'; window._gsScanHistQuery = ''; window._gsScanHistFilter = 'all';
-  ['scan-history-list', 'scan-history-stats'].forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  ['scan-history-list', 'scan-history-stats', 'modal-content'].forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; });   // v33.169: auch die Infokarte mit dem eigenen Foto
 }
 window._gsKarteiLeeren = _gsKarteiLeeren;
 function gsScanHistAnsicht(a) {
@@ -45716,6 +45893,77 @@ function _gsPilzSatz(sp, ungeprueft) {
   return '<p class="gs-pilz-satz" style="margin-top:10px;">' + escHtml(garen + _t('mush_vapko_body', 'Lass JEDEN gesammelten Pilz von einer offiziellen Pilzkontrollstelle prüfen, bevor du ihn isst. Diese App ist Information, keine Verzehr-Garantie.')) + '</p>';
 }
 
+// ══ v33.169: die Karteikarte einer Art ══ Bausteine für openDetail — nur Darstellung, gerechnet wird weiter dort und in den Regeln.
+// Das Zeichen vor einem Wort (📖 Beschreibung) ist Schmuck: Es steht in einem eigenen Element, das ein Vorleser nicht mitliest und das CSS ausblendet.
+function _gsAkWort(s) {
+  s = String(s); var i = s.indexOf(' '), z = i > 0 ? s.slice(0, i) : '';
+  return z && !/[\p{L}\p{N}<&]/u.test(z) ? '<span class="ak-z" aria-hidden="true">' + z + '</span> ' + s.slice(i + 1) : s;
+}
+// Wie breit der Name in Playfair Display läuft, in em, an den Zeichen geschätzt. Das CSS rechnet daraus die grösste Schrift, mit der er in EINE Zeile
+// passt: Eine zweite Zeile schöbe jede Warnung darunter nach unten.
+function _gsAkBreite(s) {
+  var b = 0; s = String(s || '');
+  for (var i = 0; i < s.length; i++) b += /[mMW]/.test(s[i]) ? 0.97 : /[A-ZÄÖÜw]/.test(s[i]) ? 0.78 : /[iljtfI ,.'’()]/.test(s[i]) ? 0.35 : /[bdhknopquüöß]/.test(s[i]) ? 0.62 : 0.53;
+  return Math.max(5, b).toFixed(2);
+}
+// Ein Abschnitt (titel und inhalt sind fertiges HTML) und eine Liste „Wort · Angabe“
+function _gsAkTeil(titel, inhalt, klasse) { return '<div class="dsec' + (klasse ? ' ' + klasse : '') + '"><h3>' + _gsAkWort(titel) + '</h3>' + inhalt + '</div>'; }
+function _gsAkListe(zeilen, klasse) {
+  if (!zeilen.length) return '';
+  return '<dl class="' + (klasse || 'ak-liste') + '" style="--n:' + zeilen.length + '">' + zeilen.map(function (z) { return '<div><dt>' + _gsAkWort(z[0]) + '</dt><dd>' + z[1] + '</dd></div>'; }).join('') + '</dl>';
+}
+// Ein Warnkasten. Das Zeichen steht in der ersten Zeile, nicht in einer eigenen Spalte: so läuft der Text über die ganze Breite und bleibt kurz.
+function _gsAkKasten(zeichen, titel, text, klasse) {
+  var z = zeichen ? '<span aria-hidden="true">' + zeichen + '</span> ' : '';
+  return '<div class="ak-kasten ' + klasse + '">' + (titel ? '<div class="ak-kt">' + z + titel + '</div>' : '') + '<div class="ak-kx">' + (titel ? '' : z) + text + '</div></div>';
+}
+// Lux in Worten — dieselben Stufen wie die Lichtmessung (displayLuxResult), damit Messung und Karte dasselbe Wort sagen
+function _gsAkLichtWort(lux) {
+  return lux < 100 ? _gsSatz('Dunkel') : lux < 500 ? _gsSatz('Halbschatten') : lux < 2000 ? _gsSatz('Hell, indirekt') : lux < 10000 ? _gsSatz('Hell, direkt') : _gsSatz('Volle Sonne');
+}
+// `hauspflanze` hat in getCatLabel kein Wort: auf der Karte stand der Schlüssel selbst. Unter ihm führt die Liste auch Beet- und Balkonblumen.
+function _gsAkKategorie(sp) {
+  if (sp.cat !== 'hauspflanze') return getCatLabel(sp.cat);
+  return escHtml(/garten|balkon|kübel|beet/i.test(sp.habitat || '') ? _gsSatz('Garten- und Balkonpflanze') : _gsSatz('Zimmerpflanze'));
+}
+// Eine kleine Handlungstaste: Zeichen über einem kurzen Wort. Der ganze Satz steht als Titel und für Vorleser da.
+var GS_AK_ZEICHEN = {
+  stern: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.200-2.700-5.200 2.700 1-5.800L3.600 9.700l5.800-.8z"/>',
+  mappe: '<path d="M3.500 7.500a2 2 0 0 1 2-2h3.800l2 2.300h7.200a2 2 0 0 1 2 2v7.200a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.500 13.500h5"/>',
+  teilen: '<path d="M12 15V4M8 7.500l4-4 4 4"/><path d="M5 12.500V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.500"/>',
+  frage: '<path d="M4 6.500a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.500L7.500 20v-3.500H6a2 2 0 0 1-2-2z"/><path d="M8.500 9h7M8.500 12.200h4.500"/>',
+  foto: '<path d="M4 8.500a2 2 0 0 1 2-2h2l1.300-2h5.400l1.300 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.600" r="3.400"/>',
+  stift: '<path d="M4.500 19.500l.9-4L16 4.900a1.900 1.900 0 0 1 2.700 0l.4.4a1.900 1.900 0 0 1 0 2.700L8.500 18.600z"/><path d="M14.200 6.700l3.100 3.100"/>'
+};
+function _gsAkInhalt(zeichen, wort, satz) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + GS_AK_ZEICHEN[zeichen] + '</svg>' + (wort === satz ? '<span>' + escHtml(wort) + '</span>'
+    : '<span aria-hidden="true">' + escHtml(wort) + '</span><span class="ak-vh">' + escHtml(satz) + '</span>');
+}
+function _gsAkTaste(zeichen, wort, satz, attribute) {
+  return '<button type="button" class="ak-taste" title="' + escHtml(satz) + '" ' + attribute + '>' + _gsAkInhalt(zeichen, wort, satz) + '</button>';
+}
+// toggleFav schreibt einen langen Satz in den Knopf. Hier steht danach wieder Stern und Wort; ob gemerkt, sagt die Klasse, die toggleFav setzt.
+function _gsAkFav(b) {
+  b.innerHTML = _gsAkInhalt('stern', _gsSatz('Favorit'), _gsSatz('Favorit'));
+  b.setAttribute('aria-pressed', b.classList.contains('added') ? 'true' : 'false');
+}
+// Ein Foto ist da oder lädt nicht (`load` und `error`, im Einfang gehört: sie steigen nicht auf). Es blendet erst ein, wenn es ganz da ist, statt streifenweise zu erscheinen.
+// Ein Bild von Wikipedia trug im Detail keinen Nachweis — hier steht er, mit demselben Satz wie im Bildvergleich.
+function _gsAkFotoDa(ev) {
+  var im = ev.target; if (!im || im.tagName !== 'IMG') return;
+  if (ev.type === 'error') {   // das eigene Foto lädt nicht (kein Netz, gelöscht): dann steht das Artbild wieder allein da, keine leere Hälfte
+    var e = im.closest('.ak-eigen'), b = e && e.parentElement;
+    if (b) { b.classList.remove('ak-zwei'); b.querySelectorAll('.ak-eigen,.ak-meins').forEach(function (x) { x.remove(); }); }
+    return;
+  }
+  var k = im.closest('.ak-foto'); if (!k) return;
+  im.classList.remove('da'); void im.offsetWidth; im.classList.add('da');
+  if (!/^https:\/\/upload\.wikimedia\.org\//.test(im.src) || k.querySelector('a')) return;
+  var m = _wMeta[k.getAttribute('data-lat')] || {}, a = document.createElement('a');
+  if (!(m.datei || m.seite)) return;
+  a.href = m.datei || m.seite; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '📷 ' + _gsSatz('Wikipedia — Urheber und Lizenz');
+  k.appendChild(a);
+}
 function openDetail(id){
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   // Strong input validation
@@ -45767,11 +46015,19 @@ function openDetail(id){
   // A0 · N5 (Lese-Pruefung #382): „giftig“ ohne Stufe stand nur unter „Belege“ und im Filter — oben „❔ Noch nicht geprueft“ (eine
   // Art der Liste ohne Stufe zeigte sogar „Ungiftig“, toxInfo(null)). Eine Warnung steht oben, auch ohne Zahl.
   if (sp.toxic === true && typeof sp.tox !== 'number') t = { sym: TOX[3].sym, label: _gsSatz('Giftig (Stufe unbekannt)'), color: TOX[3].color, bg: TOX[3].bg, voll: TOX[3].voll };
-  var unvBox = _unv ? ('<div style="background:var(--bg-yellow-soft);border:2px solid #ffe082;border-radius:var(--r-md);padding:10px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;">' +
-    '<span style="font-size:var(--fs-xl);flex-shrink:0;">⚠️</span><div>' +
-    '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-warn-d);margin-bottom:2px;">KI-Einschätzung · nicht fachlich geprüft</div>' +
-    '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">Diese Angaben stammen aus einer KI-Bestimmung und sind <b>nicht fachlich verifiziert</b>. Verlass dich bei Essbarkeit &amp; Giftigkeit nicht darauf — im Zweifel <b>nicht verzehren</b>. Bei Pilzen: Pilzkontrolle (VAPKO).</div>' +
-    '</div></div>') : '';
+  // ══ v33.169: DIE KARTEIKARTE ══ Fernando: „schlichter und funktionell besser … das was nicht nötig ist soll weg“. Drei Regeln:
+  //  1 · Warnungen zuerst: gleich unter dem Namen, ganz, ohne Antippen. Skala und Bild folgen. Der Bildkasten ist immer gleich hoch;
+  //      über den Warnungen schöbe er jede um diese Höhe nach unten, auch dort, wo es kein Bild gibt. Nur eine Art ohne jede Warnung
+  //      (Stufe 0) beginnt mit dem Bild: So sagt schon der erste Blick, ob es etwas zu beachten gibt.
+  //  2 · Jede Angabe steht einmal: Latein und Familie im Kopf, die Stufe an der Skala, die Saison an der Monatsleiste.
+  //  3 · Was die Liste nicht weiss, fehlt. „Keine“, „0m“ und „Ref. HP.11“ standen als Angaben da.
+  const isFav = _gsFavHat(id);   // Nachlese N4
+  const _da = function (w) { return w && w !== '–' ? w : ''; };
+
+  // ── Warnungen ──
+  var unvBox = _unv ? _gsAkKasten('⚠️', _gsSatzHtml('KI-Einschätzung · nicht fachlich geprüft'),
+    _gsSatzHtml('Diese Angaben stammen aus einer KI-Bestimmung und sind **nicht fachlich verifiziert**.') + ' ' +
+    _gsSatzHtml('Verlass dich bei Essbarkeit & Giftigkeit nicht darauf — im Zweifel **nicht verzehren**.') + ' ' + _gsSatzHtml('Bei Pilzen: Pilzkontrolle (VAPKO).'), 'ak-gelb') : '';
   // Eine Korrektur, die niemand sieht, ist keine — und sie muss sagen, WORAUS
   // sie folgt (v32.56: „eine Anzeige, die etwas behauptet, muss sagen, woher
   // sie es weiss").
@@ -45780,275 +46036,174 @@ function openDetail(id){
     var _teile = [];
     if (_korr.hoeher) _teile.push(_gsSatz('Giftstufe {1} statt {2}', _korr.aufTox, (typeof _korr.vonTox === 'number' ? _korr.vonTox : '—')));
     if (_korr.essbarWeg) _teile.push(_gsSatz('nicht als essbar gefuehrt'));
-    korrBox = '<div style="background:var(--bg-yellow-soft);border:2px solid #ffe082;border-radius:var(--r-md);padding:10px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;">' +
-      '<span style="font-size:var(--fs-xl);flex-shrink:0;" aria-hidden="true">⚖️</span><div>' +
-      '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-warn-d);margin-bottom:2px;">' +
-      escHtml(_gsSatz('Vorsichtigere Angabe gezeigt')) + '</div>' +
-      '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">' +
-      escHtml(_gsSatz('Diese Art steht mehrfach in der Liste, mit unterschiedlichen Angaben. Gezeigt wird die vorsichtigere: {1}.', _teile.join(', '))) +
-      '</div></div></div>';
+    korrBox = _gsAkKasten('⚖️', _gsSatzHtml('Vorsichtigere Angabe gezeigt'),
+      _gsSatzHtml('Diese Art steht mehrfach in der Liste, mit unterschiedlichen Angaben. Gezeigt wird die vorsichtigere: {1}.', escHtml(_teile.join(', '))), 'ak-gelb');
   }
-  const isFav = _gsFavHat(id);   // Nachlese N4
+  // Der Name selbst ist unbestätigt (GS_NAMEN_UNBELEGT): dann ist offen, von welcher Art der Eintrag spricht
+  var nameBox = _gsNameUnbelegt(sp) ? _gsAkKasten('🔎', '', _gsSatzHtml('Der lateinische Name dieses Eintrags ist nicht bestätigt: die Datenbank GBIF kennt ihn nicht.') + ' ' +
+    _gsSatzHtml('Vermutlich ein Lesefehler. Verlass dich auf keine Angabe dieses Eintrags.'), 'warn-box gs-name-unbelegt') : '';
+  // Die Giftwarnung steht EINMAL und oben. Bis v33.169 stand sie ab Stufe 3 zweimal: hier ohne Überschrift, rund 700 px tiefer noch einmal
+  // mit „STARK GIFTIG“ und der 145. „Keine bekannten Risiken“ u. ä. ist keine Warnung (gsWarnungLeer, v33.58); ohne echten Text gilt die
+  // Vorgabe ab Stufe 1. Eine Stufe, die keine Zahl ist, warnt wie bisher (darum `!(tox < 3)`, nicht `tox >= 3`).
+  var _leer = gsWarnungLeer(sp.warning), _stark = !(sp.tox < 3), _toedlich = sp.tox >= 4;
+  var _vorgabe = escHtml(_t('tox_warn_default','Nicht essen. Bei Vergiftung: Tox Info Suisse 145'));
+  // S1: bei einer eigenen Art ist die Warnung ein Hinweis der KI — er bleibt sichtbar (im Zweifel eine Warnung zu viel), sagt aber, woher er kommt
+  var _vorKi = sp._eigen ? '<b>' + _gsSatzHtml('Hinweis der KI · nicht geprüft:') + '</b> ' : '';
+  var giftBox = '';
+  const _z = function (w) { return /^[⚠☠]/.test(w) ? '' : '⚠️'; };   // viele Warnungen der Liste beginnen selbst mit ⚠️
+  if (_stark) giftBox = _gsAkKasten(_toedlich ? '☠️' : '⚠️', _toedlich ? _t('tox_strong','STARK GIFTIG') : _t('tox_caution','VORSICHT: GIFTIG'),
+    (_leer ? '' : _vorKi + escHtml(sp.warning)) + (!_leer && /145/.test(sp.warning) ? '' : (_leer ? '' : '<br>') + _vorgabe),   // v33.137: auf jeder Seite einer giftigen Art steht die 145
+    _toedlich ? 'danger-box' : 'warn-box');
+  else if (!_leer && sp.warning !== 'Keine bekannte Heilwirkung') giftBox = _gsAkKasten(_z(_vorKi ? '' : sp.warning), '', _vorKi + escHtml(sp.warning), 'warn-box');
+  else if (_leer && (+sp.tox) >= 1) giftBox = _gsAkKasten('⚠️', '', _vorgabe, 'warn-box');
+  // Der Satz zu Speisepilzen (garen, Pilzkontrolle) gehört dazu: Unter dem Bild sah ihn auf dem Telefon nur, wer rollt.
+  var warnHtml = nameBox + unvBox + korrBox + giftBox + _gsPilzSatz(sp, _unv);
 
-  // Toxizitäts-Skala
+  // ── Kopf: Name, Latein · Familie, Plaketten ──
+  // v30.73: bei _unverified (KI-Scan/Community) KEIN grünes „Essbar" — Essbarkeit ist ungeprüft (HL#24). „Ungiftig" sagt die Skala darunter.
+  const tags = [];
+  if (sp.tox >= 4) tags.push(['gift', '☠️ ' + _t('tag_toxic','GIFTIG')]);
+  if (sp.protected) tags.push(['schutz', '🛡️ ' + _t('tag_protected','Geschützt')]);
+  if (sp.edible && !_unv) tags.push(['ess', '🍽️ ' + _t('tag_edible','Essbar')]);
+  if (sp.medicinal) tags.push(['heil', '💊 ' + _t('tag_medicinal','Heilpflanze')]);
+  const kopfHtml = '<div class="ak-kopf"><div class="mhandle"></div>' +
+      '<button class="modal-close-btn" onclick="closeModal(\'detail-modal\')" title="' + _t('modal_close','Schliessen') + '">✕</button>' +
+      '<h2 style="--em:' + _gsAkBreite(sp.name) + ';--wort:' + _gsAkBreite(String(sp.name).split(/[\s\/-]+/).sort(function (a, b) { return b.length - a.length; })[0]) + '">' + escHtml(sp.name) + '</h2></div>' +
+    '<div class="ak-unter">' + (sp.lat || _da(sp.fam) ? '<p class="ak-lat" style="--em:' + Math.max(8, (String(sp.lat || '') + _da(sp.fam)).length * 0.57 + 1).toFixed(1) + '"><em>' + escHtml(sp.lat || '') + '</em>' + (_da(sp.fam) ? (sp.lat ? ' <span>· ' : '<span>') + escHtml(sp.fam) + '</span>' : '') + '</p>' : '') +
+    (tags.length ? '<div class="ak-marken">' + tags.map(function (m) { return '<span class="' + m[0] + '">' + m[1] + '</span>'; }).join('') + '</div>' : '') + '</div>';
+
+  // ── Giftskala: sechs Felder, gefüllt bis zur Stufe ──
   const dots = Array.from({length:6},(_,i)=>{
     const act=(typeof sp.tox==='number')&&i<=sp.tox;
-    return '<div class="td"'+(act?' style="background:'+(t.voll||t.color)+';color:#fff;box-shadow:0 2px 6px '+(t.voll||t.color)+'66"':'')+'>'+( act?t.sym:'·' )+'</div>';
+    return '<div class="td"'+(act?' style="background:'+(t.voll||t.color)+'"':'')+'></div>';
   }).join('');
+  const _stufe = _unv ? _t('tox_unverified','Noch nicht geprüft') : _t('tox_scale','Skala 0–5 · Stufe') + ' ' + Math.max(0, Math.min(5, Math.round(Number(sp.tox)) || 0));
+  // v33.60: das Wort steht als Plakette aus dem PAAR bg+color (siehe TOX) — lesbar in beiden Modi. Ohne `bg` (Einstufung offen) bleibt es Text.
+  const stufeHtml = '<div class="ak-stufe' + (t.sym === '❔' ? ' ak-offen' : '') + '"><div class="ak-stufe-z">' +
+    '<span class="ak-stufe-w" style="' + (t.bg ? 'color:' + t.color + ';background:' + t.bg : 'padding-left:2px') + '">' + t.sym + ' ' + t.label + '</span>' +
+    (_stufe === t.label ? '' : '<span class="ak-stufe-n">' + _stufe + '</span>') + '</div><div class="tox-scale" aria-hidden="true">' + dots + '</div></div>';
 
-  // Warnbox
-  let wH = '';
-  // v33.58 · P1-5: „Keine bekannten Risiken" u. ae. ist keine Warnung (gsWarnungLeer).
-  // Ohne echten Text gibt es die Vorgabe NUR bei Giftstufe >= 1; ab 3 traegt sie
-  // der Giftkasten weiter unten, darum hier nur fuer Stufe 1–2.
-  var _gsWLeer = gsWarnungLeer(sp.warning), _gsToxN = (+sp.tox) || 0;
-  if (_gsWLeer && _gsToxN >= 1 && _gsToxN < 3) wH = '<div class="warn-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">⚠️</span><div>'+escHtml(_t('tox_warn_default','Nicht essen. Bei Vergiftung: Tox Info Suisse 145'))+'</div></div>';
-  // S1: bei einer eigenen Art ist die Warnung ein Hinweis der KI — er bleibt sichtbar (im Zweifel eine Warnung zu viel), sagt aber, woher er kommt
-  var _gsWVor = sp._eigen ? '<b>' + escHtml(_gsSatz('Hinweis der KI · nicht geprüft:')) + '</b> ' : '';
-  if(!_gsWLeer && sp.warning !== 'Keine bekannte Heilwirkung') wH = sp.tox>=4
-    ? '<div class="danger-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">☠️</span><div>'+_gsWVor+escHtml(sp.warning)+'</div></div>'
-    : '<div class="warn-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">⚠️</span><div>'+_gsWVor+escHtml(sp.warning)+'</div></div>';
+  // ── Bild: #sp-img-<id> füllt gsLoadSpeciesImage; bis dahin (und ohne Bild) liegt darunter das Zeichen der Art ──
+  // Das eigene Foto der Person: `_gsArtEigenesFoto` kommt mit Teil C, der Tag der Aufnahme aus `_gsArtEigeneFotos` (auch dort).
+  // Ohne die Funktion oder ohne Foto zeigt die Karte nur das Artbild, ohne einen Tag steht nur „Dein Foto“.
+  var _eigenFoto = '', _eigenTag = NaN;
+  try {
+    if (typeof window._gsArtEigenesFoto === 'function') _eigenFoto = _gsSafeUrl(window._gsArtEigenesFoto(sp));
+    if (_eigenFoto && typeof window._gsArtEigeneFotos === 'function') _eigenTag = +(window._gsArtEigeneFotos(sp, 1)[0] || {}).ts || NaN;
+  } catch (_) {}
+  if (_eigenFoto && sp._eigen && !isFinite(_eigenTag)) _eigenTag = Date.parse((sp.beleg && sp.beleg.datum) || sp.scannedAt || '');
+  const _artBild = '<span class="ak-zeichen" aria-hidden="true">' + getEmoji(sp) + '</span><div class="ak-foto" id="sp-img-' + escHtml(sp.id) + '" data-lat="' + escHtml(sp.lat || '') + '"></div>';
+  // 22.12.2026: das 3D-Modell — nur, wo die Gattung einen gesicherten Bauplan hat (GS_M3D_BAUPLAN), sonst kein Knopf
+  const _dreiD = _gsM3dBauplan(sp) ? '<button type="button" class="ak-3d" onclick="gsArt3dOeffnen(\'' + _gsOcStr(id) + '\')" title="' + _gsSatzHtml('3D-Modell ansehen — Teile antippen') + '"><span aria-hidden="true">🧊</span><span>' + _gsSatzHtml('3D-Modell') + '</span></button>' : '';
+  const bildHtml = '<div class="ak-bild' + (_eigenFoto ? ' ak-zwei"><button type="button" class="ak-eigen" onclick="gsFotoAnsicht(this.firstChild.src, this.firstChild.alt)"><img src="' + _eigenFoto + '" alt="' + _gsSatzHtml('Dein Foto') + '"></button><p class="ak-meins">📷 ' +
+    (isFinite(_eigenTag) ? _gsSatzHtml('Dein Foto vom {1}', new Date(_eigenTag).toLocaleDateString(gsLocale(), { day: 'numeric', month: 'short', year: 'numeric' })) : _gsSatzHtml('Dein Foto')) + '</p><p class="ak-meins ak-vgl">' + _gsSatzHtml('Die Art zum Vergleich') + '</p>' : '">') + _artBild + _dreiD + '</div>';
 
-  // Tags
-  const tags = [];
-  // v30.73: bei _unverified (KI-Scan/Community) KEIN grünes „Essbar"/„Ungiftig" — Essbarkeit ist ungeprüft (HL#24).
-  if(sp.edible && !_unv) tags.push({label:_t('tag_edible','Essbar'),bg:'#e8f5e9',col:'#2e7d32',icon:'🍽️'});
-  if(sp.medicinal) tags.push({label:_t('tag_medicinal','Heilpflanze'),bg:'#e3f2fd',col:'#1565c0',icon:'💊'});
-  if(sp.protected) tags.push({label:_t('tag_protected','Geschützt'),bg:'#fce4ec',col:'#c2185b',icon:'🛡️'});
-  if(sp.tox===0 && !sp.toxic && !_unv) tags.push({label:_t('tag_nontoxic','Ungiftig'),bg:'#e8f5e9',col:'#2e7d32',icon:'✅'});
-  if(sp.tox>=4) tags.push({label:_t('tag_toxic','GIFTIG'),bg:'#ffebee',col:'#c62828',icon:'☠️'});
-  const tagsHtml = tags.map(tg=>'<span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;background:'+tg.bg+';color:'+tg.col+';">'+tg.icon+' '+tg.label+'</span>').join(' ');
-
-  // Saisonkalender-Streifen
-  const monthNames=gsMonate(true);
+  // ── Kennzahlen (höchstens drei — die Giftstufe ist die vierte) und die Monatsleiste ──
+  const _haus = sp.cat === 'hauspflanze' || sp.cat === 'gemuese';
+  const _saison = _da(sp.season), _monate = gsMonate(true).map(function (m, i) { return isMonthInSeason(_saison, i); });
+  const _leiste = _monate.some(Boolean) && !_monate.every(Boolean);   // „Ganzjährig" oder „Winter" füllte alle zwölf Felder: dann steht das Wort
+  const _licht = (typeof gsGetSpeciesLight === 'function') ? gsGetSpeciesLight(sp) : null;
+  // „0m" und „Zimmerpflanze" sind Platzhalter der Topfpflanzen, keine Höhe. v32.45: 26 Arten tragen die Höhe nur im Lebensraum-Text.
+  var _hoehe = /^(0\s*m?|Zimmerpflanze)$/.test(_da(sp.alt)) ? '' : escHtml(String(_da(sp.alt)).replace(/(\d)m\b/g, '$1 m'));
+  if (!_hoehe && !_haus) { try { var _hbK = _gsHoehenband(sp); if (_hbK) _hoehe = _hbK.von + '–' + _hbK.bis + ' m ' + _gsSatzHtml('(aus dem Lebensraum-Text)'); } catch (_) {} }
+  const _farbeWort = /^(wildpflanze|kraut)$/.test(sp.cat) ? _t('eco_color','Blütenfarbe') : _gsSatzHtml('Farbe');   // bei Pilz, Baum und Topfpflanze ist es nicht die Blüte
+  const zahlen = [], brief = [[_t('class_category','Kategorie'), sp.cat ? _gsAkKategorie(sp) : _gsSatzHtml('nicht bekannt')]];
+  if (_licht && _licht.source === 'species') zahlen.push([_gsSatzHtml('Licht'), escHtml(_gsAkLichtWort(_licht.optimal))]);
+  if (sp.waterFrequency) zahlen.push([_gsSatzHtml('Giessen'), _gsSatzHtml('Alle {1} Tage', escHtml(sp.waterFrequency))]);
+  if (_saison && !_leiste) zahlen.push([_t('eco_season','Saison/Blüte'), escHtml(_saison)]);
+  if (_hoehe) (zahlen.length < 3 && _hoehe.length < 16 ? zahlen : brief).push([_t('eco_alt','Höhenverbreitung'), _hoehe]);
+  if (_da(sp.color)) (zahlen.length < 3 && sp.color.length < 16 ? zahlen : brief).push([_farbeWort, escHtml(sp.color)]);
+  if (_da(sp.habitat) && !_haus) brief.push([_t('eco_habitat','Lebensraum'), escHtml(sp.habitat)]);
+  if (sp.edible === false && sp.tox === 0 && !_unv && sp.cat !== 'tier') brief.push([_t('tag_edible','Essbar'), _gsSatzHtml('Nein')]);
+  // „S.12", „HP.11": laufende Nummern der eigenen Liste, für niemanden eine Quelle. Ein Buch oder eine Behörde steht da.
+  const _quelle = /^[A-Z]{1,2}\.\d+$/.test(sp.bookRef || '') ? '' : _da(sp.bookRef), _roh = !!(sp._quelle_einlese && _da(sp.desc) && _quelle);
+  if (_quelle && !_roh) brief.push([_gsSatzHtml('Quelle'), escHtml(_quelle)]);
+  if (zahlen.length === 1) brief.splice(1, 0, zahlen.pop());   // eine einzelne Kennzahl steht verloren — sie gehört in den Steckbrief
   const curMonth = new Date().getMonth();
-  let seasonBar = '';
-  if(sp.season && sp.season !== '–'){
-    seasonBar = '<div style="margin-bottom:9px;">' +
-      '<div style="font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:5px;">' + _t('detail_season_ch','📅 Saison in der Schweiz') + '</div>' +
-      /* v29.36: doppelten Saison-Streifen entfernt — gsBuildSeasonBar war redundant zum
-         beschrifteten Monats-Streifen unten (zwei 12-Monats-Bars untereinander). */
-      '<div style="display:flex;gap:2px;">' +
-      monthNames.map((m,i)=>{
-        const inSeason = isMonthInSeason(sp.season, i);
-        const isCur = i === curMonth;
-        return '<div style="flex:1;text-align:center;"><div style="height:6px;border-radius:var(--r-xs);background:'+(inSeason?'var(--g-main)':'#eee')+';'+(isCur?'outline:2px solid var(--g-main);outline-offset:2px;':'')+'"></div><div style="font-size:var(--fs-xs);color:'+(inSeason?'var(--g-main)':'var(--muted)')+(isCur?';font-weight:800':'')+';margin-top:2px;">'+m+'</div></div>';
-      }).join('') +
-      '</div></div>';
-  }
+  const zahlenHtml = _gsAkListe(zahlen, 'ak-zahlen') + (_leiste ? '<div class="ak-saison"><div class="ak-saison-z"><span>' + _gsAkWort(_t('detail_season_ch','📅 Saison in der Schweiz')) + '</span><b>' + escHtml(_saison) + '</b></div>' +
+    '<div class="ak-monate" aria-hidden="true">' + gsMonate(true).map(function (m, i) { return '<span class="' + (_monate[i] ? 'an' : '') + (i === curMonth ? ' jetzt' : '') + '">' + m + '</span>'; }).join('') + '</div></div>' : '');
 
-  // Ökologie
-  let ecoHtml = '';
-  const ecoItems = [];
-  if(sp.color && sp.color!=='–') ecoItems.push({icon:'🎨',label:_t('eco_color','Blütenfarbe'),val:escHtml(sp.color)});
-  if(sp.alt && sp.alt!=='–') ecoItems.push({icon:'⛰️',label:_t('eco_alt','Höhenverbreitung'),val:escHtml(sp.alt)});
-  else { // v32.45: 26 Arten tragen die Höhe nur im Lebensraum-Text — das Prüfwerk las sie, die Karte nicht
-    try { var _hbK = (typeof _gsHoehenband === 'function') ? _gsHoehenband(sp) : null;
-          if (_hbK) ecoItems.push({icon:'⛰️',label:_t('eco_alt','Höhenverbreitung'),val:_hbK.von + '–' + _hbK.bis + ' m (aus dem Lebensraum-Text)'}); } catch(_){}
-  }
-  if(sp.habitat && sp.habitat!=='–') ecoItems.push({icon:'🗺️',label:_t('eco_habitat','Lebensraum'),val:escHtml(sp.habitat)});
-  if(sp.season && sp.season!=='–') ecoItems.push({icon:'📅',label:_t('eco_season','Saison/Blüte'),val:escHtml(sp.season)});
-  if(ecoItems.length){
-    ecoHtml = '<div class="dgrid" style="margin-bottom:9px;">' +
-      ecoItems.map(e=>'<div class="di"><div class="dil">'+e.icon+' '+e.label+'</div><div class="div2">'+e.val+'</div></div>').join('') +
-      '</div>';
-  }
-
-  // Klassifikation
-  const classItems = [];
-  if(sp.cat) classItems.push({icon:'📂',label:_t('class_category','Kategorie'),val:getCatLabel(sp.cat)});
-  if(sp.fam && sp.fam!=='–') classItems.push({icon:'🧬',label:_t('class_family','Familie'),val:escHtml(sp.fam)});
-  if(sp.lat && sp.lat!=='–') classItems.push({icon:'🔬',label:_t('class_latin','Lateinisch'),val:'<em>'+escHtml(sp.lat)+'</em>'});
-  const classHtml = classItems.length ? '<div class="dgrid" style="margin-bottom:9px;">' +
-    classItems.map(e=>'<div class="di"><div class="dil">'+e.icon+' '+e.label+'</div><div class="div2">'+e.val+'</div></div>').join('') + '</div>' : '';
-
-  // Lichtbedarf-Balken (alle Arten, mit Fallback auf Kategorie-Defaults)
-  let lightHtml = '';
-  var lightRange = (typeof gsGetSpeciesLight === 'function') ? gsGetSpeciesLight(sp) : null;
-  if(lightRange){
-    const lMin = lightRange.min||0, lOpt = lightRange.optimal||500, lMax = lightRange.max||5000;
-    var sourceHint = lightRange.source === 'default'
-      ? '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:6px;">ℹ️ ' + _t('light_guideline_label','Richtwerte') + ' (' + getCatLabel(sp.cat) + ', ' + _t('light_habitat_based','Habitat-basiert') + ')</div>'
-      : '';
+  // ── Pflege: Licht in Zahlen, Standort und der Pflegetext in EINER Karte ──
+  const pflege = [];
+  if (_licht) {
     // Aktueller Lux-Vergleich (wenn vor kurzem gemessen)
     var lastLux = 0; try { lastLux = +(sessionStorage.getItem('gs_lux_last_calibrated') || sessionStorage.getItem('gs_lux_last_raw') || 0); } catch(e) {}
-    var fitHtml = '';
-    if (lastLux > 0 && typeof gsLuxFitScore === 'function') {
-      var fit = gsLuxFitScore(lastLux, lightRange);
-      if (fit) {
-        fitHtml = '<div style="margin-top:6px;padding:7px 10px;background:' + fit.color + '22;border-left:3px solid ' + fit.color + ';border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--text);">' +
-          '<b style="color:' + fit.color + ';">' + fit.icon + ' ' + fit.label + '</b> · ' + _t('light_last_measure','Deine letzte Messung:') + ' ' + lastLux.toLocaleString(gsLocale()) + ' lx' +
-        '</div>';
-      }
-    }
-    lightHtml = '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_light_need','☀️ Lichtbedarf') + '</h3>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin-bottom:8px;">' +
-        '<div style="background:var(--surface-neutral);border-radius:var(--r-sm);padding:7px 5px;"><div style="font-size:var(--fs-xs);color:var(--muted);font-weight:700;">' + _t('light_min','MIN') + '</div><div style="font-size:var(--fs-md);font-weight:800;color:var(--text);">'+lMin.toLocaleString()+'</div><div style="font-size:var(--fs-xs);color:var(--muted);">' + _t('unit_lux','Lux') + '</div></div>' +
-        '<div style="background:var(--bg-success-soft);border-radius:var(--r-sm);padding:7px 5px;"><div style="font-size:var(--fs-xs);color:var(--g-main);font-weight:700;">' + _t('light_optimal','OPTIMAL') + '</div><div style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);">'+lOpt.toLocaleString()+'</div><div style="font-size:var(--fs-xs);color:var(--g-main);">' + _t('unit_lux','Lux') + '</div></div>' +
-        '<div style="background:var(--surface-neutral);border-radius:var(--r-sm);padding:7px 5px;"><div style="font-size:var(--fs-xs);color:var(--muted);font-weight:700;">' + _t('light_max','MAX') + '</div><div style="font-size:var(--fs-md);font-weight:800;color:var(--text);">'+lMax.toLocaleString()+'</div><div style="font-size:var(--fs-xs);color:var(--muted);">' + _t('unit_lux','Lux') + '</div></div>' +
-      '</div>' + fitHtml + sourceHint + '</div>';
+    const _lx = function (n) { return Number(n).toLocaleString(gsLocale()); }, _eigenLicht = _licht.source === 'species';
+    var fit = lastLux > 0 ? gsLuxFitScore(lastLux, _licht) : null;
+    // Der Richtwert einer ganzen Gruppe ist keine Angabe zur Art: Er steht nur, wo man pflegt oder gerade gemessen hat, und sagt, was er ist.
+    if (_eigenLicht || sp.cat === 'hauspflanze' || sp.care || fit) pflege.push([_t('detail_light_need','☀️ Lichtbedarf'),
+      (_eigenLicht ? _gsSatzHtml('{1} bis {2} Lux, am besten {3}', _lx(_licht.min), _lx(_licht.max), _lx(_licht.optimal))
+        : _gsSatzHtml('{1} bis {2} Lux (Richtwert der Gruppe, nicht dieser Art)', _lx(_licht.min), _lx(_licht.max))) +
+      (fit ? '<div class="ak-fit"><b>' + fit.icon + ' ' + fit.label + '</b> · ' + _t('light_last_measure','Deine letzte Messung:') + ' ' + _lx(lastLux) + ' lx</div>' : '')]);
   }
+  if (_haus && _da(sp.habitat)) pflege.unshift([_gsSatzHtml('Standort'), escHtml(sp.habitat)]);
 
-  var html = [
-    '<div class="mhandle"></div>',
-    // Header
-    '<div class="mhdr" style="position:relative;">',
-      '<span class="memoji">'+getEmoji(sp)+'</span>',
-      // v29.36: min-width:0 + Escaping + Overflow-Schutz (langer Name umbricht, Latin-Zeile ellipsis).
-      '<div style="flex:1;min-width:0;"><h2 style="overflow-wrap:anywhere;">'+escHtml(sp.name)+'</h2>',
-        '<p style="font-style:italic;font-size:var(--fs-sm);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(sp.lat||'')+'</p>',
-        tagsHtml ? '<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">'+tagsHtml+'</div>' : '',
-      '</div>',
-    '</div>',
-    '<div class="mbody">',
-      // v29.26 Block A: Arten-Foto (Community-Beitrag bevorzugt, Wikipedia-Fallback).
-      // v29.36: min-height reserviert Platz vor Async-Load → kein Layout-Sprung (Loader setzt display:none wenn kein Bild).
-      '<div id="sp-img-'+escHtml(sp.id)+'" style="margin-bottom:10px;min-height:170px;border-radius:var(--r-md);background:var(--surface2);"></div>',
-      // Der Name selbst ist unbestätigt (GS_NAMEN_UNBELEGT): dann ist offen, von welcher Art der Eintrag spricht
-      (_gsNameUnbelegt(sp) ? '<div class="warn-box gs-name-unbelegt" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0" aria-hidden="true">🔎</span><div>' +
-        escHtml(_gsSatz('Der lateinische Name dieses Eintrags ist nicht bestätigt: die Datenbank GBIF kennt ihn nicht.')) + ' ' +
-        escHtml(_gsSatz('Vermutlich ein Lesefehler. Verlass dich auf keine Angabe dieses Eintrags.')) + '</div></div>' : ''),
-      // 22.12.2026: das 3D-Modell — nur, wo die Gattung einen gesicherten Bauplan hat (GS_M3D_BAUPLAN), sonst kein Knopf
-      (_gsM3dBauplan(sp) ? '<button type="button" onclick="gsArt3dOeffnen(\''+_gsOcStr(id)+'\')" style="width:100%;min-height:48px;padding:11px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-weight:800;font-size:var(--fs-md);cursor:pointer;font-family:inherit;margin-bottom:10px;">🧊 '+escHtml(_gsSatz('3D-Modell ansehen — Teile antippen'))+'</button>' : ''),
-      unvBox,
-      korrBox,
-      wH,
-      // Beschreibung
-      // S1: eine eigene Art hat keine geprüfte Beschreibung — ihr Detail zeigt, was sie BELEGT (_gsBelegeHtml)
-      (sp._eigen ? _gsBelegeHtml(sp) : '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_description','📖 Beschreibung') + '</h3><p>'+escHtml(sp.desc||'–')+'</p></div>'),
-      // Saison-Streifen
-      seasonBar,
-      // Ökologie Grid
-      ecoHtml,
-      // Klassifikation
-      classHtml,
-      // Toxizität
-      '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_toxicity','☠️ Toxizität & Sicherheit') + '</h3>',
-        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">',
-          '<span style="font-size:var(--fs-3xl);">'+t.sym+'</span>',
-          // v33.60: Plakette aus dem PAAR bg+color (siehe TOX) — lesbar auf heller
-          // UND dunkler Karte. Ohne `bg` (Einstufung offen) bleibt es Text in
-          // einer Themenfarbe, die mit dem Modus kippt.
-          '<div><div style="font-weight:800;font-size:var(--fs-lg);color:'+t.color+';'+(t.bg?'display:inline-block;background:'+t.bg+';padding:1px 10px;border-radius:var(--r-sm);margin-bottom:2px;':'')+'">'+t.label+'</div>',
-          '<div style="font-size:var(--fs-sm);color:var(--muted);">' + (_unv ? _t('tox_unverified','Noch nicht geprüft') : (_t('tox_scale','Skala 0–5 · Stufe') + ' '+(Math.max(0, Math.min(5, Math.round(Number(sp.tox)) || 0)))))+'</div></div>',
-        '</div>',
-        '<div class="tox-scale">'+dots+'</div>',
-        _gsPilzSatz(sp, _unv),
-      '</div>',
-      // Verwendung in der Küche
-      sp.uses && sp.uses!=='–' && sp.uses!=='Keine Nutzung bekannt' ? '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_uses','🍽️ Verwendung (Küche & Alltag)') + '</h3><p>'+escHtml(_gsVerwendungText(sp.uses))+'</p></div>' : '',
-      // Heilwirkung
-      sp.medicinalUse && sp.medicinalUse!=='–' && sp.medicinalUse!=='Keine bekannte Heilwirkung' && sp.medicinalUse!=='Keine – giftig' ? '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_medicinal','💊 Heilwirkung & Medizin') + '</h3><p>'+escHtml(sp.medicinalUse)+'</p></div>' : '',
-      // Licht (Hauspflanzen)
-      lightHtml,
-      // Giessintervall
-      sp.waterFrequency ? '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_watering','💧 Giessintervall') + '</h3><p>' + _t('water_every','Alle') + ' <strong>'+escHtml(sp.waterFrequency)+' ' + _t('unit_days','Tage') + '</strong> ' + _t('water_dry_hint','giessen. Erde leicht antrocknen lassen.') + '</p></div>' : '',
-      // Pflege
-      sp.care ? '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_care','🪴 Pflege & Standort') + '</h3><p>'+escHtml(sp.care)+'</p></div>' : '',
-      // Giftwarnung
-      (function(){
-        if(sp.tox < 3) return '';
-        var isFatal = sp.tox >= 4;
-        return '<div style="background:'+(isFatal?'#ffebee':'#fff8e1')+';border:2px solid '+(isFatal?'#ef9a9a':'#ffe082')+';border-radius:var(--r-md);padding:10px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;">' +
-          '<span style="font-size:var(--fs-xl);flex-shrink:0;">'+(isFatal?'☠️':'⚠️')+'</span>' +
-          '<div><div style="font-size:var(--fs-md);font-weight:800;color:'+(isFatal?'#c62828':'#e65100')+';margin-bottom:2px;">'+(isFatal?_t('tox_strong','STARK GIFTIG'):_t('tox_caution','VORSICHT: GIFTIG'))+'</div>' +
-          // v33.60: `var(--text2)` kippt im Dunkelmodus auf hell — auf dieser FEST
-          // hellen Flaeche 1,18:1 gemessen (der Warntext einer toedlichen Art).
-          // Eine feste Flaeche braucht eine feste Schrift (CLAUDE.md §7.1, v32.25).
-          '<div style="font-size:var(--fs-sm);color:'+(isFatal?'#4a1212':'#4a3200')+';line-height:1.5;">'+(gsWarnungLeer(sp.warning)?'':escHtml(sp.warning))+(!gsWarnungLeer(sp.warning)&&/145/.test(sp.warning)?'':(gsWarnungLeer(sp.warning)?'':'<br>')+escHtml(_t('tox_warn_default','Nicht essen. Bei Vergiftung: Tox Info Suisse 145')))+'</div>' +   // v33.137: bei 283 von 291 giftigen Arten (Eisenhut, Eibe, Knollenblätterpilz) stand auf der Seite keine Notrufnummer
-          '</div></div>';
-      })(),
-      // Vollständigkeits-Indikator
-      (function(){
-        var pct = typeof gsGetCompleteness==='function' ? gsGetCompleteness(sp) : 0;
-        if (pct >= 90) return '';
-        return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;margin-bottom:8px;">' +
-          '<div style="flex:1;height:4px;background:var(--border);border-radius:var(--r-xs);overflow:hidden;">' +
-            '<div style="width:'+pct+'%;height:100%;background:'+(pct>=70?'var(--g-main)':'#f9a825')+';border-radius:var(--r-xs);"></div>' +
-          '</div>' +
-          '<div style="font-size:var(--fs-xs);font-weight:700;color:var(--muted);flex-shrink:0;">'+pct+_t('pct_complete','% vollständig')+'</div>' +
-        '</div>';
-      })(),
-      // Verwechslungen
-      (function(){
-  var lk = (sp.lookalike && sp.lookalike!=='–' && sp.lookalike!=='') ? sp.lookalike :
-    (_gsNachschlag({'wildpflanze':_t('lookalike_wild','Ähnliche Wildpflanzen möglich. Im Zweifel Experten fragen.'),
+  // ── Verwechslung: die eigene Angabe der Art, sonst der Satz der Gruppe. „Keine …“ ist eine Auskunft: gleicher Ort, ohne
+  // Alarmfarbe. Nicht bei einer giftigen Art: Beim Aronstab steht „Keine“, und er ist der Doppelgänger des Bärlauchs ──
+  const _verwEigen = _da(sp.lookalike);
+  const verw = _verwEigen || (_gsNachschlag({'wildpflanze':_t('lookalike_wild','Ähnliche Wildpflanzen möglich. Im Zweifel Experten fragen.'),
       'pilz':_t('lookalike_pilz','Viele Pilzarten ähnlich! Nur essen wenn 100% sicher. Vergiftung: Tox 145.'),
       'baum':_t('lookalike_baum','Ähnliche Baumarten. Auf Rinde, Blatt und Früchte achten.'),
       'kraut':_t('lookalike_kraut','Ähnliche Kräuter möglich. Geruch und Struktur prüfen.'),
       'heilkraut':_t('lookalike_heilkraut','Verwechslung möglich. Vorsicht bei der Ernte.'),
       'hauspflanze':_t('lookalike_haus','Ähnliche Zierpflanzen möglich. Auf Blattform achten.')
     }, sp.cat, null) || _t('lookalike_default','Auf ähnliche Arten achten.'));
-  return '<div class="dsec" style="margin-bottom:9px;background:var(--bg-warn-soft);"><h3>' + _t('detail_confusion','👀 Verwechslungsgefahr') + '</h3><p style="color:var(--c-warn-d);font-weight:600;">'+((sp._eigen && sp.lookalike) ? '<b>' + escHtml(_gsSatz('Hinweis der KI · nicht geprüft:')) + '</b> ' : '')+escHtml(lk)+'</p></div>';
-})(),
-      // Bookmark / Buch
-      sp.bookRef && sp.bookRef!=='–' ? '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-radius:var(--r-sm);margin-bottom:9px;"><span style="font-size:var(--fs-xl);">📚</span><div style="font-size:var(--fs-sm);color:var(--g-dark);font-weight:600;">' + _t('detail_db_ref','GreenScan Datenbank · Ref.') + ' '+escHtml(sp.bookRef)+'</div></div>' : '',
-      // Favoriten-Button
-      // KI-Fragen Button
-      '<button onclick="gsAddSpeciesToGarden(\'' + _gsOcStr(id) + '\')" style="width:100%;padding:11px;background:var(--bg-success-soft);color:var(--c-success-d);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-weight:700;font-size:var(--fs-md);cursor:pointer;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;"><span>🌱</span> <span>' + _t('btn_add_to_garden','Zu meinem Garten hinzufügen') + '</span></button>',
-      '<button onclick="openDetailChat(\''+_gsOcStr(id)+'\',\''+_gsOcStr(sp.name)+'\',\''+_gsOcStr(sp.lat||'')+'\','+(sp.tox==null?'null':(Number(sp.tox)||0))+')" style="width:100%;padding:11px;background:var(--surface2);color:var(--g-dark);border:1px solid var(--g-light);border-radius:var(--r-md);font-weight:700;font-size:var(--fs-md);cursor:pointer;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px;"><span>🤖</span> <span>' + _t('ai_ask_pre','KI über') + ' '+escHtml(sp.name)+' ' + _t('ai_ask_post','befragen') + '</span></button>',
-      // v28.25: Art zu Sammlung hinzufügen (Wrapper, nur ID im onclick = Hard-Lesson #12)
-      '<button onclick="if(typeof gsAddSpeciesToCollection===\'function\')gsAddSpeciesToCollection(\''+_gsOcStr(id)+'\')" style="width:100%;padding:11px;background:var(--bg-violet-soft);color:var(--c-violet);border:1.5px solid #b39ddb;border-radius:var(--r-md);font-weight:800;font-size:var(--fs-md);cursor:pointer;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;"><span>📁</span> <span>' + _t('btn_add_collection','Zu Sammlung hinzufügen') + '</span></button>',
-      // GS_RECIPE_LINKS v1: Rezepte-/Heilmittel-Buttons nur per ID; giftige Arten nie mit Rezepte-Button
-      _gsSpeciesRecipeButtonsHtml(sp),
-      '<div style="display:flex;gap:6px;">',
-        '<button onclick="gsShareSpecies(\''+_gsOcStr(sp.name)+'\',\''+_gsOcStr(sp.lat||'')+'\')" style="padding:11px 14px;background:var(--surface2);color:var(--g-dark);border:1px solid var(--border);border-radius:var(--r-md);font-weight:700;font-size:var(--fs-md);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;"><span style="font-size:var(--fs-lg);">↑</span>' + _t('btn_share','Teilen') + '</button>',
-        '<button class="fav-btn'+(isFav?' added':'')+'" id="fav-btn" onclick="toggleFav(this.dataset.fid)" data-fid="'+escHtml(id)+'" style="flex:1;">',
-          isFav?_t('fav_remove','⭐ Entfernen'):_t('fav_add','☆ Favorit'),
-        '</button>',
-      '</div>',
-      // v29.26 Block A: Eigenes Foto zu dieser Art beitragen (Opt-in, Admin-Moderation).
-      // S1: nicht fuer eine eigene Art — ihre Kennung (SCAN_/USR_) kennt der Server nicht
-      (sp._eigen ? '' : '<button onclick="if(typeof gsContributeSpeciesPhoto===\'function\')gsContributeSpeciesPhoto(\''+_gsOcStr(id)+'\')" style="width:100%;padding:11px;background:var(--bg-success-soft);color:var(--g-dark);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-weight:800;font-size:var(--fs-md);cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;-webkit-tap-highlight-color:transparent;"><span>📸</span> <span>' + _t('btn_contribute_photo','Eigenes Foto zu dieser Art beitragen') + '</span></button>'),
-      // Vollständigkeits-Indikator
-      (function(){
-        var pct = typeof gsGetCompleteness==='function' ? gsGetCompleteness(sp) : 0;
-        if (pct < 100) return '<div style="margin-top:10px;padding:8px 12px;background:var(--surface2);border-radius:var(--r-md);display:flex;align-items:center;gap:8px;">' +
-          '<div style="flex:1;height:5px;background:var(--border);border-radius:var(--r-xs);overflow:hidden;">' +
-            '<div style="width:'+pct+'%;height:100%;background:'+(pct>=80?'#27ae60':pct>=50?'#f9a825':'#ef5350')+';border-radius:var(--r-xs);transition:width var(--dur-slow);"></div>' +
-          '</div>' +
-          '<div style="font-size:var(--fs-xs);font-weight:700;color:var(--muted);flex-shrink:0;">'+pct+_t('pct_data','% Daten')+'</div>' +
-        '</div>';
-        return '';
-      })(),
-      // Ähnliche Arten
-      (function(){
-        if(typeof gsFindSimilar!=='function') return '';
-        var sim = gsFindSimilar(sp, 4);
-        if(!sim.length) return '';
-        return '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">' +
-          '<div style="font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px;">' + _t('detail_similar','🔎 Ähnliche Arten') + '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-          sim.map(function(s){
-            // v33.59: Name/Latein/Id einer Art koennen aus KI oder Community stammen
-            return '<div onclick="closeModal(\'detail-modal\');setTimeout(function(){openDetail(\''+_gsOcStr(s.id)+'\');},100)" style="background:var(--g-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent;">' +
-              '<span style="font-size:var(--fs-2xl);">'+(typeof getEmoji==='function'?getEmoji(s):(s.emoji||'🌿'))+'</span>' +
-              '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-sm);font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(s.name)+'</div>' +
-              '<div style="font-size:var(--fs-xs);color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(s.lat||'')+'</div></div>' +
-            '</div>';
-          }).join('')+
-          '</div></div>';
-      })(),
-    '</div>',
-  ].join('');
 
-  // v32.05: der Weg, eine falsche Angabe zu melden. Bei ungeprueften
-  // Eintraegen betont — dort sagt die Karte selbst, dass sie unsicher ist,
-  // und genau dort ist eine belegte Korrektur am meisten wert.
-  html += '<div style="padding:0 16px 18px;">' +
-    '<button onclick="gsKorrekturOeffnen(\'' + _gsOcStr(sp.id) + '\')" ' +   // v33.59: escapte nur ', nicht &#39; — zwei Parser
-      'style="width:100%;padding:11px;background:' + (_unv ? 'var(--bg-yellow-soft)' : 'transparent') + ';color:var(--text2);' +
-      'border:1px solid ' + (_unv ? '#ffe082' : 'var(--border)') + ';border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">' +
-      (_unv ? '✏️ Kennst du diese Art? Angabe pr\u00fcfen helfen' : '✏️ Angabe stimmt nicht? Melden') +
-    '</button></div>';
+  // Leere Aussagen sind keine: „Heilwirkung: Keine" (390 Einträge), „Verwendung: Kein Nutzen" (446). Ein Satz mit mehr („…; enthält Amatoxine, giftig") bleibt.
+  const _nutzen = /^(–|Keine|Kein Nutzen|Keine Nutzung bekannt|Keine bekannte kulinarische Verwendung)?\.?$/.test(sp.uses || '') ? '' : _gsVerwendungText(sp.uses);
+  const _heil = /^(–|Keine|Keine – giftig|Keine Heilwirkung|Keine bekannte Heilwirkung|Keine bekannte medizinische Anwendung)?\.?$/.test(sp.medicinalUse || '') ? '' : sp.medicinalUse;
+  // GS_RECIPE_LINKS v1: Rezepte-/Heilmittel-Buttons nur per ID; giftige Arten nie mit Rezepte-Button
+  const _rezepte = _gsSpeciesRecipeButtonsHtml(sp);
+  const _wenig = !sp._eigen && gsGetCompleteness(sp) < 50;
 
-  html = '<button class="modal-close-btn" onclick="closeModal(\'detail-modal\')" title="' + _t('modal_close','Schliessen') + '">✕</button>' + html;
-  // v26.26: Heilpflanzen-Hook — async-Container fuer medicinal_plants_register-Match.
-  // Wird unter dem normalen Detail eingefuegt; gsLoadMedicinalProfile injectet das HTML.
-  html += '<div id="medicinal-profile-host-' + escHtml(sp.id) + '" data-medicinal-lat="' + escHtml(sp.lat || '') + '"></div>';
+  // ── Handlungen: eine Haupttaste, die übrigen klein. v32.05: „Melden" ist der Weg, eine falsche Angabe zu melden; bei ungeprüften heisst er anders ──
+  const tasten = [
+    '<button type="button" class="ak-taste fav-btn' + (isFav ? ' added' : '') + '" id="fav-btn" aria-pressed="' + (isFav ? 'true' : 'false') + '" onclick="toggleFav(this.dataset.fid);_gsAkFav(this)" data-fid="' + escHtml(id) + '">' + _gsAkInhalt('stern', _gsSatz('Favorit'), _gsSatz('Favorit')) + '</button>',
+    // v28.25: Art zu Sammlung hinzufügen (Wrapper, nur ID im onclick = Hard-Lesson #12)
+    _gsAkTaste('mappe', _gsSatz('Sammlung'), _t('btn_add_collection','Zu Sammlung hinzufügen'), 'onclick="if(typeof gsAddSpeciesToCollection===\'function\')gsAddSpeciesToCollection(\'' + _gsOcStr(id) + '\')"'),
+    _gsAkTaste('teilen', _t('btn_share','Teilen'), _t('btn_share','Teilen'), 'onclick="gsShareSpecies(\'' + _gsOcStr(sp.name) + '\',\'' + _gsOcStr(sp.lat||'') + '\')"'),
+    _gsAkTaste('frage', _gsSatz('KI fragen'), _t('ai_ask_pre','KI über') + ' ' + sp.name + ' ' + _t('ai_ask_post','befragen'), 'onclick="openDetailChat(\'' + _gsOcStr(id) + '\',\'' + _gsOcStr(sp.name) + '\',\'' + _gsOcStr(sp.lat||'') + '\',' + (sp.tox==null?'null':(Number(sp.tox)||0)) + ')"'),
+    // v29.26 Block A: Eigenes Foto zu dieser Art beitragen (Opt-in, Admin-Moderation).
+    // S1: nicht fuer eine eigene Art — ihre Kennung (SCAN_/USR_) kennt der Server nicht
+    sp._eigen ? '' : _gsAkTaste('foto', _gsSatz('Eigenes Foto'), _t('btn_contribute_photo','Eigenes Foto zu dieser Art beitragen'), 'onclick="if(typeof gsContributeSpeciesPhoto===\'function\')gsContributeSpeciesPhoto(\'' + _gsOcStr(id) + '\')"'),
+    _gsAkTaste('stift', _unv ? _gsSatz('Prüfen helfen') : _gsSatz('Melden'), _unv ? _gsSatz('Kennst du diese Art? Angabe prüfen helfen') : _gsSatz('Angabe stimmt nicht? Melden'), 'onclick="gsKorrekturOeffnen(\'' + _gsOcStr(sp.id) + '\')"')   // v33.59: escapte nur ', nicht &#39; — zwei Parser
+  ].filter(Boolean);
+
+  // ── Ähnliche Arten: ein Band zum Wischen. Ein Tipp tauscht die Karte aus, das Fenster bleibt offen ──
+  const sim = (typeof gsFindSimilar === 'function') ? gsFindSimilar(sp, 4) : [];
+  const aehnlich = !sim.length ? '' : '<div class="ak-aehnlich"><h3>' + _gsAkWort(_t('detail_similar','🔎 Ähnliche Arten')) + '</h3><div class="ak-band">' + sim.map(function (s) {
+    // v33.59: Name/Latein/Id einer Art koennen aus KI oder Community stammen
+    return '<button type="button" onclick="openDetail(\'' + _gsOcStr(s.id) + '\')"><span aria-hidden="true">' + getEmoji(s) + '</span><b>' + escHtml(s.name) + '</b><i>' + escHtml(s.lat || '') + '</i></button>';
+  }).join('') + '</div></div>';
+
+  var html = '<div class="ak">' + kopfHtml + (warnHtml ? '<div class="ak-warn">' + warnHtml + '</div>' : '') + (!warnHtml && sp.tox === 0 && !sp.toxic ? bildHtml + stufeHtml : stufeHtml + bildHtml) + zahlenHtml +
+    '<div class="ak-text">' +
+      '<div class="dsec ak-verw' + (/^Keine\b/.test(_verwEigen) && !_stark && !sp.toxic ? ' ak-ruhig' : '') + '"><h3>' + _gsAkWort(_t('detail_confusion','👀 Verwechslungsgefahr')) + '</h3><p>' + ((sp._eigen && sp.lookalike) ? _vorKi : '') + escHtml(verw) + '</p></div>' +
+      // S1: eine eigene Art hat keine geprüfte Beschreibung — ihr Detail zeigt, was sie BELEGT (_gsBelegeHtml)
+      (sp._eigen ? _gsBelegeHtml(sp).replace(/<h3>([^<]*)<\/h3>/, function (_, w) { return '<h3>' + _gsAkWort(w) + '</h3>'; }) : _da(sp.desc) ? _gsAkTeil(_t('detail_description','📖 Beschreibung'), '<p>' + escHtml(sp.desc) + '</p>' +
+        // 1'383 Einträge tragen ein Stück Buchtext, wie die Texterkennung es las: Die Karte sagt, was es ist
+        (_roh ? '<p class="ak-wenig">' + _gsSatzHtml('Rohtext aus {1}, maschinell eingelesen und nicht geprüft.', escHtml(_quelle)) + '</p>' : '')) : '') +
+      (sp.care || pflege.length ? _gsAkTeil(_t('detail_care','🪴 Pflege & Standort'), (sp.care ? '<p>' + escHtml(sp.care) + '</p>' : '') + _gsAkListe(pflege), 'ak-pflege') : '') +
+      _gsAkTeil(_gsSatzHtml('Steckbrief'), _gsAkListe(brief)) +
+      (_nutzen ? _gsAkTeil(_t('detail_uses','🍽️ Verwendung (Küche & Alltag)'), '<p>' + escHtml(_nutzen) + '</p>' + _rezepte) : _rezepte ? '<div class="dsec">' + _rezepte + '</div>' : '') +
+      (_heil ? _gsAkTeil(_t('detail_medicinal','💊 Heilwirkung & Medizin'), '<p>' + escHtml(_heil) + '</p>') : '') +
+      (_wenig ? '<p class="ak-wenig">' + _gsSatzHtml('Zu dieser Art steht bei uns noch wenig.') + '</p>' : '') +
+    '</div>' +
+    // Ein Tier (Asiatische Hornisse) pflanzt niemand in den Garten: dort fehlt die Haupttaste
+    '<div class="ak-tun">' + (sp.cat === 'tier' ? '' : '<button type="button" class="ak-haupt" onclick="gsAddSpeciesToGarden(\'' + _gsOcStr(id) + '\')"><span aria-hidden="true">🌱</span> ' + _t('btn_add_to_garden','Zu meinem Garten hinzufügen') + '</button>') +
+      '<div class="ak-tasten" style="--n:' + tasten.length + '">' + tasten.join('') + '</div></div>' +
+    // v26.26: Heilpflanzen-Hook — async-Container fuer medicinal_plants_register-Match (gsLoadMedicinalProfile). Er kommt nach: unter den Tasten schiebt
+    // er keine weg, die gerade jemand antippt, und über „Ähnliche Arten“ stehen seine Gegenanzeigen nie tiefer als früher am Kartenende.
+    '<div class="ak-heil" id="medicinal-profile-host-' + escHtml(sp.id) + '" data-medicinal-lat="' + escHtml(sp.lat || '') + '"></div>' + aehnlich + '</div>';
   try {
-    document.getElementById('modal-content').innerHTML = html;
+    const _mc = document.getElementById('modal-content');
+    // „Ähnliche Arten“ tauscht die Karte im offenen Fenster: der Fokus lag auf der weggenommenen Taste, also geht er auf ✕
+    const _tausch = _mc.contains(document.activeElement);
+    _mc.innerHTML = html;
+    const _bild = _mc.querySelector('.ak-bild');
+    _bild.classList.add('ak-weich'); _bild.addEventListener('load', _gsAkFotoDa, true); _bild.addEventListener('error', _gsAkFotoDa, true);   // erst mit dem Zuhörer: ohne ihn bliebe das Foto unsichtbar
     openModal('detail-modal');
+    if (_tausch) { try { _mc.querySelector('.modal-close-btn').focus({ preventScroll: true }); } catch (_) {} }
     // v29.26 Block A: Community-Bild (approved) bevorzugt, sonst Wikipedia-Fallback.
     if(typeof gsLoadSpeciesImage==='function') setTimeout(function(){gsLoadSpeciesImage(sp.id, sp.lat, 'sp-img-'+sp.id);},150);
     // S1: der Wikipedia-Beleg einer eigenen Art — dieselbe Anfrage wie das Bild (_gsWikiHolen), erst beim Oeffnen
