@@ -1,0 +1,24 @@
+// Rohdatei zaehlen, ohne App
+const fs=require('fs'),vm=require('vm');
+const w={};const ctx={window:w};vm.createContext(ctx);vm.runInContext(fs.readFileSync('/home/user/GreenScan/data/plants.v1.js','utf8'),ctx);
+const DB=w.DB;const o={roh:DB.length};
+const erg=DB.filter(s=>s.src==='ergaenzung-2026-12');
+o.srcWerte={};DB.forEach(s=>{const k=String(s.src);o.srcWerte[k]=(o.srcWerte[k]||0)+1;});
+o.erg=erg.length;
+o.bookRef={};erg.forEach(s=>{const k=s.bookRef||'(leer)';o.bookRef[k]=(o.bookRef[k]||0)+1;});
+o.bookRefNichtGeprueftImGanzenBestand=DB.filter(s=>/nicht gepr/i.test(String(s.bookRef||''))).length;
+o.bookRefNichtGeprueftOhneSrc=DB.filter(s=>/nicht gepr/i.test(String(s.bookRef||''))&&s.src!=='ergaenzung-2026-12').map(s=>s.id);
+o.praefix={};erg.forEach(s=>{const k=s.id.replace(/\d+$/,'');o.praefix[k]=(o.praefix[k]||0)+1;});
+o.cat={};erg.forEach(s=>{o.cat[s.cat]=(o.cat[s.cat]||0)+1;});
+o.tox={};erg.forEach(s=>{o.tox[s.tox]=(o.tox[s.tox]||0)+1;});
+o.tox0=erg.filter(s=>s.tox===0).length;o.tox0_nichtEssbar=erg.filter(s=>s.tox===0&&!s.edible).length;o.tox0_essbar=erg.filter(s=>s.tox===0&&s.edible).length;
+o.edible=erg.filter(s=>s.edible).length;
+o.unverifiedFlagRoh=erg.filter(s=>s._unverified).length;
+o.warnLeer=erg.filter(s=>!String(s.warning||'').trim()).length;o.lookLeer=erg.filter(s=>!String(s.lookalike||'').trim()).length;
+o.tox0_warnLeer_lookLeer=erg.filter(s=>s.tox===0&&!String(s.warning||'').trim()&&!String(s.lookalike||'').trim()).length;
+o.tox0_bookRefLeer=erg.filter(s=>s.tox===0&&!s.bookRef).length;
+o.felderMitQuelle=erg.filter(s=>/aspca|powo|rhs|quelle|laut /i.test(JSON.stringify(s))).map(s=>s.id+': '+(JSON.stringify(s).match(/.{0,50}(aspca|powo|rhs|quelle|laut ).{0,50}/i)||[''])[0]).slice(0,15);
+o.nichtBelegtImText=erg.filter(s=>/nicht belegt|nicht gepr/i.test(String(s.warning||'')+String(s.desc||'')+String(s.care||''))).length;
+o.bsp=erg.filter(s=>s.tox===0&&!s.edible).slice(0,400).map(s=>s.id+' '+s.name+' ['+s.lat+'] w:"'+(s.warning||'')+'" bookRef:"'+(s.bookRef||'')+'"');
+fs.writeFileSync(__dirname+'/roh.out.json',JSON.stringify(o,null,1));
+const k=Object.assign({},o);k.bsp=o.bsp.slice(0,12);console.log(JSON.stringify(k,null,1));

@@ -9,7 +9,7 @@ Cowork hat keinen Klon, und doppelte Arbeit kostet zweimal.
 
 **So geht es:** Cowork öffnen, den **Rahmen** und **einen** Auftrag hineinkopieren (ein Auftrag je Unterhaltung). Am
 Ende steht ein Ergebnis-Block; den in irgendeine GreenScan-Sitzung einfügen („Cowork A2 fertig“) — sie trägt ihn aufs
-Brett. Reihenfolge nach Nutzen je Minute: **A1 → A2 → A6 → A3**, A4 und A5 wenn Zeit ist.
+Brett. Reihenfolge nach Nutzen je Minute: **A1 → A7 → A2 → A6 → A3**, A4 und A5 wenn Zeit ist.
 
 | Nr. | Auftrag | Dauer | Fernando dabei? | löst |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ Brett. Reihenfolge nach Nutzen je Minute: **A1 → A2 → A6 → A3**, A4 und A5
 | A4 | NVIDIA-Schlüssel widerrufen | 5 min | ja, ein Klick bestätigen | STATUS §2 „NVIDIA-Schlüssel“ |
 | A5 | Die Live-Seite in Safari und Firefox ansehen (nur lesend) | 15 min | nein | CLAUDE.md §2.1 „Safari und Firefox von hier nicht“ |
 | A6 | Sortiment: was man in der Schweiz kaufen kann und in der App fehlt (Tabelle mit Quellen) | 60 min je Paket, läuft allein | nein | Fernando, 25.12.: „Es fehlen viele Pflanzen die man kaufen kann.“ |
+| A7 | Sortiment: elf Entscheidungen zum Bauplan, eine nach der anderen | 20 min | ja, er antwortet | `docs/BAUPLAN-SORTIMENT.md` §7; ohne E1, E2 und E5 beginnt kein Bau |
 
 ---
 
@@ -196,6 +197,13 @@ in der App existieren mit den dazugehörigen Informationen.“
 der Hauspflanzen steht mehr als ein Eintrag. **Nicht gemessen:** was die KI zu einem Foto der Thai Constellation
 antwortet.
 
+**Nachgemessen am selben Tag (zwei Workflows, Belege unter `docs/sortiment/belege/`):** Nennt die KI die Sorte, geht
+sie im Abgleich verloren: der Name wird auf Gattung und Art gekürzt, und HP385 ist vom Scan in keiner Schreibweise
+erreichbar. Eine Art, die gar nicht in der Liste steht, bekommt schon heute eine Karte „nicht geprüft“. Der Plan dazu
+steht in `docs/BAUPLAN-SORTIMENT.md`. Dazu liegen vier **Kandidatenlisten** unter `docs/sortiment/kandidaten/` (6'943
+Zeilen, rund 2'200 fehlende Arten, 2'596 Sorten). Sie stammen zu über 98 % aus Modellwissen und sind an keinem Katalog
+geeicht. **Genau das leistet dieser Auftrag:** er misst sie am echten Sortiment.
+
 **„Alles“ hat zwei Hälften.** Eine feste Liste aller Pflanzen der Welt gibt es nicht (rund 400'000 Arten, dazu
 Zuchtsorten ohne Zahl). Erreichbar ist: (1) **der Scanner bleibt nie stumm** — was nicht in der Liste steht, bekommt
 trotzdem eine Karte, als „nicht geprüft“ gekennzeichnet; das ist Code und liegt als Befund auf dem Brett
@@ -212,6 +220,12 @@ Zierpflanzen. Du baust die Tabelle „verkauft, aber nicht in der App“. Du sch
 Schritt 1 · Was die App hat. Lade
   https://raw.githubusercontent.com/1amfernando/GreenScan/main/data/plants.v1.js
   (eine Art je Zeile, Felder id, name, lat, cat) und zieh daraus die Liste id · name · lat · cat.
+Schritt 1b · Was vermutet wird. Vier Listen mit Kandidaten (eine Zeile je Pflanze: name, lat, sorte,
+  gruppe, status = da · nur_art · gattung_da · fehlt) liegen unter
+  https://raw.githubusercontent.com/1amfernando/GreenScan/claude/zen-euler-dihvz3/docs/sortiment/kandidaten/
+  als zimmerpflanzen.jsonl, essbares.jsonl, garten_zier.jsonl und wild_schweiz.jsonl. Sie sind NICHT geprüft
+  und stammen aus Modellwissen. Nimm sie als Suchliste, nicht als Quelle: eine Zeile zählt erst, wenn ein
+  Anbieter sie führt. Was die Anbieter führen und in keiner Liste steht, ist der wertvollste Fund.
 Schritt 2 · Was verkauft wird. Wähle 8 bis 10 Schweizer Anbieter, mindestens zwei je Gruppe:
   Zimmerpflanzen · Saatgut für Gemüse und Kräuter · Baumschule/Obst/Sträucher · Gartencenter allgemein ·
   Speisepilz-Kulturen. Lies nur öffentliche Sortimentsseiten, ohne Anmeldung, in Ruhe (kein Massenabruf).
@@ -219,7 +233,8 @@ Schritt 2 · Was verkauft wird. Wähle 8 bis 10 Schweizer Anbieter, mindestens z
 Schritt 3 · Je Pflanze eine Zeile:
   Handelsname · botanischer Name · Sorte (so: 'Thai Constellation'; leer, wenn es die Art selbst ist) ·
   Gruppe (hauspflanze, gemuese, kraut, baum, pilz, wildpflanze, frucht) · Zahl der Anbieter, die sie führen ·
-  deren Adressen · in GreenScan? („ja: <id>“ · „nur die Art: <id>, Sorte fehlt“ · „nein“).
+  deren Adressen · in GreenScan? („ja: <id>“ · „nur die Art: <id>, Sorte fehlt“ · „nein“) ·
+  in der Kandidatenliste? („ja“ · „nein, neu“).
   Der Abgleich läuft über den botanischen Namen, dann über den deutschen. Im Zweifel: Blatt „Zweifelsfälle“.
 Schritt 4 · Gift. Zwei Spalten „Mensch“ und „Haustier“ — nur mit Quelle (Tox Info Suisse, eine Hochschule,
   ASPCA) und dem wörtlichen Satz daraus. Für eine Sorte gilt die Angabe ihrer Art: schreib „wie Art“ und
@@ -230,11 +245,41 @@ Schritt 5 · Reihenfolge. Sortiere nach der Zahl der Anbieter, absteigend. Diese
 
 Liefere eine Excel-Datei „greenscan-sortiment-<Datum>.xlsx“ mit den Blättern Fehlt · Sorte fehlt ·
 Zweifelsfälle · Quellen. Im Ergebnis-Block: Zahl der Zeilen je Blatt und je Gruppe, wie viele mit
-Gift-Beleg, und welche Gruppe am dünnsten abgedeckt ist.
+Gift-Beleg, welche Gruppe am dünnsten abgedeckt ist, und wie viele Kandidaten mit status „fehlt“ KEIN
+Anbieter führt (die Trefferquote der Listen).
 ```
 
 **Fertig, wenn:** die Datei da ist und jede Zeile mindestens eine Quelle trägt. Das nächste Paket (Zeilen 301 bis 600)
 erst, wenn das erste eingespielt ist — sonst misst das zweite gegen eine Liste, die sich gerade ändert.
+
+---
+
+## A7 · Sortiment: elf Entscheidungen zum Bauplan
+
+Der Bauplan baut nichts, solange Fernando nicht entschieden hat. E1 (wie Sorten geführt werden), E2 (dürfen Texte aus
+Modellwissen als „nicht geprüft“ in die Liste) und E5 (Freigabe je Paket) stehen vor dem ersten Paket.
+
+```
+AUFTRAG A7. Fernando will, dass GreenScan alle Pflanzen kennt, die man kaufen oder draussen finden kann.
+Der Plan dazu steht hier (lies die Abschnitte 1, 3, 7 und 10):
+  https://raw.githubusercontent.com/1amfernando/GreenScan/claude/zen-euler-dihvz3/docs/BAUPLAN-SORTIMENT.md
+Abschnitt 7 nennt elf Entscheidungen, E1 bis E11. Du entscheidest NICHTS. Du stellst sie eine nach der
+anderen, in Alltagssprache ohne Fachwörter:
+ a) Worum geht es (zwei Sätze)? Was sieht ein Nutzer davon in der App?
+ b) Die Wahlmöglichkeiten, höchstens drei, je mit der Folge und dem Aufwand, wie der Plan sie nennt.
+ c) Was der Plan empfiehlt, als Empfehlung des Plans gekennzeichnet, nicht als deine.
+ d) Warte auf die Antwort. „Später“ und „weiss nicht“ sind gültige Antworten.
+Beginne mit E1, E2 und E5; danach E7 und E6, weil sie zwei Fehler betreffen, die heute in der App stehen
+(Abschnitt 10, „Die drei Funde“). Bei Gift und Essbarkeit gibst du keine eigene Einschätzung.
+Frag zum Schluss: „Sollen die zwei Fehler an der Giftanzeige sofort behoben werden, auch wenn das einen
+der wenigen Cloudflare-Bauten im Dezember kostet, oder im Januar?“
+
+Im Ergebnis-Block unter „Ergebnis“ je Entscheidung eine Zeile:
+  E<Nr> · Fernando, <Datum>: „<seine Worte>“ · offen bleibt: <Teilfrage oder nichts>
+```
+
+**Fertig, wenn:** zu jeder der elf Entscheidungen und zur Schlussfrage eine wörtliche Antwort oder „später“ dasteht.
+Die Adresse zeigt auf den Zweig dieser Sitzung; nach dem Merge im Januar steht dort `main`.
 
 ---
 
