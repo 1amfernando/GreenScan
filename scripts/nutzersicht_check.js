@@ -1269,6 +1269,41 @@ const FAELLE = [
     },
   },
   {
+    // v33.170: Im Fenster stand „ausschliesslich lokal … Keine Weitergabe“, während der Ort im Konto-Stand reiste, an den Wetterdienst und an die KI ging. Ein echter Start
+    // (__start): Ort setzen, jeden Weg gehen, die Anfragen lesen, abmelden. Der Satz muss sagen, was dabei gemessen wurde, und nichts anderes.
+    name: 'E31 · Mein Standort: der Satz im Fenster stimmt — mit dem Konto gesichert, bleibt nach dem Abmelden, Wetterdienst und Ortssuche auf 1 km, die KI auf 100 m',
+    lauf: async () => {
+      const f = [], s = await __start({ angemeldet: true }), p = s.p, raus = [], G = String(s.ort.latitude), stellen = (x) => (String(x).split('.')[1] || '').length;
+      p.on('request', r => { let k = ''; try { k = r.postData() || ''; } catch (_) {} raus.push({ url: r.url(), k }); });
+      try {
+        await s.hinweis(); await s.ruhig();
+        const satz = async () => { await p.evaluate(() => { openLocationSettings(); const e = document.getElementById('loc-datenschutz') || [...document.querySelectorAll('#modal-location div')].find(d => !d.children.length && /🔒/.test(d.textContent)); if (e) e.scrollIntoView({ block: 'center' }); }); await s.warte(500);
+          return p.evaluate(() => { const e = [...document.querySelectorAll('#modal-location div')].find(d => !d.children.length && /🔒/.test(d.textContent)); if (!e) return null; const r = e.getBoundingClientRect(), o = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { text: e.textContent.replace(/\s+/g, ' ').trim(), da: r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && !!o && (o === e || e.contains(o)) }; }); };
+        const S = await satz(); if (!S) return { ok: false, warum: 'im Fenster steht kein Satz zum Ort (🔒)' }; if (!S.da) f.push('der Satz ist im Fenster nicht zu sehen');
+        // 1 · der Ort wird im Fenster gesetzt und reist mit dem Konto-Stand: so, wie er hinausgeht
+        await p.evaluate(() => { document.getElementById('loc-name-input').value = 'Davos'; saveManualLocation(); }); await s.bis(() => /Davos/.test(document.getElementById('hw-desc').textContent)); await p.evaluate(() => gsCloudSync.markDirty('state'));
+        let konto = false; for (let i = 0; i < 40 && !konto; i++) { konto = raus.some(r => /user_app_state/.test(r.url) && r.k.includes(G)); if (!konto) await s.warte(250); }
+        const imStand = await p.evaluate(() => String((window._gsBuildStateBlob() || {}).user_location || '')); if (!konto) f.push('der Konto-Stand ging nicht mit dem Ort hinaus (im Stand: „' + imStand.slice(0, 40) + '“) — dann stimmt „mit deinem Konto gesichert“ nicht');
+        // 2 · Wetterdienst und Ortssuche
+        await p.evaluate(([a, b]) => { gsReverseGeocode(a, b, () => {}); }, [s.ort.latitude, s.ort.longitude]); await s.warte(600);
+        const dritte = raus.filter(r => /open-meteo|nominatim/.test(r.url)).map(r => new URL(r.url)).map(u => ({ h: u.host, l: u.searchParams.get('latitude') || u.searchParams.get('lat') })).filter(x => x.l);
+        for (const h of [/open-meteo/, /nominatim/]) { const x = dritte.filter(d => h.test(d.h)); if (!x.some(d => /^46\.8/.test(d.l))) f.push('keine Anfrage mit dem Ort an ' + h.source + ' — der Fall misst dort nichts'); const g = x.filter(d => stellen(d.l) > 2); if (g.length) f.push(h.source + ' bekommt den Ort genauer als 1 km: ' + g[0].l); }
+        // 3 · die KI: die Bestimmung (Text im Auftrag) und der Garten-Scan (Anfrage)
+        const ki = await p.evaluate(async ([a, b]) => { const c = gsBuildScanContext(), t = gsFormatScanContext(c); const gespeichert = { gps: { lat: a, lng: b } }; try { await gsRunGardenScan(['data:image/jpeg;base64,/9j/4AAQ'], gespeichert, { save_as_plan: false }); } catch (_) {} return { lat: String(c.lat), lng: String(c.lng), t, bleibt: gespeichert.gps.lat }; }, [s.ort.latitude, s.ort.longitude]);
+        if (stellen(ki.lat) !== 3 || stellen(ki.lng) !== 3 || !ki.t.includes(ki.lat)) f.push('die Bestimmung nennt der KI den Ort als ' + ki.lat + ', ' + ki.lng + ' (erwartet: drei Stellen)');
+        const gs = raus.filter(r => /garden-scan-analyze/.test(r.url)); let m = null; try { m = JSON.parse(gs[0].k).metadata.gps; } catch (_) {} if (!m) f.push('der Garten-Scan ging nicht hinaus — der Fall misst dort nichts'); else if (stellen(m.lat) > 3 || stellen(m.lng) > 3 || Math.abs(m.lat - s.ort.latitude) > 0.001) f.push('der Garten-Scan schickt der KI den Ort als ' + m.lat + ', ' + m.lng);
+        if (ki.bleibt !== s.ort.latitude) f.push('das Runden ändert den gespeicherten Ort: ' + ki.bleibt);
+        const genau = raus.filter(r => !/supabase\.co\/rest\//.test(r.url) && (r.url + r.k).includes(G)); if (genau.length) f.push('genau geht der Ort an ' + [...new Set(genau.map(r => new URL(r.url).host + new URL(r.url).pathname))].join(', '));
+        // 4 · abmelden: der Ort bleibt auf dem Gerät
+        const weg = await p.evaluate(async () => { await sbLogout(); return { an: sbIsLoggedIn(), ort: localStorage.getItem('gs_user_location') || '' }; }); if (weg.an) f.push('das Abmelden ging nicht'); const bleibt = weg.ort.includes(G); if (!bleibt) f.push('nach dem Abmelden ist der Ort weg — dann stimmt „bleibt auf diesem Gerät“ nicht');
+        // 5 · und der Satz sagt genau das
+        for (const [was, r] of [['mit dem Konto gesichert', /mit deinem Konto gesichert/], ['bleibt nach dem Abmelden', /bleibt auf diesem Gerät, auch wenn du dich abmeldest/], ['Wetterdienst und Ortssuche auf 1 km', /Wetterdienst und die Ortssuche geht er nur auf etwa 1 km/], ['die KI auf 100 m', /an die KI auf etwa 100 m/], ['wo mehr steht', /Datenschutzerklärung/]]) if (!r.test(S.text)) f.push('der Satz sagt nicht: ' + was);
+        if (/\blokal|keine weitergabe|nur auf deinem gerät/i.test(S.text) && (konto || dritte.length)) f.push('der Satz sagt „lokal“ oder „keine Weitergabe“, der Ort geht aber ins Konto und an Dritte: „' + S.text.slice(0, 90) + '“');
+        return f.length ? { ok: false, warum: f.slice(0, 8).join(' · ') } : { ok: true, info: 'Konto-Stand mit Ort · ' + [...new Set(dritte.map(d => d.h.replace(/^api\./, '').split('.')[0] + ' ' + d.l))].join(', ') + ' · KI ' + ki.lat + ' und ' + m.lat + ' · nach dem Abmelden noch da' };
+      } finally { await s.ctx.close(); }
+    },
+  },
+  {
     // v33.169: Auf 320×568 blieben dem Gespräch 131 px (23 % des Bildschirms), der Kopf war 143 px hoch, und ab 360 px lag das ✕ auf „＋ Neu". Die Notfallnummer geht den
     // echten Weg (gsLinaSend); die Antwort der KI ist gestellt. Dazu Französisch, ein Browser ohne :has() und das nächste Fenster im selben Rahmen.
     name: 'E26 · Lina auf jedem Bildschirm: das Gespräch bekommt den Platz, kein Knopf liegt unter einem anderen, und im Notfall steht die Nummer da; andere Fenster im selben Rahmen bleiben, wie sie sind',
