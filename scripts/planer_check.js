@@ -1582,6 +1582,31 @@ const FAELLE = [
     },
   },
   {
+    name: 'V7 · Pflanz-Begleiter: die Zentimeter in den Sätzen sind die Plätze aus dem Beetplan, jede Pflanze genau einmal; von gegenüber gespiegelt; Reihen abhaken hakt den Schritt ab',
+    lauf: async () => {
+      const f = [], alt = { p: _gsPP.plan, d: _gsPP.data }, u0 = localStorage.getItem('gs_pp_umgesetzt'); let info = '';
+      try {
+        for (const [w, l, sh] of [[5, 4], [1, 8], [5, 5, 'Kreis']]) {
+          const d = { width: w, length: l, shape: sh || 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'spring', wishes: 'Tomaten, Karotten, Radieschen, Salat, Zwiebeln', extra: '', _heute: new Date(2027, 2, 20) }, plan = gsP4Plan(d), L = gsPflanzplan(plan), be = _gsBeetListe(plan); let loch = 0; _gsPP.plan = plan; _gsPP.data = d;
+          if (L.filter(x => x.art === 'beet').length !== be.length) f.push('Beete fehlen'); const soll = _gsSimBesetzung(plan).liste.filter(e => !e.p.existing).length; if (L.filter(x => x.e).length !== soll) f.push('Kulturen: ' + L.filter(x => x.e).length + ' statt ' + soll);
+          for (const x of L.filter(x => x.e)) {
+            const b = x.b, e = x.e; let n = 0; const orte = [];
+            x.r.reihen.forEach((r, i) => { const T = _gsPflanzSatz(x, i, 0, plan), G = _gsPflanzSatz(x, i, 1, plan), za = t => (t.match(/(?:bei|von|zuletzt|letzte bei|bis|,|und) (\d+)(?= cm|,| und| bis)/g) || []).map(q => +q.match(/\d+/)[0]), s0 = +T[0].match(/Schnur (\d+) cm/)[1], s1 = +G[0].match(/Schnur (\d+) cm/)[1], quer = x.r.inX, ges = Math.round((quer ? b.h : b.w) * 100); if (Math.abs(s0 + s1 - ges) > 1) f.push(e.name + ': gegenüber ' + s0 + ' + ' + s1 + ' statt ' + ges);
+              n += r.s.length; r.s.forEach(v => orte.push(quer ? [v, r.p] : [r.p, v])); const z = za(T[1]), rand = Math.round(((quer ? b.w : b.h)) * 100), ist = r.s.map(v => Math.round((quer ? v - b.x : b.y + b.h - v) * 100)).sort((a, c) => a - c); if (z[0] !== ist[0]) f.push(e.name + ': „' + T[1] + '“ beginnt nicht bei ' + ist[0]); if (r.s.length > 1 && !z.includes(ist[ist.length - 1])) f.push(e.name + ': „' + T[1] + '“ endet nicht bei ' + ist[ist.length - 1]); if (ist.some(q => q < 0 || q > rand)) f.push(e.name + ' ausserhalb des Beets'); if (/undefined|NaN|null/.test(T.join() + G.join())) f.push('Lücke im Satz: ' + T.join(' ')); });
+            if (x.r.reihen.length > 1 && x.r.ab > x.r.reihen[1].p - x.r.reihen[0].p + 0.02) f.push(e.name + ': die Reihe läuft quer zu den Abständen'); if (n !== e.n) f.push(e.name + ': ' + n + ' Löcher für ' + e.n + ' Stück'); loch += n; const a = Math.max(0.03, e.k.a, e.k.r); _gsSimPlaetze(e).forEach(q => { if (!orte.some(o => Math.hypot(o[0] - q.x, o[1] - q.y) < a * 0.3 + 0.01)) f.push(e.name + ': im Beetplan steht eine Pflanze, wo kein Loch ist'); });
+          } info += w + '×' + l + ' ' + loch + ' Löcher · ';
+        }
+        // bedienen
+        const plan = _gsPP.plan, L = gsPflanzplan(plan), key = _gsPPplanId(plan), mehr = q => L.filter(y => y.e && y.e.name === q.e.name && +y.d === +q.d).length > 1, x = L.find(q => q.e && q.n > 1 && mehr(q)) || L.find(q => q.e && q.n > 1); if (!mehr(x)) f.push('Prüfling: keine Kultur an zwei Plätzen'); gsPflanzhilfe(x.e.name + '|' + _gsDayKey(x.d)); const el = document.getElementById('gs-pflanzhilfe'); if (!el) return { ok: false, warum: 'öffnet nicht' }; if (!el.innerText.includes(x.titel)) f.push('öffnet nicht bei der gewählten Kultur'); if (!/<svg/.test(el.innerHTML)) f.push('kein Bild');
+        const gl = L.filter(q => q.e && q.e.name === x.e.name && +q.d === +x.d), n = gl.reduce((t, q) => t + q.n, 0); for (let i = 0; i < gl[0].n; i++) document.getElementById('gs-ph-ok').click(); if (Object.keys(_gsPPumgesetzt(key + '#hilfe')).length !== gl[0].n) f.push('nicht jede Reihe gemerkt'); const s = gsPlanSchritte(plan, gsPlanWelt(plan)).find(q => (q.art === 'pflanzen' || q.art === 'folge') && q.wer === x.e.name && _gsDayKey(q.d) === _gsDayKey(x.d)); if (!s) f.push('kein Schritt zu ' + x.e.name); else { if (gl.length > 1 && _gsPPumgesetzt(key + '#schritte')[s.id]) f.push('Schritt zu früh abgehakt'); gl.slice(1).forEach(q => { gsPflanzhilfeZu(L.findIndex(y => y.id === q.id)); for (let i = 0; i < q.n; i++) document.getElementById('gs-ph-ok').click(); }); if (!_gsPPumgesetzt(key + '#schritte')[s.id]) f.push('Schritt nicht abgehakt nach ' + n + ' Reihen'); }
+        { const nr = plan.plants.findIndex(p => p.name === x.e.name), p0 = plan.plants[x.e.nr], id = x.id, x0 = p0.x_m; p0.x_m = x0 + 0.3; const neu = gsPflanzplan(plan).some(q => q.id === id); p0.x_m = x0; if (!x.e.rolle && neu) f.push('nach dem Umstellen gilt der alte Haken weiter'); if (nr < 0) f.push('Prüfling fehlt'); }
+        gsDismissOverlay(el); await new Promise(r => setTimeout(r, 400)); if (document.getElementById('gs-pflanzhilfe')) f.push('schliesst nicht'); gsPflanzhilfe(); const erst = _gsPH.L[_gsPH.i]; if (_gsPH.alle(erst)) f.push('öffnet bei etwas Erledigtem'); // voller Speicher: nichts abhaken, was nicht gespeichert ist
+        const r0 = _gsPH.i + ':' + _gsPH.r; const echt = _gsPPumgesetztSetz; window._gsPPumgesetztSetz = () => false; document.getElementById('gs-ph-ok').click(); window._gsPPumgesetztSetz = echt; if (_gsPH.zu(_gsPH.L[+r0.split(':')[0]], +r0.split(':')[1])) f.push('voller Speicher: trotzdem abgehakt'); gsDismissOverlay(document.getElementById('gs-pflanzhilfe'));
+        return { ok: !f.length, warum: [...new Set(f)].slice(0, 7).join(' · '), info };
+      } finally { const e = document.getElementById('gs-pflanzhilfe'); if (e) e.remove(); _gsPP.plan = alt.p; _gsPP.data = alt.d; if (u0) localStorage.setItem('gs_pp_umgesetzt', u0); }
+    },
+  },
+  {
     name: 'V6 · Überblick aus einem Guss: der Kopf nennt denselben ersten Schritt wie „Als Nächstes", Zahlen stehen mit Komma, kein doppeltes „…", die Pillen führen zu ihrem Abschnitt',
     lauf: async () => {
       const f = [], alt = { p: _gsPP.plan, d: _gsPP.data, s: localStorage.getItem('gs_garden_plan_current') }, M = document.getElementById('modal-planner-pro'), res = document.getElementById('pp-plan-result');
