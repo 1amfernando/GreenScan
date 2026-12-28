@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Living World</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101f19;color:#e8f3e9;font:16px system-ui}main{max-width:850px;margin:auto;padding:20px}h1{font-size:28px;margin:0}p{color:#b9cdbf}canvas{width:100%;aspect-ratio:1.35;background:#243c30;border-radius:24px;touch-action:manipulation}button{background:#345b43;color:white;border:1px solid #74977d;border-radius:12px;padding:14px;font:inherit}button:disabled{opacity:.45}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button[aria-pressed=true]{background:#648d53}#status{min-height:48px}button:focus-visible{outline:3px solid white}
+</style><main><h1>Living World</h1><p>Dein kleines Ökosystem. Entwickle es in deinem Tempo.</p><div id="stats" aria-live="polite"></div><canvas id="world" width="900" height="660" aria-label="Isometrische Gartenwelt"></canvas><div class="bar"><button id="prev">Vorheriges Feld</button><button id="next">Nächstes Feld</button><button id="plant">Pflanzen · 2 Samen</button><button id="water">Giessen</button><button id="harvest">Ernten</button></div><p id="status" role="status"></p></main>
+<script>
+'use strict';
+const KEY='gs.living-world.v1',N=25,DAY=86400000;
+const fresh=()=>({v:1,seeds:12,harvests:0,tiles:Array(N).fill(null),lastDay:Math.floor(Date.now()/DAY)});
+let s=fresh(),selected=12;
+try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&a.v===1&&Number.isSafeInteger(a.seeds)&&a.seeds>=0&&Number.isSafeInteger(a.harvests)&&a.harvests>=0&&Number.isSafeInteger(a.lastDay)&&Array.isArray(a.tiles)&&a.tiles.length===N&&a.tiles.every(t=>t===null||(Number.isFinite(t.planted)&&typeof t.watered==='boolean')))s=a}catch{}
+const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+function daily(){const d=Math.floor(Date.now()/DAY);if(d>s.lastDay){s.seeds+=Math.min(7,d-s.lastDay)*2;s.lastDay=d;save()}}
+function age(t){return Math.max(0,Date.now()-t.planted)}
+function ready(t){return t&&t.watered&&age(t)>=60000}
+function point(i){let x=i%5,y=Math.floor(i/5);return [450+(x-y)*76,160+(x+y)*42]}
+function diamond(x,y,color){g.beginPath();g.moveTo(x,y-40);g.lineTo(x+74,y);g.lineTo(x,y+40);g.lineTo(x-74,y);g.closePath();g.fillStyle=color;g.fill();g.strokeStyle='#223a29';g.stroke()}
+function render(){daily();g.clearRect(0,0,900,660);const sky=g.createLinearGradient(0,0,0,660);sky.addColorStop(0,'#71968b');sky.addColorStop(1,'#1d392e');g.fillStyle=sky;g.fillRect(0,0,900,660);for(let i=0;i<N;i++){const [x,y]=point(i),t=s.tiles[i];diamond(x,y+12,'#394b30');diamond(x,y,i===selected?'#b2bc70':t?'#70553d':(i%2?'#66864d':'#789653'));if(t){let h=18+Math.min(1,age(t)/60000)*35;g.strokeStyle='#204b31';g.lineWidth=5;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-h);g.stroke();g.fillStyle=ready(t)?'#f3d17b':'#8ac66c';for(let k of [-1,1]){g.beginPath();g.ellipse(x+k*12,y-h+9,17,8,k*.55,0,Math.PI*2);g.fill()}g.lineWidth=1}}$('stats').textContent='Samen: '+s.seeds+' · Ernten: '+s.harvests+' · Feld '+(selected+1);const t=s.tiles[selected];$('plant').disabled=!!t||s.seeds<2;$('water').disabled=!t||t.watered;$('harvest').disabled=!ready(t)}
+function action(fn,msg){fn();$('status').textContent=msg+(save()?'':' – Speicher nicht verfügbar.');render()}
+$('plant').onclick=()=>{if(!s.tiles[selected]&&s.seeds>=2)action(()=>{s.seeds-=2;s.tiles[selected]={planted:Date.now(),watered:false}},'Gepflanzt. Giesse deine Pflanze.')};
+$('water').onclick=()=>{const t=s.tiles[selected];if(t&&!t.watered)action(()=>{t.watered=true},'Gegossen. Die Testpflanze reift nach einer Minute.')};
+$('harvest').onclick=()=>{if(ready(s.tiles[selected]))action(()=>{s.tiles[selected]=null;s.seeds+=3;s.harvests++},'Geerntet! Drei neue Samen.')};
+$('prev').onclick=()=>{selected=(selected+24)%25;render()};$('next').onclick=()=>{selected=(selected+1)%25;render()};
+c.addEventListener('pointerup',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*660/r.height;for(let i=24;i>=0;i--){const [a,b]=point(i);if(Math.abs(x-a)/74+Math.abs(y-b)/40<=1){selected=i;render();break}}});
+render();setInterval(()=>{if(!document.hidden)render()},1000);
+</script></html>
