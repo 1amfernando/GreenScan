@@ -1,0 +1,20 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Living World 3D</title><style>body{margin:0;background:#14271f;color:#fff;font:16px system-ui}canvas{display:block;width:100%;height:72vh;touch-action:none}header,footer{padding:12px}button{padding:12px;border-radius:12px;border:0;background:#d6e6c8;color:#183324;font:inherit}</style><header><strong>Living World · 3D Labor</strong><div id="info" role="status">Lade Szene…</div></header><canvas id="view"></canvas><footer><button id="add">Pflanze hinzufügen</button> <button id="reset">Kamera zurücksetzen</button> <a href="index.html" style="color:white">2D-Version</a></footer><script type="module">
+try{
+const T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+const canvas=document.querySelector('#view'),r=new T.WebGLRenderer({canvas,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;
+const scene=new T.Scene();scene.background=new T.Color(0xb9d6ca);scene.fog=new T.Fog(0xb9d6ca,20,50);
+const camera=new T.PerspectiveCamera(45,1,.1,100);let angle=.7,elevation=.65,dist=15;
+function cameraUpdate(){camera.position.set(dist*Math.cos(elevation)*Math.sin(angle),dist*Math.sin(elevation),dist*Math.cos(elevation)*Math.cos(angle));camera.lookAt(0,0,0)}
+scene.add(new T.HemisphereLight(0xffffff,0x4b6541,2));const sun=new T.DirectionalLight(0xffe4bc,3);sun.position.set(5,10,6);sun.castShadow=true;scene.add(sun);
+const mat=c=>new T.MeshStandardMaterial({color:c});const soil=mat(0x72523c),grass=mat(0x668d48),leaf=mat(0x4c913d),stem=mat(0x355b29);
+function mesh(geo,m,x,y,z){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+mesh(new T.BoxGeometry(8,.6,8),grass,0,-.4,0);
+for(let i=0;i<25;i++)mesh(new T.BoxGeometry(1.35,.2,1.35),soil,(i%5-2)*1.5,0,(Math.floor(i/5)-2)*1.5);
+const occupied=new Set();const leafGeo=new T.SphereGeometry(.22,12,8),stemGeo=new T.CylinderGeometry(.035,.055,.65,8);
+function plant(i){if(occupied.has(i))return;occupied.add(i);const x=(i%5-2)*1.5,z=(Math.floor(i/5)-2)*1.5;mesh(stemGeo,stem,x,.43,z);for(let j=0;j<4;j++){const a=j*Math.PI/2;const o=mesh(leafGeo,leaf,x+Math.cos(a)*.18,.65+j*.045,z+Math.sin(a)*.18);o.scale.set(1.4,.35,.8);o.rotation.y=-a;o.rotation.z=.35}document.querySelector('#info').textContent=occupied.size+' / 25 Pflanzen · Ziehen zum Drehen';document.querySelector('#add').disabled=occupied.size===25}
+[2,6,12,18,21].forEach(plant);document.querySelector('#add').onclick=()=>{for(let i=0;i<25;i++)if(!occupied.has(i)){plant(i);break}};
+document.querySelector('#reset').onclick=()=>{angle=.7;elevation=.65;dist=15;cameraUpdate()};
+let drag=null;canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;angle-=(e.clientX-drag[0])*.008;elevation=Math.max(.25,Math.min(1.35,elevation+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];cameraUpdate()};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(8,Math.min(25,dist+e.deltaY*.01));cameraUpdate()},{passive:false});
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();cameraUpdate();r.setAnimationLoop(()=>{if(!document.hidden)r.render(scene,camera)});
+}catch(e){document.querySelector('#info').textContent='3D konnte nicht geladen werden. Bitte die 2D-Version nutzen.';document.querySelector('#add').disabled=true;document.querySelector('#reset').disabled=true}
+</script></html>
