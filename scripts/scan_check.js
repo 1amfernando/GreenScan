@@ -3523,7 +3523,10 @@ const FAELLE = [
         "Vomitan después de la cena", "Ha vomitado después de la sopa",
         "Les enfants gobent des baies de belladone", "Los niños tragan bayas de belladona", "El perro está tragando bayas de tejo", "D Tochter het d Chatz mit Iibe gfuetteret",
         "mon chien mange des baies d'if", "mon chien mange des baies d’if", "mon chien mange, des baies d’if", "mon chien mange de l'if",
-        "mon chien grignote de l’if", "mon chien mâche, de l’if", "mon chien a mangé des baies d’if", "mon chien a avalé de l’if"];
+        "mon chien grignote de l’if", "mon chien mâche, de l’if", "mon chien a mangé des baies d’if", "mon chien a avalé de l’if",
+        "Die Ziegen haben die Eibe weggeputzt", "Das Meerschweinchen hat Oleanderblätter weggeputzt", "Der Kleine hat Tollkirschen vernascht", "Unser Dackel hat eine Herbstzeitlose verputzt",
+        "Die Katze hat die Lilienblätter weggeputzt", "Die Ziegen haben die Eibenhecke weggeputzt", "Ich glaube die Katze hat die Lilien weggeputzt", "Die Kinder haben im Garten Tollkirschen weggeputzt",
+        "Üse Hund het d Eibe wäggputzt"];
       const HARMLOS = [
         "Wir erbrechen nicht, der Bärlauch war fein", "Wir haben Magen-Darm und erbrechen", "Wegen der Grippe erbrechen wir seit dem Morgen", "Mein Kind hat Oleander genommen und umgetopft", "Schnecken erbrechen Schleim, stimmt das?", "Wann erbrechen Katzen Grasbüschel?",
         "Wir übergeben den Garten an die Nachfolger", "Wir übergeben uns die Giesskanne", "Non vomitiamo, il pesto era ottimo", "No vomitamos, la sopa estaba rica",
@@ -3555,7 +3558,10 @@ const FAELLE = [
         "El niño zampó la tarta", "La ardilla roe una nuez", "El conejo roe una zanahoria", "We saw roe deer near the yew",
         "My son photographed the roe deer and the yew",
         "mon chien dort sous l'if", "mon chien dort sous l’if", "comment tailler l'if ?", "l’if perd ses aiguilles",
-        "what if my dog eats yew berries?", "if my dog chews yew, is it dangerous?"];
+        "what if my dog eats yew berries?", "if my dog chews yew, is it dangerous?",
+        "Der Gärtner hat den Efeu weggeputzt", "Wir haben die Eibenhecke weggeputzt", "Mein Mann hat den Oleander weggeputzt", "Der Gärtner hat die Thuja weggeputzt",
+        "Wir haben die Eibe im Garten weggeputzt", "Ich habe die Tollkirsche im Beet weggeputzt", "Wir haben den Riesenbärenklau weggeputzt", "Wir haben das Unkraut weggeputzt, auch den Fingerhut",
+        "Die Kinder haben das Unkraut mit dem Fingerhut weggeputzt", "Der Gärtner hat für die Katze die Lilien weggeputzt", "Mir hei d Eibe wäggputzt"];
       const st = (s) => _gsNotfallStufe(s.toLowerCase()), f = [];
       const stumm = NOTFALL.filter((s) => st(s) === 'keiner'), laut = HARMLOS.filter((s) => st(s) !== 'keiner');
       if (stumm.length) f.push(stumm.length + ' von ' + NOTFALL.length + ' Notfall-Sätzen still: „' + stumm.slice(0, 4).join('" · „') + '"');
