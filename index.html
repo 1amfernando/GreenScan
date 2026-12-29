@@ -28626,7 +28626,7 @@ function _gsGattungInListe(lat) {
   erg.gattung = t0.gattung; erg.nurGattung = !!t0.nurGattung; erg.einWort = !!t0.einWort;
   var g = t0.gattung.toLowerCase(), arten = Object.create(null);
   (typeof DB !== 'undefined' && Array.isArray(DB) ? DB : []).forEach(function (e) {
-    if (!e || e._eigen || e._community || typeof e.lat !== 'string') return;
+    if (!e || e._eigen || e._community || e._mehr || typeof e.lat !== 'string') return;   // _mehr: ungeprüft, „5 Arten, davon 1 giftig“ klänge sonst nach geprüft
     var et = _gsLatTeile(e.lat);
     // G3: „Nasturtium Cardamine amara“ ist kein Artname der Gattung (gemessen 08.12.2026: 29 solche Einträge, keiner giftig)
     if (!et || et.gattung.toLowerCase() !== g || et.artGross) return;
@@ -46368,8 +46368,9 @@ function openDetail(id){
   const _da = function (w) { return w && w !== '–' ? w : ''; };
 
   // ── Warnungen ──
-  var unvBox = _unv ? _gsAkKasten('⚠️', _gsSatzHtml('KI-Einschätzung · nicht fachlich geprüft'),
-    _gsSatzHtml('Diese Angaben stammen aus einer KI-Bestimmung und sind **nicht fachlich verifiziert**.') + ' ' +
+  var unvBox = _unv ? _gsAkKasten('⚠️', sp._mehr ? _gsSatzHtml('Noch nicht geprüft') : _gsSatzHtml('KI-Einschätzung · nicht fachlich geprüft'),
+    (sp._mehr ? _gsSatzHtml('Name und Familie stammen aus der Artendatenbank GBIF. Ob die Art giftig oder essbar ist, hat bei uns noch niemand geprüft.')
+      : _gsSatzHtml('Diese Angaben stammen aus einer KI-Bestimmung und sind **nicht fachlich verifiziert**.')) + ' ' +
     _gsSatzHtml('Verlass dich bei Essbarkeit & Giftigkeit nicht darauf — im Zweifel **nicht verzehren**.') + ' ' + _gsSatzHtml('Bei Pilzen: Pilzkontrolle (VAPKO).'), 'ak-gelb') : '';
   // Eine Korrektur, die niemand sieht, ist keine — und sie muss sagen, WORAUS
   // sie folgt (v32.56: „eine Anzeige, die etwas behauptet, muss sagen, woher
