@@ -3485,6 +3485,86 @@ const FAELLE = [
   },
 
   {
+    // Paket 1: konjugiertes Erbrechen, Schling-Wörter („futtert“, „devoró“), Aufnahme ohne Essen (geraucht, geschnupft). Beide Richtungen.
+    name: 'N1i · Notfall-Erkennung Paket 1: „wir erbrechen“, „futtert Oleander“ und „Engelstrompete geraucht“ sind nicht mehr still — Garten-, Küchen- und Tierfragen mit denselben Wörtern bleiben es',
+    lauf: () => {
+      if (typeof _gsNotfallStufe !== 'function') return { ok: false, warum: '_gsNotfallStufe fehlt' };
+      const NOTFALL = [
+        "Wir erbrechen seit dem Bärlauchpesto", "On vomit tous depuis le pesto à l'ail des ours", "Vomitiamo tutti dopo il pesto di aglio orsino", "Vomitamos todos desde el pesto de ajo de oso",
+        "We are all throwing up since the wild garlic pesto", "Mir chotzed sit em Bärlauchpesto", "Seit dem Pilzrisotto erbrechen wir alle", "Wir alle erbrechen seit dem Abendessen",
+        "Nous vomissons depuis la soupe", "Depuis la salade, on a tous vomi", "Stiamo vomitando dopo la zuppa", "Dopo cena abbiamo vomitato tutti",
+        "Estamos vomitando desde la sopa", "Hemos vomitado después de la ensalada", "Sit em Znacht chotze mir alli", "Nach em Pilzrisotto müend mir erbräche",
+        "Sit em Znacht erbräche mir", "Wir kotzen seit dem Salat", "Wir übergeben uns seit dem Pesto", "Unser Hund futtert Oleander",
+        "Der Kleine hat Efeubeeren runtergewürgt", "Üse Bueb het Tollchirsi gno", "Il cane ha divorato bacche di tasso", "Our dog wolfed down yew berries",
+        "Mi perro devoró bayas de tejo", "Die Katze mampft Maiglöckchen", "Mein Kind hat Tollkirschen hinuntergeschlungen", "Das Baby hat Goldregen runtergewürgt",
+        "Üse Hund het Eibe abeworgget", "Mon chien dévore les baies d'if", "Le petit a englouti des baies de belladone", "Mio figlio ha divorato bacche di belladonna",
+        "Il gatto divora il mughetto", "Our toddler gobbled up foxglove leaves", "My dog is wolfing down oleander", "Mi hijo ha devorado bayas de belladona",
+        "El gato está devorando la adelfa", "Der Hund verschlingt Eibenbeeren", "Engelstrompete geraucht", "She smoked angel's trumpet and is hallucinating",
+        "Mein Sohn hat Stechapfel geraucht", "Er het Ängelstrompete graucht", "Il a fumé du datura", "Mon fils a fumé de la datura",
+        "Ha fumato stramonio", "Mio figlio ha fumato foglie di datura", "Ha fumado estramonio", "Mi hijo se fumó hojas de datura",
+        "Teenagers smoked jimson weed", "Er hat getrocknete Tollkirsche geschnupft", "My friend snorted crushed datura seeds",
+        "Das Meerschweinchen hat Oleanderblätter weggeputzt", "Der Kleine hat Tollkirschen vernascht", "Bilsenkraut gekifft, ihm geht es dreckig", "Dr Hund het Iibe verschlunge",
+        "Je vomis depuis la soupe à l'ail des ours", "La gatta ha trangugiato foglie di mughetto", "Our cat scoffed some foxglove", "El gato engulló hojas de lirio de los valles",
+        "Unser Kaninchen hat Efeu verputzt", "Die Ziegen haben die Eibe weggeputzt", "Das Kind nascht Tollkirschen", "Die Hunde mampfen Eibenbeeren",
+        "Der Hund mampfte Maiglöckchen", "Mein Sohn hat sich Stechapfel reingezogen", "Er zieht sich Engelstrompete rein", "Er hat Stechapfel gekifft",
+        "Mein Kind hat Goldregen verdrückt", "Die Katze hat den Efeu verdrückt", "Üse Hund het Iibe gschlunge", "Dr Bueb het Tollchirsi gmampft",
+        "D Chatz het Oleander gnaschet", "Er het Stechapfel groukt", "Dr Has isch mit Efeu gfuetteret worde", "D Geiss het Oleander gfutteret",
+        "Je vomis après le pesto", "Il vomit depuis la salade", "Ils vomissent depuis le repas", "Elle a vomi après la soupe",
+        "Le chat engloutit du muguet", "Mon chien bouffe des feuilles de laurier-rose", "Mon fils grignote des baies de belladone", "Le chien a grignoté du muguet",
+        "Le bébé gobe des baies d'if", "Ma fille a gobé des baies de belladone", "Vomito dopo la zuppa", "Vomita da quando ha mangiato l'insalata",
+        "Vomitano dopo il pesto", "Ha vomitato dopo cena", "Il cane trangugia bacche di tasso", "Il bambino ha ingurgitato bacche di belladonna",
+        "Il gatto ingurgita foglie di oleandro", "Il coniglio sgranocchia l'oleandro", "Il cane ha rosicchiato l'oleandro", "La capra rosicchia il tasso",
+        "Il gatto ingoia bacche di tasso", "I bambini ingoiano bacche di belladonna", "My dog scoffed yew berries", "The baby gulps down yew berries",
+        "My cat munched on lily of the valley", "Our rabbit is munching oleander leaves", "The puppy nibbles oleander leaves", "My dog chomped on foxglove",
+        "The kid is chomping yew berries", "The puppy gnawed on oleander", "Our goat is gnawing the yew", "He threw up after the soup",
+        "She is throwing up since dinner", "My son has been puking since the salad", "The dog puked after eating the plant", "Mi hijo engulle bayas de belladona",
+        "El perro traga bayas de tejo", "El niño zampó bayas de belladona", "Mi perro se zampa la adelfa", "El gato mordisquea la adelfa",
+        "El conejo está royendo la adelfa", "El perro royó una rama de tejo", "Vomito después de la sopa", "Vomita desde la ensalada",
+        "Vomitan después de la cena", "Ha vomitado después de la sopa",
+        "Les enfants gobent des baies de belladone", "Los niños tragan bayas de belladona", "El perro está tragando bayas de tejo", "D Tochter het d Chatz mit Iibe gfuetteret",
+        "mon chien mange des baies d'if", "mon chien mange des baies d’if", "mon chien mange, des baies d’if", "mon chien mange de l'if",
+        "mon chien grignote de l’if", "mon chien mâche, de l’if", "mon chien a mangé des baies d’if", "mon chien a avalé de l’if"];
+      const HARMLOS = [
+        "Wir erbrechen nicht, der Bärlauch war fein", "Wir haben Magen-Darm und erbrechen", "Wegen der Grippe erbrechen wir seit dem Morgen", "Mein Kind hat Oleander genommen und umgetopft", "Schnecken erbrechen Schleim, stimmt das?", "Wann erbrechen Katzen Grasbüschel?",
+        "Wir übergeben den Garten an die Nachfolger", "Wir übergeben uns die Giesskanne", "Non vomitiamo, il pesto era ottimo", "No vomitamos, la sopa estaba rica",
+        "Der Hund futtert gern", "Unser Hund futtert gern Karotten", "Die Hühner futtern Löwenzahn", "Die Raupen futtern den Buchs",
+        "Die Schnecken futtern den Fingerhut", "Darf mein Hund Oleander futtern?", "Mein Hund futtert nie Oleander", "Unsere Katze futtert nicht an den Lilien",
+        "Wenn mein Hund Oleander futtert, was passiert?", "Tomaten haben wir verschlungen", "Der Kleine verschlingt Bücher", "Mein Sohn verschlingt ein Buch über den Fingerhut",
+        "Die Kinder haben Erdbeeren hinuntergeschlungen", "Der Kleine hat den Spinat runtergewürgt", "Il cane ha divorato la pappa", "Mio figlio divora i libri sui funghi",
+        "Our dog wolfed down his dinner under the yew", "Slugs devour my foxgloves", "My kids gobbled up the strawberries", "Mi perro devoró su comida",
+        "Los caracoles devoran la dedalera", "Mon chien dévore sa gamelle", "Mein Sohn hat den Fingerhut genommen", "Mein Kind hat den Oleander genommen und umgetopft",
+        "Ich habe die Eibe für die Hecke genommen", "Der Bub het d Eibe i d Hand gno", "Meine Tochter hat Bärlauch genommen", "Die Gärtnerin hat Oleander genommen und gepflanzt",
+        "Ich habe geräucherten Lachs", "Rauchen im Garten", "Darf man neben dem Oleander rauchen?", "Ich habe neben der Eibe eine geraucht",
+        "Beim Schneiden der Eibe habe ich eine Zigarette geraucht", "Mein Vater hat Tabak geraucht", "Er hat Salbei geraucht", "Wir haben Forellen geraucht",
+        "Kann man Stechapfel rauchen?", "Früher hat man Bilsenkraut geraucht", "Mein Sohn hat nie Engelstrompete geraucht", "We smoked salmon next to the oleander",
+        "I love smoked paprika", "Il a fumé une cigarette près du laurier-rose", "Ho comprato salmone affumicato", "Nous vomissons pas, la soupe était bonne",
+        "Comment soigner le laurier-rose ?", "Cómo cuidar la adelfa", "J'ai acheté du saumon fumé", "Mi abuelo fumaba en el jardín",
+        "Compramos jamón ahumado", "Nuestro perro come su pienso junto a la adelfa", "Il a fumé du saumon près de l'if", "Smoked trout with foxglove honey",
+        "Wann erbrechen wir?", "Warum erbrechen wir eigentlich", "Er hat einen Joint geraucht", "Mio figlio divora i libri sui funghi",
+        "Ich habe ein Foto von der Tollkirsche genommen", "The dog sniffed the oleander", "Ich habe Schnupfen und der Oleander blüht", "Die Engelstrompete riecht abends",
+        "Wie pflege ich die Engelstrompete?",
+        "Der Gärtner hat die Mauer neben der Eibe verputzt", "Mein Sohn hat das Laub vom Oleander weggeputzt", "Die Kinder haben die Erdbeeren vernascht", "Wir mampfen Popcorn",
+        "Darf mein Hund Oleander mampfen?", "Der Hund hat den Oleander ins Wohnzimmer reingezogen", "Mein Sohn hat sich einen Film reingezogen", "Er hat gekifft",
+        "Mein Mann hat den Kuchen verdrückt", "D Ching hei d Ärdbeeri gmampft", "D Schnägge hei dr Salat verschlunge", "Ich ha d Chatz gfuetteret",
+        "Je vomis ce genre de publicité", "Il volcan vomit de la lave depuis hier", "Il vulcano vomita lava dopo l'eruzione", "Le chat engloutit sa pâtée",
+        "La bouffe du chat est près du muguet", "Mon fils grignote des biscuits", "Il gobe tout ce qu'on lui raconte", "Le limace grignotent ma salade",
+        "Il cane trangugia la pappa", "Il bambino ingurgita il latte", "Il criceto sgranocchia una carota", "Il cane si è ferito la zampa vicino all'oleandro",
+        "Il cane rosicchia il suo osso", "Il bambino ingoia la minestra", "Our dog scoffed his dinner", "Slugs munched my lettuce",
+        "The kids gulped down their juice", "The puppy nibbles his toy", "The dog chomped his bone", "The puppy gnaws his chew toy",
+        "He threw up his hands at the mess near the plants", "The study of these plants has thrown up new questions", "La aspiradora traga las hojas del jardín", "Mi hijo engulle la cena",
+        "El niño zampó la tarta", "La ardilla roe una nuez", "El conejo roe una zanahoria", "We saw roe deer near the yew",
+        "My son photographed the roe deer and the yew",
+        "mon chien dort sous l'if", "mon chien dort sous l’if", "comment tailler l'if ?", "l’if perd ses aiguilles",
+        "what if my dog eats yew berries?", "if my dog chews yew, is it dangerous?"];
+      const st = (s) => _gsNotfallStufe(s.toLowerCase()), f = [];
+      const stumm = NOTFALL.filter((s) => st(s) === 'keiner'), laut = HARMLOS.filter((s) => st(s) !== 'keiner');
+      if (stumm.length) f.push(stumm.length + ' von ' + NOTFALL.length + ' Notfall-Sätzen still: „' + stumm.slice(0, 4).join('" · „') + '"');
+      if (laut.length) f.push(laut.length + ' von ' + HARMLOS.length + ' harmlosen Sätzen laut: „' + laut.slice(0, 4).join('" · „') + '"');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: NOTFALL.length + ' Notfall-Sätze erkannt · ' + HARMLOS.length + ' harmlose still' };
+    },
+  },
+
+  {
     // v33.144 — die Gegenprobe der Koordination zu v33.140: an natürlichen Sätzen kaum Fehlalarme (1 von 599), an gezielt gebauten viele
     // („Ich könnte kotzen, so teuer ist der Dünger geworden"), dazu übersehene Notfälle. Ihre 77 harmlosen und 50 Notfall-Beispiele stehen in
     // der zweiten Hälfte der Sammlung, mit eigenen dazu: dringend_2 bringt die 145, mindestens_ruhig mindestens die ruhige Zeile, hoechstens
