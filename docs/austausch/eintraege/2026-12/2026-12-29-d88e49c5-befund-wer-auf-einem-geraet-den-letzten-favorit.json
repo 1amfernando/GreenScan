@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-29-d88e49c5",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "19:10:56",
+  "von": "sitzung/lokal/dzf",
+  "stand": "v33.173",
+  "titel": "Wer auf einem Gerät den letzten Favoriten entfernt, bekommt ihn vom anderen Gerät zurück",
+  "vorschlag": "Ist der Stand schon einmal abgeglichen (gs_sync_basis_state trägt die Liste), sagt der Vergleich mit der Basis, dass drüben entfernt wurde; der Schutz braucht es nur, wenn es keine Basis gibt.",
+  "beleg": [
+    "Gemessen beim Bau von sync_check H17: ps_favs hatte einen Eintrag, A entfernte ihn, die Cloud trug danach []. B behielt ihn und schickte ihn wieder hinauf. Der Schutz „eine leere Liste aus der Cloud ersetzt keine gefüllte“ (v28.97) hält ein gewolltes Leeren für ein Versehen. Mit zwei Favoriten geht es richtig. Auf main ebenso; dieselbe Stelle gilt für jede Liste im Zustand."
+  ],
+  "stichworte": [
+    "sync",
+    "favoriten",
+    "datenverlust"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "'ps_favs': sd.favs, 'ps_votes': sd.votes,"
+    }
+  ]
+}

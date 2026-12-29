@@ -14,11 +14,28 @@ schrieb zwei Zeilen und stand danach oft doppelt da (Brett 2026-12-25-56e907c6).
   Startseite zählt so viele, wie die Liste zeigt.
 - **„Scan-Verlauf speichern“ aus heisst aus** (eigener Commit): Bis v33.172 ergaben zwei Scans bei „aus“ drei Zeilen, zwei Fotos, zwei Art-Vorschläge und eine gelernte Art in der Cloud. Jetzt nichts davon.
 
-**Bleibt bewusst:** ältere Backups, die Korrektur eines Scans („falsch erkannt“), ein Art-Vorschlag und eine gelernte Art. Und ein zweites Gerät, das den Scan schon kennt, zeigt ihn weiter, bis man ihn dort
+**Nachbesserung am 29.12.2026,** nach einer Gegenlese der Koordination und drei eigenen:
+- **Ein Löschen trifft nur, was eindeutig zu diesem Scan gehört:** Kennung, Nummer der Zeile, ein Foto, das nur er hat, oder der genaue Zeitpunkt. Vorher genügte bei Scans von früher derselbe Name innert 120 Sekunden, und
+  der Scan eines anderen Geräts konnte mitgehen, samt Foto.
+- **Findet die App in der Cloud nichts Eindeutiges, sagt sie es:** „Hier gelöscht. In der Cloud habe ich keinen passenden Scan gefunden.“ Die Rückfrage verspricht bei einem solchen Scan auch nicht mehr.
+- **Eine unmögliche Zeitangabe** aus einem alten Backup hält das Löschen nicht mehr auf.
+- **Geht mit dem Scan die gelernte Art, geht auch ihr Favorit.** Steht die Art aus einem anderen Scan weiter in der Liste, bleibt das Herz bei ihr.
+- **Ein Scan, der gerade hochgeladen wird, während das Löschen fragt,** bleibt nicht mehr in der Cloud zurück.
+- **„Alle löschen“ meint, was beim Tippen da war.** Was währenddessen gescannt wird, bleibt, hier und in der Cloud.
+- **Stehen zwei Karten desselben Scans da, behält die andere ihren Platz in der Cloud und das Foto,** wenn man eine löscht. Wer auch sie löscht, löscht alles. Kannte die Karte, die bleibt, ihre Zeile bis
+  dahin nicht, bekommt sie jetzt die der Kopie; vorher wäre der Scan nach dem nächsten Anmelden ganz weg gewesen.
+- **Eine gelernte Art geht auf beiden Geräten,** auch wenn die Liste damit leer wird. Vorher schickte das zweite Gerät sie zurück.
+- **Ein Foto liegt nur einmal in der Cloud,** auch wenn man direkt nach einem Funkloch auf „Galerie synchronisieren“ tippt; liegen von früher zwei, gehen beide.
+- **Ein Art-Vorschlag trägt keinen Standort mehr.** Niemand las ihn, und die Person kann ihren Vorschlag nicht löschen.
+- **Seltene Lagen:** eine Uhr, die vorging; ein Hochladen, das länger dauert als die App offen ist; ein Scan, den man aus dem Backup zurückholt, während sein Löschauftrag noch wartet.
+- **Legt der Abgleich zwei Karten desselben Scans zusammen, geht nichts verloren:** Eine Berichtigung und beide Notizen kommen mit, und der Verlauf zeigt, wann gescannt wurde, nicht wann hochgeladen.
+
+**Bleibt bewusst:** ein Doppel von früher, das die App nicht eindeutig zuordnen kann, vor allem ohne Empfang gemachte Scans (zwei Karten, jede einzeln löschbar, wie bis v33.172), ältere Backups, die Korrektur eines Scans („falsch erkannt“), ein Art-Vorschlag und der Steckbrief, den die App zu einer neuen Art anlegte. Und ein zweites Gerät, das den Scan schon kennt, zeigt ihn weiter, bis man ihn dort
 löscht. Ob er dort von selbst geht, entscheidet Fernando; gebaut und geprüft liegt es bereit.
 
-**Geprüft:** neun Fälle gegen eine nachgebaute Cloud, die sich Zeilen und Fotos merkt; die Abfragen dazu gegen den echten Server, nur lesend und mit einer erfundenen Person. 102 Gegenproben, jede einzeln rot.
+**Geprüft:** einundzwanzig Fälle gegen eine nachgebaute Cloud, die sich Zeilen und Fotos merkt, einer mit zwei Geräten am Abgleich, dazu Zufallsläufe über gut 35'000 erfundene Verläufe mit zwei Geräten; die Abfragen dazu gegen den echten Server, nur lesend und mit einer erfundenen Person. 102 Gegenproben zur ersten Fassung
+und 102 zur Nachbesserung, jede einzeln rot.
 Zwei Gegenlesen fanden vorher zehn Punkte; neun trafen zu und sind behoben.
 
-**Offen:** brett:2026-12-25-17b5121e, brett:2026-12-25-9eeda49a, brett:2026-12-25-a7f15c04
+**Offen:** brett:2026-12-25-17b5121e, brett:2026-12-25-9eeda49a, brett:2026-12-25-a7f15c04, brett:2026-12-29-b4f13c70, brett:2026-12-29-e561f282, brett:2026-12-29-d88e49c5, brett:2026-12-29-fe9b4d3a
 **Nicht geprüft:** das Löschen eines Fotos am echten Speicher, und wie lange ein Zwischenspeicher ein gelöschtes Foto noch ausliefert.

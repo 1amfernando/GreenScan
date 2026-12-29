@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-29-b4f13c70",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "19:10:49",
+  "von": "sitzung/lokal/dzf",
+  "stand": "v33.173",
+  "titel": "Notiz und „Falsch erkannt“ im Scan-Verlauf gehen über die Stelle in der Liste: Kommt ein Scan dazu, trifft es den Nachbarn",
+  "vorschlag": "Wie beim Löschen seit v33.173: Der Knopf gibt neben der Stelle die Kennung des Scans mit (_gsScanKennung), und der Schreiber sucht über sie.",
+  "beleg": [
+    "Gefahren gegen eine nachgebaute Cloud, v33.172 und v33.173 gleich: Einzelansicht von Scan 1 offen, ein Abgleich legt einen neueren Scan davor, Notiz speichern — sie steht am neuen Scan. gsScanHistorySaveNote(idx) und gsScanHistoryReportWrong(idx) lesen getScanHistory()[idx]."
+  ],
+  "stichworte": [
+    "scanner",
+    "verlauf",
+    "datenverlust"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "window.gsScanHistorySaveNote = function(idx) {"
+    }
+  ]
+}
