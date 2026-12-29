@@ -776,4 +776,6 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Regel: wer Platzhalter an einem Text erkennt, zaehlt danach, was sonst noch leer und ohne diesen Text ist.
 - **29.12.2026** Wer eine Warnung wegnimmt, zaehlt auf, was harmlos ist, nie, was gefaehrlich ist. „Kübel“ und „Dübel“ enthalten „übel“ und brachten die 145: Mit 110 Warnwoertern verstummten 360 von 14'622
   Notfallsaetzen, mit einer Liste bekannter Woerter keiner. Und die Reparatur baute die Teilwort-Falle selbst wieder ein („strampelt“ enthaelt „Ampel“) und kannte als Mensch nur „er“ und „sie“, nicht „Jemand“.
-  Regel: ganze Woerter vergleichen, Unbekanntes bleibt laut, und jedes bekannte Wort einmal in einen Satz ueber einen Menschen setzen (`_gsNotfallKuebel`, `scan_check` N1i).
+  Regel: ganze Woerter vergleichen, Unbekanntes bleibt laut, und jedes bekannte Wort einmal in einen Satz ueber einen Menschen setzen (`_gsNotfallKuebel`, `scan_check` N1k).
+- **29.12.2026** „Jedes Wort bekannt“ galt nur fuer das, was der Zerleger als Wort sah: „Kübelpflanze 🤮“, „мой сын Kübelpflanze“ und „Kübelpflanze 145“ waren still. Und lauter bekannte Woerter sind noch
+  keine Pflegefrage („Hat Blüten. Kübelpflanze“). Regel: auch pruefen, was der Zerleger wegwirft, und verlangen, dass der Text das Harmlose SAGT; „nichts Auffaelliges gefunden“ genuegt nie.

@@ -3880,7 +3880,8 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > **Wer eine Warnung wegnimmt, zählt auf, was harmlos ist, nie, was gefährlich ist** (29.12.2026, Fernandos Ja, Brett bab22739). „Welche Kübelpflanze passt auf
 > den Balkon?“ brachte zuerst die 145, denn in „Kübel“ und „Dübel“ steckt „übel“. Der einfache Weg, den Kübel als „Topf“ zu lesen, hätte 14'622 gesammelte
 > Notfallsätze stumm gemacht („Er hängt am Kübel, Heidelbeeren“): Sie warnten nur wegen dieses Teilworts. `_gsNotfallKuebel` liest den Kübel darum nur dann als
-> Topf, wenn jedes Wort im Text bekannt ist und jeder Teilsatz von der Pflanze handelt, eine Frage oder ein Gruss ist. Fünf Lehren, vier davon je eine verworfene Fassung:
+> Topf, wenn jedes Wort im Text bekannt ist UND der Text nach der Pflanze fragt, sagt, was ihr fehlt, oder nur aus Stichwörtern besteht. Sieben Lehren, fast jede aus einer
+> verworfenen Fassung:
 > 1. **Eine Liste der Warnwörter wird nie fertig.** Mit 110 Wörtern waren 360 der 14'622 Sätze still. Was die Regel nicht kennt, bleibt laut: dieselbe Lehre wie
 >    beim `style`-Filter (v33.54).
 > 2. **Ein harmloses Wort gibt nur sich selbst frei, nicht den Teilsatz.** „Leo futtert gelbe Blätter der Kübelpflanze“ war still, weil „gelbe Blätter“ nach Pflege klingt
@@ -3891,10 +3892,19 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 >    einem solchen Subjekt, oder ganz ohne, zählt jetzt nur eine kurze Wortliste (`mensch`, `kurz`).
 > 5. **Gefunden hat das kein grüner Prüfstand,** sondern zweimal das Ausbauen jedes einzelnen Teils und zuletzt eine Frage an die Regel selbst: jedes Wort, das sie kennt,
 >    in zehn Sätze über einen Menschen setzen und die stillen lesen.
+> 6. **„Jedes Wort bekannt“ gilt nur für das, was der Zerleger als Wort sieht.** Vor dem Merge griff die Koordination den fertigen Stand an: 140 von 148 Sätzen waren leiser als auf
+>    `main`. „Kübelpflanze 🤮“ und „мой сын Kübelpflanze“ hatten kein unbekanntes Wort, weil das Muster Bildzeichen und fremde Schrift übersprang; „145“, „15kg“ und „Jahre“ standen als
+>    bekannt in der Liste. Wer prüft, ob alles bekannt ist, prüft auch das, was der Zerleger wegwirft.
+> 7. **Lauter bekannte Wörter sind noch keine Pflegefrage.** „Mein Kleiner hat Blätter vom Oleander im Kübel“ las sich wie „ein kleiner Kübel“, „Hat Blüten. Kübelpflanze“ enthielt nichts
+>    Verdächtiges, und ein „blüht“ beruhigte „Hilfe!“ drei Sätze davor. Sechs Fassungen lang kam für jede Lücke eine Ausnahme dazu, und jedes Mal fanden neue Gegensätze die nächste.
+>    Geschlossen hat es die Umkehrung: Der Text muss SAGEN, dass es um die Pflanze geht. „Nichts Auffälliges gefunden“ genügt nie.
 >
-> Stand: von rund 34'400 Notfallsätzen in zehn Netzen verstummt keiner; von 84 typischen Fragen sind 78 ruhig, von den 959 eigenen und fremden Fallen gut die Hälfte. Der Rest
-> warnt weiter wie bisher. `scan_check` N1i hält 768 laute und 258 stille Sätze fest (`kuebel_notfall`, `kuebel_harmlos`) und nimmt jeden Teil der Regel einmal weg. Wer ein
-> Wort ergänzt, schreibt zuerst den Notfall, in dem es vorkommt.
+> Stand, gemessen gegen `main`: Von rund 60'000 Notfallsätzen (Netze, Angriffe, blind geschriebene) sind 16 leiser, jeder einzeln gelesen und harmlos („Erde im Pflanzenkübel“, „Ich brauche
+> Hilfe beim Giessen der Kübelpflanze“). Von 84 typischen Fragen zur Pflanze sind 81 ruhig, von 964 absichtlich schwierigen harmlosen Sätzen 501; der Rest warnt weiter wie bisher.
+> `scan_check` N1k hält 1'123 laute und 465 stille Sätze fest (`kuebel_notfall`, `kuebel_luecken`, `kuebel_harmlos`) und nimmt jeden Teil der Regel einmal weg. 1'115 der lauten waren
+> auf `main` nur zufällig laut, über das Teilwort „übel“: Derselbe Satz mit „Topf“ bringt keine Nummer (Brett ab250df8). Wer ein Wort ergänzt, schreibt zuerst den Notfall, in dem es
+> vorkommt: „bringen“ machte „Soll ich sie bringen? Kübelpflanze“ still, „Kübel für“ die Frage „Kübel für die Kleine. Welche Pflanze ist das?“. Und jedes offene Stück hinter einem
+> Suchwort (`[^.!?]*`) bekommt eine Länge: Der erste Wurf rechnete an 400'000 Zeichen „was mache ich im …“ elf Sekunden, jetzt sind es 77 ms.
 >
 > **Ein Vorgabewert, den niemand geprüft hat, sieht aus wie eine Messung** (v33.142). 1'383 von 4'570 Einträgen stammen aus
 > einer Buch-Einlese, alle mit `tox: 0`, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. v31.90 hatte sie als `_unverified` markiert
