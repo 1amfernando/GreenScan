@@ -1,11 +1,11 @@
 {
  "stand": "2026-12-29",
  "zweck": "Giftpilze aus mushroom_register, die in data/plants.v1.js fehlen. Vorschlag für das Januar-Datenpaket, NICHT eingespielt.",
- "gemessen": "Auf ed6f8410 in Chromium mit den sechs Einträgen zur Laufzeit: 4570→4576 Einträge, 3369→3375 Arten, 0 von 4570 bestehenden Einträgen mit anderer Anzeige; gsMatchScanToDb findet alle sechs. Wer einspielt, misst neu.",
+ "gemessen": "Auf ed6f8410 in Chromium mit den 23 Einträgen zur Laufzeit: 4570→4593 Einträge, 3369→3392 Arten, 0 von 4570 bestehenden Einträgen mit anderer Anzeige; gsMatchScanToDb findet alle 23. Wer einspielt, misst neu.",
  "beim_einspielen": [
   "Artenzahl an allen Stellen in einer Messung nachziehen (auch manifest.json: braucht Fernandos Ja)",
   "?v= und Prüfsumme der Artenliste erhöhen (index.html, sw.js, apk_check, offline_check, robust_check)",
-  "Ids F316–F321 vorher auf Kollision prüfen"
+  "Ids F316–F338 vorher auf Kollision prüfen"
  ],
  "bereit": [
   {
@@ -35,6 +35,11 @@
    "register": "toedlich",
    "belege": [
     {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Conocybe filaris, Syn. Pholiotina rugosa: Amatoxin-Syndrom; verdächtig, ein Fallbericht nur aus Amerika, in deutschem Material kein Amanitin nachgewiesen"
+    },
+    {
      "name": "Mykoweb · Pholiotina rugosa",
      "url": "https://mykoweb.com/CAF/species/Pholiotina_rugosa.html",
      "sagt": "Suchergebnis, Seite nicht selbst gelesen: Conocybe filaris, Pholiotina filaris und Conocybe rugosa als Synonyme; Amatoxine"
@@ -44,7 +49,8 @@
      "url": "https://doi.org/10.1017/s0953756203008190",
      "sagt": "Amatoxine in Conocybe filaris (dort als bekannt genannt)"
     }
-   ]
+   ],
+   "hinweis": "Stufe 5 aus Vorsicht und nach dem Register. DGfM zählt beide Namen als EINE Art: wer sie zusammen zählen will, trägt das Paar in GS_LAT_SYNONYM ein."
   },
   {
    "eintrag": {
@@ -73,11 +79,17 @@
    "register": "toedlich",
    "belege": [
     {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Conocybe filaris, Syn. Pholiotina rugosa: Amatoxin-Syndrom; verdächtig, ein Fallbericht nur aus Amerika, in deutschem Material kein Amanitin nachgewiesen"
+    },
+    {
      "name": "PubMed 14531619",
      "url": "https://doi.org/10.1017/s0953756203008190",
      "sagt": "Amatoxine in Conocybe filaris (dort als bekannt genannt)"
     }
-   ]
+   ],
+   "hinweis": "Stufe 5 aus Vorsicht und nach dem Register. DGfM zählt beide Namen als EINE Art: wer sie zusammen zählen will, trägt das Paar in GS_LAT_SYNONYM ein."
   },
   {
    "eintrag": {
@@ -105,6 +117,11 @@
    },
    "register": "toedlich",
    "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Orellanus-Syndrom; enthält vermutlich unbekannte nierentoxische Substanzen"
+    },
     {
      "name": "PubMed 6219459 · Schweiz Med Wochenschr 1983;113:151-3",
      "url": "https://pubmed.ncbi.nlm.nih.gov/6219459/",
@@ -139,6 +156,16 @@
    "register": "toedlich",
    "belege": [
     {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Lepiota brunneoincarnata, Syn. L. helveola: Amatoxin-Syndrom"
+    },
+    {
+     "name": "VAPKO · Giftpilzliste, Version 10.01.2024",
+     "url": "https://www.vapko.ch/phocadownload/public/TOUS/Giftpilzliste-Listedeschampignonstoxiques-plusmortels-2022.pdf",
+     "sagt": "Lepiota spp. ohne Macrolepiota: als tödlich markiert"
+    },
+    {
      "name": "PubMed 8301042",
      "url": "https://doi.org/10.1016/s0168-8278(05)80175-8",
      "sagt": "Sieben Fälle; in der Gesamtgruppe mit L. brunneoincarnata drei fulminante Hepatitiden, zwei Todesfälle"
@@ -153,7 +180,8 @@
      "url": "https://doi.org/10.1007/BF01296492",
      "sagt": "enthält Amatoxine"
     }
-   ]
+   ],
+   "hinweis": "DGfM führt den Namen als Synonym von Lepiota brunneoincarnata (F100, Stufe 5); gleiche Gefahr, Zusammenzählen über GS_LAT_SYNONYM möglich."
   },
   {
    "eintrag": {
@@ -181,6 +209,11 @@
    },
    "register": "giftig",
    "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Nierentoxisches Amaniten-Syndrom (Proxima-Syndrom), Mittelmeerraum"
+    },
     {
      "name": "PubMed 9551448",
      "url": "https://pubmed.ncbi.nlm.nih.gov/9551448/",
@@ -230,6 +263,577 @@
      "sagt": "giftiger Pilz, Toxin Ustalsäure"
     }
    ]
+  },
+  {
+   "eintrag": {
+    "id": "F322",
+    "name": "Perlhuhn-Egerling",
+    "lat": "Agaricus moelleri",
+    "fam": "Agaricaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Nov",
+    "habitat": "Laubwald, Nadelwald, Mischwald, Parks, auf kalkreichen, sandigen Böden, Waldränder",
+    "alt": "",
+    "color": "",
+    "desc": "Champignon aus der Verwandtschaft des Karbol-Champignons.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Essbare Champignons",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Gastrointestinales Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F323",
+    "name": "Igel-Wulstling",
+    "lat": "Amanita echinocephala",
+    "fam": "Amanitaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 4,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Okt",
+    "habitat": "Laubwald, Mischwald, kalkhaltige Böden, wärmeliebend, lichte Wälder",
+    "alt": "",
+    "color": "",
+    "desc": "Heller Wulstling auf Kalk. Schädigt die Nieren.",
+    "uses": "Keine. STARK GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ STARK GIFTIG! Magen-Darm-Beschwerden, danach mögliche Nierenschäden. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Andere weisse Wulstlinge, weisse Knollenblätterpilze (TÖDLICH)",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Nierentoxisches Amaniten-Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F324",
+    "name": "Narzissengelber Wulstling",
+    "lat": "Amanita gemmata",
+    "fam": "Amanitaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 4,
+    "medicinal": false,
+    "protected": false,
+    "season": "Mai–Nov",
+    "habitat": "Nadelwald, Mischwald, Laubwald (Buche), an Wegrändern, saure Böden, sandige Böden",
+    "alt": "",
+    "color": "",
+    "desc": "Gelblicher Wulstling mit ähnlicher Giftwirkung wie der Pantherpilz.",
+    "uses": "Keine. STARK GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ STARK GIFTIG! Übelkeit, Erbrechen, Verwirrtheit und Halluzinationen. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Gelber Knollenblätterpilz, Pantherpilz",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Pantherina-Syndrom, Bemerkung: verdächtig"
+    },
+    {
+     "name": "VAPKO · Giftpilzliste, Version 10.01.2024",
+     "url": "https://www.vapko.ch/phocadownload/public/TOUS/Giftpilzliste-Listedeschampignonstoxiques-plusmortels-2022.pdf",
+     "sagt": "auf der Giftpilzliste genannt"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F325",
+    "name": "Keulenfüssiger Trichterling",
+    "lat": "Ampulloclitocybe clavipes",
+    "fam": "Hygrophoraceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Aug–Nov",
+    "habitat": "Nadelwald, Laubwald, Mischwald, unter Fichten und Buchen",
+    "alt": "",
+    "color": "",
+    "desc": "Trichterling mit keuliger Stielbasis. Verträgt sich nicht mit Alkohol.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG MIT ALKOHOL! Hitzegefühl, Gesichtsrötung, Herzrasen und Übelkeit, auch wenn der Alkohol erst Tage später getrunken wird. Bei Verdacht 145 anrufen.",
+    "lookalike": "Nebelkappe und andere Trichterlinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Acetaldehyd-Syndrom, Bemerkung: ohne Alkohol ungiftig"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F326",
+    "name": "Gift-Safranschirmling",
+    "lat": "Chlorophyllum brunneum",
+    "fam": "Agaricaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Nov",
+    "habitat": "Komposthaufen, Gärten, Beete, nährstoffreiche/gestörte Böden, Parks",
+    "alt": "",
+    "color": "",
+    "desc": "Schirmling auf Kompost und in Gärten, dem Safranschirmling sehr ähnlich.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Safranschirmling, Parasol",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Gastrointestinales Syndrom"
+    },
+    {
+     "name": "VAPKO · Giftpilzliste, Version 10.01.2024",
+     "url": "https://www.vapko.ch/phocadownload/public/TOUS/Giftpilzliste-Listedeschampignonstoxiques-plusmortels-2022.pdf",
+     "sagt": "auf der Giftpilzliste genannt"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F327",
+    "name": "Langstieliger Duft-Trichterling",
+    "lat": "Clitocybe fragrans",
+    "fam": "Tricholomataceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 4,
+    "medicinal": false,
+    "protected": false,
+    "season": "Aug–Nov",
+    "habitat": "Laubwald, Nadelwald, Mischwald, Wiesen, Streu, Moos",
+    "alt": "",
+    "color": "",
+    "desc": "Kleiner heller Trichterling mit Anisgeruch. Enthält Muskarin.",
+    "uses": "Keine. STARK GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ STARK GIFTIG! Muskarin: starkes Schwitzen, Speichelfluss, enge Pupillen, Bauchkrämpfe, oft schon nach 15 bis 30 Minuten. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Andere kleine helle Trichterlinge. Kleine weisse Trichterlinge nie sammeln.",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Muskarin-Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F328",
+    "name": "Spechttintling",
+    "lat": "Coprinopsis picacea",
+    "fam": "Psathyrellaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Aug–Nov",
+    "habitat": "Laubwald, Buchenwald, kalkreiche Böden",
+    "alt": "",
+    "color": "",
+    "desc": "Tintling mit hellen Flecken auf dunklem Hut, vor allem im Buchenwald.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG MIT ALKOHOL! Hitzegefühl, Gesichtsrötung, Herzrasen und Übelkeit, auch wenn der Alkohol erst Tage später getrunken wird. Bei Verdacht 145 anrufen.",
+    "lookalike": "Schopftintling",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Acetaldehyd-Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F329",
+    "name": "Grosser Rettich-Fälbling",
+    "lat": "Hebeloma sinapizans",
+    "fam": "Hymenogastraceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Aug–Okt",
+    "habitat": "Laubwald (v.a. Buchenwald), Buchen-Mischwald, Bergwald (Buchen-Tannen-Wald), kalkreiche Böden",
+    "alt": "",
+    "color": "",
+    "desc": "Fälbling mit Rettichgeruch, vor allem im Buchenwald.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Andere Fälblinge, Ritterlinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Gattung Hebeloma (Fälblinge) insgesamt: Gastrointestinales Syndrom; die Art selbst ist nicht genannt"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F330",
+    "name": "Kegeliger Saftling",
+    "lat": "Hygrocybe conica",
+    "fam": "Hygrophoraceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Aug–Nov",
+    "habitat": "Magerwiese, Weide, Heide, ungedüngtes Grünland",
+    "alt": "",
+    "color": "",
+    "desc": "Saftling magerer Wiesen, der beim Altern schwarz wird.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Andere Saftlinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Gastrointestinales Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F331",
+    "name": "Bruchreizker",
+    "lat": "Lactarius helvus",
+    "fam": "Russulaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Okt",
+    "habitat": "feuchter Nadelwald, Moorrand, Sphagnum-Moor, saure, feuchte Böden, bei Kiefer und Fichte",
+    "alt": "",
+    "color": "",
+    "desc": "Milchling feuchter Nadelwälder und Moore mit Geruch nach Maggi oder Liebstöckel.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Kochen macht ihn nicht ungiftig. Bei Verdacht 145 anrufen.",
+    "lookalike": "Andere Milchlinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Gastrointestinales Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F332",
+    "name": "Breitblättriger Rübling",
+    "lat": "Megacollybia platyphylla",
+    "fam": "Marasmiaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Mai–Okt",
+    "habitat": "Laubwald, Nadelwald, Totholz, vergrabenes Holz, Buchenstümpfe, Rhizomorphen am Holz",
+    "alt": "",
+    "color": "",
+    "desc": "Rübling mit breiten Lamellen und weissen Strängen an der Stielbasis, auf Totholz.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Rehbrauner Dachpilz",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Gastrointestinales Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F333",
+    "name": "Dunkelrandiger Düngerling",
+    "lat": "Panaeolus cinctulus",
+    "fam": "Psathyrellaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 4,
+    "medicinal": false,
+    "protected": false,
+    "season": "Mai–Okt",
+    "habitat": "gedüngte Wiesen, Gärten, Parks, Komposthaufen, auf Mist/Dung (v.a. Pferdemist)",
+    "alt": "",
+    "color": "",
+    "desc": "Kleiner Pilz auf gedüngten Wiesen, Kompost und Mist. Wirkt auf das Bewusstsein.",
+    "uses": "Keine. STARK GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ STARK GIFTIG! Psilocybin: Halluzinationen, Verwirrtheit, Angst und Herzrasen. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Andere kleine braune Pilze auf Wiesen",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Psilocybin-Syndrom, psilocybinhaltig"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F334",
+    "name": "Buchen-Speitäubling",
+    "lat": "Russula nobilis",
+    "fam": "Russulaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Okt",
+    "habitat": "Laubwald, Buchenwald, saure bis mässig saure Böden, Sand- und Lehmböden, auch Kalkböden",
+    "alt": "",
+    "color": "",
+    "desc": "Roter, scharf schmeckender Täubling im Buchenwald.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Essbare rote Täublinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "als Russula mairei (Buchenspeitäubling): Gastrointestinales Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F335",
+    "name": "Stachelbeer-Täubling",
+    "lat": "Russula queletii",
+    "fam": "Russulaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Okt",
+    "habitat": "Nadelwald, Fichtenwald, Tannenwald, saure bis kalkhaltige Böden",
+    "alt": "",
+    "color": "",
+    "desc": "Sehr scharf schmeckender Täubling im Nadelwald.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Andere rote und violette Täublinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Russula spp., scharfe und bittere Arten: Gastrointestinales Syndrom; die Art selbst ist nicht genannt"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F336",
+    "name": "Zitronenblättriger Täubling",
+    "lat": "Russula sardonia",
+    "fam": "Russulaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Nov",
+    "habitat": "Nadelwald, Kiefernwald, saure Sandböden, Weissmoos-Kiefernwälder, magere Böden",
+    "alt": "",
+    "color": "",
+    "desc": "Scharf schmeckender Täubling im Kiefernwald.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Andere rote und violette Täublinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Russula spp., scharfe und bittere Arten: Gastrointestinales Syndrom; die Art selbst ist nicht genannt"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F337",
+    "name": "Dünnschaliger Kartoffelbovist",
+    "lat": "Scleroderma verrucosum",
+    "fam": "Sclerodermataceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Okt",
+    "habitat": "Laubwald, Nadelwald, Heiden, Parks, Wegränder, sandige, nährstoffreichere Böden, an grasigen Stellen unter Bäumen",
+    "alt": "",
+    "color": "",
+    "desc": "Knolliger Bauchpilz an Wegrändern und in Parks.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen, Bauchschmerzen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Essbare Stäublinge und Boviste, Trüffel",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Scleroderma-Syndrom"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F338",
+    "name": "Böhmische Verpel",
+    "lat": "Verpa bohemica",
+    "fam": "Morchellaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Mär–Mai",
+    "habitat": "Auwald, Mischwald, Rindenmulch, kalkreich, humusreich",
+    "alt": "",
+    "color": "",
+    "desc": "Morchelähnlicher Pilz im Frühling, vor allem in Auwäldern.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Magen-Darm-Beschwerden, Schwindel und Störungen der Koordination. Bei Verdacht 145 anrufen.",
+    "lookalike": "Käppchen-Morchel und andere Morcheln",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "DGfM · Liste der Giftpilze nach Taxa, Stand 01.05.2026",
+     "url": "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+     "sagt": "Neurologisches Morchella-Syndrom"
+    }
+   ]
   }
  ],
  "nicht_aufnehmen": [
@@ -239,7 +843,7 @@
   },
   {
    "lat": "Hypholoma lateritium",
-   "grund": "schon da: Hypholoma sublateritium (F266) – dort aber edible:true und Stufe 1, das Register sagt giftig (Brett a24a)"
+   "grund": "schon da: Hypholoma sublateritium (F266) – dort edible:true und Stufe 1, das Register sagt giftig; DGfM und VAPKO nennen die Art nicht (Brett a24a)"
   },
   {
    "lat": "Clitocybe rivulosa",
@@ -252,43 +856,8 @@
  ],
  "offen_zweite_quelle": [
   {
-   "lat": "Agaricus moelleri",
-   "name_de": "Perlhuhn-Champignon (Perlhuhn-Egerling, Perlhuhn-Giftchampignon)",
-   "register": "giftig"
-  },
-  {
-   "lat": "Amanita echinocephala",
-   "name_de": "Igel-Wulstling (Spitzkegeliger Wulstling)",
-   "register": "giftig"
-  },
-  {
    "lat": "Amanita franchetii",
    "name_de": "Gelbflockiger Wulstling (Rauer Wulstling)",
-   "register": "giftig"
-  },
-  {
-   "lat": "Amanita gemmata",
-   "name_de": "Narzissengelber Wulstling (Narzissengelber Knollenblätterpilz)",
-   "register": "giftig"
-  },
-  {
-   "lat": "Ampulloclitocybe clavipes",
-   "name_de": "Keulenfüssiger Trichterling",
-   "register": "giftig"
-  },
-  {
-   "lat": "Chlorophyllum brunneum",
-   "name_de": "Gift-Safranschirmling (Gerandetknolliger Safranschirmling)",
-   "register": "giftig"
-  },
-  {
-   "lat": "Clitocybe fragrans",
-   "name_de": "Langstieliger Duft-Trichterling",
-   "register": "giftig"
-  },
-  {
-   "lat": "Coprinopsis picacea",
-   "name_de": "Spechttintling",
    "register": "giftig"
   },
   {
@@ -297,18 +866,8 @@
    "register": "giftig"
   },
   {
-   "lat": "Hebeloma sinapizans",
-   "name_de": "Rettich-Fälbling (Flockigstieliger Rettich-Fälbling, Grosser Rettich-Fälbling)",
-   "register": "giftig"
-  },
-  {
    "lat": "Helvella crispa",
    "name_de": "Herbstlorchel (Krause Lorchel)",
-   "register": "giftig"
-  },
-  {
-   "lat": "Hygrocybe conica",
-   "name_de": "Kegeliger Saftling (Schwärzender Saftling)",
    "register": "giftig"
   },
   {
@@ -317,23 +876,8 @@
    "register": "giftig"
   },
   {
-   "lat": "Lactarius helvus",
-   "name_de": "Bruchreizker (Maggipilz, Filziger Milchling, Liebstöckel-Milchling)",
-   "register": "giftig"
-  },
-  {
-   "lat": "Megacollybia platyphylla",
-   "name_de": "Breitblättriger Rübling",
-   "register": "giftig"
-  },
-  {
    "lat": "Panaeolina foenisecii",
    "name_de": "Heudüngerling",
-   "register": "giftig"
-  },
-  {
-   "lat": "Panaeolus cinctulus",
-   "name_de": "Dunkelrandiger Düngerling",
    "register": "giftig"
   },
   {
@@ -342,35 +886,11 @@
    "register": "giftig"
   },
   {
-   "lat": "Russula nobilis",
-   "name_de": "Buchen-Speitäubling",
-   "register": "giftig"
-  },
-  {
-   "lat": "Russula queletii",
-   "name_de": "Stachelbeer-Täubling",
-   "register": "giftig"
-  },
-  {
-   "lat": "Russula sardonia",
-   "name_de": "Zitronenblättriger Täubling (Tränentäubling, Säufernase)",
-   "register": "giftig"
-  },
-  {
-   "lat": "Scleroderma verrucosum",
-   "name_de": "Dünnschaliger Kartoffelbovist (Braunwarziger Kartoffelbovist, Braunwarziger Hartbovist)",
-   "register": "giftig"
-  },
-  {
    "lat": "Tricholoma scalpturatum",
    "name_de": "Gilbender Erdritterling",
    "register": "giftig"
-  },
-  {
-   "lat": "Verpa bohemica",
-   "name_de": "Käppchenmorchel (Böhmische Verpel)",
-   "register": "giftig"
   }
  ],
- "offen_grund": "Zweite Quelle fehlt. Vorgesehen: DGfM „Giftpilze nach Taxa“ (06/2026) und VAPKO-Giftpilzliste 2022; beide Hosts sind aus dieser Umgebung gesperrt."
+ "offen_grund": "Am 29.12.2026 in beiden Fachlisten gesucht: DGfM und VAPKO nennen diese Arten nicht. Bis zu einem weiteren Beleg nicht einspielen. Cortinarius traganus steht bei der Giftzentrale Bonn nur als Doppelgänger, ohne Angabe zur Wirkung.",
+ "stufen": "Nach dem Syndrom, wie verwandte Arten in der App: Muskarin, Pantherina, Nieren, Psilocybin 4 (PI141, F027, PI448); Magen-Darm und Coprin 3 (F265, PI046)."
 }
