@@ -3584,7 +3584,7 @@ const FAELLE = [
       // „Plätzli" → „plötzlich". Gemessen wird jedes Wort der harmlosen Sätze und der Liste „alltag": Was übersetzt wird, steht in `gleich`, sonst ist es ein Fund. In der Artenliste und den
       // Wochenfakten, die andere pflegen, genügt eine andere Endung desselben Worts
       const m = _gsMundartWoerter(), gleich = new Set(('tollkirsche=tollkirsch tollkirschen=tollkirsch umgchippt=umgekippt bletter=blätter zittere=zittern schloft=schläft schnarchlet=schnarcht fingerhuet=fingerhut wandfarb=wandfarbe schwarzi=schwarze trinke=trinken hechlet=hechelt pflanzen=pflanze händen=hände herbstzeitlosen=herbstzeitlos narzissen=narzisse schlaft=schläft wacklet=wackelt umgfalle=umgefallen pilzgerichten=pilzgericht fingern=finger körbli=körbchen goldrege=goldregen übercho=bekommen giftigi=giftig schnurre=mund körbeli=körbchen chörbeli=körbchen buechs=buchs chirschlorbeer=kirschlorbeer gsäit=gesagt'
-        + ' frässe=fressen seidelbascht=seidelbast herkulesstuude=herkulesstaude schlooft=schläft nochberi=nachbar trochä=trocken aaknabberet=angeknabbert chochet=gekocht chätsch=kauen gmischt=gemischt gmüschet=gemischt gribe=gerieben gsammelt=gesammelt gschpässig=komisch gsäiht=gesagt hälfet=helft hüendli=huhn kochet=gekocht morge=morgen schwämme=pilze schäfli=schaf speit=spuckt sprütze=spritzen troche=trocken trocheni=trocken trümmlet=taumelt kernéri=körner gestr=gestern aichele=eicheln verbrennt=verbrannt wespenäscht=wespennest').split(' ')), rumpf = (w) => { let v = '', x = w.normalize('NFD').replace(/\p{M}/gu, '').replace(/^ge(?=..)/, ''); while (v !== x) { v = x; x = x.replace(/(?<=...)(?:[ei]|e?[nrsm]|t)$/, ''); } return x.replace(/(.)\1/g, '$1'); };
+        + ' frässe=fressen seidelbascht=seidelbast herkulesstuude=herkulesstaude schlooft=schläft nochberi=nachbar trochä=trocken aaknabberet=angeknabbert chochet=gekocht chätsch=kauen gmischt=gemischt gmüschet=gemischt gribe=gerieben gsammelt=gesammelt gschpässig=komisch gsäiht=gesagt hälfet=helft hüendli=huhn kochet=gekocht morge=morgen schwämme=pilze schäfli=schaf speit=spuckt sprütze=spritzen troche=trocken trocheni=trocken trümmlet=taumelt kernéri=körner kernera=körner kerneri=körner gestr=gestern aichele=eicheln verbrennt=verbrannt wespenäscht=wespennest').split(' ')), rumpf = (w) => { let v = '', x = w.normalize('NFD').replace(/\p{M}/gu, '').replace(/^ge(?=..)/, ''); while (v !== x) { v = x; x = x.replace(/(?<=...)(?:[ei]|e?[nrsm]|t)$/, ''); } return x.replace(/(.)\1/g, '$1'); };
       const worte = (x, W) => { if (typeof x === 'string') (x.toLowerCase().match(/[a-zà-ÿ]{5,}/g) || []).forEach((w) => W.add(w)); else if (x && typeof x === 'object') Object.values(x).forEach((y) => worte(y, W)); return W; };
       const wird = (W, streng) => [...W].filter((w) => !m.stark[w] && !m.schwach[w] && !karte.fest[w]).map((w) => [w, karte.laut[_gsMundartLaut(w)]]).filter((x) => x[1] && x[1] !== x[0] && !gleich.has(x[0] + '=' + x[1]) && (streng || rumpf(x[0]) !== rumpf(x[1])) && _gsMundart('mis meitli ' + x[0]) === 'mein mädchen ' + x[1]).map((x) => x[0] + ' → ' + x[1]);
       const eigene = worte([d.fremd_harmlos, d.mundart_harmlos, d.alltag], new Set()), andere = worte([DB, typeof WEEKLY_SEASONAL_FACTS === 'undefined' ? [] : WEEKLY_SEASONAL_FACTS, d.harmlos, d.stich_harmlos, d.luecken_harmlos], new Set());
@@ -9344,7 +9344,7 @@ const FAELLE = [
         if (lina) f.push('Linas ARTEN-Zeile kennt die Art von A noch: „' + lina.slice(0, 80) + '“');
         const linaB = _gsLinaArtenZeile('Kann man Zzz Bkraut eins essen?');
         if (!/Zzz Bkraut eins/.test(linaB)) f.push('Linas ARTEN-Zeile kennt die Art von B nicht');
-        const z = gsArtenZahlen(), echtArten = new Set(DB.filter(s => s && s.lat).map(s => _gsNormLat(s.lat)).filter(Boolean)).size;
+        const z = gsArtenZahlen(), echtArten = new Set(DB.filter(s => s && s.lat && !s._mehr).map(s => _gsNormLat(s.lat)).filter(Boolean)).size;
         if (z.arten !== echtArten) f.push('gsArtenZahlen sagt ' + z.arten + ' Arten, die Liste hat ' + echtArten);
         if (DB.some(s => s && (s.name === 'Zzz Giftkraut' || s.name === 'Zzz Altbestandkraut' || s.name === 'Zzz Vollkraut' || s.name === 'Zzz Scankraut'))) f.push('eine Art von A steht in der Liste von B');
         return f.length ? { ok: false, warum: f.join(' · ') }
@@ -9657,7 +9657,7 @@ const FAELLE = [
         const gattungenZaehlen = () => {
           const G = {};
           DB.forEach(e => {
-            if (!e || e._eigen || e._community || typeof e.lat !== 'string') return;
+            if (!e || e._eigen || e._community || e._mehr || typeof e.lat !== 'string') return;
             const t = teile(e.lat);
             if (!t || t[1] === null) return;
             const g = G[t[0]] || (G[t[0]] = { arten: {}, eintrag: false, eintragGift: false, eintragStufe: null });
@@ -10828,7 +10828,7 @@ const FAELLE = [
           if (/^[x×]$/.test(ep) && w[2]) ep = '× ' + w[2].toLowerCase();
           return [w[0].toLowerCase(), ep];
         };
-        const zaehl = (g) => { const s = new Set(); DB.forEach(e => { if (!e || e._eigen || e._community || typeof e.lat !== 'string') return; const t = teile(e.lat); if (t && t[0] === g && t[1]) s.add(t[1]); }); return s.size; };
+        const zaehl = (g) => { const s = new Set(); DB.forEach(e => { if (!e || e._eigen || e._community || e._mehr || typeof e.lat !== 'string') return; const t = teile(e.lat); if (t && t[0] === g && t[1]) s.add(t[1]); }); return s.size; };
         const satz = (lat) => (dom(_gsBelegeHtml({ _eigen: 'ki', id: 'USR_NL16G', lat: lat, beleg: {} })).textContent.replace(/\s+/g, ' ')
           .match(/In unserer Artenliste: Gattung [^.]*\.|Ohne lateinischen Namen[^.]*\.|Die Gattung [^.]*\./) || ['kein Satz'])[0];
         const nA = zaehl('amanita'), nF = zaehl('fatshedera'), nP = zaehl('pelargonium'), nM = zaehl('mentha');
