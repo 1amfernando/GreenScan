@@ -13,3 +13,8 @@ Damit ist der GBIF-Lauf aus dem Bauplan Sortiment (E10) gemacht.
 
 **Offen:** brett:2026-12-25-4a072a02 — Einspielweg mit eigenem Merkmal „ungeprüft“, S0 vor dem ersten Paket, welche Artenzahl die App nennt
 **Nicht geprüft:** deutsche Namen mit `name_quelle` „vorschlag“ (Modellwissen); Suche, Quiz, Lina und Offline-Betrieb mit den neuen Einträgen; ein echtes Telefon
+
+**Nachtrag, Paket 1 als Entwurf:** `data/arten-mehr.v1.js` mit 2'936 Arten (70 KB gezippt), geladen 2,5 s nach dem Start, Merkmal `_mehr`.
+35 Arten sind zurückgestellt, weil sie im Scan einen heutigen Treffer verdrängen (*Jacobaea alpina* verlor so die Warnung). Bei den
+4'570 bestehenden Einträgen ändert sich kein Treffer. `gsArtenZahlen()` zählt weiter die gepflegte Liste und nennt die neuen getrennt
+(`mehr`). Volle Prüfstände: laufen beim Schreiben noch. Kein Einspielen ohne Fernandos Ja, S0 und „push frei“.
