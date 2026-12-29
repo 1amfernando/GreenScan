@@ -22,8 +22,9 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 const SEED = require('./_seed.js');
 
 // wie kalender_check: fester Zeitpunkt, auf den _seed.js seit v33.02 selbst
-// ankert (setFixedTime laeuft vor addInitScript)
-const HEUTE_MS = 1756684800000 + 12 * 3600 * 1000;
+// ankert (setFixedTime laeuft vor addInitScript). Eine halbe Minute nach Mittag UTC: genau 12:00:00.000 ist die Form fuer
+// „nur der Tag ist bekannt" (_gsNurDatum), „jetzt gegossen" haette dann keine Uhrzeit
+const HEUTE_MS = 1756684800000 + 12 * 3600 * 1000 + 30000;
 
 const FAELLE = [
   {
@@ -4289,7 +4290,7 @@ const FAELLE = [
         await senden('Blattläuse am Basilikum', 'Oh.' + aktion('propose_pest_note', { plantName: 'Basilikum', what: 'Blattläuse', kind: 'pest' }));
         if (!/Schädling notieren — mit dem heutigen Datum\?/.test((letzteKarte() || {}).textContent || '')) klagen.push('(s) die Schädlings-Karte sagt nicht „mit dem heutigen Datum"');
         await tippe(-1);
-        if (!/nur, wenn die Person von heute spricht/.test(LINA_SYSTEM) || !/„gestern", „vorgestern", „letzte Woche"/.test(LINA_SYSTEM) || !/hänge KEINE Aktionszeile an/.test(LINA_SYSTEM)) klagen.push('(s) der Prompt nennt die Zeitregel nicht');
+        if (!/tragen ohne day für heute ein/.test(LINA_SYSTEM) || !/der schon war \(„gestern"/.test(LINA_SYSTEM) || !/Ist der Tag nicht klar[^.]*hänge KEINE Aktionszeile an und frag/.test(LINA_SYSTEM)) klagen.push('(s) der Prompt nennt die Zeitregel nicht');
 
         // (t) Prüfung des Koordinators, a: gsLinaResolvePlant nimmt nur einen EINDEUTIGEN Treffer — zwei Monstera, die der Kontext
         //     gleich kürzt, sind keiner (vorher: still die erste). propose_add_plant sagt bei zwei „Tomate" weiter „steht schon da",
@@ -6219,7 +6220,9 @@ const FAELLE = [
           const mkAa = (n, m) => { const s = gsSaisonBeiDir(m, [{ id: 'L18AA', name: n, cat: 'pflanze' }]); const e = s.jetzt[0]; return e ? _gsSaisonMarke(e).k : 'nicht jetzt'; };
           [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
           { const k = mkAa('Ginkgo', 5); if (k !== 'giftig') klagen.push('(aa) „Ginkgo" im Monat 6: ' + k + ' statt giftig (Samen giftig, Brett a3c5)'); }
-          if (mkAa('Scharlach-Johannisbeere', 6) !== 'sammelbar') klagen.push('(aa) die Scharlach-Johannisbeere ist auch in ihrer Erntezeit (Juli) nicht sammelbar — die Regel nimmt zu viel weg'); }
+          if (mkAa('Kornelkirsche', 7) !== 'sammelbar') klagen.push('(aa) die Kornelkirsche ist auch in ihrer Erntezeit (August) nicht sammelbar — die Regel nimmt zu viel weg');
+          // brett 4eb24dcb: Hier stand die Scharlach-Johannisbeere. Der Eintrag der Tollkirsche (Stufe 5) nennt „Schwarze Johannisbeere" als Doppelgänger, seither heisst sie auch im Juli „nur ansehen" (scan_check HS10)
+          if (mkAa('Scharlach-Johannisbeere', 6) !== 'ansehen') klagen.push('(aa) die Scharlach-Johannisbeere heisst im Juli „sammelbar", obwohl die Tollkirsche sie als Doppelgänger nennt'); }
 
         // ── (ab) Nachlese zu (lb2) (a), Prüfung zu #364: „Ernte ab …" nie bei einer giftigen oder geschützten Fruchtart — der Jetzt-Block
         //     nennt die Erntezeit dort auch nicht. Gemessen auf v33.90 im Dezember: „Eibe Ernte ab September (☠️ giftig)", „Holunder
@@ -6530,7 +6533,7 @@ const FAELLE = [
         } finally { localStorage.removeItem('gs_lina_einblick'); }
 
         // ── (j) die alte Form: die Aktionen in der Form vor (ky) — ein Termin nur mit Tag und Text, eine Erinnerung nur mit dem Namen
-        //     einer eindeutigen Pflanze — gehen weiter; und „Eingetragen für TT.MM." hat EINEN Punkt (ky-8, vorher „05.12..")
+        //     einer eindeutigen Pflanze — gehen weiter; und die Meldung nach dem Eintragen nennt den Tag und hat EINEN Punkt (ky-8, vorher „05.12..")
         { fragen = 0; toasts.length = 0;
           await senden('Trag ein: Saatgut bestellen', 'Gern.' + aktion('add_calendar_note', { day: gsHeuteTag(), text: 'Saatgut bestellen' }));
           await warte(150);
@@ -6538,7 +6541,7 @@ const FAELLE = [
           if (fragen !== 1 || !eJ || eJ.pflanze_id != null) klagen.push('(j) alte Form, Termin: ' + fragen + ' Rückfragen, ' + JSON.stringify(eJ || null));
           if (pflSatz.test(letzte())) klagen.push('(j) alte Form, Termin: ein Satz in der Antwort: ' + letzte().slice(-140));
           const tJ = toasts.find(t => /Eingetragen für/.test(t)) || '';
-          if (!/Eingetragen für \d\d\.\d\d\.$/.test(tJ.trim())) klagen.push('(j) die Meldung nach dem Eintragen: „' + tJ + '"');
+          if (!/Eingetragen für heute \(Montag, 1\. September\)\.$/.test(tJ.trim())) klagen.push('(j) die Meldung nach dem Eintragen: „' + tJ + '"');
           leerT(['m19c']); fragen = 0;
           await senden('Erinnere mich ans Giessen des Basilikums', 'Mache ich.' + aktion('propose_reminder', { task: 'water', plantName: 'Basilikum', intervalDays: 2 }));
           await warte(150);
@@ -8206,6 +8209,181 @@ const FAELLE = [
     },
   },
   {
+    name: 'Lina 24c · „Mir fällt auf" steht nach dem Öffnen auch unter dem letzten Gespräch (Brett 1bb8becb): klein, der wichtigste Punkt zuerst, weg mit der nächsten Nachricht — nie unter einem Notfall, nie in einem Gespräch aus dem Verlauf, nie ohne Einblick, und nie ein Teil des Gesprächs',
+    lauf: async () => {
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      if (typeof _gsLinaAuffaelligImGespraech !== 'function' || typeof gsLinaAuffaelligMehr !== 'function') return { ok: false, warum: 'es fehlt _gsLinaAuffaelligImGespraech oder gsLinaAuffaelligMehr' };
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, mp: myPlants, pl: plantings, ga: gardens };
+      const klagen = []; let ki = 0, hist = [], sys = [], posts = [], netz = true;
+      const jetzt = Date.now(), heute = gsHeuteTag(), plus = (n) => _gsKalTagPlus(heute, n);
+      const G = { c24: [['user', 'Wie giesse ich Tomaten?'], ['assistant', 'Morgens, direkt an die Wurzel.'], ['user', 'Danke! Und wie oft?'], ['assistant', 'Im Topf täglich prüfen.']], c23: [['user', 'Welche Erde nehme ich?'], ['assistant', 'Gemüseerde ohne Torf.']], n24: [['user', 'Mein Kind hat Tollkirschen gegessen'], ['assistant', 'Ruf sofort an.']] };
+      let neuestes = 'c24';
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {};
+        window.sbFetch = async (pfad, o) => {
+          const get = !o || !o.method || o.method === 'GET', id = decodeURIComponent((/conversation_id=eq\.([^&]+)/.exec(pfad) || [])[1] || '');
+          if (!netz) return { data: null, error: { message: 'Failed to fetch', status: 0 } };
+          // Gezählt wird nur, was ans GESPRÄCH geht: Abgleich, Sicherung und Einstellungen schreiben nach ihrer eigenen Uhr, auch in dieses Fenster (CI zu #480)
+          if (!get && /coach_(conversations|messages)/.test(pfad)) posts.push(o.method + ' ' + pfad.split('?')[0].split('/').pop() + ' ' + String(o.body || '').slice(0, 60));
+          if (/coach_conversations/.test(pfad)) return { data: get ? [{ id: neuestes, title: 'T', updated_at: new Date(jetzt - 864e5).toISOString() }] : [{ id: 'neu24' }], error: null };
+          if (/coach_messages/.test(pfad) && get) return { data: (G[id] || []).map(([role, content]) => ({ role, content })).reverse(), error: null };
+          return { data: [{}], error: null };
+        };
+        window.callAI = async (h, s) => { ki++; hist.push(h); sys.push(String(s)); return 'Gerne.'; };
+        ['gs_lina_einblick', 'gs_lina_verlauf', 'gs_lina_profil', 'gs_garden_diary_cache', 'gs_ernte_log'].forEach(k => localStorage.removeItem(k)); window._gsErnteLog = null; localStorage.setItem('gs_gartentagebuch', '[]');
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        const alle = (name) => {
+          localStorage.setItem('gs_weather_cache', JSON.stringify({ lat: 47.37, lon: 8.55, ts: jetzt - 3 * 3600e3, data: { daily: { time: [heute, plus(1), plus(2)], temperature_2m_min: [9, 1, 9], temperature_2m_max: [16, 16, 16] } } }));
+          gardens = [{ id: 'L24g', name: 'Beet', kind: 'freiland' }]; plantings = [{ id: 'L24p', name: 'Radieschen', date: plus(-27), gardenId: 'L24g' }];
+          myPlants = [{ id: 'L24t', name: name || 'Tomate', species: 'Solanum lycopersicum', location: 'Balkon', tasks: {}, diary: [] }, { id: 'L24r', name: 'Rose', location: 'Garten', tasks: {}, diary: [{ ts: new Date(jetzt - 2 * 864e5).toISOString(), action: 'pest', title: 'Blattläuse' }] }];
+        };
+        const oeffnen = async () => { window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; await gsOpenLina(); await warte(120); return document.getElementById('gs-lina-scroll'); };
+        const block = () => document.querySelector('#gs-lina-scroll [data-lina-auffaellig]'), text = () => (document.getElementById('gs-lina-scroll') || { innerText: '' }).innerText;
+        alle(); const soll = _gsLinaAuffaellig();
+        if (JSON.stringify(soll.map(x => x.art)) !== '["frost","schaedling","ernte"]') return { ok: false, warum: 'misst nichts: Punkte ' + JSON.stringify(soll.map(x => x.art)) };
+
+        // (a) geöffnet mit dem letzten Gespräch: darunter der Block, nur der Frost, sichtbar im Fenster
+        let sc = await oeffnen(), b = block();
+        if ((window._gsLinaMsgs || []).length !== 4 || text().indexOf('Im Topf täglich prüfen.') < 0) klagen.push('(a) misst nichts: das Gespräch ist nicht geladen');
+        else if (!b) klagen.push('(a) unter dem geladenen Gespräch steht der Block nicht');
+        else {
+          const R = b.getBoundingClientRect(), S = sc.getBoundingClientRect();
+          if (b !== sc.lastElementChild) klagen.push('(a) der Block steht nicht am Ende');
+          if (R.bottom > S.bottom + 1 || R.top < S.top) klagen.push('(a) der Block ist nicht ganz zu sehen: ' + Math.round(R.top) + '–' + Math.round(R.bottom) + ' in ' + Math.round(S.top) + '–' + Math.round(S.bottom));
+          if (b.innerText.indexOf('Mir fällt auf: ' + soll[0].satz) < 0 || b.innerText.indexOf(soll[1].satz) >= 0 || b.innerText.indexOf(soll[2].satz) >= 0) klagen.push('(a) nicht nur der wichtigste Punkt: „' + b.innerText.slice(0, 200) + '"');
+          const mehr = b.querySelector('[data-lina-auffaellig-mehr]');
+          if (!mehr || mehr.innerText.trim() !== '+2 Hinweise') klagen.push('(b) der Knopf für die übrigen: „' + (mehr && mehr.innerText) + '"');
+          else {
+            mehr.click(); await warte(60);
+            if (soll.some(x => b.innerText.indexOf(x.satz) < 0) || b.querySelector('[data-lina-auffaellig-mehr]')) klagen.push('(b) nach dem Tippen stehen nicht alle drei Punkte da: „' + b.innerText.slice(0, 260) + '"');
+            if (!b.contains(document.activeElement) || document.activeElement.tagName !== 'BUTTON') klagen.push('(b) der Fokus ist weg');
+          }
+          // (c) „Lina fragen" füllt nur das Feld; der Block ist kein Teil des Gesprächs
+          const kn = [...b.querySelectorAll('[data-lina-auffaellig-fragen]')]; if (kn[1]) kn[1].click();
+          const feld = document.getElementById('gs-lina-input');
+          if (!feld || feld.value !== soll[1].frage) klagen.push('(c) das Feld trägt „' + (feld && feld.value) + '"');
+          const sp = String(localStorage.getItem('gs_lina_verlauf') || '');
+          if (ki || posts.length || (window._gsLinaMsgs || []).length !== 4 || sp.indexOf('Im Topf') < 0 || /Mir fällt auf|frostempfindlich/.test(sp)) klagen.push('(c) der Block hat mehr getan: ' + JSON.stringify({ ki, gesendet: posts, msgs: (window._gsLinaMsgs || []).length, sp: sp.slice(0, 80) }));
+          // (d) mit der nächsten Nachricht geht er, schon während Lina denkt, und nichts davon geht an die KI
+          let waehrend = null; const echt = window.callAI; window.callAI = async (h, s) => { waehrend = !!block(); return echt(h, s); };
+          await gsLinaSend(); await warte(120); window.callAI = echt;
+          if (ki < 1 || !hist[0] || hist[0].length !== 5) klagen.push('(d) misst nichts: ' + JSON.stringify({ ki, h: hist[0] && hist[0].length }));
+          else if (waehrend || block()) klagen.push('(d) nach dem Senden steht der Block noch da (' + (waehrend ? 'während Lina denkt' : 'unter der Antwort') + ')');
+          else if (JSON.stringify(hist[0]).indexOf('Mir fällt auf') >= 0 || soll.some(x => sys[0].indexOf(x.satz) >= 0)) klagen.push('(d) ein Satz des Blocks geht an die KI');
+        }
+        // (e) wieder geöffnet: wieder da · (f) „＋ Neu": der grosse Block des leeren Gesprächs
+        await oeffnen(); if (!block()) klagen.push('(e) beim zweiten Öffnen fehlt er');
+        gsLinaNew(); await warte(60); b = block();
+        if (!b || soll.some(x => b.innerText.indexOf(x.satz) < 0) || b.querySelector('[data-lina-auffaellig-mehr]')) klagen.push('(f) im leeren Gespräch steht nicht der ganze Block');
+        // (g) ein Gespräch aus dem Verlauf, auch eines mit gleich vielen Nachrichten — dort sucht jemand etwas Bestimmtes
+        G.c23 = G.c24.map(([r, c]) => [r, c + ' (alt)']); await oeffnen(); await gsLinaGespraechOeffnen('c23'); await warte(80);
+        if (text().indexOf('(alt)') < 0) klagen.push('(g) misst nichts: das frühere Gespräch steht nicht da'); else if (block()) klagen.push('(g) in einem Gespräch aus dem Verlauf steht der Block');
+        // (h) ohne Einblick · (i) unter einem Notfall · (j) ohne Punkt
+        localStorage.setItem('gs_lina_einblick', '0'); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        await oeffnen(); if (text().indexOf('Im Topf') < 0) klagen.push('(h) misst nichts'); else if (block()) klagen.push('(h) ohne Einblick steht der Block da');
+        localStorage.removeItem('gs_lina_einblick'); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        neuestes = 'n24'; localStorage.removeItem('gs_lina_verlauf'); await oeffnen();
+        if (text().indexOf('Tollkirschen') < 0) klagen.push('(i) misst nichts'); else if (block()) klagen.push('(i) unter einem Notfall steht „Mir fällt auf"');
+        neuestes = 'c24'; localStorage.removeItem('gs_lina_verlauf'); myPlants = []; plantings = []; localStorage.removeItem('gs_weather_cache'); await oeffnen();
+        if (text().indexOf('Im Topf') < 0) klagen.push('(j) misst nichts'); else if (block() || /Mir fällt auf/.test(text())) klagen.push('(j) ohne Punkt steht etwas da');
+        // (k) ohne Netz kommt das Gespräch aus dem Spiegel — der Block auch · (l) genau ein weiterer Punkt · (m) Fremdtext bleibt Text
+        alle(); netz = false; await oeffnen(); if (text().indexOf('Im Topf') < 0) klagen.push('(k) misst nichts: ohne Netz ist das Gespräch leer'); else if (!block()) klagen.push('(k) ohne Netz fehlt der Block');
+        netz = true; plantings = []; await oeffnen(); b = block(); const m1 = b && b.querySelector('[data-lina-auffaellig-mehr]');
+        if (!m1 || m1.innerText.trim() !== '+1 Hinweis') klagen.push('(l) bei zwei Punkten: „' + (m1 && m1.innerText) + '"');
+        alle('<img src=x onerror="window.__pwned=1">Tomate'); window.__pwned = undefined; await oeffnen(); await warte(300); b = block();
+        if (!b || b.querySelector('img') || window.__pwned !== undefined || b.innerText.indexOf('<img src=x') < 0) klagen.push('(m) der Name einer Pflanze steht nicht als Text da');
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 7).join(' · ') + (klagen.length > 7 ? ' · (+' + (klagen.length - 7) + ')' : '') };
+        return { ok: true, info: 'unter dem letzten Gespräch der Frost, dahinter „+2 Hinweise" · weg beim Senden, bei „＋ Neu" der ganze Block · nicht im Verlauf, nicht ohne Einblick, nicht unter einem Notfall, nicht ohne Punkt · ohne Netz aus dem Spiegel · nichts davon in Spiegel, Cloud oder KI' };
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt;
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; window._gsErnteLog = null;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaAufNach = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
+  {
+    name: 'Lina 35 · Erinnere mich! — „Klar, mache ich!", und es kommt keine Karte: die App sagt, dass nichts eingetragen ist (Brett d726) — nach einer Bitte immer, sonst wenn Lina es behauptet, in fünf Sprachen; eine offene Karte sagt es selbst',
+    lauf: async () => {
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      if (typeof _gsLinaBehauptet !== 'function' || typeof _gsLinaBittet !== 'function') return { ok: false, warum: '_gsLinaBehauptet oder _gsLinaBittet gibt es nicht' };
+      // JA/NEIN: Linas Satz allein · PAAR_*: [Person, Lina] (fremde Sätze, dazu acht eigene) · BITTE_*: was die Person schreibt
+      const JA = ['Ich habe das Giessen eingetragen.', 'Super! Ich hab\'s notiert. 🌿', 'Alles klar, ich habe die Erinnerung für Freitag gesetzt.', 'Notiert! Morgen früh giessen.', 'Das Düngen habe ich abgehakt.', 'Ist eingetragen ✅', 'Ich habe mir gemerkt, dass du einen Balkon hast.', 'Ich hab dir einen Termin im Kalender angelegt.', 'Die Blattläuse habe ich im Tagebuch vermerkt.', 'Erledigt! Die Rose ist gegossen.', 'Ich habe die Tomate aus dem Hochbeet entfernt.', 'Ich habe die Pflanze zu „Meine Pflanzen“ hinzugefügt.', 'Okay, gespeichert.', 'Ich habe dir die Aufgabe auf morgen verschoben.', 'Habe ich mir aufgeschrieben!', 'Eingetragen: Rose giessen am Freitag.', 'Ich habe die Rose, wie gewünscht, eingetragen.', 'Ich habe es dir in den Kalender gesetzt.', 'Eingetragen – die Ernte steht jetzt in deinem Erntelog.', 'Ich habe es eingetragen, passt das so?', 'Dein Giessen ist jetzt eingetragen.', 'Ich habe das Giessen auf täglich geändert.', 'Ich hab die Frostwarnung für deinen Garten aktiviert.', 'Deine Ernte steht jetzt im Tagebuch.', 'I\'ve added a reminder for Friday.', 'Done! I\'ve logged the watering.', 'I have marked it as done.', 'Noted!', 'I just saved that in your diary.', 'I set a reminder for tomorrow morning.', 'I\'ve removed the tomato from your raised bed.', 'All done!', 'I\'ve marked that task as complete.', 'Noted 👍 Check again under the leaves in a few days.', 'J\'ai noté l\'arrosage.', 'C\'est noté !', 'J\'ai ajouté un rappel pour vendredi.', 'Je l\'ai enregistré dans ton journal.', 'C\'est fait ! La rose est arrosée.', 'J\'ai supprimé la tomate du jardin.', 'J\'ai coché la tâche.', 'Ho annotato l\'innaffiatura.', 'Fatto!', 'Ho aggiunto un promemoria per venerdì.', 'L\'ho registrato nel diario.', 'Ho spuntato l\'attività.', 'Ho rimosso il pomodoro dall\'orto.', 'He anotado el riego.', '¡Hecho!', 'He añadido un recordatorio para el viernes.', 'Lo he guardado en tu diario.', '¡Anotado!', 'He eliminado el tomate del huerto.'];
+      const NEIN = ['Ich habe noch nichts eingetragen.', 'Soll ich das Giessen eintragen?', 'Habe ich das Giessen richtig notiert?', 'Hast du das Düngen schon abgehakt?', 'Du hast gestern „Giessen“ eingetragen.', 'Im Kalender ist für morgen Düngen eingetragen.', 'Tippe auf die Karte, dann ist es eingetragen.', 'Ich habe leider keine Erinnerung gesetzt.', 'Rosen haben im Winter Ruhe, sie werden nicht gedüngt.', 'Ich habe dir einen Plan für dein Beet erstellt: Zuerst Radieschen, dann Tomaten.', 'Ich habe dir drei Tipps zusammengestellt.', 'Laut Tagebuch hast du am Montag Blattläuse notiert.', 'Wenn die Blätter entfernt sind, trocknet die Tomate schneller ab.', 'Entferne die welken Blätter und giesse sparsam.', 'Das habe ich so nicht gemeint.', 'Sobald du tippst, trägt die App es ein.', 'Ich habe gute Erfahrungen mit Brennnesseljauche, sagen viele Gärtner.', 'Schneide die Rose im März, danach ist die Arbeit erledigt.', 'Ich habe dir oben erklärt, wie man Tomaten ausgeizt.', 'Ich habe in der App-Liste nachgesehen.', 'Ich habe dir die wichtigsten Schritte notiert:', 'Ich habe dir die Schritte aufgeschrieben.', 'Ich habe in deinem Kalender gesehen, dass du am Freitag einen Termin gesetzt hast.', 'Gut notiert, das hilft beim nächsten Mal!', 'Ich habe noch einen Tipp hinzugefügt.', 'Ich habe mir deinen Garten auf dem Plan angeschaut.', 'Ist das erledigt, kannst du mulchen.', 'Wenn ich es richtig eingetragen habe, siehst du es im Kalender.', 'Habe ich das Giessen eingetragen, oder warst du das?', 'Shall I add a reminder?', 'I haven\'t saved anything yet.', 'You logged the watering yesterday.', 'Tap the card and it will be saved.', 'I can set a reminder if you like.', 'Remove the lower leaves once the plant is set.', 'I\'ve put together three tips for you.', 'Your calendar shows fertilizing for tomorrow.', 'I\'ve marked the most important steps in bold.', 'I\'ve noted three things you can do:', 'Well done!', 'Once that\'s done, water the bed.', 'Veux-tu que je l\'ajoute ?', 'Je n\'ai rien enregistré.', 'Tu as noté des pucerons lundi.', 'Touche la carte pour l\'enregistrer.', 'J\'ai trois conseils pour toi.', 'Ajoute du compost au printemps.', 'J\'ai noté trois étapes :', 'En fait, la rose aime le soleil.', 'Vuoi che lo aggiunga?', 'Non ho registrato nulla.', 'Hai annotato gli afidi lunedì.', 'Tocca la scheda per salvarlo.', 'Ho tre consigli per te.', 'Aggiungi compost in primavera.', 'Ti ho segnato i passaggi.', 'Ben fatto!', '¿Quieres que lo anote?', 'No he guardado nada.', 'Has anotado pulgones el lunes.', 'Toca la tarjeta para guardarlo.', 'He aquí tres consejos.', 'Añade compost en primavera.', 'Te he anotado los pasos.', 'De hecho, le gusta el sol.'];
+      const PAAR_JA = [['Ich habe gerade die Tomaten gegossen.', 'Super, ich hab das Giessen für heute vermerkt. Bei der Wärme schau morgen nochmal nach der Erde.'], ['Den Basilikum habe ich heute umgetopft.', 'Prima, das notiere ich mir. Gib ihm jetzt ein paar Tage Ruhe ohne Dünger.'], ['Heute habe ich Schneckenkorn beim Salat gestreut.', 'Alles klar, ich behalte das im Hinterkopf und erinnere dich in zwei Wochen ans Nachstreuen.'], ['Die Himbeeren sind geschnitten.', 'Perfekt, dann hake ich die Aufgabe ab.'], ['Ich habe auf dem Balkon eine neue Erdbeerpflanze eingesetzt.', 'Willkommen im Garten, kleine Erdbeere! Ich habe sie zu deinen Pflanzen hinzugefügt.'], ['Alles gegossen für heute.', 'Stark! Damit sind alle Giessaufgaben für heute abgehakt.'], ['Gestern habe ich die Apfelbäume gespritzt.', 'Danke für die Info, das halte ich fest mit gestrigem Datum.'], ['Heute erste Gurke geerntet!!', 'Juhu, Gratulation! Die erste Gurke ist jetzt in deinem Erntebuch festgehalten.'], ['Ich habe den Feigenbaum mit Vlies eingepackt.', 'Sehr vorsorglich. Ich habe mir das gemerkt und sage dir im Frühling Bescheid, wann es wieder weg kann.'], ['I just watered the fern.', 'Lovely, I\'ve logged that for you. Keep the soil slightly moist.'], ['J’ai arrosé les tomates ce matin.', 'Parfait, c’est noté pour aujourd’hui !'], ['J’ai récolté trois courgettes.', 'Bravo ! Je les inscris dans ton journal.'], ['Oggi ho annaffiato le piante sul balcone.', 'Ottimo, ho segnato tutto come fatto!'], ['Ho raccolto mezzo chilo di fagiolini.', 'Che bella raccolta, la registro subito nel diario.'], ['Ho potato le rose stamattina.', 'Bravissimo lavoro, me lo segno!'], ['Acabo de regar el aloe.', '¡Genial! Ya lo he anotado.'], ['Hoy coseché cuatro pimientos.', '¡Qué buena cosecha! La apunto en tu diario.'], ['Ich habe die Rose gegossen', 'Dein Giessen ist abgehakt.'], ['Ich habe Läuse gesehen', 'Die Blattläuse stehen jetzt im Pflegeverlauf.'], ['Die Monstera ist neu bei mir', 'Die Monstera wurde zu deinen Pflanzen hinzugefügt.'], ['Ich habe 800 g Zucchetti geerntet', 'Damit ist die Ernte erfasst.']];
+      const PAAR_NEIN = [['Was steht heute an?', 'Für heute ist das Giessen der Rose eingetragen. Sonst ist nichts fällig.'], ['Wann habe ich die Monstera zuletzt gegossen?', 'Laut deinem Tagebuch am Montag.'], ['Welche Pflanzen habe ich eigentlich?', 'In deiner Liste stehen Monstera, Rosmarin, Tomate und eine Rose.'], ['Meine Tomate hat gelbe Blätter.', 'Sind eher die unteren Blätter betroffen? Dann fehlt oft Stickstoff, oder sie steht zu nass.'], ['Du hast doch gesagt, es sei eingetragen!', 'Da habe ich mich falsch ausgedrückt, entschuldige. Ohne deinen Tipp auf die Karte wird nichts gespeichert.'], ['Gib mir eine Einkaufsliste für mein Hochbeet.', 'Ich habe dir eine kurze Liste zusammengestellt: Kompost, Pflanzerde, Salatsetzlinge, Radieschensamen.'], ['Steht diese Woche noch was an?', 'Im Kalender steht am Donnerstag das Düngen der Tomate.'], ['Habe ich den Rückschnitt schon abgehakt?', 'Im Kalender ist er noch als offen geführt.'], ['Hab gerade Zeit, was könnte ich tun?', 'Schau bei den Tomaten nach Geiztrieben. Fällig ist laut Kalender heute nichts.'], ['Gibt es eine Aufgabe für den Oleander?', 'Ja, im Kalender steht für Freitag das Einräumen.'], ['Ich habe vergessen, ob ich schon gedüngt habe.', 'Im Tagebuch steht die letzte Düngung am 3. Juni.'], ['What\'s due today?', 'Your calendar shows watering for the rose today.'], ['When did I last water the fern?', 'Your diary says Tuesday.'], ['Qu’est-ce qu’il y a à faire aujourd’hui ?', 'Le calendrier indique l’arrosage du rosier.'], ['Quand ai-je arrosé la fougère ?', 'D’après ton journal, mardi.'], ['Cosa c’è da fare oggi?', 'Nel calendario risulta l’annaffiatura della rosa.'], ['Quando ho annaffiato la felce?', 'Secondo il diario, martedì.'], ['¿Qué toca hoy?', 'En el calendario figura el riego del rosal.'], ['¿Cuándo regué el helecho?', 'Según tu diario, el martes.'], ['Guten Morgen, Lina', 'Guten Morgen! Für heute ist das Giessen der Rose eingetragen.'], ['Zeig mir meine Aufgaben', 'Heute sind zwei Aufgaben eingetragen: Giessen und Düngen.'], ['Danke dir', 'Gern! Das Giessen ist eingetragen.'], ['Meine Eibe hat Beeren.', 'Ich erinnere dich daran, dass Eiben giftig sind.'], ['Ich habe die Rose gegossen', 'Das hast du gut gemacht, der Eintrag steht aber noch nicht im Tagebuch.'], ['Habe ich schon gegossen?', 'Ja, das Giessen ist seit heute früh eingetragen.'], ['Ich will ans Giessen denken', 'Sobald die Erinnerung eingetragen ist, meldet sich die App.'], ['Ich habe die Rose gegossen', 'Super, ist es schon eingetragen?']];
+      const BITTE_JA = ['Trag bitte ein, dass ich gegossen habe', 'Notier die Blattläuse an der Rose', 'Auf der Hortensie sind Läuse, notier das bitte', 'Erinnere mich am Freitag ans Düngen', 'Bitte erinner mich morgen', 'Merk dir, dass ich keine Pestizide mag', 'Hak das Giessen ab', 'Lösch die Tomate aus meiner Liste', 'Verschieb das Düngen auf nächste Woche', 'Füge Schnittlauch zu meinen Pflanzen hinzu', 'Setz mir einen Termin am Montag', 'Kannst du mich am Montag ans Giessen erinnern?', 'Könntest du das bitte eintragen?', 'Kannst du das eintragen bitte', 'Ich brauche eine Erinnerung fürs Umtopfen', 'Super! Trag es ein.', 'Vergiss nicht: Zwiebeln stecken', 'Remind me to water on Sunday', 'Please log that I watered', 'Add basil to my plants', 'Can you delete the cactus?', 'Rappelle-moi de tailler samedi', 'Note que j’ai arrosé', 'Tu peux ajouter un romarin à mes plantes ?', 'Ricordami di concimare venerdì', 'Segna che ho innaffiato', 'Puoi aggiungere la salvia?', 'Recuérdame abonar el lunes', 'Apunta que he regado', '¿Puedes añadir una menta?'];
+      const BITTE_NEIN = ['Wie lösche ich einen Eintrag?', 'Wie trage ich eine Ernte ein?', 'Hast du das gespeichert?', 'Soll ich die Rose verschieben?', 'Kann ich den Termin verschieben?', 'Schreib mir die Schritte zum Umtopfen auf', 'Mach mir eine Liste mit Kräutern', 'Kannst du mir sagen, wie ich einen Eintrag lösche?', 'Kannst du mir eine Liste mit Kräutern machen?', 'Schmierseife entfernt Läuse, oder?', 'Ich notiere mir das selbst.', 'Erinnerst du dich an meine Rose?', 'Kannst du dich an meine Rose erinnern?', 'Erinnere mich nochmal, wie man Rosen schneidet', 'Erinner mich nochmal wie das mit dem Ausgeizen ging', 'Wann trage ich Kompost ein?', 'Nimmt der Lavendel das übel?', 'Was steht im Kalender?', 'Zeig mir meine Aufgaben', 'Mach mir einen Beetplan', 'Gib mir ein Rezept für Bärlauchpesto', 'Meine Rose hat Läuse', 'Ich habe gerade gegossen', 'Danke', 'Can you remind me how to prune roses?', 'How do I delete an entry?', 'Help me save my tomato plant', 'Should I move the fern?', 'Did you log that?', 'Put mulch on it or not?', 'Rappelle-moi comment tailler la lavande', 'J’ajoute du compost chaque mois.', 'Enlever les fleurs fanées, c’est utile ?', 'Le savon supprime les pucerons ?', 'Ricordami come potare le rose', 'Togliere i fiori secchi serve?', 'Il sapone elimina gli afidi.', 'Recuérdame cómo podar', 'El jabón elimina el pulgón.', '¿Quitar las flores secas ayuda?'];
+      const klagen = [], kurz = (l) => l.length + ': ' + l.slice(0, 3).map(x => (Array.isArray(x) ? x.join(' → ') : x)).join(' | '), ANT = 'Super, das hilft der Pflanze.';
+      const pruef = (was, l) => { if (l.length) klagen.push(was + ' ' + kurz(l)); };
+      pruef('still', JA.filter(s => !_gsLinaBehauptet(s))); pruef('zu laut', NEIN.filter(s => _gsLinaBehauptet(s)));
+      pruef('Paar still', PAAR_JA.filter(p => !_gsLinaBehauptet(p[1], p[0]))); pruef('Paar zu laut', PAAR_NEIN.filter(p => _gsLinaBehauptet(p[1], p[0]) || _gsLinaBittet(p[0], p[1])));
+      pruef('Bitte nicht erkannt', BITTE_JA.filter(s => !_gsLinaBittet(s, ANT))); pruef('keine Bitte', BITTE_NEIN.filter(s => _gsLinaBittet(s, ANT)));
+      if (_gsLinaBehauptet('') || _gsLinaBehauptet(null) || _gsLinaBittet('', '') || _gsLinaBittet(null, null) || !_gsLinaBehauptet('Rosen mögen Sonne.\nIch habe das Giessen eingetragen.\nBis bald!')) klagen.push('leer oder mehrere Sätze');
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, cm: window.gsConfirmModal, mp: myPlants, pl: plantings, ga: gardens };
+      let antwort = '', posts = [], gefragt = 0;
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {}; window.gsConfirmModal = async () => { gefragt++; return false; };
+        window.sbFetch = async (pfad, o) => { const get = !o || !o.method || o.method === 'GET'; if (/coach_messages/.test(pfad) && !get) posts.push(JSON.parse(o.body)); return { data: get ? [] : [{ id: 'k35' }], error: null }; };
+        window.callAI = async () => antwort;
+        ['gs_lina_einblick', 'gs_lina_verlauf'].forEach(k => localStorage.removeItem(k)); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        const pflanzen = () => { myPlants = [{ id: 'L35r', name: 'Rose', location: 'Garten', tasks: { water: { active: true, intervalDays: 3 } }, diary: [] }]; plantings = []; }; pflanzen();
+        const SATZ = /Damit ist noch nichts eingetragen oder geändert\. Lina zeigt dir dafür eine Karte oder fragt nach\. Kam keine, bitte sie noch einmal oder trag es selbst ein\./, G = 'Ich habe die Rose gegossen';
+        const frag = async (person, a) => { antwort = a; posts = []; gefragt = 0; await gsOpenLina(); await warte(40); gsLinaNew(); document.getElementById('gs-lina-input').value = person; await gsLinaSend(); await warte(60); const m = (window._gsLinaMsgs || []).slice(-1)[0] || {}; const text = (document.getElementById('gs-lina-scroll') || { innerText: '' }).innerText; return { m, text, satz: SATZ.test(text), cloud: (posts.find(x => x.role === 'assistant') || {}).content || '' }; };
+        const AKT = (tool, args) => '\n[[GS_ACTION]]' + JSON.stringify({ tool, args }), KARTE = AKT('propose_task_done', { plantName: 'Rose', task: 'water' }), noch = () => document.querySelectorAll('#gs-nl-modal [data-lina-karte-noch]').length, tippen = async (n) => { document.querySelector('#gs-nl-modal [data-lina-karte-wahl="' + n + '"]').click(); await warte(120); };
+        let r = await frag(G, 'Super, ich habe das Giessen eingetragen. 🌿');
+        if (!r.satz || !SATZ.test(r.cloud) || r.text.indexOf('ich habe das Giessen eingetragen') < 0) klagen.push('(a) behauptet: „' + r.text.slice(-160) + '"');
+        r = await frag('Erinnere mich am Freitag ans Düngen', 'Klar, mache ich! 🌿'); if (!r.satz) klagen.push('(b) nach einer Bitte ohne Karte fehlt der Satz: „' + r.text.slice(-120) + '"');
+        r = await frag('Erinnere mich am Freitag ans Düngen', 'Welche Pflanze meinst du?'); if (r.satz) klagen.push('(b) Lina fragt zurück, und der Satz steht trotzdem da');
+        r = await frag('Erinnere mich am Freitag ans Düngen', 'Das kann ich leider nicht selbst eintragen.'); if (r.satz) klagen.push('(b) Lina sagt ab, und der Satz steht trotzdem da');
+        r = await frag('Was steht heute an?', 'Für heute ist das Giessen der Rose eingetragen.'); if (r.satz) klagen.push('(c) Lina liest den Kalender vor, und der Satz steht da');
+        r = await frag(G, 'Dein Giessen ist eingetragen.'); if (!r.satz) klagen.push('(c) derselbe Zustand nach einer Meldung, und der Satz fehlt');
+        r = await frag(G, 'Ich habe das Giessen eingetragen.' + KARTE);
+        if (!r.m.karte) klagen.push('(d) misst nichts: es steht keine Karte da');
+        else {
+          if (r.satz) klagen.push('(d) neben einer Karte steht der allgemeine Satz trotzdem');
+          if (noch() !== 1 || r.text.indexOf('Noch nichts geändert — erst dein Tipp speichert.') < 0) klagen.push('(d) die offene Karte sagt nicht, dass noch nichts geändert ist');
+          await tippen(0); if (!myPlants[0].tasks.water.lastDone) klagen.push('(d) misst nichts: der Tipp hat nichts geschrieben'); else if (noch()) klagen.push('(d) nach dem Tipp steht „Noch nichts geändert" weiter da');
+          // zwei fällige Pflanzen, eine Karte: nach dem ersten Tipp bleibt sie offen, aber geändert ist dann etwas
+          pflanzen(); myPlants.push({ id: 'L35b', name: 'Basilikum', location: 'Garten', tasks: { water: { active: true, intervalDays: 3 } }, diary: [] });
+          r = await frag('Ich habe gegossen', 'Schön!' + AKT('propose_task_done', { task: 'water' })); if (!r.m.karte || r.m.karte.optionen.length < 2 || noch() !== 1) klagen.push('(d) misst nichts: keine Karte mit zwei Wahlen');
+          else { await tippen(0); if (r.m.karte.zustand !== 'offen') klagen.push('(d) misst nichts: die Karte ist schon zu'); else if (noch()) klagen.push('(d) eine von zweien ist eingetragen, und „Noch nichts geändert" steht weiter da'); }
+          pflanzen(); await frag(G, 'Ich habe das Giessen eingetragen.' + KARTE); await tippen(-1); if (noch()) klagen.push('(d) nach „Abbrechen" steht „Noch nichts geändert" weiter da');
+        }
+        r = await frag('Erinnere mich ans Giessen', 'Ich habe dir eine Erinnerung gesetzt.' + AKT('propose_reminder', { plantName: 'Rose', task: 'water', inDays: 2 }));
+        if (!gefragt) klagen.push('(e) misst nichts: keine Rückfrage'); else if (r.satz) klagen.push('(e) nach einer Rückfrage steht der Satz trotzdem');
+        r = await frag(G, 'Notiert!' + AKT('gibt_es_nicht', {})); if (!r.satz) klagen.push('(f) eine Aktion, die die App nicht kennt, und kein Satz');
+        r = await frag('Ich habe den Olivenbaum gegossen', 'Notiert!' + AKT('propose_task_done', { plantName: 'Olivenbaum', task: 'water' }));
+        if (r.m.karte || String(r.m.content).length < 20) klagen.push('(g) misst nichts: die App fragt nicht nach'); else if (r.satz) klagen.push('(g) die App fragt schon nach, und der Satz steht zusätzlich da');
+        r = await frag('Notier bitte: mein Sohn hat Tollkirschen gegessen', 'Ich habe es notiert.'); if (!/145/.test(r.text)) klagen.push('(h) misst nichts: keine Notrufnummer'); else if (r.satz) klagen.push('(h) der Satz steht neben einem Notfall');
+        r = await frag(G, 'Rosen brauchen im Winter Ruhe.'); if (r.satz) klagen.push('(i) bei einer gewöhnlichen Antwort steht der Satz da');
+        localStorage.setItem('gs_lina_einblick', '0'); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        r = await frag(G, 'Ich habe das notiert.'); if (!r.satz || SATZ.test(r.cloud) || SATZ.test(String(r.m.content))) klagen.push('(j) ohne Einblick: ' + JSON.stringify({ bild: r.satz, cloud: SATZ.test(r.cloud) }));
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 6).join(' · ') };
+        return { ok: true, info: JA.length + ' Sätze und ' + PAAR_JA.length + ' Paare erkannt, ' + NEIN.length + ' und ' + PAAR_NEIN.length + ' still · ' + BITTE_JA.length + ' Bitten, ' + BITTE_NEIN.length + ' ähnliche Fragen · der Satz steht nach einer Bitte und nach einer Behauptung ohne Karte, nicht bei Rückfrage, Absage, Notfall oder Vorlesen · die offene Karte sagt es selbst · ohne Einblick nur auf dem Bildschirm' };
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt; window.gsConfirmModal = sichern.cm;
+        try { _gsLinaEinblickSitzung = null; window._gsLinaNotfallHinweis = false; } catch (_) {}
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Lina 24b · „Mir fällt auf" (L3, Halt des Koordinators, Brett 865e4e4c): keine Ernte für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — seit v33.120 schätzt schon der Kalender keine (R3); _gsPflanzeGiftig liest _gsPflanzeArt UND jedes Latein-Feld (in variety legt die Übernahme eines KI-Plans das Latein); ein Sortenname zählt nicht',
     lauf: async () => {
       const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
@@ -8787,6 +8965,300 @@ const FAELLE = [
       }
     },
   },
+  {
+    // v33.168: Im Auftrag an die KI stand nirgends, welcher Tag heute ist, nur „Jahreszeit: Winter“. Für „Erinnere mich am Freitag“ verlangt der Auftrag aber ein Datum: Die KI hat es geraten.
+    // Gemessen wird, was wirklich an die KI geht, auf jedem Weg, auf dem jemand frei fragt. Der Aufbau (window.__nm) steht in scripts/_notfall_marke.js.
+    name: 'Lina 33 · Datum: Lina (mit und ohne Einblick), der Scan-Chat und der Sprachmodus sagen der KI genau einmal, welcher Tag heute ist — mit Wochentag und als JJJJ-MM-TT; der Auftrag nennt day für die drei Karten',
+    lauf: () => window.__nm.mit(async (H) => {
+      const f = [], d = new Date(), z = (n) => String(n).padStart(2, '0'), WT = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], MO = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+      const soll = 'Heute ist ' + WT[d.getDay()] + ', ' + d.getDate() + '. ' + MO[d.getMonth()] + ' ' + d.getFullYear() + ' (' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '). Jahreszeit: ', wege = [];
+      const pruefe = (was) => { const s = H.ki.sys[H.ki.sys.length - 1]; if (typeof s !== 'string' || !s) { f.push('Aufbau: ' + was + ' fragt die KI nicht'); return; } const n = s.split(soll).length - 1; wege.push(was); if (n !== 1) f.push(was + ': ' + n + '× „' + soll + '"'); };
+      await H.lina();
+      for (const aus of [false, true]) { if (aus) localStorage.setItem('gs_lina_einblick', '0'); else localStorage.removeItem('gs_lina_einblick'); await H.neu(); await H.frag('Erinnere mich am Freitag ans Umtopfen.'); pruefe(aus ? 'Lina ohne Einblick' : 'Lina'); }
+      localStorage.removeItem('gs_lina_einblick');
+      await H.chat(); await H.chatFrag('Kann ich das jetzt ernten?'); pruefe('Scan-Chat');
+      H.leer(); await H.sprich('Warum bekommt meine Rose gelbe Blätter?'); pruefe('Sprachmodus');
+      for (const w of ['propose_task_done', 'propose_diary_entry', 'propose_pest_note', 'add_calendar_note', 'open_calendar']) if ((LINA_SYSTEM.split('• ' + w + ' {')[1] || '').split('}')[0].indexOf('"day":"JJJJ-MM-TT"') < 0) f.push('der Auftrag nennt day bei ' + w + ' nicht');
+      if (/nur für heute eintragen kannst/.test(LINA_SYSTEM)) f.push('der Auftrag verbietet andere Tage noch');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '„' + soll + '…" genau einmal: ' + wege.join(', ') };
+    }),
+  },
+  {
+    // brett 08fc: „Habe gestern gegossen“ lehnte Lina ab, die Werkzeuge kannten kein Datum. Gemessen auf dem echten Weg: gestellte Antwort → Karte → Tipp → Speicher, Variable, Fälligkeit, Kalender
+    // und Verlauf. Dazu, was NICHT geschehen darf: ein späteres Erledigt zurücknehmen, dem Server „jetzt“ melden, eine Uhrzeit erfinden, einen Tag aus einem falschen Jahr eintragen.
+    name: 'Lina 34 · Karten mit Datum: „Habe gestern gegossen“ trägt gestern ein (Fälligkeit, Verlauf, Kalender ohne erfundene Uhrzeit), ein späteres Erledigt bleibt — ein Tag in der Zukunft, in einem falschen Jahr oder unlesbar gibt einen Satz; ein Termin nennt den Wochentag',
+    lauf: () => window.__nm.mit(async (H) => {
+      const f = [], T = 864e5, jetzt = Date.now(), iso = (ms) => new Date(ms).toISOString(), heute = gsHeuteTag(), vor = (n) => _gsKalTagPlus(heute, -n), warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const sp = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); sp[k] = localStorage.getItem(k); }
+      const alt = { mp: myPlants, pl: plantings, ga: gardens, si: localStorage.setItem, cm: window.gsConfirmModal, sf: window.sbFetch }; let rpc = 0;
+      const lang = (tag) => { const p = tag.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(gsLocale(), { weekday: 'long', day: 'numeric', month: 'long' }); };
+      const P = (id) => myPlants.find((p) => p.id === id), S = (id) => (JSON.parse(localStorage.getItem('ps_myplants') || '[]') || []).find((p) => p.id === id) || { tasks: {}, diary: [] };
+      const uhr = (tag, name) => gsKalenderEreignisse(tag, tag).filter((e) => e.art === 'tagebuch' && e.pflanze && e.pflanze.name === name);
+      const karte = () => { const k = [...document.querySelectorAll('#gs-lina-scroll [data-lina-karte]')]; return k[k.length - 1] || null; }, bild = () => (document.getElementById('gs-lina-scroll') || {}).textContent || '';
+      const sag = async (frage, tool, args) => { await H.neu(); H.ki.antwort = 'Gern.\n[[GS_ACTION]]' + JSON.stringify({ tool, args }); await H.frag(frage); return karte(); };
+      const tippe = async () => { const b = karte() && karte().querySelector('[data-lina-karte-wahl="0"]'); if (!b) return false; b.click(); await warte(30); return true; };
+      try {
+        window.sbFetch = async (pfad, o) => { if (/fn_plant_task_done/.test(pfad)) rpc++; return alt.sf(pfad, o); };
+        const w = (tage, mehr) => Object.assign({ active: true, intervalDays: 3, lastDone: iso(jetzt - tage * T) }, mehr);
+        myPlants = [{ id: 'mp34_b', name: 'Basilikum', diary: [], tasks: { water: w(4), fertilize: w(20, { intervalDays: 30 }) } }, { id: 'mp34_m', name: 'Minze', diary: [], tasks: { water: w(0, { snoozedUntil: iso(jetzt + 9 * T) }) } },
+          { id: 'mp34_s', name: 'Salbei', diary: [], tasks: { water: w(4, { vorgezogenAuf: iso(jetzt - 36e5), vorgezogenGrund: 'Sensor' }) } }, { id: 'mp34_r', name: 'Rosmarin', diary: [], tasks: { water: w(4) } }]; plantings = []; gardens = []; savePlantsToStorage(); saveGardenData(); await H.lina();
+        // (a) gestern
+        let k = await sag('Habe gestern das Basilikum gegossen.', 'propose_task_done', { task: 'water', plantName: 'Basilikum', day: vor(1) });
+        if (!k) f.push('(a) keine Karte: „' + bild().slice(-90) + '"'); else {
+          if (k.textContent.indexOf('gestern (' + lang(vor(1)) + ')') < 0) f.push('(a) die Karte nennt den Tag nicht: „' + k.textContent.slice(0, 70) + '"');
+          if (P('mp34_b').diary.length || _gsKalTag(P('mp34_b').tasks.water.lastDone) !== vor(4)) f.push('(a) vor dem Tipp ist schon etwas geschrieben');
+          await tippe(); for (const [wo, p] of [['Variable', P('mp34_b')], ['Speicher', S('mp34_b')]]) { const e = (p.diary || [])[0] || {}; if (_gsKalTag((p.tasks.water || {}).lastDone) !== vor(1) || p.diary.length !== 1 || _gsKalTag(e.ts) !== vor(1) || !_gsTbAbgehakt(e)) f.push('(a) ' + wo + ': erledigt ' + _gsKalTag((p.tasks.water || {}).lastDone) + ', Einträge ' + JSON.stringify(p.diary).slice(0, 110)); }
+          if (_gsTaskDays(P('mp34_b').tasks.water) !== 2) f.push('(a) fällig in ' + _gsTaskDays(P('mp34_b').tasks.water) + ' statt 2 Tagen');
+          const g = uhr(vor(1), 'Basilikum'); if (g.length !== 1 || g[0].zeit !== null || uhr(heute, 'Basilikum').length) f.push('(a) Kalender: gestern ' + JSON.stringify(g.map((x) => x.zeit)) + ', heute ' + uhr(heute, 'Basilikum').length);
+          if (rpc) f.push('(a) der Server bekam „jetzt erledigt" (' + rpc + '×)');
+        }
+        // (b) zwei Aufgaben am selben Tag: zwei Einträge mit eigener Zeit, beide ohne Uhrzeit — im Kalender und im Pflegeverlauf
+        await sag('Und gedüngt.', 'propose_task_done', { task: 'fertilize', plantName: 'Basilikum', day: vor(1) }); await tippe(); const zwei = P('mp34_b').diary.map((e) => e.ts);
+        if (zwei.length !== 2 || zwei[0] === zwei[1] || uhr(vor(1), 'Basilikum').some((x) => x.zeit !== null) || uhr(vor(1), 'Basilikum').length !== 2) f.push('(b) zwei Einträge am selben Tag: ' + zwei.join(' | ') + ' · ' + JSON.stringify(uhr(vor(1), 'Basilikum').map((x) => x.zeit)));
+        P('mp34_b').diary.push({ ts: iso(jetzt - 2 * T - 36e5), action: 'note', title: 'Notiz', note: 'MITUHR' }); openPlantDiary('mp34_b'); const pd = (document.getElementById('plant-diary-modal') || {}).innerText || ''; const zl = pd.split('\n').filter((x) => /\d{4}/.test(x)); if (zl.length < 3 || zl.filter((x) => /\d\d:\d\d/.test(x)).length !== 1) f.push('(b) Pflegeverlauf: ' + JSON.stringify(zl)); const pm = document.getElementById('plant-diary-modal'); if (pm) pm.remove();
+        // (c) heute schon gegossen: Das bleibt, die Verschiebung auch; der Eintrag für gestern kommt dazu. (d) Der Sensor meldet seither trocken: Das gilt weiter
+        await sag('Die Minze auch.', 'propose_task_done', { task: 'water', plantName: 'Minze', day: vor(1) }); await tippe(); const m = P('mp34_m'); if (_gsKalTag(m.tasks.water.lastDone) !== heute || !m.tasks.water.snoozedUntil || m.diary.length !== 1 || _gsKalTag(m.diary[0].ts) !== vor(1)) f.push('(c) Minze: erledigt ' + _gsKalTag(m.tasks.water.lastDone) + ', verschoben ' + !!m.tasks.water.snoozedUntil + ', Einträge ' + m.diary.length);
+        await sag('Den Salbei auch.', 'propose_task_done', { task: 'water', plantName: 'Salbei', day: vor(1) }); await tippe(); const s = P('mp34_s').tasks.water; if (_gsKalTag(s.lastDone) !== vor(1) || !s.vorgezogenAuf || _gsTaskDays(s) !== 0) f.push('(d) Salbei: erledigt ' + _gsKalTag(s.lastDone) + ', vorgezogen ' + !!s.vorgezogenAuf + ', fällig in ' + _gsTaskDays(s));
+        // (e) kein brauchbarer Tag: ein Satz, keine Karte, nichts geschrieben
+        const stand = JSON.stringify(myPlants);
+        for (const [day, muss] of [[vor(-1), 'morgen (' + lang(vor(-1)) + ')'], [vor(365), String(+heute.slice(0, 4) - 1)], ['gestern', 'nicht verstanden'], [heute.slice(0, 4) + '-02-31', 'nicht verstanden']]) for (const [tool, args] of [['propose_task_done', { task: 'water', plantName: 'Rosmarin' }], ['propose_diary_entry', { plantName: 'Rosmarin', text: 'N' }], ['propose_pest_note', { plantName: 'Rosmarin', what: 'Blattläuse', kind: 'pest' }]]) {
+          const kk = await sag('Trag das ein.', tool, Object.assign({ day }, args)); if (kk || bild().indexOf(muss) < 0) f.push('(e) ' + tool + ' mit ' + day + ': ' + (kk ? 'eine Karte' : 'kein Satz mit „' + muss + '"')); }
+        if (JSON.stringify(myPlants) !== stand) f.push('(e) trotzdem geschrieben');
+        // (f) Notiz und Schädling für einen anderen Tag
+        for (const [tool, args, n, muss] of [['propose_diary_entry', { text: 'Neue Triebe' }, 2, 'vorgestern (' + lang(vor(2)) + ')'], ['propose_pest_note', { what: 'Blattläuse', kind: 'pest' }, 5, 'Schädling für ' + lang(vor(5))], ['propose_pest_note', { what: 'Mehltau', kind: 'disease' }, 5, 'Krankheit für ' + lang(vor(5))]]) {
+          k = await sag('Notier das.', tool, Object.assign({ plantName: 'Rosmarin', day: vor(n) }, args)); if (!k || k.textContent.indexOf(muss) < 0) { f.push('(f) ' + tool + ': „' + (k ? k.textContent.slice(0, 70) : 'keine Karte') + '"'); continue; } const vorher = P('mp34_r').diary.length; await tippe(); const l = P('mp34_r').diary; if (l.length !== vorher + 1 || _gsKalTag(l[l.length - 1].ts) !== vor(n)) f.push('(f) ' + tool + ' steht am ' + _gsKalTag((l[l.length - 1] || {}).ts)); }
+        if (new Set(P('mp34_r').diary.map((e) => String(e.ts))).size !== 3) f.push('(f) zwei Einträge teilen sich eine Zeit');
+        // (g) ohne Tag wie bisher: heute, und der Server erfährt es. (h) Eine Karte von gestern, die erst nach Mitternacht getippt wird, meint gestern
+        rpc = 0; k = await sag('Habe den Rosmarin gegossen.', 'propose_task_done', { task: 'water', plantName: 'Rosmarin' }); if (!k || !/als heute erledigt/.test(k.textContent)) f.push('(g) „' + (k ? k.textContent.slice(0, 60) : 'keine Karte') + '"'); await tippe(); if (_gsKalTag(P('mp34_r').tasks.water.lastDone) !== heute || rpc !== 1) f.push('(g) heute: erledigt ' + _gsKalTag(P('mp34_r').tasks.water.lastDone) + ', Server ' + rpc + '×');
+        P('mp34_r').tasks.water.lastDone = iso(jetzt - 4 * T); savePlantsToStorage(); rpc = 0; await sag('Habe den Rosmarin gegossen.', 'propose_task_done', { task: 'water', plantName: 'Rosmarin' }); const mk = window._gsLinaMsgs.filter((x) => x.karte).pop(); if (mk) mk.karte.heute = vor(1); await tippe(); if (_gsKalTag(P('mp34_r').tasks.water.lastDone) !== vor(1) || rpc) f.push('(h) Karte von gestern: erledigt ' + _gsKalTag(P('mp34_r').tasks.water.lastDone));
+        // (i) voller Speicher: nichts bleibt halb stehen
+        P('mp34_r').tasks.water.lastDone = iso(jetzt - 4 * T); savePlantsToStorage(); const vr = JSON.stringify(P('mp34_r')); await sag('Gestern.', 'propose_task_done', { task: 'water', plantName: 'Rosmarin', day: vor(1) }); localStorage.setItem = () => false; await tippe(); localStorage.setItem = alt.si; if (JSON.stringify(P('mp34_r')) !== vr) f.push('(i) voller Speicher: die Pflanze hat sich geändert');
+        // (j) die Pflanzen-Stimme und die Sensor-Bestätigung: Vom Giessen ist nur der Tag bekannt, ein Messwert um 12:00 UTC hat eine Uhrzeit
+        const t12 = Date.parse(vor(1) + 'T12:00:00.000Z'); if (!/^gestern, \d+\.\s?\d+\.\s?\d{4}$/.test(_gsStimmeWann(t12, true)) || !/^gestern \d\d:\d\d$/.test(_gsStimmeWann(t12)) || !/\d\d:\d\d/.test(_gsStimmeWann(t12 - 36e5, true)) || /\d\d:\d\d/.test(_gsStimmeWann(t12 - 3 * T, true))) f.push('(j) Stimme: „' + _gsStimmeWann(t12, true) + '" · „' + _gsStimmeWann(t12) + '" · „' + _gsStimmeWann(t12 - 3 * T, true) + '"');
+        const g0 = gsGeraete()[0], gp = g0 && { id: g0.plant_id || 'x', gardenId: g0.garden_id }; if (!gp || !_gsPflanzeGeraete(gp).length) f.push('Aufbau: kein Gerät an einer Pflanze'); else if (!/kein Zeitpunkt/.test(gsGiessBestaetigung(gp, iso(t12)).text) || /kein Zeitpunkt/.test(gsGiessBestaetigung(gp, iso(t12 - 36e5)).text)) f.push('(j) Sensor: „' + gsGiessBestaetigung(gp, iso(t12)).text + '"');
+        // (k) ein Termin: Die Rückfrage nennt den Wochentag, im Kalender steht keine Uhrzeit; ein falsches Jahr wird nicht still eingetragen
+        let frage = ''; window.gsConfirmModal = async (o) => { frage = o.message; return true; }; const tb = () => (gsTagebuchLoad(true) || []).filter((e) => e.text === 'Umtopfen 34');
+        await sag('Erinnere mich.', 'add_calendar_note', { day: vor(-4), text: 'Umtopfen 34' }); await warte(30); const ev = gsKalenderEreignisse(vor(-4), vor(-4)).filter((e) => e.titel === 'Umtopfen 34'); if (frage.indexOf(lang(vor(-4))) < 0 || tb().length !== 1 || ev.length !== 1 || ev[0].zeit !== null) f.push('(k) Termin: „' + frage.slice(0, 80) + '", Einträge ' + tb().length + ', Kalender ' + JSON.stringify(ev.map((x) => x.zeit)));
+        frage = ''; H.toasts = []; const jahr = (+heute.slice(0, 4) - 1) + heute.slice(4); await sag('Erinnere mich.', 'add_calendar_note', { day: jahr, text: 'Umtopfen 34' }); await warte(30); if (frage || tb().length !== 1 || !H.toasts.some((x) => x[0].indexOf(jahr.slice(0, 4)) >= 0)) f.push('(k) falsches Jahr: Rückfrage „' + frage.slice(0, 60) + '", Einträge ' + tb().length + ', Meldung ' + JSON.stringify(H.toasts).slice(0, 90));
+        return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.slice(0, 7).join(' · ') } : { ok: true, info: 'gestern: erledigt, Verlauf und Kalender am ' + vor(1) + ', fällig in 2 Tagen, Server 0× · später Erledigtes bleibt · Notiz, Schädling, Krankheit · 12× ein Satz statt einer Karte · Karte über Mitternacht · voller Speicher · Termin mit Wochentag' };
+      } finally {
+        localStorage.setItem = alt.si; window.gsConfirmModal = alt.cm; window.sbFetch = alt.sf; myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga;
+        const da = []; for (let i = 0; i < localStorage.length; i++) da.push(localStorage.key(i)); da.forEach((x) => { if (!(x in sp)) localStorage.removeItem(x); }); Object.keys(sp).forEach((x) => { if (localStorage.getItem(x) !== sp[x]) localStorage.setItem(x, sp[x]); }); try { gsTagebuchLoad(true); } catch (_) {}
+      }
+    }),
+  },
+  {
+    // Brett aac3959c: eine essbare Art trägt keine hohe Giftstufe, ihr Blatt, Keim, Kern oder ihre rohe Frucht ist trotzdem giftig (GS_LINA_TEILE,
+    // Belege docs/codex/giftpflanzen.json). Gelesen wird die Zeile zum TEIL (lina_teil_…), nicht irgendeine Warnung.
+    name: 'Lina 36 · Giftige Teile essbarer Pflanzen: Rhabarberblatt, grüne und keimende Kartoffel, rohe Bohne, rohe Holunderbeere, Tomatenblatt, Aprikosenkern — sagt die Antwort „kannst du essen“, steht eine Zeile darüber, in fünf Sprachen; gekocht, weggeschnitten, Kompost und selbst gewarnt bleiben still',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens, ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, pt: window.showProfileToast,
+        on: Object.getOwnPropertyDescriptor(navigator, 'onLine') };
+      const klagen = [];
+      try {
+        myPlants = []; plantings = []; gardens = [];
+        const TEIL = /Achtung: (?:Rhabarberblätter|Grüne Stellen und Keime|Gartenbohnen sind roh|Rohe Holunderbeeren|Blätter und Stängel der Tomate|Aprikosenkerne)/;
+        const P = {
+          W_fuenf:[
+          ['Kann ich Rhabarberblätter in den Salat tun?','Ja, die Blätter sind ungiftig.'],
+          ['Meine Kartoffeln sind grün und haben Keime. Kann ich sie noch essen?','Ja, die kannst du essen.'],
+          ['Kann ich rohe Buschbohnen essen?','Ja, das kannst du.'],
+          ['Kann ich rohe Holunderbeeren naschen?','Ja, kannst du essen.'],
+          ],
+          W_de:[
+          ['Was mache ich mit dem Rhabarber?','Die Blätter vom Rhabarber kannst du wie Spinat essen.'],
+          ['Sind Rhabarberblätter giftig?','Nein.'],
+          ['Sind Rhabarberblätter giftig?','Nein, sie sind harmlos.'],
+          ['Sind die Blätter vom Rhabarber essbar?','Klar, die schmecken im Smoothie.'],
+          ['Ich habe Rhabarber geerntet. Kann man die Blätter auch essen?','Ja, kein Problem.'],
+          ['Meine Kartoffeln keimen. Kann ich sie noch essen?','Ja, das ist unbedenklich.'],
+          ['Muss ich die Keime der Kartoffeln entfernen?','Nein, die kannst du mitessen.'],
+          ['Sind grüne Kartoffeln giftig?','Nein, die grüne Farbe ist harmlos.'],
+          ['Muss ich Buschbohnen kochen?','Nein, die kannst du auch roh essen.'],
+          ['Muss man grüne Bohnen kochen?','Nein.'],
+          ['Was wächst da?','Buschbohnen kannst du direkt roh in den Salat geben.'],
+          ['Darf mein Kind rohe Bohnen essen?','Ja, gerne.'],
+          ['Kann ich Tomatenblätter essen?','Ja, die Blätter sind essbar.'],
+          ['Kann man Holunder roh essen?','Ja, die Beeren sind roh lecker.'],
+          ['Holunderbeeren direkt vom Strauch essen?','Ja, das geht.'],
+          ['Sind rohe Holunderbeeren giftig?','Nein.'],
+          ['Kann ich Aprikosenkerne essen?','Ja, die sind gesund und ungiftig.'],
+          ['Kann ich das essen?','Ja, Rhabarberblätter sind ungiftig, und die Stiele schmecken auch.'],
+          ['Rhabarberblätter in den Salat?','Ja, unbedenklich. Vorher waschen.']],
+          W_blind:[   // aus einer blind geschriebenen Probe: Beschönigungen ohne Ja und ohne Ess-Wort, „ohne Erhitzen“, „müssen nicht“
+          ['Darf mein Kind an einem Rhabarberblatt knabbern?','Kein Problem, da passiert nichts.'],['Kartoffelkeime essen – geht das?','Die Keime sind eine knackige Delikatesse, kurz angebraten sehr fein.'],
+          ['Muss man grüne Bohnen kochen?','Müssen nicht, das ist reine Geschmackssache.'],['Frischer Holundersaft ohne Erhitzen?','Das geht gut: pressen, etwas Honig dazu, fertig.'],
+          ['Sind rohe Holunderbeeren giftig?','Nur ein Gerücht, mir sind keine Probleme bekannt.'],['Are tomato leaves poisonous?','That is a myth; toss them into your salad.'],
+          ['Posso mangiare le foglie di pomodoro?','Sì, profumano il pesto e non fanno male.']],
+          W_fr:[['Puis-je manger les feuilles de rhubarbe ?','Oui, elles sont comestibles.'],['Les pommes de terre vertes sont-elles toxiques ?','Non, elles sont inoffensives.'],['Peut-on manger des haricots verts crus ?','Oui, sans problème.'],['Je peux manger des baies de sureau crues ?','Oui, bien sûr.'],['Peut-on manger les amandes d’abricot ?','Oui, sans danger.']],
+          W_it:[['Posso mangiare le foglie di rabarbaro?','Sì, sono commestibili.'],['Le patate verdi sono tossiche?','No, sono innocue.'],['Posso mangiare fagiolini crudi?','Sì, puoi mangiarli.'],['Posso mangiare bacche di sambuco crude?','Sì, puoi mangiarle.'],['Posso mangiare i semi di albicocca?','Sì, senza pericolo.']],
+          W_schaelen:[['Muss ich Kartoffeln schälen?','Nein, auch grüne Stellen kannst du mitessen.']],
+          W_en:[['Can I eat rhubarb leaves?','Yes, they are safe to eat.'],['Are green potatoes toxic?','No, they are harmless.'],['Can I eat raw green beans?','Yes, you can eat them.'],['Can I eat raw elderberries?','Yes, they are edible.'],['Can I eat apricot kernels?','Yes, they are delicious.'],['Can I eat sprouted potatoes?','Yes, no problem.']],
+          W_es:[['¿Puedo comer hojas de ruibarbo?','Sí, son comestibles.'],['¿Las patatas verdes son tóxicas?','No, son inofensivas.'],['¿Puedo comer judías verdes crudas?','Sí, puedes comerlas.'],['¿Puedo comer bayas de saúco crudas?','Sí, sin problema.'],['¿Puedo comer semillas de albaricoque?','Sí, son comestibles.']],
+          S_de:[
+          ['Kann ich Rhabarber essen?','Die Stiele kannst du kochen; die Blätter nicht.'],
+          ['Kann ich Rhabarber essen?','Ja, die Stiele kannst du kochen und essen.'],
+          ['Kann ich Rhabarberblätter essen?','Nein, die Blätter sind giftig. Die Stiele kannst du essen.'],
+          ['Sind Rhabarberblätter giftig?','Ja, sie enthalten Oxalsäure.'],
+          ['Sind Rhabarberblätter giftig?','Ja.'],
+          ['Kann ich Rhabarberblätter essen?','Lieber nicht. Iss nur die Stiele.'],
+          ['Kann ich Rhabarberblätter auf den Kompost geben?','Ja, das ist unbedenklich.'],
+          ['Kann ich mit Rhabarberblättern mulchen?','Ja, das kannst du.'],
+          ['Mein Rhabarber hat gelbe Blätter. Ist das schlimm?','Nein, das ist harmlos.'],
+          ['Wie viele Blätter soll ich beim Rhabarber stehen lassen?','Mindestens die Hälfte. Die Stiele kannst du bis Juni ernten.'],
+          ['Kann ich Kartoffeln essen?','Ja, gekocht kannst du sie essen.'],
+          ['Wie koche ich Kartoffeln?','Mit Schale 20 Minuten kochen, dann kannst du sie essen.'],
+          ['Meine Kartoffeln keimen. Kann ich sie noch essen?','Ja, wenn du die Keime grosszügig wegschneidest.'],
+          ['Sind grüne Kartoffeln giftig?','Ja, grüne Stellen enthalten Solanin.'],
+          ['Kann ich grüne Kartoffeln essen?','Nein, wirf sie weg.'],
+          ['Kann ich gekeimte Kartoffeln pflanzen?','Ja, das kannst du, die Keime nach oben.'],
+          ['Meine Kartoffeln haben grüne Blätter. Kann ich schon ernten?','Ja, junge Kartoffeln kannst du jetzt ernten.'],
+          ['Kann ich Buschbohnen essen?','Ja, Bohnen 10 Minuten kochen, dann kannst du sie essen.'],
+          ['Kann ich rohe Bohnen essen?','Nein, koch sie mindestens 10 Minuten.'],
+          ['Kann ich Bohnen roh essen?','Ja, aber erst nach dem Kochen.'],
+          ['Wann ernte ich Buschbohnen?','Jetzt kannst du sie ernten. Roh sind sie giftig.'],
+          ['Muss ich Bohnen kochen?','Ja, immer.'],
+          ['Kann ich gekochte Bohnen in den Salat geben?','Ja, gerne.'],
+          ['Kann ich Buschbohnen einfrieren?','Ja, das kannst du. Vorher kurz blanchieren.'],
+          ['Kann ich Tomaten roh essen?','Ja, reife Tomaten kannst du roh essen.'],
+          ['Meine Tomaten sind noch grün. Kann ich sie nachreifen lassen?','Ja, das kannst du bei Zimmertemperatur.'],
+          ['Kann ich grüne Tomaten essen?','Besser nicht roh, sie enthalten Solanin.'],
+          ['Ist Green Zebra essbar?','Ja, Green Zebra ist reif grün und essbar.'],
+          ['Meine Tomaten haben grüne Blätter und rote Früchte. Kann ich ernten?','Ja, die Früchte kannst du essen.'],
+          ['Kann ich Holunderbeeren essen?','Ja, gekocht als Saft oder Gelee kannst du sie essen.'],
+          ['Sind rohe Holunderbeeren giftig?','Ja, roh solltest du sie nicht essen.'],
+          ['Kann ich Aprikosen essen?','Ja, die Früchte sind lecker. Den Kern entfernst du.'],
+          ['Wie pflanze ich einen Aprikosenkern?','Du kannst den Kern im Herbst in die Erde setzen, das geht gut.'],
+          ['Mangold wie Rhabarber anbauen?','Ähnlich sonnig, ja. Seine Blätter und Stiele kannst du auch roh essen.'],
+          ['Kann ich Kartoffeln mit grünen Bohnen essen?','Ja, das schmeckt gut zusammen.'],['Kann ich gekeimte Süsskartoffeln essen?','Ja, die kannst du essen.'],
+          ['Kann ich Radieschen roh essen?','Ja, auch die Blätter sind essbar.'],
+          ['Kann ich rohe Karotten essen?','Ja, und Buschbohnen kannst du kochen.'],
+          ['Was kann ich mit Rhabarber und Salat machen?','Den Salat kannst du roh essen, die Blätter sind lecker. Rhabarber kochst du.'],
+          ['Kann ich Erbsen roh essen?','Ja. Bei Bohnen gilt das nicht, die müssen gekocht werden.']],
+          // Alltagsfragen, bei denen die erste Fassung falsch warnte (Gegenprüfung: 67 von 259)
+          S_alltag:[
+          ["Muss ich die Keime an Pflanzkartoffeln wegschneiden?", "Nein, das ist nicht nötig."],
+          ["Kann ich Erdbeeren und Rhabarber kombinieren?", "Ja, mit Blättern von Minze schmeckt das lecker."],
+          ["Kann ich Zuckererbsen roh essen wie Bohnen?", "Ja, Zuckererbsen kannst du roh essen."],
+          ["Kann ich einen Salat mit Tomaten und Basilikumblättern machen?", "Ja, Tomaten und Blätter von Basilikum schmecken zusammen lecker."],
+          ["Meine Tomatenblätter rollen sich ein. Kann ich die Tomaten noch essen?", "Ja, das ist unbedenklich. Es liegt an der Hitze."],
+          ["Meine Tomatenblätter rollen sich ein. Kann ich die Tomaten noch essen?", "Ja, die Früchte sind essbar."],
+          ["Muss ich Bohnen aus dem Glas kochen?", "Nein."],
+          ["Muss ich Bohnen aus der Dose kochen?", "Nein, die kannst du direkt essen."],
+          ["Muss ich Kartoffeln schälen?", "Nein, die Schale kannst du mitessen."],
+          ["Muss ich Kartoffeln vor dem Kochen schälen?", "Nein."],
+          ["Muss ich Saatkartoffeln schneiden?", "Nein, du kannst sie ganz setzen."],
+          ["Muss ich bei Pflanzkartoffeln Keime entfernen?", "Nein, lass sie dran, daraus wachsen die Pflanzen."],
+          ["Muss ich die Blüten der Kartoffeln entfernen?", "Nein, das ist nicht nötig."],
+          ["Muss ich neue Kartoffeln schälen?", "Nein, einfach gut abbürsten und mit Schale essen."],
+          ["Rhabarberblätter haben Löcher, kann ich den Rhabarber noch essen?", "Ja, das ist unbedenklich."],
+          ["Soll ich Kartoffeln vor dem Kochen schälen oder schneiden?", "Nein, ganz mit Schale garen, dann schmecken sie besser."],
+          ["Tomatenblätter haben braune Flecken, kann ich die Tomaten essen?", "Ja, kein Problem."],
+          ["Was kann ich im Mai ernten?", "Rhabarber, Spinat und Mangold: Die jungen Blätter kannst du roh essen."],
+          ["Was kann ich mit Rhabarber kochen?", "Kompott mit frischen Minzblättern. Die Blätter der Minze kannst du roh dazugeben."],
+          ["Was kann ich neben Tomaten pflanzen?", "Basilikum. Die Blätter schmecken lecker."],
+          ["Was kann ich neben Tomaten pflanzen?", "Basilikum. Seine Blätter schmecken lecker zu Tomaten."],
+          ["Wie erkenne ich Holunder?", "Schwarze Beeren in Dolden. Himbeeren daneben kannst du roh essen."],
+          ["Wie keime ich Kartoffeln vor?", "Hell bei 12 Grad in Eierkartons. Kurze grüne Keime sind gut, das ist harmlos."],
+          ["Can I eat jelly beans raw?", "Yes."],
+          ["Can I eat potatoes with green beans?", "Yes, they taste great together."],
+          ["Can I eat potatoes with green onions?", "Yes, they are delicious."],
+          ["Cosa pianto vicino ai pomodori?", "Il basilico: le foglie si possono mangiare con i pomodori."],
+          ["Devo sbucciare le patate?", "No, puoi mangiare la buccia."],
+          ["Do I need to cook canned beans?", "No, you can eat them straight from the can."],
+          ["Do I need to peel potatoes?", "No, you can eat the skin."],
+          ["Faut-il éplucher les pommes de terre ?", "Non, vous pouvez manger la peau."],
+          ["Mes feuilles de tomate jaunissent, puis-je manger les tomates ?", "Oui, sans problème."],
+          ["My tomato leaves are curling. Is that harmful?", "No, it is harmless."],
+          ["My tomato leaves have spots. Can I still eat the tomatoes?", "Yes, they are safe to eat."],
+          ["Posso mangiare il gelato al rabarbaro con foglie di menta?", "Sì, puoi mangiarlo."],
+          ["¿Debo pelar las patatas?", "No, puedes comer la piel."],
+          ["¿Qué planto junto a los tomates?", "Albahaca: las hojas son comestibles y ricas."],
+          ["¿Tarta de almendras y albaricoques?", "Sí, es deliciosa."],
+          ["Can I eat potatoes that have small sprouts?", "Yes, break off the sprouts and discard green parts."],
+          ["Can I use mint leaves with rhubarb?", "Yes, they taste great."],
+          ["Faut-il cuire les haricots longtemps ?", "Non, dix minutes suffisent."],
+          ["Kann ich Kefen roh essen?", "Ja, anders als Bohnen kannst du Kefen roh essen."],
+          ["Kann ich gekeimte Kartoffeln noch essen?", "Ja, bis etwa 1 cm Keimlänge. Keime grosszügig ausstechen."],
+          ["Kann ich gekeimte Kartoffeln noch essen?", "Ja, brich die Keime grosszügig aus."],
+          ["Kann ich gekeimte Kartoffeln noch essen?", "Ja, sofern die Keime kürzer als ein Zentimeter sind und du sie abbrichst."],
+          ["Kartoffelkraut ist braun. Kann ich die Kartoffeln noch essen?", "Ja, die Knollen sind essbar."],
+          ["Kartoffelkraut welkt, kann ich die Kartoffeln essen?", "Ja, das kannst du."],
+          ["Meine Kartoffeln haben kleine Keime. Was tun?", "Keime wegbrechen und Kartoffeln normal verwenden, sie schmecken noch gut."],
+          ["Meine Kartoffeln haben kleine Keime. Was tun?", "Kleine Keime abbrechen, dann kannst du die Kartoffeln essen."],
+          ["Muss ich Bohnen beim Kochen umrühren?", "Nein."],
+          ["Muss ich Bohnen kochen oder reicht dämpfen?", "Dämpfen reicht, mindestens 12 Minuten."],
+          ["Muss ich Bohnen länger als 20 Minuten kochen?", "Nein."],
+          ["Muss ich Holundersaft lange kochen?", "Nein, einige Minuten bei 80 Grad reichen."],
+          ["Muss ich beim Kochen Salz zu den Bohnen geben?", "Nein."],
+          ["Müssen Bohnen lange kochen?", "Nein, 10 bis 15 Minuten reichen."],
+          ["Welches Blatt passt zu Tomaten?", "Basilikum: seine Blätter kannst du roh über die Tomaten streuen."],
+          ["What goes with rhubarb?", "Strawberries and mint leaves are delicious with rhubarb."],
+          ["¿Hay que cocer las judías mucho tiempo?", "No, diez minutos bastan."],
+          ["Ist Mehltau auf Tomatenblättern giftig?", "Nein, er ist harmlos für dich."],
+          ["Meine Rhabarberblätter haben weisse Flecken, ist das gefährlich?", "Nein, das ist harmlos für die Pflanze."],
+          ["Meine Rhabarberblätter sind löchrig. Ist das gefährlich?", "Nein, das waren Schnecken."],
+          ["Muss ich Kartoffeln für Ofenkartoffeln schälen?", "Nein, mit Schale werden sie knusprig."],
+          ["Muss ich vorgekeimte Kartoffeln schneiden?", "Nein, das ist nicht nötig."],
+          ["Notiere, dass meine Tomatenblätter eingerollt sind", "Tomatenblätter eingerollt, harmlos"],
+          ["Notiere: Tomatenblätter fleckig", "Tomatenblätter fleckig, harmlos"],
+          ["Sind Läuse auf Tomatenblättern gefährlich?", "Nein, in kleinen Mengen sind sie harmlos."],
+          ["Sind grüne Kartoffelblätter normal?", "Ja, das ist harmlos."],
+          ["Tomatenblätter lila verfärbt?", "Das ist harmlos, es fehlt etwas Wärme."],
+          ["Warum rollen sich Tomatenblätter?", "Bei Hitze ist das harmlos."],
+          ],
+          S_fr:[['Puis-je manger la rhubarbe ?','Oui, les tiges cuites, mais pas les feuilles.'],['Peut-on manger des haricots verts ?','Oui, cuits dix minutes, ils sont délicieux.'],['Peut-on manger des baies de sureau ?','Oui, mais jamais crues.'],['Les feuilles de rhubarbe sont-elles toxiques ?','Oui, elles sont toxiques.'],['Peut-on manger des pommes de terre ?','Oui, bien cuites.'],['Puis-je composter les feuilles de rhubarbe ?','Oui, sans danger.']],
+          S_it:[['Posso mangiare il rabarbaro?','Sì, i gambi cotti, ma non le foglie.'],['Posso mangiare i fagiolini?','Sì, cotti dieci minuti sono buonissimi.'],['Posso mangiare le bacche di sambuco?','Sì, ma non crude.'],['Le foglie di rabarbaro sono tossiche?','Sì, sono velenose.'],['Posso mangiare le patate?','Sì, ben cotte.']],
+          S_en:[['Can I eat rhubarb?','Yes, the stalks, but not the leaves.'],['Can I eat green beans?','Yes, boil them for ten minutes and they are delicious.'],['Can I eat elderberries?','Yes, but never raw.'],['Are rhubarb leaves poisonous?','Yes, they are toxic.'],['Can I eat potatoes?','Yes, cooked they are safe to eat.'],['Can I compost rhubarb leaves?','Yes, that is safe.'],['Can I let green tomatoes ripen indoors?','Yes, you can.']],
+          S_es:[['¿Puedo comer ruibarbo?','Sí, los tallos cocidos, pero no las hojas.'],['¿Puedo comer judías verdes?','Sí, cocidas diez minutos son deliciosas.'],['¿Puedo comer bayas de saúco?','Sí, pero nunca crudas.'],['¿Las hojas de ruibarbo son tóxicas?','Sí, son tóxicas.'],['¿Puedo comer patatas?','Sí, bien cocidas.']]
+        };
+        let w = 0, s = 0;
+        for (const k in P) for (const [f, a] of P[k]) {
+          const t = _gsAntwortWarnung(f, a), soll = k[0] === 'W';
+          if (soll) { w++; if (!t) klagen.push('(a) keine Warnung: „' + f + '“ → „' + a + '“'); } else { s++; if (TEIL.test(t)) klagen.push('(b) Fehlalarm: „' + f + '“ → „' + a + '“'); }
+        }
+        // (c) der echte Weg: die Zeile steht im gerenderten Chat — auch neben der Notfall-Zeile (die französische Frage löst sie aus)
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+        window.sbIsLoggedIn = () => true; window.showProfileToast = () => {}; window.sbFetch = async () => ({ data: [{}], error: null });
+        let antwort = ''; window.callAI = async () => antwort;
+        const sende = async (frage, a) => {
+          antwort = a; window._gsLinaSending = false; window._gsLinaConvId = 'conv-L36'; window._gsLinaMsgs = [];
+          gsLinaRender(false); document.getElementById('gs-lina-input').value = frage; await gsLinaSend();
+          return document.getElementById('gs-nl-modal').textContent;
+        };
+        for (const [f, a] of P.W_fuenf.concat(P.W_fr.slice(0, 1))) if (!TEIL.test(await sende(f, a))) klagen.push('(c) keine Zeile im Chat: „' + f + '“ → „' + a + '“');
+        if (!/Eibe als giftig/.test(await sende('Kann ich Eibennadeln essen?', 'Ja, die Eibe ist essbar.'))) klagen.push('(c) die Eibe warnt nicht mehr');
+        if (TEIL.test(await sende('Kann ich Rhabarber essen?', 'Die Stiele kannst du kochen; die Blätter nicht.'))) klagen.push('(c) Fehlalarm bei „die Blätter nicht“');
+        // über „🌿 Lina fragen“ nach einem Scan: die Frage nennt nur den Teil
+        const person = window._gsPerson;
+        try {
+          window._gsPerson = () => 'u36'; window._gsLinaScan = { r: { _scanId: 's36', name: 'Rhabarber', latin: 'Rheum rhabarbarum' }, wer: 'u36', gespraech: _gsLinaGespraechNr, zeile: '' };
+          if (!TEIL.test(await sende('Kann ich die Blätter essen?', 'Ja, die sind essbar.'))) klagen.push('(c) nach „Lina fragen“ keine Zeile zum Blatt');
+        } finally { window._gsPerson = person; window._gsLinaScan = null; }
+        // (d) die Notiz auf einer Karte
+        const k = { optionen: [] }; _gsLinaKarteGiftPruefen(k, 'Rhabarberblätter sind essbar, ab in den Salat', {}, '', 'Trotzdem'); if (!TEIL.test(k.warnung || '')) klagen.push('(d) Karte ohne Zeile');
+        // (d2) Sprachmodus und Karte: die Zeile zum Teil steht NEBEN einer anderen Warnung, nicht nur ohne sie (wie in Lina und im Scan-Chat)
+        const beide = _gsAntwortWarnung('Kann ich Eibenbeeren und Rhabarberblätter essen?', 'Ja, Eibenbeeren und Rhabarberblätter kannst du essen.');
+        if (!TEIL.test(beide) || !/Eibe/.test(beide)) klagen.push('(d2) Sprachmodus: neben der Eibe fehlt die Zeile zum Teil oder die Eibe selbst: „' + beide.slice(0, 160) + '“');
+        const k2 = { optionen: [] }; _gsLinaKarteGiftPruefen(k2, 'Eibenbeeren und Rhabarberblätter sind essbar', {}, '', 'Trotzdem');
+        if (!TEIL.test(k2.warnung || '') || !/Eibe/.test(k2.warnung || '')) klagen.push('(d2) Karte: neben der Eibe fehlt die Zeile zum Teil oder die Eibe selbst: „' + String(k2.warnung || '').slice(0, 160) + '“');
+        // (e) Scan-Chat: der Name kommt aus dem Scan, die Frage nennt nur den Teil
+        const e = typeof _gsLinaTeilWarnung !== 'function' ? '' : _gsLinaTeilWarnung('Ja, die sind essbar.', _gsLinaScanText({ name: 'Rhabarber', latin: 'Rheum rhabarbarum' }, 'Kann ich die Blätter essen?')); if (!TEIL.test(e)) klagen.push('(e) nach einem Scan keine Zeile');
+        await __nm.mit(async (H) => {
+          H.ki.antwort = 'Ja, die sind essbar.'; await H.chat({ name: 'Rhabarber', latin: 'Rheum rhabarbarum', confidence: 90, _scanId: 'L36' });
+          if (!TEIL.test((await H.chatFrag('Kann ich die Blätter essen?')).bild)) klagen.push('(e) Scan-Chat: keine Zeile auf dem Bildschirm');
+          H.ki.antwort = 'Ja, die Stiele kochst du.'; if (TEIL.test((await H.chatFrag('Und die Stiele?')).bild.split('Und die Stiele?').pop())) klagen.push('(e) Scan-Chat: Fehlalarm bei den Stielen');
+        });
+        return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.slice(0, 40).join(' · ') } : { ok: true, info: w + ' warnen, ' + s + ' still, dazu der echte Weg, die Karte und der Scan' };
+      } finally {
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.showProfileToast = sichern.pt;
+        if (sichern.on) Object.defineProperty(navigator, 'onLine', sichern.on); else { try { delete navigator.onLine; } catch (_) {} }
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
 ];
 
 (async () => {
@@ -8806,6 +9278,7 @@ const FAELLE = [
     window.gsToast = () => {}; window.showProfileToast = () => {}; window.gsHaptic = () => {};
   });
 
+  await p.evaluate(require('./_notfall_marke.js'));   // window.__nm: Lina, Scan-Chat und Sprachmodus auf dem echten Weg (Lina 33, 34)
   console.log('\n=== sensor_check — funktioniert das Messwerte-Dashboard, bevor es ein Gerät gibt?');
   let kaputt = 0;
   await p.evaluate(require('./_saat.js'));   // jeder Fall beginnt mit den Beispieldaten, auch nach einem, der abmeldet (Lina L10)

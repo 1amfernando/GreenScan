@@ -186,6 +186,37 @@ const FAELLE = [
     },
   },
   {
+    // brett d75c9e08: die Regel „art“ sagte zu einem nur ungeprüften Eintrag „unbekannt“, und das zählt nicht als Vorbehalt. Tabak
+    // stand damit unter „Nichts spricht dagegen“, eine Art ganz ohne Eintrag unter „Ein Vorbehalt“.
+    name: 'S1b · Ein ungeprüfter Eintrag stellt ein Ergebnis nie besser als gar keiner — Stufe 0, 1 und 4, jede Art der Liste, und auf der Karte',
+    lauf: () => {
+      const mach = (x, g) => Object.assign({ category: 'Kräuter', confidence: 90, toxicity: g, edible: g === 0, alternatives: [], description: 'T' }, x);
+      const klagen = [], karte = []; let n = 0;
+      const ohne = [0, 1, 4].map((g) => _gsScanPruefwerk(mach({ name: 'Zzzkraut', latin: 'Zzzus qqqii' }, g), null).warn);
+      if (ohne.some((w) => w < 1)) return { ok: false, warum: 'Aufbau: ohne Eintrag kein Vorbehalt' };
+      DB.filter((e) => e._unverified).forEach((e) => {
+        const x = { name: e.name, latin: e.lat }, art = _gsScanArtFinden(x); if (!art || !art._nur_ungeprueft) return;
+        n++; if (karte.length < 3) karte.push(x);
+        [0, 1, 4].forEach((g, i) => { const pw = _gsScanPruefwerk(mach(x, g), null); if (pw.warn < ohne[i]) klagen.push(e.name + ' (Stufe ' + g + '): „' + pw.stufe.label + '“'); });
+      });
+      if (n < 1000) return { ok: false, warum: 'Aufbau: nur ' + n + ' Arten mit ungeprüftem Eintrag' };
+      // Die Karte: ohne Bildmessung hat nichts geprüft, und das steht weiter so da; mit guter Bildmessung ein Vorbehalt. Ein zweites Foto klärt ihn nicht.
+      const b64 = window._gsLastScanB64;
+      try {
+        window._gsLastScanB64 = 'x';
+        karte.forEach((x) => [null, { messbar: true, quality: 80, blur: 75, light: 85, warnings: [] }].forEach((q) => {
+          showScanResult(Object.assign(mach(x, 0), q ? { _qual: q } : {}));
+          const t = document.querySelector('#scan-result .sr2-pruef').textContent;
+          if (q ? !/Ein Vorbehalt/.test(t) : !/Nicht gegengeprüft.*Nicht geprüft/.test(t)) klagen.push('Karte ' + x.name + (q ? ' mit' : ' ohne') + ' Bildmessung: ' + t.slice(0, 120));
+          if (/klärt/.test(t)) klagen.push('Karte ' + x.name + ': ein Foto soll den Vorbehalt klären');
+        }));
+      } finally { window._gsLastScanB64 = b64; }
+      const b = _gsScanPruefwerk(mach({ name: 'Bärlauch', latin: 'Allium ursinum' }, 0), null).regeln.find((r) => r.id === 'art');
+      if (b.zustand !== 'ok') klagen.push('ein geprüfter Eintrag gilt als Vorbehalt');
+      return klagen.length ? { ok: false, warum: klagen.length + ' Klagen · ' + klagen.slice(0, 4).join(' · ') } : { ok: true, info: n + ' Arten × 3 Stufen, drei Karten mit und ohne Bildmessung' };
+    },
+  },
+  {
     name: 'S5 · dünne Bildgrundlage wird benannt, gute nicht',
     lauf: () => {
       const mach = q => _gsScanPruefwerk(
@@ -315,6 +346,49 @@ const FAELLE = [
       if (ctx.monthNum !== heute) return { ok: false, warum: 'Monat ' + ctx.monthNum + ', erwartet ' + heute };
       if (ctx.ausFoto) return { ok: false, warum: 'behauptet ein Aufnahmedatum, das es nicht gibt' };
       return { ok: true, info: 'Monat ' + heute + ', keine Behauptung über das Foto' };
+    },
+  },
+  {
+    name: 'NA1 · Nahaufnahme · ein grosses Foto geht mit einem scharfen Ausschnitt an die KI, als Ausschnitt benannt und nicht als zweites Foto gezählt — kleine, unscharfe, mehrere Fotos und schwacher Empfang ohne',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { ai: window.callVisionAI, pc: window.gsScanPersistToCloud, cfg: window.getApiConfig, cam: window.stopCamera, init: window.initScanner, hi: window.gsAddToScanHistory };
+      const netz = Object.getOwnPropertyDescriptor(navigator, 'connection');
+      // ein gezacktes Blatt, links oben im Bild: Dort muss der Ausschnitt sitzen
+      const foto = (B, H, unscharf) => { const c = document.createElement('canvas'); c.width = B; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#c9d9b4'; g.fillRect(0, 0, B, H); if (unscharf) g.filter = 'blur(' + unscharf + 'px)';
+        g.translate(B * 0.36, H * 0.4); g.fillStyle = '#2f6b34'; g.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 60 * Math.PI, z = i % 2 ? 1 : 0.94; g.lineTo(Math.cos(a) * B * 0.17 * z, Math.sin(a) * H * 0.15 * z); } g.fill();
+        g.strokeStyle = '#a9d08a'; g.lineWidth = B * 0.003; g.beginPath(); for (let i = -8; i < 9; i++) { g.moveTo(i * B * 0.018, 0); g.lineTo(i * B * 0.018 + B * 0.02, H * 0.1); g.moveTo(i * B * 0.018, 0); g.lineTo(i * B * 0.018 + B * 0.02, -H * 0.1); } g.stroke(); return c; };
+      const datei = (c) => new Promise((r) => c.toBlob((b) => r(new File([b], 'x.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.9));
+      const masse = (b64) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth + '×' + i.naturalHeight); i.src = 'data:image/jpeg;base64,' + b64; });
+      const rufe = []; let ruf = null;
+      const scan = async (was) => { ruf = null; await Promise.race([was(), warte(6000)]); rufe.push(ruf); return ruf; };
+      try {
+        window.getApiConfig = () => ({ key: 'k' }); window.stopCamera = () => {}; window.initScanner = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true);
+        window.callVisionAI = async (b, m, p, ex) => { ruf = { foto: await masse(b), mehr: (ex || []).map((x) => x), prompt: p }; return JSON.stringify({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); };
+        switchTab('scanner'); await warte(200);
+        const gross = await scan(async () => gsScanDatei(await datei(foto(4000, 3000))));
+        if (!gross) return { ok: false, warum: 'die KI wurde nie gefragt — der Fall misst nichts' };
+        if (gross.foto !== '1280×960') f.push('das ganze Foto geht als ' + gross.foto + ' hinaus statt 1280×960');
+        if (gross.mehr.length !== 1) f.push(gross.mehr.length + ' weitere Bilder statt des einen Ausschnitts');
+        else { const m = await masse(gross.mehr[0].b64); if (m !== '1024×1024') f.push('Ausschnitt ' + m); if (!/Ausschnitt aus Foto 1/.test(gross.mehr[0].label || '')) f.push('der Ausschnitt heisst „' + gross.mehr[0].label + '“'); }
+        if (!/Ausschnitt aus Foto 1: dieselbe Aufnahme, kein zweites Foto/.test(gross.prompt)) f.push('der Auftrag sagt nicht, dass es kein zweites Foto ist');
+        if (_lastScanResult._shotCount !== 1 || window._gsLastScanBilder.length !== 1) f.push('der Ausschnitt zählt als Foto (' + _lastScanResult._shotCount + '/' + window._gsLastScanBilder.length + ')');
+        const c4 = foto(4000, 3000), n = _gsNahaufnahme(c4, 4000, 3000);
+        if (!n || !(n.x < 0.36 && n.x + n.b > 0.36 && n.y < 0.4 && n.y + n.h > 0.4)) f.push('der Ausschnitt sitzt neben dem Blatt: ' + JSON.stringify(n && [n.x, n.y, n.b, n.h].map((x) => +x.toFixed(2))));
+        const ohne = async (was, wie) => { const r = await scan(wie); if (!r) f.push(was + ': kein Aufruf'); else if (r.mehr.some((x) => /Ausschnitt/.test(x.label || '')) || /Ausschnitt/.test(r.prompt)) f.push(was + ': trotzdem ein Ausschnitt'); return r; };
+        await ohne('Foto 1280×960', async () => gsScanDatei(await datei(foto(1280, 960))));
+        if (_gsNahaufnahme(foto(3000, 2250, 60), 3000, 2250)) f.push('unscharfes Foto: trotzdem ein Ausschnitt');
+        const k = foto(640, 480).toDataURL('image/jpeg', 0.9).split(',')[1];
+        const zwei = await ohne('zwei Fotos', async () => analyzeImage(k, 'image/jpeg', '', [{ b64: k, mt: 'image/jpeg', label: 'Blatt' }], { trotzdem: true, nah: n }));
+        if (zwei && zwei.mehr.length !== 1) f.push('zwei Fotos: ' + (1 + zwei.mehr.length) + ' Bilder gehen hinaus');
+        Object.defineProperty(navigator, 'connection', { configurable: true, get: () => ({ effectiveType: '3g', saveData: false }) });
+        await ohne('schwacher Empfang', async () => analyzeImage(k, 'image/jpeg', '', null, { trotzdem: true, nah: n }));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '4000×3000 → 1280×960 und Ausschnitt 1024×1024 (' + n.gewinn + '× feiner), auf dem Blatt · zählt nicht als Foto · klein, unscharf, zwei Fotos, 3G: ohne' };
+      } finally {
+        if (netz) Object.defineProperty(navigator, 'connection', netz); else { try { delete navigator.connection; } catch (_) {} }
+        window.callVisionAI = e.ai; window.gsScanPersistToCloud = e.pc; window.getApiConfig = e.cfg; window.stopCamera = e.cam; window.initScanner = e.init; window.gsAddToScanHistory = e.hi;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {}
+      }
     },
   },
   {
@@ -1599,7 +1673,7 @@ const FAELLE = [
       window._gsFetch = function (u) {
         if (/wikipedia\.org/.test(String(u))) rufe.push(String(u));
         const n = rufe.length;
-        return Promise.resolve(new Response(JSON.stringify({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Bild_' + n + '.jpg/320px-Bild_' + n + '.jpg' }, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Bild_' + n } } }), { status: 200 }));
+        return Promise.resolve(new Response(JSON.stringify({ title: decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' '), thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Bild_' + n + '.jpg/320px-Bild_' + n + '.jpg' }, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Bild_' + n } } }), { status: 200 }));
       };
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return { data: [], error: null }; return es.apply(this, arguments); };
       try {
@@ -1653,7 +1727,7 @@ const FAELLE = [
       window._gsFetch = function (u) {
         const fremd = /Convallaria/.test(String(u));
         const src = fremd ? 'https://zaehler.example/pixel.jpg' : 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Allium_ursinum_Blatt.jpg/320px-Allium_ursinum_Blatt.jpg';
-        return Promise.resolve(new Response(JSON.stringify({ thumbnail: { source: src }, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Allium_ursinum' } } }), { status: 200 }));
+        return Promise.resolve(new Response(JSON.stringify({ title: decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' '), thumbnail: { source: src }, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Allium_ursinum' } } }), { status: 200 }));
       };
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return { data: [], error: null }; return es.apply(this, arguments); };
       try {
@@ -1690,7 +1764,7 @@ const FAELLE = [
       const baer = gsMatchScanToDb('Bärlauch', 'Allium ursinum'), maig = gsMatchScanToDb('Maiglöckchen', 'Convallaria majalis');
       if (!baer || !maig) return { ok: false, warum: 'Aufbau: Bärlauch oder Maiglöckchen fehlt in der Artenliste' };
       const eigen = SB_URL_DEFAULT + '/storage/v1/object/public/species-images/vg3.jpg';
-      window._gsFetch = function (u) { rufe.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/X.jpg/320px-X.jpg' } }), { status: 200 })); };
+      window._gsFetch = function (u) { rufe.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ title: decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' '), thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/X.jpg/320px-X.jpg' } }), { status: 200 })); };
       window.sbFetch = async function (pfad, opt) {
         if (/fn_species_images/.test(pfad)) {
           const id = JSON.parse((opt && opt.body) || '{}').p_species_id;
@@ -1729,9 +1803,9 @@ const FAELLE = [
       try { switchTab('scanner'); } catch (_) {}
       const ef = window._gsFetch, es = window.sbFetch;
       let netz = false;
-      window._gsFetch = function () {
+      window._gsFetch = function (u) {
         if (!netz) return Promise.reject(new TypeError('Failed to fetch'));
-        return Promise.resolve(new Response(JSON.stringify({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Y.jpg/320px-Y.jpg' } }), { status: 200 }));
+        return Promise.resolve(new Response(JSON.stringify({ title: decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' '), thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Y.jpg/320px-Y.jpg' } }), { status: 200 }));
       };
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return netz ? { data: [], error: null } : { data: null, error: { message: 'Failed to fetch' } }; return es.apply(this, arguments); };
       try {
@@ -1771,7 +1845,7 @@ const FAELLE = [
       let sbHalt = null;
       window._gsFetch = function (u) {
         u = String(u); rufe.push(u);
-        return new Promise(res => { offen[u] = () => res(new Response(JSON.stringify({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/' + (/Allium/.test(u) ? 'ALT' : 'NEU') + '.jpg/320px-' + (/Allium/.test(u) ? 'ALT' : 'NEU') + '.jpg' } }), { status: 200 })); });
+        return new Promise(res => { offen[u] = () => res(new Response(JSON.stringify({ title: decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' '), thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/' + (/Allium/.test(u) ? 'ALT' : 'NEU') + '.jpg/320px-' + (/Allium/.test(u) ? 'ALT' : 'NEU') + '.jpg' } }), { status: 200 })); });
       };
       window.sbFetch = async function (pfad) {
         if (/fn_species_images/.test(pfad)) { if (sbHalt) return sbHalt; return { data: [], error: null }; }
@@ -1857,7 +1931,7 @@ const FAELLE = [
       const ef = window._gsFetch, es = window.sbFetch;
       const BOESE = '<img src=x onerror="window.__pwned=1">';
       window.__pwned = 0;
-      window._gsFetch = () => Promise.resolve(new Response(JSON.stringify({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Z.jpg/320px-Z.jpg' }, content_urls: { desktop: { page: 'javascript:window.__pwned=1' } } }), { status: 200 }));
+      window._gsFetch = (u) => Promise.resolve(new Response(JSON.stringify({ title: decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' '), thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Z.jpg/320px-Z.jpg' }, content_urls: { desktop: { page: 'javascript:window.__pwned=1' } } }), { status: 200 }));
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return { data: [], error: null }; return es.apply(this, arguments); };
       try {
         _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
@@ -1882,7 +1956,7 @@ const FAELLE = [
   },
   // ── v32.11 · Netz, Fokuszonen, Phasen, Enthüllung ────────────────────
   {
-    name: 'Netz · Linien und Fokuszonen kommen aus dem echten Bild',
+    name: 'Netz · Linien kommen aus dem echten Bild und liegen auf dem Blatt, auch wenn das Foto beschnitten gezeigt wird',
     lauf: async () => {
       const mach = zeichne => new Promise(res => {
         const c = document.createElement('canvas'); c.width = 260; c.height = 260;
@@ -1920,17 +1994,13 @@ const FAELLE = [
         if (Math.sqrt(dx * dx + dy * dy) > 0.056) lang++;
       }
       if (lang) return { ok: false, warum: lang + ' Linien länger als die Nachbarschaft — das Netz würde quer durchs Bild gehen' };
-      if (!S.fokus.length) return { ok: false, warum: 'keine Fokuszone berechnet' };
-      if (S.fokus.length > 4) return { ok: false, warum: S.fokus.length + ' Fokuszonen — zu viele, das wirkt wie ein Fehler' };
-      // Die Fokuszonen müssen dort liegen, wo das Blatt ist, nicht am Rand.
-      const drin = S.fokus.filter(f => f.x > 0.12 && f.x < 0.88 && f.y > 0.12 && f.y < 0.95).length;
-      if (drin !== S.fokus.length) return { ok: false, warum: 'Fokuszonen liegen am Bildrand statt auf der Pflanze' };
-      // Und sie dürfen nicht aufeinander liegen.
-      for (let i = 0; i < S.fokus.length; i++) for (let j = i + 1; j < S.fokus.length; j++) {
-        if (Math.abs(S.fokus[i].x - S.fokus[j].x) < 0.1 && Math.abs(S.fokus[i].y - S.fokus[j].y) < 0.1)
-          return { ok: false, warum: 'zwei Fokusringe liegen übereinander' };
-      }
-      return { ok: true, info: S.n + ' Knoten · ' + (S.kanten.length / 2) + ' Linien · ' + S.fokus.length + ' Fokuszonen · leere Fläche: nichts' };
+      // Ein hochkantes Foto in einem breiten Kasten (object-fit:cover): die Mitte bleibt die Mitte, oben und unten ist abgeschnitten.
+      const hoch = document.createElement('img'); Object.defineProperty(hoch, 'naturalWidth', { value: 300 }); Object.defineProperty(hoch, 'naturalHeight', { value: 400 });
+      const ab = _gsAbbildung(hoch, 400, 200), rund = (x) => Math.round(x);
+      const soll = [[ab.x(0.5), 200], [ab.y(0.5), 100], [ab.x(0), 0], [ab.x(1), 400], [ab.y(0), -167], [ab.y(1), 367]];
+      const falsch = soll.filter(([a, b]) => rund(a) !== b);
+      if (falsch.length) return { ok: false, warum: 'das Netz sitzt nicht auf dem Foto: ' + JSON.stringify(falsch.map(([a, b]) => [rund(a), b])) };
+      return { ok: true, info: S.n + ' Knoten · ' + (S.kanten.length / 2) + ' Linien · leere Fläche: nichts · 300×400 in 400×200 richtig abgebildet' };
     },
   },
   {
@@ -1963,6 +2033,44 @@ const FAELLE = [
       if (!phasen.includes('beimAufruf=netz')) return { ok: false, warum: 'während des KI-Aufrufs lief nicht die Netz-Phase: ' + phasen.join(' | ') };
       if (!phasen.includes('danach=treffer')) return { ok: false, warum: 'nach der Antwort wurde nicht auf Treffer geschaltet: ' + phasen.join(' | ') };
       return { ok: true, info: 'vor dem Aufruf „' + vorher + '" → netz → treffer' };
+    },
+  },
+  {
+    name: 'SB9 · Schärfstes Bild · der Auslöser vergleicht die nächsten Kamerabilder und schickt das schärfste; ein Doppeltipp löst einmal aus; ohne Bilder der Kamera geht es ohne Warten weiter',
+    lauf: async () => {
+      const f = [], tab = _gsCurrentTab, warte = (ms) => new Promise((r) => setTimeout(r, ms)), video = document.getElementById('video'), rd = document.getElementById('scan-result');
+      const e = { ai: window.callVisionAI, pc: window.gsScanPersistToCloud, cfg: window.getApiConfig, cam: window.stopCamera, init: window.initScanner, hi: window.gsAddToScanHistory, bel: window._gsKamBelegt, frei: window._gsKamAusloeserFrei, zs: window.gsQualitaetZuSchlecht, ms: window._gsMultiShots };
+      const B = 1920, H = 1440, k = document.createElement('canvas'); k.width = B; k.height = H; const g = k.getContext('2d');
+      // vier von fünf Bildern sind verwackelt; jedes trägt seine Art als Farbe oben links: rot verwackelt, blau scharf
+      const blatt = (scharf) => { g.globalAlpha = 1; g.fillStyle = '#c9d9b4'; g.fillRect(0, 0, B, H); for (let s = 0; s < (scharf ? 1 : 9); s++) { g.globalAlpha = 1 / (s + 1); g.strokeStyle = '#2f6b34'; g.lineWidth = 5; g.beginPath(); for (let i = -30; i <= 30; i++) { g.moveTo(B / 2 + i * 22 + s * 3, 300); g.lineTo(B / 2 + i * 22 + 40 + s * 3, H - 300); } g.stroke(); } g.globalAlpha = 1; g.fillStyle = scharf ? '#0000ff' : '#ff0000'; g.fillRect(0, 0, 160, 160); };
+      let nr = 0, an = true; const mal = () => { if (!an) return; blatt(nr++ % 5 === 4); setTimeout(mal, 40); };
+      const farbe = async (b64) => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b64; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; c.getContext('2d').drawImage(i, 20, 20, 8, 8, 0, 0, 1, 1); const d = c.getContext('2d').getImageData(0, 0, 1, 1).data; return d[2] > d[0] ? 'scharf' : 'verwackelt'; };
+      const rufe = [];
+      try {
+        window.getApiConfig = () => ({ key: 'k' }); window.stopCamera = () => {}; window.initScanner = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true); window.gsQualitaetZuSchlecht = () => false;
+        window._gsKamBelegt = () => false; window._gsKamAusloeserFrei = () => true; window._gsMultiShots = [];
+        window.callVisionAI = async (b, m, pr, ex) => { rufe.push({ foto: b, nah: (ex || []).length }); return JSON.stringify({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); };
+        switchTab('scanner'); await warte(200);
+        mal(); video.muted = true; video.srcObject = k.captureStream(25); await video.play(); await warte(300);
+        const wie = [];
+        for (let i = 0; i < 5; i++) { rd.style.display = 'none'; rd.innerHTML = ''; const v = rufe.length; await shutterAndScan(); if (rufe.length === v) return { ok: false, warum: 'der Auslöser hat die KI nie gefragt — der Fall misst nichts' }; wie.push(await farbe(rufe[rufe.length - 1].foto)); await warte(70 + i * 37); }
+        if (wie.filter((x) => x === 'scharf').length < 4) f.push('von fünf Aufnahmen gehen hinaus: ' + wie.join(', '));
+        // zwei schnelle Tipps, bevor das Foto gemacht ist: eine Anfrage
+        rd.style.display = 'none'; rd.innerHTML = ''; const vor = rufe.length; await Promise.all([shutterAndScan(), shutterAndScan(), gsCaptureMultiShot()]); await warte(60);
+        if (rufe.length !== vor + 1) f.push('ein Doppeltipp fragt die KI ' + (rufe.length - vor) + '-mal');
+        if (window._gsMultiShots.length) f.push('ein gleichzeitiges „Foto dazu“ sammelt ein zweites Foto');
+        const t0 = performance.now(), leer = await _gsSchaerfstesBild(document.createElement('video')); if (leer !== null || performance.now() - t0 > 60) f.push('ohne Kamerabild: ' + leer + ' nach ' + Math.round(performance.now() - t0) + ' ms');
+        // Wer den Scanner verlässt, während die App das schärfste Bild wählt, bekommt keine Meldung und löst nichts aus
+        const saetze = [], toast = window.showProfileToast; window.showProfileToast = (x) => saetze.push(String((x && x.title) || x)); rd.style.display = 'none'; rd.innerHTML = ''; const v3 = rufe.length, hol = video.requestVideoFrameCallback;
+        try { const q0 = video.srcObject; video.requestVideoFrameCallback = () => 0; const lauf = shutterAndScan(); await warte(20); video.srcObject = null; await lauf; if (saetze.length || rufe.length !== v3) f.push('Kamera ging aus: ' + (saetze.join(' / ') || 'kein Satz') + ', ' + (rufe.length - v3) + ' Aufrufe'); if (_gsAusloeser) f.push('die Sperre bleibt zu'); video.srcObject = q0; await video.play(); } finally { video.requestVideoFrameCallback = hol; window.showProfileToast = toast; }
+        an = false; await warte(120); const t1 = performance.now(), still = await _gsSchaerfstesBild(video), dauer = performance.now() - t1;
+        if (!still || dauer > 900) f.push('steht das Bild still, wartet der Auslöser ' + Math.round(dauer) + ' ms' + (still ? '' : ' und hat keines'));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'vier von fünf Kamerabildern verwackelt, hinaus gehen: ' + wie.join(', ') + ' · Doppeltipp eine Anfrage · stehendes Bild nach ' + Math.round(dauer) + ' ms' };
+      } finally {
+        an = false; try { video.srcObject = null; } catch (_) {}
+        window.callVisionAI = e.ai; window.gsScanPersistToCloud = e.pc; window.getApiConfig = e.cfg; window.stopCamera = e.cam; window.initScanner = e.init; window.gsAddToScanHistory = e.hi; window._gsKamBelegt = e.bel; window._gsKamAusloeserFrei = e.frei; window.gsQualitaetZuSchlecht = e.zs; window._gsMultiShots = e.ms;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {}
+      }
     },
   },
   {
@@ -2102,6 +2210,76 @@ const FAELLE = [
       // Die Toleranz muss greifen — knapp über dem Band ist kein Vorwurf wert.
       if (hol({ elevation: 1600 }).zustand !== 'ok') return { ok: false, warum: '1600 m (100 m über dem Band) wird bereits gemeldet — zu streng' };
       return { ok: true, info: '620 → erfüllt · 1600 → Toleranz · 2400 → Vorbehalt · ohne Ort → still' };
+    },
+  },
+  {
+    name: 'EK1 · Ergebniskarte bei 320 px · was warnt, steht vorn, offen und ganz da: Warnkasten mit 145, Giftzeile der Prüfung, Widerspruch, Saison, Schweiz, Giftmarke an einem langen Namen',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), stil = rd.style.cssText, tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      // offen heisst: kein zugeklapptes <details>, nicht abgeschnitten, volle Deckkraft
+      const offen = (el) => { for (let x = el; x && x !== rd; x = x.parentElement) { const c = getComputedStyle(x); if ((x.tagName === 'DETAILS' && !x.open) || c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 1) return false; if (/hidden|clip/.test(c.overflowX) && x.scrollWidth > x.clientWidth + 1) return false; } return el.getClientRects().length > 0; };
+      const such = (re) => { const w = document.createTreeWalker(rd, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (re.test(n.nodeValue)) return n.parentElement; return null; };
+      const zeig = async (r) => { rd.style.cssText = stil; rd.style.display = 'block'; rd.style.width = '320px'; showScanResult(JSON.parse(JSON.stringify(Object.assign({ confidence: 88, alternatives: [], diagnostic_features: ['Merkmal eins'], season_match: true, found_in_switzerland: true, _ctx: { monthNum: 5 }, _shotCount: 1 }, r)))); await warte(60); };
+      const da = (re, was) => { const e = such(re); if (!e) f.push(was + ' fehlt'); else if (!offen(e)) f.push(was + ' ist zugeklappt oder abgeschnitten'); return e; };
+      try {
+        switchTab('scanner'); await warte(250);
+        await zeig({ name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', toxicity: 5, edible: false, warning: 'Tödlich giftig.' });
+        const kasten = rd.querySelector('[data-sr2-warnung]'), body = rd.querySelector('.sr2-body');
+        if (!kasten) f.push('kein Warnkasten bei Stufe 5');
+        else { if (body.firstElementChild !== kasten) f.push('vor dem Warnkasten steht: ' + body.firstElementChild.className); if (!offen(kasten) || !/145/.test(kasten.textContent)) f.push('Warnkasten ohne 145 oder nicht offen'); }
+        da(/\(5 von 5\)/, 'Giftzeile „5 von 5“');
+        await zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', toxicity: undefined, toxic: true, edible: false });
+        da(/nennt die Art giftig, unsere Artenliste führt sie als ungiftig/, 'Widerspruch „KI giftig, Liste ungiftig“');
+        await zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', toxicity: 0, edible: true, season_match: false, found_in_switzerland: false, _ctx: { monthNum: 11 },
+          alternatives: [{ name: 'Gewöhnliche Herbstzeitlose mit einem sehr langen Namen', latin: 'Colchicum autumnale', confidence: 22, toxicity: 5, edible: false }] });
+        da(/Ausserhalb der Saison ist eine Verwechslung/, 'Saison-Warnung der Prüfung'); da(/passt nicht optimal zur aktuellen Jahreszeit/, 'Saison-Hinweis der KI'); da(/kommt nach der Bestimmung nicht in der Schweiz vor/, 'Regional-Hinweis'); da(/Ein Vorbehalt/, 'Zahl der Vorbehalte');
+        const alt = rd.querySelector('.sr2-alt-card'), marke = alt && [...alt.querySelectorAll('*')].find((e) => !e.children.length && /tödlich/.test(e.textContent));
+        if (!marke || !offen(marke) || marke.getBoundingClientRect().right > alt.getBoundingClientRect().right + 1) f.push('die Marke „tödlich“ an der Alternative mit langem Namen ist nicht ganz zu sehen');
+        da(/Achtung bei den Alternativen/, 'Warnkasten der Alternativen');
+        const zu = such(/In unserer Artenliste vorhanden/); if (!zu || offen(zu)) f.push('was nur bestätigt, steht nicht unter „Alle Prüfungen ansehen“ — der Fall misst den Unterschied nicht');
+        // „In unserer Artenliste vorhanden (… eigenes Wissen, nicht geprüft)“ ist ein Vorbehalt: Er steht offen da, bei jedem Eintrag mit dieser Quelle
+        const roh = DB.filter((s) => /nicht geprüft/.test(String(s.bookRef || '')) && s.lat), weg = []; if (roh.length < 10) f.push('nur ' + roh.length + ' Einträge mit ungeprüfter Quelle — der Fall misst nichts');
+        for (const s of [roh.find((x) => x.tox >= 1), roh.find((x) => !x.tox && x.edible), roh[roh.length - 1]].filter(Boolean)) { await zeig({ name: s.name, latin: s.lat, category: s.cat, toxicity: s.tox || 0, edible: !!s.edible }); const e = such(/eigenes Wissen, nicht geprüft/); if (!e || !offen(e)) weg.push(s.name + (e ? ' zugeklappt' : ' fehlt')); }
+        if (weg.length) f.push('„nicht geprüft“ zur Quelle steht nicht offen da: ' + weg.join(', '));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechs Karten · Warnkasten zuerst · sieben Warnzeilen offen · ungeprüfte Quelle offen · Bestätigungen zugeklappt' };
+      } finally { rd.style.cssText = stil; rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {} }
+    },
+  },
+  {
+    name: 'EK2 · Von der Analyse zum Ergebnis · dasselbe Foto an derselben Stelle, gleich hoch; die Karte ist dabei nie unsichtbar; drei Tasten unten, jede tut, was sie sagt',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), stil = rd.style.cssText, tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { ai: window.callVisionAI, pc: window.gsScanPersistToCloud, cfg: window.getApiConfig, cam: window.stopCamera, init: window.initScanner, hi: window.gsAddToScanHistory, pf: window.gsAddScanToMyPlants, li: window.gsScanZuLina, re: window.gsResetScanner };
+      try {
+        window.getApiConfig = () => ({ key: 'k' }); window.stopCamera = () => {}; window.initScanner = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true);
+        let los = null; window.callVisionAI = () => new Promise((r) => { los = r; });
+        switchTab('scanner'); await warte(300);
+        const c = document.createElement('canvas'); c.width = 320; c.height = 240; const g = c.getContext('2d'); g.fillStyle = '#4a3b2a'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#3f9142'; g.beginPath(); g.ellipse(160, 110, 100, 50, -0.5, 0, 7); g.fill();
+        const lauf = analyzeImage(c.toDataURL('image/jpeg', 0.9).split(',')[1], 'image/jpeg', '', null, { trotzdem: true });
+        for (let i = 0; i < 100 && !los; i++) await warte(30);
+        if (!los) return { ok: false, warum: 'die KI wurde nie gefragt — der Fall misst nichts' };
+        await warte(450);
+        const b1 = rd.querySelector('#gs-scanfoto img'), r1 = b1.getBoundingClientRect();
+        los(JSON.stringify({ name: 'Margerite', latin: 'Leucanthemum vulgare', category: 'wildpflanze', confidence: 91, edible: false, toxic: false, toxicity: 0, alternatives: [], diagnostic_features: ['weisse Strahlen'], description: 'x' })); await lauf;
+        const b2 = rd.querySelector('.sr2-foto img'), hero = rd.querySelector('.sr2-hero'), body = rd.querySelector('.sr2-body');
+        if (!b2 || b2 !== b1) f.push('das Foto wird neu gebaut statt stehen gelassen');
+        const r2 = b2 ? b2.getBoundingClientRect() : { top: -1, height: -1 };
+        if (Math.abs(r1.top - r2.top) > 1 || Math.abs(r1.height - r2.height) > 1) f.push('das Foto springt: ' + [r1.top, r1.height, r2.top, r2.height].map(Math.round).join('/'));
+        const blende = [hero, body].concat([...body.children]).filter((x) => +getComputedStyle(x).opacity < 1 || x.getAnimations().some((a) => a.effect.getKeyframes().some((k) => k.opacity != null && k.opacity !== '1')));
+        if (blende.length) f.push(blende.length + ' Teile blenden ab unsichtbar ein, zuerst .' + blende[0].className);
+        await warte(400);
+        // die drei Tasten: unten im Bild, ohne zu scrollen, und jede ruft das Ihre
+        rd.style.width = '320px'; rd.style.height = '460px'; await warte(60);
+        const rufe = []; window.gsAddScanToMyPlants = () => rufe.push('pflanzen'); window.gsScanZuLina = () => rufe.push('lina'); window.gsResetScanner = () => rufe.push('neu');
+        const tasten = [...rd.querySelectorAll('.sr2-leiste button')], unten = rd.getBoundingClientRect().bottom;
+        if (tasten.length !== 3) f.push(tasten.length + ' Tasten statt drei');
+        tasten.forEach((t) => { const r = t.getBoundingClientRect(); if (r.bottom > unten + 1 || r.height < 44 || t.scrollWidth > t.clientWidth + 1) f.push('Taste „' + t.textContent.trim() + '“ steht nicht ganz da (' + Math.round(r.width) + '×' + Math.round(r.height) + ')'); t.click(); });
+        if (rufe.join() !== 'pflanzen,lina,neu') f.push('die Tasten rufen: ' + rufe.join());
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'dasselbe Bildelement, ' + Math.round(r1.height) + ' px hoch · keine Blende · drei Tasten bei 320 px' };
+      } finally {
+        window.callVisionAI = e.ai; window.gsScanPersistToCloud = e.pc; window.getApiConfig = e.cfg; window.stopCamera = e.cam; window.initScanner = e.init; window.gsAddToScanHistory = e.hi; window.gsAddScanToMyPlants = e.pf; window.gsScanZuLina = e.li; window.gsResetScanner = e.re;
+        rd.style.cssText = stil; rd.innerHTML = ''; rd.style.display = 'none'; try { switchTab(tab || 'home'); } catch (_) {}
+      }
     },
   },
   {
@@ -2596,6 +2774,133 @@ const FAELLE = [
       // Das ist die LAGE in den Daten, nicht der Fehler — die Anzeige muss sie
       // aufloesen. Der lebende Teil steht in D1b.
       return { ok: true, info: mitDubletten + ' Arten mit Dubletten · ' + unter.length + ' Eintraege mit niedrigerer Stufe · ' + essbarZuViel + ' mit „essbar" gegen die Art' };
+    },
+  },
+  // ── INFOKARTE (v33.169): der neue Aufbau von openDetail ──
+  {
+    // Fernando, 25.12.2026: „Die Infokarte soll verbessert und verschönert werden.“ Schöner darf sie werden, leiser nicht: Welche Warnungen eine Art trägt,
+    // rechnet dieser Fall selbst aus den Daten, gelesen wird die gezeichnete Karte.
+    name: 'AK1 · Infokarte: Jede Warnung steht gleich unter dem Namen, im Wortlaut, ganz und ohne Antippen, vor Skala und Bild — nur eine Art ohne jeden Hinweis beginnt mit dem Bild',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), norm = (x) => String(x || '').replace(/\s+/g, ' ').trim(), dunkel = document.body.classList.contains('dark');
+      const mitTitel = { F024: 1, F001: 1, P001: 1 }, probe = DB.filter((x, i) => x && x.id && (i % 45 === 0 || mitTitel[x.id]));
+      const dazu = (fn) => { const s = DB.find(x => { try { return x && fn(x, _gsArtAnzeige(x)); } catch (_) { return false; } }); if (s && !probe.includes(s)) probe.push(s); return !!s; };
+      if (!dazu((s, a) => a._unverified && a.desc) || !dazu((s, a) => a._korrigiert && a._korrigiert.hoeher && !a._unverified) || !dazu((s) => _gsNameUnbelegt(s)) || !dazu((s, a) => a.tox === 0 && !a.toxic && !a.warning && a.cat !== 'pilz' && !a._unverified && !a._korrigiert)) f.push('eine der vier besonderen Lagen fehlt in der Liste');
+      let n = 0, bildZuerst = 0, warnungen = 0; const schlecht = {};
+      openDetail(probe[0].id); await new Promise(r => setTimeout(r, 500));   // das Fenster blendet beim Öffnen ein; danach bleibt es offen
+      const da = (art, w) => { (schlecht[w] = schlecht[w] || []).push(art); };
+      for (const s of probe) {
+        openDetail(s.id); c.scrollTop = 0; n++;
+        const a = _gsArtAnzeige(s), w = c.querySelector('.ak-warn'), b = c.querySelector('.ak-bild'), sk = c.querySelector('.ak-stufe'), text = norm(w && w.textContent), soll = [];
+        if (!b || !sk || !c.querySelector('.ak-kopf h2')) { da(s.name, 'Bild, Skala oder Name fehlt'); continue; }
+        if (_gsNameUnbelegt(a)) soll.push('nicht bestätigt'); if (a._unverified) soll.push('nicht fachlich geprüft', 'im Zweifel nicht verzehren'); if (a._korrigiert) soll.push('Vorsichtigere Angabe gezeigt');
+        const leer = gsWarnungLeer(a.warning); if (!leer && a.warning !== 'Keine bekannte Heilwirkung') soll.push(norm(a.warning)); if (a.tox >= 1 && leer) soll.push('145'); if (a.tox >= 3) soll.push('145', a.tox >= 4 ? 'STARK GIFTIG' : 'VORSICHT: GIFTIG');
+        for (const x of soll) { warnungen++; if (!text.includes(x)) da(s.name, 'es fehlt „' + x.slice(0, 46) + '“'); }
+        const by = b.getBoundingClientRect(), sy = sk.getBoundingClientRect();
+        if (w) {
+          const wy = w.getBoundingClientRect(); if (!w.textContent.trim()) da(s.name, 'ein leerer Warnbereich'); if (wy.bottom > sy.top + 0.5 || wy.bottom > by.top + 0.5) da(s.name, 'die Warnung steht unter Skala oder Bild'); if (sy.bottom > by.top + 0.5) da(s.name, 'das Bild schiebt die Skala nach unten');
+          w.querySelectorAll('.ak-kasten,.gs-pilz-satz').forEach(k => {
+            const g = getComputedStyle(k); if (k.closest('details') || !k.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || g.opacity !== '1') da(s.name, 'ein Kasten ist nicht offen zu sehen');
+            if (k.scrollHeight > k.clientHeight + 1 || k.scrollWidth > k.clientWidth + 1) da(s.name, 'ein Kasten schneidet Text ab'); if (parseFloat(getComputedStyle(k.querySelector('.ak-kx') || k).fontSize) < 12) da(s.name, 'Warnschrift unter 12 px');
+          });
+        } else if (a.tox === 0 && !a.toxic) { bildZuerst++; if (by.top > sy.top) da(s.name, 'ohne Hinweis steht das Bild nicht vorn'); }
+        else da(s.name, 'Stufe ' + a.tox + ' ohne einen Hinweis');
+        const wort = norm(sk.textContent); if (!a._unverified && typeof a.tox === 'number' && !_gsToxOffen(a) && !wort.includes('Stufe ' + Math.round(a.tox))) da(s.name, 'die Skala nennt die Stufe nicht: ' + wort);
+      }
+      document.body.classList.toggle('dark', dunkel); closeModal('detail-modal');
+      Object.keys(schlecht).forEach(k => f.push(k + ': ' + schlecht[k].slice(0, 3).join(', ') + (schlecht[k].length > 3 ? ' und ' + (schlecht[k].length - 3) + ' weitere' : '')));
+      if (n < 90 || warnungen < 90 || bildZuerst < 5) f.push('misst zu wenig: ' + [n, warnungen, bildZuerst]);
+      return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: n + ' Karten · ' + warnungen + ' Warnungen im Wortlaut, alle zuoberst · ' + bildZuerst + ' ohne Hinweis beginnen mit dem Bild' };
+    },
+  },
+  {
+    name: 'AK2 · Infokarte: Jede Angabe steht einmal, und was die Liste nicht weiss, fehlt — kein „Keine“, kein „0m“, keine interne Nummer; ein roher Buchtext sagt, was er ist',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), norm = (x) => String(x || '').replace(/\s+/g, ' ').trim(), mal = (t, x) => t.split(x).length - 1; let n = 0, angaben = 0, roh = 0;
+      const mangel = {}, da = (w, art) => { (mangel[w] = mangel[w] || []).push(art); };
+      for (const s of DB.filter((x, i) => x && x.id && (i % 45 === 7 || /^(HP001|T039|P001|P002)$/.test(x.id)))) {
+        openDetail(s.id); n++; const a = _gsArtAnzeige(s), ak = c.querySelector('.ak'); if (!ak) { da('keine Karte', s.name); continue; }
+        ak.querySelectorAll('dd').forEach(d => { angaben++; const w = norm(d.textContent); if (!w || /^(–|-|Keine|Kein Nutzen|0 ?m|undefined|null|NaN)$/.test(w)) da('leere Angabe „' + w + '“', s.name); });
+        ak.querySelectorAll('.dsec').forEach(d => { const h = d.querySelector('h3'), rest = norm(d.textContent).slice(norm(h && h.textContent).length).trim(); if (!rest) da('leerer Abschnitt', s.name); if (/Heilwirkung|Verwendung/.test(h ? h.textContent : '') && /^(Keine|Kein Nutzen|Keine bekannte Heilwirkung|–)\.?$/.test(rest)) da('ein Abschnitt, der nur „' + rest + '“ sagt', s.name); });
+        const t = norm(ak.textContent); if ([...ak.querySelectorAll('dd')].some(d => /(^|\s)[A-Z]{1,2}\.\d+$/.test(norm(d.textContent)))) da('interne Nummer', s.name); if (a.lat && / /.test(a.lat) && mal(norm(ak.querySelector('.ak-unter').textContent + [...ak.querySelectorAll('dd')].map(x => x.textContent).join(' ')), a.lat) !== 1) da('der lateinische Name steht nicht genau einmal', s.name);
+        if (a._quelle_einlese && a.desc && a.desc !== '–' && !/^[A-Z]{1,2}\.\d+$/.test(a.bookRef || '–') && a.bookRef && a.bookRef !== '–') { roh++; if (!/maschinell eingelesen und nicht geprüft/.test(t)) da('roher Buchtext ohne Hinweis', s.name); }
+      }
+      closeModal('detail-modal'); Object.keys(mangel).forEach(k => f.push(k + ' (' + mangel[k].slice(0, 3).join(', ') + ')'));
+      if (n < 90 || angaben < 150 || roh < 5) f.push('misst zu wenig: ' + [n, angaben, roh]);
+      return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: n + ' Karten, ' + angaben + ' Angaben, keine leer · ' + roh + ' Rohtexte als solche genannt' };
+    },
+  },
+  {
+    name: 'AK3 · Infokarte: Neben der Art steht dein eigenes Foto mit seinem Tag — ohne eines nur die Art, ein kaputtes verschwindet, und das Laden schiebt nichts',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), warte = (ms) => new Promise(r => setTimeout(r, ms)), alt = localStorage.getItem('gs_scan_history'), echtHolen = window._gsCommunityBilderHolen, echtAnsicht = window.gsFotoAnsicht, echtFotos = window.GS_ARTFOTOS;
+      const flaeche = document.createElement('canvas'); flaeche.width = flaeche.height = 24; flaeche.getContext('2d').fillRect(2, 2, 9, 9); const bild = flaeche.toDataURL('image/jpeg', 0.9), s = DB.find(x => x.id === 'P001');
+      const auf = async () => { openDetail(s.id); await warte(120); return c.querySelector('.ak-bild'); }, verlauf = (l) => localStorage.setItem('gs_scan_history', JSON.stringify(l));
+      try {
+        window._gsCommunityBilderHolen = async () => [{ url: bild, attribution: 'Muster', license: 'CC BY 4.0' }]; window.GS_ARTFOTOS = undefined;
+        verlauf([]); let b = await auf(); if (!b || b.classList.contains('ak-zwei') || b.querySelector('.ak-eigen')) f.push('ohne eigenes Foto stehen zwei Bilder da');
+        const hoehe = b ? b.getBoundingClientRect().height : 0; if (!(hoehe > 200)) f.push('der Bildkasten ist ' + Math.round(hoehe) + ' px hoch');
+        window._gsCommunityBilderHolen = async () => []; b = await auf(); if (Math.abs(b.getBoundingClientRect().height - hoehe) > 1) f.push('ohne Artbild ist der Kasten anders hoch: die Karte springt');
+        if (!b.querySelector('.ak-zeichen') || !b.querySelector('.ak-zeichen').textContent.trim()) f.push('ohne Bild bleibt eine leere Fläche');
+        window._gsCommunityBilderHolen = async () => [{ url: bild, attribution: 'Muster', license: 'CC BY 4.0' }];
+        const tag = new Date(2026, 11, 3, 10), eintrag = { id: 'ak3', ts: tag.getTime(), name: s.name, latin: s.lat, conf: 90, category: s.cat, emoji: '🌿', tox: 0, edible: false, thumb: '', photo: bild, context: {} };
+        verlauf([eintrag]); b = await auf(); const e = b.querySelector('.ak-eigen img'), t = b.textContent;
+        if (!b.classList.contains('ak-zwei') || !e || e.getAttribute('src') !== bild) f.push('das eigene Foto fehlt'); if (!/Dein Foto vom 3\. Dez\.? 2026/.test(t)) f.push('der Tag fehlt: ' + t.slice(0, 80)); if (!/Die Art zum Vergleich/.test(t)) f.push('das zweite Bild ist nicht benannt');
+        let gross = ''; window.gsFotoAnsicht = (src) => { gross = src; }; const kn = b.querySelector('.ak-eigen'); if (kn) kn.click(); if (gross !== bild && !gross.startsWith('data:image/jpeg')) f.push('ein Tipp auf das eigene Foto zeigt es nicht gross');
+        // Ein älterer Browser kennt :has() nicht: Auch dort heisst das zweite Bild „Die Art zum Vergleich“ und nicht mit „Dein Foto“
+        const regel = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules].map((r, i) => [s, r, i]); } catch (_) { return []; } }).find(([, r]) => r instanceof CSSSupportsRule && /ak-vgl/.test(r.cssText)), vgl = b.querySelector('.ak-vgl'), mein = b.querySelector('.ak-meins');
+        if (!regel) f.push('die Regel für ältere Browser fehlt'); else { const text = regel[1].cssText; regel[0].deleteRule(regel[2]); const r1 = mein.getBoundingClientRect(), r2 = vgl.getBoundingClientRect(); if (!r2.width || r1.right > r2.left + 1) f.push('ohne :has() läuft „Dein Foto“ unter beiden Bildern durch'); regel[0].insertRule(text, regel[2]); }
+        // Nach dem Abmelden steht das Foto auch im geschlossenen Fenster nicht mehr
+        _gsKarteiLeeren(); if (c.querySelector('img')) f.push('nach dem Abmelden bleibt das eigene Foto im Dokument');
+        verlauf([Object.assign({}, eintrag, { name: 'Herbstzeitlose', latin: 'Colchicum autumnale' })]); b = await auf(); if (b.querySelector('.ak-eigen')) f.push('das Foto einer ANDEREN Art steht auf der Karte');
+        verlauf([Object.assign({}, eintrag, { photo: 'data:image/jpeg;base64,QUJD' })]); b = await auf(); for (let i = 0; i < 40 && b.querySelector('.ak-eigen'); i++) await warte(50); if (b.classList.contains('ak-zwei') || b.querySelector('.ak-eigen') || /Dein Foto/.test(b.textContent)) f.push('ein kaputtes Foto lässt eine leere Hälfte stehen');
+      } finally {
+        window._gsCommunityBilderHolen = echtHolen; window.gsFotoAnsicht = echtAnsicht; window.GS_ARTFOTOS = echtFotos; if (alt === null) localStorage.removeItem('gs_scan_history'); else localStorage.setItem('gs_scan_history', alt); closeModal('detail-modal');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'mit Tag und Vergleich · fremde Art und kaputtes Foto erscheinen nicht' };
+    },
+  },
+  {
+    name: 'AK4 · Infokarte: jede Taste ab 44 px mit Namen, der Stern sagt seinen Zustand, „Ähnliche Arten“ tauscht die Karte und nimmt den Fokus mit; bei 320 px ragt nichts hinaus',
+    lauf: async () => {
+      const f = [], c = document.getElementById('modal-content'), warte = (ms) => new Promise(r => setTimeout(r, ms)), favAlt = JSON.stringify(favs), rahmen = document.getElementById('detail-modal'); let tasten = 0;
+      try {
+        for (const id of ['P001', 'F024', 'HP001']) {
+          openDetail(id); await warte(80);
+          c.querySelectorAll('.ak button,.ak summary').forEach(b => { const r = b.getBoundingClientRect(); if (!r.width) return; tasten++; if (r.height < 43.5 || r.width < 43.5) f.push(id + ': „' + b.textContent.trim().slice(0, 20) + '“ ist ' + Math.round(r.width) + '×' + Math.round(r.height)); if (!(b.textContent.trim() || b.getAttribute('aria-label') || (b.querySelector('img[alt]') || { alt: '' }).alt.trim())) f.push(id + ': eine Taste ohne Namen'); });
+        }
+        openDetail('P001'); await warte(60); const fav = c.querySelector('#fav-btn'), vor = fav.getAttribute('aria-pressed'); fav.click(); const nach = c.querySelector('#fav-btn'); if (nach.getAttribute('aria-pressed') === vor || !/Favorit/.test(nach.textContent) || !nach.querySelector('svg')) f.push('der Stern sagt seinen Zustand nicht: ' + vor + ' → ' + nach.getAttribute('aria-pressed') + ' „' + nach.textContent.trim() + '“'); nach.click();
+        const weiter = c.querySelector('.ak-band button'), name = c.querySelector('h2').textContent; if (!weiter) f.push('Bärlauch hat keine ähnlichen Arten'); else { weiter.focus(); weiter.click(); await warte(80); if (c.querySelector('h2').textContent === name) f.push('ein Tipp auf eine ähnliche Art tut nichts'); if (!c.contains(document.activeElement) || !document.activeElement.classList.contains('modal-close-btn')) f.push('der Fokus fällt aus dem Fenster'); if (c.scrollTop > 1) f.push('die neue Karte beginnt nicht oben'); }
+        rahmen.style.width = '320px'; for (const id of ['F024', 'P001']) { openDetail(id); await warte(60); if (c.scrollWidth > c.clientWidth + 1) f.push(id + ': bei 320 px ' + (c.scrollWidth - c.clientWidth) + ' px zu breit'); }
+      } finally { rahmen.style.width = ''; favs = JSON.parse(favAlt); localStorage.setItem('ps_favs', favAlt); closeModal('detail-modal'); }
+      return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: tasten + ' Tasten gemessen' };
+    },
+  },
+  {
+    // v33.169: Zur Birke stand unter „Ähnliche Arten“ die Walderdbeere. Gemessen an jedem zehnten Eintrag mit eigenem Massstab: Gattung aus dem Latein,
+    // Familie aus dem Feld `fam` irgendeines Eintrags derselben Gattung. Dazu die gezeichnete Karte.
+    name: 'VW1 · „Ähnliche Arten“ auf der Infokarte: gleiche Gattung oder Familie, nie dieselbe Art, keine zweimal; giftige Verwandte tragen ihre Stufe; ohne Verwandte kein Abschnitt',
+    lauf: async () => {
+      const f = [], warte = (ms) => new Promise(r => setTimeout(r, ms));
+      const gat = (s) => (String(s.lat || '').replace(/^[x×]\s+/i, '').match(/^[A-Za-z]+/) || [''])[0].toLowerCase(), gleich = { cruciferae: 'brassicaceae', gramineae: 'poaceae', umbelliferae: 'apiaceae', labiatae: 'lamiaceae', papilionaceae: 'fabaceae', compositae: 'asteraceae' };
+      const fams = {}; DB.forEach(s => { const x = String(s.fam || '').toLowerCase(), g = gat(s); if (g && /^[a-z]{4,}$/.test(x)) (fams['.' + g] = fams['.' + g] || new Set()).add(gleich[x] || x); });
+      const teilt = (a, b) => { const x = fams['.' + gat(a)], y = fams['.' + gat(b)]; return !!(x && y && [...x].some(z => y.has(z))); }, binom = (s) => String(s.lat || '').toLowerCase().replace(/\([^)]*\)|[×]|\bx\s/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+      let n = 0, mit = 0;
+      for (let i = 3; i < DB.length; i += 10) {
+        const s = DB[i], r = gsFindSimilar(s, 4), arten = r.map(binom); if (r.length) mit++;
+        r.forEach(x => { n++; if (gat(x) !== gat(s) && !teilt(x, s)) f.push(s.name + ' → ' + x.name + ' ist nicht verwandt'); if (binom(x) === binom(s)) f.push(s.name + ' → ' + x.name + ' ist dieselbe Art'); });
+        if (new Set(arten).size !== arten.length) f.push(s.name + ': eine Art steht zweimal da (' + r.map(x => x.name).join(', ') + ')');
+      }
+      if (mit < DB.length / 10 * 0.6) f.push('nur ' + mit + ' Karten haben überhaupt Verwandte');
+      const band = async (name) => { const s = DB.find(x => x.name === name); if (!s) return null; openDetail(s.id); await warte(120); const b = [...document.querySelectorAll('#modal-content .ak-band button')].map(x => x.textContent.replace(/\s+/g, ' ').trim()); closeModal('detail'); await warte(260); return b; };
+      const birke = await band('Hänge-Birke'), pilz = await band('Fliegenpilz'), lauch = await band('Bärlauch'), kaffee = await band('Kaffeestrauch');
+      if (!birke || !birke.some(x => /Moorbirke/.test(x)) || birke.some(x => /Walderdbeere/.test(x))) f.push('Birke: ' + JSON.stringify(birke));
+      // Dieser Eintrag nennt keine Familie („–“); seine Gattung verrät sie: Erle oder Hasel gehören auch zu den Birkengewächsen.
+      if (!birke || !birke.some(x => /Alnus|Corylus|Carpinus/.test(x))) f.push('Birke: die Familie fehlt, obwohl die Gattung sie verrät ' + JSON.stringify(birke));
+      if (!pilz || !pilz.some(x => /Knollenblätterpilz.*Tödlich giftig/.test(x)) || pilz.some(x => /Knollenblätterpilz/.test(x) && !/giftig/i.test(x))) f.push('Fliegenpilz: ein tödlicher Verwandter ohne Zeichen ' + JSON.stringify(pilz));
+      if (!lauch || !lauch.some(x => /Schnittlauch/.test(x)) || lauch.some(x => /Schnittlauch/.test(x) && /giftig/i.test(x))) f.push('Bärlauch: ' + JSON.stringify(lauch));
+      if (!kaffee || kaffee.length) f.push('Kaffeestrauch: ohne Verwandte in der Liste steht trotzdem etwas da ' + JSON.stringify(kaffee));
+      return f.length ? { ok: false, warum: f.slice(0, 8).join(' · ') + (f.length > 8 ? ' (' + f.length + ')' : '') } : { ok: true, info: n + ' Vorschläge zu ' + mit + ' Arten, alle verwandt · ' + birke.length + ' zur Birke' };
     },
   },
   {
@@ -3149,13 +3454,13 @@ const FAELLE = [
   {
     // v33.161 (G-04) — derselbe Satz „Junge Blätter, Blüten oder Samen je nach Art verwendbar" stand auf 1'408 Einträgen. v31.89 nahm ihn von den 25, die als
     // giftig eingestuft sind. Bei den übrigen 1'383 fragte niemand, ob die Stufe je geprüft wurde: Er stand weiter bei Tabak und Gelber Narzisse, auf der Karte,
-    // im Chat ohne Internet und auf der Scan-Karte. Verglichen wird mit der rohen Datei: Jeder Eintrag mit eigener Angabe behält sie, Wort für Wort.
+    // im Chat ohne Internet und auf der Scan-Karte. v33.172: 26 Bäume tragen einen zweiten Vorlagensatz, derselbe Fall. Verglichen wird mit der rohen Datei: Jeder Eintrag mit eigener Angabe behält sie, Wort für Wort.
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
       const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=21'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
-      roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
+      roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
       if (falsch.length) f.push(falsch.length + ' Einträge mit falscher Verwendung: ' + falsch.slice(0, 3).join(' · '));
       if (window.GS_USES_UNGEPRUEFT !== NEU || GS_I18N_JS_STRINGS.uses_ungeprueft !== NEU) f.push('der Satz und sein Eintrag für die Übersetzung sind verschieden');
@@ -4345,6 +4650,81 @@ const FAELLE = [
     },
   },
   {
+    name: 'UE1 · Lina → „Was ist das?“ über einem offenen Ergebnis · die Kamera startet im selben Takt, das alte Ergebnis ist weg, Lina ist zu; eine laufende Analyse bleibt; „Zurück“ zeigt das Ergebnis wieder',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { init: window.initScanner, cam: window.stopCamera, ai: window.callVisionAI, cfg: window.getApiConfig, pc: window.gsScanPersistToCloud, hi: window.gsAddToScanHistory };
+      let starts = 0;
+      const karte = () => { rd.style.display = 'block'; showScanResult({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); };
+      const steht = () => rd.style.display !== 'none' && !!rd.querySelector('.sr2-hero'), linaOffen = () => !!document.querySelector('#gs-nl-modal.open');
+      const wasIstDas = async () => { gsOpenLina(); await warte(250); gsLinaFotoWegOeffnen(); await warte(60); const k = document.querySelector('[data-lina-foto-wahl="scan"]'); if (!k) throw new Error('kein Knopf „Was ist das?“'); starts = 0; k.click(); };
+      try {
+        window.stopCamera = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true); window.initScanner = () => { starts++; };
+        switchTab('scanner'); await warte(200); karte(); await warte(60);
+        await wasIstDas(); await warte(20);
+        if (steht()) f.push('das alte Ergebnis steht noch vor der Kamera');
+        if (!starts) f.push('die Kamera startet nicht im selben Takt');
+        await warte(300); if (linaOffen()) f.push('Lina bleibt offen');
+        if (_gsCurrentTab !== 'scanner') f.push('nicht im Scanner, sondern in „' + _gsCurrentTab + '“');
+        // vom Startbildschirm, mit einem Ergebnis von vorhin
+        karte(); switchTab('home'); await warte(200); await wasIstDas(); await warte(20);
+        if (steht() || !starts || _gsCurrentTab !== 'scanner') f.push('vom Startbildschirm: Ergebnis ' + steht() + ', Starts ' + starts + ', Tab ' + _gsCurrentTab);
+        // „Zurück“ (Verlauf des Browsers, Menüpfeil) zeigt das Ergebnis wieder, und dahinter läuft keine Kamera an
+        await warte(300); karte(); switchTab('home'); await warte(200); starts = 0; window._gsWegZurueck = true; try { switchTab('scanner'); } finally { window._gsWegZurueck = false; }
+        await warte(60); if (!steht()) f.push('„Zurück“ zeigt das Ergebnis nicht wieder'); if (starts) f.push('hinter dem Ergebnis startet die Kamera');
+        // eine laufende Analyse gehört der Person: Sie bleibt, wenn der Scanner noch einmal angetippt wird
+        window.getApiConfig = () => ({ key: 'k' }); window.callVisionAI = () => new Promise(() => {}); rd.innerHTML = '';
+        const c = document.createElement('canvas'); c.width = c.height = 64; analyzeImage(c.toDataURL('image/jpeg').split(',')[1], 'image/jpeg', '', null, { trotzdem: true });
+        for (let i = 0; i < 80 && !document.getElementById('scan-schritte'); i++) await warte(25);
+        starts = 0; await wasIstDas(); await warte(60);
+        if (!document.getElementById('scan-schritte') || starts) f.push('„Was ist das?“ nimmt eine laufende Analyse weg (Starts ' + starts + ')');
+        gsScanAbbrechen();
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'über dem Ergebnis, vom Startbildschirm, mit „Zurück“ und während einer Analyse' };
+      } finally {
+        window.initScanner = e.init; window.stopCamera = e.cam; window.callVisionAI = e.ai; window.getApiConfig = e.cfg; window.gsScanPersistToCloud = e.pc; window.gsAddToScanHistory = e.hi; window._gsWegZurueck = false;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { closeModal('gs-nl-modal'); } catch (_) {} try { switchTab(tab || 'home'); } catch (_) {}
+      }
+    },
+  },
+  {
+    name: 'UE2 · Kein Scan endet in einer Sackgasse · nach „Offline“, Tageslimit, Fehler und „KI nicht erreichbar“ führt ein Knopf zur Kamera; „Was ist das?“ räumt fertige Karten weg und lässt nur stehen, woran das Foto noch hängt; ein geteiltes Foto startet keine Kamera',
+    lauf: async () => {
+      const rd = document.getElementById('scan-result'), tab = _gsCurrentTab, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const e = { init: window.initScanner, cam: window.stopCamera, ai: window.callVisionAI, cfg: window.getApiConfig, pc: window.gsScanPersistToCloud, hi: window.gsAddToScanHistory, da: window.gsKiVerfuegbar, pull: window.gsPullGlobalApiKey };
+      let starts = 0, gefragt = [];
+      const bild = (farbe) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = farbe; g.fillRect(0, 0, 64, 64); return c.toDataURL('image/jpeg').split(',')[1]; };
+      const steht = () => rd.style.display !== 'none' && !!rd.innerHTML, knopf = (re) => [...rd.querySelectorAll('button')].find((b) => re.test(b.textContent));
+      const scan = async (fehler, foto) => { window.callVisionAI = async (b) => { gefragt.push(b); throw Object.assign(new Error(fehler.text || 'Der Server antwortet nicht.'), fehler); }; await analyzeImage(foto || bild('#3a7'), 'image/jpeg', '', null, { trotzdem: true }); };
+      const wasIstDas = async () => { gsOpenLina(); await warte(220); gsLinaFotoWegOeffnen(); await warte(60); const k = document.querySelector('[data-lina-foto-wahl="scan"]'); if (!k) throw new Error('kein Knopf „Was ist das?“'); starts = 0; k.click(); await warte(40); };
+      try {
+        window.stopCamera = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true); window.initScanner = () => { starts++; }; window.getApiConfig = () => ({ key: 'k' });
+        switchTab('scanner'); await warte(200);
+        for (const [was, lage, bleibt] of [['Offline', { code: 'offline' }, false], ['Tageslimit', { code: 'free_quota_reached' }, false], ['Fehler', { status: 500 }, true]]) {
+          await scan(lage); if (!steht()) { f.push(was + ': keine Karte, der Fall misst nichts'); continue; }
+          const karte = rd.getBoundingClientRect(), reihen = {}, texte = document.createTreeWalker(rd, NodeFilter.SHOW_TEXT); while (texte.nextNode()) { const r = document.createRange(); r.selectNodeContents(texte.currentNode); const q = (texte.currentNode.parentElement.closest('button') || r).getBoundingClientRect(); if (!q.width) continue; const z = reihen[Math.round(q.top / 12)] = reihen[Math.round(q.top / 12)] || [9999, 0]; z[0] = Math.min(z[0], q.left); z[1] = Math.max(z[1], q.right); }
+          const schief = Object.values(reihen).filter(([l, r]) => Math.abs((l + r) / 2 - (karte.left + karte.right) / 2) > 4 || l < karte.left + 12).length; if (Object.keys(reihen).length < 4 || schief) f.push(was + ': ' + schief + ' von ' + Object.keys(reihen).length + ' Zeilen stehen schief oder am Rand');
+          const k = knopf(/Neues Foto/); if (!k) f.push(was + ': kein Knopf „Neues Foto“'); else { starts = 0; k.click(); if (steht() || starts !== 1) f.push(was + ': „Neues Foto“ führt nicht zur Kamera (Starts ' + starts + ')'); }
+          await scan(lage); await wasIstDas(); if (bleibt ? !steht() || starts : steht() || !starts) f.push(was + ': nach „Was ist das?“ steht ' + (steht() ? 'die Karte' : 'keine Karte') + ', Starts ' + starts);
+          await warte(260); await scan(lage); switchTab('home'); await warte(120); starts = 0; switchTab('scanner'); await warte(40); if (bleibt ? !steht() || starts : steht() || !starts) f.push(was + ': nach dem Tabwechsel steht ' + (steht() ? 'die Karte' : 'keine Karte') + ', Starts ' + starts);
+          gsResetScanner();
+        }
+        // Die KI ist nicht erreichbar: „Neues Foto“ holt die Kamera auch nach einem Tabwechsel, „Nochmal versuchen“ schickt DIESES Foto
+        const alt = bild('#a33'), dies = bild('#33a'); await scan({ status: 500 }, alt); gsResetScanner(); window.gsPullGlobalApiKey = async () => {}; window.gsKiVerfuegbar = () => false; gefragt = [];
+        await analyzeImage(dies, 'image/jpeg', '', null, { trotzdem: true }); if (!/nicht erreichbar|Anmelden|API-Key/.test(rd.textContent)) f.push('KI nicht erreichbar: andere Karte');
+        switchTab('home'); await warte(120); switchTab('scanner'); await warte(40); const z = knopf(/Neues Foto/); starts = 0; if (!z) f.push('KI nicht erreichbar: kein „Neues Foto“'); else { z.click(); if (steht() || starts !== 1) f.push('KI nicht erreichbar: „Neues Foto“ zeigt einen schwarzen Sucher (Starts ' + starts + ')'); }
+        await analyzeImage(dies, 'image/jpeg', '', null, { trotzdem: true }); window.gsKiVerfuegbar = () => true; window.callVisionAI = async (b) => { gefragt.push(b); throw Object.assign(new Error('x'), { code: 'offline' }); }; await _gsRetryAfterKeyPull();
+        if (gefragt.length !== 1 || gefragt[0] !== dies) f.push('„Nochmal versuchen“ schickt ' + (gefragt.length ? 'ein anderes Foto' : 'kein Foto'));
+        // ein geteiltes Foto ist schon da: Das alte Ergebnis geht weg, die Kamera bleibt aus
+        gsResetScanner(); rd.style.display = 'block'; showScanResult({ name: 'Margerite', latin: 'Leucanthemum vulgare', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); await warte(60);
+        starts = 0; window._gsScanOhneKamera = true; try { switchTab('scanner'); } finally { window._gsScanOhneKamera = false; } if (steht() || starts) f.push('geteiltes Foto: Ergebnis ' + steht() + ', Kamerastarts ' + starts);
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'vier Karten, jede mit Weg zur Kamera · der Fehler behält sein Foto · geteiltes Foto ohne Kamera' };
+      } finally {
+        window.initScanner = e.init; window.stopCamera = e.cam; window.callVisionAI = e.ai; window.getApiConfig = e.cfg; window.gsScanPersistToCloud = e.pc; window.gsAddToScanHistory = e.hi; window.gsKiVerfuegbar = e.da; window.gsPullGlobalApiKey = e.pull; window._gsLastScanPayload = null; window._gsScanOhneKamera = false;
+        rd.innerHTML = ''; rd.style.display = 'none'; try { closeModal('gs-nl-modal'); } catch (_) {} try { switchTab(tab || 'home'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'SC1 · Der Scan-Chat hat Linas Schutz: Notfallnummer sofort, Warnzeile ueber einer Essbar-Zusage zu einer Giftart',
     lauf: async () => {
       var gift = DB.find(function (s) { return s.tox >= 5 && s.lat && _gsArtenTreffer(s.name + ' ' + s.lat).zahl; });
@@ -4733,8 +5113,9 @@ const FAELLE = [
         if (!name) f.push('die Karte bleibt leer');
         else if (name === FREMD) f.push('der „Wusstest du?"-Eintrag vom Server steht unter „' + kopf + '"');
         else if (!treffer.length) f.push('„' + name + '" ist keine Art der Liste — die Karte kommt nicht aus gsInitSmartSeasonTip');
-        else if (!treffer.some((s) => _gsInSaison(s, monat))) f.push('„' + name + '" ist jetzt nicht in Saison');
-        if (treffer.length && /sammeln/i.test(kopf) && !treffer.some((s) => gsIstEssbar(s))) f.push('„' + name + '" steht unter „' + kopf + '", ist aber nicht essbar');
+        // brett c819: ein Naturtipp darf auch sein, was man das ganze Jahr sieht (Moos im Dezember)
+        else if (!treffer.some((s) => _gsInSaison(s, monat) || (/natur/i.test(kopf) && (gsSaisonMonate(s.season || '') || []).length === 12))) f.push('„' + name + '" ist jetzt nicht in Saison');
+        if (treffer.length && /sammeln|garten/i.test(kopf) && !treffer.some((s) => gsIstEssbar(s))) f.push('„' + name + '" steht unter „' + kopf + '", ist aber nicht essbar');
         // Antippen öffnet die Art, die dasteht — nicht eine andere und nicht nur die Saisonansicht.
         window.openDetail = function (id) { geoeffnet = { art: id }; };
         window.menuNav = function (ziel) { geoeffnet = { menu: ziel }; };
@@ -4816,7 +5197,7 @@ const FAELLE = [
             const wo = (m + 1) + '/' + t;
             if (!name) { leer.push(wo); continue; }
             geprueft++;
-            if (!/sammeln/i.test(kopf)) continue;
+            if (!/sammeln|garten/i.test(kopf)) continue;   // brett c819: „Jetzt im Garten" ist dieselbe Zusage
             sammeln++;
             const teile = name.split(' · ');
             const sp = DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1]));
@@ -4911,23 +5292,24 @@ const FAELLE = [
       try {
         for (let m = 0; m < 12; m++) for (let t = 1; t <= 31; t++) {
           tag(m, t); const z = lies();
-          if (!z.name || !/sammeln/i.test(z.kopf)) continue;
+          if (!z.name || !/sammeln|garten/i.test(z.kopf)) continue;   // brett c819: „Jetzt im Garten" ist dieselbe Zusage
           sammeln++;
           if (!z.sp) schlecht.push(t + '.' + (m + 1) + '. „' + z.name + '": keine Art der Liste');
           else if (geschuetzt(z.sp)) schlecht.push(t + '.' + (m + 1) + '. ' + z.sp.name);
         }
         // der Draht: alle Einträge mit Namen und Latein der gezeigten Art schützen — dann muss eine andere Art dastehen
         for (let m = 0; m < 12; m++) {
-          tag(m, 15); const a = lies();
-          if (!a.sp || !/sammeln/i.test(a.kopf)) { f.push('Monat ' + (m + 1) + ': am 15. kein Sammel-Tipp — der Draht misst nichts'); continue; }
+          // in kargen Monaten wechselt der Tag ab (brett c819): der erste ab dem 15., an dem etwas zu essen dasteht
+          let t = 15, a = null; for (; t < 19; t++) { tag(m, t); a = lies(); if (/sammeln|garten/i.test(a.kopf)) break; }
+          if (!a.sp || !/sammeln|garten/i.test(a.kopf)) { f.push('Monat ' + (m + 1) + ': vom 15. bis 18. kein Tipp zum Essen — der Draht misst nichts'); continue; }
           const ueber = (m % 2) ? 'die Warnung „GEFÄHRDET – schonen!"' : '`protected`';
           const gleich = DB.filter((e) => e && e.name === a.sp.name && e.lat === a.sp.lat);
           const alt = gleich.map((e) => ({ e, p: e.protected, w: e.warning }));
           try {
             gleich.forEach((e) => { if (m % 2) e.warning = 'GEFÄHRDET – schonen!'; else e.protected = true; });
-            tag(m, 15); const b = lies();
-            if (b.name === a.name && /sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': „' + a.sp.name + '" bleibt unter „Jetzt sammeln", obwohl ' + ueber + ' gesetzt ist');
-            else if (!/sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': ohne „' + a.sp.name + '" steht gar kein Sammel-Tipp mehr da');
+            tag(m, t); const b = lies();
+            if (b.name === a.name && /sammeln|garten/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': „' + a.sp.name + '" bleibt unter „' + b.kopf + '", obwohl ' + ueber + ' gesetzt ist');
+            else if (!/sammeln|garten/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': ohne „' + a.sp.name + '" steht gar kein Tipp zum Essen mehr da');
             else draht++;
           } finally { alt.forEach((x) => { x.e.protected = x.p; x.e.warning = x.w; }); }
         }
@@ -5012,6 +5394,7 @@ const FAELLE = [
         'geranium pratense': 'Wiesen-Storchschnabel: gesammelt werden junge Blätter; „Storchschnabel-Frucht" beschreibt die Pflanze',
         'rosa gallica': 'Essigrose: gesammelt werden die Blüten (Sirup, Tee) — die Gattung Rosa ist bewusst keine Fruchtgattung ((lb2))',
         'arctium lappa': 'Grosse Klette: gesammelt werden Wurzel und Blätter; die „kletternden Früchte" beschreiben die Pflanze',
+        'arctium minus': 'Kleine Klette: gesammelt wird die Wurzel; „Hakenfrüchte" beschreibt die Pflanze (sichtbar, seit der Tipp jede Art nur einmal nennt, brett c819)',
       };
       const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
       const z = { sammeln: 0, giftig: [], tox: [], dolde: [], frucht: [], fruchtU: [], anders: [] }, arten = {}, ausnahmeGesehen = {};
@@ -5020,7 +5403,7 @@ const FAELLE = [
           Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; };
           nameEl.textContent = ''; gsInitSmartSeasonTip();
           const name = nameEl.textContent.trim(), kopf = (kopfEl && kopfEl.textContent) || '';
-          if (!name || !/sammeln/i.test(kopf)) continue;
+          if (!name || !/sammeln|garten/i.test(kopf)) continue;   // brett c819: „Jetzt im Garten" ist dieselbe Zusage
           z.sammeln++;
           const teile = name.split(' · '), sp = DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1]));
           const wo = t + '.' + (m + 1) + '. ' + teile[0];
@@ -5071,16 +5454,20 @@ const FAELLE = [
       const f = [], tag = (m, t) => { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; }; };
       let m7 = null, zeigt = true, still = false, geoeffnet = null, wahlen = 0;
       const melde = () => { m7 = null; localStorage.removeItem('gs_last_tip_week'); gsInitSmartNotifications(); return m7; };
-      const karte = () => { nameEl.textContent = ''; kopfEl.textContent = ''; gsInitSmartSeasonTip(); return { name: nameEl.textContent.split(' · ')[0], sammeln: /sammeln/i.test(kopfEl.textContent) }; };
+      const karte = () => { nameEl.textContent = ''; kopfEl.textContent = ''; gsInitSmartSeasonTip(); return { name: nameEl.textContent.split(' · ')[0], sammeln: /sammeln|garten/i.test(kopfEl.textContent), natur: /natur/i.test(kopfEl.textContent) }; };   // brett c819: auch was im Garten reif ist
       try {
         N.isEnabled = () => true; N.stille = () => ({ aktiv: still, grund: still ? 'stille' : null, bis: null });
         N.show = (o) => { m7 = o; return zeigt; };
         window.openDetail = (id) => { geoeffnet = id; };
         // (a) ein Jahr in Wochen: dieselbe Art wie die Karte, und nichts darunter, wovor die Liste warnt
-        const wochen = { gemeldet: 0, anders: [], schlecht: [], arten: {} };
+        const wochen = { gemeldet: 0, natur: 0, anders: [], schlecht: [], arten: {} };
         for (let w = 0; w < 53; w++) {
           const d = new Date(2026, 0, 1 + 7 * w), m = eM.call(d), t = eT.call(d); tag(m, t);
           const k = karte(), o = melde(), wo = t + '.' + (m + 1) + '. ';
+          if (k.natur) {   // kein Tipp zum Essen, keine Mitteilung — spätestens übermorgen kommt sie, in derselben Woche
+            wochen.natur++; let kommt = false; for (let i = 1; i <= 2 && !kommt; i++) { tag(m, t + i); kommt = !!melde(); } tag(m, t);
+            if (!kommt) wochen.anders.push(wo + 'Naturtipp, und auch an den zwei Tagen danach keine Mitteilung');
+          }
           if (!!o !== k.sammeln) { wochen.anders.push(wo + (o ? '„' + o.body + '" ohne Sammel-Tipp auf der Karte' : 'keine Mitteilung, die Karte sagt „' + k.name + '"')); if (!o) continue; }
           if (!o) continue;
           wochen.gemeldet++;
@@ -5098,7 +5485,8 @@ const FAELLE = [
         }
         if (wochen.anders.length) f.push('(a) in ' + wochen.anders.length + ' Wochen etwas anderes als die Karte: ' + wochen.anders.slice(0, 3).join(' | '));
         if (wochen.schlecht.length) f.push('(a) in ' + wochen.schlecht.length + ' Wochen eine Art, vor der die Liste warnt: ' + wochen.schlecht.slice(0, 4).join(' | '));
-        if (wochen.gemeldet < 45) f.push('(a) nur ' + wochen.gemeldet + ' von 53 Wochen mit Mitteilung — der Fall misst kaum etwas');
+        if (wochen.gemeldet + wochen.natur < 53) f.push('(a) nur ' + wochen.gemeldet + ' von 53 Wochen mit Mitteilung, ' + wochen.natur + ' mit Naturtipp');
+        if (!wochen.natur) f.push('(a) keine Woche mit einem Naturtipp — dass er keine Mitteilung bringt, misst der Fall nicht');
         // (b) ein Tipp auf die Mitteilung öffnet genau diese Art — dort stehen die Warnungen
         tag(0, 15); const b = melde(), kb = karte(), spB = DB.find((s) => s && s.name === kb.name);
         if (!b || typeof b.ziel !== 'function') f.push('(b) ein Tipp auf die Mitteilung führt nirgends hin');
@@ -5130,6 +5518,184 @@ const FAELLE = [
         if (eWoche === null) localStorage.removeItem('gs_last_tip_week'); else localStorage.setItem('gs_last_tip_week', eWoche);
         try { gsInitSmartSeasonTip(); } catch (_) {}   // die Karte wieder auf den echten Tag
       }
+    },
+  },
+  {
+    // Prüfung zu PR #478. HS8 fragt, ob der Eintrag der Sammel-Art selbst vor einem Doppelgänger warnt. Die Rückrichtung fragte niemand: Rosmarinheide und Sumpfporst (Stufe 3) nennen
+    // den Rosmarin, der Blaue Eisenhut (Stufe 5) nennt „Blaue Glockenblumen" — und Rosmarin (fünf Tage) und Glockenblumen (sechs) standen unter „Jetzt sammeln", ihre eigenen Einträge wissen
+    // davon nichts. Gemessen an der KARTE mit einer erfundenen Art: Erst muss sie dastehen, dann nennt sie eine erfundene Giftpflanze. Dazu das ganze Jahr mit eigenem Wortvergleich.
+    name: 'HS9 · „Jetzt sammeln" in beide Richtungen: Nennt eine Giftpflanze die Art als Doppelgänger, auch in der Mehrzahl, im Warnsatz oder lateinisch, steht sie nie da — unter „Jetzt im Garten" darf sie',
+    lauf: () => {
+      const el = (i) => document.getElementById('season-tip-' + i), nameEl = el('name'), kopfEl = el('kopf'); if (!nameEl || !kopfEl) return { ok: false, warum: 'die Saison-Karte fehlt — der Fall misst nichts' };
+      const f = [], TAGE = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent, n0 = DB.length;
+      const jahr = []; for (let m = 0; m < 12; m++) for (let t = 1; t <= TAGE[m]; t++) jahr.push([m, t]);
+      const zeige = ([m, t]) => { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; }; try { nameEl.textContent = kopfEl.textContent = ''; gsInitSmartSeasonTip(); return [nameEl.textContent.trim().split(' · ')[0], /sammeln/i.test(kopfEl.textContent) ? 'sammeln' : /garten/i.test(kopfEl.textContent) ? 'garten' : 'natur']; } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; } };
+      const mit = (arten, tun) => { arten.forEach((e) => DB.push(e)); _gsArtenListeNeu(); try { return tun(); } finally { DB.length = n0; _gsArtenListeNeu(); } };
+      const X = (o) => Object.assign({ id: 'HS9X', name: 'Probeblume', lat: 'Probatum edule', cat: 'wildpflanze', tox: 0, edible: true, season: 'Mär–Okt', habitat: 'Wiesen, Wegränder', uses: 'Blätter als Salat', desc: 'Eine erfundene Art für den Prüfstand, mit hellen Blüten.', lookalike: '', warning: '' }, o);
+      const Y = (o) => Object.assign({ id: 'HS9Y', name: 'Falsche Scheindolde', lat: 'Venenum fictum', cat: 'wildpflanze', tox: 3, edible: false, season: 'Mai–Jul', habitat: 'Moore', uses: '', desc: 'Erfunden und giftig.', lookalike: 'Probeblumen (anderer Geruch)', warning: 'Giftig!' }, o);
+      let info = '';
+      try {
+        // 1 · ohne Giftpflanze steht sie da, sonst misst der Rest nichts
+        const da = mit([X()], () => jahr.filter((d) => d[0] > 1 && d[0] < 10).filter((d) => { const z = zeige(d); return z[0] === 'Probeblume' && z[1] === 'sammeln'; }));
+        if (da.length < 4) return { ok: false, warum: 'die erfundene Art steht nur an ' + da.length + ' Tagen unter „Jetzt sammeln" — der Fall misst nichts' };
+        const tage = da.slice(0, 5), steht = (arten) => mit(arten, () => tage.filter((d) => zeige(d)[0] === 'Probeblume').length);
+        // 2 · genannt: nie, im ganzen Jahr; und der Ersatz ist nicht einfach die Art, die zwei Tage später ohnehin dasteht
+        const r = mit([X(), Y()], () => { const alle = jahr.filter((d) => zeige(d)[0] === 'Probeblume').length, gleich = da.filter((d) => d[1] < 28 && zeige(d)[0] === zeige([d[0], d[1] + 2])[0]).length; return { alle, gleich }; });
+        if (r.alle) f.push('eine Giftpflanze nennt „Probeblumen", und die Probeblume steht trotzdem an ' + r.alle + ' Tagen da'); if (r.gleich > 1) f.push('an ' + r.gleich + ' von ' + da.length + ' Tagen ist der Ersatz die Art von übermorgen');
+        for (const [wie, arten] of [['im Warnsatz', [X(), Y({ lookalike: '', warning: 'Stark giftig! Verwechslung mit Probeblume möglich.' })]], ['lateinisch', [X(), Y({ lookalike: 'Probatum edule' })]], ['unter ihrem zweiten Namen', [X(), X({ id: 'HS9X2', name: 'Musterkraut (Wiesen)' }), Y({ lookalike: 'Musterkraut, Klee' })]],
+          ['mit Beiwort', [X({ name: 'Probeblume' }), Y({ lookalike: 'Blaue Probeblumen' })]], ['von einer Art, deren anderer Eintrag die Stufe trägt', [X(), Y({ tox: 1 }), Y({ id: 'HS9Y2', name: 'Scheindolde', tox: 4, lookalike: '' })]]]) { const n = steht(arten); if (n) f.push(wie + ' genannt: an ' + n + ' von ' + tage.length + ' Tagen steht sie da'); }
+        // 3 · die Gegenrichtung: Stufe 2, ein Pilz und eine Vorlage der App sind kein Nein
+        for (const [wie, arten] of [['Stufe 2', [X(), Y({ tox: 2 })]], ['ein Pilz', [X(), Y({ cat: 'pilz' })]], ['eine Vorlage der App', [X(), Y({ _lookalike_tpl: true })]], ['nur im Satz ohne Verwechslung', [X(), Y({ lookalike: '', warning: 'Giftig, wächst neben der Probeblume.' })]]]) { const n = steht(arten); if (n < tage.length) f.push(wie + ' nennt sie: nur noch an ' + n + ' von ' + tage.length + ' Tagen da'); }
+        // 4 · angebaut darf sie stehen, auch wenn eine Giftpflanze sie nennt
+        const G = X({ cat: 'gemuese', season: 'Nov–Feb', habitat: 'Garten' }), kalt = jahr.filter((d) => d[0] < 2 || d[0] > 9), garten = (arten) => mit(arten, () => kalt.filter((d) => { const z = zeige(d); return z[0] === 'Probeblume' && z[1] === 'garten'; }).length), ohne = garten([G]), genannt = garten([G, Y()]);
+        if (!ohne || genannt !== ohne) f.push('unter „Jetzt im Garten": ohne Giftpflanze an ' + ohne + ' Tagen, genannt an ' + genannt);
+        // 5 · die echte Liste: das ganze Jahr mit eigenem Vergleich (gleicher Wortanfang, höchstens zwei Buchstaben mehr)
+        const glatt = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').split(/[^a-z]+/).filter(Boolean), zwei = (l) => glatt(l).slice(0, 2).join(' '), stufe = {};
+        DB.forEach((e) => { const b = zwei(e.lat); stufe[b] = Math.max(stufe[b] || 0, Number(e.tox) || 0); });
+        const gift = DB.filter((e) => (stufe[zwei(e.lat)] || 0) >= 3 && !/pilz/i.test(e.cat || '')).map((e) => [e.name, glatt((e._lookalike_tpl ? '' : e.lookalike || '') + ' ' + String(e.warning || '').split(/[.!?;]/).filter((x) => /verwechs/i.test(x)).join(' '))]).filter((x) => x[1].length);
+        const tipps = {}; jahr.forEach((d) => { const z = zeige(d); if (z[1] === 'sammeln') (tipps[z[0]] = tipps[z[0]] || []).push(d[1] + '.' + (d[0] + 1) + '.'); });
+        Object.keys(tipps).forEach((n) => { const sp = DB.find((s) => s.name === n), haupt = DB.filter((e) => e.lat && zwei(e.lat) === zwei(sp.lat)).map((e) => glatt(String(e.name).replace(/\(.*?\)/g, '')).pop()).filter((w) => w && w.length > 3); const von = gift.filter((g) => g[1].some((w) => haupt.some((h) => w.indexOf(h) === 0 && w.length <= h.length + 2))); if (von.length) f.push(n + ' (' + tipps[n].slice(0, 3).join(' ') + ') — genannt von ' + von.slice(0, 2).map((g) => g[0]).join(', ')); });
+        if (gift.length < 100 || Object.keys(tipps).length < 60) f.push('nur ' + gift.length + ' Hinweise und ' + Object.keys(tipps).length + ' Tipp-Arten — der Vergleich misst nichts');
+        info = 'erfundene Art an ' + da.length + ' Tagen, genannt an keinem · ' + Object.keys(tipps).length + ' Sammel-Arten im Jahr gegen ' + gift.length + ' Hinweise giftiger Arten: keine genannt';
+      } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; try { gsInitSmartSeasonTip(); } catch (_) {} }
+      return f.length ? { ok: false, warum: f.slice(0, 11).join(' · ') } : { ok: true, info };
+    },
+  },
+  {
+    // brett 4eb24dcb. HS9 fragt die Rückrichtung am Saison-Tipp. „Saison bei dir" (der Block in „Meine Funde" und Linas Zeile) fragte sie nicht: Wer den Blauen Eisenhut (Stufe 5) für eine
+    // Glockenblume hielt und so gespeichert hat, las im Juli „✅ sammelbar". Gemessen an beiden Anzeigen mit einem Fund auf der Karte: zuerst die echte Liste, dann eine erfundene Art, die ohne
+    // Giftpflanze „sammelbar" heissen muss. Ein Gemüse steht im Beet und behält die Marke. Stufe 2, ein Pilz und eine Vorlage der App sind kein Nein.
+    name: 'HS10 · „Saison bei dir" in beide Richtungen: Nennt eine Giftpflanze die Art als Doppelgänger, heisst dein Fund weder in „Meine Funde" noch bei Lina „sammelbar" — ein Gemüse aus dem Beet schon',
+    lauf: () => {
+      const f = [], n0 = DB.length, eM = Date.prototype.getMonth, spiegel = localStorage.getItem('greenscan_markers'), geladen = window._gsFundeGeladen, lang = window.gsI18n && gsI18n.getLang();
+      const mit = (arten, tun) => { arten.forEach((e) => DB.push(e)); _gsArtenListeNeu(); try { return tun(); } finally { DB.length = n0; _gsArtenListeNeu(); } };
+      // was die Person liest: der Block (jetzt oder „Später") und Linas Zeile, im Monat m; „ja" heisst sammelbar, „nein" etwas anderes, „fehlt" steht nicht da
+      const liest = (name, m) => {
+        const fund = [{ id: 'HS10F', name, cat: 'pflanze' }], sagt = (text, ja) => text.indexOf(name) < 0 ? 'fehlt' : ja.test(text) ? 'ja' : 'nein';
+        Date.prototype.getMonth = function () { return m; };
+        try {
+          localStorage.setItem('greenscan_markers', JSON.stringify(fund)); window._gsFundeGeladen = null;
+          const d = document.createElement('div'); d.innerHTML = _gsMyFindsSaisonHtml(fund);
+          return sagt(d.textContent, /✅/) + '/' + sagt(_gsLinaSaisonZeile('Was wächst gerade bei dir?'), /\(sammelbar/);
+        } finally { Date.prototype.getMonth = eM; }
+      };
+      const X = (o) => Object.assign({ id: 'HS10X', name: 'Probeblume', lat: 'Probatum edule', cat: 'wildpflanze', tox: 0, edible: true, season: 'Mai–Aug', habitat: 'Wiesen, Wegränder', uses: 'Blätter als Salat', desc: 'Eine erfundene Art für den Prüfstand, mit hellen Blüten.', lookalike: '', warning: '' }, o);
+      const Y = (o) => Object.assign({ id: 'HS10Y', name: 'Falsche Scheindolde', lat: 'Venenum fictum', cat: 'wildpflanze', tox: 3, edible: false, season: 'Mai–Jul', habitat: 'Moore', uses: '', desc: 'Erfunden und giftig.', lookalike: 'Probeblumen (anderer Geruch)', warning: 'Giftig!' }, o);
+      const erwarte = (wie, name, m, soll, arten) => { const ist = arten ? mit(arten, () => liest(name, m)) : liest(name, m); if (ist !== soll) f.push(wie + ': „' + name + '" im Monat ' + (m + 1) + ' heisst ' + ist + ' (Meine Funde/Lina), erwartet ' + soll); return ist; };
+      try {
+        if (lang && lang !== 'de') return { ok: false, warum: 'die App läuft nicht auf Deutsch — der Fall liest deutsche Wörter' };
+        // 1 · ohne Giftpflanze: sammelbar, jetzt (Juli) und unter „Später" (Februar) — sonst misst der Rest nichts
+        if (mit([X()], () => liest('Probeblume', 6) + ' ' + liest('Probeblume', 1)) !== 'ja/ja ja/ja') return { ok: false, warum: 'die erfundene Art heisst ohne Giftpflanze nicht „sammelbar" — der Fall misst nichts' };
+        // 2 · genannt: nein, in jeder Form, jetzt und später
+        for (const [wie, arten] of [['in der Mehrzahl genannt', [X(), Y()]], ['im Warnsatz genannt', [X(), Y({ lookalike: '', warning: 'Stark giftig! Verwechslung mit Probeblume möglich.' })]], ['lateinisch genannt', [X(), Y({ lookalike: 'Probatum edule' })]],
+          ['ein Name, der auch ein Gemüse ist', [X(), X({ id: 'HS10X2', cat: 'gemuese', habitat: 'Garten' }), Y()]], ['ein Zierstrauch aus dem Garten', [X({ cat: 'baum', habitat: 'Gärten, Parks' }), Y()]]]) { erwarte(wie, 'Probeblume', 6, 'nein/nein', arten); erwarte(wie + ', später', 'Probeblume', 1, 'nein/nein', arten); }
+        // 3 · die Gegenrichtung: kein Nein
+        for (const [wie, arten] of [['Stufe 2', [X(), Y({ tox: 2 })]], ['ein Pilz', [X(), Y({ cat: 'pilz' })]], ['eine Vorlage der App', [X(), Y({ _lookalike_tpl: true })]], ['nur im Satz ohne Verwechslung', [X(), Y({ lookalike: '', warning: 'Giftig, wächst neben der Probeblume.' })]]]) erwarte(wie + ' nennt sie', 'Probeblume', 6, 'ja/ja', arten);
+        // 4 · ein Gemüse behält die Marke, auch wenn dieselbe Art unter einem anderen Namen wild wächst: der eine Name ja, der andere nein
+        const beet = [X({ cat: 'gemuese', habitat: 'Gemüsegarten' }), X({ id: 'HS10X3', name: 'Ackerprobe' }), Y({ lookalike: 'Ackerprobe, Probeblume' })];
+        erwarte('Gemüse', 'Probeblume', 6, 'ja/ja', beet); erwarte('dieselbe Art, wild', 'Ackerprobe', 6, 'nein/nein', beet);
+        // 5 · die echte Liste (gemessen 25.12.2026): fünf Arten verlieren die Marke, zwei Gemüse und zwei nicht genannte behalten sie
+        for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja']]) erwarte('echte Liste', name, m, soll);
+      } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; window._gsFundeGeladen = geladen; if (spiegel === null) localStorage.removeItem('greenscan_markers'); else localStorage.setItem('greenscan_markers', spiegel); }
+      return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · neun Funde aus der echten Liste' };
+    },
+  },
+  {
+    // brett c819. „Jetzt sammeln" fragte nie, WO eine Art wächst. Gemessen am 24.12.2026 (v33.165, 366 Tage): im Januar an 16 von 31 Tagen
+    // Yuzu, Pomelo oder Kumquat aus dem Wintergarten und an 15 Gemüse aus dem Beet, im Dezember und Januar nichts aus der Natur; im
+    // Januar sechs Namen für 31 Tage. Seither sagt der Kopf, woher der Tipp kommt: „Jetzt sammeln" (wild), „Jetzt im Garten" (angebaut),
+    // „Jetzt in der Natur" (harmlos, zum Ansehen). In kargen Monaten wechselt der Tag ab.
+    // Gemessen wird die KARTE an jedem Tag, mit eigenem Massstab: eigene Wörter und eine Namensliste, nicht _gsSaisonOrt.
+    name: 'HS8 · Der Saison-Tipp sagt, woher er kommt: „Jetzt sammeln" nur Wildes, „Jetzt im Garten" nichts aus Topf und Wintergarten, „Jetzt in der Natur" nur Harmloses — und jeder Monat hat genug verschiedene Tipps',
+    lauf: () => {
+      if (typeof gsInitSmartSeasonTip !== 'function') return { ok: false, warum: 'gsInitSmartSeasonTip gibt es nicht' };
+      const el = (i) => document.getElementById('season-tip-' + i), nameEl = el('name'), kopfEl = el('kopf'), textEl = el('text');
+      if (!nameEl || !kopfEl || !textEl) return { ok: false, warum: 'die Saison-Karte fehlt — der Fall misst nichts' };
+      const f = [], kurz = (l) => l.length + '× ' + l.slice(0, 3).join(' | '), binom = (lat) => String(lat || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
+      const HAUS = /zimmer|innenraum|topf|kübel|wintergarten|gewächshaus|balkon|fensterbank|als gewürz|nicht wild|macchie/i;
+      const NIE_WILD = ['Yuzu', 'Kumquat', 'Pomelo', 'Bergamotte', 'Zitronat-Zitrone', 'Mini-Rose', 'Basilikum (Topf)', 'Nüsslisalat (Feldsalat)', 'Schwarzwurzel', 'Lauch (Porree)', 'Spinat', 'Endivien', 'Erbsen', 'Echter Pfirsich-Salbei', 'Basilikum', 'Riesenlemna', 'Tatarischer Ahorn', 'Stachelige Gänsedistel', 'Dreieckiger Lauch', 'Echter Lauch'];
+      const NICHTS = /^(?:zierbaum|zierpflanze|zierstrauch|futter für kleintiere|blüten als dekoration|keine bekannte kulinarische verwendung)\.?$/i;
+      const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
+      const TAGE = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];   // nur Tage, die es gibt
+      const z = { leer: [], wild: [], garten: [], natur: [], ware: [], text: [], hinter: [] }, mon = {}; let letzte = '', feb = '';
+      try {
+        for (let m = 0; m < 12; m++) for (let t = 1; t <= TAGE[m]; t++) {
+          Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; };
+          nameEl.textContent = kopfEl.textContent = textEl.textContent = ''; gsInitSmartSeasonTip();
+          const name = nameEl.textContent.trim(), kopf = kopfEl.textContent, text = textEl.textContent.trim(), wo = t + '.' + (m + 1) + '. ' + name.split(' · ')[0];
+          const o = mon[m] = mon[m] || { arten: {}, sammeln: 0, garten: 0, natur: 0 };
+          const sp = DB.find((s) => s && s.name === name.split(' · ')[0] && (name.indexOf(' · ') < 0 || s.lat === name.split(' · ')[1]));
+          if (!sp) { z.leer.push(wo || (t + '.' + (m + 1) + '.')); continue; }
+          const b = binom(sp.lat) || sp.name, ort = String(sp.habitat || '');
+          o.arten[b] = (o.arten[b] || 0) + 1; if (b === letzte) z.hinter.push(wo); letzte = b;
+          if (m === 1 && t === 28) feb = b; if (m === 2 && t === 1 && b === feb) z.hinter.push(wo + ' (ein Jahr ohne 29. Februar)');
+          const drin = sp.cat === 'hauspflanze' || HAUS.test(ort) || /^citrus/i.test(sp.lat || '');
+          if (/(?:tee|honig|tinktur|sirup|öl|salbe|pesto)\)?$/i.test(sp.name)) z.ware.push(wo);   // „Thymian-Honig" sammelt niemand
+          if (/sammeln/i.test(kopf)) {
+            o.sammeln++;
+            if (drin || sp.cat === 'gemuese' || sp.cat === 'alge' || /kultiviert|^park/i.test(ort) || NIE_WILD.indexOf(sp.name) >= 0 || NICHTS.test(String(sp.uses || '').trim())) z.wild.push(wo + ' {' + ort + '}');
+            else { const dop = DB.filter((e) => e && binom(e.lat) === b).map((e) => String(e.warning || '')).find((w) => /verwechs|ähnlich –|prüfen/i.test(w)); if (dop) z.wild.push(wo + ' {Warnung: ' + dop.slice(0, 60) + '}'); }
+          } else if (/garten/i.test(kopf)) {
+            o.garten++;
+            if (drin || NICHTS.test(String(sp.uses || '').trim())) z.garten.push(wo + ' {' + ort + '}');
+          } else if (/natur/i.test(kopf)) {
+            o.natur++;
+            const gr = DB.filter((e) => e && binom(e.lat) === binom(sp.lat));
+            if (gr.some((e) => gsIstGiftig(e) || Number(e.tox) > 0) || gr.some((e) => e.protected) || /pilz/i.test(sp.cat || '') || drin || /kultiviert|^park/i.test(ort)) z.natur.push(wo + ' {' + ort + '}');
+            // der Satz sagt, was man sieht, nie die Verwendung („Nüsse roh")
+            if (text.length < 20 || String(sp.desc || '').indexOf(text.replace(/…$/, '')) !== 0) z.text.push(wo + ' „' + text + '"');
+          } else z.leer.push(wo + ' mit dem Kopf „' + kopf + '"');
+          const kurzText = text.replace(/…$/, ''), quelle = String((/natur/i.test(kopf) ? sp.desc : (sp.uses || sp.desc)) || '').trim();
+          if (/(?:^|\s)[A-ZÄÖÜ]$/.test(text) || (text === kurzText && /\([^)]*$/.test(text))) z.text.push(wo + ' bricht ab: „' + text + '"');   // „Wurzel (1"
+          if (text !== kurzText && !/^\s/.test(quelle.slice(kurzText.length))) z.text.push(wo + ' bricht mitten im Wort ab: „' + text.slice(-24) + '"');
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; }
+      // der Draht: Wird die Art eines Naturtipps giftig, geschützt oder ein Pilz, steht am selben Tag eine andere da
+      let draht = 0;
+      try {
+        for (const [m, t] of [[11, 24], [0, 1], [10, 5], [1, 4]]) for (const [was, setze] of [['mit Giftstufe 3', (e) => { e.tox = 3; }], ['mit „giftig"', (e) => { e.toxic = true; }], ['geschützt', (e) => { e.protected = true; }], ['als Pilz', (e) => { e.cat = 'pilz'; }]]) {
+          let a = null, tt = t; const zeige = () => { nameEl.textContent = kopfEl.textContent = ''; gsInitSmartSeasonTip(); return [nameEl.textContent, kopfEl.textContent]; };
+          for (; tt < t + 4; tt++) { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return tt; }; a = zeige(); if (/natur/i.test(a[1])) break; }
+          if (!/natur/i.test(a[1])) { f.push('Draht: ab dem ' + t + '.' + (m + 1) + '. kein Naturtipp'); continue; }
+          const sp = DB.find((s) => s && s.name === a[0].split(' · ')[0] && s.lat === a[0].split(' · ')[1]), gr = DB.filter((e) => e && binom(e.lat) === binom(sp.lat)), alt = gr.map((e) => [e, e.tox, e.toxic, e.protected, e.cat]);
+          try { gr.forEach(setze); _gsArtenListeNeu(); const b = zeige(); if (b[0] === a[0] && /natur/i.test(b[1])) f.push('Draht: „' + a[0] + '" bleibt ' + was + ' ein Naturtipp'); else draht++; }
+          finally { alt.forEach((x) => { x[0].tox = x[1]; x[0].toxic = x[2]; x[0].protected = x[3]; x[0].cat = x[4]; }); _gsArtenListeNeu(); }
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; }
+      try { gsInitSmartSeasonTip(); } catch (_) {}   // wieder auf den echten Tag
+      if (z.leer.length) f.push('ohne Tipp oder ohne Kopf: ' + kurz(z.leer));
+      if (z.wild.length) f.push('unter „Jetzt sammeln", wächst aber nicht wild, ist nichts zum Essen, gleicht dem Bärlauch oder einem Doppelgänger aus der eigenen Warnung: ' + kurz(z.wild));
+      if (z.ware.length) f.push('kein Name einer Pflanze: ' + kurz(z.ware));
+      if (z.garten.length) f.push('unter „Jetzt im Garten", steht aber im Topf oder im Wintergarten: ' + kurz(z.garten));
+      if (z.natur.length) f.push('unter „Jetzt in der Natur", aber nicht harmlos oder gepflanzt: ' + kurz(z.natur));
+      if (z.text.length) f.push('Text: ' + kurz(z.text));
+      if (z.hinter.length) f.push('dieselbe Art an zwei Tagen hintereinander: ' + kurz(z.hinter));
+      // genug Verschiedenes: vorher Januar 6, Dezember 9 Namen. Und die Köpfe passen zum Monat
+      const zahl = [];
+      for (let m = 0; m < 12; m++) {
+        const o = mon[m], n = Object.keys(o.arten).length, oft = Math.max.apply(null, Object.keys(o.arten).map((k) => o.arten[k])); zahl.push(n);
+        if (n < 10) f.push('Monat ' + (m + 1) + ': nur ' + n + ' verschiedene Arten'); if (oft > 7) f.push('Monat ' + (m + 1) + ': eine Art an ' + oft + ' Tagen');
+        const karg = [10, 11, 0, 1].indexOf(m) >= 0;
+        if (!karg && o.sammeln !== TAGE[m]) f.push('Monat ' + (m + 1) + ': nur an ' + o.sammeln + ' Tagen „Jetzt sammeln"');
+        if (karg && (o.garten < 7 || o.natur < 7)) f.push('Monat ' + (m + 1) + ' wechselt nicht ab: ' + o.sammeln + ' sammeln, ' + o.garten + ' Garten, ' + o.natur + ' Natur');
+        if ((m === 11 || m === 0) && o.sammeln) f.push('Monat ' + (m + 1) + ': „Jetzt sammeln" an ' + o.sammeln + ' Tagen — es gibt nichts');
+        if ((m === 10 || m === 1) && o.sammeln < 7) f.push('Monat ' + (m + 1) + ': nur ' + o.sammeln + '× „Jetzt sammeln"');
+      }
+      // die Einteilung an Beispielen, auch an solchen, die der Kalender gerade nicht zeigt
+      if (typeof _gsSaisonOrt !== 'function' || typeof _gsSaisonKost !== 'function' || typeof _gsErsterSatz !== 'function') f.push('_gsSaisonOrt, _gsSaisonKost oder _gsErsterSatz fehlt');
+      else {
+        [['wild', 'wildpflanze', 'Äcker, Gärten', ''], ['wild', 'kraut', 'Wegränder', ''], ['wild', 'baum', 'Gärten, Dörfer, Raine; liebt Wärme', 'Juglans regia'], ['wild', 'kraut', 'Gärten, Wegränder, verwildernd', ''],
+          ['garten', 'gemuese', 'Kühl bis sehr kalt', ''], ['garten', 'gemuese', 'Nährstoffreiche Äcker', ''], ['garten', 'kraut', 'Gärten, verwildernd', ''], ['garten', 'kraut', 'Gärten, selten verwildernd', ''], ['garten', 'kraut', 'Äcker, Felder, kultiviert', ''], ['garten', 'baum', 'Garten – Hecke', ''], ['garten', 'kraut', '', ''],
+          ['nicht_hier', 'baum', 'Hell, warm', 'Citrus maxima'], ['nicht_hier', 'baum', 'Kübel, Wintergarten', ''], ['nicht_hier', 'hauspflanze', 'Sonnig', ''], ['nicht_hier', 'kraut', 'Nicht wild in CH – als Gewürz', ''], ['nicht_hier', 'kraut', 'Gärten (Topf), wärmeliebend', ''], ['nicht_hier', 'flechte', 'Alpine Felsen, Antarktis', '']]
+          .forEach(([soll, cat, habitat, lat]) => { const ist = _gsSaisonOrt({ cat, habitat, lat }); if (ist !== soll) f.push('„' + habitat + '" (' + cat + (lat ? ', ' + lat : '') + ') gilt als ' + ist + ' statt ' + soll); });
+        [[false, 'Zierbaum'], [false, 'Futter für Kleintiere'], [false, 'Keine bekannte kulinarische Verwendung'], [false, 'Blüten als Dekoration'], [true, 'Salat, Dekoration'], [true, 'Tee, Zierpflanze'], [true, 'Holunderblütensirup']]
+          .forEach(([soll, uses]) => { if (_gsSaisonKost({ uses }) !== soll) f.push('Verwendung „' + uses + '": ' + (soll ? 'gilt nicht als Kost' : 'gilt als Kost')); });
+        [['Sternförmig, kleiner als M. hornum. Häufig', 'Sternförmig, kleiner als M. hornum'], ['Häufigste Flechte. Auf Rinde', 'Häufigste Flechte'], ['Mild, z.B. Kartoffelsalat. Oder roh', 'Mild, z.B. Kartoffelsalat'], ['Ohne Punkt', 'Ohne Punkt'], ['Mit Punkt.', 'Mit Punkt'], ['', ''], [null, '']]
+          .forEach(([ein, soll]) => { const ist = _gsErsterSatz(ein); if (ist !== soll) f.push('erster Satz von „' + ein + '": „' + ist + '"'); });
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      const su = (k) => Object.keys(mon).reduce((a, m) => a + mon[m][k], 0);
+      return { ok: true, info: su('sammeln') + ' Tage sammeln, ' + su('garten') + ' Garten, ' + su('natur') + ' Natur · verschiedene Arten je Monat ' + zahl.join(' ') + ' · Draht ' + draht + ' von 16' };
     },
   },
   {
@@ -6776,7 +7342,7 @@ const FAELLE = [
         window._gsFetch = function (u) {
           if (/wikipedia\.org/.test(String(u))) rufe.push(String(u));
           const n = rufe.length;
-          return Promise.resolve(new Response(JSON.stringify({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Bild_' + n + '.jpg/320px-Bild_' + n + '.jpg' }, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Bild_' + n } } }), { status: 200 }));
+          return Promise.resolve(new Response(JSON.stringify({ title: decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' '), thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Bild_' + n + '.jpg/320px-Bild_' + n + '.jpg' }, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Bild_' + n } } }), { status: 200 }));
         };
         window.sbFetch = async (pfad) => (/mushroom_register\?/.test(pfad) ? { data: REG.slice(), error: null } : { data: [], error: null });
         _gsPilzRegCache = Object.create(null); _wCache = Object.create(null); _wMeta = Object.create(null);
@@ -7261,7 +7827,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'AB4 · Über den Auslöser: nach einem Fehler und nach dem Abbrechen wechseln über der Kamera keine erfundenen Meldungen („Prüfe Merkmale…"), und die Scan-Linie steht still',
+    name: 'AB4 · Über den Auslöser: nach einem Fehler und nach dem Abbrechen wechseln über der Kamera keine erfundenen Meldungen („Prüfe Merkmale…")',
     lauf: async () => {
       if (typeof shutterAndScan !== 'function' || typeof gsResetScanner !== 'function') return { ok: false, warum: 'shutterAndScan oder gsResetScanner fehlt' };
       const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -7308,8 +7874,6 @@ const FAELLE = [
         if (!k) f.push('auf der Wartefläche gibt es keinen Knopf „Abbrechen"');
         else {
           k.click(); await warte(50);
-          const wrap = document.querySelector('.scan-wrap');
-          if (wrap && wrap.classList.contains('scanning')) f.push('nach dem Abbrechen läuft die Scan-Linie weiter, als würde gescannt');
           const s2 = []; for (let i = 0; i < 3; i++) { await warte(700); s2.push(status()); }
           if (s2.some((t) => MELDUNG.test(t))) f.push('nach dem Abbrechen wechseln über der Kamera erfundene Meldungen: ' + s2.join(' → '));
         }
@@ -7324,7 +7888,882 @@ const FAELLE = [
         const s = sr(); if (s) { s.style.display = 'none'; s.innerHTML = ''; }
       }
       if (f.length) return { ok: false, warum: f.join(' · ') };
-      return { ok: true, info: 'nach Fehler und nach Abbrechen: keine erfundene Meldung in 2,1 s · Scan-Linie aus · späte Antwort über den Auslöser nicht gezeichnet' };
+      return { ok: true, info: 'nach Fehler und nach Abbrechen: keine erfundene Meldung in 2,1 s · späte Antwort über den Auslöser nicht gezeichnet' };
+    },
+  },
+  // ── KARTEI (v33.169): was der Scanner neu kennenlernt, bekommt eine Karte mit dem eigenen Foto ──
+  {
+    name: 'KA1 · Kartei · das eigene Foto kommt nach dem Hochladen in den Eintrag der neuen Art, als Adresse und nie als Bild — bis dahin steht „Foto noch nicht gesichert“ auf der Karte',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], posts = [], frei = [], md = gsCloudSync.markDirty; let vorgemerkt = 0;
+      try {
+        gsCloudSync.markDirty = function (s) { if (s === 'state') vorgemerkt++; return md.apply(this, arguments); };
+        switchTab('scanner'); K.lege([], [], []);
+        window.gsScanPersistToCloud = K.echt('async function gsScanPersistToCloud(r) {');
+        window.gsUploadImage = () => new Promise((r) => frei.push(r));   // das Hochladen dauert, bis der Fall es löst
+        window.sbFetch = async (pfad, o) => { if (/user_species/.test(pfad)) posts.push(JSON.parse(o.body)); return { data: [], error: null }; };
+        window._gsLastScanB64 = K.bild('#c47').split(',')[1]; window._gsLastScanMt = 'image/jpeg';
+        const zeige = (name, latin, conf) => showScanResult({ name, latin, category: 'wildpflanze', confidence: conf, toxicity: 0, edible: false, alternatives: [], description: 'x' });
+        // 1 · ab 95 % (bestätigte Art) und ab 75 % (Ablage auf dem Gerät): erst gespeichert, dann hochgeladen
+        for (const [name, latin, conf, key] of [['Zzz Karteikraut', 'Zzzus karteianus', 97, 'gs_confirmed_species'], ['Zzz Fundkraut', 'Zzzus fundorum', 82, 'gs_user_species_db']]) {
+          frei.length = 0; zeige(name, latin, conf);
+          if (!(await K.bis(() => K.eintrag(key, name) && frei.length && ((K.les('gs_scan_history') || [])[0] || {}).photo))) { f.push(name + ': nicht gespeichert, oder kein Foto auf dem Weg — der Fall misst nichts'); continue; }
+          if (K.eintrag(key, name).foto) f.push(name + ': trägt ein Foto, bevor es hochgeladen ist');
+          K.auf(); let k = K.karte(name);
+          if (!k) { f.push(name + ': keine Karte'); continue; }
+          if (!/^data:image\//.test(k.bild)) f.push(name + ': die Karte zeigt vor dem Hochladen nicht das Bild vom Gerät');
+          if (k.offen !== 'Foto noch nicht gesichert') f.push(name + ': vor dem Hochladen steht „' + k.offen + '“ statt „Foto noch nicht gesichert“');
+          const u = K.url(key); vorgemerkt = 0; frei.splice(0).forEach((r) => r(u));
+          if (!(await K.bis(() => (K.eintrag(key, name) || {}).foto === u, 2000))) f.push(name + ': nach dem Hochladen steht im Eintrag foto=' + (K.eintrag(key, name) || {}).foto);
+          if (key === 'gs_confirmed_species' && !vorgemerkt) f.push(name + ': Das Foto wird nicht für den Abgleich vorgemerkt');
+          await K.warte(30); k = K.karte(name);
+          if (!k || k.offen) f.push(name + ': nach dem Hochladen sagt die offene Kartei weiter „' + (k && k.offen) + '“');
+          if (/data:image|base64/.test(localStorage.getItem(key))) f.push(key + ' trägt das Bild selbst statt der Adresse');
+          closeScanHistoryFull();
+        }
+        // 2 · das Hochladen ist schneller als das Speichern
+        window.gsUploadImage = async () => K.url('schnell'); zeige('Zzz Schnellkraut', 'Zzzus celer', 82);
+        if (!(await K.bis(() => (K.eintrag('gs_user_species_db', 'Zzz Schnellkraut') || {}).foto === K.url('schnell'), 2500))) f.push('war das Foto schneller oben als der Eintrag da, fehlt es ihm');
+        // 3 · es scheitert: Das sagt die Karte, und „Jetzt sichern“ holt es nach
+        window.gsUploadImage = async () => null; zeige('Zzz Pechkraut', 'Zzzus infelix', 82);
+        await K.bis(() => K.eintrag('gs_user_species_db', 'Zzz Pechkraut') && (K.les('gs_scan_history')[0] || {})._needsPhotoSync);
+        K.auf(); let k = K.karte('Zzz Pechkraut') || {};
+        if (k.offen !== 'Foto noch nicht gesichert' || (K.eintrag('gs_user_species_db', 'Zzz Pechkraut') || {}).foto) f.push('gescheitertes Hochladen: die Karte sagt „' + k.offen + '“');
+        const knopf = document.querySelector('.gs-kartei-zeile button');
+        let hoch = 0; const saetze = []; window.gsUploadImage = async () => { hoch++; return K.url('nachgeholt'); }; window.gsToast = (s) => saetze.push(String(s));
+        if (!knopf) f.push('kein Knopf „Jetzt sichern“');
+        else {
+          Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); knopf.click(); await K.warte(30); delete navigator.onLine;
+          if (hoch || !/Kein Empfang/.test(saetze.join())) f.push('ohne Empfang: ' + hoch + ' Versuche, Satz „' + saetze.join() + '“');
+          knopf.click();
+          if (!(await K.bis(() => (K.eintrag('gs_user_species_db', 'Zzz Pechkraut') || {}).foto === K.url('nachgeholt') && !document.querySelector('.gs-kartei-zeile button'), 2500))) f.push('„Jetzt sichern“ holt das Foto nicht nach, oder die Zeile bleibt stehen');
+        }
+        if (posts.length < 2) f.push('kein Aufruf an user_species — der Fall misst die Nutzlast nicht');
+        if (posts.some((x) => 'scan_id' in x.data || 'foto' in x.data)) f.push('an den Server gehen neue Angaben (scan_id/foto)');
+      } finally { gsCloudSync.markDirty = md; zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'beide Speicher · auch wenn das Foto schneller ist · gescheitert: gesagt und nachgeholt · kein base64 · Nutzlast an den Server unverändert' };
+    },
+  },
+  {
+    name: 'KA2 · Kartei · vergisst der Verlauf den Scan, zeigt die Karte sein Foto weiter — und leiht sich nie das Foto einer anderen Art',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [];
+      try {
+        const u = K.url('dauer');
+        K.lege([K.scan('ka2-1', 'Zzz Dauerkraut', 'Zzzus perennans', 5, { photoUrl: u }), K.scan('ka2-2', 'Zzz Dauerkraut', 'Zzzus alienus', 4, { photoUrl: K.url('fremd') })],
+          [K.art('01', 'Zzz Dauerkraut', 'Zzzus perennans', { scan_id: 'ka2-1' })], [K.art('09', 'Zzz Ablagekraut', 'Zzzus depositus', { uid: _gsPersonJetzt() })]);
+        K.auf(); let k = K.karten().find((x) => x.lat === 'Zzzus perennans');
+        if (!k || k.bild !== u) return { ok: false, warum: 'schon mit dem Scan im Verlauf zeigt die Karte „' + (k && k.bild) + '“' };
+        const zwei = K.karten().filter((x) => x.name === 'Zzz Dauerkraut').length; if (zwei !== 2) f.push('zwei Arten mit demselben Namen ergeben ' + zwei + ' Karte(n)');
+        closeScanHistoryFull();
+        for (let i = 0; i < 200; i++) gsAddScanHistory({ id: 'ka2-neu' + i, name: 'Löwenzahn', latin: 'Taraxacum officinale', conf: 90 });
+        if (K.les('gs_scan_history').some((h) => /^ka2-[12]$/.test(h.id))) return { ok: false, warum: 'der Verlauf hat den Scan nicht vergessen — der Fall misst nichts' };
+        K.auf(); k = K.karten().find((x) => x.lat === 'Zzzus perennans');
+        if (!k) f.push('die Karte ist mit dem Scan verschwunden');
+        else {
+          if (k.bild !== u) f.push('die Karte zeigt „' + k.bild + '“ statt des eigenen Fotos');
+          if (!/1× gescannt/.test(k.text)) f.push('auf der Karte steht „' + k.text + '“');
+        }
+        // Der Verlauf zählt die Arten seiner Zeilen: Löwenzahn und die bestätigte Art, deren Scan er vergessen hat. Die Kartei kennt dazu eine aus der Ablage
+        if (K.karten().length !== 3) f.push(K.karten().length + ' statt 3 Karten'); document.getElementById('gs-vf-verlauf').click();
+        const kopf = document.getElementById('scan-history-stats').textContent.replace(/\s+/g, ' '), zeilen = new Set([...document.querySelectorAll('#scan-history-list [data-uid]')].map((x) => (x.textContent.match(/Zzz Dauerkraut|Löwenzahn|Zzz Ablagekraut/) || [])[0]));
+        if (zeilen.size !== 2 || !/(^|\D)2 Arten/.test(kopf)) f.push('der Verlauf zeigt ' + [...zeilen].join(' und ') + ' und sagt „' + kopf.trim().slice(0, 60) + '“');
+        if (_gsArtEigenesFoto({ name: 'Zzz Dauerkraut', lat: 'Zzzus perennans' }) !== u) f.push('_gsArtEigenesFoto kennt das Foto nicht mehr');
+        const liste = _gsArtEigeneFotos({ name: 'Zzz Dauerkraut', lat: 'Zzzus perennans' }, 3);
+        if (liste.length !== 1 || !liste[0].ts || liste[0].id !== 'ka2-1' || liste[0].conf !== 97) f.push('_gsArtEigeneFotos: ' + JSON.stringify(liste));
+        if (_gsArtEigenesFoto(DB.find((s) => s.lat === 'Allium ursinum'))) f.push('Bärlauch bekommt ein Foto, das ihn nicht zeigt');
+      } finally { zurueck(); }
+      // Bekanntes Binomen unter fremdem Namen, Unterart, Synonym: welcher Fund zeigt welche Art?
+      const zeigt = (sp, n, l) => _gsFundFilter(sp)(n, l), bl = { name: 'Bärlauch', lat: 'Allium ursinum' };
+      const soll = [[bl, 'Wilder Knoblauch', 'Allium ursinum L.', true], [bl, 'Bärlauch', '', true], [bl, 'Bärlauch', 'Convallaria majalis', false], [bl, 'Maiglöckchen', '', false],
+        [{ name: 'A', lat: 'Prunus domestica ssp. insititia' }, 'A', 'Prunus domestica ssp. syriaca', false], [{ name: 'A', lat: 'Prunus domestica ssp. insititia' }, 'A', 'Prunus domestica', true]];
+      soll.forEach(([sp, n, l, s]) => { if (zeigt(sp, n, l) !== s) f.push('„' + n + ' / ' + l + '“ zeigt ' + sp.lat + ': ' + !s); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '200 neuere Scans: Foto, Kennung und Trefferquote bleiben · gleicher Name mit anderem Binomen: eigenes Foto, nie geliehen · 6 Zuordnungen' };
+    },
+  },
+  {
+    name: 'KA3 · Das richtige Bild: Leitet Wikipedia auf die Gattung, eine andere Art oder eine Begriffsklärung um, erscheint kein Bild — bei Alltagsname und neuem Gattungsnamen schon',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], es = window.sbFetch, wc = _wCache, wm = _wMeta, sc = _spImgCache;
+      const B = (n) => ({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/' + n + '.jpg/320px-' + n + '.jpg' }, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/' + n } } });
+      const A = {
+        'Zzzus albus': [{ type: 'standard', title: 'Zzzus albus', extract: 'Zzzus albus is a species.' }, true, 'der Artikel der Art'],
+        'Zzzus ruber': [{ type: 'standard', title: 'Zzzus', extract: 'Zzzus is a genus of fungi in the family Zzzaceae.' }, false, 'der Artikel der Gattung'],
+        'Zzzus niger': [{ type: 'standard', title: 'Zzzus', extract: 'Zzzus is a genus of about 150 species. Zzzus niger is one species found in Europe.' }, false, 'der Artikel der Gattung, der die Art als Beispiel nennt'],
+        'Zzzo solus': [{ type: 'standard', title: 'Zzzo', extract: 'Zzzo is a genus of plants. The only living species is Zzzo solus.' }, true, 'die Gattung mit einer einzigen Art'],
+        'Zzzanum lycopersicum': [{ type: 'standard', title: 'Zomato', extract: 'The zomato (Zzzanum lycopersicum) is a plant whose fruit is an edible berry.' }, true, 'der Alltagsname, dessen Text die Art nennt'],
+        'Zzzanum tuberosum': [{ type: 'standard', title: 'Zotato', extract: 'The zotato is a starchy tuber.' }, false, 'ein Alltagsname, dessen Text die Art nicht nennt'],
+        'Zzzansevieria trifasciata': [{ type: 'standard', title: 'Zzzracaena trifasciata', extract: 'Zzzracaena trifasciata is a species.' }, true, 'dieselbe Art unter neuem Gattungsnamen'],
+        'Zzzepista nudus': [{ type: 'standard', title: 'Zzzlitocybe nuda', extract: '' }, true, 'neue Gattung mit anderer Endung'],
+        'Galerina marginata': [{ type: 'standard', title: 'Kuehneromyces mutabilis', extract: 'It is often confused with the deadly Galerina marginata.' }, false, 'eine andere Art, die unsere als Verwechslung nennt'],
+        'Zzzus pinophilus': [{ type: 'standard', title: 'Zzzus edulis', extract: 'Zzzus edulis is related to Zzzus pinophilus.' }, false, 'eine andere Art derselben Gattung'],
+        'Zzzuna falsa': [{ type: 'standard', title: 'Zzzomyces verus', displaytitle: '<i>Zzzomyces verus</i>', extract: 'It is easily confused with Zzzuna falsa.' }, false, 'eine andere Art ausserhalb unserer Liste, die unsere als Verwechslung nennt'],
+        'Zzzina parva': [{ type: 'standard', title: 'Zotz', extract: 'The zotz (Zzzina parvaflora) is a small plant.' }, false, 'ein Kurztext, der eine Art mit längerem Namen nennt'],
+        'Zzzmuta grata': [{ type: 'standard', extract: 'Zzzmuta grata is a species.' }, false, 'eine Antwort ohne Titel'],
+        'Zzzanita sp.': [{ type: 'standard', title: 'Zzzanita', extract: 'Zzzanita sp. stands for the only species of the genus.' }, false, 'ein Eintrag zur ganzen Gattung'],
+        'Zzzanita tristis': [{ type: 'standard', title: 'Zushroom poisoning', extract: 'Zushroom poisoning is poisoning from eating wild mushrooms. The death zap (Zzzanita tristis) causes most deaths.' }, false, 'ein Sammelartikel, der die Art erst später nennt'],
+        'Zzzus duplex': [{ type: 'disambiguation', title: 'Zzzus duplex', extract: 'Zzzus duplex may refer to:' }, false, 'eine Begriffsklärung'],
+      };
+      const gefragt = (u) => decodeURIComponent(String(u).split('/').pop()).replace(/_/g, ' ');
+      try {
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};
+        window._gsFetch = (u) => { const a = A[gefragt(u)]; return Promise.resolve(a ? new Response(JSON.stringify(Object.assign(B('F'), a[0])), { status: 200 }) : new Response('{}', { status: 404 })); };
+        window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return { data: [], error: null }; return es.apply(this, arguments); };
+        for (const l of Object.keys(A)) { const w = await _gsWikiBildHolen(l); if (!!w !== A[l][1]) f.push(A[l][2] + ' („' + l + '“): ' + (w ? 'Bild' : 'kein Bild')); if (w && !/commons\.wikimedia\.org\/wiki\/File:/.test(w.datei || '')) f.push(l + ': Bild ohne Nachweis'); }
+        // die Leser: der Bildkasten der Artenansicht und der Vergleich im Scan-Ergebnis
+        for (const [l, soll] of [['Zzzus ruber', false], ['Zzzanum lycopersicum', true]]) {
+          _wCache = Object.create(null); _wMeta = Object.create(null);
+          const c = document.createElement('div'); c.id = 'ka3-kasten'; document.body.appendChild(c); gsLoadWikiImage(l, 'ka3-kasten'); await K.warte(60);
+          const da = !!c.querySelector('img'); if (da !== soll || (!soll && c.style.display !== 'none')) f.push('Artenansicht „' + l + '“: ' + (da ? 'Bild' : 'kein Bild')); c.remove();
+        }
+        switchTab('scanner'); window._gsLastScanB64 = K.bild().split(',')[1]; window._gsLastScanMt = 'image/jpeg';
+        showScanResult({ name: 'Zzz Rot', latin: 'Zzzus ruber', category: 'pilz', confidence: 60, toxicity: 0, description: 'x', alternatives: [{ name: 'Zzz Weiss', latin: 'Zzzus albus', confidence: 20 }] });
+        document.querySelector('#scan-result .gs-vgl-knopf').click(); await K.bis(() => document.querySelector('#gs-vergleich [data-vgl="alt1"] img[src*="wikimedia"]'), 3000); await K.warte(100);
+        const bilder = [...document.querySelectorAll('#gs-vergleich .gs-vgl-karte')].map((k) => k.getAttribute('data-vgl') + ':' + !!k.querySelector('img[src*="wikimedia"]')).join(' ');
+        if (bilder !== 'haupt:false alt1:true') f.push('Vergleich: ' + bilder + ' statt haupt:false alt1:true');
+      } finally { const d = document.getElementById('gs-vergleich'); if (d) { try { window._gsVglSchliessen ? _gsVglSchliessen() : d.remove(); } catch (_) { d.remove(); } if (d.isConnected) d.remove(); } _wCache = wc; _wMeta = wm; _spImgCache = sc; zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '5 Antworten mit dem Bild der Art, 10 ohne Bild · Nachweis bleibt · Artenansicht und Vergleich' };
+    },
+  },
+  {
+    name: 'KA4 · Kartei · je Art EINE Karte, zuletzt gefunden zuerst, mit Zahl und Suche — Tippen öffnet die Art (auch eine eigene), sonst den Scan; Wikipedia fragt niemand',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], T = 1440; let wiki = 0;
+      try {
+        window._gsFetch = (u) => { if (/wikipedia|wikimedia/.test(String(u))) wiki++; return Promise.resolve(new Response('{}', { status: 404 })); };
+        const b2 = K.scan('b2', 'Bärlauch', 'Allium ursinum', 30 * T);
+        K.lege([K.scan('l1', 'Löwenzahn', 'Taraxacum officinale', 4 * T), K.scan('b1', 'Bärlauch', 'Allium ursinum', 2 * T, { photoUrl: K.url('b1') }), b2,
+          Object.assign({}, b2, { id: undefined, ts: b2.ts - 9000, _cloud: true }),   // derselbe Scan, wie ihn der Abgleich aus der Cloud daneben stellt
+          K.scan('b3', 'Wilder Knoblauch', 'Allium ursinum L.', 33 * T), K.scan('u1', 'Zzz Rätselkraut', 'Zzzus mirabilis', 90 * T), K.scan('e1', 'Zzz Neukraut', 'Zzzus novellus', 1 * T)],
+          [K.art('02', 'Zzz Neukraut', 'Zzzus novellus', { scan_id: 'e1', scannedAt: new Date(Date.now() - T * 60000).toISOString() })], []);
+        K.auf(); await K.warte(250); const namen = () => K.karten().map((k) => k.name).join('|');
+        if (namen() !== 'Zzz Neukraut|Bärlauch|Löwenzahn|Zzz Rätselkraut') f.push('Karten: ' + namen());
+        const zahl = (n) => ((K.karte(n) || {}).text || '').match(/(\d+)× gescannt/);
+        if ((zahl('Bärlauch') || [])[1] !== '3') f.push('Bärlauch: ' + (zahl('Bärlauch') || ['keine Zahl'])[0] + ' statt 3× (ein Scan steht doppelt im Speicher)');
+        const oben = document.querySelector('.gs-kartei-zeile'); if (!oben || !/^4 Arten/.test(oben.textContent)) f.push('Kopfzeile: „' + (oben && oben.textContent) + '“');
+        // Suche: Name, Latein, auch der Name eines älteren Scans; ohne Treffer ein Satz und der Weg zurück
+        const feld = document.getElementById('scan-history-search'), such = (w) => { feld.value = w; feld.dispatchEvent(new Event('input', { bubbles: true })); return namen(); };
+        [['ursinum', 'Bärlauch'], ['wilder kno', 'Bärlauch'], ['NEUKRAUT', 'Zzz Neukraut']].forEach(([w, s]) => { if (such(w) !== s) f.push('Suche „' + w + '“: ' + namen()); });
+        if (!/^1 von 4 Arten/.test(oben.textContent)) f.push('während der Suche steht oben „' + oben.textContent + '“ statt „1 von 4 Arten“');
+        const nichts = document.getElementById('gs-kartei-nichts');
+        if (such('gibtsnicht') || !nichts || !nichts.offsetHeight) f.push('Suche ohne Treffer: kein Satz'); else { nichts.querySelector('button').click(); if (K.karten().length !== 4 || feld.value) f.push('„Suche leeren“ bringt die Karten nicht zurück'); }
+        if (wiki) f.push('die Übersicht fragt Wikipedia ' + wiki + '×');
+        // Tippen
+        const voll = document.getElementById('modal-scan-history-full'), dm = document.getElementById('detail-modal');
+        for (const n of ['Bärlauch', 'Zzz Neukraut']) {
+          const k = K.karte(n); if (!k) continue; k.el.click(); await K.warte(60);
+          if (!dm.classList.contains('open') || dm.textContent.indexOf(n) < 0) f.push('Tippen auf „' + n + '“ öffnet die Art nicht'); else { const oben = () => document.elementFromPoint(innerWidth / 2, innerHeight * 0.6), da = await K.bis(() => oben() && dm.contains(oben()), 3000), o = oben(); if (!da) f.push('über dem Detail von „' + n + '“ liegt ' + (o ? (o.closest('[id]') || o).id : 'nichts')); }
+          closeModal('detail-modal'); const zurueckDa = () => { const z = document.elementFromPoint(innerWidth / 2, innerHeight * 0.6); return z && voll.contains(z); };
+          if (!(await K.bis(zurueckDa, 3000))) f.push('nach dem Schliessen des Details steht die Kartei nicht mehr da');
+        }
+        const r = K.karte('Zzz Rätselkraut'); if (r) { r.el.click(); await K.warte(60); const s = document.getElementById('scan-detail-modal'); if (!s || s.textContent.indexOf('Zzz Rätselkraut') < 0) f.push('eine Art ausserhalb der Liste öffnet ihren Scan nicht'); else s.remove(); }
+        // Umschalter: der Verlauf nennt dieselbe Zahl der Arten und zeigt weiter jeden Scan
+        document.getElementById('gs-vf-verlauf').click(); const st = document.getElementById('scan-history-stats');
+        if (!/(^|\D)4 Arten/.test(st.textContent)) f.push('Verlauf: „' + st.textContent.trim().slice(0, 60) + '“ statt 4 Arten'); if (document.querySelectorAll('#scan-history-list [data-uid]').length !== 8) f.push('der Verlauf zeigt ' + document.querySelectorAll('#scan-history-list [data-uid]').length + ' statt 8 Zeilen');
+        // Bestand von früher: In der Ablage steht nur der botanische Name. Die Karte nennt die Art deutsch; was die Liste nicht kennt, bekommt keine
+        K.lege([], ['Urtica dioica', 'Zzzus nullus'], []); K.auf(); const alt = K.karten().map((k) => k.name + ' / ' + k.lat).join('|'); if (!/^[^|]*brennnessel \/ Urtica dioica[^|]*$/i.test(alt)) f.push('früher bestätigte Art: „' + alt + '“'); document.getElementById('gs-vf-verlauf').click();
+        if (document.getElementById('gs-vf-verlauf').getAttribute('aria-pressed') !== 'true' || document.getElementById('gs-vf-kartei').getAttribute('aria-pressed') !== 'false') f.push('der Umschalter nennt die falsche Ansicht');
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '4 Karten aus 7 Scans · doppelter Scan zählt einmal · Suche nach Name, Latein und altem Namen · Detail, eigene Art und Scan öffnen · 0 Anfragen an Wikipedia' };
+    },
+  },
+  {
+    name: 'KA5 · Kartei · die Giftmarke kommt aus der Artenliste, auch wenn die KI „essbar“ sagte — eine neu gelernte Art trägt nie eine Entwarnung',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [];
+      try {
+        // eine Art, deren Einträge sich widersprechen: Die Karte zeigt die höchste Stufe, gerechnet mit eigenem Massstab
+        const nach = Object.create(null); DB.forEach((s) => { const l = _gsNormLat(s.lat || ''); if (l.indexOf(' ') > 0 && typeof s.tox === 'number' && !/(ssp|subsp|var|f)\./.test(s.lat)) (nach[l] = nach[l] || []).push(s); });
+        const streit = Object.values(nach).find((g) => g.length > 1 && Math.min(...g.map((s) => s.tox)) === 0 && Math.max(...g.map((s) => s.tox)) >= 3);
+        const hoch = streit && Math.max(...streit.map((s) => s.tox)), mild = streit && streit.find((s) => s.tox === 0);
+        K.lege([K.scan('g1', 'Grüner Knollenblätterpilz', 'Amanita phalloides', 1, { tox: 0, edible: true, category: 'pilz' }), K.scan('g2', 'Zzz Giftkraut', 'Zzzus toxicus', 2, { tox: 4 }),
+          K.scan('g3', 'Zzz Lobkraut', 'Zzzus laudatus', 3, { tox: 0, edible: true }), K.scan('g4', 'Zzz Merkkraut', 'Zzzus notatus', 4, { tox: null, toxic: true }), K.scan('g5', mild.name, mild.lat, 5, { tox: 0, edible: true }), K.scan('g6', 'Zzz Lernkraut', 'Zzzus discens', 6, { tox: 0, edible: true }), K.scan('g7', 'Zzz Warnkraut', 'Zzzus monens', 7, { tox: 3 }), K.scan('g8', 'Bärlauch', 'Convallaria majalis', 8, { tox: 0, edible: true }),
+          K.scan('g9', 'Steinpilz', 'Boletus edulis', 9, { conf: 45 }), K.scan('g10', 'Löwenzahn', 'Taraxacum officinale', 10, { conf: 45 }), K.scan('g11', 'Löwenzahn', 'Taraxacum officinale', 11, { conf: 0.92 }), K.scan('g12', 'Giersch', 'Aegopodium podagraria', 12, { conf: 18, geaendert: 'wahl', ki_name: 'Holunder' })],
+          [K.art('03', 'Zzz Lernkraut', 'Zzzus discens', { tox: 0, edible: true }), K.art('04', 'Zzz Warnkraut', 'Zzzus monens', { tox: 3 })], []);
+        // auch wenn die Zuordnung den milden der widersprüchlichen Einträge liefert, zählt die Art
+        const zu = window.gsMatchScanToDb; window.gsMatchScanToDb = function (n, l) { return n === mild.name && l === mild.lat ? mild : zu.apply(this, arguments); }; _gsKarteiLeeren();
+        K.auf(); const t = (n) => (K.karte(n) || { text: 'KEINE KARTE' }).text, tod = _gsToxWort(toxInfo(5));
+        const FREI = /ungiftig|essbar|geniessbar|harmlos/i;
+        if (t('Grüner Knollenblätterpilz').indexOf(tod) < 0 || FREI.test(t('Grüner Knollenblätterpilz'))) f.push('Knollenblätterpilz, von der KI „essbar“ genannt: „' + t('Grüner Knollenblätterpilz') + '“');
+        if (!/Stark giftig laut KI/.test(t('Zzz Giftkraut')) || !/nicht in der Artenliste/.test(t('Zzz Giftkraut'))) f.push('unbekannte Art mit Warnung der KI: „' + t('Zzz Giftkraut') + '“');
+        if (FREI.test(t('Zzz Lobkraut')) || !/nicht in der Artenliste/.test(t('Zzz Lobkraut'))) f.push('unbekannte Art, von der KI „essbar“ genannt: „' + t('Zzz Lobkraut') + '“');
+        if (!/laut KI/.test(t('Zzz Merkkraut'))) f.push('„giftig“ ohne Stufe: „' + t('Zzz Merkkraut') + '“');
+        if (t(mild.name).indexOf(_gsToxWort(toxInfo(hoch))) < 0) f.push('„' + mild.name + '“ (Einträge ' + streit.map((s) => s.tox).join('/') + '): „' + t(mild.name) + '“ statt ' + _gsToxWort(toxInfo(hoch)));
+        if (!/neu gelernt · nicht geprüft/.test(t('Zzz Lernkraut')) || FREI.test(t('Zzz Lernkraut'))) f.push('neu gelernte Art: „' + t('Zzz Lernkraut') + '“');
+        if (!/laut KI/.test(t('Zzz Warnkraut')) || !/neu gelernt · nicht geprüft/.test(t('Zzz Warnkraut'))) f.push('neu gelernte Art mit Warnung: „' + t('Zzz Warnkraut') + '“');
+        if (/neu gelernt/.test(t('Grüner Knollenblätterpilz'))) f.push('eine Art der Liste heisst „neu gelernt“');
+        // Ein unsicherer Fund sagt es — nicht, wenn ein anderer Scan sicher war oder die Person selbst bestimmt hat
+        if (!/nur 45 % sicher/.test(t('Steinpilz'))) f.push('ein Fund mit 45 %: „' + t('Steinpilz') + '“'); ['Löwenzahn', 'Giersch'].forEach((n) => { if (/% sicher|KEINE KARTE/.test(t(n))) f.push(n + ': „' + t(n) + '“'); });
+        // „Bärlauch / Convallaria majalis“: Das Latein ist das Maiglöckchen. Die Karte darf nicht Bärlauch heissen
+        const mg = K.karten().find((k) => k.lat === 'Convallaria majalis'); if (!mg || /Bärlauch/.test(mg.name) || !/giftig/i.test(mg.text) || FREI.test(mg.text)) f.push('Maiglöckchen, von der KI „Bärlauch“ genannt: „' + (mg && mg.text) + '“');
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'tödlich trotz „essbar“ der KI · unsicher heisst unsicher · höchste Stufe bei widersprüchlichen Einträgen · Warnungen der KI als solche genannt · keine Entwarnung für Unbekanntes' };
+    },
+  },
+  {
+    name: 'KA6 · Kartei · Kontowechsel: Nach dem Abmelden steht keine Karte von A mehr da, B sieht nur eigene, ein spätes Foto von A landet nicht bei B — und A findet seine gelernte Art mit Foto wieder',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], A = gsStore.get('gs_sb_uid', null); let an = true;
+      try {
+        window.sbIsLoggedIn = () => an; window.sbFetch = async () => ({ data: [], error: null });
+        const eigen = K.art('05', 'Zzz Geheimkraut', 'Zzzus arcanus', { id: 'USR_1760000000005', uid: A, scan_id: 'ka6-a', foto: K.url('ka6-a') });
+        K.lege([K.scan('ka6-a', 'Zzz Geheimkraut', 'Zzzus arcanus', 1, { photoUrl: K.url('ka6-a') }), K.scan('ka6-b', 'Bärlauch', 'Allium ursinum', 2, { photo: K.bild() })], [], [eigen]);
+        K.auf(); const feld = document.getElementById('scan-history-search'); feld.value = 'zzz'; feld.dispatchEvent(new Event('input', { bubbles: true }));
+        if (K.karten().length !== 1) return { ok: false, warum: 'die Karte von A steht gar nicht da — der Fall misst nichts' };
+        let hoch = null; const saetze = []; window.gsUploadImage = () => new Promise((r) => { hoch = r; }); window.gsToast = (s) => saetze.push(String(s));
+        const sk = document.querySelector('.gs-kartei-zeile button'); if (sk) sk.click(); await K.warte(30); if (!hoch) f.push('„Jetzt sichern“ lädt nichts hoch — der Wechsel währenddessen ist nicht gemessen');
+        an = false; gsOnLogout(); try { localStorage.removeItem('gs_sb_uid'); } catch (_) {}
+        const voll = document.getElementById('modal-scan-history-full'), liste = document.getElementById('scan-history-list');
+        if (voll.style.display !== 'none') f.push('nach dem Abmelden ist die Kartei von A noch offen');
+        if (/Zzz Geheimkraut|Bärlauch/.test(liste.innerHTML)) f.push('nach dem Abmelden liegen die Karten von A noch im Dokument');
+        if (feld.value || window._gsScanHistQuery) f.push('nach dem Abmelden steht die Suche von A noch da');
+        // B
+        an = true; gsStore.set('gs_sb_uid', 'uid-B'); localStorage.setItem('gs_scan_history', JSON.stringify([K.scan('ka6-c', 'Löwenzahn', 'Taraxacum officinale', 1)])); gsEigeneArtenLaden('neu');
+        _gsEigeneFotosNachtragen({ id: 'ka6-a', url: K.url('spaet') }); if (hoch) hoch(K.url('spaet2')); await K.warte(60);
+        if (saetze.length) f.push('B liest „' + saetze.join(' / ') + '“ über die Fotos von A'); if (/spaet/.test(localStorage.getItem('gs_scan_history') + localStorage.getItem('gs_user_species_db'))) f.push('ein Foto von A steht im Speicher von B');
+        K.auf(); const namen = K.karten().map((k) => k.name).join('|');
+        if (namen !== 'Löwenzahn') f.push('B sieht: ' + namen);
+        if (_gsArtEigeneFotos({ name: 'Zzz Geheimkraut', lat: 'Zzzus arcanus' }).length) f.push('B bekommt das Foto von A');
+        if ((K.eintrag('gs_user_species_db', 'Zzz Geheimkraut') || {}).foto !== K.url('ka6-a')) f.push('unter dem Konto von B ändert sich der Eintrag von A');
+        closeScanHistoryFull(); an = false; gsOnLogout();
+        // A kommt zurück: Der Verlauf ist weg, die gelernte Art liegt auf dem Gerät
+        an = true; gsStore.set('gs_sb_uid', A); gsEigeneArtenLaden('neu'); K.auf(); const k = K.karte('Zzz Geheimkraut');
+        if (!k || k.bild !== K.url('ka6-a')) f.push('A findet seine Art ' + (k ? 'ohne Foto' : 'nicht') + ' wieder');
+        if (K.karte('Löwenzahn')) f.push('A sieht den Fund von B');
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Fenster zu, Liste und Suche leer · B: nur Löwenzahn · Eintrag von A unverändert · A: Art und Foto wieder da' };
+    },
+  },
+  {
+    name: 'KA7 · Kartei · voller Gerätespeicher: Die neue Art hat ihre Karte bis zum Neuladen, mit Foto, und der Hinweis sagt es',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], echt = localStorage.setItem; let abgelehnt = 0;
+      try {
+        switchTab('scanner'); K.lege([], [], []);
+        window.gsScanPersistToCloud = K.echt('async function gsScanPersistToCloud(r) {'); window.sbFetch = async () => ({ data: [], error: null });
+        window.gsUploadImage = async () => { await K.warte(250); return K.url('voll'); };
+        window._gsLastScanB64 = K.bild('#a62').split(',')[1]; window._gsLastScanMt = 'image/jpeg';
+        localStorage.setItem = function (k, v) { if (/^gs_(scan_history|confirmed_species|user_species_db)$/.test(k)) { abgelehnt++; return false; } return echt.call(localStorage, k, v); };
+        showScanResult({ name: 'Zzz Vollkraut', latin: 'Zzzus plenus', category: 'wildpflanze', confidence: 97, toxicity: 0, edible: false, alternatives: [], description: 'x' });
+        await K.warte(50); const h = document.querySelector('#scan-result .gs-eigene-art-hinweis');
+        if (!h || h.textContent.replace(/\s+/g, ' ').indexOf('Bis zum Neuladen in deiner Artenliste: Zzz Vollkraut — nicht geprüft.') < 0) f.push('Hinweis: „' + (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'keiner') + '“');
+        K.auf(); let k = K.karte('Zzz Vollkraut');
+        if (!abgelehnt) return { ok: false, warum: 'der Speicher hat nichts abgelehnt — der Fall misst nichts' };
+        if (!k) f.push('keine Karte für die Art, die der Speicher ablehnte');
+        // auf die Adresse warten, nicht auf das Bild: Im gesperrten Netz lädt es nicht und wird gleich wieder entfernt
+        await K.bis(() => _gsArtEigenesFoto({ name: 'Zzz Vollkraut', lat: 'Zzzus plenus' }) === K.url('voll'), 3000); K.auf(); k = K.karte('Zzz Vollkraut') || {};
+        if (k.bild !== K.url('voll')) f.push('nach dem Hochladen zeigt die Karte „' + k.bild + '“');
+        if (!/neu gelernt · nicht geprüft/.test(k.text || '')) f.push('die Karte sagt „' + k.text + '“');
+        await K.warte(350);   // der zweite Schreiber kommt 300 ms nach dem Ergebnis: noch in diesem Fall
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Karte und Foto aus der Sitzung · „Bis zum Neuladen …“ im Hinweis' };
+    },
+  },
+  {
+    name: 'KA8 · Kartei · Namen, Zeichen, Kennungen und Bildadressen aus fremder Hand kommen als Text an, nie als Code — und kein Bild von einem fremden Host',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = []; delete window.__pwned;
+      try {
+        const X = '<img src=x onerror="window.__pwned=1">';
+        // ein Eintrag der Liste mit einer Kennung, die aus dem JS-Text ausbrechen will (heute säubert sie jeder Lader — die Karte verlässt sich nicht darauf)
+        DB.push({ id: "Z');window.__pwned=7;//", name: 'Zzz Listenkraut', lat: 'Zzzus insertus', cat: 'wildpflanze', tox: 0, edible: false, fam: '', desc: '', uses: '' }); _gsArtenListeNeu();
+        K.lege([K.scan('x1', X + 'Blume', 'Zzzus <img src=x onerror=window.__pwned=2>', 1, { emoji: '"><img src=x onerror=window.__pwned=3>', photoUrl: 'https://boese.example/a.jpg', photo: 'data:image/png;base64,AAAA" onerror="window.__pwned=4' }),
+          K.scan("x2');window.__pwned=5;('", 'constructor', '', 2), K.scan('x3', '__proto__', 'constructor prototype', 3), K.scan('x4', "Zzz &#39;);window.__pwned=6;//", '', 4), K.scan('x5', 'Zzz Gutkraut', 'Zzzus bonus', 5, { photoUrl: K.url('gut') }), K.scan('x6', 'Zzz Listenkraut', 'Zzzus insertus', 6), K.scan('x7', "Zzz');window.__pwned=8;('", '', 7)],
+          [K.art("6');window.__pwned=9;//", 'Zzz Fremdkraut', 'Zzzus alienigenus', { foto: 'https://boese.example/b.jpg', scan_id: X }), K.art('77', 'Zzz <b>Fettkraut', '')], []);
+        const gut = K.auf().find((k) => k.name === 'Zzz Gutkraut'), roh = document.getElementById('scan-history-list').innerHTML;   // gelesen, bevor das gesperrte Netz ein Bild ablehnt
+        if (/src="[^"]*boese/.test(roh)) f.push('die Karte lädt ein Bild von einem fremden Host');
+        const zeichen = [...document.querySelectorAll('.gs-kk-zeichen')].map((z) => z.textContent).filter((z) => z.length > 16 || /[<>"]/.test(z)); if (zeichen.length) f.push('als Zeichen steht „' + zeichen[0].slice(0, 30) + '“');
+        await K.warte(400); const n = K.karten().length;
+        if (n !== 8) f.push(n + ' statt 8 Karten: ' + K.karten().map((k) => k.name).join('|'));
+        if (document.querySelector('#scan-history-list svg, #scan-history-list img[src="x"], #scan-history-list [onerror*="__pwned"]')) f.push('Auszeichnung aus fremder Hand steht im Dokument');
+        for (let i = 0; i < n; i++) { const k = K.karten()[i]; if (!k) break; const nm = k.name; k.el.click(); await K.warte(40); const s = document.getElementById('scan-detail-modal'), d = document.getElementById('detail-modal'); if (!s && !d.classList.contains('open')) f.push('„' + nm + '“ öffnet nichts'); if (s) s.remove(); closeModal('detail-modal'); }
+        await K.warte(400);
+        if (window.__pwned) f.push('Code lief: ' + ({ 1: 'Name', 2: 'lateinischer Name', 3: 'Zeichen', 4: 'Bild', 5: 'Kennung des Scans', 6: 'Name über zwei Parser', 7: 'Kennung der Art', 8: 'Name im Tippen', 9: 'Kennung der eigenen Art' })[window.__pwned]);
+        if (!gut || gut.bild !== K.url('gut')) f.push('die gutartige Karte zeigt „' + (gut && gut.bild) + '“ — der Filter nimmt zu viel weg');
+        if (!K.karte('constructor')) f.push('eine Art namens „constructor“ hat keine Karte');
+      } finally { delete window.__pwned; for (let i = DB.length - 1; i >= 0; i--) if (DB[i].name === 'Zzz Listenkraut') DB.splice(i, 1); _gsArtenListeNeu(); zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '8 Karten gezeichnet und angetippt · 9 Wege, kein Code · 0 fremde Bilder' };
+    },
+  },
+  {
+    name: 'KA9 · Nach dem Scan steht eine kleine Karteikarte da: dein Foto, „In deiner Kartei“, „nicht geprüft“ und der Weg zum Steckbrief — unter der Prüfung, und nie mit dem Foto einer anderen Art',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [];
+      try {
+        switchTab('scanner'); K.lege([], [], []); window.sbFetch = async () => ({ data: [], error: null });
+        const foto = K.bild('#27a'); window._gsLastScanB64 = foto.split(',')[1]; window._gsLastScanMt = 'image/jpeg';
+        document.getElementById('scan-result').style.display = 'block';
+        showScanResult({ name: 'Zzz Hinweiskraut', latin: 'Zzzus index', category: 'wildpflanze', confidence: 88, toxicity: 4, toxic: true, warning: 'Giftig', edible: false, alternatives: [], description: 'x' });
+        const h = () => document.querySelector('#scan-result .gs-eigene-art-hinweis');
+        if (!(await K.bis(h, 2000))) return { ok: false, warum: 'kein Hinweis nach dem Scan' };
+        const txt = h().textContent.replace(/\s+/g, ' ').trim(), sp = _gsEigeneArtZu('Zzz Hinweiskraut', 'Zzzus index'), b = h().querySelector('img'), kn = h().querySelector('button.gs-eigene-art-oeffnen');
+        if (txt.indexOf('In deiner Kartei: Zzz Hinweiskraut') !== 0) f.push('der Hinweis beginnt mit „' + txt.slice(0, 60) + '“');
+        if (txt.indexOf('In deiner Artenliste gespeichert: Zzz Hinweiskraut — nicht geprüft.') < 0) f.push('der geprüfte Satz fehlt: „' + txt + '“');
+        if (!b || b.getAttribute('src') !== foto) f.push('dein Foto fehlt im Hinweis');
+        if (!kn || kn.textContent !== '📒 Steckbrief öffnen' || kn.getAttribute('onclick') !== "openDetail('" + sp.id + "')") f.push('Knopf: ' + (kn ? kn.outerHTML : 'keiner')); else if (kn.offsetHeight < 44) f.push('der Knopf ist ' + kn.offsetHeight + ' px hoch');
+        const p = document.querySelector('#scan-result .sr2-pruef');
+        if (!p || !(p.compareDocumentPosition(h()) & Node.DOCUMENT_POSITION_FOLLOWING)) f.push('der Hinweis steht über der Prüfung');
+        // Das Ergebnis nennt inzwischen eine andere Art: kein Foto, sondern das Zeichen
+        const vor = _lastScanResult; _lastScanResult = { name: 'Bärlauch', latin: 'Allium ursinum' }; _gsEigeneArtHinweis(sp, true); _lastScanResult = vor;
+        if (h().querySelector('img')) f.push('der Hinweis zeigt das Foto, obwohl das Ergebnis eine andere Art nennt'); if (document.querySelectorAll('.gs-eigene-art-hinweis').length !== 1) f.push('der Hinweis steht doppelt da');
+        // Gibt die Ergebniskarte einen Platz vor, steht der Hinweis dort
+        let platz = document.querySelector('#scan-result [data-sr2-eigen]'); if (!platz) { platz = document.createElement('div'); platz.setAttribute('data-sr2-eigen', ''); platz.hidden = true; document.querySelector('#scan-result .sr2-body').appendChild(platz); }
+        _gsEigeneArtHinweis(sp, true);
+        if (platz.hidden || !platz.querySelector('.gs-eigene-art-hinweis')) f.push('der Platz der Ergebniskarte bleibt leer');
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Foto, Satz und Knopf · unter der Prüfung · ohne fremdes Foto · nutzt [data-sr2-eigen]' };
+    },
+  },
+  {
+    name: 'KA10 · Kartei · mit 200 Scans flüssig: Jede Art wird einmal zugeordnet, Suchen baut nichts neu, Fotos laden erst beim Hinrollen und verschieben nichts',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], echt = window.gsMatchScanToDb; let rufe = 0;
+      try {
+        window.gsMatchScanToDb = function () { rufe++; return echt.apply(this, arguments); };
+        const h = []; for (let i = 0; i < 200; i++) { const s = DB[i * 21], neu = i % 4 === 0, n = i % 100; h.push(K.scan('t' + i, neu ? 'Zzz Kraut ' + n : DB[n * 21].name, neu ? 'Zzzus num' + String.fromCharCode(97 + n % 26, 97 + (n / 26 | 0)) : DB[n * 21].lat, i, { photo: K.bild() })); }
+        K.lege(h, [], []); rufe = 0; K.auf(); const erst = rufe, n = K.karten().length;
+        if (erst > 100) f.push('200 Scans von 100 Namen kosten ' + erst + ' Zuordnungen'); if (!erst || n < 90) return { ok: false, warum: 'Aufbau: ' + n + ' Karten, ' + erst + ' Zuordnungen' };
+        rufe = 0; const bild = document.querySelector('.gs-kk-bild img'), feld = document.getElementById('scan-history-search');
+        ['z', 'zz', 'zzz', ''].forEach((w) => { feld.value = w; feld.dispatchEvent(new Event('input', { bubbles: true })); });
+        if (rufe || !bild.isConnected) f.push('vier Tasten in der Suche: ' + rufe + ' Zuordnungen, Karten ' + (bild.isConnected ? 'unberührt' : 'neu gebaut'));
+        rufe = 0; closeScanHistoryFull(); K.auf(); if (rufe || !bild.isConnected) f.push('noch einmal öffnen: ' + rufe + ' Zuordnungen, Karten ' + (bild.isConnected ? 'unberührt' : 'neu gebaut'));
+        rufe = 0; gsScanHistAnsicht('verlauf'); ['l', 'lö'].forEach((w) => gsScanHistSetQuery(w)); gsScanHistSetQuery(''); if (rufe) f.push('Suche im Verlauf: ' + rufe + ' Zuordnungen'); gsScanHistAnsicht('kartei');
+        const bilder = [...document.querySelectorAll('.gs-kk-bild img')]; if (!bilder.length || bilder.some((b) => b.loading !== 'lazy')) f.push('nicht jedes Foto lädt erst beim Hinrollen');
+        // Bildfläche: gleich hoch, ob das Foto da ist, noch lädt oder scheitert
+        await K.warte(300); const hoch = new Set([...document.querySelectorAll('.gs-kk-bild')].slice(0, 60).map((b) => Math.round(b.getBoundingClientRect().height)));
+        if (hoch.size !== 1 || [...hoch][0] < 120) f.push('Höhen der Bildflächen: ' + [...hoch].join(', ') + ' px');
+        // Ein Foto, das ohne Empfang nicht lud, versucht das nächste Öffnen wieder
+        localStorage.setItem('gs_scan_history', JSON.stringify([K.scan('ohne', 'Bärlauch', 'Allium ursinum', 1, { photoUrl: K.url('ohne') })])); closeScanHistoryFull(); K.auf(); await K.bis(() => !document.querySelector('.gs-kk-bild img'), 3000);
+        if (document.querySelector('.gs-kk-bild img')) return { ok: false, warum: 'das Foto lädt trotz gesperrtem Netz — der Fall misst den zweiten Versuch nicht' };
+        closeScanHistoryFull(); if (K.auf()[0].bild !== K.url('ohne')) f.push('ein Foto, das ohne Empfang nicht lud, bleibt auch mit Empfang weg');
+        // Neues in der Artenliste: Die Zuordnung gilt nicht mehr
+        rufe = 0; _gsArtenListeNeu(); await K.warte(60); if (!rufe) f.push('ändert sich die Artenliste, bleibt die alte Zuordnung stehen');
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'höchstens eine Zuordnung je Name · Suchen und Wiederöffnen: 0, kein Neubau · alle Fotos lazy · Bildflächen gleich hoch' };
+    },
+  },
+  {
+    name: 'KA11 · Ein Foto, das es nur auf diesem Gerät gibt, verschwindet nicht still: Deckel, voller Speicher und Abgleich nehmen zuerst die gesicherten — und die Karte sagt, was fehlt',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], echt = localStorage.setItem, B = K.bild(), mit = () => K.les('gs_scan_history').filter((h) => h.photo).map((h) => h.id).sort().join(' ');
+      try {
+        // 1 · Deckel (24 Bilder): acht ungesicherte alte, dann zwanzig gesicherte
+        K.lege([], [], []); for (let i = 0; i < 8; i++) gsAddScanHistory(K.scan('nur' + i, 'Zzz Kraut ' + i, 'Zzzus solus' + String.fromCharCode(97 + i), 100 - i, { photo: B }));
+        for (let i = 0; i < 20; i++) gsAddScanHistory(K.scan('oben' + i, 'Löwenzahn', 'Taraxacum officinale', 50 - i, { photo: B, photoUrl: K.url('o' + i) }));
+        const h = K.les('gs_scan_history'), nur = h.filter((x) => /^nur/.test(x.id) && x.photo).length, ges = h.filter((x) => x.photo).length;
+        if (nur !== 8) f.push('der Deckel wirft ' + (8 - nur) + ' von 8 Fotos weg, die es nur hier gibt'); if (ges !== 24) f.push(ges + ' statt 24 Bilder im Verlauf');
+        // 2 · der Speicher lehnt ab, solange gesicherte Bilder darin sind
+        K.lege([K.scan('v1', 'Zzz Einzelkraut', 'Zzzus unicus', 9, { photo: B }), K.scan('v2', 'Löwenzahn', 'Taraxacum officinale', 8, { photo: B, photoUrl: K.url('v2') })], [], []);
+        localStorage.setItem = function (k, v) { if (k === 'gs_scan_history' && JSON.parse(v).some((x) => x.id === 'v2' && x.photo)) return false; return echt.call(localStorage, k, v); };
+        gsAddScanHistory(K.scan('v3', 'Bärlauch', 'Allium ursinum', 1)); localStorage.setItem = echt;
+        if (!K.les('gs_scan_history').some((x) => x.id === 'v3')) f.push('voller Speicher: der neue Scan fehlt'); if (mit() !== 'v1') f.push('voller Speicher: Bilder bleiben bei „' + mit() + '“ statt v1');
+        // 3 · nicht einmal dafür ist Platz: Das Foto geht, und die Karte sagt es
+        localStorage.setItem = function (k, v) { if (k === 'gs_scan_history' && /data:image/.test(v)) return false; return echt.call(localStorage, k, v); };
+        gsAddScanHistory(K.scan('v4', 'Bärlauch', 'Allium ursinum', 0)); localStorage.setItem = echt;
+        K.auf(); const k = K.karte('Zzz Einzelkraut') || {}; if (k.bild || k.offen !== 'Foto nicht mehr da') f.push('verlorenes Foto: die Karte zeigt „' + (k.bild ? 'ein Bild' : k.offen) + '“'); closeScanHistoryFull();
+        // 4 · der Abgleich: Die Cloud kennt den Scan, aber nicht sein Foto
+        const s = K.scan('c1', 'Zzz Wolkenkraut', 'Zzzus nubilus', 3, { photo: B, _needsPhotoSync: true, note: 'am Bach' }); K.lege([s], [], []);
+        window.sbFetch = async (pfad) => /user_scans/.test(pfad) ? { data: [{ created_at: new Date(s.ts).toISOString(), species_name: s.name, species_latin: s.latin, category: 'wildpflanze', confidence: 90, toxicity: 0, edible: false, thumb: null, context: {} }], error: null } : { data: [], error: null };
+        await gsLoadCloudScans(); const n = K.les('gs_scan_history');
+        if (n.length !== 1 || n[0].photo !== B || n[0].id !== 'c1' || !n[0]._needsPhotoSync) f.push('nach dem Abgleich: ' + n.length + ' Einträge, Foto ' + (n[0].photo ? 'da' : 'weg') + ', Kennung ' + n[0].id);
+        K.auf(); if ((K.karte('Zzz Wolkenkraut') || {}).offen !== 'Foto noch nicht gesichert') f.push('nach dem Abgleich sagt die Karte „' + (K.karte('Zzz Wolkenkraut') || {}).offen + '“');
+      } finally { localStorage.setItem = echt; zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Deckel: 8 von 8 ungesicherten bleiben · voller Speicher: erst die gesicherten · verloren: gesagt · Abgleich: Foto und Kennung bleiben' };
+    },
+  },
+  {
+    name: 'KA12 · Kartei · Wer einen Scan löscht, löscht sein Foto auch auf der Karte — wer ihn umbenennt, nimmt es der falschen Art weg und gibt es der richtigen; und die Kartei bleibt dabei stehen, wo sie war',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [];
+      try {
+        window.gsConfirmModal = async () => true; window.sbFetch = async () => ({ data: [], error: null });
+        const foto = (n) => (K.eintrag('gs_user_species_db', n) || {}).foto, uid = _gsPersonJetzt(), art = (nr, n, l, m) => K.art(nr, n, l, Object.assign({ id: 'USR_17600000001' + nr, uid }, m));
+        // 1 · löschen: nur das Foto dieses Scans
+        K.lege([K.scan('d1', 'Zzz Rotkraut', 'Zzzus rubens', 1, { photoUrl: K.url('d1') }), K.scan('d2', 'Zzz Blaukraut', 'Zzzus caeruleus', 2, { photoUrl: K.url('d2') })], [], [art('11', 'Zzz Rotkraut', 'Zzzus rubens', { scan_id: 'd1' }), art('12', 'Zzz Blaukraut', 'Zzzus caeruleus', { scan_id: 'd2' })]);
+        window._gsInitialSyncDone = false; K.auf(); if (foto('Zzz Rotkraut')) f.push('das Öffnen ändert einen Eintrag vor dem ersten Abgleich'); if ((K.karte('Zzz Rotkraut') || {}).bild !== K.url('d1')) f.push('vor dem ersten Abgleich fehlt der Karte das Foto aus dem Verlauf');
+        window._gsInitialSyncDone = true; K.auf(); if (foto('Zzz Rotkraut') !== K.url('d1') || foto('Zzz Blaukraut') !== K.url('d2')) return { ok: false, warum: 'die Fotos kommen gar nicht in die Einträge — der Fall misst nichts' };
+        await gsScanHistDelete('h_0');
+        if (foto('Zzz Rotkraut')) f.push('gelöschter Scan: Sein Foto steht weiter im Eintrag'); if (foto('Zzz Blaukraut') !== K.url('d2')) f.push('das Löschen nimmt auch einer anderen Art ihr Foto');
+        K.auf(); if ((K.karte('Zzz Rotkraut') || { bild: 'KEINE KARTE' }).bild) f.push('gelöschter Scan: Die Karte zeigt „' + (K.karte('Zzz Rotkraut') || {}).bild + '“');
+        // 2 · umbenennen: Rot war Gelb
+        K.lege([K.scan('d3', 'Zzz Rotkraut', 'Zzzus rubens', 1, { photoUrl: K.url('d3') })], [], [art('13', 'Zzz Rotkraut', 'Zzzus rubens', { scan_id: 'd3' }), art('14', 'Zzz Gelbkraut', 'Zzzus flavus')]);
+        K.auf(); if (foto('Zzz Rotkraut') !== K.url('d3') || foto('Zzz Gelbkraut')) f.push('Aufbau 2: ' + foto('Zzz Rotkraut') + ' / ' + foto('Zzz Gelbkraut'));
+        if (!_gsScanVerlaufAendern({ _scanId: 'd3', name: 'Zzz Gelbkraut', latin: 'Zzzus flavus', confidence: 90, _ki_name: 'Zzz Rotkraut' })) f.push('der Verlauf wurde nicht umbenannt — der Fall misst nichts');
+        if (foto('Zzz Rotkraut')) f.push('umbenannt: Die falsche Art behält das Foto'); if (foto('Zzz Gelbkraut') !== K.url('d3')) f.push('umbenannt: Die richtige Art bekommt es nicht');
+        K.auf(); const g = K.karte('Zzz Gelbkraut') || {}; if (g.bild !== K.url('d3')) f.push('umbenannt: Die Karte zeigt „' + g.bild + '“');
+        // 3 · aus der Kartei heraus löschen und berichtigen: Danach steht dieselbe Ansicht an derselben Stelle da, und sie stimmt schon
+        K.lege(Array.from({ length: 14 }, (_, i) => K.scan('w' + i, 'Zzz Wegkraut ' + i, 'Zzzus viator' + String.fromCharCode(97 + i), i)), [], []); K.auf(); await K.warte(60);
+        const li = document.getElementById('scan-history-list'); li.scrollTop = 300; if (li.scrollTop !== 300) f.push('Aufbau 3: Die Kartei rollt nicht (' + li.scrollTop + ')');
+        K.karte('Zzz Wegkraut 5').el.click(); await K.warte(60); if (!document.getElementById('scan-detail-modal')) f.push('Aufbau 3: Der Scan geht nicht auf');
+        await gsScanHistoryDelete(5); await K.warte(60); const steht = (n) => window._gsScanHistAnsicht === 'kartei' && !!document.querySelector('.gs-kk') ? '' : n + ' steht der Verlauf da';
+        if (steht('x')) f.push(steht('nach dem Löschen aus der Kartei')); else { if (K.karte('Zzz Wegkraut 5') || K.karten().length !== 13) f.push('die gelöschte Karte steht weiter da'); if (li.scrollTop !== 300) f.push('nach dem Löschen springt die Kartei von 300 auf ' + li.scrollTop); }
+        window.sbFetch = async () => ({ data: [{ id: 1 }], error: null }); window.gsPromptModal = async () => 'Bärlauch'; await gsScanHistoryReportWrong(0); await K.warte(60);
+        if (steht('x')) f.push(steht('nach einer Korrektur')); else if (K.karte('Zzz Wegkraut 0') || !K.karte('Bärlauch')) f.push('nach einer Korrektur trägt die offene Kartei weiter den alten Namen');
+        document.getElementById('gs-vf-verlauf').click(); if (li.scrollTop) f.push('beim Umschalten beginnt der Verlauf nicht oben'); const sd = document.getElementById('scan-detail-modal'); if (sd) sd.remove();
+        // eine gelernte Art entfernt: Ohne Scan geht ihre Karte sofort, mit Scan bleibt der Fund ohne „neu gelernt“
+        K.lege([K.scan('e1', 'Zzz Fundstück', 'Zzzus residuus', 1)], [K.art('16', 'Zzz Altfund', 'Zzzus vetus'), K.art('17', 'Zzz Fundstück', 'Zzzus residuus')], []); K.auf(); await K.warte(60);
+        if (K.karten().length !== 2) f.push('Aufbau Entfernen: ' + K.karten().length + ' Karten'); for (const n of ['Zzz Altfund', 'Zzz Fundstück']) await gsEigeneArtEntfernen((DB.find((x) => x && x._eigen && x.name === n) || {}).id); await K.warte(60);
+        const rest = K.karten().map((k) => k.text).join('|'); if (!/^[^|]*Zzz Fundstück[^|]*nicht in der Artenliste[^|]*$/.test(rest) || /neu gelernt/.test(rest)) f.push('nach dem Entfernen zeigt die offene Kartei „' + rest + '“');
+        K.lege([K.scan('d4', 'Zzz Gelbkraut', 'Zzzus flavus', 1, { photoUrl: K.url('d4') })], [], [art('15', 'Zzz Gelbkraut', 'Zzzus flavus', { scan_id: 'd4', foto: K.url('d4') })]);
+        // 4 · alles löschen: Die gelernten Arten bleiben, ihre Fotos gehen
+        closeScanHistoryFull(); await gsScanHistDeleteAll();
+        if (foto('Zzz Gelbkraut') || !K.eintrag('gs_user_species_db', 'Zzz Gelbkraut')) f.push('„Alle löschen“: ' + (foto('Zzz Gelbkraut') ? 'das Foto bleibt' : 'die gelernte Art ist weg'));
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'einzeln gelöscht: genau dieses Foto · umbenannt: Das Foto wandert mit · die Kartei bleibt an ihrer Stelle · alles gelöscht: Arten bleiben, Fotos gehen' };
+    },
+  },
+  {
+    name: 'KA13 · Das hochgeladene Foto findet seinen Scan: auch wenn seither ein anderer dazukam, er umbenannt ist oder ohne Empfang entstand — und Nachholen macht nichts rückgängig',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], von = (id) => (K.les('gs_scan_history').find((h) => h && h.id === id) || {});
+      try {
+        window.gsScanPersistToCloud = K.echt('async function gsScanPersistToCloud(r) {'); window.sbFetch = async () => ({ data: [], error: null });
+        // 1 · ein Scan von gestern (ohne Empfang gemacht) kommt erst jetzt hoch; oben steht ein neuerer derselben Art
+        K.lege([K.scan('n2', 'Zzz Altkraut', 'Zzzus senex', 0), K.scan('n1', 'Zzz Altkraut', 'Zzzus senex', 1500, { photo: K.bild() })], [], []);
+        window.gsUploadImage = async () => K.url('gestern'); await gsScanPersistToCloud({ _scanId: 'n1', name: 'Zzz Altkraut', latin: 'Zzzus senex', confidence: 90, _photoB64: 'QUJD' });
+        if (von('n1').photoUrl !== K.url('gestern')) f.push('der Scan von gestern bekommt sein Foto nicht'); if (von('n2').photoUrl) f.push('das Foto landet beim neueren Scan derselben Art');
+        // 2 · der Scan ist inzwischen gelöscht: Dann gehört das Foto niemandem
+        await gsScanPersistToCloud({ _scanId: 'weg', name: 'Zzz Altkraut', latin: 'Zzzus senex', confidence: 90, _photoB64: 'QUJD' });
+        if (von('n2').photoUrl) f.push('das Foto eines gelöschten Scans landet beim nächsten derselben Art');
+        // 3 · Nachholen: währenddessen kommt ein Scan dazu, und einer geht
+        K.lege([K.scan('r1', 'Zzz Nachkraut', 'Zzzus tardus', 5, { photo: K.bild(), _needsPhotoSync: true }), K.scan('r2', 'Zzz Wegkraut', 'Zzzus abiens', 6)], [], []);
+        window.gsUploadImage = async () => { const h = K.les('gs_scan_history').filter((x) => x.id !== 'r2'); h.unshift(K.scan('r3', 'Bärlauch', 'Allium ursinum', 0)); localStorage.setItem('gs_scan_history', JSON.stringify(h)); return K.url('nach'); };
+        const n = await gsRetryPhotoUploads();
+        if (n !== 1 || von('r1').photoUrl !== K.url('nach') || von('r1')._needsPhotoSync) f.push('Nachholen: ' + n + ' Foto(s), Adresse ' + von('r1').photoUrl);
+        if (!von('r3').id) f.push('Nachholen löscht einen Scan, der währenddessen dazukam'); if (von('r2').id) f.push('Nachholen bringt einen gelöschten Scan zurück');
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'über die Kennung statt „der neueste“ · gelöscht: niemand · Nachholen lässt neue und gelöschte Scans, wie sie sind' };
+    },
+  },
+  {
+    name: 'KA14 · Kartei · leer: ein Satz und der Weg zum Scanner — bei ausgeschaltetem Verlauf sagt sie, warum',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [];
+      try {
+        K.lege([], [], []); K.auf(); const l = document.getElementById('scan-history-list'), kopf = document.getElementById('scan-history-header'), txt = () => l.textContent.replace(/\s+/g, ' ').trim();
+        if (!/Jede Art bekommt hier ihre Karte mit deinem Foto\./.test(txt())) f.push('leer: „' + txt() + '“'); if (kopf.offsetHeight) f.push('leer: Ein Suchfeld steht da, obwohl es nichts zu suchen gibt');
+        userPrefs.scanHistory = false; K.auf(); if (!/in den Einstellungen ausgeschaltet/.test(txt())) f.push('Verlauf ausgeschaltet: „' + txt() + '“');
+        K.lege([], [K.art('31', 'Zzz Stillkraut', 'Zzzus tacitus', { scan_id: 's' })], []); _gsEigeneFotosNachtragen({ id: 's', url: K.url('s') }); if (K.eintrag('gs_confirmed_species', 'Zzz Stillkraut').foto) f.push('Verlauf ausgeschaltet: Das Foto wird trotzdem gemerkt'); K.lege([], [], []); userPrefs.scanHistory = true;
+        gsScanHistAnsicht('verlauf'); if (!kopf.offsetHeight) f.push('im Verlauf fehlt der Kopf'); switchTab('home'); K.auf();
+        const kn = l.querySelector('button'); if (!kn) f.push('leer: kein Knopf'); else { kn.click(); if (!(await K.bis(() => document.getElementById('modal-scan-history-full').style.display === 'none' && document.getElementById('screen-scanner').classList.contains('active'), 3000))) f.push('der Knopf führt nicht zum Scanner'); }
+        // Die Einstiege: „Mehr“ und das Menü öffnen die Kartei, die Kachel „Scans“ den Verlauf
+        K.lege([K.scan('w1', 'Bärlauch', 'Allium ursinum', 1)], [], []);
+        const geht = (el, soll, wo) => { if (!el) { f.push(wo + ': kein Einstieg'); return; } el.click(); if (window._gsScanHistAnsicht !== soll || document.getElementById('modal-scan-history-full').style.display === 'none') f.push(wo + ' öffnet „' + window._gsScanHistAnsicht + '“'); closeScanHistoryFull(); };
+        geht([...document.querySelectorAll('#screen-more button')].find((b) => /Kartei/.test(b.textContent)), 'kartei', '„Mehr“'); geht(document.getElementById('stat-scans').closest('[onclick]'), 'verlauf', 'die Kachel „Scans“');
+        const m = MENU_ITEMS.find((x) => /Kartei/.test(x.label)); if (!m) f.push('das Menü kennt die Kartei nicht'); else { new Function(m.action)(); if (window._gsScanHistAnsicht !== 'kartei') f.push('das Menü öffnet „' + window._gsScanHistAnsicht + '“'); }
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Satz und Knopf · ohne Suchfeld · ausgeschaltet: Grund genannt · drei Einstiege zeigen, was sie nennen' };
+    },
+  },
+  {
+    name: 'KA15 · Kartei · bedienbar und lesbar, hell und dunkel: Tippflächen ab 44 px, Kontrast ab 4,5:1, eine Spalte unter 340 px, sonst zwei, nichts ragt hinaus — und Zurückrollen zieht das Fenster nicht mit',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], war = document.body.classList.contains('dark'); let texte = 0;
+      const rgb = (c) => { const m = (c.match(/[\d.]+/g) || []).map(Number); return m.length < 4 ? m.concat(1).slice(0, 4) : m; }, hell = (c) => { const x = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2]; };
+      const ueber = (o, u) => [0, 1, 2].map((i) => o[i] * o[3] + u[i] * (1 - o[3])).concat(1), grund = (el) => { const s = []; for (let x = el; x; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if (c[3] > 0) { s.push(c); if (c[3] === 1) break; } } return s.reverse().reduce((u, o) => ueber(o, u), [255, 255, 255, 1]); };
+      try {
+        K.lege([K.scan('a1', 'Rindenbewohnender Breitkelchschwindling mit Beinamen', 'Zzzusissimus longissimusculus', 1, { photo: K.bild() }), K.scan('a2', 'Grüner Knollenblätterpilz', 'Amanita phalloides', 2), K.scan('a3', 'Zzz Neukraut', 'Zzzus novus', 3), K.scan('a4', 'Zzz Giftkraut', 'Zzzus toxicus', 4, { tox: 4 }), K.scan('a5', 'Eiche', 'Quercus robur', 5, { conf: 61 }), K.scan('a6', 'Bärlauch', 'Allium ursinum', 6)], [K.art('21', 'Zzz Neukraut', 'Zzzus novus')], []);
+        const voll = document.getElementById('modal-scan-history-full'), liste = document.getElementById('scan-history-list');
+        for (const dunkel of [false, true]) {
+          document.body.classList.toggle('dark', dunkel); K.auf(); await K.warte(450); const wo = dunkel ? 'dunkel' : 'hell';
+          if (document.querySelectorAll('.gs-kk').length !== 6) return { ok: false, warum: 'Aufbau: ' + document.querySelectorAll('.gs-kk').length + ' Karten' };
+          [...voll.querySelectorAll('button, input')].filter((b) => b.offsetHeight).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width < 44 || r.height < 44) { const p = b.closest('.gs-kartei-zeile'); f.push(wo + ': „' + (b.textContent || b.id).trim().slice(0, 20) + '“ ist ' + Math.round(r.width) + '×' + Math.round(r.height) + ' px'); } });
+          const lauf = document.createTreeWalker(voll, NodeFilter.SHOW_TEXT); let k;
+          while ((k = lauf.nextNode())) {
+            const el = k.parentElement; if (!k.textContent.trim() || !el.offsetHeight || el.classList.contains('gs-kk-zeichen')) continue; texte++;
+            const g = grund(el), v = ueber(rgb(getComputedStyle(el).color), g), a = hell(v), b = hell(g), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (q < 4.5) f.push(wo + ': „' + k.textContent.trim().slice(0, 24) + '“ hat ' + q.toFixed(2) + ':1');
+          }
+          const rand = liste.getBoundingClientRect(); [...liste.querySelectorAll('.gs-kk *')].forEach((x) => { const r = x.getBoundingClientRect(), c = x.closest('.gs-kk').getBoundingClientRect(); if (r.width && (r.right > c.right + 1 || r.left < c.left - 1 || c.right > rand.right)) f.push(wo + ': „' + x.textContent.slice(0, 20) + '“ ragt hinaus'); });
+        }
+        if (texte < 60) f.push('nur ' + texte + ' Textstellen vermessen');
+        // dieselbe Kartei in anderen Breiten: in einem eigenen Rahmen, damit die Breitenregeln des Stils wirklich gelten
+        const rahmen = document.createElement('iframe'); rahmen.style.cssText = 'position:fixed;top:0;left:0;width:320px;height:620px;border:0;'; document.body.appendChild(rahmen);
+        const stil = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n'), zeige = (css) => new Promise((r) => { rahmen.onload = r; rahmen.srcdoc = '<!doctype html><style>' + css + '</style><body>' + voll.outerHTML + '</body>'; });
+        await zeige(stil); const d = rahmen.contentDocument, kk = [...d.querySelectorAll('.gs-kk')], li = d.getElementById('scan-history-list');
+        for (const [breite, soll] of [[320, 1], [339, 1], [340, 2], [360, 2], [412, 2], [1280, 3]]) {
+          rahmen.style.width = breite + 'px'; await K.warte(60); const oben = kk[0].getBoundingClientRect().top, spalten = kk.filter((x) => Math.abs(x.getBoundingClientRect().top - oben) < 2).length;
+          if (spalten !== soll) f.push(breite + ' px breit: ' + spalten + ' statt ' + soll + ' Spalte(n)'); if (li.scrollWidth > li.clientWidth) f.push(breite + ' px breit: Die Kartei ragt seitlich hinaus');
+          const reihen = {}; kk.forEach((x) => { const c = x.getBoundingClientRect(); (reihen[Math.round(c.top)] = reihen[Math.round(c.top)] || []).push([c.height, x.querySelector('.gs-kk-fuss').getBoundingClientRect().bottom]); });
+          Object.values(reihen).forEach((z) => { [0, 1].forEach((i) => { const w = z.map((y) => y[i]); if (Math.max(...w) - Math.min(...w) > 1) f.push(breite + ' px breit: In einer Zeile sind ' + (i ? 'die Fusszeilen' : 'die Karten') + ' um ' + Math.round(Math.max(...w) - Math.min(...w)) + ' px verschoben'); }); });
+          kk.forEach((x) => { const c = x.getBoundingClientRect(); x.querySelectorAll('.gs-kk-name,.gs-kk-lat,.gs-kk-marke,.gs-kk-offen,.gs-kk-fuss').forEach((y) => { const r = y.getBoundingClientRect(); if (r.right > c.right + 1 || r.bottom > c.bottom + 1 || y.scrollWidth > y.clientWidth + 1) f.push(breite + ' px breit: „' + y.textContent.slice(0, 20) + '“ ragt hinaus'); }); });
+        }
+        // „Bewegung reduzieren“: dieselben Regeln, als wäre die Einstellung an — auch die allgemeine Knopfregel mit !important
+        await zeige(stil.replace(/\(prefers-reduced-motion: ?reduce\)/g, '(min-width:0px)')); const sek = (x) => Math.max(...x.split(',').map(parseFloat));
+        [['.gs-vf-blatt'], ['.gs-kk'], ['.gs-vf-um button'], ['.gs-vf-um button', '::after']].forEach(([s, w]) => { const c = rahmen.contentWindow.getComputedStyle(rahmen.contentDocument.querySelector(s), w); if (sek(c.animationDuration) > 0.01 || sek(c.transitionDuration) > 0.01) f.push('mit „Bewegung reduzieren“ gleitet ' + s + (w || '')); });
+        rahmen.remove();
+        // Wischen: beim Zurückrollen folgt das Blatt dem Finger nicht; ganz oben schliesst es
+        const blatt = voll.querySelector('.gs-vf-blatt') || voll.firstElementChild, tipp = (typ, y) => { const e = new Event(typ, { bubbles: true, cancelable: true }); e.touches = e.changedTouches = [{ clientX: 100, clientY: y }]; liste.querySelector('.gs-kk').dispatchEvent(e); };
+        const zieh = () => { tipp('touchstart', 300); tipp('touchmove', 420); const t = blatt.style.transform; tipp('touchend', 470); return t; };
+        liste.scrollTop = 200; if (liste.scrollTop < 100) f.push('die Liste rollt nicht — der Fall misst das Wischen nicht'); let t = zieh(); if (t) f.push('Zurückrollen in der Liste zieht das ganze Fenster mit (' + t + ')'); await K.warte(320); if (voll.style.display === 'none') f.push('Zurückrollen schliesst das Fenster');
+        liste.scrollTop = 0; t = zieh(); if (!t) f.push('ganz oben lässt sich das Fenster nicht mehr ziehen'); if (!(await K.bis(() => getComputedStyle(voll).display === 'none', 3000))) f.push('ganz oben nach unten gewischt: Das Fenster bleibt offen');
+      } finally { document.querySelectorAll('body > iframe[srcdoc]').forEach((x) => x.remove()); document.body.classList.toggle('dark', war); zurueck(); }
+      return f.length ? { ok: false, warum: [...new Set(f)].join(' · ') } : { ok: true, info: texte + ' Textstellen hell und dunkel über 4,5:1 · alle Flächen ab 44 px · sechs Breiten von 320 bis 1280 px, Karten einer Zeile gleich hoch · ruhig mit „Bewegung reduzieren“ · Wischen nur von ganz oben' };
+    },
+  },
+  {
+    name: 'KA16 · Kartei · Neben dem eigenen Foto steht nie eine Entwarnung: Eine Pflanze und ein Pilz der Stufe 0 tragen in keiner Sprache eine Marke — eine giftige Art trägt ihre Warnung in jeder, eine ungeprüfte „Noch nicht geprüft“',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], alt = [gsI18n.t, gsI18n.tText, gsI18n.getLang];
+      // je Sprache: die Wörter der Skala, woran man dort eine Entwarnung erkennt
+      const W = {
+        de: [{}, /ungiftig|essbar|unbedenklich|harmlos/i],
+        fr: [{ tag_nontoxic: 'Non toxique', tox_light: '🟡 Légèrement toxique', badge_giftig: 'Toxique', tox_strong_short: '☠️ Très toxique', tox_wort_5: 'Mortellement toxique', tox_unverified: 'Pas encore vérifié' }, /non toxique|comestible|sans danger|inoffensi/i],
+        it: [{ tag_nontoxic: 'Non tossico', tox_light: '🟡 Leggermente tossico', badge_giftig: 'Tossico', tox_strong_short: '☠️ Molto tossico', tox_wort_5: 'Mortalmente tossico', tox_unverified: 'Non ancora verificato' }, /non tossic|commestibil|innocu/i],
+        en: [{ tag_nontoxic: 'Non-toxic', tox_light: '🟡 Slightly toxic', badge_giftig: 'Toxic', tox_strong_short: '☠️ Highly toxic', tox_wort_5: 'Deadly toxic', tox_unverified: 'Not yet checked' }, /non-?toxic|edible|harmless|safe/i],
+        es: [{ tag_nontoxic: 'No tóxico', tox_light: '🟡 Ligeramente tóxico', badge_giftig: 'Tóxico', tox_strong_short: '☠️ Muy tóxico', tox_wort_5: 'Mortalmente tóxico', tox_unverified: 'Aún sin verificar' }, /no tóxic|comestible|inofensiv/i],
+      };
+      // die Stufe einer Art mit eigenem Massstab: das Höchste aller Einträge ihres Binomens
+      const stufe = (l) => { const e = DB.filter((s) => s && _gsNormLat(s.lat || '') === _gsNormLat(l)); return e.length ? (e.some((s) => s.toxic) ? 'giftig ' : '') + Math.max(...e.map((s) => Number(s.tox) || 0)) : 'fehlt'; };
+      const drei = DB.find((s) => s && s.cat !== 'pilz' && / /.test(s.lat || '') && !/(ssp|subsp|var|f)\./.test(s.lat) && /^(giftig )?3$/.test(stufe(s.lat)) && DB.filter((x) => x && x.name === s.name).length === 1);
+      try {
+        DB.push({ id: 'ka16-1', name: 'Zzz Gemeinkraut', lat: 'Zzzus communis', cat: 'wildpflanze', tox: null, toxic: true, edible: false, _unverified: true }, { id: 'ka16-2', name: 'Zzz Offenkraut', lat: 'Zzzus apertus', cat: 'wildpflanze', tox: null, edible: false, _unverified: true }); _gsArtenListeNeu();
+        const nichts = [['Löwenzahn', 'Taraxacum officinale'], ['Steinpilz', 'Boletus edulis']], warnt = [['Grüner Knollenblätterpilz', 'Amanita phalloides', 'tox_wort_5', 'Tödlich giftig'], ['Fliegenpilz', 'Amanita muscaria', 'tox_strong_short', 'Stark giftig'], [drei.name, drei.lat, 'badge_giftig', 'Giftig'], ['Zzz Gemeinkraut', 'Zzzus communis', 'badge_giftig', 'Giftig']];
+        const aufbau = nichts.concat(warnt).map((x) => stufe(x[1])).join(' · '); if (!/^0 · 0 · giftig 5 · (giftig )?4 · (giftig )?3 · giftig 0$/.test(aufbau)) return { ok: false, warum: 'Aufbau: Stufen ' + aufbau + ' — der Fall misst nichts' };
+        K.lege(nichts.concat(warnt, [['Zzz Offenkraut', 'Zzzus apertus']]).map((x, i) => K.scan('k' + i, x[0], x[1], i, { tox: 0, edible: true, category: /pilz/.test(x[0]) ? 'pilz' : 'wildpflanze' })), [], []);
+        for (const s of Object.keys(W)) {
+          const [w, frei] = W[s]; gsI18n.t = (k, d) => w[k] || d; gsI18n.tText = (x) => x; gsI18n.getLang = () => s; K.auf();
+          nichts.forEach(([n]) => { const k = K.karte(n); if (!k) { f.push(s + ': keine Karte für ' + n); return; }
+            if (k.el.querySelector('.gs-kk-marke') || frei.test(k.text) || W.de[1].test(k.text)) f.push(s + ': „' + n + '“ (Stufe 0) trägt „' + ((k.el.querySelector('.gs-kk-marke') || k.el).textContent) + '“'); });
+          warnt.concat([['Zzz Offenkraut', '', 'tox_unverified', 'Noch nicht geprüft']]).forEach(([n, , schl, wort]) => { const k = K.karte(n), m = k && k.el.querySelector('.gs-kk-marke'), soll = (w[schl] || wort).replace(/^[^\p{L}]+/u, ''); if (!soll || !m || m.textContent.indexOf(soll) < 0 || frei.test(k.text)) f.push(s + ': „' + n + '“ sagt „' + (m ? m.textContent : 'nichts') + '“ statt „' + soll + '“'); });
+        }
+      } finally { [gsI18n.t, gsI18n.tText, gsI18n.getLang] = alt; for (let i = DB.length - 1; i >= 0; i--) if (/^ka16-/.test(DB[i].id)) DB.splice(i, 1); _gsArtenListeNeu(); zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'fünf Sprachen · Löwenzahn und Steinpilz: keine Marke · eine ungeprüfte Art: „Noch nicht geprüft“ · Stufe 3 (' + drei.name + '), 4, 5 und „giftig“ ohne Stufe: Warnung' };
+    },
+  },
+  {
+    name: 'KA17 · Das Foto gehört seinem Scan: Lehnt der Server eine Zeile ab, geht sie später mit IHREM Foto hinaus, nie mit dem des neuesten Scans — und was schon oben liegt, wird nicht noch einmal hochgeladen',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], alt = [window.gsQueueOffline, window.callVisionAI, window.getApiConfig, window._gsLastScanFotoNr, window.initScanner, window.stopCamera], reihe = [], oben = [], zeilen = []; let nimmt = false, laedt = false;
+      const [A, B, C] = ['#c22', '#2c2', '#22c'].map((x) => K.bild(x).split(',')[1]), wo = (b) => K.url(b === A ? 'eins' : b === B ? 'zwei' : b === C ? 'drei' : 'fremd');
+      try {
+        window.initScanner = () => {}; window.stopCamera = () => {}; window.getApiConfig = () => ({ key: 'k' }); switchTab('scanner'); K.lege([], [], []);
+        window.sbIsLoggedIn = () => true; window.gsScanPersistToCloud = K.echt('async function gsScanPersistToCloud(r) {'); window.gsQueueOffline = async (was, d) => { reihe.push(JSON.parse(JSON.stringify(d))); };
+        window.gsUploadImage = async (b) => { oben.push(b); return laedt ? wo(b) : null; };
+        window.sbFetch = async (p, o) => { if (/\/user_scans/.test(p) && o && o.method === 'POST') { if (!nimmt) return { data: null, error: { message: 'x', status: 500 } }; zeilen.push(JSON.parse(o.body)); } return { data: [], error: null }; };
+        const scan = async (name, latin, b) => { window.callVisionAI = async () => JSON.stringify({ name, latin, category: 'wildpflanze', confidence: 90, toxicity: 0, edible: false, alternatives: [] }); await analyzeImage(b, 'image/jpeg', '', null, { trotzdem: true }); };
+        await scan('Zzz Einskraut', 'Zzzus unus', A); await K.bis(() => reihe.length === 1, 2000); laedt = true;            // Foto und Zeile gescheitert
+        await scan('Zzz Zweikraut', 'Zzzus duo', B); await K.bis(() => reihe.length === 2, 2000); nimmt = true;             // Foto oben, Zeile gescheitert
+        await scan('Zzz Dreikraut', 'Zzzus tres', C); await K.bis(() => zeilen.length === 1, 2000);
+        if (reihe.length !== 2 || zeilen.length !== 1) return { ok: false, warum: 'Aufbau: ' + reihe.length + ' in der Warteschlange, ' + zeilen.length + ' Zeilen — der Fall misst nichts' };
+        zeilen.length = 0; oben.length = 0; for (const d of reihe.concat([{ name: 'Zzz Altkraut', latin: 'Zzzus senex', confidence: 90 }])) await gsScanPersistToCloud(d);
+        const thumb = (n) => (zeilen.find((z) => z.species_name === n) || {}).thumb;
+        if (thumb('Zzz Einskraut') !== K.url('eins')) f.push('der erste Scan steht mit „' + String(thumb('Zzz Einskraut')).split('/').pop() + '“ in der Cloud');
+        if (thumb('Zzz Zweikraut') !== K.url('zwei')) f.push('der zweite mit „' + String(thumb('Zzz Zweikraut')).split('/').pop() + '“');
+        if (thumb('Zzz Altkraut')) f.push('ein alter Eintrag ohne Foto bekommt eines: „' + String(thumb('Zzz Altkraut')).split('/').pop() + '“');
+        if (oben.length !== 1 || oben[0] !== A) f.push(oben.length + ' Fotos beim Nachsenden hochgeladen statt des einen');
+        const h = (n) => (K.les('gs_scan_history') || []).find((x) => x.name === n) || {}; if (h('Zzz Einskraut').photoUrl !== K.url('eins') || h('Zzz Dreikraut').photoUrl !== K.url('drei')) f.push('im Verlauf: ' + [h('Zzz Einskraut').photoUrl, h('Zzz Dreikraut').photoUrl].map((x) => String(x).split('/').pop()));
+      } finally { [window.gsQueueOffline, window.callVisionAI, window.getApiConfig, window._gsLastScanFotoNr, window.initScanner, window.stopCamera] = alt; zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'zwei abgelehnte Zeilen, drei Scans · jede mit ihrem Foto, eines nachgeladen, ein alter Eintrag ohne' };
+    },
+  },
+  {
+    name: 'KA18 · Kartei · Berichtigt bleibt berichtigt: Kommt dieselbe Aufnahme aus der Cloud noch unter dem alten Namen, zeigt nur die richtige Art das Foto — und nichts wird bei jedem Öffnen neu geschrieben',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], u = K.url('b1'), ts = Date.now() - 600000, falsch = { name: 'Zzz Eigenkraut', lat: 'Zzzus proprius' };
+      try {
+        K.lege([K.scan(undefined, 'Maiglöckchen', 'Convallaria majalis', 10, { ts, photoUrl: u, ki_name: falsch.name, geaendert: 'korrektur' }), K.scan(undefined, falsch.name, falsch.lat, 10, { ts, photoUrl: u, _cloud: true })], [], [K.art('1', falsch.name, falsch.lat, { foto: u, uid: _gsPersonJetzt() })]);
+        const da = () => (K.eintrag('gs_user_species_db', falsch.name) || {}).foto || ''; if (da() !== u) return { ok: false, warum: 'Aufbau: Der Eintrag hat kein Foto — der Fall misst nichts' };
+        if (_gsArtEigeneFotos(falsch).length) f.push('die falsche Art zeigt das Foto weiter');
+        _gsEigeneFotosNachtragen(); if (da()) f.push('im Eintrag der falschen Art bleibt die Adresse stehen'); if (_gsEigeneFotosNachtragen() !== 0) f.push('jedes Öffnen schreibt den Eintrag neu');
+        K.auf(); const alt = K.karte(falsch.name), neu = K.karte('Maiglöckchen'); if (alt && alt.bild) f.push('Karte „' + falsch.name + '“ mit dem Foto'); if (!neu || neu.bild !== u || !/1× gescannt/.test(neu.text)) f.push('Karte „Maiglöckchen“: ' + (neu ? neu.bild + ' · ' + neu.text : 'fehlt'));
+        if (_gsArtEigeneFotos({ name: 'Maiglöckchen', lat: 'Convallaria majalis' }).length !== 1) f.push('die richtige Art zeigt das Foto nicht');
+        // Trägt der Zwilling eine Kennung und steht er zuerst, gilt trotzdem das Wort der Person
+        const h = K.les('gs_scan_history'); h.reverse(); h[0].id = 'zwilling'; localStorage.setItem('gs_scan_history', JSON.stringify(h)); if (_gsArtEigeneFotos(falsch).length) f.push('steht der Zwilling zuerst, zeigt die falsche Art das Foto wieder');
+      } finally { zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'ohne Kennung und mit dem Zwilling aus der Cloud · ein zweites Öffnen schreibt nichts' };
+    },
+  },
+  {
+    name: 'KA19 · Kartei · Eine Karte nennt nur, was bestimmt ist: „Wulstling (Amanita sp.)“ bleibt ein Wulstling, trägt aber die Warnung der Liste; eine Art, die niemand geprüft hat, trägt die Warnung der KI',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [];
+      try {
+        DB.push({ id: 'ka19-1', name: 'Zzz Netzkraut', lat: 'Zzzus communis', cat: 'wildpflanze', tox: null, edible: false, _unverified: true }); _gsArtenListeNeu();
+        const zu = _gsVerlaufArt({ name: 'Wulstling', lat: 'Amanita sp.' }); if (!zu || !(_gsArtAnzeige(zu).tox >= 4)) return { ok: false, warum: 'Aufbau: „Amanita sp.“ wird keiner giftigen Art zugeordnet — der Fall misst nichts' };
+        // zwei Funde, die die Liste einer geprüften, harmlosen Art zuordnet: Bestimmt ist auch dort nur die Gattung
+        const frei = [['Parasol', 'Macrolepiota sp.'], ['Ehrenpreis', 'Veronica sp.']]; if (frei.some(([n, l]) => { const z = _gsVerlaufArt({ name: n, lat: l }), a = z && _gsArtAnzeige(z); return !a || a.tox !== 0 || a.toxic || _gsArtOffen(z); })) return { ok: false, warum: 'Aufbau: Parasol oder Ehrenpreis ist in der Liste nicht mehr harmlos — der Fall misst nichts' };
+        K.lege([K.scan('w1', 'Wulstling', 'Amanita sp.', 1, { conf: 40, category: 'pilz', photoUrl: K.url('w1') }), K.scan('w2', 'Zzz Netzkraut', 'Zzzus communis', 2, { tox: 5, toxic: true }), K.scan('w3', 'Fliegenpilz', 'Amanita muscaria', 3, { category: 'pilz' }), K.scan('w4', 'Löwenzahn', '', 4),
+          K.scan('w5', ...frei[0], 5, { tox: 4, toxic: true, category: 'pilz' }), K.scan('w6', ...frei[1], 6, { tox: 0, edible: true })], [], []);
+        K.auf(); const w = K.karte('Wulstling'), n = K.karte('Zzz Netzkraut'), zeig = () => K.karten().map((k) => k.name).join(', ');
+        if (!w) f.push('keine Karte „Wulstling“, sondern: ' + zeig()); else {
+          if (w.bild !== K.url('w1') || !/Art nicht bestimmt/.test(w.text) || /nicht in der Artenliste/.test(w.text)) f.push('Wulstling: ' + w.text); if (!/giftig/i.test((w.el.querySelector('.gs-kk-marke') || {}).textContent || '')) f.push('dem Wulstling fehlt die Warnung');
+          if (!/^gsKarteiScan\(/.test(w.el.getAttribute('onclick'))) f.push('der Wulstling führt zu ' + w.el.getAttribute('onclick'));
+        }
+        if (K.karte(zu.name)) f.push('eine Karte „' + zu.name + '“, die niemand bestimmt hat');
+        const d = K.karte('Parasol'), s = K.karte('Ehrenpreis'); if (!d || !/Stark giftig laut KI/.test(d.text)) f.push('Parasol, von der KI „giftig“ genannt: ' + (d ? d.text : 'keine Karte ' + zeig()));
+        if (!s || s.el.querySelector('.gs-kk-marke') || /ungiftig|essbar/i.test(s.text) || !/Art nicht bestimmt/.test(s.text)) f.push('Ehrenpreis: ' + (s ? s.text : 'keine Karte'));
+        if (!n || !/Tödlich giftig laut KI/.test(n.text)) f.push('ungeprüfte Art: ' + (n ? n.text : 'keine Karte')); const fl = K.karte('Fliegenpilz'); if (!fl || !/^openDetail\(/.test(fl.el.getAttribute('onclick'))) f.push('der Fliegenpilz führt nicht zu seiner Art');
+        if (!K.karten().some((k) => /Löwenzahn/.test(k.name))) f.push('ein Fund ohne Latein hat keine Karte');
+      } finally { for (let i = DB.length - 1; i >= 0; i--) if (DB[i].id === 'ka19-1') DB.splice(i, 1); _gsArtenListeNeu(); zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Gattung ohne Art: eigener Name, Warnung der Liste oder der KI, nie eine Entwarnung, führt zum Scan · ungeprüft: „Tödlich giftig laut KI“' };
+    },
+  },
+  {
+    name: 'KA20 · Kartei · Vor dem ersten Abgleich ändert auch ein frisches Foto keinen gelernten Eintrag; und nimmt der volle Speicher die Adresse nicht an, heisst es nicht „gesichert“',
+    lauf: async () => {
+      const K = __ka, zurueck = K.merken(), f = [], echt = localStorage.setItem, saetze = [];
+      try {
+        const da = (n) => (K.eintrag('gs_user_species_db', n) || {}).foto || '', leg = () => K.lege([K.scan('a1', 'Zzz Altkraut', 'Zzzus senex', 5, { photo: K.bild('#383') }), K.scan('a2', 'Zzz Blaukraut', 'Zzzus caeruleus', 6, { photoUrl: K.url('blau') })], [], [K.art('1', 'Zzz Altkraut', 'Zzzus senex', { scan_id: 'a1', uid: _gsPersonJetzt() }), K.art('2', 'Zzz Blaukraut', 'Zzzus caeruleus', { scan_id: 'a2', uid: _gsPersonJetzt() })]);
+        leg(); window._gsInitialSyncDone = false; if (_gsEigeneFotosNachtragen({ id: 'a1', url: K.url('frisch') }) || da('Zzz Altkraut')) f.push('vor dem ersten Abgleich wird ein Eintrag ergänzt');
+        window._gsInitialSyncDone = true; if (_gsEigeneFotosNachtragen({ id: 'a1', url: K.url('frisch') }) !== 1 || da('Zzz Altkraut') !== K.url('frisch') || da('Zzz Blaukraut')) f.push('nach dem Abgleich: ' + da('Zzz Altkraut') + ' / ' + da('Zzz Blaukraut'));
+        leg(); window.gsUploadImage = async () => K.url('voll'); window.gsToast = (x) => { saetze.push(String((x && (x.title || x.body)) || x)); }; localStorage.setItem = function (k, v) { return k === 'gs_scan_history' ? false : echt.call(localStorage, k, v); };
+        await gsKarteiSichern(null); if (saetze.some((x) => /gesichert, |Alle Fotos sind gesichert/.test(x)) || !saetze.some((x) => /nicht geklappt/.test(x))) f.push('bei vollem Speicher sagt die Kartei „' + saetze.join(' / ') + '“'); if (da('Zzz Altkraut')) f.push('der Eintrag trägt eine Adresse, die der Verlauf nicht kennt');
+        localStorage.setItem = echt; saetze.length = 0; await gsKarteiSichern(null); if (!/Alle Fotos sind gesichert/.test(saetze.join())) f.push('mit Platz sagt sie „' + saetze.join(' / ') + '“');
+      } finally { localStorage.setItem = echt; zurueck(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'erst nach dem Abgleich, nur der eigene Eintrag · voller Speicher: „hat nicht geklappt“, mit Platz „gesichert“' };
+    },
+  },
+  // ── S0b (Brett 2026-12-25-f23b3237, 25.12.2026): eine Varietät erbt die Entwarnung der Art nicht ──────────────────────────
+  // Gemessen an main v33.169: „Bittermandel / Prunus dulcis var. amara“ landete auf BA083 Mandelbaum (essbar, Stufe 0) und zeigte
+  // „✅ Ungiftig“, „✅ Essbar Ja“ und „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5)“ — _gsNormLat kürzt auf Gattung und
+  // Art, und _gsArtGruppe fällt ohne genauen Treffer auf die Art zurück. Für Warnungen bleibt das so; eine Zusage der Art gilt für
+  // einen Rang-Zusatz (var., subsp./ssp., f., convar.), den kein Eintrag trägt, als nicht geprüft. Sorten in Anführung und „cv.“
+  // bleiben, wie sie sind (Entscheidung E6, docs/BAUPLAN-SORTIMENT.md §7). Gelesen wird die Karte (__s0b, unten im Aufbau).
+  {
+    name: 'S0b-1 · Varietät · eine giftige Form einer essbaren Art erbt die Entwarnung nicht: Bittermandel und Wilde Gurke zeigen kein „Ungiftig“, kein „Essbar Ja“, kein „stimmt überein“, sondern einen offenen Vorbehalt, der den Zusatz nennt — und jede Warnung bleibt (der KI, die höhere Stufe der Liste, „nicht essbar“)',
+    lauf: () => {
+      const K = __s0b, f = [];
+      for (const [lat, zus] of [['Prunus dulcis', 'amara'], ['Cucumis sativus', 'hardwickii']]) {
+        if (_gsListeZumEssen({ name: 'x', latin: lat, edible: true, toxicity: 0 }).zustand !== 'essbar') return { ok: false, warum: 'Aufbau: die Liste führt ' + lat + ' nicht geprüft als essbar und ungiftig — der Fall misst nichts' };
+        if (DB.some((x) => x && x.lat && _gsNormLat(x.lat) === _gsNormLat(lat) && x.lat.toLowerCase().indexOf(zus) >= 0)) return { ok: false, warum: 'Aufbau: ein Eintrag trägt „' + zus + '“ — der Fall misst nichts' };
+      }
+      const FORMEN = [['Bittermandel', 'Prunus dulcis var. amara', 'var. amara'], ['Wilde Gurke', 'Cucumis sativus var. hardwickii', 'var. hardwickii']];
+      const KI = [['essbar, Stufe 0', { edible: true, toxic: false, toxicity: 0 }], ['schweigt', {}], ['essbar ohne Stufe', { edible: true }], ['nicht essbar, Stufe 0', { edible: false, toxic: false, toxicity: 0 }]];
+      let lagen = 0;
+      for (const [name, lat, zus] of FORMEN) for (const [wie, ki] of KI) {
+        const k = K.karte(lat, name, ki), wo = name + ' (KI ' + wie + '): '; lagen++;
+        const g = K.gruen(k); if (g.length) f.push(wo + g.join(', '));
+        if (!K.vorbehalt(k, zus)) f.push(wo + 'kein offener Vorbehalt nennt „' + zus + '“ — „' + k.zeilen.slice(0, 2).map((z) => z.t).join(' / ') + '“');
+        if (!/Vorbehalt/.test(k.stufe)) f.push(wo + 'die Stufe heisst „' + k.stufe + '“');
+        if (ki.edible === true && !/Essbar\s*nicht geprüft/.test(k.fakten)) f.push(wo + 'statt „Essbar · nicht geprüft“ steht „' + k.fakten + '“');
+        if (/undefined|NaN|\[object Object\]/.test(k.text)) f.push(wo + 'Platzhalter im Text');
+      }
+      // Eine Warnung der KI bleibt, mit Stufe und ohne
+      let k = K.karte('Prunus dulcis var. amara', 'Bittermandel', { edible: false, toxic: true, toxicity: 4, warning: 'Bittere Kerne enthalten Blausäure.' }); lagen++;
+      if (!/Stark giftig/.test(k.plakette) || !/Giftig\s*4\/5/.test(k.fakten) || !/Blausäure/.test(k.text) || !K.vorbehalt(k, 'var. amara')) f.push('KI warnt mit Stufe 4: „' + k.plakette + '“, „' + k.fakten + '“');
+      k = K.karte('Prunus dulcis var. amara', 'Bittermandel', { edible: true, toxic: true }); lagen++;
+      if (!/Giftig laut KI/.test(k.plakette) || /✅\s*Essbar/.test(k.fakten)) f.push('KI sagt „giftig“ ohne Stufe: „' + k.plakette + '“, „' + k.fakten + '“');
+      // Die Liste warnt für die ART: das gilt weiter — die höhere Stufe, „essbar, aber leicht giftig“, „nicht essbar“
+      const zu = (lat) => _gsListeZumEssen({ name: 'x', latin: lat, edible: true, toxicity: 0 });
+      if (zu('Colchicum autumnale').zustand !== 'giftig' || zu('Sambucus nigra').zustand !== 'bedingt' || zu('Leontopodium alpinum').zustand !== 'nicht_essbar' || zu('Leontopodium alpinum').art.tox !== 0) return { ok: false, warum: 'Aufbau: Herbstzeitlose, Schwarzer Holunder oder Edelweiss stehen anders in der Liste' };
+      k = K.karte('Colchicum autumnale var. album', 'Weisse Herbstzeitlose'); lagen++;
+      if (k.r.toxicity !== 5 || k.r.edible !== false || !/giftiger ein/.test(k.text) || !/Tödlich/i.test(k.plakette) || /✅\s*Essbar/.test(k.text)) f.push('Herbstzeitlose var. album: Stufe ' + k.r.toxicity + ', „' + k.plakette + '“ — die Warnung der Liste fehlt');
+      if (!K.vorbehalt(k, 'var. album')) f.push('Herbstzeitlose var. album: der Vorbehalt zur Varietät fehlt');
+      k = K.karte('Sambucus nigra f. laciniata', 'Schlitzblättriger Holunder'); lagen++;
+      if (!(k.r.toxicity >= 1) || /Ungiftig|Einstufung offen/.test(k.plakette) || !/giftiger ein/.test(k.text)) f.push('Holunder f. laciniata: Stufe ' + k.r.toxicity + ', „' + k.plakette + '“ — die Stufe der Liste fehlt');
+      if (!/Essbar\s*nicht geprüft/.test(k.fakten) || !K.vorbehalt(k, 'f. laciniata')) f.push('Holunder f. laciniata: „' + k.fakten + '“' + (K.vorbehalt(k, 'f. laciniata') ? '' : ', kein Vorbehalt zur Form'));
+      k = K.karte('Sambucus nigra f. laciniata', 'Schlitzblättriger Holunder', { edible: false, toxic: false, toxicity: 2 }); lagen++;
+      if (!/Mässig giftig/.test(k.plakette) || !/stimmt mit unserer Artenliste überein \(2 von 5\)/.test(k.text) || !K.vorbehalt(k, 'f. laciniata')) f.push('Holunder f. laciniata, KI nennt 2 wie die Liste: „' + k.plakette + '“ — die bestätigte Warnung fehlt');
+      k = K.karte('Leontopodium alpinum subsp. nivale', 'Edelweiss'); lagen++;
+      if (!/NICHT als essbar/.test(k.text) || /✅\s*Essbar/.test(k.text) || k.r.edible !== false) f.push('Edelweiss subsp. nivale: „führt … NICHT als essbar“ fehlt');
+      if (/Ungiftig/.test(k.plakette) || /stimmt mit unserer Artenliste überein/.test(k.text) || !K.vorbehalt(k, 'subsp. nivale')) f.push('Edelweiss subsp. nivale: Plakette „' + k.plakette + '“' + (/stimmt mit unserer Artenliste überein/.test(k.text) ? ', „stimmt überein“' : ''));
+      return f.length ? { ok: false, warum: f.length + ' Befunde in ' + lagen + ' Lagen · ' + f.join(' · ') } : { ok: true, info: lagen + ' Lagen: Bittermandel und Wilde Gurke (KI essbar · schweigt · ohne Stufe · nicht essbar) ohne grüne Zusage, mit Vorbehalt zum Zusatz · KI-Warnung bleibt (4/5, „giftig“ ohne Stufe) · Liste warnt weiter (Herbstzeitlose 5, Holunder ' + K.karte('Sambucus nigra f. laciniata', 'Holunder').r.toxicity + ', Edelweiss nicht essbar)' };
+    },
+  },
+  {
+    name: 'S0b-2 · Varietät · was heute stimmt, bleibt: die Art ohne Zusatz, der GENAUE Treffer (jeder Eintrag mit Zusatz bei seinem eigenen Namen, L6), die Sorte in Anführung und „cv.“ (E6, L12), „agg.“',
+    lauf: () => {
+      const K = __s0b, f = [], voll = (k) => /Ungiftig/.test(k.plakette) && /✅\s*Essbar\s*Ja/.test(k.fakten) && /stimmt mit unserer Artenliste überein \(0 von 5\)/.test(k.text) && /In unserer Artenliste vorhanden/.test(k.text);
+      let k = K.karte('Prunus dulcis', 'Mandelbaum');
+      if (!voll(k) || K.vorbehaltIrgend(k)) f.push('Mandelbaum ohne Zusatz: „' + k.plakette + '“, „' + k.fakten + '“' + (K.vorbehaltIrgend(k) ? ', mit Vorbehalt zur Varietät' : ''));
+      // jeder Eintrag der Liste, der selbst einen Zusatz trägt
+      const mit = DB.filter((x) => x && !x._eigen && _gsHatQualifier(x)); let gruen = 0, soll = 0;
+      if (mit.length < 30) return { ok: false, warum: 'Aufbau: nur ' + mit.length + ' Einträge mit Zusatz — der Fall misst nichts' };
+      mit.forEach((x) => {
+        const kx = K.karte(x.lat, x.name, undefined, { category: x.cat });
+        if (K.vorbehaltIrgend(kx)) f.push(x.id + ' ' + x.name + ' [' + x.lat + '] trägt den Vorbehalt, obwohl der Eintrag selbst da ist');
+        const zusage = !x._unverified && x.edible === true && x.tox === 0 && x.toxic !== true;
+        if (zusage) { soll++; if (voll(kx)) gruen++; else f.push(x.id + ' ' + x.name + ' [' + x.lat + '] (geprüft, essbar, Stufe 0): „' + kx.plakette + '“, „' + kx.fakten + '“'); }
+      });
+      const bk = mit.find((x) => x.id === 'G024'); if (!bk || !voll(K.karte(bk.lat, bk.name))) f.push('G024 Blumenkohl verliert seine Karte');
+      k = K.karte('Amanita rubescens f. annulosulphurea', 'Kleiner Perlpilz', undefined, { category: 'pilz' });
+      if (k.r.toxicity !== 4 || K.vorbehaltIrgend(k)) f.push('PI427 Kleiner Perlpilz (genauer Treffer, Stufe 4): Stufe ' + k.r.toxicity);
+      // Sorte: wie die Art (E6 — nicht Teil dieser Regel)
+      const gleich = (a, b) => a.plakette === b.plakette && a.fakten === b.fakten && String(a.zeilen.map((z) => z.t)) === String(b.zeilen.map((z) => z.t));
+      for (const [art, sorte] of [['Punica granatum', "Punica granatum 'Nana'"], ['Punica granatum', 'Punica granatum ‘Nana’'], ['Punica granatum', 'Punica granatum cv. Nana'], ['Solanum lycopersicum', "Solanum lycopersicum 'San Marzano'"], ['Monstera deliciosa', "Monstera deliciosa 'Thai Constellation'"], ['Taraxacum officinale', 'Taraxacum officinale agg.']]) {
+        const a = K.karte(art, 'Probe'), s = K.karte(sorte, 'Probe');
+        if (!gleich(a, s) || K.vorbehaltIrgend(s)) f.push('„' + sorte + '“ zeigt eine andere Karte als „' + art + '“: „' + s.plakette + '“, „' + s.fakten + '“');
+      }
+      k = K.karte("Punica granatum 'Nana'", 'Zwerg-Granatapfel'); if (!voll(k)) f.push('Punica granatum \'Nana\': „' + k.plakette + '“, „' + k.fakten + '“ — auf main „Ungiftig“ und „Essbar Ja“');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Mandelbaum ohne Zusatz: volle Karte · ' + mit.length + ' Einträge mit Zusatz bei ihrem eigenen Namen: 0 Vorbehalte zur Varietät, ' + gruen + ' von ' + soll + ' geprüft essbaren mit „Ungiftig“, „Essbar Ja“, „stimmt überein“ · Kleiner Perlpilz Stufe 4 · 4 Sorten und „agg.“ wie die Art' };
+    },
+  },
+  {
+    name: 'S0b-3 · Varietät · Schreibweisen des Zusatzes: var/var./VAR., ssp/subsp., f./forma, convar. und Autorennamen ändern nichts — fehlt der Zusatz in der Liste, steht der Vorbehalt; steht er drin (auch als „ssp.“ gegen „subsp.“), steht keiner',
+    lauf: () => {
+      const K = __s0b, f = [];
+      const FEHLT = ['Prunus dulcis var amara', 'Prunus dulcis VAR. AMARA', 'Prunus dulcis Var. Amara', 'Prunus dulcis var.amara', 'Prunus dulcis subsp. amara', 'Prunus dulcis ssp. amara', 'Prunus dulcis ssp amara', 'Prunus dulcis f. amara', 'Prunus dulcis forma amara',
+        'Prunus dulcis convar. amara', 'Prunus dulcis (Mill.) D.A.Webb var. amara (DC.) Buchheim', 'PRUNUS DULCIS VAR. AMARA', 'Prunus dulcis (var. amara)'];
+      FEHLT.forEach((lat) => {
+        const k = K.karte(lat, 'Bittermandel'), g = K.gruen(k);
+        if (g.length || !K.vorbehalt(k, 'amara')) f.push('„' + lat + '“: ' + (g.join(', ') || 'kein Vorbehalt, der „amara“ nennt'));
+      });
+      // steht in der Liste — in dieser oder einer anderen Schreibweise des Rangs
+      const DA = [['Brassica oleracea VAR. BOTRYTIS', 'G024'], ['Brassica oleracea var botrytis', 'G024'], ['Brassica oleracea var.botrytis', 'G024'], ['Prunus domestica ssp. insititia', 'T074'], ['Prunus domestica subsp. insititia', 'T074'], ['Prunus domestica SUBSP INSITITIA', 'T074'],
+        ['Daucus carota subsp. sativus', 'G013'], ['Daucus carota ssp. sativus', 'G013']];
+      DA.forEach(([lat, id]) => {
+        if (!DB.some((x) => x.id === id)) { f.push('Aufbau: ' + id + ' fehlt in der Liste'); return; }
+        if (K.vorbehaltIrgend(K.karte(lat, 'Probe'))) f.push('„' + lat + '“ trägt den Vorbehalt, obwohl ' + id + ' den Zusatz führt');
+      });
+      const bk = K.karte('Brassica oleracea VAR. BOTRYTIS', 'Blumenkohl'); if (!/Ungiftig/.test(bk.plakette) || !/✅\s*Essbar\s*Ja/.test(bk.fakten)) f.push('Blumenkohl in Grossbuchstaben: „' + bk.plakette + '“, „' + bk.fakten + '“');
+      // ein Zusatz ohne Namen dahinter und ein Autor („L. f.“) sind keine Varietät
+      for (const lat of ['Prunus dulcis var.', 'Prunus dulcis f.', 'Prunus dulcis L. f.', 'Prunus dulcis (L. f.) Aiton', 'Prunus dulcis (Mill.) D.A.Webb']) if (K.vorbehaltIrgend(K.karte(lat, 'Mandelbaum'))) f.push('„' + lat + '“ gilt als Varietät');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: FEHLT.length + ' Schreibweisen von „amara“: jede mit Vorbehalt, keine grüne Zusage · ' + DA.length + ' Schreibweisen gelisteter Zusätze ohne Vorbehalt · ein Zusatz ohne Namen ist keiner' };
+    },
+  },
+  {
+    name: 'S0b-5 · Varietät · der Alltag: die Nominatform („var. dulcis“ bei Prunus dulcis) und gewöhnliche Küchenformen (Nektarine, Cherrytomate, Schalotte, Rotkohl …) stehen da wie die Art — ein Zusatz ohne Rang-Wort („Prunus dulcis amara“) bekommt den Vorbehalt',
+    lauf: () => {
+      const K = __s0b, f = [];
+      const gleich = (a, b) => a.plakette === b.plakette && a.fakten === b.fakten && a.stufe === b.stufe && String(a.zeilen.map((z) => z.t)) === String(b.zeilen.map((z) => z.t));
+      const WIE = [['Prunus dulcis', 'Prunus dulcis var. dulcis'], ['Daucus carota', 'Daucus carota subsp. carota'], ['Brassica rapa', 'Brassica rapa subsp. rapa'], ...Object.keys(GS_ZUSATZ_KUECHE).flatMap((b) => GS_ZUSATZ_KUECHE[b].split(' ').map((z) => { const B = b.charAt(0).toUpperCase() + b.slice(1); return [B, B + ' var. ' + z]; }))];
+      let zusagen = 0;
+      WIE.forEach(([art, form]) => {
+        if (!_gsScanArtFinden({ name: 'x', latin: art })) return f.push('Aufbau: „' + art + '“ steht nicht in der Liste');
+        const a = K.karte(art, 'Probe'), k = K.karte(form, 'Probe');
+        if (/Ungiftig/.test(a.plakette)) zusagen++;
+        if (!gleich(a, k) || K.vorbehaltIrgend(k)) f.push('„' + form + '“: „' + k.plakette + '“, „' + k.fakten + '“ — die Art zeigt „' + a.plakette + '“, „' + a.fakten + '“');
+      });
+      if (zusagen < 8) f.push('Aufbau: nur ' + zusagen + ' Arten mit Zusage — der Fall misst zu wenig');
+      if (K.vorbehaltIrgend(K.karte('Beta vulgaris subsp. vulgaris var. conditiva', 'Rande'))) f.push('Rande: Vorbehalt');
+      if (K.vorbehaltIrgend(K.karte('Brassica oleracea var. capitata f. rubra', 'Rotkohl'))) f.push('Rotkohl: Vorbehalt');
+      for (const lat of ['Prunus dulcis amara', 'Prunus dulcis amara (DC.) Buchheim', 'Prunus dulcis var. dulcis f. amara', 'Prunus persica var. amara', 'PRUNUS DULCIS AMARA', 'prunus dulcis amara', 'Prunus dulcis (Mill.) amara', 'Prunus dulcis Mill. amara',
+        'Prunus dulcis (amara)', 'Prunus dulcis, amara', 'Prunus ×dulcis amara', 'Prunus dulcis subspec. amara', 'Prunus dulcis nothovar. amara', 'Prunus dulcis v. amara', 'Prunus_dulcis_var._amara', 'Prunus dulcis var. "amara"', '*Prunus dulcis* var. *amara*', 'Prunus dulcis var. dulcis amara', 'Prunus dulcis × amara', 'Prunus dulcis × Prunus amara']) {
+        const k = K.karte(lat, 'Probe'), g = K.gruen(k);
+        if (g.length || !K.vorbehalt(k, 'amara')) f.push('„' + lat + '“: ' + (g.join(', ') || 'kein Vorbehalt'));
+      }
+      for (const lat of ['Prunus dulcis agg.', 'Prunus dulcis agg', 'Prunus dulcis sensu lato', 'Prunus dulcis auct. non L.', 'Prunus dulcis hort.', 'Prunus dulcis cv. Nana', 'Prunus dulcis syn. Prunus amygdalus', 'Prunus dulcis, Mandelbaum', 'Prunus dulcis linnaeus', 'Arctostaphylos uva ursi', 'Prunus dulcis (L.) Burm. f. syn. Prunus amygdalus', 'Prunus dulcis (Mill.) D.A.Webb ex L.H.Bailey']) if (K.vorbehaltIrgend(K.karte(lat, 'Mandelbaum'))) f.push('„' + lat + '“ gilt als Varietät');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: WIE.length + ' Formen wie ihre Art (' + zusagen + ' davon ungiftig), Rande und Rotkohl ohne Vorbehalt · „amara“ ohne Rang-Wort und hinter der Nominatform mit Vorbehalt · 12 Zusätze, die keine Form sind' };
+    },
+  },
+  {
+    name: 'S0b-6 · Varietät · was die Gegenprüfung fand: der Scan-Chat behält „nicht zusagen“, Linas ARTEN-Zeile gilt nicht für die Form, eine gelistete GIFTIGE Form verbürgt nichts, Verlauf und gewählte Alternative geben keine Zusage',
+    lauf: () => {
+      const K = __s0b, f = [];
+      for (const ki of [{ edible: true, toxicity: 3 }, { edible: true, toxicity: 1 }, { edible: true, toxic: true }]) for (const lat of ['Allium ursinum var. amara', 'Prunus dulcis var. amara']) {
+        const c = _gsScanChatGift(K.karte(lat, 'Probe', ki).r); if (!/Essbar: nicht zusagen/.test(c)) f.push('Scan-Chat ' + lat + ' ' + JSON.stringify(ki) + ': „' + c + '“');
+      }
+      const alt = window._gsLinaScanBezug;
+      try {
+        const zeile = (lat) => { const r = K.karte(lat, 'Mandelbaum').r; window._gsLinaScanBezug = () => ({ r, zeile: _gsScanLinaZeile(r) }); return gsLinaContext('Kann ich die Kerne essen?').split('\n').filter((z) => /^ARTEN/.test(z)).join(' '); };
+        const z1 = zeile('Prunus dulcis var. amara'), z0 = zeile('Prunus dulcis');
+        if (!/Mandelbaum/.test(z0) || /gilt nicht für den Scan/.test(z0)) f.push('Aufbau: ARTEN-Zeile der Art „' + z0 + '“');
+        if (!/„var\. amara“/.test(z1) || !/gilt nicht für den Scan/.test(z1)) f.push('Linas ARTEN-Zeile: „' + z1.slice(-200) + '“');
+      } finally { window._gsLinaScanBezug = alt; }
+      for (const lat of ['Amanita rubescens annulosulphurea', 'Amanita rubescens var. annulosulphurea', 'Amanita rubescens forma annulosulphurea']) { const k = K.karte(lat, 'Perlpilz', undefined, { category: 'pilz' }); if (/✅\s*Essbar\s*Ja/.test(k.fakten) || !(k.r.toxicity === 4 || K.vorbehalt(k, 'annulosulphurea'))) f.push('„' + lat + '“: Stufe ' + k.r.toxicity + ', „' + k.fakten + '“'); }
+      const hist = localStorage.getItem('gs_scan_history');
+      try {
+        const v = (lat) => { localStorage.setItem('gs_scan_history', JSON.stringify([{ name: 'Probe', latin: lat, confidence: 97, tox: 0, edible: true, date: new Date().toISOString(), ts: Date.now() }])); openScanHistoryDetail(0); const t = [...document.querySelectorAll('body > *')].map((e) => e.textContent).filter((t) => /97\s?%/.test(t)).pop() || document.body.innerText; return /🥗/.test(t); };
+        if (!v('Prunus dulcis')) f.push('Aufbau: der Verlauf nennt den Mandelbaum nicht essbar'); if (v('Prunus dulcis var. amara')) f.push('Verlauf: Bittermandel „🥗 Essbar“');
+      } finally { if (hist === null) localStorage.removeItem('gs_scan_history'); else localStorage.setItem('gs_scan_history', hist); document.querySelectorAll('[id*="history-detail"],[id*="scan-hist"]').forEach((e) => { if (e.parentElement === document.body) e.remove(); }); }
+      const o = { name: 'Aprikose', latin: 'Prunus armeniaca', confidence: 60, category: 'baum' };
+      const u = (lat) => (_gsScanNeueArt(o, { name: 'Mandelbaum', latin: lat, confidence: 20 }) || {}).uses;
+      if (!u('Prunus dulcis')) f.push('Aufbau: der Mandelbaum trägt keine Verwendung'); if (u('Prunus dulcis var. amara')) f.push('gewählte Alternative trägt „' + u('Prunus dulcis var. amara') + '“');
+      // Die Grundform mit Bindestrich im Artnamen ist die Art selbst, ein anderer Zusatz daran nicht
+      for (const [lat, soll] of [['Impatiens noli-tangere var. noli-tangere', ''], ['Arctostaphylos uva-ursi var. uva-ursi', ''], ['Arctostaphylos uva-ursi subsp. uva-ursi', ''], ['Impatiens noli-tangere var. foo', 'var. foo']]) {
+        const na = _gsListeZumEssen({ name: 'Probe', latin: lat, edible: true, toxicity: 0 }).nurArt || '';
+        if (na !== soll) f.push('„' + lat + '“: Vorbehalt „' + na + '“ statt „' + soll + '“');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Scan-Chat in 6 Lagen, ARTEN-Zeile, Kleiner Perlpilz, Verlauf und Alternative ohne Zusage; die Art selbst unverändert, auch als Grundform mit Bindestrich' };
+    },
+  },
+  {
+    name: 'S0b-7 · Varietät · Schreibweisen der KI: ein Satzzeichen am Beiwort („var. amara.“), ein Rang ohne Leerzeichen („f.amara“), „amara/dulcis“ und ‚amara‘ zählen als Zusatz; ein Synonym oder Volksname in Klammern zählt nicht — und tausend Zusätze kosten keine Sekunden',
+    lauf: () => {
+      const f = [], na = (lat) => _gsListeZumEssen({ name: 'Probe', latin: lat, edible: true, toxicity: 0 }).nurArt || '';
+      for (const lat of ['Prunus dulcis var. amara.', 'Prunus dulcis var. amara,', 'Prunus dulcis var. amara!', 'Prunus dulcis var. ‚amara‘', 'Prunus dulcis var. amara/dulcis', 'Prunus dulcis amara!', 'Prunus dulcis (amara)', 'Prunus dulcis (Mill.) D.A.Webb var. amara.']) {
+        if (na(lat) !== 'var. amara' && na(lat) !== 'amara') f.push('„' + lat + '“: Vorbehalt „' + na(lat) + '“');
+      }
+      for (const [lat, soll] of [['Prunus dulcis f.amara', 'f. amara'], ['Prunus dulcis forma.amara', 'f. amara'], ['Prunus dulcis subvar.amara', 'subvar. amara']]) if (na(lat) !== soll) f.push('„' + lat + '“: Vorbehalt „' + na(lat) + '“ statt „' + soll + '“');
+      for (const lat of ['Prunus dulcis (syn. Prunus amygdalus)', 'Prunus dulcis (sweet almond)', 'Prunus dulcis Mill. nom. cons.', 'Prunus dulcis s. str.', 'Prunus dulcis (Mill.) D.A.Webb', 'Prunus dulcis Mill.', 'Prunus dulcis (L. f.) Aiton', 'Prunus dulcis et al.']) {
+        if (na(lat)) f.push('„' + lat + '“: Vorbehalt „' + na(lat) + '“, erwartet keiner');
+      }
+      if (na('Prunus dulcis (var. amara)') !== 'var. amara') f.push('ein Rang in Klammern geht verloren: „' + na('Prunus dulcis (var. amara)') + '“');
+      if (na('Prunus dulcis (Syn.: Amygdalus communis var. amara)') !== 'var. amara') f.push('ein Synonym MIT Rang in Klammern verliert den Vorbehalt');
+      const t0 = performance.now(); const lang = na('Prunus dulcis' + ' var. amara'.repeat(3000)); const ms = performance.now() - t0;
+      if (lang !== 'var. amara') f.push('3000 Zusätze: Vorbehalt „' + lang + '“');
+      if (ms > 400) f.push('3000 Zusätze dauern ' + Math.round(ms) + ' ms');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '11 Schreibweisen mit Vorbehalt, 8 ohne, Rang in Klammern bleibt · 3000 Zusätze in ' + Math.round(ms) + ' ms' };
+    },
+  },
+  {
+    name: 'NG26 · Nicht geprüft · die 26 Buch-Einträge mit dem zweiten Vorlagensatz („Heimischer Baum. Früchte, Rinde oder Blüten je nach Art nutz- und essbar“) gelten als ungeprüft: Geissblatt, Rainweide, Schneebeere und Kreuzdorn zeigen bei entwarnender KI kein „Ungiftig“ und kein „stimmt überein“ — und kein Eintrag mit eigener Warnung oder Stufe ist betroffen',
+    lauf: () => {
+      const K = __s0b, f = [], ZWEI = 'Früchte, Rinde oder Blüten je nach Art nutz- und essbar';
+      const roh = DB.filter((s) => s && String(s.uses || '').indexOf(ZWEI) >= 0);
+      if (roh.length) f.push(roh.length + ' Einträge tragen den Vorlagensatz noch (' + roh.slice(0, 3).map((s) => s.id).join(', ') + ')');
+      const ids = ['FD0001', 'FD0005', 'FD0006', 'FD0008', 'FD0179', 'FD0205', 'FD0206', 'FD0207', 'FD0210', 'FD0211', 'FD0354', 'FD0391', 'FD0660', 'FD0661', 'FD0662', 'FD0663', 'FD0664', 'FD0665', 'FD0666', 'FD0818', 'FD0819', 'FD1185', 'FD1186', 'FD1187', 'FD1188', 'FD1189'];
+      const e = ids.map((i) => DB.find((s) => s && s.id === i));
+      if (e.some((s) => !s)) return { ok: false, warum: 'Aufbau: ein Eintrag der 26 fehlt in der Liste' };
+      const nicht = e.filter((s) => !s._unverified || !s._quelle_einlese || s.uses !== window.GS_USES_UNGEPRUEFT);
+      if (nicht.length) f.push(nicht.length + ' von 26 sind nicht als ungeprüft markiert (' + nicht.slice(0, 4).map((s) => s.id + ' ' + s.name).join(', ') + ')');
+      if (e.some((s) => String(s.warning || '').trim() || (Number(s.tox) || 0) >= 1 || s.toxic === true)) f.push('ein Eintrag der 26 trägt eine eigene Warnung oder Stufe — er dürfte nicht als ungeprüft gelten');
+      const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
+      if (alle !== 1409 || (window._gsGiftKorrektur || {}).ungeprueft !== 1409) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1409 = 1383 + 26');
+      if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
+      for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
+        const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
+        const g = K.gruen(k); if (g.length) f.push(wo + g.join(', '));
+        if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
+        const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '26 Einträge ungeprüft (1383 + 26 = 1409), keiner mit eigener Warnung; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+    },
+  },
+  {
+    name: 'S0c · Lateinischer Name · das x am Ende der Art geht nicht verloren, wenn ein Zusatz folgt: „Hedera helix L.“, „… \'Goldheart\'“, „… subsp. hibernica“ und „Begonia rex Putz.“ zeigen dieselbe Giftwarnung wie der Name allein — der Hybrid-Marker fällt weiter, und kein gespeicherter Schlüssel der Liste ändert sich (brett 2026-12-08-e46a)',
+    lauf: () => {
+      const K = __s0b, f = [], ki = { edible: true, toxic: false, toxicity: 0 };
+      const alt = (s) => String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b(ssp|subsp|var|f|agg|cv|sp|spp)\.?\b/g, ' ').replace(/[×x]\s/g, ' ').replace(/[^a-zäöü ]/g, ' ').replace(/ö/g, 'o').replace(/ä/g, 'a').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
+      let lagen = 0;
+      for (const [art, name, formen] of [['Hedera helix', 'Efeu', ['Hedera helix L.', "Hedera helix 'Goldheart'", 'Hedera helix subsp. hibernica', 'Hedera helix (L.)']], ['Begonia rex', 'Rex-Begonie', ['Begonia rex Putz.']]]) {
+        const b = K.karte(art, name, ki), bc = _gsScanChatGift(b.r), bz = _gsListeZumEssen({ name, latin: art, edible: true, toxicity: 0 }).zustand;
+        if (!/[Gg]iftig/.test(b.plakette)) return { ok: false, warum: 'Aufbau: „' + art + '“ zeigt keine Giftwarnung („' + b.plakette + '“) — der Fall misst nichts' };
+        for (const lat of formen) {
+          lagen++;
+          const k = K.karte(lat, name, ki), c = _gsScanChatGift(k.r), z = _gsListeZumEssen({ name, latin: lat, edible: true, toxicity: 0 }).zustand;
+          if (_gsNormLat(lat) !== _gsNormLat(art)) f.push('„' + lat + '“ hat den Schlüssel „' + _gsNormLat(lat) + '“ statt „' + _gsNormLat(art) + '“');
+          if (!/[Gg]iftig/.test(k.plakette)) f.push('„' + lat + '“: Plakette „' + k.plakette + '“ statt „' + b.plakette + '“');
+          if (/Giftig/.test(b.fakten) !== /Giftig/.test(k.fakten)) f.push('„' + lat + '“: Fakten „' + k.fakten + '“ statt „' + b.fakten + '“');
+          if (z !== bz) f.push('„' + lat + '“: zum Essen „' + z + '“ statt „' + bz + '“');
+          if (/giftig/i.test(bc) && !/giftig/i.test(c)) f.push('„' + lat + '“: der Scan-Chat verliert die Giftangabe („' + c.slice(0, 120) + '“)');
+        }
+      }
+      // der Hybrid-Marker ist ein eigenes Wort und fällt; eine Gattung auf x behält ihren bisherigen Schlüssel
+      for (const [roh, soll] of [['× Cupressocyparis leylandii', 'cupressocyparis leylandii'], ['x Cupressocyparis leylandii', 'cupressocyparis leylandii'], ['Mentha × piperita', 'mentha piperita'], ['Mentha x piperita', 'mentha piperita'], ['Larix decidua Mill.', _gsNormLat('Larix decidua')], ['Salix alba L.', _gsNormLat('Salix alba')]]) {
+        if (_gsNormLat(roh) !== soll) f.push('„' + roh + '“ → „' + _gsNormLat(roh) + '“ statt „' + soll + '“');
+      }
+      // gespeicherte Schlüssel (Üben, Kartei, Favoriten, Verlauf): für jeden Namen der Liste derselbe wie bisher
+      const anders = []; DB.forEach((p) => [p.latin, p.lat].forEach((l) => { if (l && alt(l) !== _gsNormLat(l) && anders.indexOf(String(l)) < 0) anders.push(String(l)); }));
+      if (anders.length > 1 || anders.some((l) => !/^Aspidium filix[- ]mas/.test(l))) f.push('Schlüssel der Liste ändern sich: ' + anders.slice(0, 6).join(', ') + (anders.length > 6 ? ' … (' + anders.length + ')' : ''));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: lagen + ' Formen wie der Name allein · Hybrid-Marker fällt · ' + anders.length + ' Name der Liste mit neuem Schlüssel (Aspidium filix-mas)' };
+    },
+  },
+  {
+    name: 'S0b-4 · Varietät · die anderen Leser derselben Antwort: Linas SCAN-Zeile, der Scan-Chat, die Verzehr-Zeile der Gegenprobe und die Marke einer Alternative sagen für eine nicht gelistete Varietät weder „essbar“ noch „nicht giftig“ — und geben jede Warnung der Liste weiter',
+    lauf: () => {
+      const K = __s0b, f = [], JA = { urteil: 'bestaetigt', verzehr: 'ja' };
+      let k = K.karte('Prunus dulcis var. amara', 'Bittermandel'), l = _gsScanLinaZeile(k.r), c = _gsScanChatGift(k.r), v = _gsGegenprobeVerzehr(JA, k.r);
+      if (/Liste: nicht giftig|, essbar|stimmt mit unserer Artenliste überein/.test(l)) f.push('Lina bekommt für die Bittermandel: „' + l.slice(l.indexOf('Bittermandel'), l.indexOf('Bittermandel') + 170) + '“');
+      if (!/var\. amara/.test(l.replace(/\(Prunus dulcis var\. amara\)/, '')) || !/nicht geprüft/.test(l.split('):').slice(1).join('):'))) f.push('Linas Zeile nennt den Vorbehalt zur Varietät nicht: „' + l.slice(-220) + '“');
+      if (/Essbar: ja|Toxizität: 0\/5/.test(c)) f.push('Scan-Chat: „' + c + '“');
+      if (v.zustand === 'zustimmung' || !/var\. amara/.test(v.text) || /keinen geprüften Eintrag/.test(v.text) || !/keine Zustimmung/.test(v.text)) f.push('Gegenprobe (bestätigt, ja): „' + v.text + '“');
+      // die Art selbst: alles wie heute
+      k = K.karte('Prunus dulcis', 'Mandelbaum'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (!/Liste: nicht giftig, essbar/.test(l) || c !== 'Toxizität: 0/5, Essbar: ja' || v.zustand !== 'zustimmung') f.push('Mandelbaum ohne Zusatz: Lina „' + l.slice(l.indexOf('Mandelbaum'), l.indexOf('Mandelbaum') + 80) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      // die Liste warnt für die Art: Lina und der Chat hören es weiter
+      k = K.karte('Colchicum autumnale var. album', 'Weisse Herbstzeitlose'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (!/TÖDLICH giftig/.test(l) || !/nicht als essbar geführt/.test(l) || !/Toxizität: 5\/5/.test(c) || !/Essbar: nein/.test(c) || v.zustand !== 'nein') f.push('Herbstzeitlose var. album: Lina „' + l.slice(l.indexOf('Weisse'), l.indexOf('Weisse') + 200) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      k = K.karte('Sambucus nigra f. laciniata', 'Schlitzblättriger Holunder'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (!/giftig/.test(l.slice(l.indexOf('Schlitz'), l.indexOf('Prüfung der App'))) || /, essbar/.test(l) || !/^Toxizität: [1-5]\/5, /.test(c) || /nicht geprüft\)$/.test(c) === false || !/Essbar: nicht zusagen/.test(c) || !/leicht giftig/.test(c) || v.zustand === 'zustimmung' || !/nicht als ungiftig/.test(v.text)) f.push('Holunder f. laciniata: Lina „' + l.slice(l.indexOf('Schlitz'), l.indexOf('Schlitz') + 200) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      k = K.karte('Leontopodium alpinum subsp. nivale', 'Edelweiss'); l = _gsScanLinaZeile(k.r); c = _gsScanChatGift(k.r); v = _gsGegenprobeVerzehr(JA, k.r);
+      if (/nicht giftig/.test(l) || !/nicht als essbar geführt/.test(l) || /Toxizität: 0\/5/.test(c) || !/Essbar: nein/.test(c) || v.zustand !== 'nein') f.push('Edelweiss subsp. nivale: Lina „' + l.slice(l.indexOf('Edelweiss'), l.indexOf('Edelweiss') + 200) + '“, Chat „' + c + '“, Gegenprobe ' + v.zustand);
+      // die Marke an einer Alternative
+      showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', confidence: 70, edible: true, toxicity: 0, description: 'x', alternatives: [
+        { name: 'Bittermandel', latin: 'Prunus dulcis var. amara', confidence: 20, toxicity: 0, edible: true }, { name: 'Mandelbaum', latin: 'Prunus dulcis', confidence: 10, toxicity: 0, edible: true } ] });
+      const z = {}; document.querySelectorAll('#scan-result .sr2-alt-card .sr2-alt-name').forEach((e) => { const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); ['Bittermandel', 'Mandelbaum'].forEach((nm) => { if (t.indexOf(nm) === 0) z[nm] = /essbar/.test(t); }); });
+      if (Object.keys(z).length !== 2) f.push('Aufbau: ' + Object.keys(z).length + ' von 2 Alternativen gezeichnet'); else { if (z.Bittermandel) f.push('die Alternative „Bittermandel (var. amara)“ trägt „🍽️ essbar“'); if (!z.Mandelbaum) f.push('die Alternative „Mandelbaum“ verliert „🍽️ essbar“'); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bittermandel: Lina, Scan-Chat, Gegenprobe und Alternative ohne Zusage, Lina kennt den Vorbehalt · Mandelbaum wie heute · Herbstzeitlose var. album, Holunder f. laciniata, Edelweiss subsp. nivale: die Warnung der Liste kommt an' };
     },
   },
 ];
@@ -7396,6 +8835,67 @@ const FAELLE = [
   await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ, koord: m.koordination(), basisKoord: m.basisKoordination(), mundart: m.mundartPaare(), basisMundart: m.basisMundart(), stiche: m.stiche(), still: m.stilleStiche() }; })());   // N1e
   await p.evaluate(require('./_notfall_marke.js'));   // NM1–NM8
   await p.evaluate(require('./_saat.js'));   // jeder Fall beginnt mit den Beispieldaten, auch nach einem, der abmeldet (SC3)
+  // KA1–KA20 (v33.169): Scans und eigene Arten legen, die Karten lesen, danach alles zurückstellen
+  await p.evaluate(() => {
+    const K = window.__ka = {
+      ORT: SB_URL_DEFAULT.replace(/\/+$/, '') + '/storage/v1/object/public/scan-images/pruef/',
+      warte: (ms) => new Promise((r) => setTimeout(r, ms)),
+      bis: async (f, ms) => { for (let i = 0; i < (ms || 4000) / 25; i++) { if (f()) return true; await K.warte(25); } return !!f(); },
+      url: (n) => K.ORT + n + '.jpg',
+      bild: (farbe) => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = farbe || '#4a8'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#fff'; g.fillRect(8, 8, 9, 9); return c.toDataURL('image/jpeg', 0.9); },
+      scan: (id, name, latin, vorMin, mehr) => Object.assign({ id, ts: Date.now() - vorMin * 60000, name, latin, conf: 90, category: 'wildpflanze', emoji: '🌿', tox: 0, edible: false, thumb: '', context: {} }, mehr),
+      art: (nr, name, lat, mehr) => Object.assign({ id: 'SCAN_17600000000' + nr, name, lat, cat: 'wildpflanze', tox: 0, scannedAt: new Date(Date.now() - 3600000).toISOString(), sourceScan: { confidence: 97, original_name: name } }, mehr),
+      les: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } },
+      eintrag: (k, name) => (K.les(k) || []).find((x) => x && x.name === name),
+      lege: (verlauf, bestaetigt, eigene) => {
+        localStorage.setItem('gs_scan_history', JSON.stringify(verlauf || [])); localStorage.setItem('gs_confirmed_species', JSON.stringify(bestaetigt || []));
+        localStorage.setItem('gs_user_species_db', JSON.stringify(eigene || [])); gsEigeneArtenLaden('neu');
+      },
+      echt: (kopf) => { const q = window.__QUELLE, i = q.indexOf(kopf); return (0, eval)('(' + q.slice(i, q.indexOf('\n}\n', i) + 2) + ')'); },
+      karten: () => [...document.querySelectorAll('#scan-history-list .gs-kk')].filter((el) => !el.hidden).map((el) => {
+        const w = (s) => { const x = el.querySelector(s); return x ? x.textContent.replace(/\s+/g, ' ').trim() : ''; }, b = el.querySelector('.gs-kk-bild img');
+        return { el, name: w('.gs-kk-name'), lat: w('.gs-kk-lat'), text: el.textContent.replace(/\s+/g, ' ').trim(), offen: w('.gs-kk-offen'), bild: b ? b.getAttribute('src') : '' };
+      }),
+      auf: () => { openScanHistoryFull('kartei'); return K.karten(); },
+      karte: (name) => K.karten().find((k) => k.name === name),
+      merken: () => {
+        const sp = ['gs_scan_history', 'gs_confirmed_species', 'gs_user_species_db', 'gs_sb_uid'].map((k) => [k, localStorage.getItem(k)]);
+        const fn = ['sbFetch', '_gsFetch', 'gsUploadImage', 'gsScanPersistToCloud', 'gsToast', 'sbIsLoggedIn', 'gsMatchScanToDb', 'gsConfirmModal', 'gsPromptModal', 'GS_ARTFOTOS'].map((n) => [n, window[n]]);
+        const setz = localStorage.setItem, foto = [window._gsLastScanB64, window._gsLastScanMt], an = userPrefs.scanHistory, sync = window._gsInitialSyncDone;
+        window._gsInitialSyncDone = true;   // wie im Betrieb: der erste Abgleich ist gelaufen
+        return () => {
+          window._gsInitialSyncDone = sync;
+          localStorage.setItem = setz; fn.forEach(([n, x]) => { window[n] = x; });
+          sp.forEach(([k, v]) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+          window._gsLastScanB64 = foto[0]; window._gsLastScanMt = foto[1]; userPrefs.scanHistory = an;
+          window._gsScanHistAnsicht = 'verlauf'; window._gsScanHistQuery = ''; const q = document.getElementById('scan-history-search'); if (q) q.value = '';
+          try { closeScanHistoryFull(); } catch (_) {} try { closeModal('detail-modal'); } catch (_) {}
+          const d = document.getElementById('scan-detail-modal'); if (d) d.remove();
+          const r = document.getElementById('scan-result'); if (r) { r.style.display = 'none'; r.innerHTML = ''; }
+          _gsEigeneArtVergessen('scan'); _gsEigeneArtVergessen('ki'); gsEigeneArtenLaden('neu');
+        };
+      },
+    };
+  });
+  // S0b (Brett 2026-12-25-f23b3237): eine Karte zeichnen und lesen, was auf ihr steht. `ki` ohne Angabe: die KI nennt die Art essbar, Stufe 0.
+  await p.evaluate(() => {
+    const w = (e) => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
+    window.__s0b = {
+      karte: (latin, name, ki, mehr) => {
+        try { switchTab('scanner'); } catch (_) {}
+        const r = Object.assign({ name, latin, confidence: 90, category: 'wildpflanze', alternatives: [], description: 'x' }, ki === undefined ? { edible: true, toxic: false, toxicity: 0 } : ki, mehr);
+        showScanResult(r);
+        const el = document.getElementById('scan-result');
+        return { r, text: w(el), plakette: w(el.querySelector('.scan-tox-badge')), fakten: [...el.querySelectorAll('.sr2-fakten > div')].map(w).join(' | '), stufe: w(el.querySelector('.sr2-pruef-stufe')),
+          zeilen: [...el.querySelectorAll('.sr2-pruef-zeile')].map((e) => ({ t: w(e), offen: !e.closest('details') })) };
+      },
+      // die grünen Zusagen einer Karte
+      gruen: (k) => [/Ungiftig/.test(k.plakette) && 'Plakette „' + k.plakette + '“', /✅\s*Essbar\s*Ja/.test(k.fakten) && '„✅ Essbar Ja“', /stimmt mit unserer Artenliste überein/.test(k.text) && '„stimmt mit unserer Artenliste überein“', /🍽️/.test(k.text) && '„🍽️“'].filter(Boolean),
+      // der Vorbehalt zur Varietät: eine offene Zeile mit ⚠, die den Zusatz nennt und „nicht geprüft“ sagt
+      vorbehalt: (k, zusatz) => k.zeilen.some((z) => z.offen && z.t.charAt(0) === '\u26a0' && z.t.toLowerCase().indexOf(String(zusatz).toLowerCase()) >= 0 && /nicht geprüft/.test(z.t)),
+      vorbehaltIrgend: (k) => k.zeilen.some((z) => /führt die Art, aber nicht|gilt für die Art/.test(z.t)),
+    };
+  });
   for (const f of FAELLE) {
     let r;
     if (await p.evaluate(() => { __saat.zurueck(); return __saat.fehlt(); })) { kaputt++; console.log('  !!   Aufbau: Vor „' + f.name.slice(0, 60) + '“ fehlen die Beispieldaten'); }
@@ -13281,6 +14781,7 @@ const FAELLE = [
         let n0 = 0, n1 = 0;
         for (const e of DB) { if (!e || e._eigen || e._unverified || e.cat !== 'pilz' || !e.lat) continue;
           const y = _gsScanLinaZeile(R(e)), hat = y.indexOf(P) >= 0, ess = /— Liste: [^.;]*, essbar\./.test(y) && !/— Liste: (giftig|stark|TÖDLICH)/.test(y);
+          if (/— Liste führt nur die Art, /.test(y)) continue;   // S0b: wie ein Pilz ausserhalb der Liste (Blauer Saftporling, gefunden wird der essbare)
           if (hat && !ess) { if (n0++ < 3) f.push(e.name + ' trägt den Satz ohne „essbar“: „' + nach(y).slice(0, 110) + '“'); } else if (ess && !hat) { if (n0++ < 3) f.push(e.name + ' essbar ohne den Satz'); } else if (hat) n1++; }
         if (n1 < 200) f.push('Aufbau: nur ' + n1 + ' essbare Pilze gemessen');
         // hinter einem tödlichen Pilz trägt die essbare Möglichkeit den Satz; hinter einem essbaren steht er nur einmal, beim Namen

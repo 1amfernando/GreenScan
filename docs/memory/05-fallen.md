@@ -699,3 +699,78 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **24.12.2026 (v33.166)** Nach „Zweites Foto“ ging das alte Foto drei Minuten lang mit dem naechsten mit, auch nach einem Umweg ueber die Startseite und bei einer ganz anderen
   Pflanze. Gesagt hat das nur ein Hinweis von dreieinhalb Sekunden. Regel: Ein Zustand, der die NAECHSTE Handlung veraendert, steht auf dem Bildschirm, solange er gilt, und
   Anzeige und Wirkung lesen dieselbe Rechnung. Und wer eine Liste leert, zeichnet ihre Anzeige neu (die Vorschaubilder standen nach dem Abmelden noch da).
+- **25.12.2026 (v33.169)** „Was ist das?“ bei Lina tat nichts, wenn noch ein Scan-Ergebnis offen lag: `switchTab` auf den Tab, der schon offen ist, kehrte um, bevor die Kamera startete.
+  Regel: ein Knopf, der woanders hinfuehrt, wird aus JEDEM Zustand des Ziels gemessen, auch aus dem, in dem man schon dort ist.
+- **25.12.2026 (v33.169)** Die Karten „Offline“ und „Tageslimit“ hatten keinen Knopf zur Kamera und blieben bis zum Neuladen stehen, auch nach einem Tabwechsel; „Zurueck“ auf „KI nicht erreichbar“
+  fuehrte auf einen schwarzen Sucher. Regel: jede Karte, die ein Fenster fuellt, hat einen Weg hinaus, und der wird angetippt, nicht nur gezeigt.
+- **25.12.2026 (v33.169)** „Kamera wird gestartet…“ stand 1,4 s ueber dem laufenden Bild: Nach `await v.play()` sind `loadeddata` und `playing` meist schon vorbei, und erst die Frist raeumte
+  auf. Regel: wer auf ein Ereignis wartet, fragt zuerst, ob es schon war.
+- **25.12.2026 (v33.169)** Die Ergebniskarte blendete jeden Abschnitt einzeln ab Deckkraft 0 ein, der achte nach 0,3 s: 100 ms leere Flaeche zwischen Analyse und Ergebnis. Regel: der Inhalt
+  schiebt sich ein, er wird nie aus dem Unsichtbaren geholt; und dasselbe Foto steht vor und nach dem Wechsel an derselben Stelle.
+- **25.12.2026 (v33.169)** Ein 12-Megapixel-Foto ging verkleinert an die KI, die Blattadern waren weg, und das verwackelte Bild fiel niemandem auf: verkleinert sieht es fast gleich aus wie ein
+  scharfes. Regel: Schaerfe misst man in voller Aufloesung; und wer verkleinert schickt, schickt die Mitte in voller Schaerfe mit, als Ausschnitt BENANNT, sonst zaehlt sie als zweites Foto.
+- **25.12.2026 (v33.169)** Rot hiess bei den Moeglichkeiten „wenig wahrscheinlich“ und in derselben Karte „giftig“. Regel: eine Farbe, die warnt, bedeutet auf demselben Bildschirm nichts anderes.
+- **24.12.2026 (v33.169)** Linas Gespraech bekam auf 320×568 131 px (23 % des Bildschirms): Raender am Kasten UND im Inhalt, ein Kopf in fuenf Zeilen, und ein `position:absolute`-✕, dem
+  der Kopf keinen Platz liess (ab 360 px lag es auf „＋ Neu“). Regel: ein Fenster, in dem man LIEST, wird am Anteil seines Inhalts gemessen, auf dem kleinsten Bildschirm zuerst; und wer
+  ein absolut gesetztes Element im Rahmen hat, reserviert seinen Platz im Kopf.
+- **25.12.2026 (v33.169)** Ein hochgeladenes Scan-Foto fand seinen Verlaufseintrag nur, wenn der der neueste war, gleich hiess und keine Minute alt war. Bei langsamem Netz oder nach einer Umbenennung
+  lag das Foto oben, und niemand fand es wieder. Regel: was zwei Enden verbindet, traegt eine Kennung (`scan_id`), keine Aehnlichkeit.
+- **25.12.2026 (v33.169)** Lehnte der Server die Zeile eines Scans ab, ging sie spaeter mit dem Foto des NEUESTEN Scans hinaus: Der Schreiber griff auf eine globale Variable zurueck. Regel: was in eine
+  Warteschlange geht, nimmt alles mit, was es spaeter braucht; ein Rueckfall auf „das letzte“ ist eine Verwechslung, die auf ihr Datum wartet.
+- **25.12.2026 (v33.169)** Der Verlauf hielt 24 Bilder und warf das aelteste weg, auch wenn es nur auf diesem Geraet lag, waehrend gesicherte blieben. Regel: gekuerzt wird zuerst, was es anderswo noch gibt;
+  geht doch die einzige Kopie, sagt es die Anzeige.
+- **25.12.2026 (v33.169)** Wikipedia leitet kleine Arten auf den Artikel der Gattung oder einer anderen Art um, und dessen Bild stand als Bild der Art da. Regel: ein Bild gilt nur, wenn der Titel der Antwort
+  das Binomen ist, nur die Gattung gewechselt hat oder der erste Satz das Binomen vor seinem Verb nennt (`_gsWikiBildPasst`; ein Sammelartikel wie „Mushroom poisoning“ nennt die Art erst spaeter); sonst lieber keines.
+- **25.12.2026 (v33.169)** Neben dem eigenen Foto liest sich „Ungiftig“ als Aussage ueber DIESEN Fund, auch wenn es die Liste ueber die Art sagt. Regel: was neben dem Foto der Person steht, warnt, nennt einen Vorbehalt oder schweigt.
+- **25.12.2026 (v33.169)** Der erste Entwurf der Infokarte begann mit dem grossen Bild; jede Warnung waere um dessen Hoehe nach unten gerutscht. Regel: der Schmuck steht unter der Warnung, und „schoener“ wird an der
+  Tiefe jeder Warnung gegen den alten Stand gemessen, bevor es jemand schoen findet.
+- **25.12.2026 (v33.169)** Fuer „Aehnliche Arten“ genuegte dieselbe Kategorie: zur Birke stand die Walderdbeere, 44 % der Vorschlaege waren nicht verwandt (jeder fuenfte Eintrag gemessen). Regel: was „aehnlich“
+  heisst, wird aus der Verwandtschaft gerechnet (Gattung, dann Familie), und wo die Liste keine Verwandten kennt, steht nichts.
+- **25.12.2026 (v33.170)** „Folge dem Zucker“ daempfte alles andere, und man sah trotzdem keinen Zucker. Der Fall dazu war gruen: Er verglich zwei Bilder, deren Teilchen verschieden alt waren, und mass die
+  Bewegung. Regel: die Wirkung eines Schalters misst man an zwei GLEICH alten Bildern, und jeden Schalter auch gegen seine Nachbarn.
+- **25.12.2026 (v33.170)** Eine Datei kam wegen eines Funklochs nicht an und galt fuer den Rest der Sitzung als „gibt es nicht“. Regel: ein Netzfehler ist nie eine Eigenschaft der Sache; gemerkt wird nur, was ankam.
+- **25.12.2026 (v33.170)** „Zurueck“ im 3D-Fenster schloss die ganze App: Fuer die Stufen im Fenster gab es keinen Eintrag im Verlauf, und Chrome ueberspringt Eintraege ohne Antippen. `history.back()` im Pruefstand
+  verzeiht das. Regel: gezaehlt wird die Zahl der Eintraege (`history.state.gsBack`), nicht nur, wohin ein `back()` fuehrt.
+- **25.12.2026 (v33.170)** Der Text sagte „Buche und Birke bilden kein eigentliches Kernholz“, und das Modell daneben zeigte einen dunklen Kern. 641 Aussagen waren belegt, das Bild hatte niemand gegen die Quelle gehalten.
+  Regel: was ein Modell, eine Zeichnung oder ein Symbol zeigt, ist auch eine Aussage; belegt wie ein Satz und am BILD gemessen.
+- **25.12.2026 (v33.170)** Die naechste 3D-Ansicht wurde im Voraus gebaut, und beim Hineingehen stand das Bild trotzdem still: Gebaut war sie, aber Programme und Texturen lagen nicht auf der Grafik, und uebersetzt war fuer die
+  falsche Zahl Lichter. Regel: „vorbereitet“ misst man am ersten echten Bild (kommt noch etwas dazu?), nicht am Aufruf der Vorbereitung.
+- **25.12.2026 (v33.170)** Ein neues Vollbild lag auf Ebene 99990, und jede Meldung der App ging DAHINTER auf, auch eine Warnung. Alle Faelle waren gruen: Sie fragten, ob die Meldung da ist. Regel: „sichtbar“ misst `elementFromPoint` an ihrer
+  Stelle; ein Vollbild liegt unter 9000, und was am Rand stehen bleibt (Verbindung, Update, Zahlung), darf nicht auf dem einzigen Weg hinaus liegen.
+- **25.12.2026 (v33.170)** Der Qualitaetsregler machte das Bild auf Telefonen im Stromsparmodus unscharf: Er sah 30 Bilder je Sekunde und hielt das fuer Ueberlastung; in Wahrheit deckelt das Geraet die Rate selbst. Regel: wer auf eine
+  Folge regelt (Bildrate, Antwortzeit), misst zuerst, ob er selbst die Ursache ist, hier die Kosten EINES Bildes. Sonst dreht er an einem Knopf, der nichts bewirkt, bis zum Anschlag.
+- **25.12.2026 (v33.170)** Ein Ordner unter `/assets/` ist nach der Auslieferung ein Jahr lang unveraenderlich. Regel: die gegnerische Pruefung gehoert VOR die erste Auslieferung einer Version, nicht danach; hier fand sie zehn
+  Stellen; neun sind behoben und werden gemessen, die zehnte (Zurueck-Geste vom Bildschirmrand auf dem iPhone) laesst sich nicht abstellen.
+- **25.12.2026 (v33.170)** Der Satz zur Pilzkontrolle fehlte auf Telefonen von 601 bis rund 680 px Hoehe: Er stand in einem Kasten mit fester Hoehe, der innen rollt, und das sieht niemand. Der Fall dazu hiess „kein Text
+  abgeschnitten“ und mass nur die BREITE, ein zweiter mass nur EINEN Schirm. Regel: wer „nichts ist abgeschnitten“ behauptet, misst Breite und Hoehe (`scrollHeight` gegen `clientHeight`) auf den Hoehen, die Browser mit
+  eingeblendeter Leiste haben (600 bis 700 px), und was unbedingt dastehen muss, wohnt ausserhalb des rollenden Kastens.
+- **25.12.2026 (v33.170)** Acht Faelle waren in der CI rot und hier gruen: Sie warteten feste Zeiten, und der langsamere Rechner zeigte in 400 ms kein einziges Bild. Regel: ein Fall wartet auf eine Bedingung oder auf die
+  Uhr dessen, was er misst; haengt das Ergebnis selbst an der Geschwindigkeit, ist die Uhr gestellt (`gestellt` in `scripts/atelier/kern_faelle.js`). Vor dem Push einmal unter Last fahren (`taskset -c 0,1`, daneben ein rechnender Prozess).
+- **25.12.2026 (v33.170)** Dieselben roten Faelle zeigten drei echte Schwaechen: Ohne Grafikchip lief das Atelier in Zeitlupe (die Uhr war auf 0,05 s je Bild gedeckelt), fand seine Stufe erst nach zwanzig Sekunden, und eine
+  Meldung der App musste warten, bis ein Bild fertig war. Regel: „in der CI nur langsam“ ist ein Telefon, das jemand hat. Zuerst den Code fragen, dann den Fall.
+- **25.12.2026 (v33.170)** `setOffline(true)` trennt in der Playwright-Fassung der CI (1.56) den Service Worker nicht: Er holte die Datei vom Pruefserver, und die „nie geladene“ Ansicht ging auf. Regel: „ohne Empfang“ stellt man
+  her, indem der Server weg ist (`srv.s.close()`), nicht mit einem Schalter.
+- **25.12.2026 (v33.170)** Ein Fall rief drei Meldungen und mass dreimal die erste: Die App zeigt sie nacheinander in EINEM Kasten. Regel: wer auf ein gemeinsames Element wartet, wartet auf SEINEN Inhalt, nicht auf das Element.
+- **25.12.2026 (v33.170)** Eine Bremse, die ihre eigene Messung bremst, loest sich nie: Zwischen zwei teuren Bildern machte das Atelier Pause, und weil danach jedes Bild spaet kam, hielt es das Telefon weiter fuer langsam, bis zu
+  einer Minute. Gefunden von einer Gegenlese vor dem Push. Regel: wer drosselt, misst die Ursache (was kostet EIN Bild?), nie den Abstand, den die Drossel selbst macht. Und eine Frist laeuft nach der echten Uhr, nicht nach einer, die er bremst.
+- **25.12.2026 (v33.170)** Der Hinweis stand auf elf Bildschirmen ganz da, und mit grosser Schrift blieben daneben fuer den Text 0 px. Regel: grosse Schrift ist eine eigene Bildschirmgroesse; gemessen wird sie mit (AT68: Faktor 1,15 bis
+  2 auf kleinen Schirmen), und gefragt wird nicht nur „steht A ganz da?“, sondern auch „was hat A dafuer verdraengt?“.
+- **25.12.2026 (v33.170)** Nach jedem Drehen ignorierte das Atelier 350 ms lang jeden Tipp auf einen Punkt; gemeint war nur der Klick am Ende desselben Zugs. Rot wurde der Fall erst im schnellsten Lauf. Regel: eine Sperre gilt dem
+  Vorgang (demselben Finger), nicht einer Zeitspanne; und ein Pruefstand wird auch einmal ohne Last gefahren, nicht nur mit.
+- **25.12.2026 (v33.170)** Im Atelier flackerte ein Fleck am Stamm, auch wenn alles stillstand: Der Schatter warf Bildpunkte mit `discard` weg und las DANACH Texturen. Wie grob gelesen wird, rechnet die Grafik aus den
+  Nachbarpunkten; ein weggeworfener rechnet nicht mehr mit, der Wert ist undefiniert. Regel: `discard` kommt nach der letzten Textur und der letzten Ableitung (`H.wirfWeg`); gemessen wird die Regel am Schattertext (AT71), nicht nur am Bild.
+- **25.12.2026 (v33.170)** Derselbe Fall war schon im ersten CI-Lauf rot, in denselben zwei Ansichten, und ich hielt es fuer den langsamen Rechner. Regel: ein roter Fall ist erst erklaert, wenn man ihn hier rot gesehen hat. Der
+  Browser der CI ist aelter (Chromium 141); Google liefert genau diese Version aus (`storage.googleapis.com/chrome-for-testing-public/<version>/linux64/`), `GS_PW=<Datei>` nennt eine, die `chromium.launch` damit umhuellt.
+- **25.12.2026 (v33.170)** Ein Fall hoffte, dass die Reise beginnt, BEVOR der erste Hinweis kommt; auf dem langsamen Rechner stand der schon ueber dem Bild. Regel: wer eine Reihenfolge braucht, stellt sie her (hier: warten, bis der
+  Hinweis dasteht, dann losfahren). Und die andere Reihenfolge ist auch eine, die jemand erlebt: Hier war sie ein Fehler der App.
+- **25.12.2026 (v33.170)** Ein Escape schloss die Rueckfrage UND das Fenster darunter: Beide Zuhoerer sahen denselben Druck. Regel: wer eine Taste verarbeitet, ruft `preventDefault()`, und wer nach ihm kommt, fragt `defaultPrevented`.
+- **25.12.2026 (v33.169)** Eine Zeile war hier 44 px hoch und in der CI 58: Der Browser dort zeichnet Schrift 1 bis 3 % breiter, und der Umbruch hing an 6 px. Nachstellen: Chromium mit `--font-render-hinting=full`.
+  Regel: ein Mass, das an wenigen Pixeln haengt, haengt am Geraet; die Anordnung aendern, nicht die Grenze, und den Fall mit breiterer Schrift messen.
+- **25.12.2026 (v33.169)** „Keine Warnzeile zugeklappt“ stimmte fuer die Liste, mit der verglichen wurde, und nicht fuer die Karte: Der Vorbehalt „eigenes Wissen, nicht geprueft“ stand in keiner Liste und war zugeklappt.
+  Regel: wer „nichts ist leiser“ beweist, vergleicht zuerst JEDE Zeile, die verschwindet oder zuklappt, und erst danach die, die er fuer Warnungen haelt.
+- **25.12.2026 (v33.172)** „Ungiftig“ stand bei der Bittermandel, weil die Liste die Art fuehrt und der Scan eine Varietaet nannte: Der Treffer auf den Artnamen galt als Treffer auf die Form.
+  Regel: eine Angabe der Liste gilt fuer den Eintrag, den sie fuehrt. Nennt der Scan einen Rang-Zusatz, den der Eintrag nicht traegt (`_gsScanNurArt`), bleibt jede Warnung der Art, und jede Zusage faellt weg.
+- **25.12.2026 (v33.172)** „Begonia rex Putz.“ wurde zum Schluessel `begonia re`: Das Muster fuer den Hybrid-Marker („x “) traf jedes x am Wortende. Die Giftwarnung der Liste fehlte.
+  Regel: ein Marker ist ein eigenes Wort (`(^|\s)x\s`). Und wer einen Schluessel repariert, rechnet ueber die ganze Liste nach, welche gespeicherten Schluessel sich aendern (hier: die Gattung behaelt ihre alte Form).
+- **25.12.2026 (v33.172)** 26 ungepruefte Buch-Eintraege (Geissblatt, Liguster, Schneebeere) galten als geprueft, weil die Erkennung an EINEM Vorlagensatz hing und sie einen zweiten trugen.
+  Regel: wer Platzhalter an einem Text erkennt, zaehlt danach, was sonst noch leer und ohne diesen Text ist.

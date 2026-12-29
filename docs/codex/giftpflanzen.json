@@ -1,0 +1,970 @@
+{
+  "arten": [
+    {
+      "lat": "Nicotiana rustica",
+      "name_de": "Bauerntabak",
+      "id": "FD1075",
+      "stufe_quelle": "harmful if eaten",
+      "teile": null,
+      "symptome": null,
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "Royal Horticultural Society · Potentially harmful garden plants",
+          "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+          "abgerufen": "2026-12-24",
+          "sagt": "Nicotiana (tobacco) - harmful if eaten; avoid skin contact"
+        },
+        {
+          "name": "Info Flora · Nicotiana rustica",
+          "url": "https://www.infoflora.ch/de/flora/nicotiana-rustica.html",
+          "abgerufen": "2026-12-24",
+          "sagt": "Nicotiana rustica L."
+        }
+      ],
+      "hinweis": "Warnung auf Gattungsebene. Kein artspezifischer Schweregrad."
+    },
+    {
+      "lat": "Nicotiana tabacum",
+      "name_de": "Virginischer Tabak",
+      "id": "FD1076",
+      "stufe_quelle": "sehr giftig",
+      "teile": "alle Teile",
+      "symptome": "Schwindel, Übelkeit, Erbrechen, Atemversagen möglich",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftigkeit : sehr giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile: Alle Pflanzenteile."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Leichte Nicotinvergiftungen äußern sich durch Schwindel, Übelkeit, Erbrechen, Durchfall, Schwitzen, Kopfschmerzen und ggf."
+        },
+        {
+          "name": "NC State Extension · Nicotiana tabacum",
+          "url": "https://plants.ces.ncsu.edu/plants/nicotiana-tabacum/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: High Poison Symptoms: HIGHLY TOXIC, MAY BE FATAL IF EATEN! Vomiting, diarrhea, slow pulse, dizziness, collapse, and respiratory failure may occur if eaten."
+        }
+      ]
+    },
+    {
+      "lat": "Nicotiana latissima",
+      "name_de": "Tabak",
+      "id": "FD1077",
+      "stufe_quelle": "sehr giftig",
+      "teile": "alle Teile bei N. tabacum",
+      "symptome": "wie N. tabacum, nur bei gesicherter Zuordnung",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GBIF Backbone Taxonomy",
+          "url": "https://api.gbif.org/v1/species/match?name=Nicotiana%20latissima",
+          "abgerufen": "2026-12-24",
+          "sagt": "\"scientificName\":\"Nicotiana latissima Mill.\",\"canonicalName\":\"Nicotiana"
+        },
+        {
+          "name": "GBIF Backbone Taxonomy",
+          "url": "https://api.gbif.org/v1/species/match?name=Nicotiana%20latissima",
+          "abgerufen": "2026-12-24",
+          "sagt": "\"species\":\"Nicotiana tabacum\""
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftigkeit : sehr giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tabak-virginischer",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile: Alle Pflanzenteile."
+        }
+      ],
+      "hinweis": "GBIF führt den Namen als Synonym von N. tabacum. Originaleintrag prüfen."
+    },
+    {
+      "lat": "Fritillaria meleagris",
+      "name_de": "Perlhuhn-Schachblume",
+      "id": "FD1379",
+      "stufe_quelle": null,
+      "teile": null,
+      "symptome": null,
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "Info Flora · Fritillaria meleagris",
+          "url": "https://www.infoflora.ch/de/flora/fritillaria-meleagris.html",
+          "abgerufen": "2026-12-24",
+          "sagt": "Fritillaria meleagris L. Perlhuhn-Schachblume"
+        }
+      ],
+      "hinweis": "FD1379 heisst irrtümlich Kaiserkrone. Hier nur Namensbeleg. Keine Giftbewertung aus FD1380 übertragen."
+    },
+    {
+      "lat": "Fritillaria imperialis",
+      "name_de": "Kaiserkrone",
+      "id": "FD1380",
+      "stufe_quelle": "Kategorie 2 (mittleres Vergiftungsrisiko)",
+      "teile": "Zwiebeln, Knollen",
+      "symptome": null,
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Fritillaria imperialis Imperialin, Impericin, Delavin, Ebeinon Zwiebeln, Knollen 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Fritillaria imperialis",
+          "url": "https://plants.ces.ncsu.edu/plants/fritillaria-imperialis/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Low Poison Symptoms: Fresh bulbs are poisonous"
+        }
+      ],
+      "hinweis": "BfR bezieht sich auf Kleinkinder, die NC-Skala auf einen anderen Kontext. Keine automatische Umstufung."
+    },
+    {
+      "lat": "Narcissus pseudonarcissus",
+      "name_de": "Gelbe Narzisse",
+      "id": "FD1397",
+      "stufe_quelle": "gering giftig bis giftig",
+      "teile": "alle Teile, besonders Zwiebeln, auch Blumenwasser",
+      "symptome": "Würgen, Erbrechen, Durchfall, Bauchschmerzen",
+      "verwechslung": "Küchenzwiebel",
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gelbe-narzisse",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftigkeit : gering giftig bis giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gelbe-narzisse",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile: Alle Pflanzenteile, insbesondere die Zwiebel; auch Blumenwasser ist giftig."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gelbe-narzisse",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Nach dem Verzehr Würgen, Erbrechen, Durchfälle, Bauchschmerzen, Schweißausbrüche. Auch Lähmungserscheinungen mit anschließendem"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gelbe-narzisse",
+          "abgerufen": "2026-12-24",
+          "sagt": "Verwechslung der Zwiebel mit einer Küchenzwiebel"
+        }
+      ]
+    },
+    {
+      "lat": "Arum maculatum",
+      "name_de": "Gefleckter Aronstab",
+      "id": "P165",
+      "stufe_quelle": "giftig bis sehr giftig",
+      "teile": "alle Teile einschliesslich Beeren",
+      "symptome": "Reizung, Erbrechen möglich",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftigkeit : giftig bis sehr giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile und Inhaltsstoffe: Alle Pflanzenteile einschließlich Beeren."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Treten meist innerhalb von 5-25 min auf. Bei Hautkontakt starke Reizerscheinungen möglich, Rötung, bis hin zur"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Übelkeit, Erbrechen, Durchfälle möglich."
+        }
+      ]
+    },
+    {
+      "lat": "Arum maculatum",
+      "name_de": "Gefleckter Aronstab",
+      "id": "W618",
+      "stufe_quelle": "giftig bis sehr giftig",
+      "teile": "alle Teile einschliesslich Beeren",
+      "symptome": "Reizung, Erbrechen möglich",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftigkeit : giftig bis sehr giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile und Inhaltsstoffe: Alle Pflanzenteile einschließlich Beeren."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Treten meist innerhalb von 5-25 min auf. Bei Hautkontakt starke Reizerscheinungen möglich, Rötung, bis hin zur"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter",
+          "abgerufen": "2026-12-24",
+          "sagt": "Übelkeit, Erbrechen, Durchfälle möglich."
+        }
+      ]
+    },
+    {
+      "lat": "Arum italicum",
+      "name_de": "Italienischer Aronstab",
+      "id": "W619",
+      "stufe_quelle": "Poison Severity: High",
+      "teile": "alle Teile",
+      "symptome": "Schwellung, Atemnot möglich",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "NC State Extension · Arum italicum",
+          "url": "https://plants.ces.ncsu.edu/plants/arum-italicum/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: High Poison Symptoms: Ingesting any part of this plant may lead to symptoms of throat and tongue swelling. This may cause increased difficulty breathing and result in possible death. Physical contact with this plant can cause skin"
+        }
+      ]
+    },
+    {
+      "lat": "Arum palustris",
+      "name_de": "Aronstab",
+      "id": "FD0561",
+      "stufe_quelle": null,
+      "teile": null,
+      "symptome": null,
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GBIF Backbone Taxonomy",
+          "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Arum%20palustris",
+          "abgerufen": "2026-12-24",
+          "sagt": "{\"note\":\"No match because of too little confidence\",\"matchType\":\"NONE\",\"alternatives\":[{\"usageKey\":5539633,\"acceptedUsag"
+        },
+        {
+          "name": "Info Flora · Calla palustris",
+          "url": "https://www.infoflora.ch/de/flora/calla-palustris.html",
+          "abgerufen": "2026-12-24",
+          "sagt": "Calla palustris L."
+        }
+      ],
+      "hinweis": "GBIF ohne exakten Treffer. Calla palustris (Sumpf-Schlangenwurz) ist ein Kandidat. Nur das Original kann einen Einlesefehler bestätigen. Keine Giftstufe übertragen."
+    },
+    {
+      "lat": "Arum calamus",
+      "name_de": "Aronstab",
+      "id": "FD0562",
+      "stufe_quelle": null,
+      "teile": null,
+      "symptome": null,
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GBIF Backbone Taxonomy",
+          "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Arum%20calamus",
+          "abgerufen": "2026-12-24",
+          "sagt": "{\"matchType\":\"NONE\",\"synonym\":false}"
+        },
+        {
+          "name": "Info Flora · Acorus calamus",
+          "url": "https://www.infoflora.ch/de/flora/acorus-calamus.html",
+          "abgerufen": "2026-12-24",
+          "sagt": "Acorus calamus L."
+        }
+      ],
+      "hinweis": "GBIF ohne exakten Treffer. Acorus calamus (Kalmus) ist ein Kandidat. Nur das Original kann einen Einlesefehler bestätigen. Keine Giftstufe übertragen."
+    },
+    {
+      "lat": "Ricinus communis",
+      "name_de": "Rizinus",
+      "id": null,
+      "stufe_quelle": "sehr giftig",
+      "teile": "Samen",
+      "symptome": "Bauchschmerzen, Übelkeit teils verzögert",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/rizinus",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftigkeit : sehr giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/rizinus",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile: Samen"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/rizinus",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Nach Einnahme von Samen zeigen sich Krankheitszeichen möglicherweise erst nach mehren Stunden oder Tagen (!). Neben allgemeinem Unwohlsein mit Blässe, Fieber und Zittern haben Betroffene oft Bauchschmerzen, Übelkeit und"
+        }
+      ]
+    },
+    {
+      "lat": "Brugmansia suaveolens",
+      "name_de": "Engelstrompete",
+      "id": null,
+      "stufe_quelle": "sehr giftig",
+      "teile": "alle Teile",
+      "symptome": "Erbrechen, Durchfall, Halluzinationen",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/engelstrompete",
+          "abgerufen": "2026-12-24",
+          "sagt": "Engelstrompete (Brugmansia [früher Datura] suaveolens, Brugmansia [früher Datura] sanguinea und andere Brugmansia-Arten) Synonyme: Angel`s Trumpet Giftigkeit : sehr giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/engelstrompete",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile und Inhaltsstoffe: Alle Organe enthalten Tropanalkoide."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/engelstrompete",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Erbrechen und Durchfall, heiße Haut, Gesichtsröte, trockene Schleimhaut, Schluckbeschwerden, Heiserkeit, Pupillenerweiterung, Sehstörungen, Herzbeschwerden, Erregung aber auch Sedierung,"
+        }
+      ]
+    },
+    {
+      "lat": "Abrus precatorius",
+      "name_de": "Paternostererbse",
+      "id": null,
+      "stufe_quelle": "Poison Severity: High",
+      "teile": "alle Teile",
+      "symptome": "verzögerte Magen-Darm-Symptome, Schock",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "NC State Extension · Abrus precatorius",
+          "url": "https://plants.ces.ncsu.edu/plants/abrus-precatorius/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: High Poison Symptoms: All parts are posoinous but its the seeds that are most often ingested. Once eaten there can be a delay of hours or days: nausea, vomiting, severe abdominal pain and diarrhea, tremors, high heart rate, fever, shock, burning in throat; later"
+        }
+      ]
+    },
+    {
+      "lat": "Gloriosa superba",
+      "name_de": "Ruhmeskrone",
+      "id": null,
+      "stufe_quelle": "Kategorie 3 (hohes Vergiftungsrisiko)",
+      "teile": "alle Teile",
+      "symptome": "Erbrechen, Kreislauf- und Organversagen",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Gloriosa superba Colchicin Alle 3"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 3 (hohes Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Gloriosa superba",
+          "url": "https://plants.ces.ncsu.edu/plants/gloriosa-superba/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: High Poison Symptoms: Numbness of lips, tongue, and throat, thirst, fever, bloody vomiting, bloody diarrhea, difficult breathing, convulsions, shock, multi-organ damage, bone marrow suppression, respiratory depression, and cardiovascular collapse."
+        }
+      ]
+    },
+    {
+      "lat": "Zantedeschia aethiopica",
+      "name_de": "Zimmerkalla",
+      "id": null,
+      "stufe_quelle": "gering giftig",
+      "teile": "alle Teile",
+      "symptome": "Schleimhautreizung, Schwellung",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/zimmerkalla",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftigkeit : gering giftig"
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/zimmerkalla",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile: Alle Pflanzenteile."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/zimmerkalla",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Blätter und Blüten verursachen eine starke Schleimhautreizung mit örtlichen Schmerzen bis hin zu Schleimhautschwellung und"
+        }
+      ]
+    },
+    {
+      "lat": "Phytolacca americana",
+      "name_de": "Amerikanische Kermesbeere",
+      "id": null,
+      "stufe_quelle": "Poison Severity: Medium",
+      "teile": "u. a. Früchte und Wurzeln",
+      "symptome": "Durchfall, Erbrechen",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "NC State Extension · Phytolacca americana",
+          "url": "https://plants.ces.ncsu.edu/plants/phytolacca-americana/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: Causes diarrhea and vomiting. The plant contains substances that cause cell division and can damage chromosomes. These substances can be absorbed through any abrasions in the skin, potentially causing"
+        },
+        {
+          "name": "NC State Extension · Phytolacca americana",
+          "url": "https://plants.ces.ncsu.edu/plants/phytolacca-americana/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Part: Flowers Fruits Leaves Roots Seeds Stems"
+        }
+      ]
+    },
+    {
+      "lat": "Kalmia latifolia",
+      "name_de": "Breitblättrige Lorbeerrose",
+      "id": null,
+      "stufe_quelle": "Poison Severity: High",
+      "teile": "u. a. Blätter und Blüten",
+      "symptome": "Störungen der Muskel- und Herzfunktion",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "NC State Extension · Kalmia latifolia",
+          "url": "https://plants.ces.ncsu.edu/plants/kalmia-latifolia/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: High Poison Symptoms: The toxic principle interferes with normal skeletal muscle, cardiac muscle, and nerve function. Clinical effects typically occur within a few hours after ingestion, and can include acute digestive upset,"
+        },
+        {
+          "name": "NC State Extension · Kalmia latifolia",
+          "url": "https://plants.ces.ncsu.edu/plants/kalmia-latifolia/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Part: Bark Flowers Fruits Leaves Roots Seeds Stems"
+        }
+      ]
+    },
+    {
+      "lat": "Lathyrus odoratus",
+      "name_de": "Duftende Platterbse",
+      "id": null,
+      "stufe_quelle": "Poison Severity: Low",
+      "teile": "Samen",
+      "symptome": "Lähmungen, Krämpfe",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "NC State Extension · Lathyrus odoratus",
+          "url": "https://plants.ces.ncsu.edu/plants/lathyrus-odoratus/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Low Poison Symptoms: Lathyrism\": paralysis, slow and weak pulse, shallow breathing, convulsions"
+        },
+        {
+          "name": "NC State Extension · Lathyrus odoratus",
+          "url": "https://plants.ces.ncsu.edu/plants/lathyrus-odoratus/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Part: Seeds"
+        }
+      ]
+    },
+    {
+      "lat": "Colocasia esculenta",
+      "name_de": "Taro",
+      "id": null,
+      "stufe_quelle": "Poison Severity: Medium",
+      "teile": "u. a. Blätter und Wurzeln",
+      "symptome": "Schleimhautreizung und Schwellung",
+      "verwechslung": null,
+      "belege": [
+        {
+          "name": "NC State Extension · Colocasia esculenta",
+          "url": "https://plants.ces.ncsu.edu/plants/colocasia-esculenta/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: Oral irritation, pain and swelling of mouth, tongue, and lips, excessive drooling, vomiting, and difficulty swallowing can result from eating parts of this plant. Causes an extremely unpleasant sensation"
+        },
+        {
+          "name": "NC State Extension · Colocasia esculenta",
+          "url": "https://plants.ces.ncsu.edu/plants/colocasia-esculenta/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Part: Flowers Fruits Leaves Roots Seeds Stems"
+        }
+      ]
+    }
+  ],
+  "teile": [
+    {
+      "lat": "Rheum x hybridum",
+      "name_de": "Rhabarber",
+      "id": "G035",
+      "teil": "Blattspreiten",
+      "wann": "immer",
+      "folge": "Gesundheitsschädlich bei Verzehr. Symptome bei R. rhabarbarum belegt, keine Übertragung der Stufe.",
+      "belege": [
+        {
+          "name": "Royal Horticultural Society · Potentially harmful garden plants",
+          "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+          "abgerufen": "2026-12-24",
+          "sagt": "Rheum × hybridum (rhubarb) - harmful if eaten, except cooked leaf stalks"
+        },
+        {
+          "name": "NC State Extension · Rheum rhabarbarum",
+          "url": "https://plants.ces.ncsu.edu/plants/rheum-rhabarbarum/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: Can be toxic if eaten in large quantities. Abdominal cramps, burning of mouth and throat, headache, weakness, nausea and vomiting, coma; may be fatal"
+        }
+      ]
+    },
+    {
+      "lat": "Solanum tuberosum",
+      "name_de": "Kartoffel",
+      "id": "G031",
+      "teil": "Grüne Schale und grüne Stellen",
+      "wann": "gruen",
+      "folge": "Magen-Darm-Beschwerden, neurologische Symptome möglich",
+      "belege": [
+        {
+          "name": "NC State Extension · Solanum tuberosum",
+          "url": "https://plants.ces.ncsu.edu/plants/solanum-tuberosum/",
+          "abgerufen": "2026-12-24",
+          "sagt": "All green parts of the potato plant are inedible because they contain a toxin known as solanine. This toxin can be found in the sprouts, stems, leaves, berries, and the green skin of the tuber."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/grumbeere",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Üblicherweise kommt es zu Übelkeit, Bauchschmerzen, Erbrechen und eventuell Durchfall, in selteneren Fällen zu Apathie, Benommenheit, Atemstörungen und Krampfanfällen."
+        }
+      ]
+    },
+    {
+      "lat": "Solanum tuberosum",
+      "name_de": "Kartoffel",
+      "id": "G031",
+      "teil": "Keime",
+      "wann": "immer",
+      "folge": "Übelkeit, Erbrechen, Durchfall möglich",
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/grumbeere",
+          "abgerufen": "2026-12-24",
+          "sagt": "Giftige Pflanzenteile: Alle Organe sind giftig. Die Giftigkeit nimmt in folgender Reihenfolge ab: Keime, Blüten, Früchte, Blätter, Kartoffelknolle."
+        },
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/grumbeere",
+          "abgerufen": "2026-12-24",
+          "sagt": "Mögliche Symptome: Üblicherweise kommt es zu Übelkeit, Bauchschmerzen, Erbrechen und eventuell Durchfall, in selteneren Fällen zu Apathie, Benommenheit, Atemstörungen und Krampfanfällen."
+        }
+      ]
+    },
+    {
+      "lat": "Phaseolus vulgaris var. nanus",
+      "name_de": "Buschbohne",
+      "id": "G007",
+      "teil": "Gartenbohnen, roh oder ungenügend erhitzt",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen und Durchfall",
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gruene-bohne",
+          "abgerufen": "2026-12-24",
+          "sagt": "Gartenbohne (Phaseolus vulgaris) Synonyme: grüne Bohne Giftigkeit : roh giftig"
+        },
+        {
+          "name": "NC State Extension · Phaseolus vulgaris",
+          "url": "https://plants.ces.ncsu.edu/plants/phaseolus-vulgaris/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: The raw or undercooked beans (especially kidney beans) cause severe nausea, vomiting, and diarrhea. Usually resolves within a few hours."
+        }
+      ]
+    },
+    {
+      "lat": "Phaseolus vulgaris var. vulgaris",
+      "name_de": "Stangenbohne",
+      "id": "G008",
+      "teil": "Gartenbohnen, roh oder ungenügend erhitzt",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen und Durchfall",
+      "belege": [
+        {
+          "name": "GIZ Bonn",
+          "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gruene-bohne",
+          "abgerufen": "2026-12-24",
+          "sagt": "Gartenbohne (Phaseolus vulgaris) Synonyme: grüne Bohne Giftigkeit : roh giftig"
+        },
+        {
+          "name": "NC State Extension · Phaseolus vulgaris",
+          "url": "https://plants.ces.ncsu.edu/plants/phaseolus-vulgaris/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: The raw or undercooked beans (especially kidney beans) cause severe nausea, vomiting, and diarrhea. Usually resolves within a few hours."
+        }
+      ]
+    },
+    {
+      "lat": "Solanum lycopersicum",
+      "name_de": "Fleischtomate",
+      "id": "G001",
+      "teil": "Blätter und Stängel",
+      "wann": "immer",
+      "folge": "Bauchschmerzen, Erbrechen und Durchfall",
+      "belege": [
+        {
+          "name": "NC State Extension · Solanum lycopersicum",
+          "url": "https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: Leaves and stems cause headaches, abdominal pain, dilated pupils, vomiting, diarrhea, hypersalivation, severe gastrointestinal upset, circulatory and respiratory depression, and loss of sensation if eaten"
+        }
+      ]
+    },
+    {
+      "lat": "Solanum lycopersicum",
+      "name_de": "Tomatenpflanze",
+      "id": "HP247",
+      "teil": "Blätter und Stängel",
+      "wann": "immer",
+      "folge": "Bauchschmerzen, Erbrechen und Durchfall",
+      "belege": [
+        {
+          "name": "NC State Extension · Solanum lycopersicum",
+          "url": "https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: Leaves and stems cause headaches, abdominal pain, dilated pupils, vomiting, diarrhea, hypersalivation, severe gastrointestinal upset, circulatory and respiratory depression, and loss of sensation if eaten"
+        }
+      ]
+    },
+    {
+      "lat": "Prunus armeniaca",
+      "name_de": "Aprikose",
+      "id": "BA085",
+      "teil": "Aprikosenkern im Stein",
+      "wann": "immer",
+      "folge": "Vergiftungsgefahr durch cyanogene Verbindungen",
+      "belege": [
+        {
+          "name": "NC State Extension · Prunus armeniaca",
+          "url": "https://plants.ces.ncsu.edu/plants/prunus-armeniaca/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: The pits contain cyanide compounds, which are poisonous."
+        }
+      ]
+    },
+    {
+      "lat": "Prunus armeniaca",
+      "name_de": "Echter Marillenbaum",
+      "id": "BA383",
+      "teil": "Aprikosenkern im Stein",
+      "wann": "immer",
+      "folge": "Vergiftungsgefahr durch cyanogene Verbindungen",
+      "belege": [
+        {
+          "name": "NC State Extension · Prunus armeniaca",
+          "url": "https://plants.ces.ncsu.edu/plants/prunus-armeniaca/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: The pits contain cyanide compounds, which are poisonous."
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Schwarzer Holunder",
+      "id": "T019",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Holunderblüte",
+      "id": "H015",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Holunder (Schwarz)",
+      "id": "P144",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Echter Gelbholunder",
+      "id": "HP126",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Holunder",
+      "id": "W036",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Echter Gemeiner Holunder",
+      "id": "K182",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Echter Holunder-Blüten-Tee",
+      "id": "K191",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Echter Holunder",
+      "id": "K304",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    },
+    {
+      "lat": "Sambucus nigra",
+      "name_de": "Echter Schwarzer Holunder",
+      "id": "K344",
+      "teil": "Rohe Früchte",
+      "wann": "roh",
+      "folge": "Übelkeit, Erbrechen, Durchfall",
+      "belege": [
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Sambucus nigra Sambunigrin, Prunasin, Zierin, Holocalin Rohe Früchte, Blätter 2"
+        },
+        {
+          "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+          "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+          "abgerufen": "2026-12-24",
+          "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+        },
+        {
+          "name": "NC State Extension · Sambucus nigra",
+          "url": "https://plants.ces.ncsu.edu/plants/sambucus-nigra/",
+          "abgerufen": "2026-12-24",
+          "sagt": "Poison Severity: Medium Poison Symptoms: feeling ill, nausea, vomiting, diarrhea"
+        }
+      ]
+    }
+  ]
+}

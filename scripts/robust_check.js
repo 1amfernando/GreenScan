@@ -736,6 +736,7 @@ const FAELLE = [
         ['assets/fonts/', 'ed100ee5cbb55bdb', 'assets/fonts/'],
         ['assets/icons/', '9c766ffbe7e9d2a8', 'assets/icons/'],
         ['assets/leaflet-images/', '75565fe18566449e', 'assets/leaflet-images/'],
+        ['assets/atelier/1/', 'ddc530562e69d9d1', 'assets/atelier/1/'],   // docs/ATELIER.md: jede Aenderung bekommt einen neuen Ordner
         ['assets/pdfjs/4.0.379/', '4f120dde84ade124', 'assets/pdfjs/4.0.379/'],   // npm pdfjs-dist@4.0.379 (Apache-2.0)
       ];
       const code = fs.readFileSync(path.join(W, 'index.html'), 'utf8') + fs.readFileSync(path.join(W, 'sw.js'), 'utf8');
@@ -2863,6 +2864,155 @@ const FAELLE = [
         return f;
       });
       return r.length ? { ok: false, warum: r.join(' · ') } : { ok: true, info: '6 gefährliche Einträge weg (auch aus der Wissenssuche), 13 bleiben, Warnungen da (auch Eibe, Schierling, Tollkirsche), Register ohne Roh-Rat in jeder Sprache, kein Wein zu Morcheln, Tagesfakten und Quiz ohne Geruchs-Test' };
+    },
+  },
+  {
+    name: 'Aufzeichnung · gemessen wird, was gegangen wurde (Gehen, Stehen, Rast, Wald, grobe Punkte), die Pause zählt nicht, das Feld über der Karte sagt es, swisstopo-Höhen landen an der richtigen Stelle (v33.171)',
+    lauf: async () => {
+      // Der Stand davor zählte je Punktepaar: 5,0 km Gehen ergaben 3,1 km, eine Stunde Stehen 1,3 km, ein ebener Weg 326 Höhenmeter.
+      if (await __seite.evaluate(() => typeof L === 'undefined')) await __seite.addScriptTag({ path: path.resolve(__dirname, '..', 'assets', 'leaflet.js') });
+      const f = await __seite.evaluate(async () => {
+        const f = [], T0 = 1.79e12, warte = ms => new Promise(r => setTimeout(r, ms));
+        // GPS-Fehler am Telefon sind träge: sie treiben über rund 25 s, sie springen nicht. Fester Zufall, damit der Fall jedes Mal dasselbe misst.
+        const weg = (teile, o) => {
+          o = Object.assign({ sig: 4, hoehe: 6, takt: 1, grob: 0 }, o); let z = 7; const rnd = () => (z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+          const g = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd()); let x = 0, y = 0, h = 600, t = 0, ri = 0, ex = g() * o.sig, ey = g() * o.sig, ea = 0, soll = 0; const p = [];
+          teile.forEach(([sek, v, steig]) => { for (let k = 0; k < sek / o.takt; k++) {
+            if (v) { ri += g() * 0.03 * Math.sqrt(o.takt); x += Math.cos(ri) * v * o.takt; y += Math.sin(ri) * v * o.takt; soll += v * o.takt; h += v * o.takt * steig; } t += o.takt;
+            const r = Math.exp(-o.takt / 25), ra = Math.exp(-o.takt / 60); ex = ex * r + g() * o.sig * Math.sqrt(1 - r * r); ey = ey * r + g() * o.sig * Math.sqrt(1 - r * r); ea = ea * ra + g() * o.hoehe * Math.sqrt(1 - ra * ra);
+            let X = x + ex, Y = y + ey, acc = Math.round(o.sig * 1.6); if (rnd() < o.grob) { X += g() * 250; Y += g() * 250; acc = 180; }
+            p.push({ ll: [47 + Y / 111195, 8 + X / (111195 * Math.cos(47 * Math.PI / 180))], alt: h + ea, t: T0 + t * 1000, acc });
+          } });
+          return { t: { ts: p[0].t, end: p[p.length - 1].t, points: p }, soll, sek: t };
+        };
+        const pruef = (name, w, dProzent, minuten, auf) => {
+          const s = gsTrackComputeStats(w.t), d = s.distM - w.soll;
+          if (Math.abs(d) > Math.max(40, w.soll * dProzent / 100)) f.push(name + ': ' + Math.round(w.soll) + ' m gegangen, ' + Math.round(s.distM) + ' m gemessen');
+          if (Math.abs(s.movingMin - minuten) > 2) f.push(name + ': ' + minuten + ' min in Bewegung, ' + s.movingMin.toFixed(1) + ' gemessen');
+          if (auf && (s.gainM < auf[0] || s.gainM > auf[1])) f.push(name + ': Anstieg ' + Math.round(s.gainM) + ' m statt ' + auf.join('–'));
+          return s;
+        };
+        const gehen = weg([[3600, 1.39, 0]]);
+        const s1 = pruef('Gehen', gehen, 3, 60, [0, 80]);
+        if (s1.maxKmh > 9) f.push('Gehen: Schnellstes ' + s1.maxKmh + ' km/h');
+        if (s1.splits.filter(x => !x.partial).length !== 5 || s1.splits.slice(0, 5).some(x => x.paceMinKm < 10.5 || x.paceMinKm > 13.5)) f.push('Kilometerzeiten: ' + s1.splits.map(x => x.paceMinKm.toFixed(1)).join(' '));
+        pruef('Stehen', weg([[3600, 0, 0]]), 0, 0, [0, 0]);
+        pruef('Rast', weg([[1200, 1.39, 0], [1200, 0, 0], [1200, 1.39, 0]]), 3, 40);
+        pruef('Auf und ab', weg([[1500, 1, 0.15], [1500, 1, -0.15], [1500, 1, 0.15], [1500, 1, -0.15]]), 3, 100, [410, 490]);
+        pruef('Wald', weg([[3600, 1.2, 0.03]], { sig: 9, hoehe: 10 }), 10, 60);
+        pruef('Grobe Punkte', weg([[3600, 1.39, 0]], { grob: 0.03 }), 3, 60);
+        // Drinnen beim Rasten ortet das Telefon nur über Funkzellen: ±120 m, langsam wandernd
+        const huette = weg([[1200, 1.39, 0], [1800, 0, 0]]), zelle = weg([[1800, 0, 0]], { sig: 60 }).t.points, wo = huette.t.points[1300].ll;
+        zelle.slice(0, 1500).forEach((q, i) => { const z = huette.t.points[1300 + i]; z.ll = [wo[0] + q.ll[0] - 47, wo[1] + q.ll[1] - 8]; z.acc = 120; });
+        pruef('Hütte', huette, 3, 20);
+        pruef('Velo', weg([[2400, 6.1, 0]]), 3, 40);
+        if (f.length) return f;   // stimmt die Messung nicht, braucht es den Rest nicht
+        // Pause von Hand: dazwischen 2 km Seilbahn, die zählen nicht, und das Ausdünnen verliert die Marke nicht
+        const a = weg([[1200, 1.39, 0]]).t.points, b = weg([[1200, 1.39, 0]]).t.points.map(q => ({ ll: [q.ll[0] + 0.02, q.ll[1]], alt: q.alt, acc: q.acc, t: q.t + 3000e3 })); b[0].neu = 1;
+        const alle = a.concat(b), zwei = { ts: a[0].t, end: b[b.length - 1].t, pausMs: 1800e3, points: _gsTrackThin(alle, 290) }, s2 = gsTrackComputeStats(zwei);
+        if (Math.abs(s2.distM - 3336) > 130) f.push('Pause: ' + Math.round(s2.distM) + ' m statt 3336');
+        if (Math.abs(s2.durMin - 40) > 1) f.push('Pause: Dauer ' + s2.durMin.toFixed(1) + ' statt 40 min');
+        if (_gsTrackStuecke(s2.weg).length !== 2) f.push('Pause: die Linie wird verbunden');
+
+        // Live: gestelltes GPS und die Uhr zum Vorspulen
+        const echt = { geo: Object.getOwnPropertyDescriptor(navigator, 'geolocation'), now: Date.now, fetch: window._gsFetch, map: gsMap, toast: window.showProfileToast, auf: window.gsTrackOpenDetail };
+        const alt = localStorage.getItem('gs_gpx_tracks'), sum = [localStorage.getItem('gs_track_total_n'), localStorage.getItem('gs_track_total_m')]; let cb = null, plus = 0, anfragen = [];
+        const text = id => (document.getElementById(id) || {}).textContent, fix = (q, acc) => cb && cb({ timestamp: Date.now(), coords: { latitude: q.ll[0], longitude: q.ll[1], altitude: q.alt, accuracy: acc } });
+        try {
+          Date.now = () => echt.now.call(Date) + plus; window.showProfileToast = () => {}; window.gsTrackOpenDetail = () => {};
+          Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { watchPosition: ok => { cb = ok; return 1; }, clearWatch: () => { cb = null; }, getCurrentPosition: () => {} } });
+          localStorage.removeItem('gs_gpx_tracks'); localStorage.removeItem('gs_track_live');
+          const box = document.createElement('div'); box.style.cssText = 'width:300px;height:300px;position:fixed;left:-999px'; document.body.appendChild(box); gsMap = L.map(box).setView([47, 8], 12);
+          gsTrackToggle();
+          if (document.getElementById('gs-tour-live').hidden) f.push('Feld über der Karte fehlt');
+          gehen.t.points.slice(0, 900).forEach(q => { plus += 1000; fix(q, 6); });
+          _gsTrack.lastUpd = 0; plus += 1000; fix(gehen.t.points[900], 6);
+          if (!/^1\.2\d km$/.test(text('gs-live-strecke'))) f.push('Live-Strecke nach 1,25 km: ' + text('gs-live-strecke'));
+          if (!/^[45]\.\d km\/h$/.test(text('gs-live-tempo'))) f.push('Live-Tempo: ' + text('gs-live-tempo'));
+          if (text('gs-live-gps') !== 'GPS ±6 m') f.push('Genauigkeit: ' + text('gs-live-gps'));
+          _gsTrack.lastUpd = 0; plus += 1000; fix(gehen.t.points[901], 180);
+          if (!/±180 m.*zählt nicht/.test(text('gs-live-gps'))) f.push('grober Punkt ohne Hinweis: ' + text('gs-live-gps'));
+          gsTrackPause(); const uhr = text('gs-live-zeit');
+          if (cb) f.push('GPS läuft in der Pause weiter');
+          plus += 1200e3; _gsTrackUhr();
+          if (text('gs-live-zeit') !== uhr || !/^15:0/.test(uhr)) f.push('Uhr in der Pause: ' + uhr + ' → ' + text('gs-live-zeit'));
+          const mitten = JSON.parse(localStorage.getItem('gs_track_live')); if (!mitten || !mitten.pause) f.push('Pause fehlt in der Sicherung');
+          gsTrackPause(); gehen.t.points.slice(902, 1802).forEach(q => { plus += 1000; fix(q, 6); });
+          gsTrackStop();
+          const t = JSON.parse(localStorage.getItem('gs_gpx_tracks') || '[]')[0], s = t && gsTrackComputeStats(t);
+          if (!t) f.push('nicht gespeichert');
+          else {
+            if (Math.abs(s.distM - 2505) > 90 || Math.abs(s.durMin - 30) > 0.5) f.push('gespeichert: ' + Math.round(s.distM) + ' m in ' + s.durMin.toFixed(1) + ' min statt 2505 m in 30');
+            if (JSON.stringify(t).length > 40000) f.push('30 min belegen ' + Math.round(JSON.stringify(t).length / 1024) + ' KB');
+            // swisstopo: das Gelände steigt mit 10 % von Süden nach Osten an, die Attrappe rechnet die Höhe aus dem gesendeten ORT
+            const lvh = c => 500 + Math.hypot(c[0] - nullp[0], c[1] - nullp[1]) / 10; const nullp = _gsLV95(...s.weg[0].ll); let linie = null;
+            window._gsFetch = async (u, o) => { if (!/geo\.admin/.test(u)) throw new Error('offline'); anfragen.push(u); const l = linie = JSON.parse(o.body.get('geom')).coordinates, n = Number(o.body.get('nb_points')), k = [0]; for (let i = 1; i < l.length; i++) k.push(k[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
+              const L0 = k[k.length - 1]; let q = 0; return { ok: true, json: async () => Array.from({ length: n }, (_, i) => { const x = L0 * i / (n - 1); while (q < l.length - 2 && k[q + 1] < x) q++; const f = (x - k[q]) / (k[q + 1] - k[q]); return { dist: x, alts: { COMB: lvh([l[q][0] + (l[q + 1][0] - l[q][0]) * f, l[q][1] + (l[q + 1][1] - l[q][1]) * f]) } }; }) }; };
+            echt.auf(0); await warte(100);
+            if (!document.querySelector('[onclick^="gsTrackHoeheHolen"]') || !/ohne Anfang und Ende/.test(document.getElementById('modal-track-detail').textContent)) f.push('Knopf oder Hinweis zu swisstopo fehlt');
+            gsTrackCloseDetail(); if (anfragen.length) f.push('Anfrage ohne Knopfdruck');
+            // Die Haustür liegt 40 m unter dem Weg; am Ziel wackelt das GPS um 6 m
+            const L = JSON.parse(localStorage.getItem('gs_gpx_tracks')), P0 = L[0].points; const t0 = P0[0].t; P0.forEach(p => { p.alt = 600 - 40 * Math.max(0, 1 - Math.max(0, (p.t - t0) / 1000 - 40) / 70) + (p.t > P0[P0.length - 1].t - 60000 ? 6 : 0); }); localStorage.setItem('gs_gpx_tracks', JSON.stringify(L));
+            // Der ECHTE Knopf: er übergibt die Kennung als Text. Danach steht das Ergebnis da, ohne Schliessen und Öffnen
+            window.gsTrackOpenDetail = echt.auf; echt.auf(0); await warte(100);
+            const knopf = document.querySelector('[onclick^="gsTrackHoeheHolen"]'); if (knopf) knopf.click(); await warte(400);
+            const nachher = document.getElementById('modal-track-detail');
+            if (!nachher || document.querySelector('[onclick^="gsTrackHoeheHolen"]') || !/Geländemodell/.test(nachher.textContent) || /werden geholt/.test(nachher.textContent)) f.push('nach dem Knopfdruck zeigt die Ansicht die Höhen nicht: ' + (nachher ? (nachher.querySelector('.gs-tour-knopf[disabled]') ? 'Knopf gesperrt · ' : '') + (/Geländemodell/.test(nachher.textContent) ? '' : 'Quellenzeile fehlt') : 'Ansicht weg'));
+            gsTrackCloseDetail(); window.gsTrackOpenDetail = () => {};
+            const h = gsTrackComputeStats(JSON.parse(localStorage.getItem('gs_gpx_tracks'))[0]), W = h.weg, E = W[W.length - 1];
+            if (anfragen.length !== 1 || !/^https:\/\/api3\.geo\.admin\.ch\//.test(anfragen[0])) f.push('Anfragen: ' + anfragen.join(' '));
+            const nah = linie ? Math.min(...linie.map(c => Math.min(...[W[0], E].map(p => { const q = _gsLV95(...p.ll); return Math.hypot(c[0] - q[0], c[1] - q[1]); })))) : 0;
+            if (nah < 195) f.push('an swisstopo geht ein Punkt ' + Math.round(nah) + ' m von Start oder Ziel');
+            if (h.hoeheQuelle !== 'swisstopo') f.push('Quelle: ' + h.hoeheQuelle);
+            const T = _gsTrackSchutz(W); let falsch = 0; for (let i = T[0] + 2; i < T[1] - 2; i++) falsch = Math.max(falsch, Math.abs(h.hoehen[i] - lvh(_gsLV95(...W[i].ll))));
+            if (falsch > 3) f.push('Höhe bis ' + falsch.toFixed(1) + ' m neben dem Gelände');
+            if (Math.abs(h.hoehen[T[0]] - h.hoehen[0] - 40) > 8) f.push('Anfang: ' + (h.hoehen[T[0]] - h.hoehen[0]).toFixed(0) + ' m Anstieg statt 40 vom GPS');
+            if (Math.abs(h.hoehen[W.length - 1] - h.hoehen[T[1]]) > 1) f.push('Ende: Rauschen zählt als Höhe');
+            const sprung = Math.max(...h.hoehen.slice(1).map((x, i) => Math.abs(x - h.hoehen[i]))); if (sprung > 6) f.push('Sprung im Profil: ' + sprung.toFixed(1) + ' m');
+            // Speicher voll: ein eigener Satz, und der zweite Druck sendet nichts mehr
+            { const L2 = JSON.parse(localStorage.getItem('gs_gpx_tracks')); delete L2[0].hoehe; localStorage.setItem('gs_gpx_tracks', JSON.stringify(L2));
+              const set = localStorage.setItem, saetze = []; window.showProfileToast = m => saetze.push(String(m));
+              try { localStorage.setItem = function (k, v) { return k === 'gs_gpx_tracks' ? false : set.call(localStorage, k, v); };
+                await gsTrackHoeheHolen(String(t.ts)); const n1 = anfragen.length; await gsTrackHoeheHolen(String(t.ts));
+                if (n1 !== 2 || anfragen.length !== 2) f.push('Speicher voll: ' + (anfragen.length - 1) + ' Anfragen statt einer');
+                if (!saetze.some(x => /nicht gespeichert/.test(x))) f.push('Speicher voll: kein eigener Satz (' + saetze.join(' | ') + ')');
+              } finally { localStorage.setItem = set; window.showProfileToast = () => {}; }
+              await gsTrackHoeheHolen(String(t.ts));
+              if (anfragen.length !== 2 || gsTrackComputeStats(JSON.parse(localStorage.getItem('gs_gpx_tracks'))[0]).hoeheQuelle !== 'swisstopo') f.push('nach dem Platzmachen: ' + anfragen.length + ' Anfragen, Höhen ' + (JSON.parse(localStorage.getItem('gs_gpx_tracks'))[0].hoehe ? 'da' : 'fehlen')); }
+            // Beschädigte Daten aus fremder Hand: Höhen ohne Zahlen sind keine swisstopo-Höhen, ein Punkt ohne Ort zählt nicht
+            { const T2 = JSON.parse(localStorage.getItem('gs_gpx_tracks'))[0], gut = gsTrackComputeStats(T2).distM;
+              if (gsTrackComputeStats(Object.assign({}, T2, { hoehe: { q: 'swisstopo', h: [null, null] } })).hoeheQuelle === 'swisstopo') f.push('Höhen [null, null] gelten als swisstopo');
+              const kaputt = gsTrackComputeStats(Object.assign({}, T2, { points: [{ ll: [null, null], t: null }].concat(T2.points) })).distM;
+              if (Math.abs(kaputt - gut) > 1) f.push('ein Punkt ohne Ort: ' + Math.round(kaputt) + ' m statt ' + Math.round(gut)); }
+            // Eine Runde: Start und Ziel liegen beisammen. Eine kurze Tour: kein Weg hinaus
+            const kreis = Array.from({ length: 200 }, (_, i) => ({ ll: [47 + 0.005 * Math.sin(i / 199 * 6.283), 8 + 0.0073 * (1 - Math.cos(i / 199 * 6.283))], d: i * 17.5 })), K = _gsTrackSchutz(kreis);
+            if (!K || kreis.slice(K[0], K[1] + 1).some(p => _gsHaversine(p.ll, kreis[0].ll) <= 200)) f.push('Runde: die Haustür geht mit');
+            if (_gsTrackSchutz(kreis.slice(0, 40))) f.push('kurze Tour: trotzdem ein Weg hinaus');
+            // Unterwegs noch einmal an Start oder Ziel vorbei (zweite Runde, Acht, Pause zu Hause): nichts geht hinaus
+            const zwei = kreis.concat(kreis.map(p => ({ ll: p.ll, d: p.d + 3500 }))), acht = kreis.concat(kreis.map(p => ({ ll: [p.ll[0], 16 - p.ll[1]], d: p.d + 3500 })));
+            const heim = kreis.slice(0, 100).concat(kreis.slice(0, 100).reverse().map((p, i) => ({ ll: p.ll, d: 1750 + i * 17.5 })), kreis.slice(0, 100).map((p, i) => ({ ll: [p.ll[0] + 0.01 * i / 99, 8 - 0.0001 * i], d: 3500 + i * 12 })));
+            [['zweite Runde', zwei], ['Acht', acht], ['Pause zu Hause', heim]].forEach(([n, w]) => { if (_gsTrackSchutz(w)) f.push(n + ': die Stelle bei Start oder Ziel geht mit'); });
+            // Ausserhalb der Schweiz liefert swisstopo nichts: kein Weg hinaus
+            [['Berlin', 52.52, 13.405], ['Wien', 48.2, 16.37], ['Lyon', 45.76, 4.83]].forEach(([n, la, lo]) => { if (_gsTrackSchutz(kreis.map(p => ({ ll: [p.ll[0] - 47 + la, p.ll[1] - 8 + lo], d: p.d })))) f.push(n + ': die Strecke ginge an swisstopo'); });
+            if (!_gsTrackSchutz(kreis.map(p => ({ ll: [p.ll[0] - 47 + 46.2, p.ll[1] - 8 + 6.14], d: p.d }))) || !_gsTrackSchutz(kreis.map(p => ({ ll: [p.ll[0] - 47 + 47.14, p.ll[1] - 8 + 9.52], d: p.d })))) f.push('Genf oder Vaduz: kein Knopf');
+            // Eine unbrauchbare Antwort ändert nichts
+            const vor = localStorage.getItem('gs_gpx_tracks'); window._gsFetch = async () => ({ ok: true, json: async () => [{ dist: 0, alts: { COMB: 500 } }, { dist: 9, alts: {} }] }); await gsTrackHoeheHolen(t.ts);
+            if (localStorage.getItem('gs_gpx_tracks') !== vor) f.push('halbe Antwort gespeichert');
+          }
+          // Abmelden während der Aufzeichnung: nichts davon gehört dem nächsten Konto
+          gsTrackToggle(); gehen.t.points.slice(0, 60).forEach(q => { plus += 1000; fix(q, 6); }); localStorage.setItem('gs_gpx_tracks', '[]'); _gsTrackAbmelden();
+          if (!GS_ABMELDEN_ENTWUERFE.includes('_gsTrackAbmelden')) f.push('Abmelden ruft _gsTrackAbmelden nicht');
+          if (_gsTrack.active || cb || _gsTrack.points.length || localStorage.getItem('gs_track_live') || localStorage.getItem('gs_gpx_tracks') !== '[]') f.push('nach dem Abmelden läuft oder liegt noch eine Tour');
+          box.remove();
+        } catch (e) { f.push('Ausnahme: ' + String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')); }
+        finally {
+          try { clearInterval(_gsTrack.watchdog); clearInterval(_gsTrack.uhr); } catch (_) {}
+          Date.now = echt.now; window._gsFetch = echt.fetch; window.showProfileToast = echt.toast; window.gsTrackOpenDetail = echt.auf; gsMap = echt.map; if (echt.geo) Object.defineProperty(navigator, 'geolocation', echt.geo); else delete navigator.geolocation;
+          [['gs_gpx_tracks', alt], ['gs_track_total_n', sum[0]], ['gs_track_total_m', sum[1]]].forEach(([k, v]) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); localStorage.removeItem('gs_track_live');
+        }
+        return f;
+      });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Gehen, Stehen, Rast, Berg, Wald, grobe Punkte, Velo · Pause · Live-Feld · gespeichert · swisstopo · Abmelden' };
     },
   },
 ];

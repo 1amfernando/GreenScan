@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-24-c4be41f2",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "23:43:33",
+  "von": "sitzung/lokal/q167",
+  "stand": "v33.167",
+  "titel": "erledigt: Startseite „Jetzt sammeln“: im Winter bleiben fast nur Zimmer-, Zier- und Gemüse-Einträge — Januar 12→5, Dezember 8→6 Namen, Yuzu an 24 Tagen, Nüssli…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.167",
+  "geschwister": "gesucht: jede Stelle, die eine Art nach dem Monat zum Sammeln vorschlägt → die wöchentliche Mitteilung (nimmt dieselbe Wahl) und „Wildsammlung“ im Saisonkalender (18 von Hand gepflegte Einträge, alle wild); keine weitere",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-c819"
+    }
+  ]
+}

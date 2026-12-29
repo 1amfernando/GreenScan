@@ -399,6 +399,29 @@ const SEITE = [
       return { ok: true, info: 'notiert 00:45 Ortszeit → „am 16.07." (in UTC der 15.07.)' };
     },
   },
+  {
+    // v33.168: „heute“ und „gestern“ sind Tage der Person. Um 01:30 in der Schweiz ist in UTC noch gestern — Lina hätte der KI den Vortag genannt, und „gestern gegossen“ stünde zwei Tage zurück.
+    name: 'T11 · Lina nennt der KI um 01:30 den Tag der Person (16.07.), und „gestern gegossen" landet am 15.07. — in der Fälligkeit, im Verlauf und im Kalender ohne Uhrzeit',
+    lauf: () => {
+      const alt = { mp: myPlants, pl: plantings, ga: gardens, uid: gsStore.get('gs_sb_uid', null) };
+      try {
+        if (typeof _gsHeuteFuerKi !== 'function') return { fehlt: true };
+        if (!alt.uid) gsStore.set('gs_sb_uid', 'uid-T11');
+        const T = 864e5, ctx = gsLinaContext('Was steht an?'); plantings = []; gardens = [];
+        myPlants = [{ id: 't11', name: 'Rosmarin T11', diary: [], tasks: { water: { active: true, intervalDays: 3, lastDone: new Date(Date.now() - 5 * T).toISOString() } } }];
+        const kb = _gsLinaKarteBauen({ tool: 'propose_task_done', args: { task: 'water', plantName: 'Rosmarin T11', day: '2026-07-15' } }, 'Habe gestern gegossen'), k = kb && kb.karte; if (!k) return { karte: null, satz: kb && kb.satz };
+        const r = _gsLinaKarteAusfuehren(k, k.optionen[0]), p = myPlants[0], ev = gsKalenderEreignisse('2026-07-14', '2026-07-16').filter((e) => e.art === 'tagebuch' && e.pflanze && e.pflanze.name === 'Rosmarin T11');
+        return { ctx: (ctx.match(/Heute ist [^(]*\([^)]*\)/) || [''])[0], titel: k.titel, ok: r && r.ok, last: _gsKalTag(p.tasks.water.lastDone), tage: _gsTaskDays(p.tasks.water), n: p.diary.length, ev: ev.map((e) => e.datum + '|' + e.zeit) };
+      } finally { myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga; if (!alt.uid) localStorage.removeItem('gs_sb_uid'); }
+    },
+    urteil: (r) => {
+      if (r.fehlt) return { ok: false, warum: 'Lina kennt das Datum nicht (_gsHeuteFuerKi fehlt)' };
+      if (r.ctx !== 'Heute ist Donnerstag, 16. Juli 2026 (' + HEUTE_LOKAL + ')') return { ok: false, warum: 'der KI wird gesagt: „' + r.ctx + '"' };
+      if (!r.titel || r.titel.indexOf('gestern (Mittwoch, 15. Juli)') < 0 || r.ok !== true) return { ok: false, warum: 'die Karte: ' + JSON.stringify(r) };
+      if (r.last !== HEUTE_UTC || r.tage !== 2 || r.n !== 1 || r.ev.join() !== HEUTE_UTC + '|null') return { ok: false, warum: 'eingetragen: ' + JSON.stringify(r) };
+      return { ok: true, info: '„' + r.ctx + '" · ' + r.titel + ' · Kalender ' + r.ev[0] };
+    },
+  },
 ];
 
 (async () => {

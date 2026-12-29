@@ -30,6 +30,72 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.152', date: '24.12.2026',
+      headline: 'Lina meldet Notfälle, die keine Liste kennt',
+      summary: 'Sicherheit: Bis jetzt erkannte die App einen Notfall an festen Wörtern. „Nach dem Wespenangriff ist mein Vater ganz still geworden“ blieb deshalb ohne Nummer. Jetzt darf auch die KI melden, dass etwas passiert ist: Dann stehen die Notfallnummern über ihrer Antwort, in Lina, im Scan-Chat und im Sprachmodus „Hey GreenScan“. Bei einer blossen Frage, etwa ob eine Pflanze giftig ist, bleibt es beim Antworten; das prüft die App selbst. Die KI kann sich irren und einen Notfall übersehen: Ruf im Zweifel an.',
+      user_summary: 'Lina zeigt die Notfallnummern jetzt auch, wenn die KI selbst merkt, dass etwas passiert ist.',
+      user_items: [
+        {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' Merkt die KI, dass etwas passiert ist, stehen die Nummern über ihrer Antwort.'},
+        {emoji:'🎙️', bold:'Überall gleich:', text:' In Lina, im Scan-Chat und bei „Hey GreenScan“ zum Antippen.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Auch die KI erkennt nicht alles. 144 und 145 sind rund um die Uhr da.'},
+      ]
+  },
+  {
+    v: 'v33.151', date: '24.12.2026',
+      headline: 'Lina erkennt gefährliche Stiche und Bisse',
+      summary: 'Sicherheit: „Wespenstich, der Hals schwillt zu“ brachte bis jetzt keine Nummer. Jetzt steht der Notruf 144 sofort da, bei einem Tier die Tierarztpraxis: für Wespen, Bienen, Hornissen, Bremsen, Zecken und Schlangen, in Lina, im Scan-Chat und im Chat ohne Internet. Ein Stich, der nur juckt, bringt keinen Alarm. Dazu versteht Lina Notfälle auf Mundart auch in ungewohnter Schreibweise und erkennt Rauch, Gas, Medikamente und verschluckte Knopfbatterien. Der Sprachmodus „Hey GreenScan“ kannte bisher gar keinen Notfall; jetzt zeigt er die Nummer zum Antippen und warnt vor falschen Zusagen wie der Chat. Und nach der Nummer kommt jetzt auch wieder Linas Antwort: Bisher stand dort „Die KI antwortet gerade nicht“. Lina erkennt nicht jeden Satz: Ruf im Zweifel an.',
+      user_summary: 'Schwillt nach einem Stich der Hals oder das Gesicht an, zeigt Lina sofort den Notruf 144.',
+      user_items: [
+        {emoji:'🐝', bold:'Stich oder Biss:', text:' „Wespenstich, der Hals schwillt zu“ zeigt sofort den Notruf 144, bei einem Tier die Tierarztpraxis.'},
+        {emoji:'🎙️', bold:'Auch gesprochen:', text:' „Hey GreenScan“ erkennt jetzt Notfälle und zeigt die Nummer zum Antippen.'},
+        {emoji:'🗣️', bold:'Mehr Mundart:', text:' Schreib, wie du sprichst. Lina versteht jetzt viel mehr Schreibweisen.'},
+        {emoji:'💬', bold:'Antwort nach der Nummer:', text:' Lina hilft nach einem erkannten Notfall jetzt auch mit Worten weiter.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Lina erkennt nicht jeden Satz. 144 und 145 sind rund um die Uhr da.'},
+      ]
+  },
+  {
+    v: 'v33.150', date: '24.12.2026',
+      headline: 'Lina und „Saison“: drei Lücken bei Gift und Tieren geschlossen',
+      summary: 'Sicherheit: Fragst du Lina, was dein Hund im Wald fressen darf, gibt sie aus deinen Funden kein „sammelbar“ und kein „nur nach Pilzkontrolle“ mehr weiter; das gilt für Menschen. Sie nennt nur noch, was giftig ist, und weiss bei jeder Tierfrage, dass unsere Artenliste für Tiere keine Angaben führt. Die Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ auf der Startseite; bisher konnte sie einen Pilz oder eine geschützte Art nennen. Und wenn Lina einen Termin oder eine Notiz mit einer falschen Essbarkeit einträgt, warnt die Rückfrage vorher.',
+      user_summary: 'Lina gibt bei Fragen zu Tieren keine Sammeltipps mehr weiter, und die Saison-Mitteilung nennt nur noch Arten, die du sammeln darfst.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
+        {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
+        {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
+      ]
+  },
+  {
+    v: 'v33.149', date: '24.12.2026',
+      headline: 'Das Scan-Ergebnis spricht deine Sprache',
+      summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',
+      user_summary: 'Die Ergebniskarte ist bereit für Französisch, Italienisch, Englisch und Spanisch.',
+      user_items: [
+        {emoji:'🌍', bold:'Scan-Ergebnis:', text:' Giftstufe, Warnungen und Hinweise sind jetzt übersetzbar. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind.'},
+        {emoji:'🍄', bold:'Seite „KI-Antwort“:', text:' zeigt die Kategorie als Wort und bei einem Pilz das Pilz-Symbol.'},
+      ]
+  },
+  {
+    v: 'v33.148', date: '24.12.2026',
+      headline: 'Die Naturfakten der Woche passen wieder zur Jahreszeit',
+      summary: 'Startseite: Die Fakten zur Kalenderwoche standen teils Monate zu früh, zum Beispiel die Holunderblüte Mitte März, und 18 Wochen wiederholten die Vorwoche. 14 Blöcke stehen jetzt in der passenden Woche, jeder Text steht nur noch einmal in der Liste. Neue Texte sind keine dazugekommen: Im März und April bleiben dieselben zehn Fakten drei bis vier Wochen stehen. Artenliste: Die Asiatische Hornisse war als Wildpflanze eingetragen. Sie ist jetzt als Tier geführt und kommt im Blühkalender und im Quiz nicht mehr vor. Stichwarnung und Meldepflicht stehen unverändert auf ihrer Seite.',
+      user_summary: 'Die Naturfakten auf der Startseite passen wieder zur Jahreszeit.',
+      user_items: [
+        {emoji:'📅', bold:'Fakten zur Woche:', text:' Holunder, Pilze und Beeren kommen dann, wenn sie draussen dran sind.'},
+        {emoji:'🐝', bold:'Hornisse ist ein Tier:', text:' Die Asiatische Hornisse steht nicht mehr im Blühkalender und nicht im Pflanzenquiz. Die Warnung bleibt.'},
+      ]
+  },
+  {
+    v: 'v33.147', date: '24.12.2026',
+      headline: 'Lina versteht Notfälle auf Mundart',
+      summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen einen Notfall jetzt auch auf Mundart. „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145. Dazu kommen Haushaltsmittel („Mein Kind hat Putzmittel getrunken“), zu viele Tabletten und Sätze wie „Es geht mir schlecht nach den Pilzen“. Mundart hat keine feste Schreibweise: Erkennt Lina einen Satz nicht, ruf im Zweifel trotzdem an.',
+      user_summary: 'Schreib, wie du sprichst: Einen Notfall erkennt Lina jetzt auch auf Mundart.',
+      user_items: [
+        {emoji:'🆘', bold:'Notfall auf Mundart:', text:' „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145.'},
+        {emoji:'🧴', bold:'Auch bei Putzmitteln:', text:' „Mein Kind hat Putzmittel getrunken“ oder zu viele Tabletten bringen die Nummer ebenfalls.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Lina erkennt nicht jeden Satz. Die 145 ist rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.146', date: '24.12.2026',
       headline: 'Lina warnt öfter, wenn eine Antwort Gift verharmlost',
       summary: 'Sicherheit: Linas Gift-Gegenprobe las bisher vor allem Zusagen zum Essen. Neu warnt sie auch oft, wenn eine Antwort eine giftige Art zum Sammeln freigibt, sie harmlos nennt oder auf „Ist das giftig?“ nur „Nein“ sagt, und sie kennt viele Pflanzennamen auf Französisch, Italienisch, Englisch und Spanisch. Das gilt im Gespräch mit Lina, im Scan-Chat und auf Linas Karten. Gemessen an 600 neuen Frage-Antwort-Paaren: Bei 97 von 200 falschen Entwarnungen kommt eine Warnung (vorher 13), bei harmlosen Antworten einmal zu Unrecht. Jede zweite falsche Entwarnung bleibt also ohne Hinweis. Prüfstand: sensor_check „Lina 28“.',

@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-25-c919deaf",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "05:34:55",
+  "von": "sitzung/lokal/f1final",
+  "stand": "v33.169",
+  "titel": "Garten: Das ✕ am Giess-Hinweis ist weiss auf hellem Grund",
+  "vorschlag": "Dem Kasten eine Fläche geben und das ✕ die Schriftfarbe erben lassen; dazu ein aria-label.",
+  "beleg": [
+    "Gemessen im Garten-Tab mit den Beispieldaten, hell, 412 px: #garden-water-banner hat keinen Hintergrund (rgba(0,0,0,0)), die Schrift ist rgb(17,17,17), das ✕ rgb(255,255,255). contrast_check ist dabei grün."
+  ],
+  "stichworte": [
+    "garten",
+    "kontrast",
+    "giess-hinweis"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "garden-water-banner\\').style.display"
+    }
+  ]
+}

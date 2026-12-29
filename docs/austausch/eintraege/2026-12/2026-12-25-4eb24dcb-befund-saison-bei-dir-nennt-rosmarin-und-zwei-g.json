@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-25-4eb24dcb",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "00:44:35",
+  "von": "sitzung/lokal/k167",
+  "stand": "v33.167",
+  "titel": "„Saison bei dir“ nennt Rosmarin und zwei Glockenblumen „sammelbar“, obwohl eine Giftpflanze sie als Doppelgänger nennt",
+  "vorschlag": "Entscheidung der Gift-Linie: _gsGiftNennt auch in _gsSaisonMarke fragen, dann heisst es dort „ohne Sammelzusage“. Nicht in _gsSammelSicher: Die liest auch die Gartenrezepte, und eine selbst gepflanzte Schwarzwurzel verlöre ihre Rezepte. Prüfen mit der erfundenen Art aus HS9 als eigenem Fund.",
+  "beleg": [
+    "Gemessen am 25.12.2026 auf dem Zweig zu PR #478 über alle Einträge und Monate: 159 Arten bekommen von _gsSaisonMarke die Marke „sammelbar“ (Lina und der Block in „Meine Funde“). Sechs davon nennt der Eintrag einer Art ab Stufe 3 als Doppelgänger. Wild: Rosmarin (Rosmarinheide 3, Sumpfporst 3), Blaue Glockenblume und Rapunzel-Glockenblume (Blaue Eisenhutblüte 5: „Blaue Glockenblumen“). Angebaut: Schwarzwurzel, Chinakohl, Scharlach-Johannisbeere. Der Saison-Tipp der Startseite fragt die Rückrichtung seit v33.167 (_gsGiftNennt, scan_check HS9), die Marke nicht. Wer Eisenhut für eine Glockenblume hielt und so gespeichert hat, liest „sammelbar“."
+  ],
+  "stichworte": [
+    "gift",
+    "saison",
+    "lina"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsSaisonMarke("
+    }
+  ]
+}

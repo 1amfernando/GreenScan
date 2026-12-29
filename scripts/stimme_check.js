@@ -64,7 +64,7 @@ function pruefe(name, ist, soll) {
 }
 
 // ── Die Welt: echte Funktionen der App, gestellte Speicher-Leser und Uhr ─────────────────────────────────────
-const ECHT_NAMEN = ['gsRegelnPruefen', '_gsPflanzeGeraete', '_gsSatz', '_gsMwFmt', '_gsKalTag', 'gsHeuteTag', '_gsKalZeit', '_gsKalDatumKurz', 'getDaysUntilDue', '_gsTaskDays', '_gsNachschlag', 'gsLocale', '_gsMetricLabel', '_gsDayKey'];
+const ECHT_NAMEN = ['gsRegelnPruefen', '_gsPflanzeGeraete', '_gsSatz', '_gsMwFmt', '_gsKalTag', 'gsHeuteTag', '_gsKalZeit', '_gsNurDatum', '_gsKalDatumKurz', 'getDaysUntilDue', '_gsTaskDays', '_gsNachschlag', 'gsLocale', '_gsMetricLabel', '_gsDayKey'];
 const echt = ECHT_NAMEN.map(ausziehen).join('\n');
 const kStart = html.indexOf('var GS_METRIC_KATALOG_START = [');
 const KATALOG = new Function(html.slice(kStart, html.indexOf('];', kStart) + 2) + '\nreturn GS_METRIC_KATALOG_START;')();
@@ -348,6 +348,13 @@ function lauf(proto, zeig, nz) {
   p('A9i Giess-Eintrag 3 Min voraus (dieselbe Toleranz wie bei einem Messwert, EINE Grenze): er zaehlt — „von vor dem Giessen“, kein „Nach deiner Regel ja“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'Nach deiner Regel ja'));
   f = fall('A9j', MITTAG, () => [P({ diary: [{ ts: vor(60), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: null, quality: 2 }]]);
   p('A9j vor einer Stunde gegossen, der einzige Feuchtewert hat KEINE lesbare Zeit (null): er ist nicht „von vor dem Giessen“ (new Date(null) waere der 1.1.1970) — kein Satz zum Giessen ueber einem Wert mit „Zeitpunkt unbekannt“', f.wasser.kern === 'alt' && !hat(f.wasser, 'vor dem Giessen') && !hat(f.wie, 'vor dem Giessen') && hat(f.wasser, 'Zeitpunkt unbekannt') && hat(f.wie, 'Zeitpunkt unbekannt'));
+  // v33.168: ein nachgetragenes „gestern gegossen“ trägt 12:00 UTC, die Form für „nur der Tag ist bekannt“ — eine Uhrzeit daneben wäre erfunden
+  f = fall('A9k', MITTAG, () => [P({ diary: [{ ts: '2026-12-21T12:00:00.000Z', action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 2 * 1440)]]);
+  p('A9k für gestern nachgetragen, gemessen davor: „gegossen: gestern, 21.12.2026“ ohne Uhrzeit', f.wasser.kern === 'gegossen' && hat(f.wasser, '(gegossen: gestern, 21.12.2026)') && !/gegossen: gestern \d/.test(f.wasser.t + f.wie.t));
+  f = fall('A9l', MITTAG, () => [P({ diary: [{ ts: '2026-12-19T11:59:59.999Z', action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 5 * 1440)]]);
+  p('A9l für den 19.12. nachgetragen (der zweite Eintrag des Tages, eine Millisekunde davor): „gegossen: am 19.12.2026“ ohne Uhrzeit', f.wasser.kern === 'gegossen' && hat(f.wasser, '(gegossen: am 19.12.2026)'));
+  f = fall('A9m', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 23 * 60)]]);
+  p('A9m ein MESSWERT von gestern, genau 12:00 UTC (Wetterwerte kommen zur vollen Stunde), behält seine Uhrzeit: „gestern 13:00“', hat(f.wasser, 'gestern 13:00'));
   f = fall('A10', MITTAG, () => [P({ diary: [{ ts: vor(10), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 60)]]);
   p('A10 feucht genug gemessen, danach gegossen: bleibt „nicht“ (Giessen macht nicht trockener)', f.wasser.kern === 'nein');
   f = fall('A11', MITTAG, () => [P({ tasks: { water: { active: true, intervalDays: 2, lastDone: vor(4 * TAG) } } }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, TAG + 60)]]);
@@ -974,7 +981,7 @@ function lauf(proto, zeig, nz) {
   p('E7 kein fester Vergleich einer Messgroesse (metric === …) im Stimme-Code', !/\bmetric\s*[!=]==?\s*'/.test(proto) && !/\bk\.key\s*[!=]==?\s*'/.test(proto));
   {
     const antw = [].concat(...alle.filter((o) => !o.wirft).map((o) => [o.wie, o.wasser, o.licht]));
-    p('E9 „relativ“ sagt jede Antwort genau dann, wenn ihr Text eine Zeit mit „heute“ oder „gestern“ nennt (' + antw.filter((a) => a.rel).length + ' von ' + antw.length + ' Antworten) — in JEDEM Fall, auch wenn die Frage davor eine nannte', antw.length > 300 && antw.every((a) => a.rel === /(heute|gestern) \d\d:\d\d/.test(a.t)));
+    p('E9 „relativ“ sagt jede Antwort genau dann, wenn ihr Text eine Zeit mit „heute“ oder „gestern“ nennt (' + antw.filter((a) => a.rel).length + ' von ' + antw.length + ' Antworten) — in JEDEM Fall, auch wenn die Frage davor eine nannte', antw.length > 300 && antw.every((a) => a.rel === /(heute|gestern)(?: \d\d:\d\d|, \d)/.test(a.t)));
     // Zwei benannte Ausnahmen: der Pflegeplan („Giessen steht heute …“ — er hat keinen Messzeitpunkt) und die VERNEINUNG
     // („von heute habe ich keinen …“ — sie bleibt wahr, bis ein neuer Wert kommt, und der aendert den Text: S2c).
     p('E9b ein Urteil ueber „heute“ („Von heute liegt …“, „Der Feuchtewert von heute …“) steht in keiner Antwort, die nicht auch eine Zeit von heute oder gestern nennt', antw.every((a) => a.rel || !/heute|gestern/i.test(a.t.replace(/Giessen steht heute [^|]*/g, '').replace(/[Vv]on heute habe ich keinen [^|]*/g, ''))));
@@ -1052,6 +1059,8 @@ const M_ = [
   ['paused zaehlt nicht mehr', "if (g && g.status === 'paused') return 'pausiert';", "", ['A7']],
   ['Zukunft/unlesbare Zeit traegt ein Urteil', "if (stufe === 'ohne' || stufe === 'zukunft') return 'uhr';", "", ['A8']],
   ['„gestern“ wird nicht mehr erkannt', "return tag === g ? 'gestern' : 'frueher';", "return 'frueher';", ['A3']],
+  ['nur der Tag bekannt: eine erfundene Uhrzeit', "if (giessen && _gsNurDatum(ts) && st !== 'heute')", "if (false)", ['A9k', 'A9l']],
+  ['ein Messwert um 12:00 UTC verliert seine Uhrzeit', "if (giessen && _gsNurDatum(ts) && st !== 'heute')", "if (_gsNurDatum(ts) && st !== 'heute')", ['A9m']],
   ['Mitternacht hat keine Uhrzeit', "var z = _gsKalZeit(ts) || '00:00';", "var z = _gsKalZeit(ts);", ['A3c']],
   ['T4: Giessen nach der Messung zaehlt nicht', "if (b.rolle === 'wasser' && gegossen && gegossen > tw &&", "if (false && gegossen > tw &&", ['A9']],
   ['T4: Giessen ueberholt AUCH „nicht unter der Untergrenze“', "((b.op === 'below' && (b.art === 'aussen' || b.art === 'wartet')) || (b.op === 'above' && b.art === 'innen'))) b.gegossen", "true) b.gegossen", ['A10']],

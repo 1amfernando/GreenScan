@@ -85,6 +85,11 @@ for f in "$REPO"/assets/pdfjs/*/*.mjs; do
   rel="${f#$REPO/}"; mkdir -p "$BAU/assets/www/$(dirname "$rel")"; cp "$f" "$BAU/assets/www/$rel"
 done
 
+# v33.170: das Atelier (assets/atelier/<version>/) — ohne die Dateien öffnete sich die 3D-Ansicht in der App nicht.
+for f in "$REPO"/assets/atelier/*/*.js "$REPO"/assets/atelier/*/*.webp; do
+  rel="${f#$REPO/}"; mkdir -p "$BAU/assets/www/$(dirname "$rel")"; cp "$f" "$BAU/assets/www/$rel"
+done
+
 # v33.59: die Lizenztexte reisen mit — die Pflicht haengt an der WEITERGABE,
 # nicht daran, ob die App sie liest (Schriften: SIL OFL 1.1, pdf.js: Apache-2.0).
 # Jeder Lizenztext unter assets/, an DEMSELBEN Pfad wie im Web; apk_check B6.

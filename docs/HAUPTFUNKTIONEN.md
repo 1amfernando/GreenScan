@@ -152,6 +152,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Prüfung der Jahreszeit und auf der Karte. Bärlauch im Dezember bekam so „Passt zur Jahreszeit“ statt einer Warnung. Jetzt reisen die Angaben mit ihrem Foto.
 20. ✅ v33.166 (`scan_check` „Zweites Foto“, `sicherheit_check` „Abmelden · Scanner“) — **Nach „Zweites Foto“ ging das alte Foto unbemerkt mit dem nächsten mit**, drei Minuten
     lang und auch bei einer anderen Pflanze. Jetzt geht es nur mit, solange der Scanner es zeigt, und „Andere Art“ nimmt es heraus.
+21. ✅ v33.169 (`scan_check` EK1, EK2, NA1, SB9, `kamera_check`) — **Schlichter, und die Auswertung sieht mehr:** Auslöser in der Mitte, ein Hinweis, keine Ringe, Ecken und Linien ohne
+    Bedeutung. Dasselbe Foto steht in Analyse und Ergebnis an derselben Stelle. Auf der Karte kommt zuerst, was warnt (`GS_SR2_ORDNUNG`), unten stehen drei Tasten statt sieben Knöpfen. Der
+    Auslöser nimmt das schärfste von höchstens sechs Bildern, und die KI bekommt die Mitte des Fotos in voller Schärfe dazu.
+22. ✅ v33.169 (`scan_check` KA1–KA20) — **Kartei: jede Art, die du scannst, bekommt eine Karte mit deinem Foto:** „Mehr → Kartei und Scan-Verlauf“. Neu gelernte Arten behalten ihr Foto, auch wenn der
+    Verlauf den Scan vergisst. Nach dem Scan steht die Karte direkt im Ergebnis. Bilder von Wikipedia erscheinen nur noch, wenn sie wirklich diese Art zeigen.
 
 ## Offen — Lina
 
@@ -593,6 +598,17 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 20v9. ✅ v33.162 — Im Notfall die richtige Nummer zuerst (`nutzersicht_check` E24) — Eintrag und Fenster der Menü-Suche nennen je Treffer dasselbe wie der Satz der
     Chats: 145 bei Vergiftung, 144 bei Stich oder Biss, beim gestochenen Tier die Tierarztpraxis. Dieselbe Zeile steht jetzt über der Arten-Suche; „Tollkirsche gegessen“
     ergab dort „Keine Einträge gefunden“. Kein Artname und kein Anfang eines Artnamens löst sie aus. 18 Gegenproben rot.
+20v8. ✅ v33.168 (`sensor_check` „Lina 33“, „Lina 34“, `datum_check` T11) — Lina kennt das Datum. Bis dahin stand im Auftrag an die KI nur die Jahreszeit, und „Erinnere mich
+    am Freitag“ landete an einem geratenen Tag. Jetzt steht das Datum in jeder Anfrage (Lina, Scan-Chat, Sprachmodus), die Rückfrage nennt den Wochentag, und „Habe gestern
+    gegossen“ trägt gestern ein (brett 08fc). Ist nur der Tag bekannt, steht nirgends eine Uhrzeit. 32 Gegenproben rot. Offen: ob die echte KI den richtigen Tag nennt.
+20v10. ✅ v33.168 — „Mir fällt auf“ steht auch unter dem letzten Gespräch (Brett 1bb8becb; `sensor_check` „Lina 24c“) — **Lina geht mit dem letzten Gespräch auf, und dort
+    stand der Hinweis auf Frost, Schädling oder Ernte nie.** Jetzt steht er darunter, klein: der wichtigste Punkt, die übrigen hinter „+1 Hinweis“. Weg mit der
+    nächsten Nachricht; nie unter einem Notfall, nie in einem Gespräch aus dem Verlauf, nie ohne Einblick. 59 Gegenproben rot.
+20v11. ✅ v33.168 — „Klar, mache ich!“, und nichts ist eingetragen: Die App sagt es (Brett d726; `sensor_check` „Lina 35“) — **der Prompt verbietet Lina, „eingetragen“
+    zu schreiben, geprüft hat es niemand.** Wer um einen Eintrag oder eine Erinnerung bittet und keine Karte bekommt, liest jetzt, dass noch nichts eingetragen ist. Jede
+    offene Karte sagt: „Noch nichts geändert — erst dein Tipp speichert.“ Von 72 fremden Paaren erkennt die App 59; den Rest formuliert Lina zu frei. 59 Gegenproben rot.
+21. ✅ v33.169 (`nutzersicht_check` E26, `scan_check` UE1, UE2) — **Lina im ganzen Fenster, und „Was ist das?“ führt immer zur Kamera:** Dem Gespräch blieben auf 320×568 131 px (23 % des
+    Bildschirms); jetzt sind es 68 bis 80 %. Über einem offenen Ergebnis startete die Kamera nicht, von der Startseite nach 3,0 s; jetzt nach 0,3 bzw. 1,6 s. Gift- und Notfallkette unverändert.
 
 ## Offen — Suche
 
@@ -688,6 +704,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     (`warning`, `lookalike`) hält eine eigene Art neben einer gleichnamigen Community-Art — im Lader und in `_gsArtSchonDa`, EINE Regel
     (`_gsEigeneArtWarnt`). „giftig“ ohne Stufe steht oben im Detail („Giftig (Stufe unbekannt)“). „KI-Antwort“ liegt beim Sammler.
     7 Gegenproben, jede einzeln rot.
+16. ✅ v33.169 (`scan_check` AK1–AK4, VW1) — **Infokarte neu:** Warnungen zuerst und ganz, dann Skala, grosses Bild, Kennzahlen, Monatsleiste, Text; eine Haupttaste und kleine Tasten statt einer Wand aus
+    Knöpfen. Neben der Art steht das eigene Foto mit seinem Tag. „Ähnliche Arten“ sind verwandt: Zur Birke stand die Walderdbeere.
 
 ## Offen — Home
 
@@ -711,6 +729,17 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    sammeln“ — in der Blüte; der Zweigrifflige Weissdorn derselben Texte galt als Frucht. Jetzt zählen Weissdorn und die übrigen Obst-
    und Nussgattungen als Frucht, Doldenblütler auch über die Gattung (Liebstöckel, Erdkastanie, Kälberkropf, Berg-Kümmel), und unter
    „Später“ steht „Ernte ab …“ nie neben ☠️ oder 🛡️. HS6 misst die Frucht zusätzlich unabhängig (desc/uses), mit fünf benannten Ausnahmen.
+   **1f ✅ v33.167 — der Tipp sagt, woher er kommt** (Brett c819; `scan_check` HS8). Im Januar stand unter „Jetzt sammeln“ an 16 von 31 Tagen
+   Yuzu, Pomelo oder Kumquat aus dem Wintergarten und an 15 Gemüse aus dem Beet; an 155 von 366 Tagen im Jahr etwas, das nicht wild wächst,
+   nichts zum Essen ist oder einen Doppelgänger hat, darunter an 4 Tagen im März der Dreieckige Lauch („Wie Bärlauch verwendbar“), ohne ein Wort zu
+   Maiglöckchen und Herbstzeitlose.
+   Jetzt: „Jetzt sammeln“ (262 Tage, nur Wildes), „Jetzt im Garten“ (42), „Jetzt in der Natur“ (62: Hasel, Moose, Flechten zum
+   Ansehen). Von November bis Februar wechselt der Tag ab. Januar 16 statt 6 verschiedene Arten, Dezember 21 statt 9, im ganzen Jahr 137 statt 87.
+   Jede Art zum Essen hätte der Tipp auch vorher nennen dürfen. 38 Gegenproben rot.
+   Rückrichtung (HS9, Fund der Koordination): Nennt der Eintrag einer Giftpflanze die Art als Doppelgänger, steht sie nicht unter „Jetzt sammeln“.
+   Weg sind Rosmarin, Blaue Glockenblume, Rapunzel-Glockenblume und Weisse Rübe (17 Tage). 14 Gegenproben rot.
+   Dieselbe Frage an deinen Funden (v33.168, HS10, Brett 4eb24dcb): „Meine Funde“ und Lina nennen diese vier und die Scharlach-Johannisbeere
+   (die Tollkirsche nennt sie) nicht mehr „sammelbar“, Schwarzwurzel und Chinakohl schon. 6 Gegenproben rot.
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).
@@ -744,7 +773,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 9. ✅ v33.165 (`nutzersicht_check` E25, E25b) — **Standort unbekannt:** Die App fragte hinter Startbild und Anmeldebildschirm und danach bei jedem Wechsel auf die Startseite; das Band
    „Standort nicht ermittelt“ lag im Scanner über Auslöser und Galerie und bei Lina über dem Eingabefeld, „Erlauben“ tat bei gesperrtem Standort nichts, ✕ hielt nicht, und
    ein gesetzter Ort nahm es nicht weg. Jetzt: gefragt wird auf der Startseite und je Start einmal, das Band wohnt dort, führt zu „Mein Standort“ und geht mit dem Ort.
-   Offen: der Satz „ausschliesslich lokal“ in diesem Fenster stimmt nicht (der Ort reist im Konto-Stand); den Wortlaut entscheidet Fernando.
+   Den falschen Satz „ausschliesslich lokal“ in diesem Fenster hat v33.170 ersetzt (Wortlaut: Fernando, 25.12.2026; `nutzersicht_check` E31).
+10. ✅ v33.170 (`atelier_check`) — **„Von innen gesehen“ im Gartenwissen:** Pflanze und Pilz in 3D, vom Baum bis zur Membran, an der Licht eingefangen und Sauerstoff frei wird, vom Hut bis zur Spore, die
+    abgeschossen wird. Fünfzehn Ansichten zum Drehen, Antippen und Hineingehen, sechs Reisen, fünf Sprachen, jede Aussage belegt. Geladen wird erst beim Öffnen. Nächster Schritt: Fernandos Eindruck auf dem Telefon.
 
 ## Gegnerische Prüfung (16.11.2026, Pakete 7891b1d..d030e40)
 

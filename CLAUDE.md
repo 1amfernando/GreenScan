@@ -192,6 +192,7 @@ GreenScan/
 ├── assets/              # Bibliotheken, SELBST gehostet (§3.8): Leaflet, Three.js,
 │                        assets/pdfjs/4.0.379/ (pdf.js, Version im Pfad, seit v33.59 — vorher cdnjs),
 │                        assets/fonts/ (DM Sans + Playfair Display als woff2, seit v33.59 — vorher Google Fonts);
+│                        assets/atelier/1/ (Pflanze und Pilz von innen in 3D, eigener Code, seit v33.170; Version im Pfad, Bauplan docs/ATELIER.md);
 │                        Lizenztexte liegen daneben (LICENSE-*.txt, OFL 1.1 bzw. Apache-2.0)
 ├── sw.js                # Service Worker (Cache-Version gs-vXX: Cache, Teilen-Ziel POST /teilen seit v33.55, Push) — sein altes Changelog liegt in docs/_archiv/SW-CHANGELOG.md
 ├── supabase/functions/  # Edge-Function-Verzeichnisse + _shared (Scan/Pilz/Schädling/Stripe/Push/i18n …)
@@ -844,11 +845,15 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
 - **Ein Standort geht an Dritte nur gerundet** — `_gsOrtGrob(lat, lng)`, zwei
   Nachkommastellen (rund 1 km), `null` ohne Zahl. Das gilt für jede öffentliche
   Zeile (ein freigegebener Fund, mit Rückfrage vorher) und für Open-Meteo und
-  Nominatim; serverseitig rundet `daily-push-checker` ebenso (nicht ausgeliefert).
+  Nominatim; serverseitig runden `daily-push-checker` und `weather-alert-checker` ebenso (live seit 16.11.2026,
+  nachgelesen 25.12.2026). **An die KI** geht er auf drei Nachkommastellen (rund 100 m): `gsBuildScanContext`
+  und, seit v33.170, `gsRunGardenScan`. Was mit dem Ort geschieht, steht in „Mein Standort“; `nutzersicht_check`
+  E31 misst jede Aussage dort — wer den Ort auf einem neuen Weg weitergibt, ändert den Satz mit.
   Der Kartenlink im Scan-Ergebnis (OSM, nur auf Knopfdruck der Person) bleibt
   genau — so vorgeschlagen, als Entscheidung offen. **Ausnahme mit Absicht:** die
   Darf-ich-hier-Ampel (`_gsDihUrl`) schickt den angetippten Punkt ungerundet an swisstopo, nur auf Knopfdruck
-  und mit Hinweis davor — gerundet entschiede er an einer Gebietsgrenze falsch.
+  und mit Hinweis davor — gerundet entschiede er an einer Gebietsgrenze falsch. Ebenso „Genaue Höhen holen“ (`gsTrackHoeheHolen`): die
+  genaue Strecke, ohne die ersten und letzten 200 m (`_gsTrackSchutz`).
 - **Der öffentliche Name ist nie die E-Mail und nie ihr lokaler Teil.**
   `_gsOeffentlicherName(gewaehlt, opts)` ist der eine Leser für Beiträge,
   Kommentare und Rangliste; an der Quelle legen `sbSaveSession` und
@@ -907,7 +912,7 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   | | | |
   |---|---|---|
   | **Leaflet** | 147 KB | Karte |
-  | **Three.js** | 603 KB | 3D-Modelle (Planer + Garten-Zwilling) |
+  | **Three.js** | 603 KB | 3D-Modelle (Planer, Garten-Zwilling, Atelier) |
   | **pdf.js 4.0.379** | `assets/pdfjs/4.0.379/` — 306 KB + Worker 1'029 KB, **nur bei Bedarf** seit v32.79 (`_gsPdfjsLaden`), selbst gehostet seit v33.59 (npm `pdfjs-dist`, Apache-2.0) | Book-Ingest (Admin), PDF einlesen |
   | **Schriften** | `assets/fonts/` — DM Sans und Playfair Display, 16 woff2-Dateien, zusammen 215 KB (`@fontsource` 5.3.0, SIL OFL 1.1), seit v33.59 | ganze App |
 
@@ -946,7 +951,7 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   - `sb*` — Supabase-Layer
   - `dq*` — Daily-Quiz-Layer
 
-## 4 · Regeln einzelner Bereiche (4a bis 4f)
+## 4 · Regeln einzelner Bereiche (4a bis 4g)
 
 Die Kapitel stehen in `docs/CLAUDE-TAGEBUCH.md` unter derselben Nummer. **Lies deines, bevor du dort etwas änderst.**
 
@@ -957,6 +962,7 @@ Die Kapitel stehen in `docs/CLAUDE-TAGEBUCH.md` unter derselben Nummer. **Lies d
 | Android-Hülle, Export, Drucken | §4d | `android/README.md` |
 | ein Foto teilen (PWA und Hülle) | §4e | |
 | Speicher beim Start, Farben, `calc()`, Fenster auf dem Anmeldebildschirm, Kalenderwoche | §4f | |
+| das Atelier (Pflanze und Pilz von innen, 3D) | §4g | `docs/ATELIER.md`, `docs/ATELIER-QUELLEN.md` |
 | Lina, Gift-Gegenprobe, alles mit einer Warnung | §7.1 | `docs/memory/07-lina.md` |
 | Scanner, Artenliste, Dubletten | §3.3, §7.1 | `docs/SCANNER-V3.md`, `docs/ARTEN-DATEN.md` |
 | Sensoren, Messwerte, Geräte | §7.1 | `docs/OEKOSYSTEM-V1.md`, `docs/GERAETE-VERTRAG.md` |
