@@ -2968,7 +2968,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=21&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=22&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2986,7 +2986,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=21" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=22" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -3030,9 +3030,13 @@ window.gsArtenKorrigieren = function () {
     var n = 0, namen = [];
     window.DB.forEach(function (s) {
       if (!s) return;
-      var giftig = (s.toxic === true) || (typeof s.tox === 'number' && s.tox >= 2);
+      // v33.NNN: ab Stufe 1 und fuer BEIDE Vorlagensaetze. Vorher traf dieser Block nur `tox >= 2` und nur den Kraut-Satz —
+      // ein Eintrag mit belegter Stufe 1 (31 Stueck) und ein Baum-Eintrag ab Stufe 2 (8 Stueck) trugen weiter „je nach Art
+      // verwendbar"/„nutz- und essbar". Eine belegte Giftstufe und ein Verwendungsversprechen schliessen sich aus.
+      var giftig = (s.toxic === true) || (typeof s.tox === 'number' && s.tox >= 1);
       if (!giftig) return;
-      if (String(s.uses || '').indexOf(SATZ) < 0) return;
+      var u1 = String(s.uses || '');
+      if (u1.indexOf(SATZ) < 0 && u1.indexOf(SATZ_BAUM) < 0) return;
       s.uses = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.';
       s._uses_korrigiert = true;
       n++; if (namen.length < 30) namen.push(s.name + ' (' + s.lat + ')');

@@ -3458,23 +3458,30 @@ const FAELLE = [
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
-      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=21'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
+      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=22'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
       roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
       if (falsch.length) f.push(falsch.length + ' Einträge mit falscher Verwendung: ' + falsch.slice(0, 3).join(' · '));
       if (window.GS_USES_UNGEPRUEFT !== NEU || GS_I18N_JS_STRINGS.uses_ungeprueft !== NEU) f.push('der Satz und sein Eintrag für die Übersetzung sind verschieden');
       const block = (id) => { openDetail(id); return [...document.querySelectorAll('.dsec')].filter((x) => /Verwendung \(Küche/.test(x.textContent)).map((x) => eng(x.querySelector('p').textContent)).join('|'); };
-      const tabak = DB.find((s) => s.id === 'FD1076'), P = ['FD1076', 'FD0204', 'FD0964', 'FD0991'].concat(DB.filter((s) => s._quelle_einlese).filter((s, i) => i % 97 === 0).map((s) => s.id));
+      // v33.NNN: Tabak, Rosskastanie, Kronwicke und Platterbse haben jetzt eine BELEGTE Stufe und zeigen darum den
+      // Gift-Satz statt des neutralen (docs/GIFTSTUFEN-BUCH.md). Als Beispiel fuer „nie geprueft" stehen hier vier
+      // Eintraege, die es geblieben sind; die belegten werden unten eigens geprueft, damit nichts aus dem Blick faellt.
+      const probeArt = DB.find((s) => s.id === 'FD0667'), P = ['FD0667', 'FD0719', 'FD0809', 'FD0353'].concat(DB.filter((s) => s._quelle_einlese).filter((s, i) => i % 97 === 0).map((s) => s.id));
       const k = gsI18n.t, stand = { b64: window._gsLastScanB64, letzter: window._gsLetzterScan, meta: window._gsLetzterScanMeta, r: _lastScanResult, save: window.saveScanToHistory, add: window.gsAddToScanHistory, cloud: window.gsScanPersistToCloud, lern: window.gsAutoEnrichNewSpecies }, el = document.getElementById('scan-result');
       const alter = 'Wildpflanze der Schweizer Flora. Junge Blätter, Blüten oder Samen je nach Art verwendbar. Vor Verzehr sicher bestimmen.';
-      const flaechen = () => { const o = {}; P.forEach((id) => { o['Karte ' + id] = block(id); }); o['Chat'] = (eng(getSmartAnswer('Tabak')).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1]; o['Offline-Antwort'] = (eng(getOfflineAnswer('tabak')).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1];
+      const verw = (s) => (eng(s).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1];
+      const flaechen = () => { const o = {}; P.forEach((id) => { o['Karte ' + id] = block(id); }); o['Chat'] = verw(getSmartAnswer('Königsfarn')); o['Offline-Antwort'] = verw(getOfflineAnswer('königsfarn'));
         // ein Scan von früher trägt den alten Satz noch in sich
-        const alt = { name: tabak.name, latin: tabak.lat, category: 'wildpflanze', confidence: 80, toxicity: 0, description: 'x', uses: alter, alternatives: [] };
+        const alt = { name: probeArt.name, latin: probeArt.lat, category: 'wildpflanze', confidence: 80, toxicity: 0, description: 'x', uses: alter, alternatives: [] };
         showScanResult(Object.assign({}, alt)); o['Scan-Karte'] = eng([...el.querySelectorAll('.sr2-row')].filter((x) => x.textContent.includes('🍽️')).map((x) => x.querySelector('.sr2-row-txt').textContent).join('|')); return o; };
       try {
         window.saveScanToHistory = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = null; window.gsAutoEnrichNewSpecies = null; window._gsLastScanB64 = 'iVBORw0KGgo=';
         const de = flaechen(), nd = Object.keys(de).filter((x) => de[x] !== NEU); if (nd.length) f.push(nd.length + ' Flächen ohne den neutralen Satz: ' + nd.slice(0, 3).map((x) => x + ' „' + String(de[x]).slice(0, 80) + '"').join(' · '));
+        // v33.NNN: dieselben Flächen für einen Eintrag mit BELEGTER Stufe — dort steht der Gift-Satz, nicht der neutrale.
+        const gi = { 'Karte FD1076': block('FD1076'), 'Karte FD0204': block('FD0204'), 'Chat': verw(getSmartAnswer('Tabak')), 'Offline-Antwort': verw(getOfflineAnswer('tabak')) };
+        const ng = Object.keys(gi).filter((x) => gi[x] !== GIFT); if (ng.length) f.push(ng.length + ' Flächen einer belegten Giftpflanze ohne den Gift-Satz: ' + ng.slice(0, 3).map((x) => x + ' „' + String(gi[x]).slice(0, 80) + '"').join(' · '));
         gsI18n.t = (key, d) => key === 'uses_ungeprueft' ? 'ЖЖЖ' : k(key, d); const fr = flaechen(), nf = Object.keys(fr).filter((x) => fr[x] !== 'ЖЖЖ'); gsI18n.t = k; if (nf.length) f.push(nf.length + ' Flächen zeigen die Übersetzung nicht: ' + nf.slice(0, 3).map((x) => x + ' „' + String(fr[x]).slice(0, 60) + '"').join(' · '));
       } finally { gsI18n.t = k; window.saveScanToHistory = stand.save; window.gsAddToScanHistory = stand.add; window.gsScanPersistToCloud = stand.cloud; window.gsAutoEnrichNewSpecies = stand.lern; window._gsLastScanB64 = stand.b64; window._gsLetzterScan = stand.letzter; window._gsLetzterScanMeta = stand.meta; _lastScanResult = stand.r; el.innerHTML = ''; }
       // „keine Angabe" ist kein Inhalt: Die Suche findet damit nichts, und in den Notizen einer eigenen Pflanze steht es nicht
@@ -8695,11 +8702,21 @@ const FAELLE = [
       const ids = ['FD0001', 'FD0005', 'FD0006', 'FD0008', 'FD0179', 'FD0205', 'FD0206', 'FD0207', 'FD0210', 'FD0211', 'FD0354', 'FD0391', 'FD0660', 'FD0661', 'FD0662', 'FD0663', 'FD0664', 'FD0665', 'FD0666', 'FD0818', 'FD0819', 'FD1185', 'FD1186', 'FD1187', 'FD1188', 'FD1189'];
       const e = ids.map((i) => DB.find((s) => s && s.id === i));
       if (e.some((s) => !s)) return { ok: false, warum: 'Aufbau: ein Eintrag der 26 fehlt in der Liste' };
-      const nicht = e.filter((s) => !s._unverified || !s._quelle_einlese || s.uses !== window.GS_USES_UNGEPRUEFT);
-      if (nicht.length) f.push(nicht.length + ' von 26 sind nicht als ungeprüft markiert (' + nicht.slice(0, 4).map((s) => s.id + ' ' + s.name).join(', ') + ')');
-      if (e.some((s) => String(s.warning || '').trim() || (Number(s.tox) || 0) >= 1 || s.toxic === true)) f.push('ein Eintrag der 26 trägt eine eigene Warnung oder Stufe — er dürfte nicht als ungeprüft gelten');
+      // v33.NNN: acht der 26 haben inzwischen eine BELEGTE Stufe (docs/GIFTSTUFEN-BUCH.md) — Kreuzdorn, Rainweide,
+      // Wacholder, Geissblatt, Schneebeere. Das ist strenger als „ungeprüft", nicht milder: sie tragen Stufe und
+      // Warnsatz. Geprüft wird darum in zwei Töpfen; „Ungiftig" darf weiterhin bei keinem der 26 stehen.
+      const BELEGT = ['FD0210', 'FD0211', 'FD0391', 'FD0660', 'FD0661', 'FD1185', 'FD1187', 'FD1189'];
+      const eB = e.filter((s) => BELEGT.indexOf(s.id) >= 0), eU = e.filter((s) => BELEGT.indexOf(s.id) < 0);
+      if (eB.length !== BELEGT.length) return { ok: false, warum: 'Aufbau: ein Eintrag mit belegter Stufe fehlt' };
+      const nicht = eU.filter((s) => !s._unverified || !s._quelle_einlese || s.uses !== window.GS_USES_UNGEPRUEFT);
+      if (nicht.length) f.push(nicht.length + ' von ' + eU.length + ' sind nicht als ungeprüft markiert (' + nicht.slice(0, 4).map((s) => s.id + ' ' + s.name).join(', ') + ')');
+      if (eU.some((s) => String(s.warning || '').trim() || (Number(s.tox) || 0) >= 1 || s.toxic === true)) f.push('ein ungeprüfter Eintrag der 26 trägt eine eigene Warnung oder Stufe — er dürfte nicht als ungeprüft gelten');
+      const schwach = eB.filter((s) => !(Number(s.tox) >= 2) || s.toxic !== true || s.edible !== false || !/icht essen/.test(String(s.warning || '')) || String(s.warning).indexOf('145') < 0);
+      if (schwach.length) f.push(schwach.length + ' Eintrag/Einträge mit belegter Stufe sind zu schwach gesetzt (' + schwach.map((s) => s.id + ' Stufe ' + s.tox).join(', ') + ')');
+      if (eB.some((s) => s._unverified)) f.push('ein Eintrag mit belegter Stufe gilt weiter als ungeprüft');
       const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
-      if (alle !== 1409 || (window._gsGiftKorrektur || {}).ungeprueft !== 1409) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1409 = 1383 + 26');
+      // 1'409 − 119 mit belegter Stufe = 1'290 (davon 8 aus diesen 26).
+      if (alle !== 1290 || (window._gsGiftKorrektur || {}).ungeprueft !== 1290) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1290 = 1409 − 119 belegte Stufen');
       if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
       for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
         const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
@@ -8707,7 +8724,7 @@ const FAELLE = [
         if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
         const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
       }
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '26 Einträge ungeprüft (1383 + 26 = 1409), keiner mit eigener Warnung; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1290 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
     },
   },
   {

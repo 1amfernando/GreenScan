@@ -712,6 +712,118 @@ const FAELLE = [
     },
   },
   {
+    name: 'Giftlinie · Daten · jede Art mit belegter Giftstufe traegt sie auch: Stufe, Warnsatz mit 145, kein Verwendungsversprechen — und keine faellt unter ihre Tafel zurueck',
+    lauf: async () => {
+      // 29.12.2026, Brett 2026-12-23-b520a232: 119 Eintraege der Buch-Einlese sind bekannte Giftpflanzen —
+      // Tabak, Kaiserkrone, Goldlupine, Besenginster, Narzisse, Pestwurz. Sie standen auf Stufe 0 ohne
+      // Warnung. Seit v33.172 sagt die App dort wenigstens „nicht geprueft"; eine BELEGTE Stufe ist mehr.
+      // Die Tafel unten ist die MINDESTstufe je Eintrag, hergeleitet in docs/GIFTSTUFEN-BUCH.md (eine
+      // Quelle je Aussage). Hoeher darf jederzeit jemand gehen, tiefer nie — darum nur `>=`.
+      const vm = require('vm');
+      const W = path.join(__dirname, '..');
+      const TAFEL = {
+      1: [
+        'FD0155', 'FD0156', 'FD0157', 'FD0158', 'FD0159', 'FD0160', 'FD0161', 'FD0678', 'FD0731', 'FD0735', 'FD0736', 'FD0737',
+        'FD0738', 'FD0842', 'FD0985', 'FD0986', 'FD0987', 'FD0988', 'FD0993', 'FD0995', 'FD0996', 'FD0997', 'FD0999', 'FD1119',
+        'FD1120', 'FD1121', 'FD1122', 'FD1382', 'FD1383', 'FD1384', 'FD1385',
+      ],
+      2: [
+        'FD0142', 'FD0144', 'FD0212', 'FD0599', 'FD0660', 'FD0661', 'FD0820', 'FD0843', 'FD0844', 'FD0845', 'FD0942', 'FD0943',
+        'FD0944', 'FD0981', 'FD0990', 'FD0991', 'FD1011', 'FD1014', 'FD1032', 'FD1054', 'FD1055', 'FD1056', 'FD1057', 'FD1058',
+        'FD1059', 'FD1060', 'FD1061', 'FD1062', 'FD1068', 'FD1069', 'FD1074', 'FD1099', 'FD1100', 'FD1101', 'FD1102', 'FD1103',
+        'FD1104', 'FD1105', 'FD1185', 'FD1187', 'FD1189', 'FD1232', 'FD1233', 'FD1234', 'FD1367', 'FD1381', 'FD1386', 'FD1398',
+        'FD1400', 'FD1401', 'FD1402', 'FD1403', 'FD1404', 'FD1405', 'FD1406', 'FD1407', 'FD1428',
+      ],
+      3: [
+        'FD0143', 'FD0204', 'FD0210', 'FD0211', 'FD0362', 'FD0391', 'FD0603', 'FD0673', 'FD0732', 'FD0733', 'FD0817', 'FD0945',
+        'FD0957', 'FD0958', 'FD0964', 'FD0989', 'FD1231', 'FD1379', 'FD1380', 'FD1397',
+      ],
+      4: [
+        'FD0748', 'FD0946', 'FD1116', 'FD1202', 'FD1203', 'FD1204', 'FD1266',
+      ],
+      5: [
+        'FD0947', 'FD1075', 'FD1076', 'FD1077',
+      ],
+      };
+      const SOLL = {};
+      Object.keys(TAFEL).forEach(s => TAFEL[s].forEach(id => { SOLL[id] = Number(s); }));
+      // Die Liste wie ausgeliefert lesen, dann den Lader der App WOERTLICH darauf anwenden:
+      // `uses` wird erst dort ersetzt, und genau das soll geprueft sein.
+      const fenster = {};
+      vm.runInNewContext(fs.readFileSync(path.join(W, 'data', 'plants.v1.js'), 'utf8'), { window: fenster });
+      const DB = fenster.DB || [];
+      if (!DB.length) return { ok: false, warum: 'Artenliste leer — der Fall misst nichts' };
+      const idx = fs.readFileSync(path.join(W, 'index.html'), 'utf8');
+      // Ab der Konstanten, nicht erst ab der Funktion: `GS_USES_UNGEPRUEFT` steht eine Zeile darueber und
+      // waere sonst undefined — der Lader schriebe `uses: undefined` statt des Satzes.
+      const a = idx.indexOf('window.GS_USES_UNGEPRUEFT =');
+      const b = a < 0 ? -1 : idx.indexOf('\n};', idx.indexOf('window.gsArtenKorrigieren = function ()', a));
+      if (a < 0 || b < 0) return { ok: false, warum: 'gsArtenKorrigieren nicht gefunden — der Fall kann nichts rechnen' };
+      const lader = { DB: DB, console: { warn: () => {} } };
+      try { vm.runInNewContext(idx.slice(a, b + 3) + '\nwindow.gsArtenKorrigieren();', { window: lader, console: lader.console }); }
+      catch (e) { return { ok: false, warum: 'gsArtenKorrigieren nicht ausfuehrbar: ' + String(e.message || e).split('\n')[0] }; }
+
+      const SATZ = 'Junge Blätter, Blüten oder Samen je nach Art verwendbar';
+      const SATZ_BAUM = 'Früchte, Rinde oder Blüten je nach Art nutz- und essbar';
+      const SCHUTZWORT = /pflück|pfluec|sammeln|geschützt|geschuetzt|schütz|schuetz|\bschutz\b|schonen/i;
+      const nach = {}; DB.forEach(x => { if (x && SOLL[x.id] != null) nach[x.id] = x; });
+      const pruefe = (x, soll) => {
+        const p = [];
+        const w = String(x.warning || '');
+        if (!(Number(x.tox) >= soll)) p.push('Stufe ' + x.tox + ' statt mindestens ' + soll);
+        if (soll >= 2 && x.toxic !== true) p.push('toxic nicht true');
+        if (x.edible !== false) p.push('edible ' + x.edible);
+        if (!w.trim()) p.push('ohne Warnsatz');
+        else {
+          if (!/icht essen/.test(w)) p.push('Warnsatz ohne „nicht essen"');
+          if (w.indexOf('145') < 0) p.push('Warnsatz ohne 145');
+          if (SCHUTZWORT.test(w)) p.push('Warnsatz mit Schutzwort (GS_SAISON_SCHUTZ)');
+          if (/^Kein/.test(w.trim())) p.push('Warnsatz beginnt mit „Kein"');
+          if (w.length > 150) p.push('Warnsatz ' + w.length + ' Zeichen');
+        }
+        const u = String(x.uses || '');
+        if (u.indexOf(SATZ) >= 0 || u.indexOf(SATZ_BAUM) >= 0) p.push('verspricht nach dem Laden weiter eine Verwendung: „' + u.slice(0, 60) + '…"');
+        if (x._unverified) p.push('gilt nach dem Laden weiter als ungeprueft');
+        return p;
+      };
+      const f = [], fehlt = [];
+      Object.keys(SOLL).sort().forEach(id => {
+        const x = nach[id];
+        if (!x) { fehlt.push(id); return; }
+        const p = pruefe(x, SOLL[id]);
+        if (p.length) f.push(id + ' ' + x.name + ' (' + x.lat + '): ' + p.join(', '));
+      });
+      if (fehlt.length) f.push(fehlt.length + ' Eintrag/Eintraege der Tafel fehlen in der Liste: ' + fehlt.join(' '));
+      // Die Tafel und das Dokument muessen dieselben Eintraege nennen, sonst zeigt der PR etwas anderes als der Code.
+      let doku = '';
+      try { doku = fs.readFileSync(path.join(W, 'docs', 'GIFTSTUFEN-BUCH.md'), 'utf8'); }
+      catch (e) { f.push('docs/GIFTSTUFEN-BUCH.md fehlt — ohne die Herleitung je Zeile ist keine Stufe belegt'); }
+      const imDoku = new Set((doku.match(/\bFD\d{4}\b/g) || []));
+      const ohneDoku = Object.keys(SOLL).filter(id => !imDoku.has(id));
+      if (ohneDoku.length) f.push(ohneDoku.length + ' Eintrag/Eintraege ohne Zeile in docs/GIFTSTUFEN-BUCH.md: ' + ohneDoku.slice(0, 8).join(' '));
+      // Und der Lader selbst: er nimmt das Verwendungsversprechen ab Stufe 1 und bei BEIDEN Vorlagensaetzen weg.
+      // Die Daten sagen es inzwischen schon selbst — diese Probe haelt den Schutz fuer den naechsten Eintrag wach.
+      const probe = [
+        { id: 'P1', name: 'Kraut Stufe 1', lat: 'Probe eins', tox: 1, toxic: false, warning: 'x', uses: 'Wildpflanze. ' + SATZ + '. Vor Verzehr sicher bestimmen.' },
+        { id: 'P2', name: 'Baum Stufe 2', lat: 'Probe zwei', tox: 2, toxic: true, warning: 'x', uses: 'Heimischer Baum. ' + SATZ_BAUM + '. Regional wichtige Baumart.' },
+        { id: 'P3', name: 'ohne Stufe', lat: 'Probe drei', tox: 0, toxic: false, warning: '', lookalike: '', uses: 'Wildpflanze. ' + SATZ + '. Vor Verzehr sicher bestimmen.' },
+      ];
+      const lader2 = { DB: probe, console: { warn: () => {} } };
+      try { vm.runInNewContext(idx.slice(a, b + 3) + '\nwindow.gsArtenKorrigieren();', { window: lader2, console: lader2.console }); } catch (e) { f.push('Laderprobe nicht ausfuehrbar: ' + String(e.message || e).split('\n')[0]); }
+      probe.slice(0, 2).forEach(x => { if (String(x.uses).indexOf(SATZ) >= 0 || String(x.uses).indexOf(SATZ_BAUM) >= 0) f.push('Laderprobe ' + x.id + ': das Verwendungsversprechen bleibt stehen („' + String(x.uses).slice(0, 50) + '…")'); });
+      if (!probe[2]._unverified || String(probe[2].uses).indexOf('keine geprüfte Angabe') < 0) f.push('Laderprobe P3: ein Eintrag ohne Stufe und ohne Warnung gilt nicht mehr als ungeprueft');
+      // Gegenprobe: der alte Zustand MUSS die Regel ausloesen, sonst misst sie nichts.
+      const alt = { id: 'XX1', name: 'Probe', lat: 'Probe probe', tox: 0, toxic: false, edible: false, warning: '', uses: 'Wildpflanze der Schweizer Flora. ' + SATZ + '. Vor Verzehr sicher bestimmen.', _unverified: true };
+      const altP = pruefe(alt, 2);
+      if (altP.length < 4) f.push('Gegenprobe: der alte Zustand loest die Regel kaum aus (' + altP.join(', ') + ')');
+      const mildP = pruefe({ id: 'XX2', name: 'Probe', lat: 'P p', tox: 5, toxic: true, edible: false, warning: 'Giftig: alles. Nicht sammeln. 145' }, 2);
+      if (!mildP.length) f.push('Gegenprobe: ein Warnsatz mit Schutzwort und ohne „nicht essen" wird durchgelassen');
+      if (f.length) return { ok: false, warum: f.length + ' Verstoss/Verstoesse: ' + f.slice(0, 6).join(' · ') + (f.length > 6 ? ' · …' : '') };
+      const n3 = Object.keys(SOLL).filter(id => SOLL[id] >= 3).length;
+      return { ok: true, info: Object.keys(SOLL).length + ' belegte Stufen gelesen (' + n3 + ' ab Stufe 3), jede mit Warnsatz und 145, keine mit Verwendungsversprechen · Gegenprobe: der alte Zustand loest ' + altP.length + ' Verstoesse aus' };
+    },
+  },
+  {
     name: 'Adressen ziehen mit · jede Datei unter /data und /assets (ein Jahr immutable) hat die Pruefsumme, mit der ihre Adresse gilt — geaendert heisst: neue Adresse (?v= oder Name), dann hier nachtragen',
     lauf: async () => {
       // v33.59: `_headers` liefert /data/* und /assets/* ein Jahr `immutable`. Eine Datei, die
@@ -728,7 +840,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '32d54d60e4b938d6', 'data/plants.v1.js?v=21'],
+        ['data/plants.v1.js', 'd064eed727ecad3b', 'data/plants.v1.js?v=22'],
         ['data/artfotos.v1.js', 'fe72d7502d054177', 'data/artfotos.v1.js?v=1'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
