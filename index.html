@@ -3062,6 +3062,9 @@ window.gsArtenKorrigieren = function () {
     var u = 0;
     window.DB.forEach(function (s) {
       if (!s || s._unverified) return;
+      // v33.NNN: eine belegte Giftstufe macht aus einem Buch-Rohling keinen gepflegten Eintrag. Ohne Saison fragte das Quiz „Wann hat Schneeglöckchen
+      // Hauptsaison?“ (richtig: „Ganzjährig“), und unter 20 Rohtexten fehlte „nicht geprüft“. Die Warnung bleibt, nur der Rest gilt als roh.
+      if (s.bookRef === 'Schmeil/Fitschen' && !s.season) s._quelle_einlese = true;
       var leer = !String(s.warning || '').trim() && !String(s.lookalike || '').trim();
       if (!leer) return;
       // v33.172: 26 Baum- und Strauch-Eintraege der Einlese tragen einen ZWEITEN Vorlagensatz und galten darum als geprueft:
@@ -14696,7 +14699,7 @@ function dqHabitatBucket(h) {
 // S2 (08.12.2026): das Quiz WERTET — eine eigene Art (Scan, KI-Steckbrief) oder eine ohne Giftstufe gehoert in keinen
 // Fragen-Pool. „Wie giftig ist …?" haette sonst „Nicht giftig" als richtig gewertet, wo niemand etwas geprueft hat; und eine
 // eigene Art verschob den Pool, aus dem das Tagesquiz seine Art zieht (eine Art mehr → eine andere Tagesfrage).
-function _gsQuizArt(sp) { return !!sp && sp.cat !== 'tier' && !sp._eigen && !sp._unverified && typeof sp.tox === 'number' && isFinite(sp.tox); }   // v33.142: ein ungepruefter Eintrag ist keine richtige Antwort („Tabak: Nicht giftig ✅")
+function _gsQuizArt(sp) { return !!sp && sp.cat !== 'tier' && !sp._eigen && !sp._unverified && !sp._quelle_einlese && typeof sp.tox === 'number' && isFinite(sp.tox); }   // v33.142: ein ungepruefter Eintrag ist keine richtige Antwort („Tabak: Nicht giftig ✅")
 window._gsQuizArt = _gsQuizArt;
 function dqBuildQuestion(sp, typeIdx, others) {
   // v33.27: das Quiz WERTET — Giftstufe (Typ 2) und Essbarkeit (Typ 5) kommen
@@ -23134,7 +23137,7 @@ function gsInitSmartSeasonTip() {
 var LOOKALIKE_TEMPLATES = {
   wildpflanze_toxic: [
     'Kann mit essbaren Wildpflanzen verwechselt werden. Bei Unsicherheit Experten fragen.',
-    'Ähnliche Wildpflanzen können essbar sein. Genaue Bestimmung vor Verzehr notwendig.',
+    'Ähnliche Arten können giftig sein. Bestimmung durch mehrere Merkmale absichern.',   // v33.NNN: vorher „können essbar sein“, auf einer Seite mit „Nicht essen“
     'Verwechslungsgefahr mit häufigen Wiesenpflanzen. Immer mehrere Merkmale prüfen.',
   ],
   wildpflanze_edible: [
@@ -44931,6 +44934,7 @@ window.GS_SYNONYMS = {
   'schwiegermutterzunge':['sansevieria','dracaena trifasciata'], 'flaschenbaum':'beaucarnea recurvata',
   'kostliches fensterblatt':'monstera deliciosa', 'kentiapalme':'howea forsteriana',
   'pfennigbaum':'crassula ovata', 'flammendes kathchen':'kalanchoe blossfeldiana',
+  'diptam':'dictamnus albus',   // v33.NNN: der Eintrag „Diptam“ war der Götterbaum; der echte heisst in der Liste „Echter Diptam“
   'fleissiges lieschen':'impatiens walleriana', 'usambaraveilchen':'saintpaulia ionantha',
   'frauenhaarfarn':'adiantum capillus', 'glucksbambus':'dracaena sanderiana', 'kanonierblume':'pilea microphylla', 'gluckstaler':'pilea peperomioides',
   'ufopflanze':'pilea peperomioides', 'zwergpfeffer':'peperomia', 'korbmarante':'calathea',
@@ -45110,7 +45114,10 @@ function _gsSucheRang(text, pass, info){
   scored.sort(function(a,b){
     return (b.sc - a.sc)
         || ((a.sp._unverified ? 1 : 0) - (b.sp._unverified ? 1 : 0))
-        || a.sp.name.localeCompare(b.sp.name,'de');
+        || a.sp.name.localeCompare(b.sp.name,'de')
+        // v33.NNN: 13 Karten heissen „Hahnenfuß“. Bei gleichem Namen zuerst der gepflegte Eintrag, dann der giftigere, nie zufällig der mildeste.
+        || ((a.sp._quelle_einlese ? 1 : 0) - (b.sp._quelle_einlese ? 1 : 0))
+        || ((Number(_gsArtAnzeige(b.sp).tox) || 0) - (Number(_gsArtAnzeige(a.sp).tox) || 0));
   });
   return scored.map(function(x){ return x.sp; });
 }

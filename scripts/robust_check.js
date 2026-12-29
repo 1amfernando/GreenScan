@@ -714,7 +714,7 @@ const FAELLE = [
   {
     name: 'Giftlinie · Daten · jede Art mit belegter Giftstufe traegt sie auch: Stufe, Warnsatz mit 145, kein Verwendungsversprechen — und keine faellt unter ihre Tafel zurueck',
     lauf: async () => {
-      // 29.12.2026, Brett 2026-12-23-b520a232: 119 Eintraege der Buch-Einlese sind bekannte Giftpflanzen —
+      // 29.12.2026, Brett 2026-12-23-b520a232: 118 Eintraege der Buch-Einlese sind bekannte Giftpflanzen —
       // Tabak, Kaiserkrone, Goldlupine, Besenginster, Narzisse, Pestwurz. Sie standen auf Stufe 0 ohne
       // Warnung. Seit v33.172 sagt die App dort wenigstens „nicht geprueft"; eine BELEGTE Stufe ist mehr.
       // Die Tafel unten ist die MINDESTstufe je Eintrag, hergeleitet in docs/GIFTSTUFEN-BUCH.md (eine
@@ -724,7 +724,7 @@ const FAELLE = [
       const TAFEL = {
       1: [
         'FD0155', 'FD0156', 'FD0157', 'FD0158', 'FD0159', 'FD0160', 'FD0161', 'FD0678', 'FD0731', 'FD0735', 'FD0736', 'FD0737',
-        'FD0738', 'FD0842', 'FD0985', 'FD0986', 'FD0987', 'FD0988', 'FD0993', 'FD0995', 'FD0996', 'FD0997', 'FD0999', 'FD1119',
+        'FD0738', 'FD0985', 'FD0986', 'FD0987', 'FD0988', 'FD0993', 'FD0995', 'FD0996', 'FD0997', 'FD0999', 'FD1119',
         'FD1120', 'FD1121', 'FD1122', 'FD1382', 'FD1383', 'FD1384', 'FD1385',
       ],
       2: [
@@ -801,6 +801,21 @@ const FAELLE = [
       const imDoku = new Set((doku.match(/\bFD\d{4}\b/g) || []));
       const ohneDoku = Object.keys(SOLL).filter(id => !imDoku.has(id));
       if (ohneDoku.length) f.push(ohneDoku.length + ' Eintrag/Eintraege ohne Zeile in docs/GIFTSTUFEN-BUCH.md: ' + ohneDoku.slice(0, 8).join(' '));
+      // Gegenlese 29.12.2026: Das Buch nennt alte Namen. Unter dem HEUTIGEN Namen stand dieselbe Pflanze tiefer — Pestwurz 3 und 1, Robinie 3
+      // und 2, Perueckenstrauch 2 und „Keine bekannten Risiken". Die dritte Spalte des Dokuments nennt den heutigen Namen.
+      const binom = (s) => String(s || '').toLowerCase().replace(/(^|\s)[×x]\s/g, '$1').trim().split(/\s+/).slice(0, 2).join(' ');
+      const hoechste = {}; DB.forEach(x => { if (x && x.lat) { const k = binom(x.lat); hoechste[k] = Math.max(hoechste[k] || 0, Number(x.tox) || 0); } });
+      let heute = 0;
+      doku.split('\n').forEach(l => {
+        const m = /^\| `(FD\d+)` \| [^|]* \| ([^|]*) \| \*\*(\d)/.exec(l); if (!m) return;
+        const teil = /FD\d{4}/.test(m[2]) ? (m[2].split(';').filter(t => t.indexOf(m[1]) >= 0).join(' ') || m[2]) : m[2];
+        (teil.match(/[A-Z][a-zë]+ (?:[×x] )?[a-zë-]{4,}/g) || []).forEach(n => {
+          const k = binom(n); if (hoechste[k] == null) return; heute++;
+          if (m[1] === 'FD0660') return;   // Zwerg-Wacholder ist eine Unterart; der Wacholder selbst ist ein Gewuerz
+          if (hoechste[k] < Number(m[3])) f.push(m[1] + ': ' + n + ' steht unter dem heutigen Namen auf Stufe ' + hoechste[k] + ' statt ' + m[3]);
+        });
+      });
+      if (heute < 20) f.push('nur ' + heute + ' heutige Namen im Dokument gefunden — die Spalte hat sich geaendert, der Vergleich misst nichts');
       // Und der Lader selbst: er nimmt das Verwendungsversprechen ab Stufe 1 und bei BEIDEN Vorlagensaetzen weg.
       // Die Daten sagen es inzwischen schon selbst — diese Probe haelt den Schutz fuer den naechsten Eintrag wach.
       const probe = [
@@ -840,7 +855,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', 'd6fb21b82be936d1', 'data/plants.v1.js?v=23'],
+        ['data/plants.v1.js', 'e54eee2cebaa722c', 'data/plants.v1.js?v=23'],
         ['data/artfotos.v1.js', 'fe72d7502d054177', 'data/artfotos.v1.js?v=1'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],

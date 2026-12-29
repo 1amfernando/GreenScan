@@ -8,7 +8,7 @@ Giftigkeit hat nie jemand geprüft: sie standen alle auf Stufe 0. Seit v33.172 s
 „Einstufung offen“ und „Nicht essen“ — aber unter ihnen stehen bekannte Giftpflanzen: Tabak, Kaiserkrone,
 Goldlupine, Besenginster, Narzisse, Pestwurz, Gnadenkraut.
 
-**Was hier geschah:** Für 119 dieser Einträge liegt jetzt eine belegte Stufe vor. Jede Zeile nennt die Quelle,
+**Was hier geschah:** Für 118 dieser Einträge liegt jetzt eine belegte Stufe vor. Jede Zeile nennt die Quelle,
 die sie trägt. Es wurde **kein Eintrag neu angelegt** und **keine Stufe gesenkt** — nur Stufe 0 → höher.
 
 **Wie die Stufe aus dem Wortlaut entsteht (EINE Tabelle für alle Zeilen):**
@@ -31,14 +31,20 @@ enger gefasst oder Stufe **angehoben**), 0 × widerlegt. Fünf Stufen wurden vom
 (FD0210, FD0212, FD0660, FD0661 je +1, FD1231 von 2 auf 3), keine gesenkt.
 
 **Namen:** Die Einlese trägt oft nur den Gattungsnamen. Wo der im Alltag etwas anderes meint (Lattich ist ein Salat, Wacholder und Sumach sind
-Gewürze, Mohn steht auf dem Brot), heisst der Eintrag seit v33.NNN wie seine Art: FD0143, FD0144, FD0212, FD0660, FD0661, FD1266.
+Gewürze, Mohn steht auf dem Brot), heisst der Eintrag seit v33.NNN wie seine Art: FD0143, FD0144, FD0212, FD0660, FD0661, FD1266. Dazu drei, die das Buch oder die Einlese falsch benennt: FD0142 ist der Saat-Mohn, FD0820 der
+Götterbaum (stand als „Diptam“ da), FD1379 die Schachbrettblume (stand als „Kaiserkrone“ da).
+
+**Dieselbe Art unter heutigem Namen:** Das Buch nennt viele Pflanzen mit einem alten Namen. Unter dem heutigen standen 17 Einträge tiefer; sie tragen jetzt dieselbe
+Stufe: Pestwurz (P017, H020, W086, W327, K223), Alpen-Pestwurz (W475), Faulbaum (T037, K189), Robinie (T129, BA078), Bunte Kronwicke (W525), Perückenstrauch
+(BA131, BA394), Götterbaum (BA080), Geflecktes Johanniskraut (W781), Wasserhahnenfuss (A043, A069). `robust_check` vergleicht sie mit der dritten Spalte.
 
 ## Was NICHT eingestuft wurde
 
-Acht geprüfte Einträge bleiben auf Stufe 0 und damit „nicht geprüft“, weil keine tragfähige Quelle etwas
+Neun geprüfte Einträge bleiben auf Stufe 0 und damit „nicht geprüft“, weil keine tragfähige Quelle etwas
 sagt oder eine gute Quelle sie ungiftig nennt: FD0956 (Colutea orientalis), FD0965 und FD0966 (Coronilla
 vaginalis, C. coronata), FD0992, FD0994, FD0998 (Lathyrus palustris, linifolius, vernus), FD1106 (Cymbalaria
-muralis), FD1186 (Lonicera caerulea). **Stufe 0 heisst hier nicht „essbar“** — diese Einträge tragen weiter
+muralis), FD1186 (Lonicera caerulea) und FD0842 (Felsenmispel): eine einzige Quelle, und unter dem
+heutigen Namen (Amelanchier ovalis) führt die Liste die Art mit essbaren Früchten. **Stufe 0 heisst hier nicht „essbar“** — diese Einträge tragen weiter
 den Hinweis „Einstufung offen“ und „Nicht essen“.
 
 
@@ -179,12 +185,6 @@ den Hinweis „Einstufung offen“ und „Nicht essen“.
 | `FD1234` | Pestwurz (Petasites tomentosus) | beide: Petasites spurius (Retz.) Rchb. (Buch: P. spurius und P. tomentosus) | **2 · Mässig giftig** | Giftig: alle Pflanzenteile, Leberschäden möglich. Nicht essen. Bei Vergiftung: Tox Info Suisse 145. | [apothekerkammer.at](https://www.apothekerkammer.at/fileadmin/user_upload/Stoffliste_Pflanzen_Pflanzenteile.pdf) · [fedlex.admin.ch](https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2017/181/20260101/de/html/fedlex-data-admin-ch-eli-cc-2017-181-20260101-de-html.html) · [api.gbif.org](https://api.gbif.org/v1/species/match?name=Petasites%20tomentosus) | Beide Buchnamen sind dieselbe Art. Zu P. spurius selbst fand ich nichts, die Giftangabe gilt der ganzen Gattung. |
 | `FD1266` | Giftlattich (Lactuca virosa; im Buch nur „Lattich“) | Lactuca virosa L. (Name unverändert) | **4 · Stark giftig** | Stark giftig: ganze Pflanze, Schwindel, Schläfrigkeit, Sehstörung, schneller Puls möglich. Nicht essen. Bei Vergiftung: Tox Info Suisse 145. | [apothekerkammer.at](https://www.apothekerkammer.at/fileadmin/user_upload/Stoffliste_Pflanzen_Pflanzenteile.pdf) · [pubmed.ncbi.nlm.nih.gov](https://pubmed.ncbi.nlm.nih.gov/21686920/) · [fedlex.admin.ch](https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2017/181/20260101/de/html/fedlex-data-admin-ch-eli-cc-2017-181-20260101-de-html.html) · [technical-regulation-information-system.ec.europa.eu](https://technical-regulation-information-system.ec.europa.eu/lt/notification/16630/text/D/FR) | Stufe 4 folgt der Einordnung «stark giftig» in der Behördenliste und dem Fall auf der Intensivstation. Einen Todesfall fand ich nicht; alle acht beschriebenen Vergifteten erholten sich. |
 | `FD1428` | Schildfarn (Aspidium spinulosum) | Dryopteris carthusiana (Vill.) H. P. Fuchs (Buch: Aspidium spinulosum) | **2 · Mässig giftig** | Giftig: Wurzelstock und Blattstiele, Übelkeit, Erbrechen, Krämpfe möglich. Nicht essen. Bei Vergiftung: Tox Info Suisse 145. | [api.gbif.org](https://api.gbif.org/v1/species/search?q=Aspidium%20spinulosum&rank=SPECIES&limit=20) · [apothekerkammer.at](https://www.apothekerkammer.at/fileadmin/user_upload/Stoffliste_Pflanzen_Pflanzenteile.pdf) · [gizbonn.de](https://gizbonn.de/giftzentrale-bonn/pflanzen/farne-allgemein) · [vetpharm.uzh.ch](https://www.vetpharm.uzh.ch/giftdb/pflanzen/0003_bot.htm) | Keine Quelle nennt D. carthusiana selbst. Alles stammt vom Echten Wurmfarn und aus der Warnung des GIZ Bonn vor Wildfarnen. Stufe 2 folgt dem Mindestwert; für den Echten Wurmfarn selbst trägt die Behördenliste mehr als 2 |
-
-## Einzelfund
-
-| Eintrag | Name in der Liste | Art heute | Stufe | Warnsatz | Quelle(n) | Vorbehalt |
-|---|---|---|---|---|---|---|
-| `FD0842` | Felsenmispel (Amelanchier vulgaris) | Amelanchier ovalis (Gemeine Felsenbirne; Amelanchier vulgaris ist ein Synonym) | **1 · Leicht giftig** | Leicht giftig: Samen und Blätter, grössere Mengen können Übelkeit und Durchfall auslösen. Nicht essen. Bei Vergiftung: Tox Info Suisse 145. | [gizbonn.de](https://gizbonn.de/giftzentrale-bonn/pflanzen/felsenmispel) | Nur eine Quelle (Giftzentrale Bonn), keine zweite Gegenprüfung; darum die unterste Stufe. Bonn führt das Synonym Amelanchier vulgaris ausdrücklich auf. |
 
 ## Offen, bewusst nicht gebaut
 

@@ -15,21 +15,21 @@ dokumentiert ist, zu wenig.
 
 ## Was jetzt drin steht
 
-**119 Einträge tragen eine belegte Stufe und einen eigenen Warnsatz.** Je Eintrag nennt
+**118 Einträge tragen eine belegte Stufe und einen eigenen Warnsatz.** Je Eintrag nennt
 `docs/GIFTSTUFEN-BUCH.md` die Quelle, die sie trägt, und EINE Tabelle leitet aus dem Wortlaut der Quelle
 die Stufe ab.
 
 | Stufe | Einträge | Beispiele |
 |---|---|---|
-| 1 · Leicht giftig | 31 | Hartheu (7 Arten), Träubel, Läusekraut, Platterbse (9 Arten) |
+| 1 · Leicht giftig | 30 | Hartheu (7 Arten), Träubel, Läusekraut, Platterbse (9 Arten) |
 | 2 · Mässig giftig | 57 | Schwertlilie (7), Braunwurz (7), Seide (6), Pestwurz, Ochsenzunge, Geissblatt |
-| 3 · Giftig | 20 | Besenginster, Robinie, Kronwicke, Kreuzdorn, Rainweide (Liguster), Kaiserkrone, Narzisse |
+| 3 · Giftig | 20 | Besenginster, Robinie, Kronwicke, Kreuzdorn, Rainweide (Liguster), Schachbrettblume, Narzisse |
 | 4 · Stark giftig | 7 | Goldlupine, Winterling, Gnadenkraut, Giftlattich, Spitzklette (3) |
 | 5 · Tödlich giftig | 4 | Virginischer Tabak, Bauern-Tabak, *N. latissima*, Weisse Lupine |
 
-**Nicht eingestuft:** 8 geprüfte Einträge bleiben auf Stufe 0, weil keine tragfähige Quelle etwas sagt
+**Nicht eingestuft:** 9 geprüfte Einträge bleiben auf Stufe 0, weil keine tragfähige Quelle etwas sagt
 oder eine gute Quelle sie ungiftig nennt (FD0956, FD0965, FD0966, FD0992, FD0994, FD0998, FD1106,
-FD1186). Sie bleiben „Einstufung offen" und sagen weiter „Nicht essen".
+FD1186, FD0842). Sie bleiben „Einstufung offen" und sagen weiter „Nicht essen".
 
 ## Wie geprüft wurde
 
@@ -44,7 +44,7 @@ Längster Satz: 143 Zeichen.
 
 ## Was am Code geändert wurde
 
-1. **`data/plants.v1.js`** — 119 Einträge: `tox`, `toxic` (ab Stufe 2), eigener `warning`, und statt des
+1. **`data/plants.v1.js`** — 118 Einträge: `tox`, `toxic` (ab Stufe 2), eigener `warning`, und statt des
    Vorlagensatzes der Satz „Keine Verwendung — dieser Eintrag ist als giftig eingestuft.". `edible`
    stand schon überall auf `false` und bleibt es. Neue Adresse `?v=22` an 8 Stellen, Prüfsumme
    `d064eed727ecad3b` in der Tafel von `robust_check`.
@@ -56,13 +56,13 @@ Längster Satz: 143 Zeichen.
 ## Prüfstände
 
 - **Neu:** `robust_check` „Giftlinie · Daten · jede Art mit belegter Giftstufe traegt sie auch". Tafel mit
-  119 Mindeststufen (nur `>=`, höher darf jederzeit jemand gehen), Wortregeln des Warnsatzes, und —
+  118 Mindeststufen (nur `>=`, höher darf jederzeit jemand gehen), Wortregeln des Warnsatzes, und —
   nachdem der Lader der App wörtlich auf die echte Datei angewandt wurde — keine Verwendungszusage und
   kein „ungeprüft" mehr. Dazu drei Gegenproben (alter Zustand, Warnsatz mit Schutzwort, Laderprobe).
   **Gemessen: auf `main` (ed6f8410) rot mit 123 Verstössen, auf der Änderung grün.**
 - **Nachgezogen:** `scan_check` NG26 prüft die 26 Baum-Einträge jetzt in zwei Töpfen — 18 ungeprüft, 8 mit
   belegter Stufe ab 2 und Warnsatz; „Ungiftig" darf weiterhin bei keinem der 26 stehen. Die Zahl der
-  ungeprüften Einlese-Einträge ist 1'290 statt 1'409 (= 1'409 − 119).
+  ungeprüften Einlese-Einträge ist 1'291 statt 1'409 (= 1'409 − 118).
 - **Nachgezogen:** `scan_check` NG2 nimmt als Beispiel für „nie geprüft" vier Einträge, die es geblieben
   sind (FD0667, FD0719, FD0809, FD0353 statt FD1076, FD0204, FD0964, FD0991; im Chat das Salzkraut), und prüft **zusätzlich**,
   dass eine Pflanze mit belegter Stufe auf Karte, im Chat und offline den Gift-Satz zeigt.
@@ -99,12 +99,26 @@ Spitzwegerich sind „nur ansehen“; dafür Labkraut und Katzenminze), Lina 20 
 dort, wo sich die Arten widersprechen. Waren sie sich einig, riss der Deckel hinten ab: bei „Schneeglöckchen“ mitten in „nicht geprüft“, bei
 Tierfragen zu 20 Namen am Rat, nachzufragen. Jetzt gilt die Regel in allen Zweigen; über alle 3'372 Namen und drei Frageformen ist die Aussage ganz.
 
+## Nach der Gegenlese (29.12., abends)
+
+Eine unabhängige Gegenlese fand acht Punkte. Alle sind behoben:
+
+- **Die Suche wurde leiser:** „Hahnenfuss“ zeigte zuerst einen Wasserhahnenfuss mit Stufe 1 statt einen mit Stufe 3, denn alle 13 Karten heissen gleich. Bei gleichem
+  Namen steht jetzt der gepflegte Eintrag zuerst, dann der giftigere.
+- **Roh bleibt roh:** Eine belegte Stufe macht aus einem Buch-Rohling keinen gepflegten Eintrag. Das Quiz fragte „Wann hat Schneeglöckchen Hauptsaison?“ und wertete „Ganzjährig“ als
+  richtig; unter 20 Rohtexten fehlte „nicht geprüft“. Der Lader setzt den Merker jetzt auch bei ihnen, das Quiz lässt sie aus.
+- **Dieselbe Art, zwei Stufen:** 17 Einträge unter heutigem Namen standen tiefer (Pestwurz 1 statt 3, Perückenstrauch „Keine bekannten Risiken“). Sie sind angehoben.
+- **Falsche Namen:** „Diptam“ war der Götterbaum, „Kaiserkrone“ die Schachbrettblume, „Mohn“ der Saat-Mohn.
+- **FD0842 (Felsenmispel)** ist wieder „nicht geprüft“: eine einzige Quelle, und unter dem heutigen Namen stehen essbare Früchte in der Liste.
+- **Sätze:** „Ähnliche Wildpflanzen können essbar sein“ steht bei keiner Giftpflanze mehr. Der Acker-Gauchheil heisst „giftig“ statt „schwach giftig“ (die Liste führt ihn mit
+  Stufe 2), und beim Parasol steht der tödliche Rehkopf-Schirmling wieder dabei.
+
+Neuer Fall `scan_check` GB1; `robust_check` „Giftlinie · Daten“ vergleicht zusätzlich die heutigen Namen.
+
 ## Grenzen
 
 - Für Stufe 5 bei Bauern-Tabak (FD1075) gibt es keinen Todesfall unter genau diesem Namen; sie stützt sich
   auf dasselbe Gift wie beim Virginischen Tabak. Wer einen eigenen Todesfall verlangt, setzt 4.
 - FD1074 (Giftbeere) trägt nur die Einstufung einer Tier-Datenbank; Vergiftungen beim Menschen sind nicht
   belegt. Darum 2 und nicht 3.
-- FD0842 (Felsenmispel) stammt aus dem Codex-Fund, hat **eine** Quelle und keine zweite Gegenprüfung —
-  darum die unterste Stufe.
-- Keine Fachperson (VAPKO, Tox Info Suisse) hat die 119 Warnsätze gelesen.
+- Keine Fachperson (VAPKO, Tox Info Suisse) hat die 118 Warnsätze gelesen.

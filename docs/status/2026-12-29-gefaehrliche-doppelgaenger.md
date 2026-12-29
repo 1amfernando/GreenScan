@@ -13,7 +13,7 @@ und die Saison-Karte nannte solche Arten „sicher zu sammeln“ (`_gsSammelSich
 | ein Merkmal gilt als Freigabe („innen weiss = essbar“) | 5 | 0 |
 | Einträge der Nebelkappe, die als essbar gelten | 2 | 0 |
 | essbare, nicht geschützte Einträge mit „sicher zu sammeln“ | 567 von 1'054 | 510 von 1'053 |
-| Arten unter „Jetzt sammeln“, Januar bis Dezember | 6 9 33 82 128 224 233 211 176 51 23 9 | 4 5 27 63 102 197 210 192 162 43 21 7 |
+| Arten unter „Jetzt sammeln“, Januar bis Dezember | 6 9 31 80 125 220 227 205 172 50 23 9 | 5 6 26 62 100 194 204 186 159 43 22 8 |
 
 **Texte:** `data/plants.v1.js`, 163 Einträge. Beinwell, Borretsch und Königskerze ↔ Fingerhut · Spitzwegerich ↔ Wolliger Fingerhut · Rucola und Nüsslisalat ↔ Greiskraut · Sauerampfer, Bärlauch
 und Guter Heinrich ↔ Aronstab · Lauch ↔ Herbstzeitlose, Narzisse, Milchstern · Engelwurz, Wiesenbärenklau, Kälberkropf ↔ Schierling · Meerrettich ↔ Eisenhut · Rohrkolben ↔ Wasserschierling ·
@@ -32,7 +32,7 @@ der Knollenblätterpilz, beim Maipilz ein anderer. Eine Gattungsregel warnte ent
 Tabelle aus 35 giftigen Arten gegen die Liste. Ein künftiger Eintrag, der nach Art oder Gattung passt und den Doppelgänger nicht nennt, macht den Fall rot. Gegen den Stand vor dieser Änderung
 ist der Fall rot (38 Befunde).
 
-**Der Preis:** „Jetzt sammeln“ schlägt in jedem Monat weniger vor, im Januar noch 4 Arten statt 6. Das ist gewollt: Wer einen giftigen Doppelgänger hat, gilt nicht mehr als sicher zu sammeln. Bei einem Gemüse aus dem Beet (Porree, Spargel) zählt sein eigener Eintrag, sonst bliebe im Januar nur die Schwarzwurzel.
+**Der Preis:** „Jetzt sammeln“ schlägt in jedem Monat weniger vor, im Januar noch 5 Arten statt 6. Das ist gewollt: Wer einen giftigen Doppelgänger hat, gilt nicht mehr als sicher zu sammeln. Bei einem Gemüse aus dem Beet (Porree, Spargel) zählt sein eigener Eintrag, sonst bliebe im Januar nur die Schwarzwurzel.
 Der Fall hält die Untergrenze bei 3 Arten je Monat fest, damit die Seite nie leer bleibt.
 
 **Nicht gemacht:** Paare ohne tragfähige Quelle, zum Beispiel Beifuss ↔ Eisenhut (nur aus Japan belegt) und Topinambur ↔ Herbstzeitlose. Gemüse aus dem Garten und Zimmerpflanzen zählen in der

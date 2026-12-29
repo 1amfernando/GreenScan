@@ -3433,7 +3433,8 @@ const FAELLE = [
       if (oe.indexOf('Zzzus buchii') < 0 || /✅ \*\*Essbar\*\*/.test(oe) || !/nicht geprüft/.test(oe)) f.push('der Offline-Chat zu einem ungeprüften Eintrag mit edible: „' + oe.replace(/\s+/g, ' ').slice(0, 140) + '"');
       // 5 · Quiz: keine Ziehung, und die Karte im Üben gibt es nicht mehr
       const q = U.filter(_gsQuizArt); if (q.length) f.push(q.length + ' ungeprüfte Einträge im Quiz: „Wie giftig ist ' + q[0].name + '?" hätte ' + dqBuildQuestion(q[0], 2, G.slice(0, 5)).a);
-      if (G.filter(_gsQuizArt).length < G.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + G.filter(_gsQuizArt).length + ' von ' + G.length + ')');
+      const GQ = G.filter((s) => !s._quelle_einlese);   // v33.NNN: ein Buch-Rohling mit belegter Stufe ist keine Quizfrage (GB1)
+      if (GQ.length < 2500 || GQ.filter(_gsQuizArt).length < GQ.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + GQ.filter(_gsQuizArt).length + ' von ' + GQ.length + ')');
       const roh = localStorage.getItem(GS_TRAINING_KEY); let bleibt = '';
       try {
         const karten = {}; [0, 1, 2, 3, 5].forEach((y) => { karten[_gsTrainingSchluessel(tabak, y)] = { b: 3, faellig: '2020-01-01', r: 3, f: 0 }; }); karten[_gsTrainingSchluessel(gut || G[0], 2)] = { b: 2, faellig: '2020-01-01', r: 1, f: 0 };
@@ -3470,7 +3471,7 @@ const FAELLE = [
       // v33.NNN: Tabak, Rosskastanie, Kronwicke und Platterbse haben jetzt eine BELEGTE Stufe und zeigen darum den
       // Gift-Satz statt des neutralen (docs/GIFTSTUFEN-BUCH.md). Als Beispiel fuer „nie geprueft" stehen hier vier
       // Eintraege, die es geblieben sind; die belegten werden unten eigens geprueft, damit nichts aus dem Blick faellt.
-      const probeArt = DB.find((s) => s.id === 'FD0667'), P = ['FD0667', 'FD0719', 'FD0809', 'FD0353'].concat(DB.filter((s) => s._quelle_einlese).filter((s, i) => i % 97 === 0).map((s) => s.id));
+      const probeArt = DB.find((s) => s.id === 'FD0667'), P = ['FD0667', 'FD0719', 'FD0809', 'FD0353'].concat(DB.filter((s) => s._quelle_einlese && s._unverified).filter((s, i) => i % 97 === 0).map((s) => s.id));
       const k = gsI18n.t, stand = { b64: window._gsLastScanB64, letzter: window._gsLetzterScan, meta: window._gsLetzterScanMeta, r: _lastScanResult, save: window.saveScanToHistory, add: window.gsAddToScanHistory, cloud: window.gsScanPersistToCloud, lern: window.gsAutoEnrichNewSpecies }, el = document.getElementById('scan-result');
       const alter = 'Wildpflanze der Schweizer Flora. Junge Blätter, Blüten oder Samen je nach Art verwendbar. Vor Verzehr sicher bestimmen.';
       const verw = (s) => (eng(s).match(/\*\*Verwendung:\*\* (.*?)(?= (?:👁️|⚠️|💊)|$)/) || [])[1];   // hinter dem Satz steht jetzt auch einmal die Warnung
@@ -8719,8 +8720,8 @@ const FAELLE = [
       if (schwach.length) f.push(schwach.length + ' Eintrag/Einträge mit belegter Stufe sind zu schwach gesetzt (' + schwach.map((s) => s.id + ' Stufe ' + s.tox).join(', ') + ')');
       if (eB.some((s) => s._unverified)) f.push('ein Eintrag mit belegter Stufe gilt weiter als ungeprüft');
       const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
-      // 1'409 − 119 mit belegter Stufe = 1'290 (davon 8 aus diesen 26).
-      if (alle !== 1290 || (window._gsGiftKorrektur || {}).ungeprueft !== 1290) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1290 = 1409 − 119 belegte Stufen');
+      // 1'409 − 118 mit belegter Stufe = 1'291 (davon 8 aus diesen 26).
+      if (alle !== 1291 || (window._gsGiftKorrektur || {}).ungeprueft !== 1291) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
       if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
       for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
         const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
@@ -8728,7 +8729,33 @@ const FAELLE = [
         if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
         const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
       }
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1290 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1291 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+    },
+  },
+  {
+    // v33.NNN (Gegenlese 29.12.2026): Die belegte Stufe nahm 118 Buch-Rohlingen das „ungeprüft“ — und damit galten sie überall als gepflegt.
+    name: 'GB1 · Buch-Einlese mit belegter Stufe · roh bleibt roh: Bei gleichem Namen steht der giftigere zuerst („Hahnenfuss“, alle Tippstufen), kein Rohling ist eine Quizfrage, sein Buchtext sagt „nicht geprüft“, und neben „Nicht essen“ steht nie, Ähnliches könne essbar sein',
+    lauf: () => {
+      const f = [], st = (s) => Number(_gsArtAnzeige(s).tox) || 0, c = document.getElementById('modal-content'), q = 'hahnenfuss';
+      const roh = DB.filter((s) => s && s.bookRef === 'Schmeil/Fitschen' && !s.season && !s._unverified);
+      if (roh.length < 24) return { ok: false, warum: 'Aufbau: nur ' + roh.length + ' Buch-Einträge mit Stufe' };
+      let tipp = 0;
+      for (let i = 3; i <= q.length; i++) {
+        const e = _gsSucheRang(q.slice(0, i), null, {})[0]; if (!e || !/^hahnenfu(ß|ss)$/i.test(e.name)) continue; tipp++;
+        const hoch = Math.max(...DB.filter((s) => s && s.name === e.name).map(st));
+        if (st(e) < hoch) f.push('„' + q.slice(0, i) + '“ zeigt zuerst ' + e.lat + ' mit Stufe ' + st(e) + ' statt ' + hoch);
+      }
+      if (tipp < 5) f.push('misst zu wenig: nur ' + tipp + ' Tippstufen führen zum Hahnenfuss');
+      const quiz = roh.filter(_gsQuizArt), topf = DB.filter(_gsQuizArt).length;
+      if (quiz.length) f.push(quiz.length + ' Rohlinge sind Quizfragen (' + quiz.slice(0, 3).map((s) => s.name).join(', ') + ')');
+      if (topf < 2500) f.push('nur noch ' + topf + ' Arten im Quiz');
+      const texte = roh.filter((s) => s.desc && s.desc !== '–'), ohne = [];
+      texte.forEach((s) => { openDetail(s.id); if (!/maschinell eingelesen und nicht geprüft/.test(c.textContent)) ohne.push(s.name + ' ' + s.id); });
+      closeModal('detail-modal'); if (!texte.length) f.push('kein Rohtext gelesen');
+      if (ohne.length) f.push(ohne.length + ' von ' + texte.length + ' Rohtexten ohne den Vermerk (' + ohne.slice(0, 3).join(', ') + ')');
+      const lockt = DB.filter((s) => s && s._lookalike_tpl && st(s) >= 1 && /können essbar sein/.test(s.lookalike));
+      if (lockt.length) f.push(lockt.length + ' Giftpflanzen sagen, Ähnliches könne essbar sein (' + lockt.slice(0, 3).map((s) => s.name).join(', ') + ')');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: roh.length + ' Rohlinge mit Stufe · ' + tipp + ' Tippstufen, zuerst der giftigere · ' + texte.length + ' Rohtexte mit Vermerk · ' + topf + ' Arten im Quiz' };
     },
   },
   {
