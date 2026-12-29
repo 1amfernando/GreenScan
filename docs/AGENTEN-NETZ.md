@@ -61,6 +61,14 @@ im Repo wäre am zweiten Tag falsch). Gemeinsam genutzte Stellen gehören nieman
 und gehen deshalb immer über die Merge-Reihe: `GS_VERSION` / `sw.js` / `GS_RELEASES`,
 `STATUS.md`, `CLAUDE.md`, `scripts/_seed.js`, `_headers`, `_redirects`.
 
+## 3a · Nachfolge des Koordinators
+
+Auftrag (Fernando, 29.12.2026). Spätestens bei rund 70 % Kontext (mit `get_session` prüfen)
+legt der Koordinator selbst einen Nachfolger an (`create_session`: gleiche Umgebung, Repo und
+Zweig, sonnet, medium), gibt ihm die Regeln samt dieser Nachfolge-Regel und den Stand mit,
+schreibt die Übergabe oben in `docs/WARTESCHLANGE.md`, meldet allen laufenden Sitzungen die
+neue Adresse, sagt Fernando Bescheid und hört auf. Immer nur EIN Koordinator mergt.
+
 ## 4 · Was das Netz von sich aus darf — drei Stufen
 
 | Stufe | Das Netz … | Fernando … | Stand |
