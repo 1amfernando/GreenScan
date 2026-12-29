@@ -11,7 +11,7 @@ Damit ist der GBIF-Lauf aus dem Bauplan Sortiment (E10) gemacht.
 - **Probe in Chromium** (4-fach gedrosselt, 7'128 Einträge zur Laufzeit dazu, als `_unverified` mit `tox:null`): 11'698 Einträge, DCL 3'179 und 3'449 ms gegen 3'663 und 3'396 ms, keine Seitenfehler; *Lathyrus pratensis* wird gefunden und zeigt „Noch nicht geprüft“, nicht essbar. Nicht enthalten: das Laden der Datei selbst.
 - Giftigkeit und Essbarkeit sind für keine der Arten geprüft. `gift_gattung` ist eine Warnung aus der Gattung, nie eine Entwarnung.
 
-**Offen:** brett:2026-12-25-4a072a02 — Einspielweg mit eigenem Merkmal „ungeprüft“, S0 vor dem ersten Paket, welche Artenzahl die App nennt
+**Offen:** brett:2026-12-29-61a33054 (Antwort auf den Bauplan-Eintrag 4a072a02 auf `claude/zen-euler-dihvz3`) — Einspielweg mit eigenem Merkmal „ungeprüft“, S0 vor dem ersten Paket, welche Artenzahl die App nennt
 **Nicht geprüft:** deutsche Namen mit `name_quelle` „vorschlag“ (Modellwissen); Suche, Quiz, Lina und Offline-Betrieb mit den neuen Einträgen; ein echtes Telefon
 
 **Nachtrag, Paket 1 als Entwurf:** `data/arten-mehr.v1.js` mit 2'936 Arten (70 KB gezippt), geladen 2,5 s nach dem Start, Merkmal `_mehr`.
