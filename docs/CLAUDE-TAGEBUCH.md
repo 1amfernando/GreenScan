@@ -3880,7 +3880,7 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > **Wer eine Warnung wegnimmt, zählt auf, was harmlos ist, nie, was gefährlich ist** (29.12.2026, Fernandos Ja, Brett bab22739). „Welche Kübelpflanze passt auf
 > den Balkon?“ brachte zuerst die 145, denn in „Kübel“ und „Dübel“ steckt „übel“. Der einfache Weg, den Kübel als „Topf“ zu lesen, hätte 14'622 gesammelte
 > Notfallsätze stumm gemacht („Er hängt am Kübel, Heidelbeeren“): Sie warnten nur wegen dieses Teilworts. `_gsNotfallKuebel` liest den Kübel darum nur dann als
-> Topf, wenn jedes Wort im Text bekannt ist UND der Text nach der Pflanze fragt, sagt, was ihr fehlt, oder nur aus Stichwörtern besteht. Sieben Lehren, fast jede aus einer
+> Topf, wenn jedes Wort im Text bekannt ist UND der Text nach der Pflanze fragt, sagt, was ihr fehlt, oder nur aus Stichwörtern besteht. Acht Lehren, fast jede aus einer
 > verworfenen Fassung:
 > 1. **Eine Liste der Warnwörter wird nie fertig.** Mit 110 Wörtern waren 360 der 14'622 Sätze still. Was die Regel nicht kennt, bleibt laut: dieselbe Lehre wie
 >    beim `style`-Filter (v33.54).
@@ -3898,13 +3898,18 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > 7. **Lauter bekannte Wörter sind noch keine Pflegefrage.** „Mein Kleiner hat Blätter vom Oleander im Kübel“ las sich wie „ein kleiner Kübel“, „Hat Blüten. Kübelpflanze“ enthielt nichts
 >    Verdächtiges, und ein „blüht“ beruhigte „Hilfe!“ drei Sätze davor. Sechs Fassungen lang kam für jede Lücke eine Ausnahme dazu, und jedes Mal fanden neue Gegensätze die nächste.
 >    Geschlossen hat es die Umkehrung: Der Text muss SAGEN, dass es um die Pflanze geht. „Nichts Auffälliges gefunden“ genügt nie.
+> 8. **„Ich“ ist einmal, wer fragt, und einmal, wem es schlecht geht; das Verb daneben entscheidet.** „Welche Kübelpflanze ist das? Ich Oleander ganz weiss kalt“ war still. „Ich“ überall als
+>    Mensch zu zählen, machte 20 statt 3 von 82 typischen Fragen laut („Wie oft muss ich Kübelpflanzen giessen?“). Harmlos ist „ich“ darum nur neben einem Verb der Pflege. Daneben stand ein offenes
+>    Muster: `[a-z]*pflanze` hielt „meinsohnhatgenaschtdiekübelpflanze“ für ein bekanntes Wort. Jetzt stehen davor höchstens 16 Buchstaben, so viele wie im längsten Wort der Artenliste („Frühjahrszwiebelpflanze“).
 >
 > Stand, gemessen gegen `main`: Von rund 60'000 Notfallsätzen (Netze, Angriffe, blind geschriebene) sind 16 leiser, jeder einzeln gelesen und harmlos („Erde im Pflanzenkübel“, „Ich brauche
 > Hilfe beim Giessen der Kübelpflanze“). Von 84 typischen Fragen zur Pflanze sind 81 ruhig, von 964 absichtlich schwierigen harmlosen Sätzen 501; der Rest warnt weiter wie bisher.
-> `scan_check` N1k hält 1'123 laute und 465 stille Sätze fest (`kuebel_notfall`, `kuebel_luecken`, `kuebel_harmlos`) und nimmt jeden Teil der Regel einmal weg. 1'115 der lauten waren
+> `scan_check` N1k hält 1'149 laute und 499 stille Sätze fest (`kuebel_notfall`, `kuebel_luecken`, `kuebel_harmlos`) und nimmt jeden Teil der Regel einmal weg. 1'141 der lauten waren
 > auf `main` nur zufällig laut, über das Teilwort „übel“: Derselbe Satz mit „Topf“ bringt keine Nummer (Brett ab250df8). Wer ein Wort ergänzt, schreibt zuerst den Notfall, in dem es
 > vorkommt: „bringen“ machte „Soll ich sie bringen? Kübelpflanze“ still, „Kübel für“ die Frage „Kübel für die Kleine. Welche Pflanze ist das?“. Und jedes offene Stück hinter einem
-> Suchwort (`[^.!?]*`) bekommt eine Länge: Der erste Wurf rechnete an 400'000 Zeichen „was mache ich im …“ elf Sekunden, jetzt sind es 77 ms.
+> Suchwort (`[^.!?]*`) bekommt eine Länge: Der erste Wurf rechnete an 400'000 Zeichen „was mache ich im …“ elf Sekunden, jetzt sind es 70 ms.
+> **Bekannt still** bleibt ein Mensch nur als Eigenschaftswort, ohne Verb: „Welche Kübelpflanze ist das? Mein Kleiner Oleander ganz weiss kalt“ liest sich auch als „mein kleiner Oleander“.
+> Ohne „Kübel“ war derselbe Satz schon auf `main` still; mit Verb („Mein Kleiner hat Oleander …“) kommt die 145.
 >
 > **Ein Vorgabewert, den niemand geprüft hat, sieht aus wie eine Messung** (v33.142). 1'383 von 4'570 Einträgen stammen aus
 > einer Buch-Einlese, alle mit `tox: 0`, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. v31.90 hatte sie als `_unverified` markiert

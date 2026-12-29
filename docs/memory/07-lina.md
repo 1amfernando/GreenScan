@@ -560,7 +560,7 @@ Prüfstand: `sensor_check` „Lina 36“.
    Es braucht `r.ausgesetzt` (angefasst, verwechselt, im Tee, gespritzt …).
    **3a · Kübel und Dübel** („N1k"): In beiden steckt „übel". `_gsNotfallKuebel` liest sie als „Topf", aber nur, wenn JEDES Wort im Text in der Regel steht UND der Text nach der
    Pflanze fragt (`frage`, `verb`), sagt, was ihr fehlt (`klage`), oder nur aus Stichwörtern besteht (`stich`). Die 145 bleibt bei einem unbekannten Wort, einem fremden Zeichen (🤮,
-   kyrillisch), drei Ziffern, einem Stück Pflanze ohne Klage („2 Blätter vom Oleander"), einem Menschen („Mein Kleiner hat …", „Er hängt am Kübel"), „gekübelt" und Sorge ohne Klage über
+   kyrillisch), drei Ziffern, einem Stück Pflanze ohne Klage („2 Blätter vom Oleander"), einem Menschen („Mein Kleiner hat …", „Er hängt am Kübel", „Ich Oleander …": „ich" ist nur neben einem Verb der Pflege harmlos), einem Satz ohne Leerzeichen, „gekübelt" und Sorge ohne Klage über
    die Pflanze („Hilfe!", „Ist das schlimm?"). Nur diese zwei Wörter; „übelriechend" und „Grundübel" warnen weiter, bis Fernando entscheidet. **Jedes Wort mehr macht Sätze leiser:** Wer
    eines ergänzt, schreibt zuerst den Notfall, in dem es vorkommt (`kuebel_notfall`, `kuebel_luecken` in `scripts/_notfall_saetze.json`). Die Wand der KI (`_gsNotfallNurFrage`) sperrt
    einen Satz mit Kübel nie.

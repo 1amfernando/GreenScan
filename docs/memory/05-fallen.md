@@ -779,3 +779,4 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Regel: ganze Woerter vergleichen, Unbekanntes bleibt laut, und jedes bekannte Wort einmal in einen Satz ueber einen Menschen setzen (`_gsNotfallKuebel`, `scan_check` N1k).
 - **29.12.2026** „Jedes Wort bekannt“ galt nur fuer das, was der Zerleger als Wort sah: „Kübelpflanze 🤮“, „мой сын Kübelpflanze“ und „Kübelpflanze 145“ waren still. Und lauter bekannte Woerter sind noch
   keine Pflegefrage („Hat Blüten. Kübelpflanze“). Regel: auch pruefen, was der Zerleger wegwirft, und verlangen, dass der Text das Harmlose SAGT; „nichts Auffaelliges gefunden“ genuegt nie.
+  Auch „ich“ ist Fragender UND Betroffener: harmlos nur neben einem Verb der Pflege. Und `[a-z]*pflanze` kennt auch einen ganzen Satz ohne Leerzeichen: Ein offenes Stueck bekommt eine Laenge.
