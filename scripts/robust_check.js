@@ -840,7 +840,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', 'd064eed727ecad3b', 'data/plants.v1.js?v=22'],
+        ['data/plants.v1.js', 'c0dc23d095c84e90', 'data/plants.v1.js?v=23'],
         ['data/artfotos.v1.js', 'fe72d7502d054177', 'data/artfotos.v1.js?v=1'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
@@ -1746,6 +1746,80 @@ const FAELLE = [
       if (r.quiz.length) f.push('Quiz lehrt den Geruch als Merkmal: ' + r.quiz.join(', '));
       if (f.length) return { ok: false, warum: f.length + ' Befunde: ' + f.join(' · ') };
       return { ok: true, info: r.baer + ' Bärlauch-Rezepte, ' + r.oel + ' Öl-, ' + r.pilz + ' Pilz-Rezepte, keine essbare Art mit giftigem Doppelgänger ohne Warnung' };
+    },
+  },
+  {
+    name: 'Gefährliche Doppelgänger · jede geniessbare oder heilkundliche Art nennt ihren giftigen Doppelgänger in der Warnung, die App erkennt ihn, keine davon gilt als sicher zu sammeln, und kein Merkmal („innen weiss = essbar“) gibt eine Art frei; die Nebelkappe ist nirgends essbar',
+    lauf: async () => {
+      // v33.NNN (brett:2026-12-22-6f1a0b07). Gemessen auf v33.137: bei 146 von 224 Paaren (115 Einträge) fehlte der giftige Doppelgänger, Beinwell nannte den Fingerhut nicht, Rucola das
+      // Greiskraut nicht, Lauch die Herbstzeitlose nicht; 68 dieser Einträge galten als „sicher zu sammeln“, 47 zeigten gar keine Warnung. Die Tabelle ist die Regel für jeden künftigen Eintrag: Wer hier nach Art oder
+      // Gattung passt und den Doppelgänger nicht nennt, macht den Fall rot. Belege je Paar: PR „Doppelgänger“. Gemüse aus dem Garten und Zimmerpflanzen zählen nicht (niemand sammelt sie wild).
+      const r = await __seite.evaluate(() => {
+        const PAARE = [
+          // giftige Art (Binomen, wie in der Liste)  ·  geniessbare oder heilkundliche Arten, die mit ihr verwechselt werden  ·  Wort in der Warnung
+          ['digitalis purpurea', /^(symphytum |borago |verbascum )/, /Fingerhut/],
+          ['digitalis lanata', /^(symphytum |plantago lanceolata)/, /Fingerhut/],
+          ['senecio vulgaris', /^(eruca |diplotaxis |valerianella )/, /Greiskraut|Kreuzkraut/],
+          ['petasites hybridus', /^tussilago /, /Pestwurz/],
+          ['adenostyles alliariae', /^tussilago /, /Alpendost/],
+          ['arum maculatum', /^(rumex acetosa$|allium ursinum|(chenopodium|blitum) bonus-henricus)/, /Aronstab/],
+          ['colchicum autumnale', /^allium (ursinum|ampeloprasum|triquetrum|tuberosum|cepa|sativum)/, /Herbstzeitlose/],
+          ['narcissus pseudonarcissus', /^allium (cepa|ampeloprasum|triquetrum|tuberosum)/, /Narzisse/],
+          ['mercurialis annua', /^valerianella /, /Bingelkraut/],
+          ['conium maculatum', /^(angelica |chaerophyllum |heracleum |achillea nobilis)/, /Schierling/],
+          ['cicuta virosa', /^(angelica |typha )/, /Wasserschierling/],
+          ['iris pseudacorus', /^typha /, /Schwertlilie/],
+          ['heracleum mantegazzianum', /^heracleum sphondylium/, /Riesen-?[Bb]ärenklau/],
+          ['aconitum napellus', /^armoracia /, /Eisenhut/],
+          ['helleborus viridis', /^asparagus /, /Nieswurz/],
+          ['pteridium aquilinum', /^matteuccia /, /Adlerfarn/],
+          ['sambucus ebulus', /^sambucus nigra/, /Zwerg-?[Hh]olunder|Attich/],
+          ['atropa belladonna', /^(prunus avium|vaccinium myrtillus)/, /Tollkirsche/],
+          ['paris quadrifolia', /^vaccinium myrtillus/, /Einbeere/],
+          ['andromeda polifolia', /^vaccinium (uliginosum|vitis-idaea)/, /Rosmarinheide/],
+          ['frangula alnus', /^prunus padus/, /Faulbaum/],
+          ['aesculus hippocastanum', /^castanea /, /Rosskastanie/],
+          ['lonicera xylosteum', /^ribes rubrum/, /Heckenkirsche/],
+          ['daphne mezereum', /^ribes rubrum/, /Seidelbast/],
+          ['amanita phalloides', /^(russula (parazurea|grisea)|amanita (caesarea|fulva|vaginata|crocea|strobiliformis)|lycoperdon |calvatia |bovista |phallus impudicus)/, /Knollenblätterpilz/],
+          ['amanita pantherina', /^amanita (rubescens|spissa|excelsa)/, /Pantherpilz/],
+          ['scleroderma citrinum', /^(lycoperdon |calvatia |bovista )/, /Kartoffelbovist/],
+          ['galerina marginata', /^(flammulina velutipes|(cyclocybe|agrocybe) (aegerita|cylindracea)|kuehneromyces mutabilis|pholiota mutabilis)/, /Gifthäubling/],
+          ['cortinarius rubellus', /^(cantharellus |craterellus tubaeformis)/, /Raukopf|Rauk[oö]pfe/],
+          ['lepiota brunneoincarnata', /^macrolepiota /, /[Ss]chirmling/],
+          ['tapinella panuoides', /^pleurotus ostreatus/, /Muschelkrempling/],
+        ];
+        // Doppelgänger ohne eigenen Eintrag in der Liste: der lateinische Name muss im Text stehen
+        const OHNE = [['ornithogalum umbellatum', /^allium (ampeloprasum|triquetrum|tuberosum)/], ['lysimachia arvensis', /^stellaria media/], ['euphorbia maculata', /^portulaca oleracea/], ['pleurocybella porrigens', /^pleurotus (ostreatus|pulmonarius)/]];
+        const zaehlt = x => (x.edible || x.medicinal) && !x._unverified && !/^(?:gemuese|hauspflanze)$/.test(x.cat), text = x => [x.lookalike, x.warning].join(' ');
+        const merk = {}, kennt = x => merk[x.id] || (merk[x.id] = ((_gsArtenTreffer(text(x)) || {}).arten || []).map(y => _gsBinom(y.lat)));
+        const aus = { n: 0, f: [], betroffen: {} }, nenne = (l) => l.slice(0, 4).map(x => x.id + ' ' + x.name).join(', ') + (l.length > 4 ? ' …' : '');
+        PAARE.forEach(([gift, wer, wort]) => {
+          const l = DB.filter(x => zaehlt(x) && wer.test(_gsBinom(x.lat))); aus.n += l.length; l.forEach(x => { aus.betroffen[x.id] = x; });
+          if (!DB.some(x => (_gsBinom(x.lat) === gift || String(x.lat).toLowerCase() === gift.split(' ')[0] + ' sp.') && (x.tox | 0) >= 1)) aus.f.push('Aufbau: ' + gift + ' steht nicht als giftig in der Liste');
+          if (!l.length) aus.f.push('Aufbau: zu ' + gift + ' passt keine Art mehr');
+          const still = l.filter(x => !wort.test(x.warning || '')), blind = l.filter(x => wort.test(x.warning || '') && kennt(x).indexOf(gift) < 0 && text(x).toLowerCase().indexOf(gift) < 0);
+          if (still.length) aus.f.push(still.length + '× ohne ' + gift + ' in der Warnung (' + nenne(still) + ')');
+          if (blind.length) aus.f.push(blind.length + '× erkennt die App ' + gift + ' nicht (' + nenne(blind) + ')');
+        });
+        OHNE.forEach(([gift, wer]) => { const l = DB.filter(x => zaehlt(x) && wer.test(_gsBinom(x.lat))), k = l.filter(x => text(x).toLowerCase().indexOf(gift) < 0); aus.n += l.length; l.forEach(x => { aus.betroffen[x.id] = x; });
+          if (!l.length || k.length) aus.f.push(l.length ? k.length + '× ohne ' + gift + ' (' + nenne(k) + ')' : 'Aufbau: zu ' + gift + ' passt keine Art mehr'); });
+        const B = Object.keys(aus.betroffen).map(k => aus.betroffen[k]); aus.arten = B.length; delete aus.betroffen;
+        // eine Warnung, die mit „Kein…“ beginnt, zählt in der App als Entwarnung; „nicht sammeln“ macht aus der Art eine geschützte
+        const leer = B.filter(x => !_gsWarnungEcht(x.warning)), schutz = B.filter(x => !x.protected && GS_SAISON_SCHUTZ.test(x.warning || '')), sicher = B.filter(_gsSammelSicher);
+        if (leer.length) aus.f.push(leer.length + '× keine echte Warnung (' + nenne(leer) + ')'); if (schutz.length) aus.f.push(schutz.length + '× gilt wegen eines Wortes als geschützt (' + nenne(schutz) + ')');
+        if (sicher.length) aus.f.push(sicher.length + '× „sicher zu sammeln“ trotz Doppelgänger (' + nenne(sicher) + ')');
+        // ein Merkmal ist keine Freigabe: „innen weiss = essbar“ stand bei den Bovisten, und auch der junge Kartoffelbovist ist innen weiss
+        const frei = DB.filter(x => /=\s*(?:ess|geniess)bar/i.test([x.desc, x.uses, x.warning, x.lookalike].join(' '))); if (frei.length) aus.f.push(frei.length + '× ein Merkmal gilt als Freigabe (' + nenne(frei) + ')');
+        const nebel = DB.filter(x => /^(clitocybe|lepista) nebularis/.test(_gsBinom(x.lat)) && (x.edible || !x.toxic)); if (nebel.length) aus.f.push('Nebelkappe gilt als essbar (' + nenne(nebel) + ')');
+        // Gegenrichtung: „Jetzt sammeln“ hat in jedem Monat noch etwas vorzuschlagen
+        aus.monate = Array.from({ length: 12 }, (_, m) => DB.filter(x => _gsInSaison(x, m) && gsIstEssbar(x) && !_gsArtGeschuetzt(x)).filter(x => { const a = _gsFundArt({ name: x.name }); return a && a.binom && a.kandidat && _gsSaisonMarke(_gsSaisonEintrag(a, m), false).k === 'sammelbar'; }).length);
+        return aus;
+      });
+      if (r.n < 190) return { ok: false, warum: 'nur ' + r.n + ' Paare gefunden — die Tabelle greift nicht mehr' };
+      if (r.monate.some(z => z < 3)) r.f.push('„Jetzt sammeln“ hat zu wenig Arten: ' + r.monate.join('/'));
+      if (r.f.length) return { ok: false, warum: r.n + ' Paare, ' + r.f.length + ' Befunde: ' + r.f.join(' · ') };
+      return { ok: true, info: r.n + ' Paare an ' + r.arten + ' Einträgen nennen ihren Doppelgänger · „Jetzt sammeln“ je Monat: ' + r.monate.join('/') };
     },
   },
   {

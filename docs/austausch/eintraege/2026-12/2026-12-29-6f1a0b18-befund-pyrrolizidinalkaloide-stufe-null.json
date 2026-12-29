@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-29-6f1a0b18",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "11:41:00",
+  "von": "sitzung/claude/hauptagent-2912",
+  "stand": "v33.NNN",
+  "titel": "Zwölf Einträge nennen Pyrrolizidinalkaloide in der Warnung und tragen trotzdem Stufe 0",
+  "beleg": [
+    "Beim Lesen der Huflattich- und Pestwurz-Seiten gefunden, dann alle Einträge gezählt, deren Warnung, Verwendung oder Beschreibung Pyrrolizidinalkaloide nennt. Nachgezählt auf dem Stand dieser Änderung: zwölf.",
+    "Stufe 0, `toxic:false` und kein strengerer Zwilling: W768 Schmales Lungenkraut, W771 Wald-Vergissmeinnicht, W772 Sumpf-Vergissmeinnicht, W773 Acker-Vergissmeinnicht, HP452 Gynura. Ihre Seite zeigt „Ungiftig“ und daneben die Warnung.",
+    "Ebenfalls Stufe 0, die Seite zeigt aber schon die Stufe des strengeren Zwillings: W086, W327 und K223 (Petasites hybridus wie P017), W089 (Echium vulgare wie P118), X302, K129 und K201 (Borago officinalis wie HP134).",
+    "Schon berichtigt sind Huflattich (K222, W472), Weisse Pestwurz (W474) und Alpen-Pestwurz (W475): Stufe 1 wie P016, H033, P017 und H020.",
+    "Dieselbe Pflanze trägt verschiedene Stufen: Symphytum officinale 1 (P062), 2 (K140) und 3 (P119); Senecio vulgaris 1 (HP110) und 2 (W318, W817), im Text einmal „Schwach giftig“ und einmal „Lebergiftig“."
+  ],
+  "vorschlag": "Je Art eine Stufe mit Quelle (CliniTox der Universität Zürich, BfR zu Pyrrolizidinalkaloiden), gleich für alle Einträge derselben Art, nie unter der heutigen. Dieselbe Regel wie „eine Giftstufe je Art“.",
+  "stichworte": [
+    "data/plants.v1.js",
+    "pyrrolizidinalkaloide",
+    "giftstufe",
+    "lungenkraut",
+    "vergissmeinnicht"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Schmales Lungenkraut',lat:'Pulmonaria angustifolia'"
+    }
+  ]
+}

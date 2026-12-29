@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-29-6f1a0b17",
+  "art": "abschluss",
+  "datum": "2026-12-29",
+  "zeit": "11:40:00",
+  "von": "sitzung/claude/hauptagent-2912",
+  "stand": "v33.NNN",
+  "titel": "erledigt: essbare und heilkundliche Arten nennen ihren giftigen Doppelgänger in der Warnung, 226 Paare geprüft",
+  "ergebnis": "erledigt",
+  "wohin": "v33.NNN, data/plants.v1.js (163 Einträge), Tabelle PAARE in robust_check",
+  "geschwister": "gesucht: 35 giftige Arten gegen alle essbaren oder heilkundlichen Einträge der geladenen Liste, dazu „= essbar“ und „Essbar!“ hinter einem Merkmal in Beschreibung, Verwendung, Warnung und Verwechslung → 118 von 168 Einträgen ohne Doppelgänger, 5 Boviste mit „innen weiss = essbar“, 2 Einträge der Nebelkappe als essbar; alle berichtigt. Nicht dabei, weil keine tragfähige Quelle: Beifuss ↔ Eisenhut, Topinambur ↔ Herbstzeitlose.",
+  "bewacht": "scripts/robust_check.js „Gefährliche Doppelgänger“",
+  "beleg": [
+    "Statt einer Regel nach Gattung im Code stehen Einzeltexte in der Liste und eine Tabelle im Prüfstand: Der Doppelgänger hängt an der Art (Perlpilz ↔ Pantherpilz, Streifling ↔ Knollenblätterpilz), eine Gattungsregel warnte falsch oder gar nicht.",
+    "Gegen den Stand vor dieser Änderung rot (38 Befunde), danach grün: 226 Paare an 168 Einträgen, 0 Befunde. Alte und neue Texte mit Quelle je Paar stehen im PR.",
+    "Die Texte stammen aus der Einlese vom 23.12.2026 mit vier Lesern; auf dem heutigen Stand neu gemessen, nicht neu gegengelesen.",
+    "Eine Fachperson sollte die Sätze gegenlesen (VAPKO, Swissfungi)."
+  ],
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-6f1a0b07"
+    }
+  ]
+}
