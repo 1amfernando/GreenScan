@@ -46,8 +46,8 @@ Längster Satz: 143 Zeichen.
 
 1. **`data/plants.v1.js`** — 118 Einträge: `tox`, `toxic` (ab Stufe 2), eigener `warning`, und statt des
    Vorlagensatzes der Satz „Keine Verwendung — dieser Eintrag ist als giftig eingestuft.". `edible`
-   stand schon überall auf `false` und bleibt es. Neue Adresse `?v=22` an 8 Stellen, Prüfsumme
-   `d064eed727ecad3b` in der Tafel von `robust_check`.
+   stand schon überall auf `false` und bleibt es. Neue Adresse an 8 Stellen, zusammen mit den Doppelgängern
+   `?v=23`, Prüfsumme `e54eee2cebaa722c` in der Tafel von `robust_check`.
 2. **`index.html`, `gsArtenKorrigieren`** — der Block, der das Verwendungsversprechen wegnimmt, greift
    jetzt **ab Stufe 1** und bei **beiden** Vorlagensätzen (vorher nur ab Stufe 2 und nur beim Kraut-Satz).
    Das ist ein Schutz für den nächsten Eintrag: gemessen trifft die Ausweitung auf dem heutigen Stand
