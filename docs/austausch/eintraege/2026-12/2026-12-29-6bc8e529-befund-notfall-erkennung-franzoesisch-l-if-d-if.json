@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-29-6bc8e529",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "13:59:42",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.172",
+  "titel": "Notfall-Erkennung: französisch l'if / d'if (Eibe) wird als englisches if (Annahme) gelesen",
+  "beleg": [
+    "index.html, Regel r.hypothese in _gsNotfallRegeln und der Teilsatz-Trenner in _gsNotfallMehr führen 'if' als Annahme-Wort neben wenn/falls/si/quand. Im Französischen ist 'if' die Eibe: 'Le chien a bouffé des baies d'if' enthält damit ein Annahme-Wort. Gefunden beim Bau von Notfall 1 (29.12.2026, Bau-Agent, aus dem Code gelesen und für die neuen Regeln umgangen); für die bestehenden Regeln nicht einzeln nachgestellt, der Satz lieferte in der Blindprobe auf main 'dringend'. Offen: ob ein französischer Eiben-Satz ohne weiteres Signal dadurch still wird."
+  ],
+  "stichworte": [
+    "notfall",
+    "franzoesisch",
+    "eibe"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "(?:wenn|falls|ob|sobald|if|whether|when|si|quand|est-ce que|quando|cuando|was passiert|what happens)"
+    }
+  ]
+}
