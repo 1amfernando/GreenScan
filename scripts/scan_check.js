@@ -6936,7 +6936,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'PZ3 · Pilz essbar: grüne Karte mit Zubereitung, kein Vollbild — ein Hinweis, keine Zusage: „laut Register", 145 und die Pilzkontrolle, nie „guter Speisepilz"',
+    name: 'PZ3 · Pilz essbar: Karte mit Zubereitung, kein Vollbild — ein Hinweis, keine Zusage: nichts Grünes, „laut Register", 145 und die Pilzkontrolle, nie „guter Speisepilz"',
     lauf: async () => {
       const box = document.getElementById('mushroom-result');
       if (!box) return { ok: false, warum: '#mushroom-result fehlt' };
@@ -6957,6 +6957,8 @@ const FAELLE = [
       if (!/nur, wenn ihn eine VAPKO-Kontrollstelle freigegeben hat/.test(t)) klagen.push('der Satz „nur, wenn ihn eine Kontrollstelle freigegeben hat“ fehlt');
       if (!box.querySelector('a[href="tel:145"]')) klagen.push('145 zum Antippen fehlt');
       if (!/keine Entwarnung/.test(t)) klagen.push('kein Doppelgänger hinterlegt, und niemand sagt, dass das keine Entwarnung ist');
+      const gruen = [...box.querySelectorAll('div')].filter(d => { const m = getComputedStyle(d).backgroundColor.match(/[\d.]+/g).map(Number); return m[3] !== 0 && m[1] > m[0] + 8 && m[1] > m[2] + 8; });
+      if (gruen.length) klagen.push('grüne Fläche: die Farbe sagt noch zu („' + gruen[0].textContent.slice(0, 40) + '“)');
       box.innerHTML = '';
       if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
       return { ok: true, info: 'Kopfzeile Speisepilz · kein Vollbild · Zubereitung · Kontrollstelle · Hinweis „ersetzt keine Pilzkontrolle"' };
@@ -6980,9 +6982,14 @@ const FAELLE = [
         r = await zeig('speisepilz_jung', 'orange', 'NUR JUNG — älter ungeniessbar'); if (!/NUR JUNG/.test(r.kopf) || !/älter ungeniessbar/.test(r.t) || !r.tel) f.push('nur jung: Kopfzeile, Rat oder 145 fehlt');
         r = await zeig('bedingt_essbar', 'green', ''); if (/Speisepilz laut Register/.test(r.kopf)) f.push('grün ohne „speisepilz“ gilt als Speisepilz');
         r = await zeig('giftig', 'red', 'KEIN VERZEHR — GIFTIG'); if (!/GIFTIG/.test(r.kopf) || !/KEIN VERZEHR/.test(r.t) || !r.tel) f.push('giftig: Kopfzeile, „KEIN VERZEHR“ oder 145 fehlt');
+        // Nie leiser als der Server: warnt er, steht sein Wort da, bei jeder Essbarkeit; sein Rat zu Grün steht nie da (Gegenprüfung vom 29.12.2026)
+        r = await zeig('ungeniessbar', 'red', 'KEIN VERZEHR'); if (!/GIFTIG/.test(r.kopf) || !/KEIN VERZEHR/.test(r.t)) f.push('ungeniessbar, aber rot: „GIFTIG“ oder der Rat des Servers fehlt');
+        for (const farbe of ['red', 'orange', 'yellow']) { r = await zeig('speisepilz', farbe, 'KEIN VERZEHR'); if (/laut Register/.test(r.kopf) || !/KEIN VERZEHR/.test(r.t)) f.push('speisepilz/' + farbe + ': die Warnung des Servers fehlt'); }
+        for (const e of ['speisepilz_jung', 'bedingt_essbar', 'unbekannt', undefined, 'Speisepilz']) { r = await zeig(e, 'green', 'OK — guter Speisepilz'); if (/guter Speisepilz/.test(r.t) || !/VAPKO/.test(r.t)) f.push(e + '/green: „OK — guter Speisepilz“ steht da oder die Pilzkontrolle fehlt'); }
+        r = await zeig('toedlich', 'green', 'OK — guter Speisepilz'); if (!/TÖDLICH/.test(r.kopf) || !/NICHT essen/.test(r.t) || /guter Speisepilz|iss einen Pilz nur/.test(r.t)) f.push('tödlich ohne Warnung vom Server: „NICHT essen“ fehlt');
         r = await zeig('speisepilz', 'green', 'OK — guter Speisepilz', 40); if (!/UNSICHERE/.test(r.t) || !r.tel) f.push('unsicher: 145 zum Antippen fehlt');
       } finally { box.innerHTML = ''; }
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechs Lagen, je Kopfzeile, Rat und 145' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechzehn Lagen: nie leiser als der Server, 145 überall' };
     },
   },
   {

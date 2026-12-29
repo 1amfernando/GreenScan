@@ -18591,7 +18591,6 @@ window.GS_I18N_JS_STRINGS = {
   'mush_ed_giftig':            'GIFTIG · NICHT ESSEN',
   'mush_ed_bedingt':           'NUR BEDINGT ESSBAR',
   'mush_ed_jung':              'NUR JUNG GENIESSBAR',
-  'mush_ed_speise':            'Speisepilz',
   'mush_ed_ungeniessbar':      'Ungeniessbar',
   'mush_l_habitat':            'Habitat',
   'mush_l_symbiose':           'Symbiose',
@@ -53453,19 +53452,20 @@ async function gsMushroomRenderResult(j, gilt) {
   var safety = _gsPilzGefaehrlich(m.edibility) ? 'red' : String(j.safety_color || 'yellow');
   // v33.NNN (PDF-A8/A20): Die Bestimmung ist ein Hinweis, keine Zusage. Gemessen am 29.12.2026: über 79 Arten stand gross „✅ Speisepilz“ und
   // darunter der Rat des Servers „OK — guter Speisepilz“; 47 UNGENIESSBARE Arten trugen „NUR JUNG / BEDINGT ESSBAR“ mit „Status unklar“, weil das
-  // Register ihnen dieselbe Farbe gibt. Kopfzeile und Rat richten sich darum nach der Essbarkeit, nicht nach der Farbe.
-  var speise = m.edibility === 'speisepilz', nichtEssbar = m.edibility === 'ungeniessbar';
-  if (safety === 'green' && !speise) safety = 'yellow';
+  // Register ihnen dieselbe Farbe gibt. Beides richtet sich darum nach der Essbarkeit. Warnt der Server (rot, orange, gelb), gilt sein Wort;
+  // Grün gibt es an einer Bestimmung nicht mehr, auch nicht als Farbe, und seinen Rat zu Grün zeigt die Karte nie.
+  var speise = m.edibility === 'speisepilz' && safety === 'green', nichtEssbar = m.edibility === 'ungeniessbar' && safety !== 'red';
+  if (safety === 'green') safety = 'yellow';
   var safetyMap = {
     red:    { bg:'#ffebee', border:'#c62828', col:'#b71c1c', lbl:'🚫 ' + (m.edibility === 'toedlich' ? _t('mush_deadly','TÖDLICH') : _t('tag_toxic','GIFTIG')), prom:true },
     orange: { bg:'#fff3e0', border:'#e65100', col:'#bf360c', lbl:_t('mush_cond_edible','⚠️ NUR JUNG / BEDINGT ESSBAR'), prom:true },
-    yellow: { bg:'#fff8e1', border:'#fbc02d', col:'#bf360c', lbl:_t('mush_caution','⚠️ Vorsicht'), prom:false },
-    green:  { bg:'#e8f5e9', border:'#2e7d32', col:'#1b5e20', lbl:'🍽️ ' + ed(_gsSatz('Speisepilz laut Register')), prom:false }
+    yellow: { bg:'#fff8e1', border:'#fbc02d', col:'#bf360c', lbl:_t('mush_caution','⚠️ Vorsicht'), prom:false }
   };
   var sm = _gsNachschlag(safetyMap, safety, null) || safetyMap.yellow;
-  if (nichtEssbar) sm = Object.assign({}, sm, { lbl: '🚫 ' + _t('mush_ed_ungeniessbar','Ungeniessbar') });
-  var rat = speise ? _gsSatz('Ein Bild ersetzt keine Pilzkontrolle: iss einen Pilz nur, wenn ihn eine VAPKO-Kontrollstelle freigegeben hat.')
-    : nichtEssbar ? _t('mush_dont_eat_vapko','🚫 NICHT essen! Geh zur offiziellen VAPKO-Pilzkontrolle.') : j.safety_advice;
+  if (speise || nichtEssbar) sm = Object.assign({}, sm, { lbl: speise ? ed(_gsPilzEssbarMarke('speisepilz').text) : '🚫 ' + _t('mush_ed_ungeniessbar','Ungeniessbar') });
+  var rat = (!nichtEssbar && String(j.safety_color) !== 'green' && j.safety_advice) || ((nichtEssbar || safety === 'red')
+    ? _t('mush_dont_eat_vapko','🚫 NICHT essen! Geh zur offiziellen VAPKO-Pilzkontrolle.')
+    : _gsSatz('Ein Bild ersetzt keine Pilzkontrolle: iss einen Pilz nur, wenn ihn eine VAPKO-Kontrollstelle freigegeben hat.'));
 
   var html = '<div style="margin-top:14px;border-radius:var(--r-lg);overflow:hidden;border:2px solid ' + sm.border + ';background:var(--card);">';
   html += '<div style="background:' + sm.bg + ';color:' + sm.col + ';padding:11px 16px;font-size:var(--fs-md);font-weight:900;text-align:center;border-bottom:1px solid ' + sm.border + ';">' + sm.lbl + ' · ' + _t('confidence','Confidence') + ' ' + conf + '%</div>';
@@ -53495,7 +53495,7 @@ async function gsMushroomRenderResult(j, gilt) {
 
   // Speisepilz: Zubereitungs-Hinweise
   if (m.edibility === 'speisepilz' || m.edibility === 'speisepilz_jung' || m.edibility === 'bedingt_essbar') {
-    html += '<div data-pilz="zubereitung" style="margin-top:8px;padding:10px 12px;background:var(--bg-success-soft);border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--c-success-d);line-height:1.55;"><b>' + _t('mush_cooking','🍳 Zubereitung:') + '</b> ' + ed(_gsPilzZubereitung(m.cooking_preparation, m)) + '</div>';   // v33.137
+    html += '<div data-pilz="zubereitung" style="margin-top:8px;padding:10px 12px;background:var(--surface2);border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--text);line-height:1.55;"><b>' + _t('mush_cooking','🍳 Zubereitung:') + '</b> ' + ed(_gsPilzZubereitung(m.cooking_preparation, m)) + '</div>';   // v33.137
     if (Array.isArray(m.conservation_methods) && m.conservation_methods.length) html += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--text2);"><b>' + _t('mush_conservation','📦 Konservieren:') + '</b> ' + ed(m.conservation_methods.join(', ')) + '</div>';
   }
 
@@ -64472,7 +64472,7 @@ function _gsWave9RenderMushroom(r, ed) {
     giftig:   '⚠️ ' + _lt('mush_ed_giftig','GIFTIG · NICHT ESSEN'),
     bedingt_essbar: '⚠️ ' + _lt('mush_ed_bedingt','NUR BEDINGT ESSBAR'),
     speisepilz_jung: '⚠️ ' + _lt('mush_ed_jung','NUR JUNG GENIESSBAR'),
-    speisepilz: '✅ ' + _lt('mush_ed_speise','Speisepilz'),
+    speisepilz: _gsPilzEssbarMarke('speisepilz').text,   // v33.NNN: „✅ Speisepilz“ stand hier einen Tipp nach der Bestimmung
     ungeniessbar: '⊘ ' + _lt('mush_ed_ungeniessbar','Ungeniessbar')
   };
   var ediLbl = _gsNachschlag(lblMap, r.edibility, null) || (r.edibility || '?');
