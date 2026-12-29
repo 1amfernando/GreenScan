@@ -30828,6 +30828,9 @@ function switchTab(t, btn) {
   try { if (typeof gsDismissOrphanOverlays === 'function') gsDismissOrphanOverlays(); } catch(_){}
   if (_gsVerdeckte.length) _gsVerdeckteWeg();
   _gsFensterWeg();
+  // „Mehr“ bleibt bei _gsFensterWeg aussen vor (`leiste`), und „Lina“ im Menü schliesst es nicht — nach Linas Scan lag
+  // das Menü über der Kamera. Wer den Tab wechselt, meint den Tab.
+  try { if (document.querySelector('#main-menu.open')) closeMainMenu(); } catch(_){}
   // v30.85: Aufgaben-Notizzettel nur auf „Meine Pflanzen" zeigen — beim Verlassen
   // zuklappen, beim Betreten neu zeichnen (nach dem Screen-Wechsel).
   try { if (typeof gsToggleTaskNote === 'function') gsToggleTaskNote(true); } catch(_){}

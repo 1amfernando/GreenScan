@@ -689,6 +689,34 @@ const FAELLE = [
       return { ok: true, info: '0× window.open · Dialog mit Foto, Fokus darin · popstate, Escape und ✕ je EINE Schicht, das Rezept bleibt offen · das Foto (1600×1200) passt ganz hinein · die Lupe heisst „Vergrössern“/„Verkleinern“ und tut es, auch bei einem kleinen Foto · 5× allein: Verlauf zurück auf dem Grundeintrag · über einem zweiten Dialog (gleicher z-index) geht die Ansicht zuerst' };
     },
   },
+  {
+    // „Lina“ im Menü schliesst das Menü nicht, und `_gsFensterWeg` lässt es aus (`leiste`): beim Scan aus Lina lag es über der Kamera.
+    name: 'Scanner auf heisst Menü zu · Menü → Lina → „Was ist das?“ (echte Knöpfe), auch wenn der Scanner schon offen ist',
+    lauf: async () => {
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      const menue = () => document.getElementById('main-menu').classList.contains('open');
+      const echtAn = window.sbIsLoggedIn;
+      window.sbIsLoggedIn = () => true;
+      const klagen = [];
+      try {
+        for (const wo of ['home', 'scanner']) {
+          switchTab(wo); await W(300);
+          document.getElementById('tab-menu').click(); await __bis(menue);
+          document.getElementById('mi-ai').click();
+          const knopf = s => document.querySelector('#gs-nl-modal ' + s);
+          await __bis(() => knopf('[onclick*="gsLinaFotoWegOeffnen"]'));
+          if (!knopf('[onclick*="gsLinaFotoWegOeffnen"]')) return { ok: false, warum: 'Lina hat keinen Foto-Knopf — der Fall misst nichts' };
+          knopf('[onclick*="gsLinaFotoWegOeffnen"]').click(); await __bis(() => knopf('[data-lina-foto-wahl="scan"]'));
+          knopf('[data-lina-foto-wahl="scan"]').click(); await __bis(() => !menue(), 1500);
+          if (_gsCurrentTab !== 'scanner') klagen.push('von ' + wo + ': der Scanner ging nicht auf');
+          if (menue()) klagen.push('von ' + wo + ': das Menü liegt offen über dem Scanner');
+          closeMainMenu(); await W(400);
+        }
+      } finally { window.sbIsLoggedIn = echtAn; closeModal('gs-nl-modal'); closeMainMenu(); switchTab('home'); await W(400); }
+      if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+      return { ok: true, info: 'von der Startseite und vom Scanner aus' };
+    },
+  },
 ];
 
 // ── assetlinks.json (Datei, kein Browser) ─────────────────────────────────
