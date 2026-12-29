@@ -731,7 +731,19 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **25.12.2026 (v33.173)** „Scan-Verlauf speichern“ aus galt nur fuer das Geraet: Zwei Scans ergaben trotzdem drei Zeilen, zwei Fotos und zwei Art-Vorschlaege in der Cloud, und der naechste Abgleich holte sie in den
   Verlauf. Regel: wer einen Schalter baut, sucht ALLE Schreiber dessen, was er verspricht (hier vier), nicht den ersten; gelesen wird er an einer Stelle (`_gsScanMerkenAus`).
 - **25.12.2026 (v33.173)** Ein Scan und seine Zeile in der Cloud wurden an Name und gerundeter Minute wiedererkannt: Fiel die Minute dazwischen, stand er doppelt da, und zwei echte in einer Minute wurden einer.
-  Regel: eine Kennung reist mit; Name und Zeit entscheiden nur, was danach uebrig ist (`_gsScansPaaren`).
+  Regel: eine Kennung reist mit, und Name und Zeit belegen nichts (`_gsScansPaaren`).
+- **29.12.2026 (v33.173)** Fuer Scans von frueher schrieb der Abgleich eine VERMUTUNG (gleicher Name, 120 Sekunden) als Nummer der Zeile an den Eintrag. Das Loeschen nahm die Nummer als Beleg: Der Scan eines
+  anderen Geraets ging mit, samt Foto. Regel: was nur vermutet ist, bekommt kein Feld, das spaeter jemand als Beweis liest; geloescht wird nur Eindeutiges, und sonst sagt der Satz, was bleibt.
+- **29.12.2026 (v33.173)** `a.filter(…).concat.apply([], b)` nimmt von `a` nur die Methode, nicht den Inhalt: Die Nummer einer aelteren Zeile ging bei jedem Abgleich verloren, ohne Fehler. Gezeigt hat es eine
+  Gegenprobe, die gruen blieb. Regel: bleibt eine Gegenprobe gruen, ist zuerst die Regel verdaechtig, nicht der Fall.
+- **29.12.2026 (v33.173)** Eine Adresse ist nur ein Beleg, wenn sie EINEM Ding gehoert. Die Datei `…_scanSteinpilz.jpg` gehoerte jedem ohne Empfang gemachten Scan dieser Art, und das Loeschen nahm den falschen.
+  Regel: vor dem Vergleichen fragen, wer diesen Wert VERGIBT und ob er ihn zweimal vergeben kann (`_gsFotoGeteilt`).
+- **29.12.2026 (v33.173)** Zwei Karten desselben Scans zusammenlegen ist auch ein Loeschweg: Die Berichtigung „Maiglöckchen“ auf der oberen Karte verschwand, und es stand wieder „Bärlauch“ da. Regel: wer zwei
+  Eintraege zu einem macht, zaehlt auf, was die Person an beiden getan hat, und nimmt es mit. Gefunden haben das eine Gegenlese und Zufallslaeufe gegen eine nachgebaute Cloud, kein geschriebener Fall.
+- **29.12.2026 (v33.173)** „Seither entstanden“ wurde an der Uhr gemessen. Ging sie beim Scannen vor, lag ein alter Scan in der Zukunft, und „Alle loeschen“ liess ihn bei jedem Versuch stehen. Regel: was da
+  ist und was dazukam, sagt ein Vergleich der KENNUNGEN vorher und nachher, nicht zwei Uhrzeiten desselben Geraets.
+- **29.12.2026 (v33.173)** Der Schutz „eine leere Liste aus der Cloud ersetzt keine gefuellte“ hielt auch ein Loeschen auf: Ging mit dem letzten Scan die letzte gelernte Art, behielt das zweite Geraet sie und
+  schickte sie zurueck. Regel: wer eine Liste leeren kann, braucht eine Marke, die sagt, dass das gewollt war (`_gsArtenOhneGeloeschte`), und prueft den Fall mit GENAU EINEM Eintrag.
 - **25.12.2026 (v33.173)** Liste und Kachel zaehlten denselben Scan doppelt, waren sich also einig. Die Liste war repariert, und die Kachel daneben haette mehr gesagt, als sie oeffnet. Regel: wer eine Zaehlung
   berichtigt, sucht zuerst alle Anzeigen, die dasselbe zaehlen (hier drei).
 - **25.12.2026 (v33.173)** Der Fall glich zweimal ab, um „danach aendert sich nichts mehr“ zu zeigen, und mass nur am Ende: Der zweite Abgleich heilte den Fehler des ersten, und die Gegenprobe blieb gruen.
