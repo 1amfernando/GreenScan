@@ -46368,7 +46368,7 @@ function openDetail(id){
   const _da = function (w) { return w && w !== '–' ? w : ''; };
 
   // ── Warnungen ──
-  var unvBox = _unv ? _gsAkKasten('⚠️', sp._mehr ? _gsSatzHtml('Noch nicht geprüft') : _gsSatzHtml('KI-Einschätzung · nicht fachlich geprüft'),
+  var unvBox = _unv ? _gsAkKasten('⚠️', sp._mehr ? _gsSatzHtml('Noch nicht fachlich geprüft') : _gsSatzHtml('KI-Einschätzung · nicht fachlich geprüft'),
     (sp._mehr ? _gsSatzHtml('Name und Familie stammen aus der Artendatenbank GBIF. Ob die Art giftig oder essbar ist, hat bei uns noch niemand geprüft.')
       : _gsSatzHtml('Diese Angaben stammen aus einer KI-Bestimmung und sind **nicht fachlich verifiziert**.')) + ' ' +
     _gsSatzHtml('Verlass dich bei Essbarkeit & Giftigkeit nicht darauf — im Zweifel **nicht verzehren**.') + ' ' + _gsSatzHtml('Bei Pilzen: Pilzkontrolle (VAPKO).'), 'ak-gelb') : '';
