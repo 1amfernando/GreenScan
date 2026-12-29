@@ -19355,13 +19355,16 @@ var _gsArtenN = -1, _gsArtenWert = 0;
 // nebeneinander zeigt, sagt das dazu — sonst rechnet jemand nach und findet
 // einen Widerspruch, der keiner ist.
 var _gsArtenKatN = -1, _gsArtenKat = null;
+var _gsArtenMehrN = 0;
 function gsArtenZahlen(cat) {
   var n = (typeof DB !== 'undefined' && DB && DB.length) ? DB.length : 0;
   if (!n) return { eintraege: 0, arten: 0 };
   if (_gsArtenN !== n) {                     // nur neu rechnen, wenn die Liste waechst
     var seen = {}, k;
+    _gsArtenMehrN = 0;
     for (var i = 0; i < n; i++) {
       var x = DB[i];
+      if (x && x._mehr) { _gsArtenMehrN++; continue; }   // die Auffüllung zählt getrennt: gezeigt wird die gepflegte Liste
       if (!x || !x.lat) continue;
       k = _gsNormLat(x.lat);
       if (k) seen[k] = 1;
@@ -19369,12 +19372,12 @@ function gsArtenZahlen(cat) {
     _gsArtenWert = Object.keys(seen).length;
     _gsArtenN = n;
   }
-  if (cat == null) return { eintraege: n, arten: _gsArtenWert };
+  if (cat == null) return { eintraege: n - _gsArtenMehrN, arten: _gsArtenWert, mehr: _gsArtenMehrN };
   if (_gsArtenKatN !== n || !_gsArtenKat) {
     var kat = {}, kk;
     for (var j = 0; j < n; j++) {
       var y = DB[j];
-      if (!y || !y.cat) continue;
+      if (!y || !y.cat || y._mehr) continue;
       if (!kat[y.cat]) kat[y.cat] = { eintraege: 0, _set: {} };
       kat[y.cat].eintraege++;
       kk = y.lat ? _gsNormLat(y.lat) : '';
@@ -23174,7 +23177,8 @@ function gsAutoFillLookalikes() {
   DB.forEach(function(sp) {
     // Lesefund F3 (08.12.2026): eine eigene Art bekommt keine Vorlage — das Detail schreibt vor ihre Verwechslung „Hinweis der KI“,
     // und eine Vorlage hat keine KI geschrieben. Ohne eigenen Hinweis zeigt das Detail den allgemeinen Satz der Kategorie.
-    if (!sp || sp._eigen) return;
+    // Dasselbe gilt für eine ungeprüfte Art der Auffüllung (_mehr): die Vorlagen kennen nur giftig oder essbar.
+    if (!sp || sp._eigen || sp._mehr) return;
     if (sp.lookalike && sp.lookalike !== '' && sp.lookalike !== '–') return;
     var key = sp.cat === 'pilz' ? (sp.tox > 0 ? 'pilz_toxic' : 'pilz_edible') :
               sp.cat === 'baum' ? 'baum' :
@@ -28158,6 +28162,38 @@ async function gsMergeCommunitySpecies(){
     return added;
   } catch(_) { return 0; }
 }
+// Arten-Auffüllung (29.12.2026, Fernando: „Sie muss alle Arten enthalten"): data/arten-mehr.v1.js trägt Arten der Schweiz, die der
+// gepflegten Liste fehlen — nur Name, Latein, Familie (GBIF). Sie kommen NACH dem Start dazu, damit er nicht länger dauert, und
+// jede ist ungeprüft: keine Giftstufe (tox null), nie essbar. `_mehr` ist ihr eigenes Merkmal. Steht die Art schon in der Liste,
+// gewinnt die Liste; eine eigene Art der Person weicht wie bei den Community-Arten.
+var GS_ARTEN_MEHR_DATEI = 'data/arten-mehr.v1.js?v=1';
+var GS_ARTEN_MEHR_KAT = [['wildpflanze', '🌿'], ['moos', '🌱'], ['flechte', '🪨'], ['alge', '🌊'], ['pilz', '🍄'], ['baum', '🌳']];
+function gsArtenMehrEinfuegen() {
+  var d = window.GS_ARTEN_MEHR;
+  if (!d || !Array.isArray(d.a) || !Array.isArray(window.DB) || !window.DB.length) return 0;
+  var da = Object.create(null), n = 0;
+  window.DB.forEach(function (s) { if (s && !s._eigen) { da['i' + s.id] = 1; if (s.lat) da['l' + _gsNormLat(s.lat)] = 1; } });
+  d.a.forEach(function (z) {
+    var id = 'N' + z[0], l = 'l' + _gsNormLat(z[2]), k = GS_ARTEN_MEHR_KAT[z[4]];
+    if (!k || da['i' + id] || da[l]) return;
+    da['i' + id] = da[l] = 1; n++;
+    window.DB.push({ id: id, name: z[1], lat: z[2], fam: d.f[z[3]] || '', cat: k[0], emoji: k[1], edible: false, toxic: false, tox: null,
+      desc: '', habitat: '', season: '', uses: '', lookalike: '', _unverified: true, _mehr: true,
+      warning: z[5] ? 'Noch nicht geprüft. In der Gattung ' + z[2].split(' ')[0] + ' gibt es giftige Arten. Nicht essen.' : '' });
+  });
+  if (n) { _gsArtenListeNeu(); try { gsEigeneArtenLaden('mehr'); } catch (_) {} }
+  return n;
+}
+function gsArtenMehrLaden() {
+  if (window.GS_ARTEN_MEHR) { gsArtenMehrEinfuegen(); return; }
+  var sc = document.createElement('script');
+  sc.async = true;
+  sc.onload = function () { try { gsArtenMehrEinfuegen(); } catch (_) {} };
+  sc.onerror = function () { try { sc.remove(); } catch (_) {} };
+  sc.src = GS_ARTEN_MEHR_DATEI;
+  document.head.appendChild(sc);
+}
+setTimeout(function () { try { gsArtenMehrLaden(); } catch (_) {} }, 2500);
 setTimeout(function(){ try { gsMergeCommunitySpecies(); } catch(_){} }, 3500);
 setTimeout(function(){ try { if (typeof gsCloudTagebuchLaden === 'function') gsCloudTagebuchLaden(); } catch(_){} }, 6000);   // v32.49: Cloud-Tagebuch spiegeln
 
@@ -92839,7 +92875,7 @@ var _gsRezWarnMemo = null;
 function _gsRezeptPflanzen(r) {
   var out = [];
   try {
-    var neu = function (e) { if (e && _gsListenEintrag(e) && !out.some(function (x) { return x === e || (x.lat && e.lat && _gsBinom(x.lat) === _gsBinom(e.lat)); })) out.push(e); };
+    var neu = function (e) { if (e && !e._mehr && _gsListenEintrag(e) && !out.some(function (x) { return x === e || (x.lat && e.lat && _gsBinom(x.lat) === _gsBinom(e.lat)); })) out.push(e); };
     [].concat((r && Array.isArray(r.plantIds)) ? r.plantIds : [], (r && Array.isArray(r.plantIdsBlocked)) ? r.plantIdsBlocked : [])
       .forEach(function (id) { neu(_gsDbFind(id)); });
     var lat = String((r && r.plantLat) || '').trim();

@@ -8520,6 +8520,27 @@ const FAELLE = [
   // einen Rang-Zusatz (var., subsp./ssp., f., convar.), den kein Eintrag trägt, als nicht geprüft. Sorten in Anführung und „cv.“
   // bleiben, wie sie sind (Entscheidung E6, docs/BAUPLAN-SORTIMENT.md §7). Gelesen wird die Karte (__s0b, unten im Aufbau).
   {
+    name: 'AM1 · Arten-Auffüllung · jede neue Art ist ungeprüft (keine Stufe, nie essbar, nie im Quiz) und nimmt keinem Eintrag den Treffer weg, den der Scan ohne sie fand (Alpen-Greiskraut verlor so seine Warnung)',
+    lauf: async () => {
+      gsArtenMehrLaden();
+      for (let i = 0; i < 80 && !DB.some(s => s._mehr); i++) await new Promise(r => setTimeout(r, 100));
+      const neu = DB.filter(s => s._mehr);
+      if (neu.length < 2900) return { ok: false, warum: 'nur ' + neu.length + ' Arten geladen' };
+      const f = [];
+      const falsch = neu.filter(s => s.tox !== null || s.edible || s.toxic || !s._unverified || gsIstEssbar(s) || _gsQuizArt(s) || !_gsToxOffen(s));
+      if (falsch.length) f.push(falsch.length + ' neue Arten tragen eine Zusage, z. B. ' + falsch[0].lat);
+      for (let i = DB.length - 1; i >= 0; i--) if (DB[i]._mehr) DB.splice(i, 1);
+      _gsArtenListeNeu();
+      const weg = neu.filter(s => gsMatchScanToDb(s.name, s.lat) || gsMatchScanToDb('', s.lat));
+      const n = gsArtenMehrEinfuegen(), zwei = gsArtenMehrEinfuegen();
+      if (weg.length) f.push(weg.length + ' neue Arten verdrängen einen Treffer: ' + weg.slice(0, 5).map(s => s.lat).join(', '));
+      if (n !== neu.length || zwei !== 0) f.push('Einfügen nicht wiederholbar: ' + n + ' und ' + zwei + ' statt ' + neu.length + ' und 0');
+      const m = gsMatchScanToDb('Alpen-Greiskraut', 'Jacobaea alpina');
+      if (!m || !(m.tox >= 3)) f.push('Alpen-Greiskraut ohne Warnung');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: neu.length + ' Arten' };
+    },
+  },
+  {
     name: 'S0b-1 · Varietät · eine giftige Form einer essbaren Art erbt die Entwarnung nicht: Bittermandel und Wilde Gurke zeigen kein „Ungiftig“, kein „Essbar Ja“, kein „stimmt überein“, sondern einen offenen Vorbehalt, der den Zusatz nennt — und jede Warnung bleibt (der KI, die höhere Stufe der Liste, „nicht essbar“)',
     lauf: () => {
       const K = __s0b, f = [];
