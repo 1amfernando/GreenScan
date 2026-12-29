@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-29-61a33054",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "10:20:24",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.172",
+  "titel": "Nachtrag zu: Kaufpflanzen: die Artenliste hat keine Sorten-Ebene und nur 47 Gemüse — Fernando: der Scanner erkennt „Thai Constellation“ nicht",
+  "text": "Der GBIF-Lauf aus E10 ist gemacht: docs/arten-fehlend.json, 11909 Arten, die der App fehlen, jeder Name gegen GBIF bestätigt, mit deutschem Namen, Familie, Zahl der Schweizer Meldungen und der höchsten Giftstufe der Gattung in der App. 6657 haben einen deutschen Namen und sind keine Kleinpilze. Von den Kandidaten sind 139 Zeilen nur Synonyme vorhandener Arten und 60 unbekannt oder falsch geschrieben. Mit 7128 Einträgen zur Laufzeit bleibt die Startzeit gleich. Fernando hat am 29.12. in meiner Sitzung verlangt, dass alle Arten hineinkommen. Mein Vorschlag: eigene Datei neben data/plants.v1.js, nur Name, Latein, Familie, tox null, eigenes Merkmal ungeprüft, keine Texte aus Modellwissen (damit entfällt E2).",
+  "beleg": [
+    "docs/arten-fehlend.json und docs/status/2026-12-29-arten-fehlend.md"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-25-4a072a02",
+      "ref": "origin/claude/zen-euler-dihvz3"
+    }
+  ]
+}
