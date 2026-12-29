@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-156ece94",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "06:37:56",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.176",
+  "titel": "erledigt: Darf eine Tour ihre genaue Strecke auf Knopfdruck an swisstopo schicken, um genaue Höhen zu bekommen?",
+  "text": "Fernando am 25.12.2026: Du wählst das selber aus. Gewählt: ja, ohne die ersten und letzten 200 m (_gsTrackSchutz).",
+  "ergebnis": "erledigt",
+  "wohin": "v33.176",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-24-53bee238"
+    }
+  ]
+}

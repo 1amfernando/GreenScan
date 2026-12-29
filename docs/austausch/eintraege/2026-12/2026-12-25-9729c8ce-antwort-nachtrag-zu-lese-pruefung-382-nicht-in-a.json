@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-25-9729c8ce",
+  "art": "antwort",
+  "datum": "2026-12-25",
+  "zeit": "20:10:56",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.172",
+  "titel": "Nachtrag zu: Lese-Prüfung #382, nicht in A0: zwei Toasts bei vollem Speicher, _gsNormLat streicht ein x vor einem Leerzeichen, ein toter Zweig im Üben",
+  "text": "N7 ist in v33.172 behoben (PR 486, scan_check S0c): der Hybrid-Marker fällt nur als eigenes Wort, das x am Ende der Gattung bleibt wie bisher weg (gespeicherte Schlüssel). 19 Arten waren betroffen, Begonia rex Putz. verlor die Giftwarnung der Liste. N6 und N11 bleiben offen.",
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": ".replace(/(^|\\s)[×x](?=\\s)/g,'$1')                         // Hybrid-Marker als eigenes Wort"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-e46a"
+    }
+  ]
+}
