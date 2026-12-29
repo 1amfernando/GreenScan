@@ -774,3 +774,6 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Regel: ein Marker ist ein eigenes Wort (`(^|\s)x\s`). Und wer einen Schluessel repariert, rechnet ueber die ganze Liste nach, welche gespeicherten Schluessel sich aendern (hier: die Gattung behaelt ihre alte Form).
 - **25.12.2026 (v33.172)** 26 ungepruefte Buch-Eintraege (Geissblatt, Liguster, Schneebeere) galten als geprueft, weil die Erkennung an EINEM Vorlagensatz hing und sie einen zweiten trugen.
   Regel: wer Platzhalter an einem Text erkennt, zaehlt danach, was sonst noch leer und ohne diesen Text ist.
+- **29.12.2026** Wer eine Warnung wegnimmt, zaehlt auf, was harmlos ist, nie, was gefaehrlich ist. „Kübel“ und „Dübel“ enthalten „übel“ und brachten die 145: Mit 110 Warnwoertern verstummten 360 von 14'622
+  Notfallsaetzen, mit einer Liste bekannter Woerter keiner. Und die Reparatur baute die Teilwort-Falle selbst wieder ein („strampelt“ enthaelt „Ampel“) und kannte als Mensch nur „er“ und „sie“, nicht „Jemand“.
+  Regel: ganze Woerter vergleichen, Unbekanntes bleibt laut, und jedes bekannte Wort einmal in einen Satz ueber einen Menschen setzen (`_gsNotfallKuebel`, `scan_check` N1i).

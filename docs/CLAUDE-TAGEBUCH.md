@@ -3702,8 +3702,8 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 >    und ein Wort der Küche oder des Geldes klingt wie Verzehr („probiert“, „gekostet“, „verputzt“). Gegessen hat nur, wer
 >    essen kann; ein schwaches Zeichen (zittert, hustet, komisch) braucht einen Verdacht.
 > 4. **Nur hinzufügen ist eine Bauform, kein Vorsatz.** Die zweite Stufe kehrt bei „dringend“ sofort zurück und gibt sonst
->    mindestens die Stufe der ersten; N1b hält jeden Satz der Sammlung gegen seine Stufe von vorher. Darum löst „Kübel“ weiter die 145 aus:
->    eine Warnung wegzunehmen, auch eine falsche, entscheidet Fernando (Brett bab22739).
+>    mindestens die Stufe der ersten; N1b hält jeden Satz der Sammlung gegen seine Stufe von vorher. Darum löste „Kübel“ bis v33.172 die 145
+>    aus: eine Warnung wegzunehmen, auch eine falsche, entscheidet Fernando (sein Ja vom 29.12.2026, `_gsNotfallKuebel`, unten „Wer eine Warnung wegnimmt“).
 >
 > **Was einen Alarm zurückhält, gilt für seine Wendung, nicht für den ganzen Satz** (v33.144). Die Koordination prüfte v33.140 blind: an
 > 599 natürlichen harmlosen Sätzen ein Fehlalarm, an gezielt gebauten sehr viele („Ich könnte kotzen, so teuer ist der Dünger“), und
@@ -3876,6 +3876,25 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > 2. **Ein Schlüssel mit zwei Bedeutungen übersetzt nichts.** Lieber kein Wort als das falsche: Die erste Lesung, ohne Übersetzung, läuft ja weiter.
 > 3. **Vor dem Ausnehmen eines Worts zählen, wer es im Notfall braucht.** „Schnurre“ ist die Katze und das Maul: „sini Schnurre isch mega gschwulle“ schrieb ein fremder
 >    Schreiber über einen Wespenstich. Ausgenommen ist darum nur „am schnurre“.
+>
+> **Wer eine Warnung wegnimmt, zählt auf, was harmlos ist, nie, was gefährlich ist** (29.12.2026, Fernandos Ja, Brett bab22739). „Welche Kübelpflanze passt auf
+> den Balkon?“ brachte zuerst die 145, denn in „Kübel“ und „Dübel“ steckt „übel“. Der einfache Weg, den Kübel als „Topf“ zu lesen, hätte 14'622 gesammelte
+> Notfallsätze stumm gemacht („Er hängt am Kübel, Heidelbeeren“): Sie warnten nur wegen dieses Teilworts. `_gsNotfallKuebel` liest den Kübel darum nur dann als
+> Topf, wenn jedes Wort im Text bekannt ist und jeder Teilsatz von der Pflanze handelt, eine Frage oder ein Gruss ist. Fünf Lehren, vier davon je eine verworfene Fassung:
+> 1. **Eine Liste der Warnwörter wird nie fertig.** Mit 110 Wörtern waren 360 der 14'622 Sätze still. Was die Regel nicht kennt, bleibt laut: dieselbe Lehre wie
+>    beim `style`-Filter (v33.54).
+> 2. **Ein harmloses Wort gibt nur sich selbst frei, nicht den Teilsatz.** „Leo futtert gelbe Blätter der Kübelpflanze“ war still, weil „gelbe Blätter“ nach Pflege klingt
+>    (1'018 von 2'332 Sätzen eines neuen Netzes).
+> 3. **Die Reparatur baute den Fehler, den sie beheben sollte, selbst wieder ein.** „strampelt“ enthält „Ampel“, „aufgepasst“ „passt“, „Entsetzen“ „setzen“. Seither zählen
+>    nur ganze Wörter.
+> 4. **Ein Mensch heisst nicht nur „er“ und „sie“.** Mit „Jemand“, „Der“, „Einer“ waren 2'743 von 6'800 Sätzen still, ohne Satzzeichen diktiert 2'509 von 4'472. Mit
+>    einem solchen Subjekt, oder ganz ohne, zählt jetzt nur eine kurze Wortliste (`mensch`, `kurz`).
+> 5. **Gefunden hat das kein grüner Prüfstand,** sondern zweimal das Ausbauen jedes einzelnen Teils und zuletzt eine Frage an die Regel selbst: jedes Wort, das sie kennt,
+>    in zehn Sätze über einen Menschen setzen und die stillen lesen.
+>
+> Stand: von rund 34'400 Notfallsätzen in zehn Netzen verstummt keiner; von 84 typischen Fragen sind 78 ruhig, von den 959 eigenen und fremden Fallen gut die Hälfte. Der Rest
+> warnt weiter wie bisher. `scan_check` N1i hält 768 laute und 258 stille Sätze fest (`kuebel_notfall`, `kuebel_harmlos`) und nimmt jeden Teil der Regel einmal weg. Wer ein
+> Wort ergänzt, schreibt zuerst den Notfall, in dem es vorkommt.
 >
 > **Ein Vorgabewert, den niemand geprüft hat, sieht aus wie eine Messung** (v33.142). 1'383 von 4'570 Einträgen stammen aus
 > einer Buch-Einlese, alle mit `tox: 0`, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. v31.90 hatte sie als `_unverified` markiert

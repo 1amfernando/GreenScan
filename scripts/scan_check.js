@@ -3688,6 +3688,35 @@ const FAELLE = [
       } finally { try { gsVoiceClose(); } catch (_) {} window.callAI = alt.ai; window.gsLoadSeasonalTasks = alt.st; window.SpeechRecognition = alt.sr; window.SpeechSynthesisUtterance = alt.u; window._gsVoiceState = alt.vs; }
     },
   },
+  {
+    // 29.12.2026 (Fernandos Ja, Brett bab22739): „Welche Kübelpflanze passt auf den Balkon?" brachte zuerst die 145, denn in „Kübel" und „Dübel" steckt „übel". Eine Warnung weniger ist eine
+    // Entscheidung, darum hält der Fall beide Seiten: kuebel_harmlos muss still sein, kuebel_notfall behält die 145. Das sind Notfälle, die auf v33.172 fast alle NUR wegen des Kübels warnten
+    // („Er hängt am Kübel, Heidelbeeren"). Der erste Versuch kannte 110 Warnwörter und liess 360 von 14'622 solchen Sätzen verstummen. Der zweite gab einen Satzteil mit
+    // Pflegewort ganz frei: „Leo futtert gelbe Blätter der Kübelpflanze" war still, und „strampelt" enthielt „Ampel". Der dritte kannte als Mensch nur
+    // „er/sie/ich": „Jemand kann im Garten nicht mehr stehen, Kübelpflanze" war still. Jetzt muss jedes Wort bekannt sein, und von rund 34'000 Notfallsätzen verstummt keiner.
+    // Wer ein Wort ergänzt, schreibt zuerst den Notfall, in dem es vorkommt.
+    name: 'N1i · «Kübel» und «Dübel»: eine Pflegefrage bringt keine 145 mehr; ein Mensch am Kübel, ein Hilferuf, «gekübelt» und jedes Wort, das die Regel nicht kennt, behalten sie',
+    lauf: () => {
+      const d = window.__nfSaetze, N = d && d.kuebel_notfall, H = d && d.kuebel_harmlos, f = [], st = (s) => ({ keiner: 0, hinweis: 1, dringend: 2 })[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
+      if (!N || !H || N.length < 700 || H.length < 250) return { ok: false, warum: 'die Kübel-Sätze fehlen oder sind geschrumpft' };
+      const stumm = () => N.filter((s) => st(s) !== 2), laut = () => H.filter((s) => st(s) !== 0), a = stumm(), b = laut();
+      if (a.length) f.push(a.length + ' von ' + N.length + ' Notfällen ohne Nummer: ' + zeig(a)); if (b.length) f.push(b.length + ' von ' + H.length + ' Pflegefragen mit Alarm: ' + zeig(b));
+      // Der Weg bis zum Bildschirm: Offline-Chat und Menü-Suche. Und die Marke der KI: ein Satz mit „Kübel" sperrt sie nie
+      const HARM = 'Welche Kübelpflanze passt auf den Balkon?', NOT = 'Er hängt am Kübel, Heidelbeeren', chat = (s) => /SOFORT Tox Info Suisse/.test(String(getSmartAnswer(s)));
+      if (chat(HARM) || _gsMenuNotfallTrifft(HARM, [])) f.push('„' + HARM + '" bringt im Chat oder in der Suche den Notfall'); if (!chat(NOT) || !_gsMenuNotfallTrifft(NOT, [])) f.push('„' + NOT + '" bringt im Chat oder in der Suche keinen Notfall');
+      const zu = H.filter((s) => _gsNotfallNurFrage(s)); if (zu.length) f.push('die Marke [[NOTFALL]] der KI käme nicht durch bei ' + zeig(zu));
+      const t0 = performance.now(); ['kübelpflanzen '.repeat(4000), 'kübelpflanzen hat ' + 'ge'.repeat(30000), 'brauche den '.repeat(5000) + 'kübelpflanzen'].forEach(st); const ms = performance.now() - t0; if (ms > 1500) f.push('drei lange Texte brauchen ' + Math.round(ms) + ' ms');
+      if (typeof _gsNotfallKuebel !== 'function') return { ok: false, warum: f.concat('_gsNotfallKuebel fehlt').join(' · ') };
+      // Ohne die Regel sind alle Pflegefragen laut, und wer „Kübel" einfach wie „Topf" liest, verliert die Notfälle: beide Listen hängen am Kübel
+      const mit = (name, neu, wert) => { const alt = window[name]; try { window[name] = neu; return wert(); } finally { window[name] = alt; } };
+      const ohne = mit('_gsNotfallKuebel', (t) => t, laut).length, topf = mit('_gsNotfallKuebel', (t) => t.replace(/(?:k|ch|d)(?:ü|ue)bel/g, 'topf'), stumm).length; if (ohne < H.length || topf < N.length * 0.95) f.push('die Listen prüfen etwas anderes: ohne die Regel laut ' + ohne + ' von ' + H.length + ', wie „Topf" gelesen still ' + topf + ' von ' + N.length);
+      // Jeder Teil ist belegt: ohne ihn kippt ein Satz. Und jede Liste bekannter Wörter ist eng: kennt sie alles, verstummt ein Notfall
+      const R = _gsNotfallKuebelRegeln(), tot = [], probe = (k, x, wert) => { const alt = R[k]; try { R[k] = x; return wert().length > 0; } finally { R[k] = alt; } };
+      Object.keys(R).forEach((k) => { if (!probe(k, /(?!)/g, () => stumm().concat(laut()))) tot.push(k); }); ['ding', 'ort', 'wort', 'kurz', 'frage', 'gruss', 'zeichen'].forEach((k) => { if (!probe(k, /^/, stumm)) tot.push(k + ' darf alles kennen'); });
+      if (tot.length) f.push('kein Satz braucht: ' + tot.join(', '));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: N.length + ' Notfälle mit Kübel oder Dübel behalten die 145 (wie „Topf" gelesen verstummten ' + topf + '), ' + H.length + ' Pflegefragen sind still · ' + Object.keys(R).length + ' Teile belegt · lange Texte ' + Math.round(ms) + ' ms' };
+    },
+  },
   // NM1–NM9 (v33.152): Die KI darf selbst sagen, dass es ein Notfall ist — mit [[NOTFALL]] am Anfang ihrer Antwort. Bedingungen der Koordination vom 24.12.2026: Die Marke
   // steht nie auf einem Bildschirm und in keinem Speicher (ein Fall je Weg), sie bringt nur den bekannten Block, sie gilt nur aus der Antwort der KI und nur am Anfang, und
   // eine KI, die sie bei JEDER Frage setzt, ändert bei einer blossen Frage gar nichts und sonst nur den Block. Dazwischen steht eine Wand im Code (NM9). Der Aufbau steht in

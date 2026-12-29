@@ -8,6 +8,7 @@ nichts auf dem Server ausser dem Gespraechsverlauf. Stand v33.34, gemessen.
 ```
 gsLinaSend()                                index.html, grep "async function gsLinaSend"
  ├─ _gsNotfallStufe(text)                    Vergiftungs-Notfall in fuenf Sprachen → Nummer ZUERST, Antwort trotzdem
+ │    ├─ _gsNotfallKuebel(t)                  nimmt als Einzige etwas weg: „Kübel“/„Dübel“ ohne „übel“ (Fernandos Ja, 29.12.2026)
  │    └─ _gsNotfallMehr(…)                    v33.140: zweite Stufe, fuegt NUR hinzu (Zeichen UND Grund, Regel 3a)
  ├─ gsLinaContext(text)                      Sprache · Pflanzenzahl (gsPflanzenZahl) · Region · Jahreszeit
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
@@ -557,6 +558,10 @@ Prüfstand: `sensor_check` „Lina 36“.
    Auch eine richtige Uebersetzung kann einen Satz LEISER machen („Mugga" ist eine Muecke, und die ist bei den Stichen ausgenommen): `node scripts/_notfall_matrix.js <Vorgaenger.html> woerter <neu.html>` findet es. Dazu Rauch und Gas (seit v33.155 auch nach einem Brand), Medikamente, getrunkene Farbe, Knopfbatterien,
    Putzmittel auf der Haut. **Ein Zeichen neben einem Giftnamen ist noch kein Notfall** („Ich habe Kopfweh, wann schneide ich die Eibe?"):
    Es braucht `r.ausgesetzt` (angefasst, verwechselt, im Tee, gespritzt …).
+   **3a · Kübel und Dübel** („N1i"): In beiden steckt „übel". `_gsNotfallKuebel` liest sie als „Topf", aber nur, wenn JEDES Wort im Text in der Regel steht und jeder
+   Teilsatz von der Pflanze handelt, eine Frage oder ein Gruss ist. Ein unbekanntes Wort, ein Mensch am Kübel („Er hängt am Kübel"), „gekübelt" oder ein Hilferuf ohne Zeichen der
+   Pflanze: die 145 bleibt. Nur diese zwei Wörter; „übelriechend" und „Grundübel" warnen weiter, bis Fernando entscheidet. **Jedes Wort mehr macht Sätze leiser:** Wer eines
+   ergänzt, schreibt zuerst den Notfall, in dem es vorkommt (`kuebel_notfall` in `scripts/_notfall_saetze.json`). Die Wand der KI (`_gsNotfallNurFrage`) sperrt einen Satz mit Kübel nie.
    **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich
    allein ist nie dringend; dazu gehoert ein Zeichen fern vom Stich (Hals, Gesicht, Zunge, Luft, Kreislauf, Quaddeln), ein Stich IM Mund oder
    viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. Seit v33.155 zaehlt **ein Biss wie ein Stich**
