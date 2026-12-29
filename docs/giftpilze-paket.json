@@ -1,0 +1,376 @@
+{
+ "stand": "2026-12-29",
+ "zweck": "Giftpilze aus mushroom_register, die in data/plants.v1.js fehlen. Vorschlag für das Januar-Datenpaket, NICHT eingespielt.",
+ "gemessen": "Auf ed6f8410 in Chromium mit den sechs Einträgen zur Laufzeit: 4570→4576 Einträge, 3369→3375 Arten, 0 von 4570 bestehenden Einträgen mit anderer Anzeige; gsMatchScanToDb findet alle sechs. Wer einspielt, misst neu.",
+ "beim_einspielen": [
+  "Artenzahl an allen Stellen in einer Messung nachziehen (auch manifest.json: braucht Fernandos Ja)",
+  "?v= und Prüfsumme der Artenliste erhöhen (index.html, sw.js, apk_check, offline_check, robust_check)",
+  "Ids F316–F321 vorher auf Kollision prüfen"
+ ],
+ "bereit": [
+  {
+   "eintrag": {
+    "id": "F316",
+    "name": "Runzeliger Glockenschüppling",
+    "lat": "Pholiotina rugosa",
+    "fam": "Bolbitiaceae",
+    "cat": "pilz",
+    "emoji": "☠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 5,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jun–Nov",
+    "habitat": "Rasen, Gärten, Parks, Wegränder, Holzhäcksel, Waldboden",
+    "alt": "",
+    "color": "",
+    "desc": "Kleiner, unscheinbarer Pilz mit Amatoxinen, dem Gift des Grünen Knollenblätterpilzes. Wächst auch in Rasen und auf Holzhäckseln.",
+    "uses": "Keine. TÖDLICH GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "☠️ TÖDLICH GIFTIG! Amatoxine: Beschwerden erst nach 6 bis 24 Stunden, danach Leberversagen. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Andere kleine braune Pilze. Kleine braune Pilze nie sammeln.",
+    "bookRef": ""
+   },
+   "register": "toedlich",
+   "belege": [
+    {
+     "name": "Mykoweb · Pholiotina rugosa",
+     "url": "https://mykoweb.com/CAF/species/Pholiotina_rugosa.html",
+     "sagt": "Suchergebnis, Seite nicht selbst gelesen: Conocybe filaris, Pholiotina filaris und Conocybe rugosa als Synonyme; Amatoxine"
+    },
+    {
+     "name": "PubMed 14531619",
+     "url": "https://doi.org/10.1017/s0953756203008190",
+     "sagt": "Amatoxine in Conocybe filaris (dort als bekannt genannt)"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F317",
+    "name": "Runzeliger Glockenschüppling",
+    "lat": "Conocybe filaris",
+    "fam": "Bolbitiaceae",
+    "cat": "pilz",
+    "emoji": "☠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 5,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jun–Nov",
+    "habitat": "Rasen, Gärten, Parks, Wegränder, Holzhäcksel, Rindenmulch",
+    "alt": "",
+    "color": "",
+    "desc": "Kleiner, unscheinbarer Pilz mit Amatoxinen, dem Gift des Grünen Knollenblätterpilzes. Viele Fachleute führen ihn als Synonym von Pholiotina rugosa.",
+    "uses": "Keine. TÖDLICH GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "☠️ TÖDLICH GIFTIG! Amatoxine: Beschwerden erst nach 6 bis 24 Stunden, danach Leberversagen. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Andere kleine braune Pilze. Kleine braune Pilze nie sammeln.",
+    "bookRef": ""
+   },
+   "register": "toedlich",
+   "belege": [
+    {
+     "name": "PubMed 14531619",
+     "url": "https://doi.org/10.1017/s0953756203008190",
+     "sagt": "Amatoxine in Conocybe filaris (dort als bekannt genannt)"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F318",
+    "name": "Schöngelber Klumpfuss",
+    "lat": "Cortinarius splendens",
+    "fam": "Cortinariaceae",
+    "cat": "pilz",
+    "emoji": "☠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 5,
+    "medicinal": false,
+    "protected": false,
+    "season": "Aug–Nov",
+    "habitat": "Buchenwälder auf Kalk",
+    "alt": "",
+    "color": "Gelb",
+    "desc": "Leuchtend gelber Schleierling mit knolliger Stielbasis. Aus der Schweiz sind Vergiftungen mit akutem Nierenversagen beschrieben.",
+    "uses": "Keine. TÖDLICH GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "☠️ TÖDLICH GIFTIG! Schädigt die Nieren. Beschwerden oft erst nach Tagen. Kochen und Trocknen machen ihn nicht ungiftig. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Andere gelbe Schleierlinge und Ritterlinge",
+    "bookRef": ""
+   },
+   "register": "toedlich",
+   "belege": [
+    {
+     "name": "PubMed 6219459 · Schweiz Med Wochenschr 1983;113:151-3",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/6219459/",
+     "sagt": "Zwei Schweizer Fälle mit akutem Nierenversagen, beide erholt. Die Stufe 5 stützt sich auf das Register, nicht auf diese Arbeit."
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F319",
+    "name": "Fleischrötlicher Schirmling",
+    "lat": "Lepiota helveola",
+    "fam": "Agaricaceae",
+    "cat": "pilz",
+    "emoji": "☠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 5,
+    "medicinal": false,
+    "protected": false,
+    "season": "Aug–Okt",
+    "habitat": "Wiesen, Wegränder, Parks, Gärten, lichte Wälder",
+    "alt": "",
+    "color": "",
+    "desc": "Kleiner Schirmling mit Amatoxinen, dem Gift des Grünen Knollenblätterpilzes. Todesfälle sind beschrieben.",
+    "uses": "Keine. TÖDLICH GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "☠️ TÖDLICH GIFTIG! Amatoxine: Beschwerden erst nach Stunden, dann scheinbare Besserung, danach Leberversagen. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Andere kleine Schirmlinge, junger Parasol. Kleine Schirmlinge nie sammeln.",
+    "bookRef": ""
+   },
+   "register": "toedlich",
+   "belege": [
+    {
+     "name": "PubMed 8301042",
+     "url": "https://doi.org/10.1016/s0168-8278(05)80175-8",
+     "sagt": "Sieben Fälle; in der Gesamtgruppe mit L. brunneoincarnata drei fulminante Hepatitiden, zwei Todesfälle"
+    },
+    {
+     "name": "PubMed 8078395",
+     "url": "https://doi.org/10.1111/j.1600-0676.1994.tb00066.x",
+     "sagt": "Lebertransplantation nach L. helveola"
+    },
+    {
+     "name": "PubMed 1395993",
+     "url": "https://doi.org/10.1007/BF01296492",
+     "sagt": "enthält Amatoxine"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F320",
+    "name": "Ockerscheidiger Eier-Wulstling",
+    "lat": "Amanita proxima",
+    "fam": "Amanitaceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 4,
+    "medicinal": false,
+    "protected": false,
+    "season": "Jul–Okt",
+    "habitat": "Warme Wälder auf Kalk, vor allem im Mittelmeerraum",
+    "alt": "",
+    "color": "Weiss, Scheide ockerfarben",
+    "desc": "Weisser Wulstling mit ockerfarbener Scheide. Wird mit dem Eier-Wulstling verwechselt und führt zu akutem Nierenversagen.",
+    "uses": "Keine. STARK GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ STARK GIFTIG! Magen-Darm-Beschwerden nach rund 12 Stunden, Tage später Nierenversagen. Bei Verdacht sofort 145 oder 144 anrufen.",
+    "lookalike": "Eier-Wulstling (Amanita ovoidea), weisse Knollenblätterpilze (TÖDLICH)",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "PubMed 9551448",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/9551448/",
+     "sagt": "53 Personen, 11 mit Dialyse; meist mit Amanita ovoidea verwechselt"
+    },
+    {
+     "name": "PubMed 21982976",
+     "url": "https://doi.org/10.1016/j.arcped.2011.08.029",
+     "sagt": "Kind mit Dialyse"
+    },
+    {
+     "name": "PubMed 34629291",
+     "url": "https://doi.org/10.1016/j.wem.2021.09.002",
+     "sagt": "als nierengiftig geführt"
+    }
+   ]
+  },
+  {
+   "eintrag": {
+    "id": "F321",
+    "name": "Brandiger Ritterling",
+    "lat": "Tricholoma ustale",
+    "fam": "Tricholomataceae",
+    "cat": "pilz",
+    "emoji": "⚠️",
+    "edible": false,
+    "toxic": true,
+    "tox": 3,
+    "medicinal": false,
+    "protected": false,
+    "season": "Sep–Nov",
+    "habitat": "Laubwald, bei Buchen und Eichen",
+    "alt": "",
+    "color": "Braun",
+    "desc": "Brauner Ritterling unter Buchen. Enthält Ustalsäure.",
+    "uses": "Keine. GIFTIG",
+    "medicinalUse": "Keine bekannte Heilwirkung",
+    "warning": "⚠️ GIFTIG! Übelkeit, Erbrechen und Durchfall. Bei Verdacht 145 anrufen.",
+    "lookalike": "Andere braune Ritterlinge",
+    "bookRef": ""
+   },
+   "register": "giftig",
+   "belege": [
+    {
+     "name": "PubMed 12125567",
+     "url": "https://doi.org/10.1039/b202607d",
+     "sagt": "giftiger Pilz, Toxin Ustalsäure"
+    }
+   ]
+  }
+ ],
+ "nicht_aufnehmen": [
+  {
+   "lat": "Boletus satanas",
+   "grund": "schon da: Rubroboletus satanas (F031, F118)"
+  },
+  {
+   "lat": "Hypholoma lateritium",
+   "grund": "schon da: Hypholoma sublateritium (F266) – dort aber edible:true und Stufe 1, das Register sagt giftig (Brett a24a)"
+  },
+  {
+   "lat": "Clitocybe rivulosa",
+   "grund": "gilt oft als dieselbe Art wie Clitocybe dealbata (PI141, Stufe 4)"
+  },
+  {
+   "lat": "Caloboletus calostratus",
+   "grund": "Name nicht bestätigt; der deutsche Name gehört in der Liste zu Neoboletus luridiformis (PI324, essbar)"
+  }
+ ],
+ "offen_zweite_quelle": [
+  {
+   "lat": "Agaricus moelleri",
+   "name_de": "Perlhuhn-Champignon (Perlhuhn-Egerling, Perlhuhn-Giftchampignon)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Amanita echinocephala",
+   "name_de": "Igel-Wulstling (Spitzkegeliger Wulstling)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Amanita franchetii",
+   "name_de": "Gelbflockiger Wulstling (Rauer Wulstling)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Amanita gemmata",
+   "name_de": "Narzissengelber Wulstling (Narzissengelber Knollenblätterpilz)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Ampulloclitocybe clavipes",
+   "name_de": "Keulenfüssiger Trichterling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Chlorophyllum brunneum",
+   "name_de": "Gift-Safranschirmling (Gerandetknolliger Safranschirmling)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Clitocybe fragrans",
+   "name_de": "Langstieliger Duft-Trichterling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Coprinopsis picacea",
+   "name_de": "Spechttintling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Cortinarius traganus",
+   "name_de": "Lila Dickfuß",
+   "register": "giftig"
+  },
+  {
+   "lat": "Hebeloma sinapizans",
+   "name_de": "Rettich-Fälbling (Flockigstieliger Rettich-Fälbling, Grosser Rettich-Fälbling)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Helvella crispa",
+   "name_de": "Herbstlorchel (Krause Lorchel)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Hygrocybe conica",
+   "name_de": "Kegeliger Saftling (Schwärzender Saftling)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Lactarius blennius",
+   "name_de": "Graugrüner Milchling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Lactarius helvus",
+   "name_de": "Bruchreizker (Maggipilz, Filziger Milchling, Liebstöckel-Milchling)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Megacollybia platyphylla",
+   "name_de": "Breitblättriger Rübling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Panaeolina foenisecii",
+   "name_de": "Heudüngerling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Panaeolus cinctulus",
+   "name_de": "Dunkelrandiger Düngerling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Rubroboletus legaliae",
+   "name_de": "Le Gals Hexen-Röhrling (Le Gals Dickröhrling, Falscher Satansröhrling)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Russula nobilis",
+   "name_de": "Buchen-Speitäubling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Russula queletii",
+   "name_de": "Stachelbeer-Täubling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Russula sardonia",
+   "name_de": "Zitronenblättriger Täubling (Tränentäubling, Säufernase)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Scleroderma verrucosum",
+   "name_de": "Dünnschaliger Kartoffelbovist (Braunwarziger Kartoffelbovist, Braunwarziger Hartbovist)",
+   "register": "giftig"
+  },
+  {
+   "lat": "Tricholoma scalpturatum",
+   "name_de": "Gilbender Erdritterling",
+   "register": "giftig"
+  },
+  {
+   "lat": "Verpa bohemica",
+   "name_de": "Käppchenmorchel (Böhmische Verpel)",
+   "register": "giftig"
+  }
+ ],
+ "offen_grund": "Zweite Quelle fehlt. Vorgesehen: DGfM „Giftpilze nach Taxa“ (06/2026) und VAPKO-Giftpilzliste 2022; beide Hosts sind aus dieser Umgebung gesperrt."
+}
