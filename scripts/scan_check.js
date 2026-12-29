@@ -3385,7 +3385,9 @@ const FAELLE = [
       const f = [], txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
       const U = DB.filter((s) => s && s._unverified && !s._eigen && !s._community && !(s.tox >= 1)), G = DB.filter((s) => s && !s._unverified && !s._eigen);
       if (U.length < 500 || G.length < 2000) return { ok: false, warum: 'nur ' + U.length + ' ungeprüfte und ' + G.length + ' geprüfte Einträge — der Fall misst nichts' };
-      const tabak = U.find((s) => s.lat === 'Nicotiana rustica') || U[0], ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
+      const ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
+      // v33.NNN: der Tabak trägt jetzt eine belegte Stufe; das Beispiel ist seither eine Art, deren Name nur Ungeprüftes trifft
+      const tabak = U.find((s) => ohne(s) && _gsArtenTreffer('Ist ' + s.name + ' giftig?').arten.every((x) => x.tox === null)) || U[0];
       // 1 · Zeichen und Karte: alle Einträge
       const haken = U.filter((s) => _gsToxInfo(_gsArtAnzeige(s)).sym !== '❔' && !(_gsArtAnzeige(s).tox >= 1)), karte = U.filter((s, i) => i % 5 === 0 && /✅/.test(txt(_gsArtKarteHtml(s))));
       if (haken.length) f.push(haken.length + ' ungeprüfte Einträge tragen eine Stufe: ' + haken.slice(0, 3).map((s) => s.name + ' „' + _gsToxInfo(_gsArtAnzeige(s)).label + '"').join(', '));
@@ -3471,8 +3473,8 @@ const FAELLE = [
       const probeArt = DB.find((s) => s.id === 'FD0667'), P = ['FD0667', 'FD0719', 'FD0809', 'FD0353'].concat(DB.filter((s) => s._quelle_einlese).filter((s, i) => i % 97 === 0).map((s) => s.id));
       const k = gsI18n.t, stand = { b64: window._gsLastScanB64, letzter: window._gsLetzterScan, meta: window._gsLetzterScanMeta, r: _lastScanResult, save: window.saveScanToHistory, add: window.gsAddToScanHistory, cloud: window.gsScanPersistToCloud, lern: window.gsAutoEnrichNewSpecies }, el = document.getElementById('scan-result');
       const alter = 'Wildpflanze der Schweizer Flora. Junge Blätter, Blüten oder Samen je nach Art verwendbar. Vor Verzehr sicher bestimmen.';
-      const verw = (s) => (eng(s).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1];
-      const flaechen = () => { const o = {}; P.forEach((id) => { o['Karte ' + id] = block(id); }); o['Chat'] = verw(getSmartAnswer('Königsfarn')); o['Offline-Antwort'] = verw(getOfflineAnswer('königsfarn'));
+      const verw = (s) => (eng(s).match(/\*\*Verwendung:\*\* (.*?)(?= (?:👁️|⚠️|💊)|$)/) || [])[1];   // hinter dem Satz steht jetzt auch einmal die Warnung
+      const flaechen = () => { const o = {}; P.forEach((id) => { o['Karte ' + id] = block(id); }); o['Chat'] = verw(getSmartAnswer('Salzkraut')); o['Offline-Antwort'] = verw(getOfflineAnswer('salzkraut'));
         // ein Scan von früher trägt den alten Satz noch in sich
         const alt = { name: probeArt.name, latin: probeArt.lat, category: 'wildpflanze', confidence: 80, toxicity: 0, description: 'x', uses: alter, alternatives: [] };
         showScanResult(Object.assign({}, alt)); o['Scan-Karte'] = eng([...el.querySelectorAll('.sr2-row')].filter((x) => x.textContent.includes('🍽️')).map((x) => x.querySelector('.sr2-row-txt').textContent).join('|')); return o; };
@@ -3486,7 +3488,7 @@ const FAELLE = [
       } finally { gsI18n.t = k; window.saveScanToHistory = stand.save; window.gsAddToScanHistory = stand.add; window.gsScanPersistToCloud = stand.cloud; window.gsAutoEnrichNewSpecies = stand.lern; window._gsLastScanB64 = stand.b64; window._gsLetzterScan = stand.letzter; window._gsLetzterScanMeta = stand.meta; _lastScanResult = stand.r; el.innerHTML = ''; }
       // „keine Angabe" ist kein Inhalt: Die Suche findet damit nichts, und in den Notizen einer eigenen Pflanze steht es nicht
       const an = (q) => (_gsSucheRang(q, null, {}) || []).filter((s) => s._quelle_einlese && !String(s.name + s.lat + s.desc + s.habitat).toLowerCase().includes(q)).length, treffer = ['angabe', 'verwendung', 'samen'].map((q) => [q, an(q)]).filter((x) => x[1]); if (treffer.length) f.push('die Suche findet ungeprüfte Arten über den Satz: ' + treffer.map((x) => x[0] + ' ' + x[1]).join(', '));
-      const nEl = document.getElementById('mp-notes'), vorher = nEl.value; openDetail(tabak.id); gsAddSpeciesToGarden(tabak.id); const notiz = nEl.value; nEl.value = vorher; if (!notiz.includes(tabak.lat) || /Angabe|verwendbar|Wildpflanze/.test(notiz)) f.push('die Notizen der eigenen Pflanze: „' + eng(notiz) + '"'); await new Promise((z) => setTimeout(z, 700)); try { closeModal('modal-add-plant'); } catch (_) {}
+      const nEl = document.getElementById('mp-notes'), vorher = nEl.value; openDetail(probeArt.id); gsAddSpeciesToGarden(probeArt.id); const notiz = nEl.value; nEl.value = vorher; if (!notiz.includes(probeArt.lat) || /Angabe|verwendbar|Wildpflanze/.test(notiz)) f.push('die Notizen der eigenen Pflanze: „' + eng(notiz) + '"'); await new Promise((z) => setTimeout(z, 700)); try { closeModal('modal-add-plant'); } catch (_) {}
       return f.length ? { ok: false, warum: f.join(' ‖ ') } : { ok: true, info: neutral + ' ungeprüfte Einträge neutral, ' + gift + ' giftige unverändert, ' + eigen + ' eigene Angaben Wort für Wort gleich · ' + (P.length + 3) + ' Flächen auf Deutsch und übersetzt' };
     },
   },
@@ -5602,9 +5604,11 @@ const FAELLE = [
         const beet = [X({ cat: 'gemuese', habitat: 'Gemüsegarten' }), X({ id: 'HS10X3', name: 'Ackerprobe' }), Y({ lookalike: 'Ackerprobe, Probeblume' })];
         erwarte('Gemüse', 'Probeblume', 6, 'ja/ja', beet); erwarte('dieselbe Art, wild', 'Ackerprobe', 6, 'nein/nein', beet);
         // 5 · die echte Liste (gemessen 25.12.2026): fünf Arten verlieren die Marke, zwei Gemüse und zwei nicht genannte behalten sie
-        for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja']]) erwarte('echte Liste', name, m, soll);
+        for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja'],
+          // v33.NNN: im Beet zählt der eigene Eintrag; die wilde Schwester nennt den giftigen Doppelgänger, der Nüsslisalat warnt selbst
+          ['Lauch (Porree)', 0, 'ja/ja'], ['Spargel', 4, 'ja/ja'], ['Echter Lauch', 6, 'nein/nein'], ['Echter Spargel (wild)', 4, 'nein/nein'], ['Nüsslisalat (Feldsalat)', 0, 'nein/nein']]) erwarte('echte Liste', name, m, soll);
       } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; window._gsFundeGeladen = geladen; if (spiegel === null) localStorage.removeItem('greenscan_markers'); else localStorage.setItem('greenscan_markers', spiegel); }
-      return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · neun Funde aus der echten Liste' };
+      return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · vierzehn Funde aus der echten Liste' };
     },
   },
   {

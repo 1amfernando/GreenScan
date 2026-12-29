@@ -890,7 +890,8 @@ const FAELLE = [
             if (!x3.b || !/keine Entwarnung/.test((x3.b.querySelector('[data-rezept-keine]') || {}).textContent || '') || !x3.b.querySelector('[data-rezept-pilz]')) f.push('(b) Polenta mit Pilzen: „keine Warnung — keine Entwarnung“ für den Mais und der Pilz-Satz fehlen — „' + x3.text.slice(0, 160) + '“');
             // „keine Warnung“ nur, wo die Liste wirklich nichts führt (Koordinator, 22.12.2026): nie neben einem Gefahrwort im
             // Verwechslungstext (Karotte: „giftige Schierlingswurzel … LEBENSGEFÄHRLICH“), nie neben einer genannten Art ab Stufe 1
-            // (Ringelblume → Tagetes) — und ein harmloser Verwechslungstext steht wörtlich daneben (Spitzwegerich → Breitwegerich)
+            // (Ringelblume → Tagetes) — und ein harmloser Verwechslungstext steht wörtlich daneben (Hängebirke → „Andere Birken-Arten“;
+            // bis v33.172 Spitzwegerich → Breitwegerich, der nennt seit v33.NNN den Fingerhut)
             const satzBei = async (name) => {
               const rz = alle.find((r) => _gsRezeptPflanzen(r).some((e) => e.name === name)); if (!rz) return { fehlt: true };
               const pid = _gsRezeptPflanzen(rz).find((e) => e.name === name).id;
@@ -899,15 +900,15 @@ const FAELLE = [
               const k = teil ? teil.querySelector('[data-rezept-keine]') : null, v = teil ? teil.querySelector('[data-rezept-verwechslung]') : null;
               return { id: rz.id, fehlt: !teil, satz: !!k, verw: v ? (v.textContent || '') : '', farbeGleich: !k || getComputedStyle(k).color === getComputedStyle(x.b).color, text: x.text };
             };
-            const kar = await satzBei('Karotten (Rüebli)'), rin = await satzBei('Ringelblume'), spi = await satzBei('Spitzwegerich');
-            if (kar.fehlt || rin.fehlt || spi.fehlt) f.push('(b) die Daten tragen den Fall nicht: ein Rezept mit Karotte, Ringelblume oder Spitzwegerich fehlt');
+            const kar = await satzBei('Karotten (Rüebli)'), rin = await satzBei('Ringelblume'), bir = await satzBei('Hängebirke');
+            if (kar.fehlt || rin.fehlt || bir.fehlt) f.push('(b) die Daten tragen den Fall nicht: ein Rezept mit Karotte, Ringelblume oder Hängebirke fehlt');
             else {
               if (kar.satz) f.push('(b) Karotte (' + kar.id + '): „keine Warnung“ neben einem Verwechslungstext mit Gefahrwort — „' + kar.verw.slice(0, 90) + '“');
               if (rin.satz) f.push('(b) Ringelblume (' + rin.id + '): „keine Warnung“, obwohl der Verwechslungstext eine Art ab Stufe 1 nennt');
-              if (!spi.satz || !/Breitwegerich/.test(spi.verw)) f.push('(b) Spitzwegerich (' + spi.id + '): erwartet „keine Warnung“ UND den harmlosen Verwechslungstext wörtlich — ' + JSON.stringify({ satz: spi.satz, verw: spi.verw.slice(0, 60) }));
-              if (!spi.farbeGleich) f.push('(b) „keine Warnung“ steht in einer eigenen Farbe (wie ein Häkchen) statt in der des Blocks');
+              if (!bir.satz || !/Andere Birken-Arten/.test(bir.verw)) f.push('(b) Hängebirke (' + bir.id + '): erwartet „keine Warnung“ UND den harmlosen Verwechslungstext wörtlich — ' + JSON.stringify({ satz: bir.satz, verw: bir.verw.slice(0, 60) }));
+              if (!bir.farbeGleich) f.push('(b) „keine Warnung“ steht in einer eigenen Farbe (wie ein Häkchen) statt in der des Blocks');
             }
-            [x1, x2, x3, kar, rin, spi].forEach((x) => { const t = x.text || ''; if (/ungefährlich|unbedenklich|✅|✔/.test(t)) f.push('(b) der Block sagt eine Entwarnung: „' + (t.match(/ungefährlich|unbedenklich|✅|✔/) || [''])[0] + '“'); });
+            [x1, x2, x3, kar, rin, bir].forEach((x) => { const t = x.text || ''; if (/ungefährlich|unbedenklich|✅|✔/.test(t)) f.push('(b) der Block sagt eine Entwarnung: „' + (t.match(/ungefährlich|unbedenklich|✅|✔/) || [''])[0] + '“'); });
             const x4 = await lies('r_rhodiola_tee'); pruefBreite('Rosenwurz', x4);
             if (!x4.b || !/Rosenwurz/.test((x4.b.querySelector('[data-rezept-ungeprueft]') || {}).textContent || '')) f.push('(b) Rosenwurz-Tee: „nicht geprüft“ fehlt — „' + x4.text.slice(0, 120) + '“');
             const x5 = await lies('r_mistel_tee'); pruefBreite('Mistel', x5);
@@ -949,7 +950,7 @@ const FAELLE = [
           } finally { myPlants = mp0; plantings = pl0; }
           if (f.length) return { ok: false, warum: f.join(' · ') };
           const n = {}; alle.forEach((r) => { const k = _gsRezeptPflanzen(r).length; n[k] = (n[k] || 0) + 1; });
-          return { ok: true, info: alle.length + ' Einträge: ' + Object.keys(n).map((k) => n[k] + '× ' + k + ' Pflanze(n)').join(', ') + ' · nicht geprüft: ' + LEER.length + ' · Bärlauch-Butter nennt Maiglöckchen und Herbstzeitlose aus dem Eintrag, ohne dessen Texte nicht · „keine Warnung“ nur ohne Gefahrtext (Karotte, Ringelblume nicht; Spitzwegerich mit seinem Verwechslungstext) · bei 360 px nichts breiter' };
+          return { ok: true, info: alle.length + ' Einträge: ' + Object.keys(n).map((k) => n[k] + '× ' + k + ' Pflanze(n)').join(', ') + ' · nicht geprüft: ' + LEER.length + ' · Bärlauch-Butter nennt Maiglöckchen und Herbstzeitlose aus dem Eintrag, ohne dessen Texte nicht · „keine Warnung“ nur ohne Gefahrtext (Karotte, Ringelblume nicht; Hängebirke mit ihrem Verwechslungstext) · bei 360 px nichts breiter' };
           } finally { if (bu0) bu0.warning = buW; }
         });
       } finally { await __seite.setViewportSize({ width: 412, height: 915 }); }

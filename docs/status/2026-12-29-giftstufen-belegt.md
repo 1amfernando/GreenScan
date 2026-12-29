@@ -2,7 +2,7 @@
 
 **Stand:** v33.NNN (Zweig `claude/giftstufen-belegt`, Basis `ed6f84103d4a0fa3f1a6f1476d4998e7b686a500` = v33.172)
 **Offen:** brett:2026-12-29-6f1a0b15, brett:2026-12-29-6f1a0b16
-**Nicht geprüft:** Der lokale Läufer braucht am Rechner eine Freigabe, die beim Bauen niemand erteilen konnte — gemessen sind nur die Fälle ohne Browser (beide `robust_check`-Gift-Fälle, Syntax aller geänderten Dateien, Prüfsumme und Adresse, Brett-Regeln). Nicht lokal gemessen: `scan_check` NG2/NG26 und die übrigen Reihen, `offline_check` 23b, `nutzersicht_check` E9, `data_check`; ebenso ungeprüft: keine Fachperson (VAPKO, Tox Info Suisse) hat die 119 Warnsätze gelesen.
+**Nicht geprüft:** ein echtes Telefon; keine Fachperson hat die Warnsätze gelesen. (Die Fälle, die beim Bauen niemand fahren konnte, sind nachgemessen, siehe unten.)
 **Schliesst:** brett:2026-12-23-b520a232 (= Codex-Auftrag 25 „Giftpflanzen in die Liste")
 
 ## Worum es ging
@@ -64,17 +64,40 @@ Längster Satz: 143 Zeichen.
   belegter Stufe ab 2 und Warnsatz; „Ungiftig" darf weiterhin bei keinem der 26 stehen. Die Zahl der
   ungeprüften Einlese-Einträge ist 1'290 statt 1'409 (= 1'409 − 119).
 - **Nachgezogen:** `scan_check` NG2 nimmt als Beispiel für „nie geprüft" vier Einträge, die es geblieben
-  sind (FD0667, FD0719, FD0809, FD0353 statt FD1076, FD0204, FD0964, FD0991), und prüft **zusätzlich**,
+  sind (FD0667, FD0719, FD0809, FD0353 statt FD1076, FD0204, FD0964, FD0991; im Chat das Salzkraut), und prüft **zusätzlich**,
   dass eine Pflanze mit belegter Stufe auf Karte, im Chat und offline den Gift-Satz zeigt.
 - **Unverändert grün:** `robust_check` „kein Eintrag ab Stufe 3 nennt in uses eine Zubereitung" (310 → 341
   Einträge ab Stufe 3, 0 Verstösse).
 
-## Was noch nicht geprüft ist
+## Nachgemessen am 29.12. (beide Giftpakete zusammen, `claude/giftpflanzen-warnen`)
 
-Der lokale Läufer braucht am Rechner eine Freigabe, die beim Bauen niemand erteilen konnte. Gemessen sind
-darum nur die Fälle, die **ohne Browser** laufen (die beiden `robust_check`-Gift-Fälle, Syntax aller
-geänderten Dateien, Prüfsumme und Adresse). **Nicht lokal gemessen:** `scan_check` NG2/NG26 und die
-übrigen Reihen, `offline_check` 23b, `nutzersicht_check` E9, `data_check`. Die volle Reihe macht die CI.
+Alle 175 Prüffälle, die eine geänderte Art nennen, liefen im WebKit-Messplatz auf v33.172 und auf diesem Stand (`robust`, `nutzersicht`, `save`,
+`kalender`, `planer`, `sensor`, `scan`; Uhr auf den 1.9.2025 gestellt, wo der Prüfstand das tut). **Nur mit diesem Paket rot: 0.** 12 kann der Messplatz auf
+beiden Ständen nicht herstellen (voller Speicher, dunkles Bild, Beispieldaten im Kalender); dort sagt die CI das letzte Wort.
+
+**In den Daten wurde nichts milder, in der Wirkung an einer Stelle schon.** Gefunden hat es der Vergleich, nicht das Lesen:
+
+- **Hahnenfuss:** „Ja, Hahnenfussblätter kannst du essen“ bekam keine Warnung mehr. Vier Wasser-Hahnenfüsse heissen in der Buch-Einlese nur „Hahnenfuß“
+  und tragen jetzt Stufe 1; damit galt der Name in Linas Gegenprobe als geprüft harmlos. Buch-Einträge sprechen dort jetzt nicht mehr gegen eine
+  Warnung (`_gsLinaGiftArten`). Gemessen über alle Muster: gegen v33.172 fehlt keines, 48 kamen dazu, alle von den neu belegten Arten.
+- **Lattich, Wacholder, Sumach, Mohn:** Sechs Einträge trugen nur den Gattungsnamen. „Lattich“, in der Schweiz ein Salat, führte darum zum Giftlattich
+  (Stufe 4), „Wacholder“ zum Zwerg-Wacholder. Sie heissen jetzt, wie die Art heisst: Giftlattich, Zwerg-Wacholder, Virginischer Wacholder,
+  Perückenstrauch, Gelber und Roter Hornmohn. An der Stufe ändert das nichts.
+- **Porree und Spargel:** Ihre wilden Schwestern nennen jetzt Herbstzeitlose und Nieswurz. Damit galt auch das Gemüse im Beet als „nur ansehen“, und
+  im Januar stand an 10 von 31 Tagen dieselbe Schwarzwurzel im Saison-Tipp. Bei einem Gemüse zählt jetzt sein eigener Eintrag (`_gsFundArtRechnen`),
+  wie es `_gsSaisonMarke` für die Rückrichtung schon hielt. Gemessen an allen 1'144 essbaren Namen in 12 Monaten gegen v33.172: 0 lockerer, 35
+  strenger, durch diese Regel ändern sich genau zwei. Der Nüsslisalat warnt selbst und bleibt „nur ansehen“.
+
+**Neue Wächter:** Lina 11 kennt „Lattich“, „Wacholderbeeren“ und „Sumach“ als Lebensmittel und „Giftlattich“ und „Tabakblätter“ als Gift; HS10 kennt
+Porree, Spargel, ihre wilden Schwestern und den Nüsslisalat.
+
+**Beispiele nachgezogen:** NG1 (Tabak galt als „nie geprüft“), NG2 (las im Chat über den Satz hinaus), Lina 26 (am Deckel bleibt jetzt die Aussage
+ganz), `nutzersicht_check` E22 (der Spitzwegerich nennt neu den Fingerhut, das harmlose Beispiel ist jetzt die Hängebirke), Lina 18 (Sauerampfer und
+Spitzwegerich sind „nur ansehen“; dafür Labkraut und Katzenminze), Lina 20 und 21b (die Rosskastanie warnt jetzt zu Recht; „ß“ und „ss“ sind ein Name).
+
+**Dabei gefunden und behoben (`_gsLinaNamenVor`):** Linas Zeile zur Artenliste hat einen Deckel. Seit v33.172 werden dafür die Namen gekürzt, aber nur
+dort, wo sich die Arten widersprechen. Waren sie sich einig, riss der Deckel hinten ab: bei „Schneeglöckchen“ mitten in „nicht geprüft“, bei
+Tierfragen zu 20 Namen am Rat, nachzufragen. Jetzt gilt die Regel in allen Zweigen; über alle 3'372 Namen und drei Frageformen ist die Aussage ganz.
 
 ## Grenzen
 

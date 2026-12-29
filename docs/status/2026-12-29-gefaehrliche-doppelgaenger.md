@@ -32,7 +32,7 @@ der Knollenblätterpilz, beim Maipilz ein anderer. Eine Gattungsregel warnte ent
 Tabelle aus 35 giftigen Arten gegen die Liste. Ein künftiger Eintrag, der nach Art oder Gattung passt und den Doppelgänger nicht nennt, macht den Fall rot. Gegen den Stand vor dieser Änderung
 ist der Fall rot (38 Befunde).
 
-**Der Preis:** „Jetzt sammeln“ schlägt in jedem Monat weniger vor, im Januar noch 4 Arten statt 6. Das ist gewollt: Wer einen giftigen Doppelgänger hat, gilt nicht mehr als sicher zu sammeln.
+**Der Preis:** „Jetzt sammeln“ schlägt in jedem Monat weniger vor, im Januar noch 4 Arten statt 6. Das ist gewollt: Wer einen giftigen Doppelgänger hat, gilt nicht mehr als sicher zu sammeln. Bei einem Gemüse aus dem Beet (Porree, Spargel) zählt sein eigener Eintrag, sonst bliebe im Januar nur die Schwarzwurzel.
 Der Fall hält die Untergrenze bei 3 Arten je Monat fest, damit die Seite nie leer bleibt.
 
 **Nicht gemacht:** Paare ohne tragfähige Quelle, zum Beispiel Beifuss ↔ Eisenhut (nur aus Japan belegt) und Topinambur ↔ Herbstzeitlose. Gemüse aus dem Garten und Zimmerpflanzen zählen in der
@@ -40,6 +40,5 @@ Tabelle nicht, niemand sammelt sie wild.
 
 **Brett:** brett:2026-12-29-6f1a0b17 schliesst brett:2026-12-22-6f1a0b07.
 **Offen:** brett:2026-12-29-6f1a0b18 (zwölf Einträge nennen Pyrrolizidinalkaloide und tragen Stufe 0; die Stufe braucht eine Quelle)
-**Nicht geprüft:** die Prüfstände `scan_check`, `offline_check`, `nutzersicht_check` und `data_check` liefen hier nicht — der Browser-Fahrer braucht eine Freigabe am Rechner, die niemand erteilt
-hat. Der Wächterfall selbst wurde ohne Browser gefahren, mit der echten Liste und den echten App-Funktionen aus `index.html`. Kein echtes Handy. Die 163 Sätze hat keine Fachperson gegengelesen
-(VAPKO, Swissfungi).
+**Nicht geprüft:** ein echtes Handy. Die 163 Sätze hat keine Fachperson gegengelesen (VAPKO, Swissfungi). Der Wächterfall und alle Fälle, die eine der
+geänderten Arten nennen, sind am 29.12. im Browser nachgemessen, siehe `2026-12-29-giftstufen-belegt.md`.
