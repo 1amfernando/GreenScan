@@ -6936,14 +6936,14 @@ const FAELLE = [
     },
   },
   {
-    name: 'PZ3 · Pilz essbar: grüne Karte mit Zubereitung, kein Vollbild — und der Hinweis „ersetzt keine Pilzkontrolle" steht trotzdem da',
+    name: 'PZ3 · Pilz essbar: grüne Karte mit Zubereitung, kein Vollbild — ein Hinweis, keine Zusage: „laut Register", 145 und die Pilzkontrolle, nie „guter Speisepilz"',
     lauf: async () => {
       const box = document.getElementById('mushroom-result');
       if (!box) return { ok: false, warum: '#mushroom-result fehlt' };
       const o0 = document.getElementById('gs-mushroom-danger'); if (o0) o0.remove();
       box.innerHTML = '';
       await gsMushroomRenderResult({ matched_slug: 'boletus_edulis', confidence: 90, reasoning: 'Netz am Stiel, weisse Poren.', mushroom: { slug: 'boletus_edulis', common_name_de: 'Steinpilz', scientific_name: 'Boletus edulis', family: 'Boletaceae', edibility: 'speisepilz', cooking_preparation: 'Braten oder trocknen.' },
-        edibility: 'speisepilz', safety_color: 'green', vapko_required: false, vapko_kontrollstelle: 'Pilzkontrolle Bern', lookalikes: [] });
+        edibility: 'speisepilz', safety_color: 'green', safety_advice: 'OK — guter Speisepilz', vapko_required: false, vapko_kontrollstelle: 'Pilzkontrolle Bern', lookalikes: [] });
       const t = box.textContent || '', klagen = [];
       const kopf = (box.querySelector('div > div') || {}).textContent || '';
       if (!/Speisepilz/.test(kopf)) klagen.push('Kopfzeile „' + kopf.slice(0, 40) + '"');
@@ -6951,6 +6951,12 @@ const FAELLE = [
       if (!/Zubereitung/.test(t)) klagen.push('Zubereitung fehlt');
       if (!/ersetzt KEINE offizielle Pilzkontrolle/.test(t)) klagen.push('Hinweis „ersetzt keine Pilzkontrolle" fehlt');
       if (!/Pilzkontrolle Bern/.test(t)) klagen.push('Kontrollstelle fehlt');
+      // v33.NNN: „✅ Speisepilz“ und darunter „OK — guter Speisepilz“ (Rat des Servers) waren eine Zusage nach EINEM Foto
+      if (/✅/.test(kopf) || !/laut Register/.test(kopf)) klagen.push('die Kopfzeile sagt zu statt „laut Register“ („' + kopf.slice(0, 40) + '“)');
+      if (/guter Speisepilz/.test(t)) klagen.push('der Rat „OK — guter Speisepilz“ steht da');
+      if (!/nur, wenn ihn eine VAPKO-Kontrollstelle freigegeben hat/.test(t)) klagen.push('der Satz „nur, wenn ihn eine Kontrollstelle freigegeben hat“ fehlt');
+      if (!box.querySelector('a[href="tel:145"]')) klagen.push('145 zum Antippen fehlt');
+      if (!/keine Entwarnung/.test(t)) klagen.push('kein Doppelgänger hinterlegt, und niemand sagt, dass das keine Entwarnung ist');
       box.innerHTML = '';
       if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
       return { ok: true, info: 'Kopfzeile Speisepilz · kein Vollbild · Zubereitung · Kontrollstelle · Hinweis „ersetzt keine Pilzkontrolle"' };
@@ -6960,6 +6966,25 @@ const FAELLE = [
   // Ergebnis des vorigen stehen; nach Schliessen und neuem Öffnen stand der Knopf auf „⏳ Identifiziere…", und die
   // Antwort zum alten Foto erschien unter dem neuen — bei einem Giftpilz mit Vollbild-Warnung; nach dem Schliessen
   // legte sich die Warnung später über die App. Stehen hier VOR PZ4 (die Fälle hinter PZ4 gehören zu #336).
+  {
+    // v33.NNN. Das Register gibt „ungeniessbar“ dieselbe Farbe wie „bedingt essbar“ (47 Arten): die Kopfzeile sagte „NUR JUNG / BEDINGT ESSBAR“.
+    name: 'PZ8 · Pilz ungeniessbar: nie „bedingt essbar“ — „Ungeniessbar“ und „NICHT essen“, mit und ohne Farbe; bedingt essbar und nur jung bleiben, wie sie sind; 145 auch bei „unsicher“',
+    lauf: async () => {
+      const box = document.getElementById('mushroom-result'); if (!box) return { ok: false, warum: '#mushroom-result fehlt' };
+      const f = [], zeig = async (essbar, farbe, rat, conf) => { box.innerHTML = ''; await gsMushroomRenderResult({ matched_slug: 'probe_art', confidence: conf || 90, mushroom: { slug: 'probe_art', common_name_de: 'Probe', scientific_name: 'Probe art', edibility: essbar }, edibility: essbar, safety_color: farbe, safety_advice: rat, lookalikes: [] });
+        const o = document.getElementById('gs-mushroom-danger'); if (o) o.remove(); return { kopf: (box.querySelector('div > div') || {}).textContent || '', t: box.textContent || '', tel: !!box.querySelector('a[href="tel:145"]') }; };
+      try {
+        for (const farbe of ['orange', undefined, 'green']) { const r = await zeig('ungeniessbar', farbe, 'Status unklar'), w = 'ungeniessbar/' + farbe;
+          if (!/Ungeniessbar/.test(r.kopf) || /ESSBAR|Speisepilz/.test(r.kopf)) f.push(w + ': Kopfzeile „' + r.kopf.slice(0, 40) + '“'); if (!/NICHT essen/.test(r.t)) f.push(w + ': „NICHT essen“ fehlt'); if (/Status unklar|Zubereitung/.test(r.t)) f.push(w + ': „Status unklar“ oder eine Zubereitung steht da'); if (!r.tel) f.push(w + ': 145 fehlt'); }
+        let r = await zeig('bedingt_essbar', 'orange', 'NUR GEKOCHT — bedingt essbar'); if (!/BEDINGT ESSBAR/.test(r.kopf) || !/NUR GEKOCHT/.test(r.t) || !r.tel) f.push('bedingt essbar: Kopfzeile, „NUR GEKOCHT“ oder 145 fehlt');
+        r = await zeig('speisepilz_jung', 'orange', 'NUR JUNG — älter ungeniessbar'); if (!/NUR JUNG/.test(r.kopf) || !/älter ungeniessbar/.test(r.t) || !r.tel) f.push('nur jung: Kopfzeile, Rat oder 145 fehlt');
+        r = await zeig('bedingt_essbar', 'green', ''); if (/Speisepilz laut Register/.test(r.kopf)) f.push('grün ohne „speisepilz“ gilt als Speisepilz');
+        r = await zeig('giftig', 'red', 'KEIN VERZEHR — GIFTIG'); if (!/GIFTIG/.test(r.kopf) || !/KEIN VERZEHR/.test(r.t) || !r.tel) f.push('giftig: Kopfzeile, „KEIN VERZEHR“ oder 145 fehlt');
+        r = await zeig('speisepilz', 'green', 'OK — guter Speisepilz', 40); if (!/UNSICHERE/.test(r.t) || !r.tel) f.push('unsicher: 145 zum Antippen fehlt');
+      } finally { box.innerHTML = ''; }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechs Lagen, je Kopfzeile, Rat und 145' };
+    },
+  },
   {
     name: 'PZ5 · Pilz-Scan: ein Ergebnis gehört zu seinem Foto — ein neues Foto räumt das alte Ergebnis, Schliessen und neues Öffnen lösen die laufende Bestimmung ab, ihre Antwort kommt nicht unter das neue Foto',
     lauf: async () => {
