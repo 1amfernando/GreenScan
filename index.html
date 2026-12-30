@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.175.20261230">
+<meta name="app-version" content="33.176.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -3030,7 +3030,7 @@ window.gsArtenKorrigieren = function () {
     var n = 0, namen = [];
     window.DB.forEach(function (s) {
       if (!s) return;
-      // v33.NNN: ab Stufe 1 und fuer BEIDE Vorlagensaetze. Vorher traf dieser Block nur `tox >= 2` und nur den Kraut-Satz —
+      // v33.176: ab Stufe 1 und fuer BEIDE Vorlagensaetze. Vorher traf dieser Block nur `tox >= 2` und nur den Kraut-Satz —
       // ein Eintrag mit belegter Stufe 1 (31 Stueck) und ein Baum-Eintrag ab Stufe 2 (8 Stueck) trugen weiter „je nach Art
       // verwendbar"/„nutz- und essbar". Eine belegte Giftstufe und ein Verwendungsversprechen schliessen sich aus.
       var giftig = (s.toxic === true) || (typeof s.tox === 'number' && s.tox >= 1);
@@ -3062,7 +3062,7 @@ window.gsArtenKorrigieren = function () {
     var u = 0;
     window.DB.forEach(function (s) {
       if (!s || s._unverified) return;
-      // v33.NNN: eine belegte Giftstufe macht aus einem Buch-Rohling keinen gepflegten Eintrag. Ohne Saison fragte das Quiz „Wann hat Schneeglöckchen
+      // v33.176: eine belegte Giftstufe macht aus einem Buch-Rohling keinen gepflegten Eintrag. Ohne Saison fragte das Quiz „Wann hat Schneeglöckchen
       // Hauptsaison?“ (richtig: „Ganzjährig“), und unter 20 Rohtexten fehlte „nicht geprüft“. Die Warnung bleibt, nur der Rest gilt als roh.
       if (s.bookRef === 'Schmeil/Fitschen' && !s.season) s._quelle_einlese = true;
       var leer = !String(s.warning || '').trim() && !String(s.lookalike || '').trim();
@@ -23130,7 +23130,7 @@ function gsInitSmartSeasonTip() {
 var LOOKALIKE_TEMPLATES = {
   wildpflanze_toxic: [
     'Kann mit essbaren Wildpflanzen verwechselt werden. Bei Unsicherheit Experten fragen.',
-    'Ähnliche Arten können giftig sein. Bestimmung durch mehrere Merkmale absichern.',   // v33.NNN: vorher „können essbar sein“, auf einer Seite mit „Nicht essen“
+    'Ähnliche Arten können giftig sein. Bestimmung durch mehrere Merkmale absichern.',   // v33.176: vorher „können essbar sein“, auf einer Seite mit „Nicht essen“
     'Verwechslungsgefahr mit häufigen Wiesenpflanzen. Immer mehrere Merkmale prüfen.',
   ],
   wildpflanze_edible: [
@@ -44929,7 +44929,7 @@ window.GS_SYNONYMS = {
   'schwiegermutterzunge':['sansevieria','dracaena trifasciata'], 'flaschenbaum':'beaucarnea recurvata',
   'kostliches fensterblatt':'monstera deliciosa', 'kentiapalme':'howea forsteriana',
   'pfennigbaum':'crassula ovata', 'flammendes kathchen':'kalanchoe blossfeldiana',
-  'diptam':'dictamnus albus',   // v33.NNN: der Eintrag „Diptam“ war der Götterbaum; der echte heisst in der Liste „Echter Diptam“
+  'diptam':'dictamnus albus',   // v33.176: der Eintrag „Diptam“ war der Götterbaum; der echte heisst in der Liste „Echter Diptam“
   'fleissiges lieschen':'impatiens walleriana', 'usambaraveilchen':'saintpaulia ionantha',
   'frauenhaarfarn':'adiantum capillus', 'glucksbambus':'dracaena sanderiana', 'kanonierblume':'pilea microphylla', 'gluckstaler':'pilea peperomioides',
   'ufopflanze':'pilea peperomioides', 'zwergpfeffer':'peperomia', 'korbmarante':'calathea',
@@ -45110,7 +45110,7 @@ function _gsSucheRang(text, pass, info){
     return (b.sc - a.sc)
         || ((a.sp._unverified ? 1 : 0) - (b.sp._unverified ? 1 : 0))
         || a.sp.name.localeCompare(b.sp.name,'de')
-        // v33.NNN: 13 Karten heissen „Hahnenfuß“. Bei gleichem Namen zuerst der gepflegte Eintrag, dann der giftigere, nie zufällig der mildeste.
+        // v33.176: 13 Karten heissen „Hahnenfuß“. Bei gleichem Namen zuerst der gepflegte Eintrag, dann der giftigere, nie zufällig der mildeste.
         || ((a.sp._quelle_einlese ? 1 : 0) - (b.sp._quelle_einlese ? 1 : 0))
         || ((Number(_gsArtAnzeige(b.sp).tox) || 0) - (Number(_gsArtAnzeige(a.sp).tox) || 0));
   });
@@ -65214,7 +65214,7 @@ window.gsRenderKnowledge = async function(section) {
   try {
     if (typeof sbFetch !== 'function') throw new Error('Keine Verbindung zum Server');
     var url = '/rest/v1/' + cfg.table + '?' + cfg.filter + '&select=*&order=' + cfg.titleField + '.asc&limit=500';
-    // v33.NNN: die Namensliste für _gsWissenGiftZeilen (einmal je Sitzung, rund 80 ms) entsteht, während die Zeilen laden, nicht erst beim Zeichnen
+    // v33.176: die Namensliste für _gsWissenGiftZeilen (einmal je Sitzung, rund 80 ms) entsteht, während die Zeilen laden, nicht erst beim Zeichnen
     if (section === 'folklore' || section === 'techniken') setTimeout(function () { try { _gsLinaGiftArten(); } catch (_) {} }, 0);
     var r = await sbFetch(url, {method:'GET'});
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
@@ -65337,7 +65337,7 @@ window.gsRenderKnowledge = async function(section) {
     }
     if (!filtered.length) itemsHtml = '<div style="padding:18px;background:var(--card);border-radius:var(--r-md);text-align:center;color:var(--muted);font-size:var(--fs-md);">Keine Treffer mit aktuellen Filtern.</div>';
     el.innerHTML = introHtml + filterHtml + itemsHtml;
-    if (section === 'folklore' || section === 'techniken') { try { _gsWissenGiftZeilen(el, filtered); } catch (_) {} }   // v33.NNN
+    if (section === 'folklore' || section === 'techniken') { try { _gsWissenGiftZeilen(el, filtered); } catch (_) {} }   // v33.176
   } catch(e) {
     el.innerHTML = introHtml + '<div style="padding:18px;background:#fee;border-radius:var(--r-md);color:var(--c-danger);font-size:var(--fs-md);">❌ Fehler beim Laden: ' + ed(e.message||e) + '</div>';
   }
@@ -68760,7 +68760,7 @@ function _gsFundArtRechnen(roh, nm, m) {
              essbar: essbar, pilzEssbar: pilzEssbar, geschuetzt: geschuetzt, dolde: dolde, fruchtArt: fruchtArt, kandidat: kandidat,
              monate: monate, saison: texte.join(' / '), ernte: ernte, ernteText: ernteTexte.join(' / ') };
     Object.defineProperty(res, 'sammelbar', { enumerable: true, get: function () {
-      // v33.NNN: Ein Gemüse steht im Beet (wie in _gsSaisonMarke). Nach dem Doppelgänger gefragt wird darum sein eigener Eintrag, nicht der seiner
+      // v33.176: Ein Gemüse steht im Beet (wie in _gsSaisonMarke). Nach dem Doppelgänger gefragt wird darum sein eigener Eintrag, nicht der seiner
       // wilden Schwester: Der wilde Lauch nennt jetzt die Herbstzeitlose, der wilde Spargel die Nieswurz. Porree und Spargel galten damit als „nur
       // ansehen“, und im Januar stand an 10 von 31 Tagen dieselbe Schwarzwurzel im Saison-Tipp. Der Nüsslisalat warnt selbst und bleibt „nur ansehen“.
       if (sammelbarWert === undefined) {
@@ -92128,6 +92128,20 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.176', date: '30.12.2026',
+      headline: 'Giftpflanzen heissen jetzt giftig, und Essbares nennt seinen gefährlichen Doppelgänger',
+      summary: 'Zwei Pakete an der Artenliste, nichts wurde milder. 118 bekannte Giftpflanzen aus der Buch-Einlese (Tabak, Goldlupine, Besenginster, Gnadenkraut …) standen auf „nicht geprüft“; sie tragen jetzt eine belegte Stufe mit Warnsatz und Quelle (docs/GIFTSTUFEN-BUCH.md). 163 essbare oder heilkundliche Einträge nennen in der Warnung den giftigen Doppelgänger, mit dem man sie verwechselt; kein Merkmal gibt mehr eine Art frei, die Nebelkappe ist kein Speisepilz mehr. Linas Zeile zur Artenliste kürzt nur noch Namen, nie die Aussage zur Giftigkeit; ihre Gegenprobe warnt weiter vor dem Hahnenfuss, und „Lattich“ bleibt der Salat. Unter Bräuchen und Garten-Techniken steht jetzt, wenn sie eine Giftpflanze nennen. Linas Namenssuche braucht je Text noch ein Viertel der Zeit, mit demselben Ergebnis.',
+      user_summary: 'Bei rund 300 Einträgen der Artenliste warnt die App jetzt genauer.',
+      user_items: [
+        {emoji:'☠️', bold:'Giftpflanzen:', text:' 118 Einträge, zum Beispiel Tabak, Goldlupine und Besenginster, zeigen jetzt ihre Giftstufe und einen Warnsatz statt „nicht geprüft“.'},
+        {emoji:'👀', bold:'Doppelgänger:', text:' Bei 163 Einträgen steht in der Warnung, mit welcher giftigen Art man sie verwechseln kann, zum Beispiel Beinwell mit Fingerhut.'},
+        {emoji:'🍄', bold:'Nebelkappe:', text:' Sie gilt nicht mehr als Speisepilz.'},
+        {emoji:'🍽️', bold:'Verwendung:', text:' Bei elf Giftpilzen stand dort „Nicht essbar oder nur mit Fachkenntnis“. Jetzt steht dort klar: keine, giftig.'},
+        {emoji:'📜', bold:'Folklore und Techniken:', text:' Nennt ein Brauch oder eine Garten-Technik eine Giftpflanze, steht das jetzt darunter.'},
+        {emoji:'🧺', bold:'Jetzt sammeln:', text:' Die Liste ist kürzer. Wer einen giftigen Doppelgänger hat, gilt nicht mehr als sicher zu sammeln.'},
+      ]
+  },
+  {
     v: 'v33.175', date: '30.12.2026',
       headline: '279 weitere Arten haben jetzt ein eigenes Foto',
       summary: 'Zu 279 weiteren Pflanzen, Pilzen, Moosen, Flechten und Algen zeigt die App jetzt ein echtes Foto der Art. Damit haben 2016 Arten ein eigenes Foto. Es sind echte Aufnahmen aus iNaturalist mit freier Lizenz, keine erzeugten Bilder. Darunter stehen Urheber, Lizenz und der Link zur Beobachtung. Die Fotos sind von der iNaturalist-Gemeinschaft bestimmt und kein Beleg für den eigenen Fund.',
@@ -92348,17 +92362,6 @@ window.GS_RELEASES = [
       {emoji:'📶', bold:'Auch ohne Empfang:', text:' Was du unterwegs änderst, überschreibt das andere Gerät nicht mehr.'},
     ]
   },
-  {
-    v: 'v33.156', date: '24.12.2026',
-    headline: 'Darf ich hier sammeln?',
-    summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
-    user_summary: 'Auf der Karte kannst du nachfragen, was an einem Punkt gilt: Schutzgebiete und Schiesstage.',
-    user_items: [
-      {emoji:'🚦', bold:'Darf ich hier sammeln?', text:' Punkt antippen und den Knopf drücken.'},
-      {emoji:'📍', bold:'Genauer Punkt:', text:' Er geht nur auf deinen Knopfdruck an swisstopo.'},
-      {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
-    ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92569,7 +92572,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.175';
+var GS_VERSION = 'v33.176';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -92846,7 +92849,7 @@ function _gsWolkeOel(r) {
 // ein Heilmittel, das Kraut wochenlang in Öl legt und dann tropfenweise eingenommen wird
 function _gsWolkeOelEinnahme(zutat, schritte) { return /öl/i.test(zutat + ' ' + schritte) && /woche/i.test(schritte) && /tropfen[^\n]*(?:wasser|brot)/i.test(schritte); }
 function _gsMitPunkt(t) { return t ? t + (/[.!?…]$/.test(t) ? ' ' : '. ') : ''; }
-// v33.NNN: Folklore und Garten-Techniken kommen auch aus der Datenbank, hatten aber als einzige Texte keinen Wächter: Fingerhut, Maiglöckchen und Oleander
+// v33.176: Folklore und Garten-Techniken kommen auch aus der Datenbank, hatten aber als einzige Texte keinen Wächter: Fingerhut, Maiglöckchen und Oleander
 // standen ohne ein Wort zur Giftigkeit da (gemessen am 29.12.2026: 8 von 224 Bräuchen, 8 von 207 Techniken). Nennt ein Text eine Art, die unsere Liste ab
 // Stufe 3 führt, steht darunter derselbe Satz wie bei Lina, ausser der Text warnt schon selbst vor ihr. Die Suche kostet je Karte rund 1 ms, am Handy ein
 // Mehrfaches; darum in Häppchen, von oben nach unten.
@@ -105572,7 +105575,7 @@ function _gsTierScanEbenGilt(frage, antwort, vorher, r) {
 
 /** Der Teil der ARTEN-Zeile bei einer Frage zu einem Tier: die Arten, eine Warnung der Liste als Angabe für Menschen — nie „nicht giftig“, nie „essbar“. */
 // v33.172: gekürzt werden die NAMEN, nie die Aussage dahinter — mit „nicht geprüft“ fiel sonst „Frag nach“ unter den Deckel (Wacholder).
-// v33.NNN: jetzt in allen Zweigen. Bei Schneeglöckchen riss der Deckel „nicht geprüft“ ab, bei Tierfragen zu 20 Namen „statt zu raten“.
+// v33.176: jetzt in allen Zweigen. Bei Schneeglöckchen riss der Deckel „nicht geprüft“ ab, bei Tierfragen zu 20 Namen „statt zu raten“.
 function _gsLinaNamenVor(t, schluss) {
   var n = _gsArtenNamen(t.arten).join(', '), platz = GS_LINA_ARTEN_MAX - 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): '.length - schluss.length;
   return (n.length > platz && platz > 20 ? n.slice(0, platz - 1) + '…' : n) + schluss;
@@ -107322,7 +107325,7 @@ var GS_LINA_TEILWORT = '(?:blätter|blaetter|blatt|blüten|blueten|blüte|bluete
 var GS_LINA_KURZ_MIN = 5;
 var GS_LINA_KURZ_KEIN_NAME = /^(?:zwerg|zeitlose|rosenbaum)$/;
 var _gsLinaGiftCache = null, _gsLinaGiftCacheN = -1;
-// v33.NNN: Jedes Muster kennt das Wort, das wörtlich dastehen muss (`wort`). Fehlt es im Text, braucht es das Muster nicht: Der erste Treffer übersetzte sonst
+// v33.176: Jedes Muster kennt das Wort, das wörtlich dastehen muss (`wort`). Fehlt es im Text, braucht es das Muster nicht: Der erste Treffer übersetzte sonst
 // 1678 Hüllen auf einmal (am Mac 160 ms am Stück). Das Ergebnis ist dasselbe; ein Muster ohne `wort` wird immer geprüft.
 function _gsLinaKann(re, t) { return !re.wort || t.indexOf(re.wort) >= 0; }
 function _gsLinaGiftArten() {
@@ -107340,7 +107343,7 @@ function _gsLinaGiftArten() {
     // (kg) F1: nur ein GEPRÜFTER Eintrag mit genau diesem Namen spricht gegen ein Namensmuster — kein Einlese-Rumpf (weder
     // warning noch lookalike, v32.45) und kein Name mit Klammer-Zusatz („Hahnenfuß (Knolliger)" sperrte „Hahnenfuß").
     var rumpf = !sp.warning && (!sp.lookalike || sp._lookalike_tpl);   // gsAutoFillLookalikes legt Vorlagen nach — keine Aussage
-    // v33.NNN: Ein Eintrag aus dem Bestimmungsbuch trägt oft nur den Gattungsnamen. Vier Wasser-Hahnenfüsse heissen „Hahnenfuß“ und haben jetzt
+    // v33.176: Ein Eintrag aus dem Bestimmungsbuch trägt oft nur den Gattungsnamen. Vier Wasser-Hahnenfüsse heissen „Hahnenfuß“ und haben jetzt
     // Stufe 1; damit galt der Name als geprüft harmlos, und die Warnung vor dem Hahnenfuss schwieg. Er spricht weiter nicht dagegen.
     if (!sp.edible && sp.bookRef === 'Schmeil/Fitschen') rumpf = true;
     var exakt = roh === String(sp.name).trim();

@@ -11,7 +11,7 @@
     "FD0260 „Ulex laburnum“ und FD0261 „Ulex alpinus“: der desc-Text dieser Einträge ist der Bestimmungsschlüssel zu Cytisus/Laburnum und nennt wörtlich „Goldregen, C. labúrnum L.“. Die Liste führt Goldregen (Laburnum anagyroides) unter BA077/W753 mit Stufe 5.",
     "FD0600 „Galanthus vernum“, FD0601 „Galanthus aestivum“, FD0602 „Galanthus pseudonarcissus“: der desc-Text nennt Leucojum vernum (Märzenbecher), L. aestivum (Sommer-Knotenblume) und Narcissus pseudonarcissus (Osterglocke, HP279 Stufe 3).",
     "Die 96 Einträge FD0254–FD0349 tragen alle den Gattungsnamen „Ulex“ und beschreiben Schmetterlingsblütler — dieselbe Einlese-Verwechslung in gross (Brett 2026-12-22-5890d2c0).",
-    "Nicht in v33.NNN gebaut: eine Stufe aus einem abgeschnittenen Bestimmungsschlüssel abzuleiten ist eine Annahme über die Identität, keine Quelle über die Art. Die Einträge bleiben „Einstufung offen“ und sagen „Nicht essen“."
+    "Nicht in v33.176 gebaut: eine Stufe aus einem abgeschnittenen Bestimmungsschlüssel abzuleiten ist eine Annahme über die Identität, keine Quelle über die Art. Die Einträge bleiben „Einstufung offen“ und sagen „Nicht essen“."
   ],
   "vorschlag": "Entweder den lateinischen Namen dieser fünf Einträge korrigieren (dann greifen die vorhandenen Stufen 5 bzw. 3 über _gsArtAnzeige von selbst) oder sie ausblenden. Beides ändert bestehende Daten und braucht Fernandos Ja.",
   "stichworte": [

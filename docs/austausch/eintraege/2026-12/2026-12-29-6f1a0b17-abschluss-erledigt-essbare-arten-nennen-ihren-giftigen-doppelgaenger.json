@@ -4,10 +4,10 @@
   "datum": "2026-12-29",
   "zeit": "11:40:00",
   "von": "sitzung/claude/hauptagent-2912",
-  "stand": "v33.NNN",
+  "stand": "v33.176",
   "titel": "erledigt: essbare und heilkundliche Arten nennen ihren giftigen Doppelgänger in der Warnung, 226 Paare geprüft",
   "ergebnis": "erledigt",
-  "wohin": "v33.NNN, data/plants.v1.js (163 Einträge), Tabelle PAARE in robust_check",
+  "wohin": "v33.176, data/plants.v1.js (163 Einträge), Tabelle PAARE in robust_check",
   "geschwister": "gesucht: 35 giftige Arten gegen alle essbaren oder heilkundlichen Einträge der geladenen Liste, dazu „= essbar“ und „Essbar!“ hinter einem Merkmal in Beschreibung, Verwendung, Warnung und Verwechslung → 118 von 168 Einträgen ohne Doppelgänger, 5 Boviste mit „innen weiss = essbar“, 2 Einträge der Nebelkappe als essbar; alle berichtigt. Nicht dabei, weil keine tragfähige Quelle: Beifuss ↔ Eisenhut, Topinambur ↔ Herbstzeitlose.",
   "bewacht": "scripts/robust_check.js „Gefährliche Doppelgänger“",
   "beleg": [

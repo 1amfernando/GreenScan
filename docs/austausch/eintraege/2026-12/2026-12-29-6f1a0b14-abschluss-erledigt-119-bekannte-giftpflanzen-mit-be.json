@@ -4,10 +4,10 @@
   "datum": "2026-12-29",
   "zeit": "11:30:00",
   "von": "sitzung/claude/giftstufen-belegt",
-  "stand": "v33.NNN",
+  "stand": "v33.176",
   "titel": "erledigt: 119 bekannte Giftpflanzen aus der Buch-Einlese tragen eine belegte Giftstufe und einen Warnsatz",
   "ergebnis": "erledigt",
-  "wohin": "v33.NNN, Zweig claude/giftstufen-belegt",
+  "wohin": "v33.176, Zweig claude/giftstufen-belegt",
   "geschwister": "gesucht: alle 1'409 Einlese-Einträge in vier Gruppen durchsucht (Zwiebel-/Knollenpflanzen, Gehölze, Schmetterlingsblütler, Kräuter) → 126 Kennungen mit Verdacht, davon 119 belegt, 8 ohne tragfähige Quelle (bleiben ungeprüft: FD0956, FD0965, FD0966, FD0992, FD0994, FD0998, FD1106, FD1186). Nicht gebaut, weil die Identität des Eintrags unsicher ist: FD0260, FD0261 (Buchtext = Goldregen), FD0600–FD0602 (Märzenbecher, Sommer-Knotenblume, Osterglocke) — siehe 2026-12-29-6f1a0b15",
   "bewacht": "robust_check „Giftlinie · Daten · jede Art mit belegter Giftstufe traegt sie auch“ (Tafel mit 119 Mindeststufen, Warnsatz-Wortregeln, keine Verwendungszusage nach dem Laden) und scan_check NG26 (18 der 26 ungeprüft, 8 belegt)",
   "beleg": [

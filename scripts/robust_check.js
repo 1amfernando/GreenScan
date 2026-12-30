@@ -1766,7 +1766,7 @@ const FAELLE = [
   {
     name: 'Gefährliche Doppelgänger · jede geniessbare oder heilkundliche Art nennt ihren giftigen Doppelgänger in der Warnung, die App erkennt ihn, keine davon gilt als sicher zu sammeln, und kein Merkmal („innen weiss = essbar“) gibt eine Art frei; die Nebelkappe ist nirgends essbar',
     lauf: async () => {
-      // v33.NNN (brett:2026-12-22-6f1a0b07). Gemessen auf v33.137: bei 146 von 224 Paaren (115 Einträge) fehlte der giftige Doppelgänger, Beinwell nannte den Fingerhut nicht, Rucola das
+      // v33.176 (brett:2026-12-22-6f1a0b07). Gemessen auf v33.137: bei 146 von 224 Paaren (115 Einträge) fehlte der giftige Doppelgänger, Beinwell nannte den Fingerhut nicht, Rucola das
       // Greiskraut nicht, Lauch die Herbstzeitlose nicht; 68 dieser Einträge galten als „sicher zu sammeln“, 47 zeigten gar keine Warnung. Die Tabelle ist die Regel für jeden künftigen Eintrag: Wer hier nach Art oder
       // Gattung passt und den Doppelgänger nicht nennt, macht den Fall rot. Belege je Paar: PR „Doppelgänger“. Gemüse aus dem Garten und Zimmerpflanzen zählen nicht (niemand sammelt sie wild).
       const r = await __seite.evaluate(() => {
@@ -2609,9 +2609,9 @@ const FAELLE = [
     },
   },
   {
-    // v33.NNN: Rezepte, Heilmittel, Fakten und Quiz aus der Datenbank haben ihren Wächter seit v33.137. Bräuche und Garten-Techniken standen ohne da:
+    // v33.176: Rezepte, Heilmittel, Fakten und Quiz aus der Datenbank haben ihren Wächter seit v33.137. Bräuche und Garten-Techniken standen ohne da:
     // „Fingerhut im Bauerngarten“ ohne ein Wort zur Giftigkeit (8 von 224 Bräuchen, 8 von 207 Techniken, gemessen am 29.12.2026).
-    name: 'Gartenwissen · Folklore und Techniken: nennt ein Text eine Giftpflanze, steht das darunter, und nur dann (v33.NNN)',
+    name: 'Gartenwissen · Folklore und Techniken: nennt ein Text eine Giftpflanze, steht das darunter, und nur dann (v33.176)',
     lauf: async () => {
       const r = await __seite.evaluate(async () => {
         for (let i = 0; i < 60 && !(typeof DB !== 'undefined' && DB.length > 1000); i++) await new Promise((x) => setTimeout(x, 100));

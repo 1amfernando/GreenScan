@@ -3386,7 +3386,7 @@ const FAELLE = [
       const U = DB.filter((s) => s && s._unverified && !s._eigen && !s._community && !(s.tox >= 1)), G = DB.filter((s) => s && !s._unverified && !s._eigen);
       if (U.length < 500 || G.length < 2000) return { ok: false, warum: 'nur ' + U.length + ' ungeprüfte und ' + G.length + ' geprüfte Einträge — der Fall misst nichts' };
       const ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
-      // v33.NNN: der Tabak trägt jetzt eine belegte Stufe; das Beispiel ist seither eine Art, deren Name nur Ungeprüftes trifft
+      // v33.176: der Tabak trägt jetzt eine belegte Stufe; das Beispiel ist seither eine Art, deren Name nur Ungeprüftes trifft
       const tabak = U.find((s) => ohne(s) && _gsArtenTreffer('Ist ' + s.name + ' giftig?').arten.every((x) => x.tox === null)) || U[0];
       // 1 · Zeichen und Karte: alle Einträge
       const haken = U.filter((s) => _gsToxInfo(_gsArtAnzeige(s)).sym !== '❔' && !(_gsArtAnzeige(s).tox >= 1)), karte = U.filter((s, i) => i % 5 === 0 && /✅/.test(txt(_gsArtKarteHtml(s))));
@@ -3433,7 +3433,7 @@ const FAELLE = [
       if (oe.indexOf('Zzzus buchii') < 0 || /✅ \*\*Essbar\*\*/.test(oe) || !/nicht geprüft/.test(oe)) f.push('der Offline-Chat zu einem ungeprüften Eintrag mit edible: „' + oe.replace(/\s+/g, ' ').slice(0, 140) + '"');
       // 5 · Quiz: keine Ziehung, und die Karte im Üben gibt es nicht mehr
       const q = U.filter(_gsQuizArt); if (q.length) f.push(q.length + ' ungeprüfte Einträge im Quiz: „Wie giftig ist ' + q[0].name + '?" hätte ' + dqBuildQuestion(q[0], 2, G.slice(0, 5)).a);
-      const GQ = G.filter((s) => !s._quelle_einlese);   // v33.NNN: ein Buch-Rohling mit belegter Stufe ist keine Quizfrage (GB1)
+      const GQ = G.filter((s) => !s._quelle_einlese);   // v33.176: ein Buch-Rohling mit belegter Stufe ist keine Quizfrage (GB1)
       if (GQ.length < 2500 || GQ.filter(_gsQuizArt).length < GQ.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + GQ.filter(_gsQuizArt).length + ' von ' + GQ.length + ')');
       const roh = localStorage.getItem(GS_TRAINING_KEY); let bleibt = '';
       try {
@@ -3468,7 +3468,7 @@ const FAELLE = [
       if (falsch.length) f.push(falsch.length + ' Einträge mit falscher Verwendung: ' + falsch.slice(0, 3).join(' · '));
       if (window.GS_USES_UNGEPRUEFT !== NEU || GS_I18N_JS_STRINGS.uses_ungeprueft !== NEU) f.push('der Satz und sein Eintrag für die Übersetzung sind verschieden');
       const block = (id) => { openDetail(id); return [...document.querySelectorAll('.dsec')].filter((x) => /Verwendung \(Küche/.test(x.textContent)).map((x) => eng(x.querySelector('p').textContent)).join('|'); };
-      // v33.NNN: Tabak, Rosskastanie, Kronwicke und Platterbse haben jetzt eine BELEGTE Stufe und zeigen darum den
+      // v33.176: Tabak, Rosskastanie, Kronwicke und Platterbse haben jetzt eine BELEGTE Stufe und zeigen darum den
       // Gift-Satz statt des neutralen (docs/GIFTSTUFEN-BUCH.md). Als Beispiel fuer „nie geprueft" stehen hier vier
       // Eintraege, die es geblieben sind; die belegten werden unten eigens geprueft, damit nichts aus dem Blick faellt.
       const probeArt = DB.find((s) => s.id === 'FD0667'), P = ['FD0667', 'FD0719', 'FD0809', 'FD0353'].concat(DB.filter((s) => s._quelle_einlese && s._unverified).filter((s, i) => i % 97 === 0).map((s) => s.id));
@@ -3482,7 +3482,7 @@ const FAELLE = [
       try {
         window.saveScanToHistory = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = null; window.gsAutoEnrichNewSpecies = null; window._gsLastScanB64 = 'iVBORw0KGgo=';
         const de = flaechen(), nd = Object.keys(de).filter((x) => de[x] !== NEU); if (nd.length) f.push(nd.length + ' Flächen ohne den neutralen Satz: ' + nd.slice(0, 3).map((x) => x + ' „' + String(de[x]).slice(0, 80) + '"').join(' · '));
-        // v33.NNN: dieselben Flächen für einen Eintrag mit BELEGTER Stufe — dort steht der Gift-Satz, nicht der neutrale.
+        // v33.176: dieselben Flächen für einen Eintrag mit BELEGTER Stufe — dort steht der Gift-Satz, nicht der neutrale.
         const gi = { 'Karte FD1076': block('FD1076'), 'Karte FD0204': block('FD0204'), 'Chat': verw(getSmartAnswer('Tabak')), 'Offline-Antwort': verw(getOfflineAnswer('tabak')) };
         const ng = Object.keys(gi).filter((x) => gi[x] !== GIFT); if (ng.length) f.push(ng.length + ' Flächen einer belegten Giftpflanze ohne den Gift-Satz: ' + ng.slice(0, 3).map((x) => x + ' „' + String(gi[x]).slice(0, 80) + '"').join(' · '));
         gsI18n.t = (key, d) => key === 'uses_ungeprueft' ? 'ЖЖЖ' : k(key, d); const fr = flaechen(), nf = Object.keys(fr).filter((x) => fr[x] !== 'ЖЖЖ'); gsI18n.t = k; if (nf.length) f.push(nf.length + ' Flächen zeigen die Übersetzung nicht: ' + nf.slice(0, 3).map((x) => x + ' „' + String(fr[x]).slice(0, 60) + '"').join(' · '));
@@ -5727,7 +5727,7 @@ const FAELLE = [
         erwarte('Gemüse', 'Probeblume', 6, 'ja/ja', beet); erwarte('dieselbe Art, wild', 'Ackerprobe', 6, 'nein/nein', beet);
         // 5 · die echte Liste (gemessen 25.12.2026): fünf Arten verlieren die Marke, zwei Gemüse und zwei nicht genannte behalten sie
         for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja'],
-          // v33.NNN: im Beet zählt der eigene Eintrag; die wilde Schwester nennt den giftigen Doppelgänger, der Nüsslisalat warnt selbst
+          // v33.176: im Beet zählt der eigene Eintrag; die wilde Schwester nennt den giftigen Doppelgänger, der Nüsslisalat warnt selbst
           ['Lauch (Porree)', 0, 'ja/ja'], ['Spargel', 4, 'ja/ja'], ['Echter Lauch', 6, 'nein/nein'], ['Echter Spargel (wild)', 4, 'nein/nein'], ['Nüsslisalat (Feldsalat)', 0, 'nein/nein']]) erwarte('echte Liste', name, m, soll);
       } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; window._gsFundeGeladen = geladen; if (spiegel === null) localStorage.removeItem('greenscan_markers'); else localStorage.setItem('greenscan_markers', spiegel); }
       return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · vierzehn Funde aus der echten Liste' };
@@ -8828,7 +8828,7 @@ const FAELLE = [
       const ids = ['FD0001', 'FD0005', 'FD0006', 'FD0008', 'FD0179', 'FD0205', 'FD0206', 'FD0207', 'FD0210', 'FD0211', 'FD0354', 'FD0391', 'FD0660', 'FD0661', 'FD0662', 'FD0663', 'FD0664', 'FD0665', 'FD0666', 'FD0818', 'FD0819', 'FD1185', 'FD1186', 'FD1187', 'FD1188', 'FD1189'];
       const e = ids.map((i) => DB.find((s) => s && s.id === i));
       if (e.some((s) => !s)) return { ok: false, warum: 'Aufbau: ein Eintrag der 26 fehlt in der Liste' };
-      // v33.NNN: acht der 26 haben inzwischen eine BELEGTE Stufe (docs/GIFTSTUFEN-BUCH.md) — Kreuzdorn, Rainweide,
+      // v33.176: acht der 26 haben inzwischen eine BELEGTE Stufe (docs/GIFTSTUFEN-BUCH.md) — Kreuzdorn, Rainweide,
       // Wacholder, Geissblatt, Schneebeere. Das ist strenger als „ungeprüft", nicht milder: sie tragen Stufe und
       // Warnsatz. Geprüft wird darum in zwei Töpfen; „Ungiftig" darf weiterhin bei keinem der 26 stehen.
       const BELEGT = ['FD0210', 'FD0211', 'FD0391', 'FD0660', 'FD0661', 'FD1185', 'FD1187', 'FD1189'];
@@ -8854,7 +8854,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.NNN (Gegenlese 29.12.2026): Die belegte Stufe nahm 118 Buch-Rohlingen das „ungeprüft“ — und damit galten sie überall als gepflegt.
+    // v33.176 (Gegenlese 29.12.2026): Die belegte Stufe nahm 118 Buch-Rohlingen das „ungeprüft“ — und damit galten sie überall als gepflegt.
     name: 'GB1 · Buch-Einlese mit belegter Stufe · roh bleibt roh: Bei gleichem Namen steht der giftigere zuerst („Hahnenfuss“, alle Tippstufen), kein Rohling ist eine Quizfrage, sein Buchtext sagt „nicht geprüft“, und neben „Nicht essen“ steht nie, Ähnliches könne essbar sein',
     lauf: () => {
       const f = [], st = (s) => Number(_gsArtAnzeige(s).tox) || 0, c = document.getElementById('modal-content'), q = 'hahnenfuss';

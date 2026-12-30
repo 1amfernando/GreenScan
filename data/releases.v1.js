@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.156', date: '24.12.2026',
+    headline: 'Darf ich hier sammeln?',
+    summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
+    user_summary: 'Auf der Karte kannst du nachfragen, was an einem Punkt gilt: Schutzgebiete und Schiesstage.',
+    user_items: [
+      {emoji:'🚦', bold:'Darf ich hier sammeln?', text:' Punkt antippen und den Knopf drücken.'},
+      {emoji:'📍', bold:'Genauer Punkt:', text:' Er geht nur auf deinen Knopfdruck an swisstopo.'},
+      {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
+    ]
+  },
+  {
     v: 'v33.155', date: '24.12.2026',
       headline: 'Notfall: auch Bisse, Rauch und Farbe',
       summary: 'Sicherheit: Wer nach einem Spinnenbiss Schwindel oder Atemnot beschreibt, sieht jetzt sofort die Notfallnummer. Dasselbe gilt für Skorpion und Qualle, für Rauch nach einem Brand und für getrunkene Farbe, auch auf Mundart. Bleibt ein Biss örtlich rot und dick, kommt keine Nummer; das gehört in die Arztpraxis. Und „Nach dr Pizza isch mer schlächt“ gilt nicht mehr als Pilzvergiftung.',

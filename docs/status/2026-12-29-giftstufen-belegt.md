@@ -1,6 +1,6 @@
 # 2026-12-29 — Belegte Giftstufen für bekannte Giftpflanzen aus der Buch-Einlese
 
-**Stand:** v33.NNN (Zweig `claude/giftstufen-belegt`, Basis `ed6f84103d4a0fa3f1a6f1476d4998e7b686a500` = v33.172)
+**Stand:** v33.176 (Zweig `claude/giftstufen-belegt`, Basis `ed6f84103d4a0fa3f1a6f1476d4998e7b686a500` = v33.172)
 **Offen:** brett:2026-12-29-6f1a0b15, brett:2026-12-29-6f1a0b16
 **Nicht geprüft:** ein echtes Telefon; keine Fachperson hat die Warnsätze gelesen. (Die Fälle, die beim Bauen niemand fahren konnte, sind nachgemessen, siehe unten.)
 **Schliesst:** brett:2026-12-23-b520a232 (= Codex-Auftrag 25 „Giftpflanzen in die Liste")

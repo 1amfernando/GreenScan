@@ -893,7 +893,7 @@ const FAELLE = [
             // „keine Warnung“ nur, wo die Liste wirklich nichts führt (Koordinator, 22.12.2026): nie neben einem Gefahrwort im
             // Verwechslungstext (Karotte: „giftige Schierlingswurzel … LEBENSGEFÄHRLICH“), nie neben einer genannten Art ab Stufe 1
             // (Ringelblume → Tagetes) — und ein harmloser Verwechslungstext steht wörtlich daneben (Hängebirke → „Andere Birken-Arten“;
-            // bis v33.172 Spitzwegerich → Breitwegerich, der nennt seit v33.NNN den Fingerhut)
+            // bis v33.172 Spitzwegerich → Breitwegerich, der nennt seit v33.176 den Fingerhut)
             const satzBei = async (name) => {
               const rz = alle.find((r) => _gsRezeptPflanzen(r).some((e) => e.name === name)); if (!rz) return { fehlt: true };
               const pid = _gsRezeptPflanzen(rz).find((e) => e.name === name).id;

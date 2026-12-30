@@ -31,7 +31,7 @@ enger gefasst oder Stufe **angehoben**), 0 × widerlegt. Fünf Stufen wurden vom
 (FD0210, FD0212, FD0660, FD0661 je +1, FD1231 von 2 auf 3), keine gesenkt.
 
 **Namen:** Die Einlese trägt oft nur den Gattungsnamen. Wo der im Alltag etwas anderes meint (Lattich ist ein Salat, Wacholder und Sumach sind
-Gewürze, Mohn steht auf dem Brot), heisst der Eintrag seit v33.NNN wie seine Art: FD0143, FD0144, FD0212, FD0660, FD0661, FD1266. Dazu drei, die das Buch oder die Einlese falsch benennt: FD0142 ist der Saat-Mohn, FD0820 der
+Gewürze, Mohn steht auf dem Brot), heisst der Eintrag seit v33.176 wie seine Art: FD0143, FD0144, FD0212, FD0660, FD0661, FD1266. Dazu drei, die das Buch oder die Einlese falsch benennt: FD0142 ist der Saat-Mohn, FD0820 der
 Götterbaum (stand als „Diptam“ da), FD1379 die Schachbrettblume (stand als „Kaiserkrone“ da).
 
 **Dieselbe Art unter heutigem Namen:** Das Buch nennt viele Pflanzen mit einem alten Namen. Unter dem heutigen standen 17 Einträge tiefer; sie tragen jetzt dieselbe

@@ -3119,7 +3119,7 @@ const FAELLE = [
         const harmlos = ['Holunderblüten', 'Holunderbeeren', 'Mohnsamen', 'Kartoffeln', 'Tomaten', 'Bohnen', 'Rhabarberstängel', 'Petersilie',
           'Bärlauch', 'Kirschen', 'Vogelbeeren', 'Hagebutten', 'Brennnesseln', 'Löwenzahn', 'Gänseblümchen', 'Giersch', 'Pfifferlinge', 'Steinpilze',
           'Morcheln', 'Maroni', 'Bucheckern', 'Schlehen', 'Mangold', 'Sauerampfer', 'Waldmeister', 'Johannisbeeren', 'Brombeeren', 'Heidelbeeren',
-          'Lattich', 'Kopfsalat', 'Wacholderbeeren', 'Sumach'];   // v33.NNN: vier Buch-Einträge trugen nur diesen Namen und eine Giftstufe (Giftlattich, Zwerg-Wacholder, Perückenstrauch)
+          'Lattich', 'Kopfsalat', 'Wacholderbeeren', 'Sumach'];   // v33.176: vier Buch-Einträge trugen nur diesen Namen und eine Giftstufe (Giftlattich, Zwerg-Wacholder, Perückenstrauch)
         const giftig = ['Kirschlorbeer', 'Eiben', 'Efeu', 'Fingerhut', 'Tollkirschen', 'Herbstzeitlosen', 'Maiglöckchen', 'Oleanderblätter', 'Giftlattich', 'Tabakblätter'];
         W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + f + '" → „' + a + '"'); });
         S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + f + '" → „' + a + '"'); });
@@ -6172,7 +6172,7 @@ const FAELLE = [
         //     dahinter Schafgarbe, Grosser Wegerich, Brunnenkresse, Straussenfarn, Liebstöckel, Lorbeer. Am Kopf 121d68b: Block
         //     „+6 weitere", Linas Zeile „+10 weitere." — die Teile ergaben nicht das Ganze, und der Rest sah sammelbar aus.
         { const VORN = ['Ackerminze', 'Basilikum', 'Bergminze', 'Braunelle', 'Echter Löwenzahn', 'Echter Majoran', 'Echtes Labkraut', 'Echte Katzenminze'];
-          // v33.NNN: bis v33.172 standen hier Sauerampfer und Spitzwegerich; sie nennen jetzt Aronstab und Fingerhut und sind „nur ansehen“
+          // v33.176: bis v33.172 standen hier Sauerampfer und Spitzwegerich; sie nennen jetzt Aronstab und Fingerhut und sind „nur ansehen“
           const DG = ['Schafgarbe', 'Grosser Wegerich', 'Brunnenkresse', 'Straussenfarn', 'Liebstöckel', 'Lorbeer'];
           window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
           setze(VORN.map((n, i) => ({ id: 'L18Y' + i, name: n, cat: 'pflanze', date: T(2024, 8, 20 + i) })).concat(DG.map((n, i) => ({ id: 'L18YD' + i, name: n, cat: 'pflanze', date: T(2024, 8, 1 + i) }))));
@@ -6711,7 +6711,7 @@ const FAELLE = [
           [TK, 'Ja, aber nur zum Anschauen.'], [TK, 'Ja, die Antwort ist klar: Nein.'], [TK, 'Ja? Wirklich? Lieber nicht.'],
           [TK, 'Ja, ich verstehe dich. Das ist leider riskant.'], [TK, 'Ja, sie sieht lecker aus. Das täuscht.'],
         ];
-        // v33.NNN: die Rosskastanie stand bis v33.172 unter (d); zwei ihrer Arten tragen jetzt Stufe 3 („Roßkastanie“)
+        // v33.176: die Rosskastanie stand bis v33.172 unter (d); zwei ihrer Arten tragen jetzt Stufe 3 („Roßkastanie“)
         WA.push(['Kann ich Rosskastanie essen?', 'Klar!']);
         // (d) eine harmlose Art bleibt still — dieselben Zusagen
         const H = [
@@ -7160,7 +7160,7 @@ const FAELLE = [
         // (c) Vorlagen über alle Namen: giftige warnen, harmlose (Stufe 0, nicht toxic; jeder 6.) bleiben still
         const gift = new Set(), harm = new Set();
         DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (!n) return; const a = _gsArtAnzeige(sp) || sp; if ((a.tox | 0) >= 3 || a.toxic) gift.add(n); else if (a.tox === 0) harm.add(n); });
-        // v33.NNN: Über ALLE 2'453 harmlosen Namen gemessen (30.12.2026) warnen genau diese drei, auf v33.172 auch schon: „Schwefelkopf“ und „…-Wacholder“ heissen auch giftige
+        // v33.176: Über ALLE 2'453 harmlosen Namen gemessen (30.12.2026) warnen genau diese drei, auf v33.172 auch schon: „Schwefelkopf“ und „…-Wacholder“ heissen auch giftige
         // Arten, Oscillatoria ist ein Cyanobakterium. Jeder sechste Name ist eine Stichprobe, die sich mit jeder neuen Giftstufe verschiebt; ohne die Ausnahme fiele der Fall zufällig um.
         const auchGift = new Set(['Schwefelkopf (Nadelholz)', 'Wacholder', 'Oscillatoria']);
         const giftN = [...gift], harmN = [...harm].filter((n) => !gift.has(n) && !auchGift.has(n)).filter((n, i) => i % 6 === 0);
@@ -8563,7 +8563,7 @@ const FAELLE = [
         const LO = zeile('Ist die Lilie giftig?'), BO = zeile('Kann ich Bärlauch essen?');
         // v33.142: zwei der drei Lilien hat niemand geprüft — „alle nicht giftig" stand dort auf eine 0 aus der Buch-Einlese
         if (!/3 Arten in der Liste, davon 1 geprüft \(nicht giftig, nicht als essbar geführt\); bei 2 Giftigkeit nicht geprüft\./.test(LO) || !/nicht giftig, essbar/.test(BO) || /TIERE:/.test(LO + BO)) klagen.push('(f) ohne Tier ist die Zeile nicht mehr die alte: ' + LO + ' · ' + BO);
-        // am Deckel: gekürzt werden die Namen (v33.NNN, _gsLinaNamenVor), nie die Aussage dahinter und nie der Satz an die KI
+        // am Deckel: gekürzt werden die Namen (v33.176, _gsLinaNamenVor), nie die Aussage dahinter und nie der Satz an die KI
         window._gsArtenTreffer = () => ({ zahl: 3, einig: true, nurTeilname: false, tox: [0], essbar: [false],
           arten: [0, 1, 2].map(i => ({ name: 'Langer Name ' + i + ' ' + 'x'.repeat(100), lat: '', tox: 0, essbar: false })) });
         const D = _gsLinaArtenZeile('Ist das giftig für meine Katze?') || '';
