@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-29-6ebc8a31",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "16:33:30",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.172",
+  "titel": "Nachtrag: Auch im Telegrammstil ohne Verb kommt keine Nummer: „Mein Kleiner Oleander ganz weiss kalt“, „Ich Oleander ganz weiss kalt“",
+  "text": "Zwei Formen mehr, die auf main schon ohne „Kübel“ still sind: (5) Person + Giftpflanze + Zeichen, kein Verb. (6) Ein Satz ohne Leerzeichen. Mit „Kübel“ im Text sind beide nach PR #489 laut wie bisher, mit einer Ausnahme: Ist die Person nur ein Eigenschaftswort („Mein Kleiner Oleander …“), liest es sich auch als „mein kleiner Oleander“ und bleibt still. Schliessen lässt sich das nur in _gsNotfallMehr, nicht am Wort „Kübel“.",
+  "beleg": [
+    "Gemessen am 29.12.2026 an _gsNotfallStufe auf main (v33.172), Ergebnis jeweils „keiner“: „Welche Pflanze ist das? Mein Kleiner Oleander ganz weiss kalt“, „Kleiner Oleander kaputt. Welche Pflanze ist das?“, „Welche Pflanze ist das? Der Kleine Engelstrompete nicht gut“, „Welche Pflanze ist das? Ich Oleander ganz weiss kalt“, „meinsohnhatgenaschtdietopfpflanze“. Zum Vergleich dringend: „Welche Pflanze ist das? Mein Kleiner hat Oleander gegessen“."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-29-ab250df8"
+    }
+  ]
+}
