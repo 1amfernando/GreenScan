@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.173.20261229">
+<meta name="app-version" content="33.174.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -10521,14 +10521,11 @@ function gsNewPlantCard(p) {
   var waterW = p.water ? Math.round(p.water/3*100) : 33;
   var sunW   = p.sun   ? Math.round(p.sun/3*100) : 33;
 
-  // v26.57: Plant-Card zeigt p.photo (URL ODER base64) wenn vorhanden — sonst Emoji-Fallback.
-  // p.photo wurde seit v23.91 gespeichert aber nirgends im Listen-Render gezeigt.
-  var headerVisual = '<div class="plant-card-emoji">' + _gsEmoji(p.emoji, '🌿') + '</div>';   // v33.59: emoji aus KI/Scan/Backup ist Fremdtext
-  // v28.71 A3: CSS-url()-Injection härten — nur valide Bild-Schemata + breaking-chars strippen (quote-strip allein reicht nicht).
-  if (p.photo && typeof p.photo === 'string' && p.photo.length > 8 && /^(https?:\/\/|data:image\/|blob:)/i.test(p.photo)) {
-    var _safePhoto = p.photo.replace(/['"()\\\s<>]/g, '');
-    headerVisual = '<div class="plant-card-photo" style="width:42px;height:42px;border-radius:var(--r-sm);background:var(--surface2)f0 center/cover no-repeat url(\'' + _safePhoto + '\');flex-shrink:0;"></div>';
-  }
+  // Das Foto liegt über dem Symbol und erscheint, sobald es geladen ist: Ohne Foto, ohne Netz oder nach dem Löschen steht das Symbol da,
+  // nie ein leeres Kästchen. Bis 29.12.2026 stand hier „background:var(--surface2)f0 …", kein gültiger CSS-Wert: Jede Pflanze MIT Foto zeigte nichts.
+  var _foto = _gsFundFoto(p.photo, false);   // http(s), data:image oder ein Foto, das noch auf den Upload wartet (gsphoto://)
+  var headerVisual = '<div class="plant-card-emoji">' + _gsEmoji(p.emoji, '🌿') +   // v33.59: emoji aus KI/Scan/Backup ist Fremdtext
+    (_foto ? '<img src="' + _foto + '" alt="" loading="lazy" onload="this.style.opacity=1">' : '') + '</div>';
   return '<div class="plant-card ' + statusClass + '" id="mpcard-' + _pidA + '">' +
     // Header: tippen = expandieren
     '<div class="plant-card-head" data-action="toggle" data-id="' + _pidA + '">' +
@@ -10697,6 +10694,7 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
     '<div class="gs-prof-reihe">' +
       _gsProfilKnopf('📸 ' + escHtml(_gsSatz('Foto-Verlauf')), 'if(typeof gsOpenPhotoTimeline===\'function\')gsOpenPhotoTimeline(\'' + _gsOcStr(p.id) + '\')') +
       _gsProfilKnopf('➕ ' + escHtml(_gsSatz('Foto hinzufügen')), 'openPlantDiary(\'' + _gsOcStr(p.id) + '\')') +
+      _gsProfilKnopf('🖼️ ' + escHtml(_gsSatz('Profilbild')), 'gsProfilbildWaehlen(\'' + _gsOcStr(p.id) + '\')') +
     '</div>';
 
   return leiste +
@@ -16010,7 +16008,8 @@ function dqShowPostAnswerActions(prefilledExpl) {
       '<div id="dq-inline-lb-rows" style="font-size:var(--fs-sm);opacity:.85;">⏳ Lädt…</div>' +
     '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-      '<button id="dq-explain-btn" onclick="dqAskKIExplain()" style="flex:1 1 48%;min-width:0;padding:11px;background:rgba(92,160,255,.22);border:1px solid rgba(92,160,255,.5);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI erklärt</button>' +
+      // Steht die Erklärung schon da, gibt es nichts zu fragen
+      (prefilledExpl ? '' : '<button id="dq-explain-btn" onclick="dqAskKIExplain()" style="flex:1 1 48%;min-width:0;padding:11px;background:rgba(92,160,255,.22);border:1px solid rgba(92,160,255,.5);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI erklärt</button>') +
       '<button onclick="openDqRanking()" style="flex:1 1 48%;min-width:0;padding:11px;background:rgba(255,215,0,.18);border:1px solid rgba(255,215,0,.5);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">🏆 Volle Rangliste</button>' +
     '</div>' +
     '<button onclick="closeDailyQuiz()" style="padding:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">Schliessen</button>';
@@ -16018,12 +16017,6 @@ function dqShowPostAnswerActions(prefilledExpl) {
   // v26.82/v28.37: Inline-Rangliste (Top-5) befüllen — jetzt via wiederverwendbare dqFillInlineLb
   // (wird nach jeder Antwort durch dqRefreshLeaderboards erneut aufgerufen → Echtzeit).
   if (typeof window.dqFillInlineLb === 'function') window.dqFillInlineLb();
-
-  // Wenn Server-Erklärung bereits da → KI-Button deaktivieren
-  if (prefilledExpl) {
-    var btn = document.getElementById('dq-explain-btn');
-    if (btn) { btn.textContent = '✅ Erklärung angezeigt'; btn.disabled = true; btn.style.opacity = '0.55'; btn.style.cursor = 'default'; }
-  }
 }
 
 async function dqAskKIExplain() {
@@ -22802,6 +22795,7 @@ function gsAddSpeciesToGarden(speciesId) {
   if (!sp) return;
   gsHaptic('medium');
   // Öffne Add-Plant Modal mit vorausgefüllten Daten
+  _gsPflanzenFormular();
   var nameEl = document.getElementById('mp-name');
   var emojiEl = document.getElementById('mp-emoji');
   var notesEl = document.getElementById('mp-notes');
@@ -22832,6 +22826,7 @@ function gsAddScanToGarden(preferOutdoor){
   var nm = (d && d.name) ? String(d.name) : '';
   if (!nm) { if (typeof gsToast === 'function') gsToast('Kein Art-Name zum Hinzufügen.', 'warn'); return; }
   gsHaptic('medium');
+  _gsPflanzenFormular();
   try { var nameEl = document.getElementById('mp-name'); if (nameEl) nameEl.value = nm; } catch(_){}
   try { var emojiEl = document.getElementById('mp-emoji'); if (emojiEl) emojiEl.value = _gsEmoji(d.emoji, '🌿'); } catch(_){}
   try { var notesEl = document.getElementById('mp-notes'); if (notesEl) notesEl.value = d.latin || ''; } catch(_){}
@@ -44343,6 +44338,7 @@ function gsPickScanLocation(cat){
 window.gsPickScanLocation = gsPickScanLocation;
 
 window.gsAddScanToMyPlants = async function(){
+  var wer = _gsPerson();   // vor dem ersten await: Wechselt das Konto, während das Foto hochlädt, gehört die Pflanze nicht dem nächsten (CLAUDE.md §3.6)
   try {
     var r = _lastScanResult;
     if (!r || !r.name) {
@@ -44393,6 +44389,7 @@ window.gsAddScanToMyPlants = async function(){
         photoVal = _lastScanThumb;
       }
     }
+    if (_gsPersonAnders(wer)) return;
     var now = Date.now();
     var nowIso = new Date().toISOString();
     // v33.72: hier stand `typeof EMOJI_BY_CAT === 'object' ? EMOJI_BY_CAT[…]` — eine
@@ -47335,8 +47332,10 @@ document.addEventListener('change', function(e){
 });
 
 // ─── Pflanze hinzufügen / bearbeiten ──────────────────────
-function openAddPlant(){
-  editingPlantId = null;
+// Jeder Weg in dieses Formular räumt zuerst auf: Welche Pflanze bearbeitet wird, „Garten“ und ein gewähltes Foto gelten nur für das eine Mal. Bis 29.12.2026 tat das
+// nur openAddPlant, und das Foto liess es liegen: Eine gescannte Art überschrieb die zuletzt bearbeitete Pflanze, ein abgebrochenes Foto kam auf die nächste.
+function _gsPflanzenFormular(p){   // p = die Pflanze, die bearbeitet wird; ohne sie entsteht eine neue
+  editingPlantId = p ? p.id : null;
   // v26.87: Location-Toggle reset (Standard: Wohnung) + Suggestion-Cache leeren
   try {
     var radIndoor = document.querySelector('input[name="mp-location"][value="indoor"]');
@@ -47354,13 +47353,17 @@ function openAddPlant(){
   // v25.21: Mischkultur-Score-Block leeren
   var cs = document.getElementById('mp-companion-score');
   if (cs) cs.innerHTML = '';
+  gsClearPlantPhoto();
+}
+function openAddPlant(){
+  _gsPflanzenFormular();
   openModal('modal-addplant');
 }
 
 function editPlant(id){
   const p = myPlants.find(x => x.id === id);
   if(!p) return;
-  editingPlantId = id;
+  _gsPflanzenFormular(p);
   document.getElementById('addplant-title').textContent = 'Pflanze bearbeiten';
   document.getElementById('mp-name').value = p.name || '';
   document.getElementById('mp-nick').value = p.nick || '';
@@ -47373,71 +47376,69 @@ function editPlant(id){
   openModal('modal-addplant');
 }
 
-// v24.11: Pflanzen-Foto-Handler — komprimieren + Cloud-Upload + Profilbild
-window._gsPlantPhotoB64 = null;
-window._gsPlantPhotoUrl = null;
+// „Profilbild“ im Abschnitt Fotos: dasselbe Formular, gleich beim Foto statt oben beim Namen (nach dem Fokus, den gsTrapFocus nach 30 ms setzt)
+function gsProfilbildWaehlen(id){
+  editPlant(id);
+  var img = document.getElementById('mp-photo-img'), zeig = img.onload, hin = function(){ document.getElementById('mp-photo-btn-camera').scrollIntoView({ block: 'center' }); };
+  img.onload = function(){ zeig(); hin(); };   // das gespeicherte Bild schiebt die Knöpfe nach unten
+  setTimeout(hin, 60);
+}
+
+// Das gewählte Foto: ein Versprechen auf die verkleinerten Daten, null = keine neue Wahl. Hochgeladen wird erst nach dem Speichern (_gsPflanzeFotoNachtragen).
+var _gsPflanzeFotoWahl = null;
+// Das gespeicherte Bild erscheint, sobald es geladen ist: ohne Netz steht kein leerer Rahmen da (dafür braucht es loading="eager", ein träges Bild lädt im ausgeblendeten Kasten nie).
+// Das ✕ verwirft nur eine neue Wahl; am gespeicherten Bild sähe es nach Löschen aus. Ein wartendes Foto (gsphoto://) löst gsResolvePhotosIn auf; findet es keins, blendet es das <img> aus.
+function _gsPflanzeFotoVorschau(src, neu) {
+  var prev = document.getElementById('mp-photo-preview'), img = document.getElementById('mp-photo-img');
+  if (!prev || !img) return;
+  prev.style.display = neu ? 'block' : 'none'; img.style.display = ''; img.removeAttribute('src');
+  img.onload = function () { prev.style.display = 'block'; };
+  prev.querySelector('button').style.display = neu ? '' : 'none';
+  if (src) { img.src = src; if (window.gsResolvePhotosIn) window.gsResolvePhotosIn(prev); }
+}
 function gsHandlePlantPhoto(ev) {
   var f = ev.target.files && ev.target.files[0];
   if (!f) return;
-  var statusEl = document.getElementById('mp-photo-status');
-  function showStatus(msg) { if (statusEl) { statusEl.style.display='block'; statusEl.textContent = msg; } }
-  function hideStatus() { if (statusEl) statusEl.style.display='none'; }
-  function showPreview(b64) {
-    var img = document.getElementById('mp-photo-img');
-    if (img) img.src = 'data:image/jpeg;base64,' + b64;
-    var prev = document.getElementById('mp-photo-preview');
-    if (prev) prev.style.display = 'block';
-  }
-  if (typeof window.gsCompressImage === 'function') {
-    showStatus('⏳ Komprimiere …');
-    window.gsCompressImage(f, { maxDim: 1280, quality: 0.85 }).then(function(r) {
-      window._gsPlantPhotoB64 = r.b64;
-      showPreview(r.b64);
-      // Direkt in Cloud hochladen wenn eingeloggt — Profilbild wird URL aus Storage
-      if (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof gsUploadImage === 'function') {
-        showStatus('☁️ Lade in Cloud …');
-        gsUploadImage(r.b64, 'scan-images', 'jpg').then(function(url) {
-          if (url) {
-            window._gsPlantPhotoUrl = url;
-            showStatus('✅ In Cloud gespeichert');
-            setTimeout(hideStatus, 2000);
-          } else {
-            showStatus('⚠️ Cloud-Upload fehlgeschlagen — wird lokal gespeichert');
-            setTimeout(hideStatus, 3000);
-          }
-        }).catch(function(){
-          showStatus('⚠️ Offline — wird beim nächsten Login hochgeladen');
-          setTimeout(hideStatus, 3000);
-        });
-      } else {
-        showStatus('💾 Lokal gespeichert — anmelden für Cloud-Sync');
-        setTimeout(hideStatus, 3000);
-      }
-    }).catch(function(){
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var d = e.target.result; var i = d.indexOf('base64,');
-        window._gsPlantPhotoB64 = i >= 0 ? d.slice(i + 7) : '';
-        var img = document.getElementById('mp-photo-img');
-        if (img) img.src = d;
-        var prev = document.getElementById('mp-photo-preview');
-        if (prev) prev.style.display = 'block';
-      };
-      reader.readAsDataURL(f);
-    });
-  }
+  var davor = _gsPflanzeFotoWahl;
+  var wahl = _gsPflanzeFotoWahl = window.gsCompressImage(f, { maxDim: 1280, quality: 0.85 }).then(function(r) {
+    if (!r.b64) throw new Error('leer');
+    if (_gsPflanzeFotoWahl === wahl) _gsPflanzeFotoVorschau('data:image/jpeg;base64,' + r.b64, true);
+    return r.b64;
+  }).catch(function(){   // nicht lesbar: Es gilt weiter, was vorher gewählt war, und das zeigt die Vorschau auch
+    gsToast('Dieses Foto liess sich nicht lesen. Bitte ein anderes (JPEG oder PNG) wählen.', 'warning');
+    return davor;
+  });
 }
+// Verwirft die neue Wahl. Das Formular zeigt dann das gespeicherte Bild der Pflanze, denn das bleibt beim Speichern stehen.
 function gsClearPlantPhoto() {
-  window._gsPlantPhotoB64 = null;
-  window._gsPlantPhotoUrl = null;
-  var prev = document.getElementById('mp-photo-preview'); if (prev) prev.style.display = 'none';
+  _gsPflanzeFotoWahl = null;
+  _gsPflanzeFotoVorschau(editingPlantId ? _gsFundFoto((myPlants.find(x => x.id === editingPlantId) || {}).photo, false) : '', false);
   var fc = document.getElementById('mp-photo-file-camera');  if (fc) fc.value = '';
   var fg = document.getElementById('mp-photo-file-gallery'); if (fg) fg.value = '';
-  var st = document.getElementById('mp-photo-status'); if (st) st.style.display = 'none';
+}
+// Das Foto kommt nach dem Text: Es wartet im Ausgangskorb, bis es oben ist, und übersteht so ein Funkloch und das Schliessen der App. Bis 29.12.2026 wartete das Speichern auf den Upload, und was
+// in dieser Zeit getippt, geöffnet oder abgeglichen wurde, ging verloren. `fotoAm` = welche Wahl gilt: Ein älteres Foto, das später ankommt, ersetzt das neuere nicht (_gsApplyPhotoUrl).
+async function _gsPflanzeFotoNachtragen(id, wahl){
+  var wer = _gsPerson(), finde = function(){ return _gsPersonAnders(wer) ? null : myPlants.find(x => x.id === id); }, p = finde();
+  var seit = Math.max(Date.now(), (Number(p && p.fotoAm) || 0) + 1);   // auch wenn die Uhr einmal vorging
+  var gilt = function(){ p = finde(); return !!p && !(Number(p.fotoAm) > seit); };   // nach jedem await neu suchen: Der Abgleich ersetzt die Liste
+  var b64 = await wahl;
+  if (!b64) return;
+  var ref = window.gsQueuePhoto ? await window.gsQueuePhoto('user-plant-photos', b64, { kind:'plant', ref: id, seit: seit }, wer) : null, bild = ref;
+  if (!bild && gilt()) try { bild = await window.gsUploadPhotoToBucket('user-plant-photos', b64); } catch(_) { bild = 'data:image/jpeg;base64,' + b64; }   // kein Ausgangskorb (IndexedDB fehlt oder ist voll): gleich hochladen, sonst bleibt das Bild an der Pflanze
+  if (!gilt()) return;
+  var vor = { photo: p.photo, photoUrl: p.photoUrl, fotoAm: p.fotoAm };
+  p.photo = bild; p.photoUrl = null; p.fotoAm = seit;
+  if (savePlantsToStorage() === false && !ref) {
+    Object.assign(p, vor);
+    gsToast(_gsSatz('Nicht gespeichert — der Speicher ist voll. Bitte alte Fotos oder Scans löschen und es noch einmal versuchen.'), 'error', 7000);
+  }
+  renderMyPlants();
+  if (ref) window.gsFlushPhotoQueue(ref);
 }
 
 async function savePlant(){
-  // v26.58: async für gsUploadPhotoToBucket (base64 → Storage-Bucket).
+  if (!document.getElementById('modal-addplant').classList.contains('open')) return;   // zweiter Tipp, während das Fenster zugeht: gespeichert ist schon
   // Nur für eingeloggte Nutzer
   // v30.46 FIX: Login-Hinweis SICHTBAR machen. Vorher öffnete gsRequire den Login-Dialog 800ms später UNTER dem
   // noch offenen Add-Modal → aus Nutzersicht „ich speichere und es passiert nichts". Jetzt erst das Add-Modal
@@ -47505,16 +47506,6 @@ async function savePlant(){
   const now = new Date().toISOString();
   var _gsEditVorher = null, _gsNeueId = null;   // v33.65: fuer die Ruecknahme, wenn der Speicher voll ist
   if(editingPlantId){
-    // v31.00 FIX: KEINE Objekt-Referenz ueber ein await hinweg halten.
-    // Vorher stand hier `const p = myPlants.find(...)`, danach ein `await` auf den
-    // Foto-Upload (Netz, kann Sekunden dauern). Genau in diesem Fenster kann
-    // gsSyncUserDataOnLogin `myPlants = pd.plants` ausfuehren und das ganze Array
-    // durch frische Objekte aus der Cloud ersetzen. `p` zeigte dann auf ein
-    // verwaistes Objekt: alle Aenderungen (Name, Spitzname, Emoji, Wasser, Sonne,
-    // Notizen, Foto) landeten im Nichts, savePlantsToStorage() serialisierte das
-    // NEUE Array — und der Nutzer bekam trotzdem einen Erfolgs-Toast.
-    // Jetzt: Felder erst einsammeln, dann uploaden, dann die Pflanze FRISCH
-    // per id auflösen und alles auf einmal anwenden.
     var _edits = {
       name:  name,
       nick:  document.getElementById('mp-nick').value.trim(),
@@ -47523,38 +47514,13 @@ async function savePlant(){
       sun:   +document.getElementById('mp-sun').value,
       notes: document.getElementById('mp-notes').value.trim()
     };
-    // v24.11/v26.58: Foto-Update — Cloud-URL hat Vorrang. Bei B64: Storage-Bucket-Upload,
-    // Fallback auf base64 nur wenn Upload-Fail (Privacy-/Quota-Safety).
-    if (window._gsPlantPhotoUrl) {
-      _edits.photoUrl = window._gsPlantPhotoUrl;
-      _edits.photo    = window._gsPlantPhotoUrl;
-    } else if (window._gsPlantPhotoB64) {
-      try {
-        var photoUrl = await window.gsUploadPhotoToBucket('user-plant-photos', window._gsPlantPhotoB64);
-        _edits.photo    = photoUrl;
-        _edits.photoUrl = photoUrl;
-      } catch (uploadErr) {
-        // v31.06: statt base64 in den 5-MB-Speicher zu legen, wandert das Bild in
-        // den Ausgangskorb (IndexedDB) und wird nachgetragen. Ein Foto belegt als
-        // base64 leicht 200 KB — ab ~13-20 Pflanzen ist die Grenze erreicht, und
-        // dann scheitert ALLES, nicht nur das naechste Foto.
-        var _qp = null;
-        try { _qp = await window.gsQueuePhoto('user-plant-photos', window._gsPlantPhotoB64, { kind:'plant', ref: editingPlantId }); } catch(_){}
-        if (_qp) { _edits.photo = _qp; _edits.photoUrl = null; }   // v31.07: sofort anzeigbarer Platzhalter
-        if (!_qp) {
-          // Ausgangskorb nicht verfuegbar -> altes Verhalten, damit das Bild nicht verloren geht.
-          _edits.photo = 'data:image/jpeg;base64,' + window._gsPlantPhotoB64;
-        }
-      }
-    }
-    // Erst JETZT — nach allen awaits — die Pflanze auflösen.
     const p = myPlants.find(x => x.id === editingPlantId);
     if (p) {
       _gsEditVorher = {}; Object.keys(_edits).forEach(function(k){ _gsEditVorher[k] = p[k]; });   // v33.65
       Object.keys(_edits).forEach(function(k){ p[k] = _edits[k]; });
       if (!Array.isArray(p.diary)) p.diary = [];
     } else {
-      // Die Pflanze ist waehrend des Uploads aus myPlants verschwunden (Cloud-Pull
+      // Die Pflanze ist aus myPlants verschwunden, waehrend das Formular offen war (Cloud-Pull
       // mit Loeschung von einem anderen Geraet). Ehrlich melden statt still schlucken.
       console.warn('[savePlant] Pflanze', editingPlantId, 'waehrend des Speicherns verschwunden — Aenderung nicht angewendet.');
       try {
@@ -47563,7 +47529,6 @@ async function savePlant(){
         }
       } catch(_){}
       try { closeModal('modal-addplant'); } catch(_){}
-      try { gsClearPlantPhoto(); } catch(_){}   // Foto-State nicht fuer den naechsten Add liegen lassen
       return;
     }
   } else {
@@ -47571,19 +47536,6 @@ async function savePlant(){
     // Vorher: lastDone:null → Fällig-Check interpretiert das als 1970 → sofort fällig.
     const water = +document.getElementById('mp-water').value;
     const waterInterval = water === 1 ? 14 : water === 2 ? 7 : 3;
-    // v26.58: Beim Anlegen — Foto direkt nach Bucket uploaden (URL statt base64)
-    var newPlantPhoto = window._gsPlantPhotoUrl || null;
-    if (!newPlantPhoto && window._gsPlantPhotoB64) {
-      try {
-        newPlantPhoto = await window.gsUploadPhotoToBucket('user-plant-photos', window._gsPlantPhotoB64);
-      } catch (_uErr) {
-        // v31.06: siehe oben — Ausgangskorb statt base64 im localStorage.
-        // Die id der neuen Pflanze steht erst unten fest, darum wird der
-        // Ausgangskorb nach dem Anlegen befuellt (_gsPendingNewPlantPhoto).
-        window._gsPendingNewPlantPhoto = window._gsPlantPhotoB64;
-        newPlantPhoto = null;
-      }
-    }
     const newPlant = {
       id: 'mp_' + Date.now(),
       name,
@@ -47592,9 +47544,8 @@ async function savePlant(){
       water: +document.getElementById('mp-water').value,
       sun:   +document.getElementById('mp-sun').value,
       notes: document.getElementById('mp-notes').value.trim(),
-      // v26.58: Profilbild — Storage-Bucket-URL (cross-device-sync, kein LS-Bloat)
-      photo: newPlantPhoto,
-      photoUrl: window._gsPlantPhotoUrl || (newPlantPhoto && newPlantPhoto.indexOf('data:') !== 0 ? newPlantPhoto : null),
+      photo: null,
+      photoUrl: null,
       // v23.91: Tagebuch — Verlaufseinträge
       diary: [],
       added: now,
@@ -47611,16 +47562,6 @@ async function savePlant(){
     };
     myPlants.push(newPlant);
     _gsNeueId = newPlant.id;   // v33.65
-    // v31.06: jetzt steht die id fest — haengengebliebenes Foto einreihen.
-    if (window._gsPendingNewPlantPhoto) {
-      var _pend = window._gsPendingNewPlantPhoto;
-      window._gsPendingNewPlantPhoto = null;
-      try {
-        var _qn = await window.gsQueuePhoto('user-plant-photos', _pend, { kind:'plant', ref: newPlant.id });
-        if (_qn) newPlant.photo = _qn;                            // v31.07: Platzhalter
-        else newPlant.photo = 'data:image/jpeg;base64,' + _pend;  // Notnagel
-      } catch(_){ newPlant.photo = 'data:image/jpeg;base64,' + _pend; }
-    }
   }
   var _wasEdit = !!editingPlantId;
   var _okPlant = savePlantsToStorage();
@@ -47640,8 +47581,7 @@ async function savePlant(){
     return;
   }
   closeModal('modal-addplant');
-  // v23.91: Photo-State zurücksetzen für nächsten Add
-  try { gsClearPlantPhoto(); } catch(_){}
+  if (_gsPflanzeFotoWahl) _gsPflanzeFotoNachtragen(editingPlantId || _gsNeueId, _gsPflanzeFotoWahl);
   renderMyPlants();
   scheduleAllNotifications();
   // v29.24 Bug-3: explizites Feedback inkl. Ziel-Hinweis (Pflanze landet in
@@ -55142,7 +55082,7 @@ async function gsDiarySubmitEntry() {
     // (Quota-/Row-Size-Risiko HL#10/#21). Bucket hat seit v29.40 owner-folder INSERT-Policy.
     // gsUploadPhotoToBucket macht atob OHNE Prefix-Strip → rohes base64 übergeben (wie Caller 24315).
     if (window._gsDiaryState.photoB64) {
-      var _dPhotoUrl = null;
+      var _dPhotoUrl = null, wer = _gsPerson();
       try {
         if (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof window.gsUploadPhotoToBucket === 'function') {
           var _draw = window._gsDiaryState.photoB64;
@@ -55150,6 +55090,7 @@ async function gsDiarySubmitEntry() {
           _dPhotoUrl = await window.gsUploadPhotoToBucket('garden-diary-photos', _draw);
         }
       } catch(e){ console.warn('[diary] photo upload failed, fallback base64', e && e.message); }
+      if (_gsPersonAnders(wer)) return;   // Kontowechsel während des Uploads: kein Eintrag beim nächsten Konto (CLAUDE.md §3.6)
       if (_dPhotoUrl) opts.photo_url = _dPhotoUrl;       // → garden_diary.photo_url (cross-device, kein Bloat)
       else opts.metadata.photo_b64 = window._gsDiaryState.photoB64; // Fallback offline/Gast: Foto nicht verlieren
     }
@@ -66848,7 +66789,7 @@ function _gsBackupEinspielen(data) {
   // kann jemand anderes gebaut haben.
   [['gardens', 'gs_gardens'], ['plantings', 'gs_plantings'], ['myPlants', 'ps_myplants'], ['deadPlants', 'gs_dead_plants']].forEach(function (pa) {
     if (!data[pa[0]]) return;
-    var e = _gsListeEinspielen(pa[1], Array.isArray(data[pa[0]]) ? data[pa[0]] : []);
+    var e = _gsListeEinspielen(pa[1], Array.isArray(data[pa[0]]) ? _gsStripSnapPhotoRefs(data[pa[0]]) : []);   // ein Platzhalter gsphoto://<n> gilt nur in SEINEM Korb
     if (!e.ok) nicht.push(pa[1]);
   });
   if (data.prefs) { userPrefs = data.prefs; applyAllPrefs(); }
@@ -68149,6 +68090,7 @@ async function gsAddMarker(lat, lng) {
   // v31.06: clientId schon HIER bilden — der Foto-Ausgangskorb braucht ein Ziel,
   // falls der Upload gleich fehlschlaegt. (Stand vorher weiter unten.)
   var clientId = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  var wer = _gsPerson();   // Wechselt das Konto während des Uploads, endet das Speichern still: Der Fundort gehört nicht dem nächsten (CLAUDE.md §3.6)
   if (photoB64 && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof window.gsUploadPhotoToBucket === 'function') {
     try {
       if (typeof gsToast === 'function') gsToast('📤 Foto wird hochgeladen…', 'info', 2500);
@@ -68156,6 +68098,7 @@ async function gsAddMarker(lat, lng) {
       console.log('[v26.84] gsAddMarker photo uploaded', photoUrl);
     } catch(e) {
       console.warn('[v26.84] gsAddMarker photo upload fail', e && e.message);
+      if (_gsPersonAnders(wer)) return;
       // v31.06: Foto NICHT mehr wegwerfen. Vorher hiess es hier „Fund wird ohne
       // Bild gespeichert" — und das Bild war endgueltig weg, auch wenn nur kurz
       // das Netz fehlte. Jetzt wandert es in den Ausgangskorb (IndexedDB) und
@@ -68182,6 +68125,7 @@ async function gsAddMarker(lat, lng) {
       }
     } catch(_){}
   }
+  if (_gsPersonAnders(wer)) return;
 
   var catMeta = GS_MARKER_CATS[cat];
   var icon = _gsCatIcon(cat, false);
@@ -71159,6 +71103,92 @@ function getOfflineAnswer(question) {
 // Offline-fallback for callAI (wraps original)
 const _callAI_original = (typeof callAI === 'function') ? callAI : null;
 
+/** «Kübel» und «Dübel» enthalten «übel»: Die erste Stufe las darum jede Frage zu einer Kübelpflanze als Vergiftung (Fernandos Ja vom 29.12.2026, nur diese zwei Wörter).
+    Hier wird aus dem Kübel ein «topf», aber nur, wenn jedes Wort im Text bekannt ist UND der Text nach der Pflanze fragt, sagt, was ihr fehlt, oder nur aus Stichwörtern besteht.
+    Alles andere bleibt laut wie bisher: ein unbekanntes Wort («Leo», «futtert», «kindisstkübelpflanze»), ein Zeichen (🤮), ein Stück Pflanze ohne Klage darüber («2 Blätter vom Oleander»), ein Mensch, Sorge ohne Grund an der Pflanze («Hilfe», «ist das schlimm?»).
+    Jedes Wort mehr macht Sätze leiser: nur eintragen, was nie sagt, was jemand ass oder wie es ihm geht. scan_check N1k. */
+var _gsNotfallKuebelCache = null;
+function _gsNotfallKuebelRegeln() {
+  if (_gsNotfallKuebelCache) return _gsNotfallKuebelCache;
+  var A = '(?<![a-zà-ÿ])', E = '(?![a-zà-ÿ])', W = function (s) { return '(?:' + s.trim().split(/\s+/).join('|') + ')'; }, R = function (s) { return new RegExp(s); };
+  var V = W('ist isch sind hat het haben kann cha können will wott geht gaht steht stoht macht braucht bruucht kommt weiss öffnet hält bleibt muss soll darf trägt verträgt reicht fehlt'), DER = '(?: (?:de[mnr]?|e[mn]|[mds]?eine[mnr]?|unsere[mnr]))?';
+  var EIG = W('gross grösser klein schwer leicht hoch breit lang kurz schön stabil robust immergrün pflegeleicht neu alt jung hell dunkel trocken nass feucht kalt warm grün gelb gäl gälb braun bruun welk weiss tief günstig leer sonnig schattig sauer'), noch = W('nur schon scho wieder noch jetzt bald immer heute hier bitte');
+  var ART = '(?:de[mnr]?|die|dieser|dr|d|s|[mds]?eine?[mnr]?|min|mis|mini|unser(?:e[mnr]?)?)', EIGEN = '(?: [a-zäöü]+e[mnrs]?)', PFLANZE = '[a-zà-ÿ]*pflanze', TEIL = '(?:bl[aä]e?tt|bl[uü]e?t|knosp|zweig|trieb|wurzel)', TOPF = '[a-zà-ÿ]*(?:topf|strauch|pflanze)';
+  var STUECK = '[a-zà-ÿ]{0,12}(?:bl[aäuü]e?[tm]|knosp|wurzel|zweig|trieb|ast|äste|erde|dünger|wasser|kompost|substrat|blähton|moos|beere|tomate|kräuter)[a-zäöü]{0,6}', PFLEGE = '(?:giess|goss|wässer|düng(?!er)|um(?:zu)?topf|(?:ü|ue)berwinter|schneid|rückschnitt)';
+  var TUT = W('will wott möchte kann kannst cha chan muss mues muess soll söll sött sollte darf suche brauche bruch mache mach machen stelle lasse kenne drehe schneide kaufe setze ernte bohre befestige bringe hole schütze topfe bekämpfe vermehre verhindere pflege rolle giesse giess wässere dünge umtopfe umtopf überwintere bepflanze hast hesch empfiehlst macht giesst düngt überwintert umtopft hält stellt braucht lässt');
+  // Eine Farbe zählt nur als Aussage über die Pflanze («gelbe Blätter», «Kübelpflanze ganz gelb»): nicht an der Blüte und nicht bei «vom Oleander ganz gelb»
+  var FARBE = '(?:gelb|gäl|gälb|braun|bruun|welk|trocken|schwarz)', FARBIG = '^(?!' + W('von vom aus us bei beim mit ab vor durch wegen') + ' |(?:nach|seit) (?!de[mr] |e[mn] ))(?:.* )?(?:' + FARBE + '(?:e[nrs]?|i) (?:[a-zäöü]+ )?bl[aä]e?tt|(?<!bl[uü][a-zäöü]* (?:[a-zäöü]+ ){0,2})' + FARBE + '(?![^ ]| (?:bl[uü]|von|vom|durch|nach|seit|wegen)))';
+  return (_gsNotfallKuebelCache = {
+    // «Kübeln» als Mehrzahl steht hinter «in», «den», «zwei alten» …; sonst ist es das Tun («wir kübeln») und bleibt unbekannt
+    mehrzahl: new RegExp('(?<=' + A + '(?:' + W('in aus mit auf unter von zwischen bei den meinen unseren zwei drei vier') + '(?: [a-zäöü]+en)? |blumen|pflanz|balkon|holz|beton|ton))k(?:ü|ue)beln' + E, 'g'),
+    // Ein Satz ohne Leerzeichen endet auch auf «…pflanze» («kindisstkübelpflanze»): Vor «kübelpflanze» zählt nur ein bekanntes Wort, sonst stehen höchstens 16 Buchstaben davor, so viele wie in «Frühjahrszwiebelpflanze»
+    ding: R('^(?:' + W('blumen pflanz pflanzen balkon terrassen garten holz beton ton terrakotta stein metall zink plastik kunststoff mörtel unter über zier') + '?topf|' + W('blumen balkon terrassen garten zier zimmer haus mittelmeer riesen') + '?topf(?:pflanzen?|strauch|sträuchern?)|topf' + W('grösse rand boden erde wand garten') + '|(?!gift|[a-zà-ÿ]*topf)[a-zà-ÿ]{0,16}(?:pflanzen?|strauch|sträuchern?)|(?:'
+      + W('schraube schraubenloch schraubenlöcher rankgitter rankhilfe klettergerüst spalier regal pflanzenregal halterung ampel blumenampel hängeampel haken bohrer bohrloch untersetzer substrat erde kübelerde blähton dünger flüssigdünger langzeitdünger kompost wasser regenwasser licht'
+      + ' baum bäume stamm ast äste zweig trieb blume kräuter gemüse blatt blätter blättern blaetter blattspitze blüte bluete knospe wurzel wurzelballen blattläuse läuse schildläuse wollläuse spinnmilben milben mehltau schädlinge ameise trauermücke raupe moos staunässe'
+      + ' oleander lorbeer olive olivenbaum zitrone zitronenbaum rose kletterrose hortensie geranie rosmarin palme feige feigenbaum bambus lavendel tomate heidelbeere himbeere brombeere erdbeere johannisbeere stachelbeere hibiskus bougainvillea fuchsie rhododendron kamelie buchs buchsbaum ahorn agapanthus dahlie engelstrompete') + '(?:e[ns]?|n|s)?)|'
+      + W('giessen giesse giesst giess gegossen wässern wässere bewässern bewässerung düngen dünge düngt gedüngt umtopfen umtopfe umtopf umtopfn umtopft umzutopfen umzutopfn umgetopft eintopfn eingetopft überwintern überwintere überwintert überwinterung ueberwintern winterhart winterharte winterharter winterharten'
+      + ' zurückschneiden zurückgeschnitten rückschnitt bepflanzen bepflanze bepflanzt einpflanzen eingepflanzt gepflanzt aussäen blühen blüht blühend blühende anschrauben') + ')$'),
+    ort: R('^' + W('balkon südbalkon nordbalkon terrasse garten gärten beet hochbeet sitzplatz haus haustür eingang keller garage fenster nordseite südseite wand aussenwand mauer decke fassade zaun pergola gitter rolle rollbrett loch löcher riss ton plastik kunststoff holz beton metall terrakotta stein kies ziegel backstein gips gipswand gipskarton gipskartonplatte'
+      + ' grösse höhe tiefe liter meter grad cm mm standort platz schatten halbschatten sonne wind regen frost winter sommer hochsommer spätsommer herbst frühling frühjahr winterquartier winterschutz frostschutz vlies sichtschutz woche ferien urlaub sorte') + '(?:e[ns]?|n|s)?$'),
+    wort: R('^(?:' + W('der die das den dem des dr de d s ein eine einen einem einer eines e en em kein keine keinen keinem keiner mein meine meinen meinem meiner mini mis min dein deine deinen unser unsere unseren dieser diese dieses diesen diesem jede jeder jedes jeden alle ihre'
+      + ' welche welcher welches welchen welchem weli wele weles was wie wo wann wänn warum wieso weshalb woran womit wofür wohin wieviel und oder aber auch sowie wenn weil ob dass damit als bevor denn dann obwohl trotzdem falls ich man er sie es i me wir du jemand'
+      + ' in im ins an am ans auf aufs aus bei beim für fürs gegen mit nach vor über unter um zu zum zur ohne bis ab seit durch zwischen pro je uf us bi oben unten neben vom von dazu'
+      + ' ist sind sein hat habe haben hast wird werden wurde kann kannst können könnt soll sollen sollte muss müssen darf dürfen will möchte hätte gibt gibts geht gehen steht stehen stelle stellen stellt gestellt hält halten lassen lasse lässt braucht brauchen brauche fehlt'
+      + ' mache machen macht reicht reichen genügt bekommt bekommen weiss kommt kommen bleiben bleibt trägt tragen kenne heisst isch sy het hät händ hani ha cha chan chani söll sött mues muess git gits goht gaht staht stoht mach bruch bruucht hesch'
+      + ' nicht nöd nid nur noch schon scho wieder sehr so mehr weniger viel viele vielen wenig genug zuwenig zuviel gut besser beste besten bald früh spät immer oft selten täglich wöchentlich jetzt heute lange zeit tag tage tagen etwa etwas ganz ganzen normal schlimm falsch richtig möglich'
+      + ' leider ja nein nichts gern gerne endlich direkt letzte einfach schneller kaputt empfindlich tun hilfe hilft helfen schadet stört stören öffnet geworden jahr verhindere verhindern anbringen tipp tipps idee ideen rat suche gesucht empfehlen frage fragen problem probleme liste name pflege pflegen halt bitte empfiehlst'
+      + ' umstellen umgestellt aufstellen rausstellen reinstellen reinholen rein raus einpacken eingepackt abdecken schützen drehen drehe wechseln ersetzen wiederverwenden retten faulen fault trocknen trocknet vertrocknet erfroren abbekommen ausgerissen schief fallen ziehen anbauen bauen selber draussen drinnen innen aussen'
+      + ' verloren gekauft abgebrochen gerissen geschenkt gesetzt zwei drei vier fünf sechs zehn volle voller vollsonnig frostfrei frosthart winterfest schneiden schneide geschnitten schnitt wachsen wachst wächst wachsend gewachsen passt passen passende eignet eignen geeignet geeignete vertragen verträgt'
+      + ' kaufen kaufe setzen setze einsetzen umsetzen versetzen säen gesät ernten ernte geerntet züchten bohren bohre befestigen befestige befestigt befestigung montieren aufhängen aufgehängt hängen verliert verlieren rollen treiben treibt austreiben laht hange inenäh ni hängt bringe bringen hole holen einräumen ausräumen schütze topfe topfen bekämpfe bekämpfen vermehre vermehren gute guter gutes roten blauen rosa lila violetten')
+      // Drei Ziffern («145», «144») und ein Gewicht bleiben unbekannt
+      + '|(?!jungs)' + EIG + '(?:e[mnrs]?|n|s|i)?|saure[nr]?|\\d\\d?(?:cm|mm|m|l|er)?)$'),
+    // «Er steht im Kübel» handelt von der Pflanze, «Er kann im Garten nicht mehr gehen» nicht: Mit einem solchen Subjekt («mein Kleiner hat …»), oder wenn nur ein Ort dasteht, zählt statt «wort» die kurze Liste
+    mensch: R('(?<![a-zà-ÿ0-9])(?:er|(?<!ich )sie|(?<!^ *(?:ist|isch|gibt) |pflanze geht )es|wir|(?:[mds]?ein|unser) junge|(?<!hat )jemand|(?:(?!lange )' + EIG + '(?:e[nrs]?|i)|alle|beide|[dmsk]?einer|jeder|der|die|das|diese[rs]?|[dms]?eine?|unsere?|ihre?)(?= ' + V + '))' + E + '|für ' + ART + ' ' + EIG + 'en?$|^' + V + ' (?:' + W('nicht nichts nur so ganz zu sehr seit jetzt an am immer wieder schon noch') + '|\\d+|' + EIG + ')' + E),
+    // «Ich» ist nur harmlos, wenn ein Verb der Pflege danebensteht («Wie oft muss ich giessen?») oder nach «ich habe» ein Artikel, eine Zahl, eine Mehrzahl: «Ich Oleander ganz kalt» und «Ich habe Oleander» nicht
+    ich: R('^(?!.* ' + TUT + '$)(?:.* )?(?<!' + A + '(?:' + TUT + '|habe|wie weiss) )(?:ich|i|me|du|man)' + E + '(?! (?:' + TUT + '|weiss (?:nicht|n[iö]d)|h(?:abe|a|an)(?= (?:(?:' + noch + '|lange) )*(?:' + ART + '|en?|zwei|drei|vier|fünf|\\d+|viele|keine?|(?:' + EIG + 'e )?topf|[a-zäöü]*(?:pflanzen|läuse))' + E + '|$))' + E + ')'),
+    kurz: R('^' + W('er sie es ich wir steht stehen stoht staht bleibt hat habe haben ist sind in im am an auf uf dem der den ein eine einen einem einer mein meinen meinem immer neu verliert keine gelbe gelben braune braunen welke welken trockene neue') + '$'),
+    frage: R('^(?:und |oder |aber )?(?:was|wie|wo|woran|warum|wieso|weshalb|wann|wänn|(?:ab )?wieviel|ab wann|kannst du|welche[rsnm]?|wel[ie]s?|(?:ist|sind|isch|kann|cha|soll|muss|darf|geht|reicht|schadet|stört|hilft|genügt|hält) (?:ich|i|man|me|es|das|dies)|(?:hat|weiss) jemand|reichen|genügen|habt ihr|gibt es|git s|ich weiss nicht (?:warum|wieso)|.* wie (?:gross|tief|hoch|oft)$)' + E),
+    // Beginnt mit dem Verb: «Kann die Kübelpflanze draussen bleiben?», «Schadet Frost der Kübelpflanze?»
+    verb: R('^(?:(?:ich (?:will|möchte|suche)|suche|(?:ist|sind|kann|können|soll|muss|darf|braucht|hält|reicht|verträgt|schadet|stört|passt)(?! (?:an|am|in|im|auf|bei|beim|mit) )) |.*(?: braucht| brauchen|problem mit|topf für|schraube für) )'),
+    gruss: R('^(?:(?:hallo|hoi|grüezi|guten?|liebe|danke|vielen|merci|bitte|kurze|hilfe)(?: (?:zusammen|zäme|mitenand|vielmal|tag|morgen|abend|grüsse|dank|im|voraus|frage|um|rat|hilfe|lina))*|(?:lg|gruss|liebe grüsse)(?: [a-zà-ÿ]+)?|(?:ich )?bin anfänger(?:in)?|oder(?: nicht)?|ja oder nein|wie heisst (?:er|sie|es)|normal|zu (?:dunkel|hell|nass|trocken|kalt|warm)|woran (?:liegt|kann) (?:das|es)(?: liegen)?)$'),
+    stich: R('^(?:' + W('meine meiner meinen meinem der die das ein eine einen einem den dem im in am auf uf für fürs als mit ohne vor viel wenig saure saurer gut winterfest frostfrei frosthart vollsonnig pflege problem probleme draussen drinnen innen aussen geeignet tipps ideen zum neben unter liste name gesucht von wechseln kaufen durch bringen roten blauen rosa lila violetten') + '|(?!jungs)' + EIG + '(?:e[mnrs]?|n|s|i)?)$'),
+    // Ein Bildzeichen oder eine fremde Schrift kann der ganze Hilferuf sein: «Kübelpflanze 🤮»
+    fremd: /[^\sa-z0-9ßà-ÿ.,!?:;()\/'"’‘‚“”„«»…–—°%&+*-]/,
+    // Ein Stück Pflanze, und woher: «2 Blätter», «etwas von der gelben Kübelpflanze», «Erde aus dem Pflanzenkübel», «er hat Kübelpflanze». Harmlos nur, wenn dabeisteht, was damit ist («werden gelb»)
+    teil: R('(?<!(?:(?:pflanzen?|strauch|sträucher) mit|schöne[nr]?) (?:[a-zäöü]+ )?)' + TEIL), stueck: R('(?:^| )(?:das|eine?[mr]?|viele|\\d+|zwei|drei|vier|fünf) (?:[a-zäöü]+ )?' + TEIL),
+    stoff: R('^(?:von|vom) |' + A + '(?:(?:' + STUECK + '|etwas|viel|wenig) (?:von|vom|aus|us) |' + STUECK + ' der' + EIGEN + '? ' + PFLANZE + '|(?:etwas|wenig|zuviel) (?:' + STUECK + '|' + PFLANZE + ')'
+      + '|(?:von|vom|aus|us|gegen|bei|nach|wegen|durch|seit)(?: so)?(?: ' + ART + EIGEN + '{0,2} ' + TOPF + 'n?|' + EIGEN + '{0,2} ' + TOPF + ')' + E + '|(?<!(?:en|ung|pflege) )(?:von|nach|wegen|durch) ' + PFLANZE + 'n' + E + ')'
+      + '|^(?:(?:hat|habe|het|hät) )?(?:beim|bim) [a-zäöü]+ (?:[a-zäöü]+ )?' + STUECK + '$|^(?:hat|habe|haben|het|hät|ist|isch|sind)(?: (?!(?:eine|für|mit|in|auf|zu) )[a-zäöü]+){0,3} ' + PFLANZE + 'n?(?: bekommen)?$|(?:er|sie|es) (?:ist|isch)(?: [a-zäöü]+){0,2} ' + STUECK),
+    nichts: R('(?:werden|wird|sind|ist) (?:[a-zäöü]+ ){0,4}' + FARBE + '(?![^ ])|(?:sind|ist) (?:[a-zäöü]+ )?zu (?:lang|gross|kurz|klein|tief)|' + FARBE + ' (?:werden|wird|sind|ist)|h[aä]ng|fallen|verlier|faul|trockn|roll|w[aä]chs|wiederverwend'),
+    // Der Mensch am Kübel, und was auch mit lauter bekannten Wörtern nach Gefahr klingt
+    stopp: R(A + '(?:ich topf|topf (?:ich|nur noch)|nur noch wasser|(?:am|an|zum|vom|beim|bim|überm?|vorm?|neben|mit)' + DER + ' [a-zà-ÿ]*(?:topf|strauch)|(?:(?:brauch|bruuch|will|wott|möcht|hol|häl|heb)[a-zäöü]*(?: (?:einen?|e[mn]?|zwei))?|(?:hab|hat|hät|muss|mues)[a-zäöü]*|wo (?:ist|isch))(?: (?:' + noch + '|de[nr]?|ein|[mds]einen|zweiten))* topf(?=(?: ' + noch + ')?(?: *[^a-zäöü ]| *$))'
+      + '|(?:seit|nach|vor|durch|wegen) (?:e[mn]|' + ART + ')(?! (?:[a-zäöü]+ )?(?:' + PFLEGE + '|' + W('blüte winter frost regen sommer haus fenster ferien urlaub') + '))|das (?:[a-zäöü]+ )?(?:von|vom|nach|durch|wegen)|ich [^.!?\\n]{0,40}(?:nichts? mehr|n[iö]d meh)|(?:kann|cha|chan) (?:(?:ich|i|er|sie|es|me) )?(?:nicht|n[iö]d) (?:[a-zäöü]+ )?(?:stehen|gehen|halten)'
+      + '|h[aä]ng[a-zäöü]* (?:[a-zäöü]+ ){0,2}(?:im|in) (?:[a-zäöü]+ )?topf|(?:er|sie|es) (?:hat|het|hät) (?:sie|es|ihn|eine?n?|de[nr]|die|das)(?! ?[a-zäöü])|(?:3[6-9]|4[0-2])(?:[.,]\\d)? *grad|vertr[aä]g[a-z]*(?![^.!?]{0,40}(?:sonn|schatten|frost|wind|regen|winter|grad))|weiss (?:ich|i|es|man) (?:nicht|n[iö]d)|(?:hat|bl[aäü][a-zäöü]*)(?: [a-zäöü]+){0,3} gegossen)' + E),
+    // Sorge. «Hilfe! Welche Kübelpflanze ist das?» kann ein Kind sein, das davon ass; «Hilfe, die Kübelpflanze verliert Blätter» nicht
+    ruf: R('!!|' + A + '(?:hilfe|helfen|hilft|rat' + E + '|schlimm|normal|zu ?viel|zu spät|schadet(?! [a-zäöü]+ (?:de[mnr]|[mds]?eine[mnr]) )|ein problem(?! mit)|hab[a-z]* (?:ich |wir |noch )+zeit|zeit (?:hab|bleib)|macht (?:[a-zäöü]+ ){1,4}(?:et)?was|was (?:ist |isch )?wenn|was jetzt *(?![a-zäöü ])|(?:reicht|genügt|soll ich|darf ich|kann ich) (?:(?:etwas|viel|wenig) (?!licht|sonne|platz|schatten)[a-zäöü]+|wasser) *(?![a-zäöü ])|(?:was|muss|mues|soll|söll|kann|cha) (?![^.!?]{0,40}mit (?:' + ART + ' )?(?:' + PFLANZE + '|topf))[^.!?]{0,40}(?:tun|mach|gehen|bring))'),
+    das: R('^(?!(?:ab wann )?geht das$)(?!.*(?:topf|pflanze|strauch))(?:.*(?<![^ ])(?:das|dies|es|s|jetzt|noch|nun|so)(?![^ ])|(?:ab )?wie ?(?:lange|viele?)$)'),
+    klage: R(FARBIG + '|h[aä]ng|verlier|fallen|faul|läus|milb|m[uü]cke|ameis|raupe|mehltau|befestig|trockn|kaputt|staunässe|erfror|frost abbekommen|zu (?:lang|gross|kurz|klein|tief)|(?<!(?:seit|nach) (?:de[mr]|e[mn]) )' + PFLEGE
+      + '|(?:blüh|w[aä]chs|treib)[a-zäöü]* (?:[a-zäöü]+ )?(?:nicht|nöd|nid)|(?:nicht|keine?|damit|wieder) (?:[a-zäöü]+ ){0,3}(?:blüh|w[aä]chs)|keine (?:[a-zäöü]+ )?blüten|pflanze geht e(?:s|in)|wurzeln? (?:[a-zäöü]+ ){0,5}w[aä]chs|schraube h[aeä]+[lb]t[a-zäöü]* .{0,40}(?:nicht|nöd|nid)'),
+    welche: R(A + '(?:was|welche[rsnm]?|wel[ie]s?)' + E + '[^.!?]{0,60}(?:ist|isch|sind) (?:das|dies)' + E)
+  });
+}
+function _gsNotfallKuebel(t) {
+  var da = /(?:k|ch|d)(?:ü|ue)bel/g; if (t.search(da) < 0) return t;
+  var r = _gsNotfallKuebelRegeln(), m = _gsMundart(t).replace(/ß/g, 'ss').replace(/[ \t\u00a0]+/g, ' ').replace(r.mehrzahl, 'topf').replace(da, function (w) { return w.charAt(0) === 'd' ? 'schraube' : 'topf'; });
+  if (r.fremd.test(t) || r.stopp.test(m)) return t;
+  var satz = 0, thema = false, klage = false, stich = !/^\s*(?:den |(?:de[mr]|das|ein|[mds]einem) [a-zäöü]+ [a-zà-ÿ]*pflanze)/.test(m), das = false, harmlos = m.split(/[.!?:;,()\n…–—]+| - | und /).every(function (x) {
+    var woerter = x.match(/[a-z0-9à-ÿ]+/g) || [], f = r.frage.test(x = woerter.join(' '));
+    if (!x) return true;
+    satz++; thema = thema || f; if (r.gruss.test(x)) return true;
+    var ding = woerter.some(function (w) { return r.ding.test(w); }), k = ding && r.klage.test(x), mensch = r.ich.test(x) || r.mensch.test(x);
+    klage = klage || k; thema = thema || (ding && r.verb.test(x)); das = das || (f && r.das.test(x));
+    if ((r.stoff.test(x) && !r.nichts.test(x)) || (!k && ((f ? r.stueck : r.teil).test(x) || (mensch && (woerter.length < 3 || (ding && !/topf(?![a-z])/.test(x))))))) return false;
+    return woerter.every(function (w) { var d = r.ding.test(w) || r.ort.test(w); stich = stich && (d || r.stich.test(w)); return d || r[mensch || !(f || ding) ? 'kurz' : 'wort'].test(w); });
+  });
+  // Mit einer Klage über die Pflanze sind auch «Hilfe!» und «Ist das schlimm?» harmlos, ausser jemand fragt dazu, welche Pflanze es ist. Ohne Klage braucht es eine Frage zur Pflanze oder nur Stichwörter
+  return harmlos && (klage ? !(r.ruf.test(m) && r.welche.test(m)) : !das && !r.ruf.test(m) && (thema || (satz < 2 && (stich || /\?\s*$/.test(m))))) ? t.replace(da, 'topf') : t;
+}
+
 // ERWEITERTE OFFLINE-KI mit Gartenwissen
 // v33.30: aus `getSmartAnswer` herausgeloest, damit LINA dieselbe Erkennung
 // benutzt statt einer zweiten. Der Offline-Chat hatte sie seit v32.98/99 —
@@ -71190,6 +71220,7 @@ function _gsNotfallStufe(t, nurErste, hochdeutsch) {
     var HILFE = /was (soll|kann|muss) ich tun|was tun|hilfe|dringend|au secours|à l'aide|que faire|aiuto|che fare|help|what (should|do) i do|urgent|ayuda|socorro|qu[eé] hago|qu[eé] hacer/;
     var KONTEXT = /giftig|beere|pilz|pflanze|blatt|blätter|blaetter|frucht|samen|knolle|wurzel|strauch|blüte|bluete|toxique|baie|champignon|plante|feuille|fruit|graine|velenos|tossic|bacca|fungo|pianta|foglia|poison|berry|berries|mushroom|plant|leaf|leaves|seed|venenos|t[oó]xic|baya|(?<![a-zà-ÿ])setas?(?![a-zà-ÿ])|hongo|champi[ñn]|hoja|fruto|semilla|ra[ií]z|bulbo|arbusto/;
     if (AKUT.test(t)) return 'dringend';
+    try { t = _gsNotfallKuebel(t); } catch (_) {}
     if (SYMPTOM.test(t) && KONTEXT.test(t)) return 'dringend';
     if (VERZEHR.test(t) && (BETROFFEN.test(t) || SYMPTOM.test(t) || HILFE.test(t))) return 'dringend';
     if (HILFE.test(t) && KONTEXT.test(t) && /\bisst\b|\bessen\b|\biss\b|verzehr|manger|mangia|\beat\b|\beats\b|eating|(?<![a-zà-ÿ])comer(?![a-zà-ÿ])|(?<![a-zà-ÿ])(?:se|lo|la|los|las|le|les|perr[oa]|gat[oa]|hij[oa]|ni[ñn][oa]|beb[eé]) come(?![a-zà-ÿ])|comiendo/.test(t)) return 'dringend';
@@ -71317,7 +71348,7 @@ function _gsNotfallNurFrage(text) {
     });
   };
   var t = String(text == null ? '' : text).toLowerCase(), h = _gsMundart(t);
-  return _gsNotfallStufe(t) !== 'dringend' && sicher(t) && (h === t || sicher(h));   // was die Erkennung meldet, sperrt die Wand nie
+  return _gsNotfallStufe(t) !== 'dringend' && !/(?:k|ch|d)(?:ü|ue)bel/.test(t) && sicher(t) && (h === t || sicher(h));   // was die Erkennung meldet, sperrt die Wand nie; einen Satz mit «Kübel» auch nicht (_gsNotfallKuebel)
 }
 /** Die KI sagt „Notfall" (_gsNotfallMarke): der Block — oder '', wenn diese Frage und die vier davor sicher nur Fragen sind. `verlauf`: das Gespräch bis und mit dieser Frage */
 function _gsNotfallVonKi(frage, verlauf) {
@@ -75539,7 +75570,7 @@ async function _gsBildOhneMeta(x, opts) {
 // `garden-diary-photos` keine SELECT-Policy (v29_29, v29_40 — live nicht nachgemessen). Mit stabilem
 // Schluessel UND ohne Upsert meldet ein zweiter Anlauf „gibt es schon“ — und genau das ist dann der Erfolg:
 // der erste Anlauf kam durch, nur seine Antwort nicht. NUR fuer Schluessel, die EIN Bild meinen (ein
-// Tagebuch-Eintrag); `plant:<id>` meint „das aktuelle Foto“ und braucht das Ueberschreiben.
+// Tagebuch-Eintrag, ein Pflanzenfoto mit der Zeit seiner Wahl).
 // `window._gsUploadGrund` sagt nach einem `null`, WARUM: 'netz' (kein Empfang, Zeitueberschreitung) ·
 // 'server' (abgelehnt) · 'bild' (nicht lesbar) · '' (nicht angemeldet, Person gewechselt). Der Foto-Flush
 // zaehlt nur 'server' und 'bild' als Versuch — ein Funkloch ist kein Grund, ein Foto aufzugeben.
@@ -92170,6 +92201,20 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.174', date: '30.12.2026',
+      headline: 'Meine Pflanzen: Nichts wird mehr überschrieben, und die Fotos sind wieder da',
+      summary: 'Wer eine Pflanze bearbeitet hatte und danach eine gescannte Art oder eine Art aus der Suche zu „Wohnung“ hinzufügte, überschrieb die bearbeitete Pflanze. Das ist behoben. Gespeichert wird jetzt sofort, das Foto lädt danach hoch und wartet, wenn kein Empfang da ist. Vorher wartete das Speichern auf das Foto, und in dieser Zeit konnte die falsche Pflanze überschrieben werden oder eine zweite entstehen. Ein Foto aus einem abgebrochenen Formular kommt nicht mehr auf die nächste Pflanze. In der Liste steht wieder das Foto der Pflanze, ohne Foto ihr Symbol. Das Profilbild wählst du im Abschnitt „Fotos“ einer Pflanze. Im Quiz des Tages steht die Erklärung nur noch einmal. Und wer Lina nach einer Kübelpflanze oder einem Dübel fragt, bekommt nicht mehr zuerst den Notruf 145. Im Zweifel zeigt sie ihn weiter.',
+      user_summary: 'Eine neue Art überschreibt keine alte mehr, und deine Pflanzenfotos sind wieder zu sehen.',
+      user_items: [
+        {emoji:'🛟', bold:'Nichts wird überschrieben:', text:' Eine gescannte Art konnte die Pflanze ersetzen, die du zuletzt bearbeitet hast. Das ist behoben.'},
+        {emoji:'📷', bold:'Speichern geht sofort:', text:' Das Foto lädt danach hoch. Ohne Empfang wartet es, bis wieder einer da ist.'},
+        {emoji:'🪴', bold:'Fotos in der Liste:', text:' Du siehst wieder das Foto deiner Pflanze. Hat sie keines, steht ihr Symbol da.'},
+        {emoji:'🖼️', bold:'Profilbild:', text:' Pflanze öffnen, „Fotos“, „Profilbild“. Beim Bearbeiten siehst du das bisherige Bild.'},
+        {emoji:'🧠', bold:'Quiz:', text:' Die Erklärung steht nur noch einmal da.'},
+        {emoji:'🏺', bold:'Kübelpflanzen:', text:' Fragst du Lina danach, kommt nicht mehr zuerst der Notruf 145. Im Zweifel zeigt sie ihn weiter.'},
+      ]
+  },
+  {
     v: 'v33.173', date: '29.12.2026',
       headline: 'Die App erkennt einen Vergiftungs-Notfall an deutlich mehr Sätzen',
       summary: 'Lina und der Chat ohne Internet zeigen bei einem Vergiftungs-Notfall sofort die Nummer von Tox Info Suisse (145). Bisher blieben manche Sätze ohne diese Nummer: Erbrechen in der Wir- oder Ich-Form („Wir erbrechen seit dem Bärlauchpesto“), andere Wörter für Essen und Fressen („Unser Hund futtert Oleander“, „weggeputzt“, „vernascht“) und Aufnahme ohne Essen („Engelstrompete geraucht“). Diese Sätze werden jetzt erkannt, auf Deutsch, in Mundart, auf Französisch, Italienisch, Englisch und Spanisch. Französische Sätze mit der Eibe („des baies d\'if“) blieben still, weil „if“ als englisches „falls“ gelesen wurde; das ist behoben. Die Antwort selbst und die Nummern sind unverändert. Umschreibungen wie „mir ist schwarz vor Augen“ erkennt die App noch nicht immer. Im Zweifel gilt: 145 anrufen.',
@@ -92388,19 +92433,6 @@ window.GS_RELEASES = [
         {emoji:'🍕', bold:'Pizza ist kein Pilz:', text:' Auf Mundart löste sie bisher einen Vergiftungs-Hinweis aus.'},
       ]
   },
-  {
-    v: 'v33.154', date: '24.12.2026',
-      headline: 'Nach einem Scan warnt Lina auch, wenn die Antwort die Pflanze beim Namen nennt',
-      summary: 'Sicherheit: Nach dem Scan einer giftigen Herbstzeitlose konnte die KI schreiben „Bärlauch kannst du jetzt ernten und essen“, und die App sagte nichts dazu. Bei „Das kannst du essen“ warnte sie. Jetzt zählt der Name genauso: Darüber steht, dass dein Scan mit Bärlauch verwechselt werden kann und dass die Herbstzeitlose giftig ist. Das gilt in Lina und im Chat zum Scan-Ergebnis. Verlass dich beim Sammeln trotzdem nie auf eine KI: Iss nur, was du sicher kennst, und lass Pilze kontrollieren.',
-      user_summary: 'Sagt die KI nach einem Scan „Bärlauch kannst du essen“, warnt die App jetzt vor der giftigen Verwechslung.',
-      user_items: [
-        {emoji:'⚠️', bold:'Der Name zählt wie „das“:', text:' „Bärlauch kannst du ernten und essen“ warnt nach dem Scan einer Herbstzeitlose.'},
-        {emoji:'🚫', bold:'Auch bei „Das ist keine …“:', text:' „Das ist keine Herbstzeitlose, den kannst du essen“ gilt nicht mehr als Nein.'},
-        {emoji:'🔎', bold:'Wenn die KI deinem Scan widerspricht:', text:' Zeigt der Scan eine Giftpflanze und die KI sagt „Das ist keine Herbstzeitlose, es ist Bärlauch“, steht die Warnung da.'},
-        {emoji:'🔁', bold:'In beide Richtungen:', text:' Bei einer giftigen Pflanze zählen auch die Arten, die sie als Verwechslung nennen, etwa der Giersch beim Schierling.'},
-        {emoji:'🌿', bold:'Sonst bleibt es ruhig:', text:' „Bärlauch ist essbar, die Herbstzeitlose ist giftig“ und Pflegetipps bekommen keine neue Zeile.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92611,7 +92643,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.173';
+var GS_VERSION = 'v33.174';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -96513,8 +96545,9 @@ function gsRegisterServiceWorker() {
       var scope = root || document;
       var imgs = scope.querySelectorAll('img[src^="' + GS_PHOTO_REF + '"]');
       for (var i = 0; i < imgs.length; i++) {
-        var el = imgs[i];
-        var url = await window.gsResolvePhotoRef(el.getAttribute('src'));
+        var el = imgs[i], ref = el.getAttribute('src');
+        var url = await window.gsResolvePhotoRef(ref);
+        if (el.getAttribute('src') !== ref) continue;   // inzwischen zeigt es ein anderes Bild (das Pflanzen-Formular benutzt sein <img> weiter)
         if (url) { el.src = url; }
         else {
           // Bild nicht mehr im Korb (hochgeladen und aufgeraeumt) und das Ziel
@@ -96579,9 +96612,10 @@ function gsRegisterServiceWorker() {
       if (target.kind === 'plant') {
         if (typeof myPlants === 'undefined' || !Array.isArray(myPlants)) return false;
         var pl = myPlants.find(function(x){ return x && String(x.id) === String(target.ref); });
+        // im Pflanzenfriedhof? Dort zaehlt das Foto weiter — „Wiederherstellen“ ist jederzeit zugesagt.
+        var plTot = pl ? null : _gsTotePflanze(target.ref);
+        if (Number((pl || plTot || {}).fotoAm) > (target.seit || 0)) return false;   // inzwischen gilt ein neueres Foto
         if (!pl) {
-          // im Pflanzenfriedhof? Dort zaehlt das Foto weiter — „Wiederherstellen“ ist jederzeit zugesagt.
-          var plTot = _gsTotePflanze(target.ref);
           if (!plTot) return false;
           var _tv = { a: plTot.photo, b: plTot.photoUrl };
           plTot.photo = url; plTot.photoUrl = url;
@@ -96616,12 +96650,14 @@ function gsRegisterServiceWorker() {
     return false;
   }
 
-  window.gsFlushPhotoQueue = async function(){
+  // nur: ein Platzhalter (gsphoto://<n>) — genau dieses Foto, gleich nach dem Speichern der Pflanze. Das laeuft auch neben einem laufenden
+  // Durchgang, und ein Nein des Servers zaehlt hier nicht gegen die acht Anlaeufe.
+  window.gsFlushPhotoQueue = async function(nur){
     if (!navigator.onLine) return 0;
     if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return 0;
     if (typeof gsUploadImage !== 'function') return 0;
-    if (window._gsPhotoFlushing) return 0;
-    window._gsPhotoFlushing = true;
+    if (window._gsPhotoFlushing && !nur) return 0;
+    window._gsPhotoFlushing = (window._gsPhotoFlushing || 0) + 1;
     var done = 0;
     try {
       var db = await _open();
@@ -96635,15 +96671,16 @@ function gsRegisterServiceWorker() {
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
         // v32.22: fremdes Foto nicht in den eigenen Bucket laden.
-        if (!_gsGehoertMir(it)) continue;
+        if (!_gsGehoertMir(it) || (nur && nur !== GS_PHOTO_REF + it.id)) continue;
         // Scheibe 2: Pflanzen- und Tagebuch-Fotos erst NACH dem ersten Abgleich nachtragen — vorher steht in
         // myPlants ein Stand, den der Abgleich gleich ersetzen kann; die Adresse ginge mit ihm verloren.
         var _art = it.target && it.target.kind;
-        if ((_art === 'diary' || _art === 'plant') && window._gsInitialSyncDone !== true) continue;
+        if ((_art === 'diary' || _art === 'plant') && window._gsInitialSyncDone !== true) { window._gsFotosNachAbgleich = true; continue; }
         var drop = false;
         try {
           try { window._gsUploadGrund = ''; } catch(_){}
-          var url = await gsUploadImage(it.b64, it.bucket, 'jpg', it.key, _art === 'diary' ? { ohneUpsert: true } : undefined);
+          // Pflanzen- und Tagebuch-Fotos ohne Ueberschreiben (ihre Buckets haben keine Leseregel); das Pflanzenfoto traegt darum einen Schluessel je FOTO.
+          var url = await gsUploadImage(it.b64, it.bucket, 'jpg', _art === 'plant' ? it.key + '|' + it.queued_at : it.key, (_art === 'diary' || _art === 'plant') ? { ohneUpsert: true } : undefined);
           // Die Person hat waehrend des Uploads gewechselt: weder zaehlen noch archivieren noch eintragen.
           if (!_gsGehoertMir(it)) continue;
           if (url) {
@@ -96657,7 +96694,7 @@ function gsRegisterServiceWorker() {
             // (ohne Versuch zu zaehlen; der stabile Schluessel macht den naechsten Upload zur selben Datei).
             drop = (applied !== 'voll');
             if (applied === true) done++;
-          } else if (window._gsUploadGrund !== 'server' && window._gsUploadGrund !== 'bild') {
+          } else if (nur || (window._gsUploadGrund !== 'server' && window._gsUploadGrund !== 'bild')) {
             // Kein Empfang, Zeitueberschreitung, Sitzung weg: kein VERSUCH. Nur eine Ablehnung des Servers
             // oder ein unlesbares Bild zaehlt gegen die acht Anlaeufe — ein Funkloch im Wald nicht.
           } else {
@@ -96697,7 +96734,7 @@ function gsRegisterServiceWorker() {
       }
       if (done) console.log('[gsFlushPhotoQueue] ' + done + ' Foto(s) nachgetragen.');
     } catch(e){ console.warn('[gsFlushPhotoQueue]', e); }
-    finally { window._gsPhotoFlushing = false; }
+    finally { window._gsPhotoFlushing--; }
     try { await window.gsDiaryFotosNachziehen(); } catch(_){}
     return done;
   };
@@ -101334,7 +101371,7 @@ var GS_ABMELDEN_ANZEIGEN = { 'compose-avatar': '🌱' };
 // Beitrag oben im Feed — submitInlinePost laedt es hoch), window._gsListingPhotoB64 (submitListing
 // legt es ins Inserat), window._gsPostImage (Vorschau im Beitrags-Fenster). diagImageData leert
 // sein Oeffner selbst; igPhotoData gehoert zu einer Seite ohne Einstieg (#ig-post-screen).
-var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage', '_gsTrackAbmelden'];
+var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage', '_gsPflanzenFormular', '_gsTrackAbmelden'];
 
 function _gsAbmeldenFenster(){
   // Das Karten-Popup ist weder Dialog noch fest: eigene Zeile (Ampel-Antwort, getippter Punkt).
@@ -102296,6 +102333,7 @@ async function gsSyncUserDataOnLogin(anlass){
       return;
     }
     window._gsInitialSyncDone = true;
+    if (window._gsFotosNachAbgleich) { window._gsFotosNachAbgleich = false; window.gsFlushPhotoQueue(); }
     console.log('[gsSync] complete cross-device sync done for', uid);
     // 24.11.2026: war das Profil beim Start nicht lesbar (Start ohne Empfang), wird es jetzt nachgelesen —
     // vorher blieb es die ganze Sitzung ungelesen, und Scans, Ansichten und Meilensteine zaehlten nicht.
@@ -116936,7 +116974,10 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
   font-size: var(--fs-3xl);
   flex-shrink: 0;
   border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
 }
+.plant-card-emoji img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .plant-card-info { flex: 1; min-width: 0; }
 .plant-card-name {
   font-size: var(--fs-lg);
@@ -117846,9 +117887,8 @@ if (typeof window.gsGoBack !== 'function') {
       <div>
         <label style="display:block;font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:6px;">📸 Profilbild der Pflanze</label>
         <div id="mp-photo-preview" style="display:none;position:relative;margin-bottom:8px;">
-          <img id="mp-photo-img" alt="Pflanzen-Foto Vorschau" style="width:100%;max-height:200px;object-fit:cover;border-radius:var(--r-md);border:1px solid var(--border);">
+          <img id="mp-photo-img" loading="eager" alt="Pflanzen-Foto Vorschau" style="width:100%;max-height:200px;object-fit:cover;border-radius:var(--r-md);border:1px solid var(--border);">
           <button type="button" onclick="gsClearPlantPhoto()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:var(--fs-lg);">✕</button>
-          <div id="mp-photo-status" style="position:absolute;bottom:6px;left:6px;right:6px;text-align:center;font-size:var(--fs-sm);color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:var(--r-sm);display:none;"></div>
         </div>
         <input type="file" id="mp-photo-file-camera" accept="image/*" capture="environment" onchange="gsHandlePlantPhoto(event)" style="display:none;">
         <input type="file" id="mp-photo-file-gallery" accept="image/*" onchange="gsHandlePlantPhoto(event)" style="display:none;">

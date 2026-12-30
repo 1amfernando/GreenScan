@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-29-c4ef0132",
+  "art": "abschluss",
+  "datum": "2026-12-29",
+  "zeit": "13:02:54",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.172",
+  "titel": "„Kübel“ und „Dübel“ lösen den Notruf nicht mehr aus",
+  "text": "Fernando hat am 29.12.2026 auf die Frage „Soll Lina bei «Kübel» und «Dübel» keinen Notruf mehr zeigen?“ geantwortet: „Fixe das bitte“. Gebaut ist es enger als „Kübel = Topf“: Das hätte 14'622 gesammelte Notfallsätze stumm gemacht, die nur wegen dieses Teilworts warnen. Der Rest der Wortklasse („übelriechend“ …) steht als eigene Frage auf dem Brett.",
+  "ergebnis": "erledigt",
+  "wohin": "_gsNotfallKuebel in index.html, scan_check N1i, docs/status/2026-12-29-ph.md",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-bab22739"
+    }
+  ]
+}

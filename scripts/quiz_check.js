@@ -819,7 +819,7 @@ const K = [
     name: 'Eine Quote · angemeldet zeigt „Mehr" die Zahl der Rangliste, ohne Serverzeile die des Geraets MIT dem Wort dazu; nach dem Senden zieht sie nach; Abmelden nimmt sie mit; „Quiz-Rangliste" erneuert sich',
     lauf: async () => __seite.evaluate(async () => {
       const A = window.__qc, f = [];
-      const uid = '00000000-0000-0000-0000-000000000001';
+      const uid = '00000000-0000-4000-8000-000000000001';
       const echt = window.sbFetch; const alt = localStorage.getItem('gs_dq_stats');
       let zeile = { rnk: 1, user_id: uid, display_name: 'Probe', total_correct: 6, total_attempts: 44, streak_max: 4 };
       window.sbFetch = async (p, o) => /quiz_leaderboard\?|leaderboard_top/.test(p) ? { data: [zeile], error: null } : /leaderboard_upsert/.test(p) ? { data: zeile, error: null } : { data: [], error: null };
@@ -867,6 +867,30 @@ const K = [
       const b = await spiel({ data: [{ is_correct: true }], error: null });
       if (b !== null) return { ok: false, warum: 'bestaetigt zeigt beim Wiederoeffnen etwas: ' + b };
       return { ok: true, info: 'Widerspruch da · nicht angekommen da · bestaetigt still' };
+    }),
+  },
+  {
+    // Fernando, 29.12.2026 (Bildschirmfoto): nach der Antwort stand derselbe Text zweimal untereinander, im Ergebnis und in der
+    // Box „Erklärung", daneben ein Knopf ohne Funktion („Erklärung angezeigt"). Gelesen wird, was auf dem Bildschirm steht.
+    name: 'Nach der Antwort · die Erklaerung steht genau einmal, richtig wie falsch, und kein Knopf ist tot; ohne Erklaerung bleibt „KI erklärt"',
+    lauf: async () => __seite.evaluate(async () => {
+      const A = window.__qc, f = [], ERKL = 'Weil die Probe es so will.';
+      const spiel = async (richtig, erkl) => {
+        await A.reset(); A.antwort = { data: [{ is_correct: richtig }], error: null };
+        A.oeffnen({ id: 'aaaaaaaa-0000-4000-8000-000000000002', question: 'Format B', category: 'x', xp_reward: 10, options: Object.assign({ answers: ['B0', 'B1', 'B2', 'B3'], correct: 1 }, erkl ? { explanation: ERKL } : {}) });
+        document.querySelectorAll('.dq-opt')[A.knoepfe().find(k => (k.correct === '1') === richtig).pos].click();
+        await new Promise(r => setTimeout(r, 1400));
+        const kn = Array.from(document.querySelectorAll('#dq-post-actions button')).filter(b => b.getClientRects().length);
+        return { n: document.getElementById('modal-daily-quiz').innerText.split(ERKL).length - 1, urteil: document.getElementById('dq-result').innerText, tot: kn.filter(b => b.disabled).map(b => b.textContent), ki: kn.some(b => /KI erklärt/.test(b.textContent)) };
+      };
+      for (const richtig of [true, false]) {
+        const w = richtig ? 'richtig' : 'falsch', m = await spiel(richtig, true), o = await spiel(richtig, false);
+        if (m.n !== 1) f.push(w + ': die Erklaerung steht ' + m.n + '×');
+        if (m.tot.length || m.ki) f.push(w + ': Knopf „' + (m.tot[0] || 'KI erklärt') + '" neben der Erklaerung');
+        if (!(richtig ? /Richtig!/ : /Falsch[\s\S]*Richtig: B1/).test(m.urteil)) f.push(w + ': im Ergebnis steht „' + m.urteil + '"');
+        if (o.n || !o.ki || o.tot.length) f.push(w + ' ohne Erklaerung: ' + JSON.stringify(o));
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'richtig 1× · falsch 1× · ohne Erklaerung der Knopf' };
     }),
   },
   {
@@ -918,7 +942,9 @@ let __seite = null;
     window.sbIsLoggedIn = () => true;
     window.gsStore = window.gsStore || {};
     const echtGet = gsStore.get;
-    gsStore.get = (k, d) => (k === 'gs_sb_uid' ? '00000000-0000-0000-0000-000000000001' : (echtGet ? echtGet.call(gsStore, k, d) : d));
+    // Dieselbe Kennung wie in _seed.js: Mit einer anderen hielt der Zwei-Minuten-Takt der App das fuer einen Kontowechsel (gemessen bei 125 s), raeumte
+    // „heute gespielt" weg und schloss das Fenster. Welcher Fall dann gerade lief, war rot.
+    gsStore.get = (k, d) => (k === 'gs_sb_uid' ? '00000000-0000-4000-8000-000000000001' : (echtGet ? echtGet.call(gsStore, k, d) : d));
     const A = window.__qc = { rufe: [], antwort: { data: [], error: null } };
     window.sbFetch = async (path, opts) => {
       A.rufe.push({ path, opts: opts || {} });
