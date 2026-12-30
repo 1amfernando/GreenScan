@@ -72191,7 +72191,9 @@ function _gsArtDerFrage(frage) {
     var ang = function (s) { return _gsArtAnzeige(s) || s; }, st = function (s) { var g = ang(s); return _gsToxOffen(g) ? (g.toxic ? 3 : -1) : (g.tox | 0); };
     var k = _gsLinaArtKarten(frage).karten, ganz = k.length ? k[0].sp : null, n = ganz ? ' ' + _gsLinaNorm(ganz.name) + ' ' : '';
     if (ganz && st(ganz) >= 0 && ang(ganz).edible) return { sp: ganz, mehrere: k.length > 1 };
-    var alle = _gsArtenTreffer(frage).arten.map(function (x) { return DB.find(function (s) { return s && s.name === x.name && String(s.lat || '') === String(x.lat || ''); }); })
+    // Nennt die Frage eine gepflegte Art ganz, zählt eine aus der Auffüllung nur mit ihrem eigenen Namen: „Minze“ ist nicht die Polei-Minze
+    var alle = _gsArtenTreffer(frage).arten.map(function (x) { var d = DB.find(function (s) { return s && s.name === x.name && String(s.lat || '') === String(x.lat || ''); });
+        return d && d._mehr && ganz && !ganz._mehr && (x.zug || x.nurTeilname) ? null : d; })
       .filter(function (s) { return s && (' ' + _gsLinaNorm(s.name) + ' ').indexOf(n) >= 0 && !(ganz && s.name.toLowerCase().indexOf(ganz.name.toLowerCase() + '-') >= 0); })   // der „Safran-Schirmpilz“ ist kein Safran
       .sort(function (a, b) { return (st(b) - st(a)) || (!!ang(a).edible - !!ang(b).edible); });
     if (ganz && !(alle.length && st(alle[0]) > st(ganz))) return { sp: ganz, mehrere: k.length > 1 };
