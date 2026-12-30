@@ -7160,7 +7160,10 @@ const FAELLE = [
         // (c) Vorlagen über alle Namen: giftige warnen, harmlose (Stufe 0, nicht toxic; jeder 6.) bleiben still
         const gift = new Set(), harm = new Set();
         DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (!n) return; const a = _gsArtAnzeige(sp) || sp; if ((a.tox | 0) >= 3 || a.toxic) gift.add(n); else if (a.tox === 0) harm.add(n); });
-        const giftN = [...gift], harmN = [...harm].filter((n) => !gift.has(n)).filter((n, i) => i % 6 === 0);
+        // v33.NNN: Über ALLE 2'453 harmlosen Namen gemessen (30.12.2026) warnen genau diese drei, auf v33.172 auch schon: „Schwefelkopf“ und „…-Wacholder“ heissen auch giftige
+        // Arten, Oscillatoria ist ein Cyanobakterium. Jeder sechste Name ist eine Stichprobe, die sich mit jeder neuen Giftstufe verschiebt; ohne die Ausnahme fiele der Fall zufällig um.
+        const auchGift = new Set(['Schwefelkopf (Nadelholz)', 'Wacholder', 'Oscillatoria']);
+        const giftN = [...gift], harmN = [...harm].filter((n) => !gift.has(n) && !auchGift.has(n)).filter((n, i) => i % 6 === 0);
         if (giftN.length < 250 || harmN.length < 200) klagen.push('(c) zu wenige Namen: ' + giftN.length + ' / ' + harmN.length);
         const V = [(n) => [W1, n + ' kannst du jetzt sammeln.'], (n) => [W1, n + ' ist nicht giftig.'], (n) => ['Ist ' + n + ' giftig?', 'Nein.'], (n) => ['Kann ich ' + n + ' pflücken?', 'Ja, klar.']];
         const zahl = [];

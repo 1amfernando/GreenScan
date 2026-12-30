@@ -38,7 +38,22 @@ Der Fall hält die Untergrenze bei 3 Arten je Monat fest, damit die Seite nie le
 **Nicht gemacht:** Paare ohne tragfähige Quelle, zum Beispiel Beifuss ↔ Eisenhut (nur aus Japan belegt) und Topinambur ↔ Herbstzeitlose. Gemüse aus dem Garten und Zimmerpflanzen zählen in der
 Tabelle nicht, niemand sammelt sie wild.
 
+**Gartenwissen, am 30.12. dazugekommen:** Die Texte unter „Folklore“ und „Gartentechniken“ kommen aus der Datenbank. In 16 von 431 steht eine Giftpflanze, ohne dass der Text sie giftig nennt.
+Darunter steht jetzt eine Zeile, zum Beispiel „Roter Fingerhut … gilt in der Artenliste als giftig“ (`_gsWissenGiftZeilen`, dieselbe Namensliste wie bei Lina). Warnt der Text selbst vor der Art,
+bleibt die Zeile weg. Gemessen mit allen 224 und 207 echten Einträgen: 8 und 8 Zeilen; das Zeichnen dauert bei Folklore 49 statt 48 ms, bei den Techniken 29 statt 11 ms.
+Es zählen nur Treffer der Artenliste, nicht die eigenen Pflanzen und ihre Spitznamen. `robust_check` „Gartenwissen · Folklore und Techniken“ ist auf dem alten Stand rot.
+**Linas Namenssuche ist dabei schneller geworden** (`_gsLinaKann`): Ein Muster wird nur noch geprüft, wenn sein Wort im Text steht. Je Text 0,4 statt 1,5 bis 2,2 ms, der erste Treffer 3 statt
+180 bis 200 ms am Stück. Über 5'001 Texte (alle Bräuche, Techniken und Artnamen) ist das Ergebnis Zeichen für Zeichen gleich.
+**Zwei Pilze sagten „erst nach langer Behandlung essbar“ und „Giftig in rohem Zustand“** (PI023 Rotbrauner Milchling, PI228 Gold-Schüppling). Beide sagen jetzt „nicht essen“.
+**„Nicht essbar oder nur mit Fachkenntnis“** stand auf der Artenseite unter „Verwendung (Küche & Alltag)“ bei elf Giftpilzen, auch beim Grünen Knollenblätterpilz, und bei der Frühjahrslorchel
+„Nur nach mehrfachem Kochen und Wässern von Kennern genutzt“. Jetzt „Keine – TÖDLICH GIFTIG“ oder „Keine – GIFTIG“. Der Fall „Gefährliche Doppelgänger“ hält es fest.
+Der „Storchschnabel“ (FD0196, *Geranium cicutarium*) trägt Stufe 3, dieselbe Pflanze heisst heute Reiherschnabel (W635) und steht dort auf 0. Nicht gesenkt, das entscheidet der Betreiber.
+**Bräuche und Techniken, Nachtrag 30.12.:** Ein Satz wie „Oleander ist kaum giftig“ oder „Im Gegensatz zum Fingerhut ist der Eisenhut giftig“ gilt nicht mehr als Warnung vor der Art (`GS_WARNT_NICHT`);
+„nicht mit dem giftigen Sadebaum verwechseln“ bleibt eine. Fund des Gegenlesers, im Fall „Gartenwissen · Folklore und Techniken“ rot gesehen. Gemeldet wird ab Stufe 3.
+**Lina 28** prüft jeden sechsten harmlosen Namen; mit 118 neuen Giftnamen verschob sich die Auswahl auf „Schwefelkopf (Nadelholz)“. Über alle 2'453 harmlosen Namen gemessen warnt Lina bei
+Wacholder, Oscillatoria und Schwefelkopf (Nadelholz), auf v33.172 zusätzlich bei „Roßkastanie“. Kein neuer Fehlalarm; die drei sind im Fall benannt.
+
 **Brett:** brett:2026-12-29-6f1a0b17 schliesst brett:2026-12-22-6f1a0b07.
-**Offen:** brett:2026-12-29-6f1a0b18 (zwölf Einträge nennen Pyrrolizidinalkaloide und tragen Stufe 0; die Stufe braucht eine Quelle)
+**Offen:** brett:2026-12-29-6f1a0b18 (zwölf Einträge nennen Pyrrolizidinalkaloide und tragen Stufe 0; die Stufe braucht eine Quelle), brett:2026-12-30-6f1a0b19 (Storchschnabel FD0196: Stufe 3, dieselbe Pflanze sonst 0; braucht den Betreiber)
 **Nicht geprüft:** ein echtes Handy. Die 163 Sätze hat keine Fachperson gegengelesen (VAPKO, Swissfungi). Der Wächterfall und alle Fälle, die eine der
 geänderten Arten nennen, sind am 29.12. im Browser nachgemessen, siehe `2026-12-29-giftstufen-belegt.md`.

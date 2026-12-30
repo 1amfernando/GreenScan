@@ -1827,6 +1827,8 @@ const FAELLE = [
         // ein Merkmal ist keine Freigabe: „innen weiss = essbar“ stand bei den Bovisten, und auch der junge Kartoffelbovist ist innen weiss
         const frei = DB.filter(x => /=\s*(?:ess|geniess)bar/i.test([x.desc, x.uses, x.warning, x.lookalike].join(' '))); if (frei.length) aus.f.push(frei.length + '× ein Merkmal gilt als Freigabe (' + nenne(frei) + ')');
         const nebel = DB.filter(x => /^(clitocybe|lepista) nebularis/.test(_gsBinom(x.lat)) && (x.edible || !x.toxic)); if (nebel.length) aus.f.push('Nebelkappe gilt als essbar (' + nenne(nebel) + ')');
+        // „Nicht essbar oder nur mit Fachkenntnis“ stand beim Knollenblätterpilz unter „Verwendung (Küche & Alltag)“, „nach langer Behandlung essbar“ bei einem giftigen Milchling
+        const tipp = DB.filter(x => !x.edible && (x.toxic || x.tox > 1) && /fachkenntnis|kennern|nach (?:mehrfachem|langer) /i.test(x.uses || '') || (!x.edible && x.toxic && /nach langer behandlung|in rohem zustand/i.test(x.warning || ''))); if (tipp.length) aus.f.push(tipp.length + '× Giftiges klingt mit Übung essbar (' + nenne(tipp) + ')');
         // Gegenrichtung: „Jetzt sammeln“ hat in jedem Monat noch etwas vorzuschlagen
         aus.monate = Array.from({ length: 12 }, (_, m) => DB.filter(x => _gsInSaison(x, m) && gsIstEssbar(x) && !_gsArtGeschuetzt(x)).filter(x => { const a = _gsFundArt({ name: x.name }); return a && a.binom && a.kandidat && _gsSaisonMarke(_gsSaisonEintrag(a, m), false).k === 'sammelbar'; }).length);
         return aus;
@@ -2604,6 +2606,39 @@ const FAELLE = [
       if (r.n < 1000) return { ok: false, warum: 'die Artenliste ist nicht da (' + r.n + ') — der Fall misst nichts' };
       if (!/roh giftig/i.test(r.morchel)) return { ok: false, warum: 'Speise-Morchel ohne Warnung: „' + r.morchel + '“' };
       return r.steinpilz ? { ok: false, warum: 'Steinpilz mit Warnung: „' + r.steinpilz + '“' } : { ok: true, info: r.morchel.slice(0, 70) };
+    },
+  },
+  {
+    // v33.NNN: Rezepte, Heilmittel, Fakten und Quiz aus der Datenbank haben ihren Wächter seit v33.137. Bräuche und Garten-Techniken standen ohne da:
+    // „Fingerhut im Bauerngarten“ ohne ein Wort zur Giftigkeit (8 von 224 Bräuchen, 8 von 207 Techniken, gemessen am 29.12.2026).
+    name: 'Gartenwissen · Folklore und Techniken: nennt ein Text eine Giftpflanze, steht das darunter, und nur dann (v33.NNN)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        for (let i = 0; i < 60 && !(typeof DB !== 'undefined' && DB.length > 1000); i++) await new Promise((x) => setTimeout(x, 100));
+        const echt = window.sbFetch, alt = document.getElementById('wissen-content'), d = document.createElement('div'); if (alt) alt.id = 'wissen-content-alt'; d.id = 'wissen-content'; document.body.appendChild(d);
+        const leer = Array.from({ length: 60 }, (_, i) => ({ id: 'l' + i, title: 'Brauch ' + i, body: 'Am Abend wird im Dorf gesungen.' }));
+        const zeilen = { folk_lore: [{ id: 'a', title: 'Fingerhut im Bauerngarten', body: 'Der Fingerhut stand früher in jedem Garten.' }, { id: 'b', title: 'Rosmarin', body: 'Rosmarin gehörte zur Hochzeit.' },
+          { id: 'c', title: 'Maiglöckchen am 1. Mai', body: 'Man schenkte Maiglöckchen. ⚠️ Maiglöckchen sind in allen Teilen giftig.' }].concat(leer, [{ id: 'z', title: 'Ganz unten', body: 'Oleander, Fingerhut, Efeu und Maiglöckchen im Kübel.' }]),
+          garden_techniques: [{ id: 't', title: 'Oleander überwintern', short_desc: 'Kühl und hell', body: 'Im Oktober einräumen.', steps: ['Rückschnitt'] }, { id: 'u', title: 'Mulchen', body: 'Mit Stroh.', tools: ['Gabel'] },
+            { id: 'v', title: 'Oleander schneiden', body: 'Im März.', warning: 'Oleander ist sehr giftig, Handschuhe tragen.' },
+            { id: 'w', title: 'Falter anlocken', body: 'Am Sitzplatz.', benefits: ['Oleander lockt Falter an'] }, { id: 'x', title: 'Neben Lavendel', body: 'Im Topf.', warning: 'Oleander nur mit Handschuhen schneiden. Lavendel daneben ist ungiftig.' },
+            { id: 'y', title: 'Abendstimmung', body: 'Die Sonnenbank steht am Teich.' },
+            // ein Satz, der verneint oder vergleicht, ist keine Warnung vor der Art; eine Verwechslungswarnung ist eine
+            { id: 'k', title: 'Oleander im Tee', body: 'Ein alter Brauch.', warning: 'Oleander ist kaum giftig.' }, { id: 'g', title: 'Am Zaun', body: 'Fingerhut am Zaun. ⚠️ Im Gegensatz zum Fingerhut ist der Eisenhut sehr giftig.' },
+            { id: 's', title: 'Wacholder erkennen', body: 'Der Sadebaum steht im Park. ⚠️ Wacholder nicht mit dem sehr giftigen Sadebaum verwechseln.' }] };
+        const garten = typeof myPlants !== 'undefined' ? myPlants : null; if (garten) garten.push({ id: 'pruef-gift', name: 'Oleander', latin: 'Nerium oleander', nickname: 'Sonnenbank' });   // eigene Pflanze: ihr Spitzname ist kein Wort des Textes
+        window.sbFetch = async (u) => ({ data: zeilen[(String(u).match(/v1\/(\w+)\?/) || [])[1]] || [] });
+        const lies = async (bereich) => { await gsRenderKnowledge(bereich); await new Promise((x) => setTimeout(x, 700));
+          return Array.from(d.children).filter((e) => e.querySelector('strong')).map((e) => [e.querySelector('strong').textContent, ((e.querySelector('[data-wissen-gift]') || {}).textContent || '')]); };
+        try { return { folk: await lies('folklore'), tech: await lies('techniken') }; } finally { window.sbFetch = echt; d.remove(); if (alt) alt.id = 'wissen-content'; if (garten) garten.splice(garten.findIndex((p) => p && p.id === 'pruef-gift'), 1); }
+      });
+      if (r.folk.length !== 64 || r.tech.length !== 9) return { ok: false, warum: r.folk.length + ' und ' + r.tech.length + ' Karten statt 64 und 9 — der Fall misst nichts' };
+      const f = [], z = (l, t) => (l.find((x) => x[0] === t) || ['', '??'])[1];
+      if (!/Fingerhut.* als giftig/.test(z(r.folk, 'Fingerhut im Bauerngarten'))) f.push('Fingerhut ohne Warnung');
+      ['Oleander überwintern', 'Falter anlocken', 'Neben Lavendel', 'Oleander im Tee', 'Am Zaun'].forEach((n) => { if (!/als giftig/.test(z(r.tech, n))) f.push(n + ' ohne Warnung'); });
+      if (!/als giftig/.test(z(r.folk, 'Ganz unten')) || !/\+\d+ /.test(z(r.folk, 'Ganz unten'))) f.push('die letzte Karte: „' + z(r.folk, 'Ganz unten') + '“');
+      [[r.folk, 'Rosmarin'], [r.folk, 'Maiglöckchen am 1. Mai'], [r.folk, 'Brauch 7'], [r.tech, 'Mulchen'], [r.tech, 'Oleander schneiden'], [r.tech, 'Abendstimmung'], [r.tech, 'Wacholder erkennen']].forEach((x) => { if (z(x[0], x[1])) f.push(x[1] + ' mit Zeile: „' + z(x[0], x[1]) + '“'); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: z(r.folk, 'Ganz unten').slice(0, 110) };
     },
   },
   {

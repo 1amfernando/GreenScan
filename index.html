@@ -65275,6 +65275,8 @@ window.gsRenderKnowledge = async function(section) {
   try {
     if (typeof sbFetch !== 'function') throw new Error('Keine Verbindung zum Server');
     var url = '/rest/v1/' + cfg.table + '?' + cfg.filter + '&select=*&order=' + cfg.titleField + '.asc&limit=500';
+    // v33.NNN: die Namensliste für _gsWissenGiftZeilen (einmal je Sitzung, rund 80 ms) entsteht, während die Zeilen laden, nicht erst beim Zeichnen
+    if (section === 'folklore' || section === 'techniken') setTimeout(function () { try { _gsLinaGiftArten(); } catch (_) {} }, 0);
     var r = await sbFetch(url, {method:'GET'});
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     if (!Array.isArray(rows)) rows = [];
@@ -65344,8 +65346,8 @@ window.gsRenderKnowledge = async function(section) {
         '</div>';
       }).join('');
     } else if (section === 'folklore') {
-      itemsHtml = filtered.map(function(r){
-        return '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow-sm);">' +
+      itemsHtml = filtered.map(function(r, i){
+        return '<div data-wissen="' + i + '" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow-sm);">' +
           '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">' + (r.emoji?'<span style="font-size:var(--fs-2xl);">'+ed(r.emoji)+'</span>':'') + '<strong style="font-size:var(--fs-lg);">' + ed(r.title) + '</strong>' + '</div>' +
           (r.region||r.era?'<div style="font-size:var(--fs-sm);color:var(--muted);font-style:italic;margin-bottom:6px;">' + [r.region,r.era].filter(Boolean).map(ed).join(' · ') + '</div>':'') +
           (r.body?'<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.55;">' + ed(r.body) + '</div>':'') +
@@ -65356,13 +65358,13 @@ window.gsRenderKnowledge = async function(section) {
       // in deutscher UI, und die Werkzeug-Angaben (141 von 161 Datensaetzen!) wurden
       // gar nicht angezeigt — vorhandenes Wissen lag brach. Jetzt: uebersetzte
       // Badges, farbige Kategorie, Werkzeug- und Saison-Zeile.
-      itemsHtml = filtered.map(function(r){
+      itemsHtml = filtered.map(function(r, i){
         var steps = Array.isArray(r.steps) ? r.steps : [];
         var benefits = Array.isArray(r.benefits) ? r.benefits : [];
         var tools = Array.isArray(r.tools) ? r.tools : [];
         var diff = _gsKbDiffLabel(r.difficulty);
         var catL = _gsKbCatLabel(r.category);
-        return '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow-sm);">' +
+        return '<div data-wissen="' + i + '" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow-sm);">' +
           '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">' +
             (r.emoji?'<span style="font-size:var(--fs-2xl);">'+ed(r.emoji)+'</span>':'') +
             '<strong style="font-size:var(--fs-lg);color:var(--text);">' + ed(r.title) + '</strong>' +
@@ -65396,6 +65398,7 @@ window.gsRenderKnowledge = async function(section) {
     }
     if (!filtered.length) itemsHtml = '<div style="padding:18px;background:var(--card);border-radius:var(--r-md);text-align:center;color:var(--muted);font-size:var(--fs-md);">Keine Treffer mit aktuellen Filtern.</div>';
     el.innerHTML = introHtml + filterHtml + itemsHtml;
+    if (section === 'folklore' || section === 'techniken') { try { _gsWissenGiftZeilen(el, filtered); } catch (_) {} }   // v33.NNN
   } catch(e) {
     el.innerHTML = introHtml + '<div style="padding:18px;background:#fee;border-radius:var(--r-md);color:var(--c-danger);font-size:var(--fs-md);">❌ Fehler beim Laden: ' + ed(e.message||e) + '</div>';
   }
@@ -92774,6 +92777,34 @@ function _gsWolkeOel(r) {
 // ein Heilmittel, das Kraut wochenlang in Öl legt und dann tropfenweise eingenommen wird
 function _gsWolkeOelEinnahme(zutat, schritte) { return /öl/i.test(zutat + ' ' + schritte) && /woche/i.test(schritte) && /tropfen[^\n]*(?:wasser|brot)/i.test(schritte); }
 function _gsMitPunkt(t) { return t ? t + (/[.!?…]$/.test(t) ? ' ' : '. ') : ''; }
+// v33.NNN: Folklore und Garten-Techniken kommen auch aus der Datenbank, hatten aber als einzige Texte keinen Wächter: Fingerhut, Maiglöckchen und Oleander
+// standen ohne ein Wort zur Giftigkeit da (gemessen am 29.12.2026: 8 von 224 Bräuchen, 8 von 207 Techniken). Nennt ein Text eine Art, die unsere Liste ab
+// Stufe 3 führt, steht darunter derselbe Satz wie bei Lina, ausser der Text warnt schon selbst vor ihr. Die Suche kostet je Karte rund 1 ms, am Handy ein
+// Mehrfaches; darum in Häppchen, von oben nach unten.
+// „kaum giftig“, „zu Unrecht als giftig“, „im Gegensatz zum Fingerhut ist … giftig“ sind keine Warnung vor der Art; „nicht mit dem giftigen X verwechseln“ ist eine
+var GS_WARNT_NICHT = /ungiftig|zu unrecht|gegensatz|anders als|(?:^|[^a-zäöü])(?:nicht|nie|kaum|weder|wenig\w*|keineswegs|kein\w*|nur für)(?: (?!mit )\S+){0,2} giftig/i;
+function _gsWissenGiftZeilen(el, rows) {
+  var karten = el.querySelectorAll('[data-wissen]'), i = 0;
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  (function weiter() {
+    for (var t0 = performance.now(); i < karten.length && performance.now() - t0 < 6; i++) {
+      var k = karten[i], r = rows[+k.dataset.wissen]; if (!k.isConnected) return;   // inzwischen neu gezeichnet
+      var text = [r.title, r.short_desc, r.body, r.steps, r.benefits, r.tools, r.warning].map(function (x) { return _gsKbText(x); }).join('\n');
+      var warnt = {};   // wen der Text in einem eigenen Warnsatz schon giftig nennt
+      (_gsKbText(r.warning) + '\n' + _gsKbText(r.body).split('⚠').slice(1).join('\n')).split(/[.!?\n]/).forEach(function (s) {
+        if (/giftig/i.test(s) && !GS_WARNT_NICHT.test(s)) _gsLinaGiftGenannt(_gsLinaListen(s)).forEach(function (a) { warnt[a.key] = 1; });
+      });
+      // Nur Treffer der ARTENLISTE (sie tragen `muster`): Der zweite Teil von _gsLinaGiftGenannt liest die eigenen Pflanzen samt Spitznamen, ein Oleander
+      // namens „Sonne“ meldete sich sonst in elf fremden Bräuchen.
+      var namen = _gsLinaGiftGenannt(_gsLinaListen(text)).filter(function (a) { return Array.isArray(a.muster) && !warnt[a.key]; }).map(function (a) { return a.name; })
+        .filter(function (n, x, l) { return l.indexOf(n) === x; });
+      if (namen.length) k.insertAdjacentHTML('beforeend', '<div data-wissen-gift="1" style="margin-top:6px;font-size:var(--fs-sm);color:var(--c-danger,#c62828);font-weight:600;">' +
+        escHtml(_t('lina_sicherheit_gift', '⚠️ Achtung: In unserer Artenliste steht {1} als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.').replace('{1}', namen.slice(0, GS_LINA_ARTEN_NENNEN).join(', ') +
+          (namen.length > GS_LINA_ARTEN_NENNEN ? ' ' + _gsSatz('+{1} weitere', namen.length - GS_LINA_ARTEN_NENNEN) : ''))) + '</div>');
+    }
+    if (i < karten.length) setTimeout(weiter, 0);
+  })();
+}
 function _gsWolkeWarnung(r) {
   var w = _gsKbText(r && r.warning).trim();
   if (!_gsWolkeOel(r) || /botulismus/i.test(w)) return w;
@@ -105067,7 +105098,7 @@ function _gsArtenTreffer(text) {
         .forEach(function (gn) { qOhne = qOhne.split(' ' + gn + ' ').join('  '); });
       // dazu die Hüllen der Gift-Gegenprobe (kg): harmlose, geprüfte Namen aus mehreren Wörtern, auch dekliniert —
       // „Kann ich Nieswurz-Schafgarben … essen?" nennt die Schafgarbe in der Mehrzahl, nicht die Nieswurz
-      try { ((_gsLinaGiftArten() || {}).huellen || []).forEach(function (h) { qOhne = qOhne.replace(new RegExp(h.source, 'g'), ' '); }); } catch (_) {}
+      try { ((_gsLinaGiftArten() || {}).huellen || []).forEach(function (h) { if (_gsLinaKann(h, qOhne)) qOhne = qOhne.replace(new RegExp(h.source, 'g'), ' '); }); } catch (_) {}
       kurzKand.forEach(function (kk) {
         if (qOhne.indexOf(' ' + kk[1] + ' ') === -1) return;
         var t = Object.create(kk[0]); t._nurTeilname = true;
@@ -105994,9 +106025,9 @@ function _gsLinaGiftGruppen(text, mitSpannen) {
     };
     alle.forEach(function (a) {
       var sp = [];
-      a.muster.forEach(function (re) { if (re.test(t)) sp = sp.concat(spannen(re)); });
+      a.muster.forEach(function (re) { if (_gsLinaKann(re, t) && re.test(t)) sp = sp.concat(spannen(re)); });
       if (!sp.length) return;
-      if (huellen === null) { huellen = []; (alle.huellen || []).forEach(function (h) { huellen = huellen.concat(spannen(h)); }); }
+      if (huellen === null) { huellen = []; (alle.huellen || []).forEach(function (h) { if (_gsLinaKann(h, t)) huellen = huellen.concat(spannen(h)); }); }
       var frei = sp.filter(function (x) { return !huellen.some(function (h) { return h[0] <= x[0] && x[1] <= h[1] && (h[1] - h[0]) > (x[1] - x[0]); }); });
       if (frei.length) z.push({ keys: [a.key || ('n:' + _gsLinaNorm(a.name))], sp: frei });
     });
@@ -107216,12 +107247,16 @@ var GS_LINA_TEILWORT = '(?:blätter|blaetter|blatt|blüten|blueten|blüte|bluete
 var GS_LINA_KURZ_MIN = 5;
 var GS_LINA_KURZ_KEIN_NAME = /^(?:zwerg|zeitlose|rosenbaum)$/;
 var _gsLinaGiftCache = null, _gsLinaGiftCacheN = -1;
+// v33.NNN: Jedes Muster kennt das Wort, das wörtlich dastehen muss (`wort`). Fehlt es im Text, braucht es das Muster nicht: Der erste Treffer übersetzte sonst
+// 1678 Hüllen auf einmal (am Mac 160 ms am Stück). Das Ergebnis ist dasselbe; ein Muster ohne `wort` wird immer geprüft.
+function _gsLinaKann(re, t) { return !re.wort || t.indexOf(re.wort) >= 0; }
 function _gsLinaGiftArten() {
   var n = (typeof DB !== 'undefined' && DB && DB.length) ? DB.length : 0;
   if (_gsLinaGiftCache && _gsLinaGiftCacheN === n) return _gsLinaGiftCache;
   var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
   var nomen = function (w) { return esc(w) + '(?:n|en|e|s|es|ns)?(?:' + GS_LINA_TEILWORT + '(?:n|en|e|s)?)?'; };
   var adjektiv = function (w) { return (w.length > 4 && /(?:er|es|en|em|e)$/.test(w)) ? esc(w.replace(/(?:er|es|en|em|e)$/, '')) + '(?:e|er|es|en|em)?' : esc(w); };
+  var mitWort = function (q, w, f) { var re = new RegExp(q, f || ''); re.wort = w; return re; };
   var arten = {}, reihe = [], letzte = {}, namen = {}, eintraege = [], huellen = [];
   for (var i = 0; i < n; i++) {
     var sp = DB[i];
@@ -107254,7 +107289,7 @@ function _gsLinaGiftArten() {
         var letztesTok = (ti === tokens.length - 1);
         return t.map(function (w, wi) { return (letztesTok && wi === t.length - 1) ? nomen(w) : (letztesTok ? esc(w) : adjektiv(w)); }).join(' ?');
       }).join(' ');
-      huellen.push(new RegExp('(?:^| )' + hq + '(?= |$)', 'g'));
+      huellen.push(mitWort('(?:^| )' + hq + '(?= |$)', lw, 'g'));
     }
   }
   for (var ei = 0; ei < eintraege.length; ei++) {
@@ -107271,9 +107306,9 @@ function _gsLinaGiftArten() {
     });
     var quelle = '(?:^| )' + teile.join(' ') + '(?= |$)';
     var nz = namen[en.nk];
-    if (nz && nz.veto === 0 && !art.quellen[quelle] && roh.length > 3) { art.quellen[quelle] = 1; art.muster.push(new RegExp(quelle)); }
+    if (nz && nz.veto === 0 && !art.quellen[quelle] && roh.length > 3) { art.quellen[quelle] = 1; art.muster.push(mitWort(quelle, lw)); }
     var l = _gsLinaNorm(sp.lat || '');
-    if (l.length > 5 && l.indexOf(' ') > 0) { var ql = '(?:^| )' + esc(l) + '(?= |$)'; if (!art.quellen[ql]) { art.quellen[ql] = 1; art.muster.push(new RegExp(ql)); } }
+    if (l.length > 5 && l.indexOf(' ') > 0) { var ql = '(?:^| )' + esc(l) + '(?= |$)'; if (!art.quellen[ql]) { art.quellen[ql] = 1; art.muster.push(mitWort(ql, l)); } }
     (art.letzte = art.letzte || []).push(lw);
   }
   var kurz = {};
@@ -107286,7 +107321,7 @@ function _gsLinaGiftArten() {
         kurz[lw] = true;
       }
       var ql = '(?:^| )' + nomen(lw) + '(?= |$)';
-      if (!art.quellen[ql]) { art.quellen[ql] = 1; art.muster.push(new RegExp(ql)); }
+      if (!art.quellen[ql]) { art.quellen[ql] = 1; art.muster.push(mitWort(ql, lw)); }
     });
   });
   reihe.huellen = huellen;
@@ -107313,9 +107348,9 @@ function _gsLinaGiftGenannt(text, opt) {
       };
       alle.forEach(function (a) {
         var sp = [];
-        a.muster.forEach(function (re) { if (re.test(t)) sp = sp.concat(spannen(re)); });
+        a.muster.forEach(function (re) { if (_gsLinaKann(re, t) && re.test(t)) sp = sp.concat(spannen(re)); });
         if (!sp.length) return;
-        if (huellen === null) { huellen = []; (alle.huellen || []).forEach(function (h) { huellen = huellen.concat(spannen(h)); }); }
+        if (huellen === null) { huellen = []; (alle.huellen || []).forEach(function (h) { if (_gsLinaKann(h, t)) huellen = huellen.concat(spannen(h)); }); }
         var frei = sp.some(function (x) { return !huellen.some(function (h) { return h[0] <= x[0] && x[1] <= h[1] && (h[1] - h[0]) > (x[1] - x[0]); }); });
         if (frei) dazu(a);
       });
