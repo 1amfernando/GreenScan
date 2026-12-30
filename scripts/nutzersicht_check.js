@@ -69,7 +69,7 @@ const FAELLE = [
       const _artenJeKat = (cat) => {
         const set = new Set();
         for (const sp of DB) {
-          if (!sp || sp.cat !== cat || !sp.lat) continue;
+          if (!sp || sp._mehr || sp.cat !== cat || !sp.lat) continue;   // _mehr: ungeprüfte Auffüllung, zählt getrennt
           const k = _gsNormLat(sp.lat);
           if (k) set.add(k);
         }
@@ -77,7 +77,7 @@ const FAELLE = [
       };
       mit.forEach(i => {
         const arten = _artenJeKat(i.cat);
-        const eintraege = DB.filter(s => s && s.cat === i.cat).length;
+        const eintraege = DB.filter(s => s && !s._mehr && s.cat === i.cat).length;
         const soll = arten.toLocaleString('de-CH') + ' Arten';
         if (_gsMenuSub(i) !== soll || arten < 30) {
           falsch.push(i.cat + ': „' + _gsMenuSub(i) + '" (gezaehlt ' + arten + ' Arten in ' + eintraege + ' Eintraegen)');
@@ -402,7 +402,7 @@ const FAELLE = [
           dbTotal: holen('settings-db-total'),
           modalAbout: holen('modal-about-arten'),
           eintraege: holen('about-eintraege-count'),
-          dbLen: (window.DB && DB.length) || 0,
+          dbLen: (window.DB && DB.filter(s => !s._mehr).length) || 0,
         };
       });
       const lebend = [];
@@ -427,7 +427,7 @@ const FAELLE = [
         // eigene Zaehlung je Kategorie, ohne gsArtenZahlen zu fragen
         const je = {};
         for (const sp of (window.DB || [])) {
-          if (!sp || !sp.cat) continue;
+          if (!sp || !sp.cat || sp._mehr) continue;
           const e = je[sp.cat] || (je[sp.cat] = { eintraege: 0, set: new Set() });
           e.eintraege++;
           const k = sp.lat ? _gsNormLat(sp.lat) : '';

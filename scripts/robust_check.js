@@ -856,6 +856,7 @@ const FAELLE = [
       };
       const TAFEL = [
         ['data/plants.v1.js', 'e02da192bc6dae61', 'data/plants.v1.js?v=23'],
+        ['data/arten-mehr.v1.js', '042bac1eafec34fd', 'data/arten-mehr.v1.js?v=3'],   // docs/arten-pruefung.json
         ['data/artfotos.v1.js', 'c8499b7b4172308d', 'data/artfotos.v1.js?v=2'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
@@ -1976,7 +1977,7 @@ const FAELLE = [
             return {
               n: DB.length,
               generisch: DB.filter(s => gen.includes(s.emoji)).length,
-              ohneHinweis: DB.filter(s => !s.lookalike || s.lookalike === '–').length,
+              ohneHinweis: DB.filter(s => !s._mehr && (!s.lookalike || s.lookalike === '–')).length,
               zeilen: DB.map(zeile),
               schalter,
             };

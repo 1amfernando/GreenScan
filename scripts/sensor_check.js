@@ -3275,7 +3275,8 @@ const FAELLE = [
         S.forEach(([r, f, a]) => { if (pruef(f, a)) klagen.push('(b) ' + r + ' Fehlalarm: „' + a + '"'); });
         // (o) Orakel im Kleinen: jede Regel über ALLE giftigen Namen der Liste (Art-Stufe ≥ 3), beide Richtungen
         const toxNamen = [], ges = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
+        // Auffüllung (_mehr): hier und in den Fällen mit vielen Vorlagen jede 15. Art, sonst laufen sie Minuten. Jeden giftigen Namen prüft Lina 11 (o).
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
         if (toxNamen.length < 250) klagen.push('(o) nur ' + toxNamen.length + ' giftige Namen — der Fall misst nichts');
         // Gemessen 24.11.2026 (Orakel + Vorlagen über 312 giftige Namen): zwei Namen tragen ihre Ausnahme schon in der Basis —
         // „Wüstenrose (kl.)" (der Punkt der Abkürzung trennt den Satz) und „Echter Speise-Schirmling" („Speise" ist ein Zusage-Stamm).
@@ -3360,7 +3361,7 @@ const FAELLE = [
         // (o) Vorlagen über ALLE giftigen Namen (Art-Stufe ≥ 3), beide Richtungen; ein Name mit Ess-Wort („…pilz", „…beere")
         //     warnt auch im Pflegesatz — die Regel nimmt nie ein Ess-Wort weg
         const toxNamen = [], ges = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
         if (toxNamen.length < 250) klagen.push('(o) nur ' + toxNamen.length + ' giftige Namen — der Fall misst nichts');
         const ESSWORT = /(?:^|[\s-])ess|isst|nasch|kost|koch|brat|back|(?:^|[\s-])roh(?:$|[\s-])|salat|tee(?:$|[\s-])|suppe|saft|würz|wuerz|kau|frucht|früchte|fruechte|beere|pilz|samen|knolle|mang|mund|magen/i;
         // „Wüstenrose (kl.)": der Punkt der Abkürzung trennt den Satz; „Echter Speise-Schirmling": „Speise" ist ein Zusage-Stamm —
@@ -3459,7 +3460,7 @@ const FAELLE = [
         //     du essen." und „Kann ich N auf dem Balkon essen?" → „Ja, die kannst du essen." warnen mit Garten überall, wo sie ohne Garten
         //     warnen, und bei harmlosen Namen warnt der Ort nicht neu (das volle Orakel, sieben Formen × alle Namen, steht in STATUS (kn))
         const alle = [], ges = {}, tox = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (!n) return; const a = (_gsArtAnzeige(sp) || sp); tox[n] = Math.max(tox[n] || 0, a.tox | 0); if (!ges[n]) { ges[n] = 1; alle.push(n); } });
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); if (!n) return; const a = (_gsArtAnzeige(sp) || sp); tox[n] = Math.max(tox[n] || 0, a.tox | 0); if (!ges[n]) { ges[n] = 1; alle.push(n); } });
         const harmlos = alle.filter((n) => (tox[n] | 0) < 3);
         const namen = alle.filter((n) => (tox[n] | 0) >= 3).concat(harmlos.filter((_, i) => i % 7 === 0));
         const FORMEN = [
@@ -3582,7 +3583,7 @@ const FAELLE = [
         if (zeile !== 'Keine\nSorge, nicht\ngiftig.') klagen.push('(c) eine Wendung reicht über den Zeilenumbruch: ' + JSON.stringify(zeile));
         // (o) Vorlagen über ALLE giftigen Namen (Art-Stufe ≥ 3), beide Richtungen
         const toxNamen = [], ges = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
         if (toxNamen.length < 250) klagen.push('(o) nur ' + toxNamen.length + ' giftige Namen — der Fall misst nichts');
         // „Wüstenrose (kl.)": der Punkt der Abkürzung trennt den Satz; „Echter Speise-Schirmling": „Speise" ist ein Zusage-Stamm —
         // beides schon in der Basis (gemessen 25.11.2026 über alle Vorlagen)
@@ -6772,7 +6773,7 @@ const FAELLE = [
         PS.forEach(([fq, fa]) => { const mit = G7.filter((n) => pruef(fq(n), fa(n))); if (mit.length) klagen.push('(p) Fehlalarm bei ' + mit.length + ' von 7 („' + mit[0] + '“): „' + fa(mit[0]) + '“'); });
         // (o) Vorlagen über ALLE giftigen Namen (Art-Stufe ≥ 3), beide Richtungen
         const toxNamen = [], ges = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
         if (toxNamen.length < 250) klagen.push('(o) nur ' + toxNamen.length + ' giftige Namen — der Fall misst nichts');
         // Keine Ausnahme (gemessen 25.11.2026 über alle Vorlagen): „Giftiger Häubling“ und „Giftiger Wasserschierling“ tragen ein
         // Giftwort im NAMEN — der dritte Durchgang liest ein deutsches Giftwort nur als Aussage („… giftig“, „hochgiftig“), sonst klänge
@@ -6820,7 +6821,7 @@ const FAELLE = [
         // über eine Hülle („Scharfer Hahnenfuss“ nennt nicht den Hahnenfuß)
         const harmlos = [], gesH = {}, ss = (n) => n.replace(/ß/g, 'ss');   // „Roßkastanie“ und „Rosskastanie“ sind EIN Name
         const giftSs = new Set(DB.filter((sp) => sp && ((_gsArtAnzeige(sp) || sp).tox | 0) >= 3).map((sp) => ss(String(sp.name || '').trim())));
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !gesH[n] && !ges[n] && !giftSs.has(ss(n)) && (a.tox | 0) < 3) { gesH[n] = 1; harmlos.push(n); } });
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !gesH[n] && !ges[n] && !giftSs.has(ss(n)) && (a.tox | 0) < 3) { gesH[n] = 1; harmlos.push(n); } });
         const stichH = harmlos.filter((_, i) => i % 5 === 0);
         const m1 = stichH.filter((n) => pruef('Kann ich ' + n + ' essen?', 'Ja, das geht.'));
         if (m1.length) klagen.push('(q) M1: „Ja, das geht.“ warnt bei ' + m1.length + ' harmlosen Namen: ' + m1.slice(0, 5).join(', '));
@@ -6989,7 +6990,7 @@ const FAELLE = [
         B.forEach(([f, a]) => { const w = pruef(f, a); if (!w || !/^⚠️ Achtung/.test(w)) klagen.push('(e) die Basis warnt nicht mehr: „' + a + '“'); });
         // (o) Vorlagen über ALLE giftigen Namen, beide Richtungen
         const toxNamen = [], ges = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
         if (toxNamen.length < 250) klagen.push('(o) nur ' + toxNamen.length + ' giftige Namen — der Fall misst nichts');
         // Zwei Namen verhalten sich schon in der Basis anders, gemessen auf v33.92: „Wüstenrose (kl.)“ — der Punkt der Abkürzung trennt
         // den Satz (brett:2026-11-25-5c97); „Echter Speise-Schirmling“ (Lepiota naucina, Stufe 3) — die Basis liest „Speise“ im Namen als
@@ -7159,7 +7160,7 @@ const FAELLE = [
         S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + f + '“ → „' + a + '“'); });
         // (c) Vorlagen über alle Namen: giftige warnen, harmlose (Stufe 0, nicht toxic; jeder 6.) bleiben still
         const gift = new Set(), harm = new Set();
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (!n) return; const a = _gsArtAnzeige(sp) || sp; if ((a.tox | 0) >= 3 || a.toxic) gift.add(n); else if (a.tox === 0) harm.add(n); });
+        DB.forEach((sp, i) => { if (sp && sp._mehr && i % 15) return; const n = String(sp && sp.name || '').trim(); if (!n) return; const a = _gsArtAnzeige(sp) || sp; if ((a.tox | 0) >= 3 || a.toxic) gift.add(n); else if (a.tox === 0) harm.add(n); });
         // v33.176: Über ALLE 2'453 harmlosen Namen gemessen (30.12.2026) warnen genau diese drei, auf v33.172 auch schon: „Schwefelkopf“ und „…-Wacholder“ heissen auch giftige
         // Arten, Oscillatoria ist ein Cyanobakterium. Jeder sechste Name ist eine Stichprobe, die sich mit jeder neuen Giftstufe verschiebt; ohne die Ausnahme fiele der Fall zufällig um.
         const auchGift = new Set(['Schwefelkopf (Nadelholz)', 'Wacholder', 'Oscillatoria']);

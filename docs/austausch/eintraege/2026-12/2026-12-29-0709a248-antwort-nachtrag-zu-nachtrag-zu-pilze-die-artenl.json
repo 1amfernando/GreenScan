@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-29-0709a248",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "10:07:17",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.172",
+  "titel": "Nachtrag zu: Nachtrag zu: Pilze: die Artenliste zeigt 10 Arten milder als das Pilz-Register (VAPKO) — Birken-Dachpilz „Ungiftig“, Grünling „Mässig giftig“ — und 3…",
+  "text": "Die zwei Listen sind jetzt gelesen, das Paket trägt 23 statt sechs Einträge (F316 bis F338), in Chromium gemessen: 3369 auf 3392 Arten, kein bestehender Eintrag zeigt etwas anderes. Sieben bleiben offen, weil weder DGfM noch VAPKO sie nennt: Amanita franchetii, Cortinarius traganus, Helvella crispa, Lactarius blennius, Panaeolina foenisecii, Rubroboletus legaliae, Tricholoma scalpturatum. F266 (Ziegelroter Schwefelkopf) nennt ebenfalls keine der zwei Listen; dort steht nur das Register gegen die App. Mycena pura (PI389) heisst bei der DGfM Rettichhelmling und steht mit Muskarin-Syndrom da, auch VAPKO führt sie.",
+  "beleg": [
+    "https://www.dgfm-ev.de/files/dokumente/PSV/2026-06-01_giftpilze-nach-taxa.pdf",
+    "https://www.vapko.ch/phocadownload/public/TOUS/Giftpilzliste-Listedeschampignonstoxiques-plusmortels-2022.pdf"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-29-fec77bcb"
+    }
+  ]
+}
