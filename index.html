@@ -70512,26 +70512,31 @@ function gsTrack3DRender(track, container) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Daten normalisieren
+  // Daten normalisieren: Ost und Nord im SELBEN Massstab (bis v33.174 je fuer sich: eine gerade Strasse wurde Zickzack)
   var pts = track.points;
-  var lats = pts.map(function(p){ return p.ll[0]; });
-  var lngs = pts.map(function(p){ return p.ll[1]; });
-  var alts = pts.map(function(p){ return (p.alt != null && isFinite(p.alt)) ? p.alt : 0; });
+  var alts = pts.map(function(p){ return (p.alt != null && isFinite(p.alt)) ? p.alt : null; }).filter(function (a) { return a != null; });
+  var lats = pts.map(function(p){ return p.ll[0]; }), lngs = pts.map(function(p){ return p.ll[1]; });
   var latMin=Math.min.apply(null,lats), latMax=Math.max.apply(null,lats);
   var lngMin=Math.min.apply(null,lngs), lngMax=Math.max.apply(null,lngs);
-  var altMin=Math.min.apply(null,alts), altMax=Math.max.apply(null,alts);
-  var spanLat=latMax-latMin||1e-6, spanLng=lngMax-lngMin||1e-6, spanAlt=altMax-altMin;
+  var altMin = alts.length ? Math.min.apply(null,alts) : 0, altMax = alts.length ? Math.max.apply(null,alts) : 0, spanAlt = altMax - altMin;
+  var k = Math.cos(latMin * Math.PI / 180), masse = 4 / Math.max((lngMax - lngMin) * k, latMax - latMin, 1e-6);
   var hasAlt = spanAlt > 5; // sinnvolles Höhenprofil ab 5 m Differenz
   var ALT_SCALE = hasAlt ? 1.6 : 0.0;
   if (!spanAlt) spanAlt = 1;
 
   var vec = pts.map(function(p){
-    var x = ((p.ll[1] - lngMin) / spanLng - 0.5) * 4;
-    var z = -((p.ll[0] - latMin) / spanLat - 0.5) * 4;
+    var x = (p.ll[1] - (lngMin + lngMax) / 2) * k * masse;
+    var z = -(p.ll[0] - (latMin + latMax) / 2) * masse;
     var alt = (p.alt != null && isFinite(p.alt)) ? p.alt : altMin;
-    var y = ((alt - altMin) / spanAlt) * ALT_SCALE;
-    return new THREE.Vector3(x, y, z);
+    return new THREE.Vector3(x, ((alt - altMin) / spanAlt) * ALT_SCALE, z);
   });
+  // Je zusammenhaengendes Stueck eine Roehre; ueber eine Luecke wird nichts verbunden. Doppelte Punkte ergaeben NaN.
+  var stuecke = [];
+  vec.forEach(function (v, n) {
+    if (!stuecke.length || pts[n].neu) stuecke.push([v]);
+    else if (v.distanceTo(stuecke[stuecke.length - 1][stuecke[stuecke.length - 1].length - 1]) > 0.004) stuecke[stuecke.length - 1].push(v);
+  });
+  stuecke = stuecke.filter(function (st) { return st.length > 1; });
 
   // Boden-Grid (kontrastreicher)
   var grid = new THREE.GridHelper(8, 16, 0x4caf50, 0x1e3a1e);
@@ -70553,35 +70558,24 @@ function gsTrack3DRender(track, container) {
   }
 
   // Track-Tube — v24.13 mit MeshStandardMaterial → reagiert auf Sonnenlicht
-  var curve = new THREE.CatmullRomCurve3(vec);
-  var segments = Math.min(vec.length * 4, 800);
-  var tubeGeom = new THREE.TubeGeometry(curve, segments, 0.05, 10, false);
-  var colors = [];
-  var posCount = tubeGeom.attributes.position.count;
-  for (var i = 0; i < posCount; i++) {
-    var t = i / posCount;
-    var r = 0.30 + t * 0.55;       // 0.30 → 0.85 (warmer Verlauf)
-    var g = 0.75 + (1 - t) * 0.20; // 0.95 → 0.75
-    var b = 0.20 + t * 0.30;       // 0.20 → 0.50
-    colors.push(r, g, b);
-  }
-  tubeGeom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  var tube = new THREE.Mesh(tubeGeom, new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.55,
-    metalness: 0.20,
-    emissive: 0x113311,
-    emissiveIntensity: 0.18
-  }));
-  tube.castShadow = true;
-  tube.receiveShadow = true;
-  scene.add(tube);
-
-  // Schatten-Polyline auf Boden (visueller Pseudo-Schatten zusätzlich zur echten shadowMap)
-  var shadowPts = vec.map(function(v){ return new THREE.Vector3(v.x, 0.005, v.z); });
-  var shadowGeom = new THREE.BufferGeometry().setFromPoints(shadowPts);
-  var shadowLine = new THREE.Line(shadowGeom, new THREE.LineBasicMaterial({ color: 0x66bb6a, transparent:true, opacity:0.30 }));
-  scene.add(shadowLine);
+  var geoms = [], bahn = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.20, emissive: 0x113311, emissiveIntensity: 0.18 });
+  stuecke.forEach(function (st) {
+    var tubeGeom = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(st), Math.min(st.length * 4, 1600), 0.05, 10, false);
+    var colors = [], posCount = tubeGeom.attributes.position.count;
+    for (var i = 0; i < posCount; i++) {
+      var t = i / posCount;
+      colors.push(0.30 + t * 0.55, 0.75 + (1 - t) * 0.20, 0.20 + t * 0.30);   // warmer Verlauf
+    }
+    tubeGeom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    var tube = new THREE.Mesh(tubeGeom, bahn);
+    tube.castShadow = true;
+    tube.receiveShadow = true;
+    scene.add(tube);
+    // Schatten-Linie auf dem Boden
+    var sg = new THREE.BufferGeometry().setFromPoints(st.map(function(v){ return new THREE.Vector3(v.x, 0.005, v.z); }));
+    scene.add(new THREE.Line(sg, new THREE.LineBasicMaterial({ color: 0x66bb6a, transparent:true, opacity:0.30 })));
+    geoms.push(tubeGeom, sg);
+  });
 
   // Start-/End-Marker mit MeshStandardMaterial (reflektiert Licht)
   var startMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20),
@@ -70594,12 +70588,8 @@ function gsTrack3DRender(track, container) {
   // v24.13: Kilometer-Marker entlang der Strecke — aus ECHTER GPS-Distanz berechnet
   // (Distanz akkumulieren bis 1km erreicht ist, dann einen Marker setzen — präzise statt %-Schätzung)
   try {
-    var totalDistM = 0;
-    var realDistances = [0];
-    for (var di = 1; di < pts.length; di++) {
-      totalDistM += _gsHaversine(pts[di-1].ll, pts[di].ll);
-      realDistances.push(totalDistM);
-    }
+    var realDistances = pts.map(function (p) { return p.d || 0; });   // die gemessene Strecke, ohne Luecken
+    var totalDistM = realDistances[realDistances.length - 1] || 0;
     var kmCount = Math.floor(totalDistM / 1000);
     for (var km = 1; km <= Math.min(kmCount, 20); km++) {
       var targetM = km * 1000;
@@ -70734,7 +70724,7 @@ function gsTrack3DRender(track, container) {
       try { renderer.domElement.removeEventListener('touchmove', onTouchMove); } catch(_){}
       try { window.removeEventListener('resize', resize); } catch(_){}
       try { renderer.dispose(); } catch(_){}
-      try { tubeGeom.dispose(); shadowGeom.dispose(); } catch(_){}
+      try { geoms.forEach(function (g) { g.dispose(); }); bahn.dispose(); } catch(_){}
       window._gsTrack3DState = null;
     }
   };
@@ -70789,7 +70779,7 @@ function gsTrackOpenDetail(idx) {
       '</div>' +
       (s.lueckeM >= 100 ? '<p class="gs-tour-hinweis">' + escHtml(_gsSatz('Davon {1} ohne GPS-Signal, als gerade Linie gerechnet.', _gsTrackKm(s.lueckeM))) + '</p>' : '') +
       '<div class="gs-tour-teil"><h3>' + _t('tour_profil', 'Höhenprofil') + '<span id="gs-tour-wert"></span></h3>' +
-        (svg || '<p class="gs-tour-hinweis" style="margin:0;">' + _t('tour_keine_hoehe', 'Das Telefon hat keine Höhen geliefert.') + '</p>') +
+        (svg || '<p class="gs-tour-hinweis" style="margin:0;">' + (s.hasAlt ? _t('tour_zu_wenig_profil', 'Zu wenig Strecke für ein Höhenprofil.') : _t('tour_keine_hoehe', 'Das Telefon hat keine Höhen geliefert.')) + '</p>') +
         (echt ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_echt', 'Höhen: © swisstopo, Geländemodell. Anfang und Ende vom GPS.') + '</p>'
           : weg.length > 1 && s.distM > 0 ? (svg ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_gps', 'Höhen vom GPS des Telefons, oft um viele Meter daneben.') + '</p>' : '') +
             (_gsTrackSchutz(weg) ? '<button class="gs-tour-knopf" style="width:100%;margin-top:10px;" onclick="gsTrackHoeheHolen(\'' + _gsOcStr(String(track.ts)) + '\',this)">' + _t('tour_hoehe_knopf', 'Genaue Höhen holen') + '</button>' +
@@ -70840,11 +70830,16 @@ function gsTrack3DUmschalten(idx) {
   if (!saved[idx]) return;
   var s = gsTrackComputeStats(saved[idx]);
   karte.hidden = true; canv.hidden = false; knopf.textContent = 'Karte';
+  if (s.distM < 20 || s.weg.length < 2) {   // nichts zu zeigen: sagen, nicht schwarz lassen
+    var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+    canv.innerHTML = '<div style="text-align:center;padding:100px 20px;color:#a5c4a5;">' + escHtml(_t('tour_zu_wenig_3d', 'Zu wenig Strecke für eine 3D-Ansicht.')) + '</div>';
+    return;
+  }
   canv.innerHTML = '<div style="text-align:center;padding:100px 20px;color:#a5c4a5;">3D-Ansicht wird geladen…</div>';
   _gsLoadThree().then(function () {
     if (canv.hidden || !canv.isConnected) return;
     canv.innerHTML = '';
-    gsTrack3DRender({ points: s.weg.map(function (p, i) { return { ll: p.ll, alt: s.hoehen[i], t: p.t }; }) }, canv);
+    gsTrack3DRender({ points: s.weg.map(function (p, i) { return { ll: p.ll, alt: s.hoehen[i], t: p.t, d: p.d, neu: p.neu }; }) }, canv);
   }).catch(function (e) {
     console.warn('[track3D]', e);
     canv.innerHTML = '<div style="text-align:center;padding:100px 20px;color:#a5c4a5;">⚠️ 3D-Rendering nicht möglich</div>';
