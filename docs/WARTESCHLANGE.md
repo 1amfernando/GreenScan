@@ -12,6 +12,8 @@
 
 **30.12.2026 · Mac-Stände (lokal):** Pilz `0a5e37d1`, Gift `801e554d` (neu: zehn+1 Giftpilze sagten bei „Verwendung“ „Nicht essbar oder nur mit Fachkenntnis“), Familien/Suche `d8b7f2d3`; Safari, Lesbar, Eingaben, Start unverändert. „Wissen warnt“ `e598beb6`: NICHT einreihen (braucht Fernandos Ja für DB-Texte). Menü/Lina-Zeile an `scanner-blatt-zu` weitergegeben. Laut Mac hat Fernando dort „ja“ gesagt zum Ausblenden von 242 DB-Einträgen und Anhalten von `knowledge-growth-daily`; gilt nur dafür (von mir nicht geprüft).
 
+**30.12.2026 · `scanner-blatt-zu` neuer Kopf `a8d4ca8e6b282876fc2f00f0f8239313b88bcb54`** (beide Lina-Wege schliessen das Menü; Merge-Titel ohne Skip).
+
 **29.12.2026, 23:47 UTC · Menü über Scanner behoben:** `claude/scanner-blatt-zu`, Kopf `c3f5a86aad573928438d67c15b03337a6ad35928` (kein PR; laut Sitzung Fall rot→grün, Gegenprobe rot; Merge-Titel OHNE Skip). Offen, ungemessen: Menü → Lina → Pflanzendoktor lässt das Menü darunter liegen. Platz: kleiner PR, sobald #491 gemergt ist.
 
 **29.12.2026, 23:36 UTC · Neu (Fernandos Punkt 5, weitergegeben): Menü bleibt über der Scanner-Kamera** (Start aus Lina). Verteilt an frische Sitzung `session_011L7GJ9CYgTSGFG78YMY28T` (Zweig `claude/scanner-blatt-zu`, kein PR, Nummer bei „push frei“).
