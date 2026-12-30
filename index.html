@@ -8200,7 +8200,7 @@ html, body{ scroll-behavior: smooth; }
         <div class="menu-item-icon" style="background:var(--bg-purple-soft);">🔍</div>
         <span class="menu-item-label" data-i18n="menu_suche" data-i18n-fallback="Suche">Suche</span>
       </button>
-      <button class="menu-item" onclick="if(typeof gsOpenLina==='function')gsOpenLina()" id="mi-ai">
+      <button class="menu-item" onclick="closeMainMenu();if(typeof gsOpenLina==='function')gsOpenLina()" id="mi-ai">
         <div class="menu-item-icon" style="background:var(--bg-success-soft);">🌿</div>
         <span class="menu-item-label" data-i18n="menu_lina_coach" data-i18n-fallback="Lina · Coach">Lina · Coach</span>
       </button>
@@ -30828,8 +30828,8 @@ function switchTab(t, btn) {
   try { if (typeof gsDismissOrphanOverlays === 'function') gsDismissOrphanOverlays(); } catch(_){}
   if (_gsVerdeckte.length) _gsVerdeckteWeg();
   _gsFensterWeg();
-  // „Mehr“ bleibt bei _gsFensterWeg aussen vor (`leiste`), und „Lina“ im Menü schliesst es nicht — nach Linas Scan lag
-  // das Menü über der Kamera. Wer den Tab wechselt, meint den Tab.
+  // „Mehr“ bleibt bei _gsFensterWeg aussen vor (`leiste`): ein Weg, der das Menü offen lässt, legte es über die Kamera.
+  // Wer den Tab wechselt, meint den Tab.
   try { if (document.querySelector('#main-menu.open')) closeMainMenu(); } catch(_){}
   // v30.85: Aufgaben-Notizzettel nur auf „Meine Pflanzen" zeigen — beim Verlassen
   // zuklappen, beim Betreten neu zeichnen (nach dem Screen-Wechsel).
@@ -67298,7 +67298,7 @@ const MENU_ITEMS = [
   {label:'🔍 Suche', sub:'Alle Arten durchsuchen', action:"menuNav('search')", tags:['suche','arten','finden','suchen','such']},
   {label:'🌱 Meine Pflanzen', sub:'Hauspflanzen & Pflege', action:"menuNav('favs')", tags:['hauspflanze','pflege','giessen','meine','zimmer','indoor']},
   {label:'🌻 Mein Garten', sub:'Garten & Ernte', action:"menuNav('garden')", tags:['garten','ernte','gemüse','beet','pflanzen','anbau','wetter']},
-  {label:'🌿 Lina · Garten-Coach', sub:'Stell Lina deine Garten- & Natur-Fragen — gratis', action:"gsOpenLina()", tags:['lina','coach','garten','frage','hilfe','assistent','ki','chat','ai']},
+  {label:'🌿 Lina · Garten-Coach', sub:'Stell Lina deine Garten- & Natur-Fragen — gratis', action:"closeMainMenu();gsOpenLina()", tags:['lina','coach','garten','frage','hilfe','assistent','ki','chat','ai']},
   {label:'🌿 Community', sub:'Posts & Austausch', action:"menuNav('social')", tags:['community','social','post','forum','teilen','fragen']},
   {label:'👥 Freunde & Folgen', sub:'Folge anderen, finde Freunde', action:"gsFriendsOpenModal()", tags:['freunde','folgen','follow','friend','followers','fanbase','instagram']},
   {label:'🛒 Marktplatz', sub:'Kaufen & Verkaufen', action:"menuNav('market')", tags:['markt','kaufen','verkaufen','bieten','angebot','pflanze kaufen']},

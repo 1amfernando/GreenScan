@@ -703,6 +703,7 @@ const FAELLE = [
           switchTab(wo); await W(300);
           document.getElementById('tab-menu').click(); await __bis(menue);
           document.getElementById('mi-ai').click();
+          if (menue()) klagen.push('„Lina“ lässt das Menü offen — Doktor, Kalender und Planer lägen darunter');
           const knopf = s => document.querySelector('#gs-nl-modal ' + s);
           await __bis(() => knopf('[onclick*="gsLinaFotoWegOeffnen"]'));
           if (!knopf('[onclick*="gsLinaFotoWegOeffnen"]')) return { ok: false, warum: 'Lina hat keinen Foto-Knopf — der Fall misst nichts' };
@@ -712,9 +713,21 @@ const FAELLE = [
           if (menue()) klagen.push('von ' + wo + ': das Menü liegt offen über dem Scanner');
           closeMainMenu(); await W(400);
         }
+        // Der Treffer in der Menü-Suche ist derselbe Weg
+        closeModal('gs-nl-modal'); openMainMenu(); await __bis(menue);
+        searchMenu('lina', true);
+        const treffer = () => document.querySelector('#menu-search-results [onclick*="gsOpenLina"]');
+        await __bis(treffer);
+        if (!treffer()) return { ok: false, warum: 'die Menü-Suche findet Lina nicht — der Fall misst nichts' };
+        treffer().click();
+        if (menue()) klagen.push('der Lina-Treffer der Menü-Suche lässt das Menü offen');
+        // und das Netz darunter: jeder andere Weg in den Scanner bei offenem Menü
+        closeModal('gs-nl-modal'); switchTab('home'); openMainMenu(); await __bis(menue);
+        switchTab('scanner');
+        if (menue()) klagen.push('switchTab(scanner) lässt das Menü offen');
       } finally { window.sbIsLoggedIn = echtAn; closeModal('gs-nl-modal'); closeMainMenu(); switchTab('home'); await W(400); }
       if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-      return { ok: true, info: 'von der Startseite und vom Scanner aus' };
+      return { ok: true, info: 'Menü-Knopf von Startseite und Scanner, Menü-Suche, switchTab' };
     },
   },
 ];
