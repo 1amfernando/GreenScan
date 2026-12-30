@@ -10948,6 +10948,7 @@ window.gsCollectionsAutoVacuum = async function(){
   // Opt-out: Setting gs_auto_collections (Default an).
   var enabled = true; try { enabled = gsStore.get('gs_auto_collections', true) !== false; } catch(_){}
   if (!enabled) return;
+  if (typeof DB === 'undefined' || !DB.length) return;   // Ohne Artenliste gehört nichts in „Giftige“ oder „Bäume“, und dann sähe jede leer aus und würde gelöscht
   window._gsVacuumRunning = true;
   var changed = false;
   var uid = gsStore.get('gs_sb_uid', null);
@@ -28795,6 +28796,10 @@ async function gsMergeCommunitySpecies(){
   try {
     if (typeof sbFetch !== 'function' || !Array.isArray(window.DB)) return 0;
     if (window._gsCommunityMerged) return 0;
+    // Nie in eine leere Liste. Rund vierzig Stellen fragen DB.length, ob die Artenliste da ist; mit EINER freigegebenen Art darin galt sie als da: Die Scan-Karte sagte
+    // über den Knollenblätterpilz „Gegengeprüft … in keiner unserer 1 Arten“, die Startseite sagte nichts, und kam die Liste doch noch, fehlten ihr Verwechslungshinweise und diese Art.
+    // gsArtenNachgeladen holt es nach.
+    if (!window.DB.length) return 0;
     var r = await sbFetch('/rest/v1/species?source=eq.community&select=slug,name,lat,fam,cat,emoji,description,habitat,season,uses,warning,lookalike&limit=500', { method:'GET' });
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     window._gsCommunityMerged = true;
@@ -35504,6 +35509,7 @@ function gsArtenNachgeladen() {
     try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('nachgeladen'); } catch (_) {}   // S2: die neue Liste kennt sie noch nicht
     var st = gsArtenStand();
     if (st.zustand === 'ok') {
+      try { window._gsCommunityMerged = false; if (typeof gsMergeCommunitySpecies === 'function') gsMergeCommunitySpecies(); } catch (_) {}   // Die Liste ist neu, die freigegebenen Arten fehlen ihr noch
       try { if (typeof gsToast === 'function') gsToast(_gsSatz('Artenliste nachgeladen.'), 'success'); } catch (_) {}
     }
     try { if (typeof gsRenderDayPlan === 'function') gsRenderDayPlan(); } catch (_) {}

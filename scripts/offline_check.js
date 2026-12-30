@@ -1126,14 +1126,37 @@ async function haertung(br, melde) {
     // absichtlich offline). Diese zwei Faelle brauchen ihn wieder — sonst
     // messen sie einen Verbindungsfehler statt der Sache.
     const { s: s8 } = await server(port);
-    const lade = async (blockBis) => {
-      const c = await br.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    // 30.12.2026: Das Netz ist hier gestellt und jemand ist angemeldet. Bis dahin ging die Frage nach den freigegebenen Arten (3,5 s nach dem Start) an die echte
+    // Datenbank: Kam deren Antwort, bevor gelesen wurde, lag EINE Art in der leeren Liste, und Fall 24 war je nach Netz rot oder gruen. Jetzt kommt sie immer, und
+    // gelesen wird danach. `spaet`: Der zweite Versuch antwortet erst, wenn auch diese Frage schon durch ist.
+    const KOPF = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json' };
+    const lade = async (blockBis, spaet) => {
+      const c = await br.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block', locale: 'de-CH' });
       const q = await c.newPage();
-      let n = 0;
-      await q.route('**/plants.v1.js*', r => { n++; return (n <= blockBis) ? r.abort() : r.continue(); });
-      await q.goto(basis + '/index.html', { waitUntil: 'domcontentloaded', timeout: 120000 });
-      await q.waitForTimeout(3200);
-      const o = await q.evaluate(() => {
+      let n = 0, auf = null; const geloescht = [], tor = new Promise(r => { auf = r; });
+      await q.route(u => !u.href.startsWith(basis), r => {
+        const u = decodeURIComponent(r.request().url()), m = r.request().method(), ja = x => r.fulfill({ status: 200, headers: KOPF, body: JSON.stringify(x) });
+        if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: KOPF });
+        if (/\/rest\/v1\/species\?source=eq\.community/.test(u)) return ja([{ slug: 'probeart', name: 'Probeart', lat: 'Probatus exempli', cat: 'kraut' }]);
+        // drei automatische Sammlungen: in zweien steht die Eibe, die dritte („Garten-Pläne“) ist leer und darf weg, sobald sich das belegen laesst
+        if (/\/rest\/v1\/user_collection/.test(u)) {
+          if (m === 'DELETE') { geloescht.push(u.split('/rest/v1/')[1]); return ja([]); }
+          if (m !== 'GET') return ja([]);
+          if (/user_collections\?/.test(u)) return ja([{ id: 'c1', name: 'Giftige', system_key: 'sys_giftig' }, { id: 'c2', name: 'Bäume', system_key: 'sys_baum' }, { id: 'c3', name: 'Garten-Pläne', system_key: 'sys_plans' }]);
+          return ja(/item_type=eq\.species/.test(u) ? [{ item_ref: EIBE, label: 'Eibe' }] : /collection_id=eq\.c3/.test(u) ? [] : [{ id: 'i1', item_type: 'species', item_ref: EIBE }]);
+        }
+        if (/\/rest\/v1\/(garden_plans|map_user_finds)\?/.test(u) && m === 'GET') return ja([]);
+        return r.abort();
+      });
+      await q.route('**/plants.v1.js*', async r => { n++; if (n <= blockBis) return r.abort(); if (spaet && n > 1) await tor; return r.continue(); });
+      await q.addInitScript(require('./_seed.js'));
+      await q.goto(basis + '/index.html', { waitUntil: 'domcontentloaded', timeout: 120000 });   // nicht `load`: Darauf wartet auch der zweite Versuch
+      // Ein Zeitgeber der SEITE kommt nach allen frueheren dran (3500 ms): Danach ist gefragt, und die gestellte Antwort steht gleich da
+      await q.evaluate(() => new Promise(r => setTimeout(r, 3900)));
+      if (auf) auf();
+      for (let i = 0; i < 60; i++) { if (await q.evaluate(voll => (window._gsArten || {}).stand === 'fehlt' || (!voll && DB.length > 1) || (DB.length > 1 && DB.some(s => s && s.lat === 'Probatus exempli') && DB.some(s => s && s._lookalike_tpl)), !spaet)) break; await q.waitForTimeout(200); }
+      await q.waitForTimeout(1300);   // die Verwechslungshinweise fragen jede Sekunde nach der Liste
+      const o = await q.evaluate(async () => {
         const el = document.getElementById('home-dayplan');
         const btn = el && el.querySelector('.gs-dp-sync');
         const st = (typeof gsArtenStand === 'function') ? gsArtenStand() : null;
@@ -1142,17 +1165,27 @@ async function haertung(br, melde) {
           stand: st ? st.zustand : '(fehlt)',
           grund: st ? (st.grund || '') : '',
           zeile: btn ? (btn.textContent || '').replace(/\s+/g, ' ').trim() : '',
-          ungeprueft: (window.DB || []).filter(x => x && x._quelle_einlese).length, satz: (window.DB || []).filter(x => x && /je nach Art verwendbar/.test(x.uses || '')).length
+          ungeprueft: (window.DB || []).filter(x => x && x._quelle_einlese).length, satz: (window.DB || []).filter(x => x && /je nach Art verwendbar/.test(x.uses || '')).length,
+          frei: (window.DB || []).filter(x => x && x.lat === 'Probatus exempli').length, hinweise: (window.DB || []).filter(x => x && x._lookalike_tpl && !x._community).length
         };
       });
-      o.anfragen = n;
+      // … und was die Person dann tut: „Meine Sammlungen“ oeffnen (das sortiert) und einen Pilz scannen, den die KI fuer essbar haelt
+      Object.assign(o, await q.evaluate(async () => {
+        const warte = ms => new Promise(r => setTimeout(r, ms));
+        gsOpenCollections(); for (let i = 0; i < 100 && window._gsVacuumRunning; i++) await warte(50);
+        switchTab('scanner'); showScanResult({ name: 'Grüner Knollenblätterpilz', latin: 'Amanita phalloides', confidence: 96, toxicity: 0, edible: true, category: 'pilz' }); await warte(900);
+        return { karte: ((document.getElementById('scan-result') || {}).innerText || '').replace(/\s+/g, ' ') };
+      }));
+      o.geloescht = geloescht; o.anfragen = n;
       await c.close();
       return o;
     };
+    const EIBE = (/\{\s*id:\s*['"]([^'"]+)['"],\s*name:\s*['"]Eibe['"]/.exec(fs.readFileSync(path.join(WURZEL, 'data/plants.v1.js'), 'utf8')) || [])[1];
 
     const gut = await lade(0);      // nichts blockiert
     const heil = await lade(1);     // nur der erste Versuch faellt aus
     const weg  = await lade(99);    // beide Versuche fallen aus
+    const spaet = await lade(1, true);   // der zweite Versuch antwortet erst nach der Frage nach den freigegebenen Arten
 
     // 23 · Der zweite Versuch holt die Liste WIRKLICH zurueck — und zwar
     //      gleichwertig: dieselbe Zahl wie der normale Weg. Die Datei traegt
@@ -1180,6 +1213,22 @@ async function haertung(br, melde) {
       sagtEs ? ('„' + weg.zeile.slice(0, 58) + '…" · Grund: ' + weg.grund + ' · gut und erholt: keine Zeile')
              : ('weg: db=' + weg.db + ' stand=' + weg.stand + ' zeile=„' + weg.zeile.slice(0, 40) + '"'
                 + ' · gut: „' + gut.zeile.slice(0, 30) + '" · erholt: „' + heil.zeile.slice(0, 30) + '"'));
+
+    // 24b · Kommt die Liste erst, wenn schon nach den freigegebenen Arten gefragt ist, fehlt ihr danach nichts. Vorher lag die eine in der leeren Liste: Die
+    //       Verwechslungshinweise galten damit als eingetragen, und mit der echten Liste waren sie und die freigegebene Art weg.
+    const wie = o => o.db + ' Eintraege, ' + o.hinweise + ' Verwechslungshinweise, freigegebene Art ' + o.frei + '-mal';
+    const ganz = gut.hinweise > 1000 && gut.frei === 1 && [heil, spaet].every(o => o.db === gut.db && o.hinweise === gut.hinweise && o.frei === 1);
+    melde('Auch eine spaet geladene Artenliste ist vollstaendig: Verwechslungshinweise und freigegebene Arten', ganz,
+      ganz ? ('sofort, im zweiten Versuch und spaet: ' + wie(gut)) : ('sofort: ' + wie(gut) + ' · zweiter Versuch: ' + wie(heil) + ' · spaet: ' + wie(spaet)));
+
+    // 24c · Ohne Liste behauptet niemand etwas. Mit der einen Art darin sagte die Scan-Karte ueber den Knollenblaetterpilz „Gegengeprüft mit unserer Artenliste …
+    //       Steht in keiner unserer 1 Arten“, und das Sortieren hielt „Giftige“ und „Bäume“ fuer leer und loeschte sie in der Cloud. Gegenrichtung: Mit Liste warnt die
+    //       Karte, und die leere Sammlung geht weiter weg.
+    const ehrlich = /Nicht gegengeprüft/.test(weg.karte) && /Artenliste ist nicht geladen/.test(weg.karte) && !/Gegengeprüft mit unserer Artenliste/.test(weg.karte) && !weg.geloescht.length;
+    const mitListe = [gut, spaet].every(o => /Tödlich giftig/.test(o.karte) && /Gegengeprüft mit unserer Artenliste/.test(o.karte) && o.geloescht.join() === 'user_collections?id=eq.c3');
+    melde('Ohne Artenliste keine Zusage und nichts geloescht: Die Scan-Karte sagt „Nicht gegengeprüft“, die automatischen Sammlungen bleiben', !!EIBE && ehrlich && mitListe,
+      ehrlich && mitListe ? 'ohne Liste: „Nicht gegengeprüft“, 0 Sammlungen geloescht · mit Liste: „Tödlich giftig“, nur die leere Sammlung geht'
+        : ('ohne Liste: „' + weg.karte.slice(60, 260) + '“, geloescht: ' + (weg.geloescht.join(', ') || 'nichts') + ' · mit Liste: ' + (/Tödlich giftig/.test(gut.karte) ? 'warnt' : 'warnt nicht') + ', geloescht: ' + (gut.geloescht.join(', ') || 'nichts') + ' · spaet: ' + (/Tödlich giftig/.test(spaet.karte) ? 'warnt' : 'warnt nicht') + ', geloescht: ' + (spaet.geloescht.join(', ') || 'nichts')));
     s8.close();
   }
 
@@ -1799,7 +1848,7 @@ async function haertung(br, melde) {
   await haertung(br, melde);
 
   console.log('  ---');
-  console.log('  Fragen geprueft: ' + (43 + HAERTUNG_FRAGEN) + ' · davon rot: ' + kaputt);
+  console.log('  Fragen geprueft: ' + (45 + HAERTUNG_FRAGEN) + ' · davon rot: ' + kaputt);
   console.log('  JS-Fehler im Offline-Start: ' + (fehler.length ? fehler.length + ' (' + fehler.slice(0, 2).join(' | ') + ')' : 'keine'));
   await br.close();
   process.exitCode = (kaputt || fehler.length) ? 1 : 0;
