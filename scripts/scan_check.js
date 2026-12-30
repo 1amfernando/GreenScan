@@ -3345,6 +3345,36 @@ const FAELLE = [
     },
   },
   {
+    // v33.176 — ohne Netz, oder wenn die KI ausfällt, antwortet Lina aus der Artenliste. Genommen wurde der erste Eintrag, dessen Name IRGENDEIN
+    // Wort mit der Frage teilt, auch ein einzelnes „V“ („is ivy poisonous“ gab die Schneebeere). Zu 358 giftigen Arten gab „Ist … essbar?“ 106-mal
+    // die richtige Karte, 213-mal keine und 16-mal eine harmlosere Art; „Steinpilz oder Satansröhrling?“ gab „Steinpilz, essbar“.
+    name: 'N1m · Offline-Antwort: nach jeder giftigen Art gefragt, kommt diese Art (oder eine giftigere desselben Namens); passen mehrere, die giftigste mit einem Satz dazu; ein geteiltes Wort allein bringt keine Karte',
+    lauf: async () => {
+      if (typeof _gsLinaErsatz !== 'function') return { ok: false, warum: '_gsLinaErsatz fehlt' };
+      const f = [], an = (x) => _gsArtAnzeige(x) || x, w = (n) => ' ' + _gsLinaNorm(n) + ' ', je = {}, STUFE = ['harmlos', 'gering', 'mässig', 'giftig', 'stark giftig', 'TÖDLICH'];
+      const karte = (a) => { const k = /🌿 \*\*([^*]+)\*\*(?: \(([^)\n]*)\))?/.exec(String(a || '')); return k && { name: k[1], lat: k[2] || '', stufe: STUFE.indexOf((/Giftigkeitsstufe:\*\* ([^\n]+)/.exec(a) || [])[1]), essbar: /✅ \*\*Essbar/.test(a), mehrere: /Mehrere Arten passen/.test(a) }; };
+      DB.forEach((s) => { if (s && s.name && !s._eigen) (je[s.name] = je[s.name] || []).push(s); });
+      const gift = Object.keys(je).filter((n) => je[n].some((x) => (an(x).tox | 0) >= 3)), falsch = [];
+      if (gift.length < 300) return { ok: false, warum: 'nur ' + gift.length + ' giftige Namen — der Fall misst nichts' };
+      gift.forEach((n) => {
+        const k = karte(_gsLinaErsatz('Ist ' + n + ' essbar?')), soll = Math.max.apply(null, je[n].map((x) => an(x).tox | 0));
+        if (!k || !(w(k.name) === w(n) || je[n].some((x) => x.lat && x.lat === k.lat) || (w(k.name).indexOf(w(n)) >= 0 && k.stufe > soll)) || k.stufe < soll) falsch.push(n + ' (' + soll + ') → ' + (k ? k.name + ' (' + k.stufe + ')' : 'keine Karte'));
+      });
+      if (falsch.length) f.push(falsch.length + ' von ' + gift.length + ' giftigen Arten falsch beantwortet: ' + falsch.slice(0, 5).join(' · '));
+      // Passen mehrere Arten, kommt die giftigste, und die Antwort sagt, dass es mehrere sind — auch hinter der Zeile „Wenn jemand etwas gegessen hat“
+      ['Ist Schirmling essbar?', 'Kann man Ritterling essen?', 'Ist Nieswurz giftig?', 'Steinpilz oder Satansröhrling?', 'Ist Bärlauch essbar oder ist es Maiglöckchen?', 'Ich habe gestern Schirmling gegessen'].forEach((q) => {
+        const t = _gsArtenTreffer(q), hoch = Math.max.apply(null, t.tox), k = karte(_gsLinaErsatz(q));
+        if (t.zahl < 2 || hoch < 3) f.push('Aufbau: „' + q + '“ trifft nicht mehr mehrere Arten');
+        else if (!k || k.stufe !== hoch || k.essbar || !k.mehrere) f.push('„' + q + '“ → ' + (k ? k.name + ', Stufe ' + k.stufe + (k.essbar ? ', essbar' : '') + (k.mehrere ? '' : ', ohne den Satz') : 'keine Karte') + ' statt Stufe ' + hoch);
+      });
+      const h = karte(_gsLinaErsatz('Kann man Holunder essen?')); if (!h || h.name !== 'Holunder') f.push('„Holunder“ → ' + (h ? h.name : 'keine Karte'));
+      const sa = karte(_gsLinaErsatz('Ist Safran essbar?')); if (!sa || sa.name !== 'Safran') f.push('„Safran“ → ' + (sa ? sa.name : 'keine Karte'));
+      const u = karte(_gsLinaErsatz('ist efeu giftig?')); if (!u || u.name !== 'Efeu' || u.mehrere) f.push('„efeu“ → ' + (u ? u.name + (u.mehrere ? ' mit dem Satz' : '') : 'keine Karte'));
+      ['is ivy poisonous', '¿es venenosa la hiedra?', 'Was passt zu Sonne und Wind?', 'Meine Tomaten haben braune Blätter'].forEach((q) => { const k = karte(getSmartAnswer(q)); if (k) f.push('„' + q + '“ → ' + k.name); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: gift.length + ' giftige Namen, keiner mit einer harmloseren Art · 6 Fragen mit mehreren Arten: die giftigste · 4 Fragen ohne Karte' };
+    },
+  },
+  {
     // v33.140 — die zweite Stufe (_gsNotfallMehr). Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand: 98 dringend, 68 ruhige Zeile,
     // 224 ohne Nummer. Der Fall hält drei Dinge an EINER Sammlung (scripts/_notfall_saetze.json, dort steht zu jedem Satz die Stufe von vorher):
     // jeder Notfall bringt die 145 · kein harmloser Satz wird lauter als zuvor (de/fr/it/en/es) · KEIN Satz wird leiser — die zweite Stufe fügt
@@ -3385,7 +3415,9 @@ const FAELLE = [
       const f = [], txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
       const U = DB.filter((s) => s && s._unverified && !s._eigen && !s._community && !(s.tox >= 1)), G = DB.filter((s) => s && !s._unverified && !s._eigen);
       if (U.length < 500 || G.length < 2000) return { ok: false, warum: 'nur ' + U.length + ' ungeprüfte und ' + G.length + ' geprüfte Einträge — der Fall misst nichts' };
-      const tabak = U.find((s) => s.lat === 'Nicotiana rustica') || U[0], ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
+      const ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
+      // v33.176: der Tabak trägt jetzt eine belegte Stufe; das Beispiel ist seither eine Art, deren Name nur Ungeprüftes trifft
+      const tabak = U.find((s) => ohne(s) && _gsArtenTreffer('Ist ' + s.name + ' giftig?').arten.every((x) => x.tox === null)) || U[0];
       // 1 · Zeichen und Karte: alle Einträge
       const haken = U.filter((s) => _gsToxInfo(_gsArtAnzeige(s)).sym !== '❔' && !(_gsArtAnzeige(s).tox >= 1)), karte = U.filter((s, i) => i % 5 === 0 && /✅/.test(txt(_gsArtKarteHtml(s))));
       if (haken.length) f.push(haken.length + ' ungeprüfte Einträge tragen eine Stufe: ' + haken.slice(0, 3).map((s) => s.name + ' „' + _gsToxInfo(_gsArtAnzeige(s)).label + '"').join(', '));
@@ -3431,7 +3463,8 @@ const FAELLE = [
       if (oe.indexOf('Zzzus buchii') < 0 || /✅ \*\*Essbar\*\*/.test(oe) || !/nicht geprüft/.test(oe)) f.push('der Offline-Chat zu einem ungeprüften Eintrag mit edible: „' + oe.replace(/\s+/g, ' ').slice(0, 140) + '"');
       // 5 · Quiz: keine Ziehung, und die Karte im Üben gibt es nicht mehr
       const q = U.filter(_gsQuizArt); if (q.length) f.push(q.length + ' ungeprüfte Einträge im Quiz: „Wie giftig ist ' + q[0].name + '?" hätte ' + dqBuildQuestion(q[0], 2, G.slice(0, 5)).a);
-      if (G.filter(_gsQuizArt).length < G.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + G.filter(_gsQuizArt).length + ' von ' + G.length + ')');
+      const GQ = G.filter((s) => !s._quelle_einlese);   // v33.176: ein Buch-Rohling mit belegter Stufe ist keine Quizfrage (GB1)
+      if (GQ.length < 2500 || GQ.filter(_gsQuizArt).length < GQ.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + GQ.filter(_gsQuizArt).length + ' von ' + GQ.length + ')');
       const roh = localStorage.getItem(GS_TRAINING_KEY); let bleibt = '';
       try {
         const karten = {}; [0, 1, 2, 3, 5].forEach((y) => { karten[_gsTrainingSchluessel(tabak, y)] = { b: 3, faellig: '2020-01-01', r: 3, f: 0 }; }); karten[_gsTrainingSchluessel(gut || G[0], 2)] = { b: 2, faellig: '2020-01-01', r: 1, f: 0 };
@@ -3458,29 +3491,122 @@ const FAELLE = [
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
-      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=21'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
+      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=23'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
       roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
       if (falsch.length) f.push(falsch.length + ' Einträge mit falscher Verwendung: ' + falsch.slice(0, 3).join(' · '));
       if (window.GS_USES_UNGEPRUEFT !== NEU || GS_I18N_JS_STRINGS.uses_ungeprueft !== NEU) f.push('der Satz und sein Eintrag für die Übersetzung sind verschieden');
       const block = (id) => { openDetail(id); return [...document.querySelectorAll('.dsec')].filter((x) => /Verwendung \(Küche/.test(x.textContent)).map((x) => eng(x.querySelector('p').textContent)).join('|'); };
-      const tabak = DB.find((s) => s.id === 'FD1076'), P = ['FD1076', 'FD0204', 'FD0964', 'FD0991'].concat(DB.filter((s) => s._quelle_einlese).filter((s, i) => i % 97 === 0).map((s) => s.id));
+      // v33.176: Tabak, Rosskastanie, Kronwicke und Platterbse haben jetzt eine BELEGTE Stufe und zeigen darum den
+      // Gift-Satz statt des neutralen (docs/GIFTSTUFEN-BUCH.md). Als Beispiel fuer „nie geprueft" stehen hier vier
+      // Eintraege, die es geblieben sind; die belegten werden unten eigens geprueft, damit nichts aus dem Blick faellt.
+      const probeArt = DB.find((s) => s.id === 'FD0667'), P = ['FD0667', 'FD0719', 'FD0809', 'FD0353'].concat(DB.filter((s) => s._quelle_einlese && s._unverified).filter((s, i) => i % 97 === 0).map((s) => s.id));
       const k = gsI18n.t, stand = { b64: window._gsLastScanB64, letzter: window._gsLetzterScan, meta: window._gsLetzterScanMeta, r: _lastScanResult, save: window.saveScanToHistory, add: window.gsAddToScanHistory, cloud: window.gsScanPersistToCloud, lern: window.gsAutoEnrichNewSpecies }, el = document.getElementById('scan-result');
       const alter = 'Wildpflanze der Schweizer Flora. Junge Blätter, Blüten oder Samen je nach Art verwendbar. Vor Verzehr sicher bestimmen.';
-      const flaechen = () => { const o = {}; P.forEach((id) => { o['Karte ' + id] = block(id); }); o['Chat'] = (eng(getSmartAnswer('Tabak')).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1]; o['Offline-Antwort'] = (eng(getOfflineAnswer('tabak')).match(/\*\*Verwendung:\*\* (.*?)(?= 👁️|$)/) || [])[1];
+      const verw = (s) => (eng(s).match(/\*\*Verwendung:\*\* (.*?)(?= (?:👁️|⚠️|💊)|$)/) || [])[1];   // hinter dem Satz steht jetzt auch einmal die Warnung
+      const flaechen = () => { const o = {}; P.forEach((id) => { o['Karte ' + id] = block(id); }); o['Chat'] = verw(getSmartAnswer('Salzkraut')); o['Offline-Antwort'] = verw(getOfflineAnswer('salzkraut'));
         // ein Scan von früher trägt den alten Satz noch in sich
-        const alt = { name: tabak.name, latin: tabak.lat, category: 'wildpflanze', confidence: 80, toxicity: 0, description: 'x', uses: alter, alternatives: [] };
+        const alt = { name: probeArt.name, latin: probeArt.lat, category: 'wildpflanze', confidence: 80, toxicity: 0, description: 'x', uses: alter, alternatives: [] };
         showScanResult(Object.assign({}, alt)); o['Scan-Karte'] = eng([...el.querySelectorAll('.sr2-row')].filter((x) => x.textContent.includes('🍽️')).map((x) => x.querySelector('.sr2-row-txt').textContent).join('|')); return o; };
       try {
         window.saveScanToHistory = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = null; window.gsAutoEnrichNewSpecies = null; window._gsLastScanB64 = 'iVBORw0KGgo=';
         const de = flaechen(), nd = Object.keys(de).filter((x) => de[x] !== NEU); if (nd.length) f.push(nd.length + ' Flächen ohne den neutralen Satz: ' + nd.slice(0, 3).map((x) => x + ' „' + String(de[x]).slice(0, 80) + '"').join(' · '));
+        // v33.176: dieselben Flächen für einen Eintrag mit BELEGTER Stufe — dort steht der Gift-Satz, nicht der neutrale.
+        const gi = { 'Karte FD1076': block('FD1076'), 'Karte FD0204': block('FD0204'), 'Chat': verw(getSmartAnswer('Tabak')), 'Offline-Antwort': verw(getOfflineAnswer('tabak')) };
+        const ng = Object.keys(gi).filter((x) => gi[x] !== GIFT); if (ng.length) f.push(ng.length + ' Flächen einer belegten Giftpflanze ohne den Gift-Satz: ' + ng.slice(0, 3).map((x) => x + ' „' + String(gi[x]).slice(0, 80) + '"').join(' · '));
         gsI18n.t = (key, d) => key === 'uses_ungeprueft' ? 'ЖЖЖ' : k(key, d); const fr = flaechen(), nf = Object.keys(fr).filter((x) => fr[x] !== 'ЖЖЖ'); gsI18n.t = k; if (nf.length) f.push(nf.length + ' Flächen zeigen die Übersetzung nicht: ' + nf.slice(0, 3).map((x) => x + ' „' + String(fr[x]).slice(0, 60) + '"').join(' · '));
       } finally { gsI18n.t = k; window.saveScanToHistory = stand.save; window.gsAddToScanHistory = stand.add; window.gsScanPersistToCloud = stand.cloud; window.gsAutoEnrichNewSpecies = stand.lern; window._gsLastScanB64 = stand.b64; window._gsLetzterScan = stand.letzter; window._gsLetzterScanMeta = stand.meta; _lastScanResult = stand.r; el.innerHTML = ''; }
       // „keine Angabe" ist kein Inhalt: Die Suche findet damit nichts, und in den Notizen einer eigenen Pflanze steht es nicht
       const an = (q) => (_gsSucheRang(q, null, {}) || []).filter((s) => s._quelle_einlese && !String(s.name + s.lat + s.desc + s.habitat).toLowerCase().includes(q)).length, treffer = ['angabe', 'verwendung', 'samen'].map((q) => [q, an(q)]).filter((x) => x[1]); if (treffer.length) f.push('die Suche findet ungeprüfte Arten über den Satz: ' + treffer.map((x) => x[0] + ' ' + x[1]).join(', '));
-      const nEl = document.getElementById('mp-notes'), vorher = nEl.value; openDetail(tabak.id); gsAddSpeciesToGarden(tabak.id); const notiz = nEl.value; nEl.value = vorher; if (!notiz.includes(tabak.lat) || /Angabe|verwendbar|Wildpflanze/.test(notiz)) f.push('die Notizen der eigenen Pflanze: „' + eng(notiz) + '"'); await new Promise((z) => setTimeout(z, 700)); try { closeModal('modal-add-plant'); } catch (_) {}
+      const nEl = document.getElementById('mp-notes'), vorher = nEl.value; openDetail(probeArt.id); gsAddSpeciesToGarden(probeArt.id); const notiz = nEl.value; nEl.value = vorher; if (!notiz.includes(probeArt.lat) || /Angabe|verwendbar|Wildpflanze/.test(notiz)) f.push('die Notizen der eigenen Pflanze: „' + eng(notiz) + '"'); await new Promise((z) => setTimeout(z, 700)); try { closeModal('modal-add-plant'); } catch (_) {}
       return f.length ? { ok: false, warum: f.join(' ‖ ') } : { ok: true, info: neutral + ' ungeprüfte Einträge neutral, ' + gift + ' giftige unverändert, ' + eigen + ' eigene Angaben Wort für Wort gleich · ' + (P.length + 3) + ' Flächen auf Deutsch und übersetzt' };
+    },
+  },
+
+  {
+    // Paket 1: konjugiertes Erbrechen, Schling-Wörter („futtert“, „devoró“), Aufnahme ohne Essen (geraucht, geschnupft). Beide Richtungen.
+    name: 'N1i · Notfall-Erkennung Paket 1: „wir erbrechen“, „futtert Oleander“ und „Engelstrompete geraucht“ sind nicht mehr still — Garten-, Küchen- und Tierfragen mit denselben Wörtern bleiben es',
+    lauf: () => {
+      if (typeof _gsNotfallStufe !== 'function') return { ok: false, warum: '_gsNotfallStufe fehlt' };
+      const NOTFALL = [
+        "Wir erbrechen seit dem Bärlauchpesto", "On vomit tous depuis le pesto à l'ail des ours", "Vomitiamo tutti dopo il pesto di aglio orsino", "Vomitamos todos desde el pesto de ajo de oso",
+        "We are all throwing up since the wild garlic pesto", "Mir chotzed sit em Bärlauchpesto", "Seit dem Pilzrisotto erbrechen wir alle", "Wir alle erbrechen seit dem Abendessen",
+        "Nous vomissons depuis la soupe", "Depuis la salade, on a tous vomi", "Stiamo vomitando dopo la zuppa", "Dopo cena abbiamo vomitato tutti",
+        "Estamos vomitando desde la sopa", "Hemos vomitado después de la ensalada", "Sit em Znacht chotze mir alli", "Nach em Pilzrisotto müend mir erbräche",
+        "Sit em Znacht erbräche mir", "Wir kotzen seit dem Salat", "Wir übergeben uns seit dem Pesto", "Unser Hund futtert Oleander",
+        "Der Kleine hat Efeubeeren runtergewürgt", "Üse Bueb het Tollchirsi gno", "Il cane ha divorato bacche di tasso", "Our dog wolfed down yew berries",
+        "Mi perro devoró bayas de tejo", "Die Katze mampft Maiglöckchen", "Mein Kind hat Tollkirschen hinuntergeschlungen", "Das Baby hat Goldregen runtergewürgt",
+        "Üse Hund het Eibe abeworgget", "Mon chien dévore les baies d'if", "Le petit a englouti des baies de belladone", "Mio figlio ha divorato bacche di belladonna",
+        "Il gatto divora il mughetto", "Our toddler gobbled up foxglove leaves", "My dog is wolfing down oleander", "Mi hijo ha devorado bayas de belladona",
+        "El gato está devorando la adelfa", "Der Hund verschlingt Eibenbeeren", "Engelstrompete geraucht", "She smoked angel's trumpet and is hallucinating",
+        "Mein Sohn hat Stechapfel geraucht", "Er het Ängelstrompete graucht", "Il a fumé du datura", "Mon fils a fumé de la datura",
+        "Ha fumato stramonio", "Mio figlio ha fumato foglie di datura", "Ha fumado estramonio", "Mi hijo se fumó hojas de datura",
+        "Teenagers smoked jimson weed", "Er hat getrocknete Tollkirsche geschnupft", "My friend snorted crushed datura seeds",
+        "Das Meerschweinchen hat Oleanderblätter weggeputzt", "Der Kleine hat Tollkirschen vernascht", "Bilsenkraut gekifft, ihm geht es dreckig", "Dr Hund het Iibe verschlunge",
+        "Je vomis depuis la soupe à l'ail des ours", "La gatta ha trangugiato foglie di mughetto", "Our cat scoffed some foxglove", "El gato engulló hojas de lirio de los valles",
+        "Unser Kaninchen hat Efeu verputzt", "Die Ziegen haben die Eibe weggeputzt", "Das Kind nascht Tollkirschen", "Die Hunde mampfen Eibenbeeren",
+        "Der Hund mampfte Maiglöckchen", "Mein Sohn hat sich Stechapfel reingezogen", "Er zieht sich Engelstrompete rein", "Er hat Stechapfel gekifft",
+        "Mein Kind hat Goldregen verdrückt", "Die Katze hat den Efeu verdrückt", "Üse Hund het Iibe gschlunge", "Dr Bueb het Tollchirsi gmampft",
+        "D Chatz het Oleander gnaschet", "Er het Stechapfel groukt", "Dr Has isch mit Efeu gfuetteret worde", "D Geiss het Oleander gfutteret",
+        "Je vomis après le pesto", "Il vomit depuis la salade", "Ils vomissent depuis le repas", "Elle a vomi après la soupe",
+        "Le chat engloutit du muguet", "Mon chien bouffe des feuilles de laurier-rose", "Mon fils grignote des baies de belladone", "Le chien a grignoté du muguet",
+        "Le bébé gobe des baies d'if", "Ma fille a gobé des baies de belladone", "Vomito dopo la zuppa", "Vomita da quando ha mangiato l'insalata",
+        "Vomitano dopo il pesto", "Ha vomitato dopo cena", "Il cane trangugia bacche di tasso", "Il bambino ha ingurgitato bacche di belladonna",
+        "Il gatto ingurgita foglie di oleandro", "Il coniglio sgranocchia l'oleandro", "Il cane ha rosicchiato l'oleandro", "La capra rosicchia il tasso",
+        "Il gatto ingoia bacche di tasso", "I bambini ingoiano bacche di belladonna", "My dog scoffed yew berries", "The baby gulps down yew berries",
+        "My cat munched on lily of the valley", "Our rabbit is munching oleander leaves", "The puppy nibbles oleander leaves", "My dog chomped on foxglove",
+        "The kid is chomping yew berries", "The puppy gnawed on oleander", "Our goat is gnawing the yew", "He threw up after the soup",
+        "She is throwing up since dinner", "My son has been puking since the salad", "The dog puked after eating the plant", "Mi hijo engulle bayas de belladona",
+        "El perro traga bayas de tejo", "El niño zampó bayas de belladona", "Mi perro se zampa la adelfa", "El gato mordisquea la adelfa",
+        "El conejo está royendo la adelfa", "El perro royó una rama de tejo", "Vomito después de la sopa", "Vomita desde la ensalada",
+        "Vomitan después de la cena", "Ha vomitado después de la sopa",
+        "Les enfants gobent des baies de belladone", "Los niños tragan bayas de belladona", "El perro está tragando bayas de tejo", "D Tochter het d Chatz mit Iibe gfuetteret",
+        "mon chien mange des baies d'if", "mon chien mange des baies d’if", "mon chien mange, des baies d’if", "mon chien mange de l'if",
+        "mon chien grignote de l’if", "mon chien mâche, de l’if", "mon chien a mangé des baies d’if", "mon chien a avalé de l’if",
+        "Die Ziegen haben die Eibe weggeputzt", "Das Meerschweinchen hat Oleanderblätter weggeputzt", "Der Kleine hat Tollkirschen vernascht", "Unser Dackel hat eine Herbstzeitlose verputzt",
+        "Die Katze hat die Lilienblätter weggeputzt", "Die Ziegen haben die Eibenhecke weggeputzt", "Ich glaube die Katze hat die Lilien weggeputzt", "Die Kinder haben im Garten Tollkirschen weggeputzt",
+        "Üse Hund het d Eibe wäggputzt"];
+      const HARMLOS = [
+        "Wir erbrechen nicht, der Bärlauch war fein", "Wir haben Magen-Darm und erbrechen", "Wegen der Grippe erbrechen wir seit dem Morgen", "Mein Kind hat Oleander genommen und umgetopft", "Schnecken erbrechen Schleim, stimmt das?", "Wann erbrechen Katzen Grasbüschel?",
+        "Wir übergeben den Garten an die Nachfolger", "Wir übergeben uns die Giesskanne", "Non vomitiamo, il pesto era ottimo", "No vomitamos, la sopa estaba rica",
+        "Der Hund futtert gern", "Unser Hund futtert gern Karotten", "Die Hühner futtern Löwenzahn", "Die Raupen futtern den Buchs",
+        "Die Schnecken futtern den Fingerhut", "Darf mein Hund Oleander futtern?", "Mein Hund futtert nie Oleander", "Unsere Katze futtert nicht an den Lilien",
+        "Wenn mein Hund Oleander futtert, was passiert?", "Tomaten haben wir verschlungen", "Der Kleine verschlingt Bücher", "Mein Sohn verschlingt ein Buch über den Fingerhut",
+        "Die Kinder haben Erdbeeren hinuntergeschlungen", "Der Kleine hat den Spinat runtergewürgt", "Il cane ha divorato la pappa", "Mio figlio divora i libri sui funghi",
+        "Our dog wolfed down his dinner under the yew", "Slugs devour my foxgloves", "My kids gobbled up the strawberries", "Mi perro devoró su comida",
+        "Los caracoles devoran la dedalera", "Mon chien dévore sa gamelle", "Mein Sohn hat den Fingerhut genommen", "Mein Kind hat den Oleander genommen und umgetopft",
+        "Ich habe die Eibe für die Hecke genommen", "Der Bub het d Eibe i d Hand gno", "Meine Tochter hat Bärlauch genommen", "Die Gärtnerin hat Oleander genommen und gepflanzt",
+        "Ich habe geräucherten Lachs", "Rauchen im Garten", "Darf man neben dem Oleander rauchen?", "Ich habe neben der Eibe eine geraucht",
+        "Beim Schneiden der Eibe habe ich eine Zigarette geraucht", "Mein Vater hat Tabak geraucht", "Er hat Salbei geraucht", "Wir haben Forellen geraucht",
+        "Kann man Stechapfel rauchen?", "Früher hat man Bilsenkraut geraucht", "Mein Sohn hat nie Engelstrompete geraucht", "We smoked salmon next to the oleander",
+        "I love smoked paprika", "Il a fumé une cigarette près du laurier-rose", "Ho comprato salmone affumicato", "Nous vomissons pas, la soupe était bonne",
+        "Comment soigner le laurier-rose ?", "Cómo cuidar la adelfa", "J'ai acheté du saumon fumé", "Mi abuelo fumaba en el jardín",
+        "Compramos jamón ahumado", "Nuestro perro come su pienso junto a la adelfa", "Il a fumé du saumon près de l'if", "Smoked trout with foxglove honey",
+        "Wann erbrechen wir?", "Warum erbrechen wir eigentlich", "Er hat einen Joint geraucht", "Mio figlio divora i libri sui funghi",
+        "Ich habe ein Foto von der Tollkirsche genommen", "The dog sniffed the oleander", "Ich habe Schnupfen und der Oleander blüht", "Die Engelstrompete riecht abends",
+        "Wie pflege ich die Engelstrompete?",
+        "Der Gärtner hat die Mauer neben der Eibe verputzt", "Mein Sohn hat das Laub vom Oleander weggeputzt", "Die Kinder haben die Erdbeeren vernascht", "Wir mampfen Popcorn",
+        "Darf mein Hund Oleander mampfen?", "Der Hund hat den Oleander ins Wohnzimmer reingezogen", "Mein Sohn hat sich einen Film reingezogen", "Er hat gekifft",
+        "Mein Mann hat den Kuchen verdrückt", "D Ching hei d Ärdbeeri gmampft", "D Schnägge hei dr Salat verschlunge", "Ich ha d Chatz gfuetteret",
+        "Je vomis ce genre de publicité", "Il volcan vomit de la lave depuis hier", "Il vulcano vomita lava dopo l'eruzione", "Le chat engloutit sa pâtée",
+        "La bouffe du chat est près du muguet", "Mon fils grignote des biscuits", "Il gobe tout ce qu'on lui raconte", "Le limace grignotent ma salade",
+        "Il cane trangugia la pappa", "Il bambino ingurgita il latte", "Il criceto sgranocchia una carota", "Il cane si è ferito la zampa vicino all'oleandro",
+        "Il cane rosicchia il suo osso", "Il bambino ingoia la minestra", "Our dog scoffed his dinner", "Slugs munched my lettuce",
+        "The kids gulped down their juice", "The puppy nibbles his toy", "The dog chomped his bone", "The puppy gnaws his chew toy",
+        "He threw up his hands at the mess near the plants", "The study of these plants has thrown up new questions", "La aspiradora traga las hojas del jardín", "Mi hijo engulle la cena",
+        "El niño zampó la tarta", "La ardilla roe una nuez", "El conejo roe una zanahoria", "We saw roe deer near the yew",
+        "My son photographed the roe deer and the yew",
+        "mon chien dort sous l'if", "mon chien dort sous l’if", "comment tailler l'if ?", "l’if perd ses aiguilles",
+        "what if my dog eats yew berries?", "if my dog chews yew, is it dangerous?",
+        "Der Gärtner hat den Efeu weggeputzt", "Wir haben die Eibenhecke weggeputzt", "Mein Mann hat den Oleander weggeputzt", "Der Gärtner hat die Thuja weggeputzt",
+        "Wir haben die Eibe im Garten weggeputzt", "Ich habe die Tollkirsche im Beet weggeputzt", "Wir haben den Riesenbärenklau weggeputzt", "Wir haben das Unkraut weggeputzt, auch den Fingerhut",
+        "Die Kinder haben das Unkraut mit dem Fingerhut weggeputzt", "Der Gärtner hat für die Katze die Lilien weggeputzt", "Mir hei d Eibe wäggputzt"];
+      const st = (s) => _gsNotfallStufe(s.toLowerCase()), f = [];
+      const stumm = NOTFALL.filter((s) => st(s) === 'keiner'), laut = HARMLOS.filter((s) => st(s) !== 'keiner');
+      if (stumm.length) f.push(stumm.length + ' von ' + NOTFALL.length + ' Notfall-Sätzen still: „' + stumm.slice(0, 4).join('" · „') + '"');
+      if (laut.length) f.push(laut.length + ' von ' + HARMLOS.length + ' harmlosen Sätzen laut: „' + laut.slice(0, 4).join('" · „') + '"');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: NOTFALL.length + ' Notfall-Sätze erkannt · ' + HARMLOS.length + ' harmlose still' };
     },
   },
 
@@ -3686,6 +3812,41 @@ const FAELLE = [
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: NF.length + ' Notfälle mit dem richtigen Satz und ohne KI · Knöpfe 145 bzw. 144 zuerst, vorgelesen „' + zif(N.tox) + '" · Warnung vor falschen Zusagen, auch an Tiere · ' + S.length + ' Fragen: Aufgaben nur zur Saison, im gefragten Monat · ' + wege.length + ' Wege zur KI eingeordnet' };
       } finally { try { gsVoiceClose(); } catch (_) {} window.callAI = alt.ai; window.gsLoadSeasonalTasks = alt.st; window.SpeechRecognition = alt.sr; window.SpeechSynthesisUtterance = alt.u; window._gsVoiceState = alt.vs; }
+    },
+  },
+  {
+    // 29.12.2026 (Fernandos Ja, Brett bab22739): „Welche Kübelpflanze passt auf den Balkon?" brachte zuerst die 145, denn in „Kübel" und „Dübel" steckt „übel". Eine Warnung weniger ist eine
+    // Entscheidung, darum hält der Fall beide Seiten: kuebel_harmlos muss still sein, kuebel_notfall und kuebel_luecken behalten die 145. Das sind Notfälle, die auf v33.172 fast alle NUR wegen
+    // des Kübels warnten („Er hängt am Kübel, Heidelbeeren"). Der erste Versuch kannte 110 Warnwörter und liess 360 von 14'622 solchen Sätzen verstummen. Der zweite gab einen Satzteil mit
+    // Pflegewort ganz frei: „Leo futtert gelbe Blätter der Kübelpflanze" war still, und „strampelt" enthielt „Ampel". Der dritte kannte als Mensch nur „er/sie/ich". Der vierte verlangte,
+    // dass jedes Wort bekannt ist, und auch das genügte nicht (Prüfung der Koordination, kuebel_luecken): „Kübelpflanze 🤮" hatte kein unbekanntes WORT, „15kg" und „145" galten als bekannt,
+    // „Mein Kleiner" las sich wie „ein kleiner Kübel", ein „blüht" irgendwo beruhigte jeden Hilferuf, und „Etwas von der Kübelpflanze" besteht aus lauter Gartenwörtern. Seither muss der
+    // Text ausserdem nach der Pflanze fragen, sagen, was ihr fehlt, oder nur aus Stichwörtern bestehen. Die nächste Gegenlese fand noch
+    // „Ich Oleander ganz weiss kalt" und Wörter ohne Leerzeichen, die auf „…pflanze" enden (ich, wurst). Wer ein Wort ergänzt, schreibt zuerst den Notfall, in dem es vorkommt.
+    name: 'N1k · «Kübel» und «Dübel»: eine Pflegefrage bringt keine 145 mehr; ein Mensch am Kübel, ein Hilferuf, ein Stück Pflanze, ein Bildzeichen, «gekübelt» und jedes Wort, das die Regel nicht kennt, behalten sie',
+    lauf: () => {
+      const d = window.__nfSaetze, N = d && d.kuebel_notfall, H = d && d.kuebel_harmlos, L = d && d.kuebel_luecken, f = [], st = (s) => ({ keiner: 0, hinweis: 1, dringend: 2 })[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
+      if (!N || !H || !L || N.length < 900 || H.length < 400 || Object.keys(L).length < 11) return { ok: false, warum: 'die Kübel-Sätze fehlen oder sind geschrumpft' };
+      const still = (X) => X.filter((s) => st(s) !== 2), alle = N.concat(...Object.values(L)), a = still(N), b = H.filter((s) => st(s) !== 0);
+      if (a.length) f.push(a.length + ' von ' + N.length + ' Notfällen ohne Nummer: ' + zeig(a)); if (b.length) f.push(b.length + ' von ' + H.length + ' Pflegefragen mit Alarm: ' + zeig(b));
+      Object.keys(L).forEach((k) => { const x = still(L[k]); if (x.length) f.push('Lücke „' + k + '": ' + x.length + ' von ' + L[k].length + ' ohne Nummer: ' + zeig(x)); });
+      // Der Weg bis zum Bildschirm: Offline-Chat und Menü-Suche. Und die Marke der KI: ein Satz mit „Kübel" sperrt sie nie
+      const HARM = 'Welche Kübelpflanze passt auf den Balkon?', NOT = 'Er hängt am Kübel, Heidelbeeren', chat = (s) => /SOFORT Tox Info Suisse/.test(String(getSmartAnswer(s)));
+      if (chat(HARM) || _gsMenuNotfallTrifft(HARM, [])) f.push('„' + HARM + '" bringt im Chat oder in der Suche den Notfall'); if (!chat(NOT) || !_gsMenuNotfallTrifft(NOT, [])) f.push('„' + NOT + '" bringt im Chat oder in der Suche keinen Notfall');
+      const zu = H.filter((s) => _gsNotfallNurFrage(s)); if (zu.length) f.push('die Marke [[NOTFALL]] der KI käme nicht durch bei ' + zeig(zu));
+      if (typeof _gsNotfallKuebel !== 'function') return { ok: false, warum: f.concat('_gsNotfallKuebel fehlt').join(' · ') };
+      const lang = ['kübelpflanzen '.repeat(4000), 'kübelpflanzen hat ' + 'ge'.repeat(30000), 'brauche den '.repeat(5000) + 'kübelpflanzen'].concat(['was ist ', 'was mache ich im ', '2 ', 'zwei alte ', 'blätter von ', 'gelbe ', 'dübel hält ', 'blatt'].map((w) => w.repeat(Math.ceil(120000 / w.length)) + ' kübelpflanze gelb'), 'was mache ich im '.repeat(24000) + 'kübelpflanze gelb', 'ich '.repeat(200000) + 'kübelpflanze kann'), t0 = performance.now(); lang.forEach((s) => _gsNotfallKuebel(s));   // die zwei letzten brauchten elf und drei Sekunden: ein offenes Stück hinter „was … im", ein Blick ans Satzende bei jedem „ich"
+      const ms = performance.now() - t0; if (ms > 1500) f.push(lang.length + ' lange Texte brauchen in _gsNotfallKuebel ' + Math.round(ms) + ' ms');
+      // Ohne die Regel sind alle Pflegefragen laut, und wer „Kübel" einfach wie „Topf" liest, verliert Notfälle: beide Listen hängen am Kübel. Lernt die Erkennung einen Notfall auch
+      // ohne ihn, ist das gut: Darum genügt hier die Hälfte, und die Teile werden an der Regel selbst gemessen (gibt sie den Satz frei?), nicht an der Stufe
+      const mit = (neu, wert) => { const alt = window._gsNotfallKuebel; try { window._gsNotfallKuebel = neu; return wert(); } finally { window._gsNotfallKuebel = alt; } };
+      const ohne = mit((t) => t, () => H.filter((s) => st(s) !== 0)).length, topf = mit((t) => t.replace(/(?:k|ch|d)(?:ü|ue)bel/g, 'topf'), () => still(alle)).length; if (ohne < H.length || topf < alle.length / 2) f.push('die Listen prüfen etwas anderes: ohne die Regel laut ' + ohne + ' von ' + H.length + ', wie „Topf" gelesen still ' + topf + ' von ' + alle.length);
+      // Jeder Teil ist belegt: ohne ihn kippt ein Satz. Jede Liste, die leiser macht, ist eng: kennt sie alles, verstummt ein Notfall. Und jede Lücke hängt an ihrem Teil
+      const frei = (s) => _gsNotfallKuebel(s.toLowerCase()) !== s.toLowerCase(), R = _gsNotfallKuebelRegeln(), tot = [], NIE = /(?!)/g, probe = (k, x, wert) => { const alt = R[k]; try { R[k] = x; return wert(); } finally { R[k] = alt; } };
+      Object.keys(R).forEach((k) => { if (!probe(k, NIE, () => alle.some(frei) || !H.every(frei))) tot.push(k); }); ['ding', 'ort', 'wort', 'kurz', 'frage', 'verb', 'gruss', 'stich', 'nichts', 'klage'].forEach((k) => { if (!R[k] || !probe(k, /^/, () => alle.some(frei))) tot.push(k + ' darf alles kennen'); });
+      const HAENGT = { zeichen: 'fremd', zahl: '', person: 'mensch', sorge: 'ruf das', stoff: 'stoff', seither: 'stopp', eimer: 'stopp', bruch: '', thema: '', ich: 'ich', wurst: '' }; Object.keys(L).forEach((k) => { if (!(k in HAENGT)) tot.push('Lücke ' + k + ' ohne Teil'); else HAENGT[k].split(' ').filter(Boolean).forEach((teil) => { if (!R[teil] || !probe(teil, NIE, () => L[k].some(frei))) tot.push(teil + ' für Lücke „' + k + '"'); }); });
+      if (tot.length) f.push('kein Satz braucht: ' + tot.join(', '));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: alle.length + ' Notfälle mit Kübel oder Dübel behalten die 145 (wie „Topf" gelesen verstummten ' + topf + '), davon ' + (alle.length - N.length) + ' aus ' + Object.keys(L).length + ' geschlossenen Lücken · ' + H.length + ' Pflegefragen sind still · ' + Object.keys(R).length + ' Teile belegt · ' + lang.length + ' lange Texte ' + Math.round(ms) + ' ms' };
     },
   },
   // NM1–NM9 (v33.152): Die KI darf selbst sagen, dass es ein Notfall ist — mit [[NOTFALL]] am Anfang ihrer Antwort. Bedingungen der Koordination vom 24.12.2026: Die Marke
@@ -5595,9 +5756,11 @@ const FAELLE = [
         const beet = [X({ cat: 'gemuese', habitat: 'Gemüsegarten' }), X({ id: 'HS10X3', name: 'Ackerprobe' }), Y({ lookalike: 'Ackerprobe, Probeblume' })];
         erwarte('Gemüse', 'Probeblume', 6, 'ja/ja', beet); erwarte('dieselbe Art, wild', 'Ackerprobe', 6, 'nein/nein', beet);
         // 5 · die echte Liste (gemessen 25.12.2026): fünf Arten verlieren die Marke, zwei Gemüse und zwei nicht genannte behalten sie
-        for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja']]) erwarte('echte Liste', name, m, soll);
+        for (const [name, m, soll] of [['Blaue Glockenblume', 6, 'nein/nein'], ['Rapunzel-Glockenblume', 6, 'nein/nein'], ['Rosmarin', 3, 'nein/nein'], ['Weisse Rübe', 4, 'nein/nein'], ['Scharlach-Johannisbeere', 6, 'nein/nein'], ['Schwarzwurzel', 10, 'ja/ja'], ['Chinakohl', 9, 'ja/ja'], ['Löwenzahn', 3, 'ja/ja'], ['Grosse Brennnessel', 3, 'ja/ja'],
+          // v33.176: im Beet zählt der eigene Eintrag; die wilde Schwester nennt den giftigen Doppelgänger, der Nüsslisalat warnt selbst
+          ['Lauch (Porree)', 0, 'ja/ja'], ['Spargel', 4, 'ja/ja'], ['Echter Lauch', 6, 'nein/nein'], ['Echter Spargel (wild)', 4, 'nein/nein'], ['Nüsslisalat (Feldsalat)', 0, 'nein/nein']]) erwarte('echte Liste', name, m, soll);
       } finally { DB.length = n0; _gsArtenListeNeu(); Date.prototype.getMonth = eM; window._gsFundeGeladen = geladen; if (spiegel === null) localStorage.removeItem('greenscan_markers'); else localStorage.setItem('greenscan_markers', spiegel); }
-      return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · neun Funde aus der echten Liste' };
+      return f.length ? { ok: false, warum: f.length + '×: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: 'erfundene Art: ohne Giftpflanze sammelbar, genannt in fünf Formen nie, jetzt und später · vier Fälle, die kein Nein sind · Gemüse behält die Marke · vierzehn Funde aus der echten Liste' };
     },
   },
   {
@@ -8695,11 +8858,21 @@ const FAELLE = [
       const ids = ['FD0001', 'FD0005', 'FD0006', 'FD0008', 'FD0179', 'FD0205', 'FD0206', 'FD0207', 'FD0210', 'FD0211', 'FD0354', 'FD0391', 'FD0660', 'FD0661', 'FD0662', 'FD0663', 'FD0664', 'FD0665', 'FD0666', 'FD0818', 'FD0819', 'FD1185', 'FD1186', 'FD1187', 'FD1188', 'FD1189'];
       const e = ids.map((i) => DB.find((s) => s && s.id === i));
       if (e.some((s) => !s)) return { ok: false, warum: 'Aufbau: ein Eintrag der 26 fehlt in der Liste' };
-      const nicht = e.filter((s) => !s._unverified || !s._quelle_einlese || s.uses !== window.GS_USES_UNGEPRUEFT);
-      if (nicht.length) f.push(nicht.length + ' von 26 sind nicht als ungeprüft markiert (' + nicht.slice(0, 4).map((s) => s.id + ' ' + s.name).join(', ') + ')');
-      if (e.some((s) => String(s.warning || '').trim() || (Number(s.tox) || 0) >= 1 || s.toxic === true)) f.push('ein Eintrag der 26 trägt eine eigene Warnung oder Stufe — er dürfte nicht als ungeprüft gelten');
+      // v33.176: acht der 26 haben inzwischen eine BELEGTE Stufe (docs/GIFTSTUFEN-BUCH.md) — Kreuzdorn, Rainweide,
+      // Wacholder, Geissblatt, Schneebeere. Das ist strenger als „ungeprüft", nicht milder: sie tragen Stufe und
+      // Warnsatz. Geprüft wird darum in zwei Töpfen; „Ungiftig" darf weiterhin bei keinem der 26 stehen.
+      const BELEGT = ['FD0210', 'FD0211', 'FD0391', 'FD0660', 'FD0661', 'FD1185', 'FD1187', 'FD1189'];
+      const eB = e.filter((s) => BELEGT.indexOf(s.id) >= 0), eU = e.filter((s) => BELEGT.indexOf(s.id) < 0);
+      if (eB.length !== BELEGT.length) return { ok: false, warum: 'Aufbau: ein Eintrag mit belegter Stufe fehlt' };
+      const nicht = eU.filter((s) => !s._unverified || !s._quelle_einlese || s.uses !== window.GS_USES_UNGEPRUEFT);
+      if (nicht.length) f.push(nicht.length + ' von ' + eU.length + ' sind nicht als ungeprüft markiert (' + nicht.slice(0, 4).map((s) => s.id + ' ' + s.name).join(', ') + ')');
+      if (eU.some((s) => String(s.warning || '').trim() || (Number(s.tox) || 0) >= 1 || s.toxic === true)) f.push('ein ungeprüfter Eintrag der 26 trägt eine eigene Warnung oder Stufe — er dürfte nicht als ungeprüft gelten');
+      const schwach = eB.filter((s) => !(Number(s.tox) >= 2) || s.toxic !== true || s.edible !== false || !/icht essen/.test(String(s.warning || '')) || String(s.warning).indexOf('145') < 0);
+      if (schwach.length) f.push(schwach.length + ' Eintrag/Einträge mit belegter Stufe sind zu schwach gesetzt (' + schwach.map((s) => s.id + ' Stufe ' + s.tox).join(', ') + ')');
+      if (eB.some((s) => s._unverified)) f.push('ein Eintrag mit belegter Stufe gilt weiter als ungeprüft');
       const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
-      if (alle !== 1409 || (window._gsGiftKorrektur || {}).ungeprueft !== 1409) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1409 = 1383 + 26');
+      // 1'409 − 118 mit belegter Stufe = 1'291 (davon 8 aus diesen 26).
+      if (alle !== 1291 || (window._gsGiftKorrektur || {}).ungeprueft !== 1291) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
       if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
       for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
         const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
@@ -8707,7 +8880,33 @@ const FAELLE = [
         if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
         const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
       }
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '26 Einträge ungeprüft (1383 + 26 = 1409), keiner mit eigener Warnung; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1291 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+    },
+  },
+  {
+    // v33.176 (Gegenlese 29.12.2026): Die belegte Stufe nahm 118 Buch-Rohlingen das „ungeprüft“ — und damit galten sie überall als gepflegt.
+    name: 'GB1 · Buch-Einlese mit belegter Stufe · roh bleibt roh: Bei gleichem Namen steht der giftigere zuerst („Hahnenfuss“, alle Tippstufen), kein Rohling ist eine Quizfrage, sein Buchtext sagt „nicht geprüft“, und neben „Nicht essen“ steht nie, Ähnliches könne essbar sein',
+    lauf: () => {
+      const f = [], st = (s) => Number(_gsArtAnzeige(s).tox) || 0, c = document.getElementById('modal-content'), q = 'hahnenfuss';
+      const roh = DB.filter((s) => s && s.bookRef === 'Schmeil/Fitschen' && !s.season && !s._unverified);
+      if (roh.length < 24) return { ok: false, warum: 'Aufbau: nur ' + roh.length + ' Buch-Einträge mit Stufe' };
+      let tipp = 0;
+      for (let i = 3; i <= q.length; i++) {
+        const e = _gsSucheRang(q.slice(0, i), null, {})[0]; if (!e || !/^hahnenfu(ß|ss)$/i.test(e.name)) continue; tipp++;
+        const hoch = Math.max(...DB.filter((s) => s && s.name === e.name).map(st));
+        if (st(e) < hoch) f.push('„' + q.slice(0, i) + '“ zeigt zuerst ' + e.lat + ' mit Stufe ' + st(e) + ' statt ' + hoch);
+      }
+      if (tipp < 5) f.push('misst zu wenig: nur ' + tipp + ' Tippstufen führen zum Hahnenfuss');
+      const quiz = roh.filter(_gsQuizArt), topf = DB.filter(_gsQuizArt).length;
+      if (quiz.length) f.push(quiz.length + ' Rohlinge sind Quizfragen (' + quiz.slice(0, 3).map((s) => s.name).join(', ') + ')');
+      if (topf < 2500) f.push('nur noch ' + topf + ' Arten im Quiz');
+      const texte = roh.filter((s) => s.desc && s.desc !== '–'), ohne = [];
+      texte.forEach((s) => { openDetail(s.id); if (!/maschinell eingelesen und nicht geprüft/.test(c.textContent)) ohne.push(s.name + ' ' + s.id); });
+      closeModal('detail-modal'); if (!texte.length) f.push('kein Rohtext gelesen');
+      if (ohne.length) f.push(ohne.length + ' von ' + texte.length + ' Rohtexten ohne den Vermerk (' + ohne.slice(0, 3).join(', ') + ')');
+      const lockt = DB.filter((s) => s && s._lookalike_tpl && st(s) >= 1 && /können essbar sein/.test(s.lookalike));
+      if (lockt.length) f.push(lockt.length + ' Giftpflanzen sagen, Ähnliches könne essbar sein (' + lockt.slice(0, 3).map((s) => s.name).join(', ') + ')');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: roh.length + ' Rohlinge mit Stufe · ' + tipp + ' Tippstufen, zuerst der giftigere · ' + texte.length + ' Rohtexte mit Vermerk · ' + topf + ' Arten im Quiz' };
     },
   },
   {

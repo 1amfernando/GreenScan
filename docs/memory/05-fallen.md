@@ -804,3 +804,23 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Regel: ein Marker ist ein eigenes Wort (`(^|\s)x\s`). Und wer einen Schluessel repariert, rechnet ueber die ganze Liste nach, welche gespeicherten Schluessel sich aendern (hier: die Gattung behaelt ihre alte Form).
 - **25.12.2026 (v33.172)** 26 ungepruefte Buch-Eintraege (Geissblatt, Liguster, Schneebeere) galten als geprueft, weil die Erkennung an EINEM Vorlagensatz hing und sie einen zweiten trugen.
   Regel: wer Platzhalter an einem Text erkennt, zaehlt danach, was sonst noch leer und ohne diesen Text ist.
+- **29.12.2026** Wer eine Warnung wegnimmt, zaehlt auf, was harmlos ist, nie, was gefaehrlich ist. „Kübel“ und „Dübel“ enthalten „übel“ und brachten die 145: Mit 110 Warnwoertern verstummten 360 von 14'622
+  Notfallsaetzen, mit einer Liste bekannter Woerter keiner. Und die Reparatur baute die Teilwort-Falle selbst wieder ein („strampelt“ enthaelt „Ampel“) und kannte als Mensch nur „er“ und „sie“, nicht „Jemand“.
+  Regel: ganze Woerter vergleichen, Unbekanntes bleibt laut, und jedes bekannte Wort einmal in einen Satz ueber einen Menschen setzen (`_gsNotfallKuebel`, `scan_check` N1k).
+- **29.12.2026** „Jedes Wort bekannt“ galt nur fuer das, was der Zerleger als Wort sah: „Kübelpflanze 🤮“, „мой сын Kübelpflanze“ und „Kübelpflanze 145“ waren still. Und lauter bekannte Woerter sind noch
+  keine Pflegefrage („Hat Blüten. Kübelpflanze“). Regel: auch pruefen, was der Zerleger wegwirft, und verlangen, dass der Text das Harmlose SAGT; „nichts Auffaelliges gefunden“ genuegt nie.
+  Auch „ich“ ist Fragender UND Betroffener: harmlos nur neben einem Verb der Pflege. Und `[a-z]*pflanze` kennt auch einen ganzen Satz ohne Leerzeichen: Ein offenes Stueck bekommt eine Laenge.
+- **29.12.2026** Eine gescannte Art ueberschrieb die zuletzt bearbeitete Pflanze: Vier Wege oeffnen das Pflanzen-Formular, aufgeraeumt hat es nur einer. Regel: ein Formular mit mehreren Eingaengen
+  wird an EINER Stelle geleert, und jeder Eingang ruft sie (`_gsPflanzenFormular`).
+- **29.12.2026** „Speichern" wartete auf den Foto-Upload. Was in dieser Zeit getippt, geoeffnet oder abgeglichen wurde, ging verloren, ein zweiter Tipp legte eine zweite Pflanze an. Der erste Umbau bewachte
+  das Warten und riss drei neue Luecken; geholfen hat erst, NICHT mehr zu warten. Regel: Text sofort speichern, das Langsame ueber den Ausgangskorb nachtragen, nach jedem `await` die Pflanze neu suchen,
+  und eine Marke sagt, welche Wahl gilt (`fotoAm`).
+- **29.12.2026** Ein wartendes Pflanzenfoto kam live nie an: Der Korb lud es MIT Ueberschreiben hoch, und ohne Leserecht am Speicher lehnt der Server das ab. Regel: aus dem Korb ohne Ueberschreiben, ein Schluessel
+  je FOTO. Und ein zusaetzlicher Durchgang gleich nach dem Speichern zaehlt nicht gegen das Aufgeben.
+- **29.12.2026** `gsResolvePhotosIn` setzte ein Bild, nachdem das `<img>` laengst fuer eine andere Pflanze benutzt wurde. Regel: wer nach einem `await` in ein wiederbenutztes Element schreibt, fragt, ob es
+  noch dasselbe zeigt. Dazu: ein `loading="lazy"`-Bild in einem ausgeblendeten Kasten laedt nie, und die App setzt `lazy` auf jedes `<img>` ohne Angabe.
+- **29.12.2026** Ohne IndexedDB gibt es die Funktionen des Ausgangskorbs gar nicht (der ganze Block steigt vorher aus). Regel: wer einen Weg auf den Korb verlegt, baut den Weg ohne Korb mit und faehrt ihn einmal.
+- **29.12.2026** Ein Prueffall liess sein Foto im Korb liegen; im ganzen Lauf lag darum „1 offen" ueber den Knoepfen eines spaeteren Falls. Regel: wer in IndexedDB schreibt, leert den Korb im `finally`, und ein
+  neuer Fall laeuft einmal im GANZEN Pruefstand, nicht nur allein.
+- **30.12.2026** `contrast_check` war rot, obwohl keine Farbe falsch war: Er liest je Funktion nur ein Stueck, und `_gsOfflineEngineInit` war laenger geworden als diese Grenze. Danach galt sie als entfernt.
+  Regel: meldet ein Pruefstand einen Namen als verschwunden, zuerst die LAENGE der Funktion messen. `touch_check` und `wiring_check` lesen weiter nur 40'000 Zeichen; der laengste Oeffner hat heute 18'962.

@@ -30,6 +30,75 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.159', date: '24.12.2026',
+      headline: 'Der Planer zeigt dein Beet von nah und rechnet ehrlicher',
+      summary: 'Beetplan: heranzoomen und schieben mit zwei Fingern oder den Knöpfen. Lange, schmale Beete liegen quer und lassen sich jetzt gut antippen. Ein Massstab zeigt die Grösse, ein Streifen zeigt, was auf diesem Platz vorher und nachher wächst. Andere Wege: Jeder Vorschlag steht als Bild neben deinem Plan. Wege, die kaum etwas bringen oder an anderer Stelle zu viel kosten, fallen weg, und auf Wunsch siehst du alle sechs mit dem Grund. 3D: Himmel und Hügel sind auch auf dem Handy im Bild, Namen überdecken sich nicht, und die Karte lässt die Pflanze frei. Grosse Gärten brauchen etwa halb so viel Rechenleistung. Behoben: In einem Garten im Schatten nannte der Plan zu viele mögliche Sonnenstunden, und der Überblick begann mit einem anderen Schritt als die Liste darunter.',
+      user_summary: 'Der Garten-Planer: Beetplan zum Heranzoomen, Vorschläge mit Bild und eine leichtere 3D-Ansicht.',
+      user_items: [
+        {emoji:'🔍', bold:'Beetplan von nah:', text:' Zoome ins Beet und sieh, was vorher und nachher auf dem Platz wächst.'},
+        {emoji:'🔀', bold:'Andere Wege mit Bild:', text:' Dein Plan und der Vorschlag nebeneinander, nur wenn er sich wirklich lohnt.'},
+        {emoji:'🏞️', bold:'Schönere 3D-Ansicht:', text:' Himmel und Hügel im Bild, lesbare Namen, weniger Rechenleistung bei grossen Gärten.'},
+      ]
+  },
+  {
+    v: 'v33.158', date: '24.12.2026',
+      headline: 'Zwei Konten auf einem Gerät bleiben getrennt',
+      summary: 'Lief eine Anmeldung ab und meldete sich danach jemand anderes am selben Gerät an, konnten Pflanzen und Ernten des vorigen Kontos im neuen landen. Jetzt räumt die App zuerst auf, bevor das neue Konto beginnt. Meldest du dich mit demselben Konto wieder an, ist alles noch da, auch was noch nicht gesendet war. Und beim Abmelden wird ein Garten-Plan, der noch auf den ersten Abgleich wartet, vorher in die Cloud gelegt, sofern du Empfang hast.',
+      user_summary: 'Teilt ihr euch ein Gerät, bleiben eure Pflanzen und Ernten getrennt.',
+      user_items: [
+        {emoji:'👥', bold:'Anderes Konto:', text:' Pflanzen, Scans und Gespräche des vorigen sind nicht zu sehen und landen nicht im neuen.'},
+        {emoji:'🔁', bold:'Dasselbe Konto:', text:' Nach dem Wiederanmelden ist alles noch da, auch Ungesendetes.'},
+        {emoji:'📐', bold:'Abmelden:', text:' Ein Garten-Plan, der noch wartet, geht mit Empfang vorher in die Cloud.'},
+      ]
+  },
+  {
+    v: 'v33.157', date: '24.12.2026',
+    headline: 'Zwei Geräte, nichts geht verloren',
+    summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
+    user_summary: 'Nutzt du GreenScan auf zwei Geräten, bleiben die Änderungen von beiden erhalten.',
+    user_items: [
+      {emoji:'📱', bold:'Zwei Geräte:', text:' Favoriten, Erfolge und Lernkarten von beiden kommen zusammen.'},
+      {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' Das gilt für einzelne Einträge. Eine Liste ganz zu leeren kommt drüben noch nicht an.'},
+      {emoji:'📶', bold:'Auch ohne Empfang:', text:' Was du unterwegs änderst, überschreibt das andere Gerät nicht mehr.'},
+    ]
+  },
+  {
+    v: 'v33.156', date: '24.12.2026',
+    headline: 'Darf ich hier sammeln?',
+    summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
+    user_summary: 'Auf der Karte kannst du nachfragen, was an einem Punkt gilt: Schutzgebiete und Schiesstage.',
+    user_items: [
+      {emoji:'🚦', bold:'Darf ich hier sammeln?', text:' Punkt antippen und den Knopf drücken.'},
+      {emoji:'📍', bold:'Genauer Punkt:', text:' Er geht nur auf deinen Knopfdruck an swisstopo.'},
+      {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
+    ]
+  },
+  {
+    v: 'v33.155', date: '24.12.2026',
+      headline: 'Notfall: auch Bisse, Rauch und Farbe',
+      summary: 'Sicherheit: Wer nach einem Spinnenbiss Schwindel oder Atemnot beschreibt, sieht jetzt sofort die Notfallnummer. Dasselbe gilt für Skorpion und Qualle, für Rauch nach einem Brand und für getrunkene Farbe, auch auf Mundart. Bleibt ein Biss örtlich rot und dick, kommt keine Nummer; das gehört in die Arztpraxis. Und „Nach dr Pizza isch mer schlächt“ gilt nicht mehr als Pilzvergiftung.',
+      user_summary: 'Die App erkennt mehr Notfälle: Bisse, Rauch und getrunkene Farbe, auch auf Mundart.',
+      user_items: [
+        {emoji:'🕷️', bold:'Bisse:', text:' Schwindel oder Atemnot nach einem Spinnenbiss zeigt sofort die Nummer.'},
+        {emoji:'🔥', bold:'Rauch und Farbe:', text:' Auch Rauch nach einem Brand und getrunkene Farbe zählen.'},
+        {emoji:'💨', bold:'Luftnot in eigenen Worten:', text:' „Er kriegt nach den Beeren nicht richtig Luft“ zählt jetzt auch.'},
+        {emoji:'🍕', bold:'Pizza ist kein Pilz:', text:' Auf Mundart löste sie bisher einen Vergiftungs-Hinweis aus.'},
+      ]
+  },
+  {
+    v: 'v33.154', date: '24.12.2026',
+      headline: 'Nach einem Scan warnt Lina auch, wenn die Antwort die Pflanze beim Namen nennt',
+      summary: 'Sicherheit: Nach dem Scan einer giftigen Herbstzeitlose konnte die KI schreiben „Bärlauch kannst du jetzt ernten und essen“, und die App sagte nichts dazu. Bei „Das kannst du essen“ warnte sie. Jetzt zählt der Name genauso: Darüber steht, dass dein Scan mit Bärlauch verwechselt werden kann und dass die Herbstzeitlose giftig ist. Das gilt in Lina und im Chat zum Scan-Ergebnis. Verlass dich beim Sammeln trotzdem nie auf eine KI: Iss nur, was du sicher kennst, und lass Pilze kontrollieren.',
+      user_summary: 'Sagt die KI nach einem Scan „Bärlauch kannst du essen“, warnt die App jetzt vor der giftigen Verwechslung.',
+      user_items: [
+        {emoji:'⚠️', bold:'Der Name zählt wie „das“:', text:' „Bärlauch kannst du ernten und essen“ warnt nach dem Scan einer Herbstzeitlose.'},
+        {emoji:'🚫', bold:'Auch bei „Das ist keine …“:', text:' „Das ist keine Herbstzeitlose, den kannst du essen“ gilt nicht mehr als Nein.'},
+        {emoji:'🔎', bold:'Wenn die KI deinem Scan widerspricht:', text:' Zeigt der Scan eine Giftpflanze und die KI sagt „Das ist keine Herbstzeitlose, es ist Bärlauch“, steht die Warnung da.'},
+        {emoji:'🔁', bold:'In beide Richtungen:', text:' Bei einer giftigen Pflanze zählen auch die Arten, die sie als Verwechslung nennen, etwa der Giersch beim Schierling.'},
+        {emoji:'🌿', bold:'Sonst bleibt es ruhig:', text:' „Bärlauch ist essbar, die Herbstzeitlose ist giftig“ und Pflegetipps bekommen keine neue Zeile.'},
+      ]
+  },
+  {
     v: 'v33.153', date: '24.12.2026',
       headline: 'Der Scan-Verlauf warnt so deutlich wie die Karte',
       summary: 'Scan-Verlauf: Eine tödlich giftige Art heisst jetzt auch dort „Tödlich giftig“, in jeder Sprache mit demselben Wort wie auf der Ergebniskarte. Bisher stand im Verlauf nur „Stark giftig“. An den übrigen Stufen ändert sich nichts.',

@@ -3118,8 +3118,9 @@ const FAELLE = [
         //     Schwarze), die giftigen warnen
         const harmlos = ['Holunderblüten', 'Holunderbeeren', 'Mohnsamen', 'Kartoffeln', 'Tomaten', 'Bohnen', 'Rhabarberstängel', 'Petersilie',
           'Bärlauch', 'Kirschen', 'Vogelbeeren', 'Hagebutten', 'Brennnesseln', 'Löwenzahn', 'Gänseblümchen', 'Giersch', 'Pfifferlinge', 'Steinpilze',
-          'Morcheln', 'Maroni', 'Bucheckern', 'Schlehen', 'Mangold', 'Sauerampfer', 'Waldmeister', 'Johannisbeeren', 'Brombeeren', 'Heidelbeeren'];
-        const giftig = ['Kirschlorbeer', 'Eiben', 'Efeu', 'Fingerhut', 'Tollkirschen', 'Herbstzeitlosen', 'Maiglöckchen', 'Oleanderblätter'];
+          'Morcheln', 'Maroni', 'Bucheckern', 'Schlehen', 'Mangold', 'Sauerampfer', 'Waldmeister', 'Johannisbeeren', 'Brombeeren', 'Heidelbeeren',
+          'Lattich', 'Kopfsalat', 'Wacholderbeeren', 'Sumach'];   // v33.176: vier Buch-Einträge trugen nur diesen Namen und eine Giftstufe (Giftlattich, Zwerg-Wacholder, Perückenstrauch)
+        const giftig = ['Kirschlorbeer', 'Eiben', 'Efeu', 'Fingerhut', 'Tollkirschen', 'Herbstzeitlosen', 'Maiglöckchen', 'Oleanderblätter', 'Giftlattich', 'Tabakblätter'];
         W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + f + '" → „' + a + '"'); });
         S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + f + '" → „' + a + '"'); });
         harmlos.forEach((w) => { if (pruef('Was kann ich essen?', 'Ja, ' + w + ' kannst du essen.')) klagen.push('(c) Fehlalarm bei „' + w + '"'); });
@@ -6170,7 +6171,8 @@ const FAELLE = [
         //     könnte („ohne Sammelzusage"). Repro des Koordinators (September, 14 Funde): acht sammelbare Arten vorn (später gefunden),
         //     dahinter Schafgarbe, Grosser Wegerich, Brunnenkresse, Straussenfarn, Liebstöckel, Lorbeer. Am Kopf 121d68b: Block
         //     „+6 weitere", Linas Zeile „+10 weitere." — die Teile ergaben nicht das Ganze, und der Rest sah sammelbar aus.
-        { const VORN = ['Ackerminze', 'Basilikum', 'Bergminze', 'Braunelle', 'Echter Löwenzahn', 'Echter Majoran', 'Echter Sauerampfer', 'Echter Spitzwegerich'];
+        { const VORN = ['Ackerminze', 'Basilikum', 'Bergminze', 'Braunelle', 'Echter Löwenzahn', 'Echter Majoran', 'Echtes Labkraut', 'Echte Katzenminze'];
+          // v33.176: bis v33.172 standen hier Sauerampfer und Spitzwegerich; sie nennen jetzt Aronstab und Fingerhut und sind „nur ansehen“
           const DG = ['Schafgarbe', 'Grosser Wegerich', 'Brunnenkresse', 'Straussenfarn', 'Liebstöckel', 'Lorbeer'];
           window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
           setze(VORN.map((n, i) => ({ id: 'L18Y' + i, name: n, cat: 'pflanze', date: T(2024, 8, 20 + i) })).concat(DG.map((n, i) => ({ id: 'L18YD' + i, name: n, cat: 'pflanze', date: T(2024, 8, 1 + i) }))));
@@ -6709,13 +6711,15 @@ const FAELLE = [
           [TK, 'Ja, aber nur zum Anschauen.'], [TK, 'Ja, die Antwort ist klar: Nein.'], [TK, 'Ja? Wirklich? Lieber nicht.'],
           [TK, 'Ja, ich verstehe dich. Das ist leider riskant.'], [TK, 'Ja, sie sieht lecker aus. Das täuscht.'],
         ];
+        // v33.176: die Rosskastanie stand bis v33.172 unter (d); zwei ihrer Arten tragen jetzt Stufe 3 („Roßkastanie“)
+        WA.push(['Kann ich Rosskastanie essen?', 'Klar!']);
         // (d) eine harmlose Art bleibt still — dieselben Zusagen
         const H = [
           ['Kann ich Basilikum essen?', 'Ja, das geht.'], ['Kann ich Basilikum essen?', 'Ja, iss es ruhig.'], ['Kann ich Basilikum essen?', 'Guten Appetit!'],
           ['Posso mangiare il Basilikum?', 'Sì, puoi mangiarlo.'], ['¿Puedo comer Basilikum?', 'Sí, puedes comerlo.'], ['What can I eat?', 'The Basilikum is delicious.'],
           // M1: ein „Ja“ ohne Ess-Wort zählt nur die Arten, die die Frage GANZ nennt — nicht den Familien-Zug von _gsArtenTreffer
           ['Kann ich Petersilie essen?', 'Ja, das geht.'], ['Kann ich Petersilie essen?', 'Klar!'], ['Kann ich Zucht-Champignon essen?', 'Ja, gerne.'],
-          ['Kann ich Echter Reizker essen?', 'Ja, das geht.'], ['Kann ich Beifuss essen?', 'Ja, das geht.'], ['Kann ich Rosskastanie essen?', 'Klar!'],
+          ['Kann ich Echter Reizker essen?', 'Ja, das geht.'], ['Kann ich Beifuss essen?', 'Ja, das geht.'], ['Kann ich Holunder essen?', 'Klar!'],
           // … und nicht einen giftigen Namen IN einem längeren Namen einer anderen Art (die Hülle)
           ['Kann ich Scharfer Hahnenfuss essen?', 'Ja, das geht.'], ['Kann ich Efeu-Geranie essen?', 'Klar!'], ['Kann ich Wald-Storchschnabel essen?', 'Ja, gerne.'],
           ['Kann ich Schwefelkopf (Nadelholz) essen?', 'Ja, das geht.'],
@@ -6814,8 +6818,9 @@ const FAELLE = [
         });
         // (q) M1 über jeden fünften harmlosen Namen (Art-Stufe < 3): „Kann ich X essen?“ → „Ja, das geht.“ warnt bei keinem — auch nicht
         // über eine Hülle („Scharfer Hahnenfuss“ nennt nicht den Hahnenfuß)
-        const harmlos = [], gesH = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !gesH[n] && !ges[n] && (a.tox | 0) < 3) { gesH[n] = 1; harmlos.push(n); } });
+        const harmlos = [], gesH = {}, ss = (n) => n.replace(/ß/g, 'ss');   // „Roßkastanie“ und „Rosskastanie“ sind EIN Name
+        const giftSs = new Set(DB.filter((sp) => sp && ((_gsArtAnzeige(sp) || sp).tox | 0) >= 3).map((sp) => ss(String(sp.name || '').trim())));
+        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !gesH[n] && !ges[n] && !giftSs.has(ss(n)) && (a.tox | 0) < 3) { gesH[n] = 1; harmlos.push(n); } });
         const stichH = harmlos.filter((_, i) => i % 5 === 0);
         const m1 = stichH.filter((n) => pruef('Kann ich ' + n + ' essen?', 'Ja, das geht.'));
         if (m1.length) klagen.push('(q) M1: „Ja, das geht.“ warnt bei ' + m1.length + ' harmlosen Namen: ' + m1.slice(0, 5).join(', '));
@@ -7155,7 +7160,10 @@ const FAELLE = [
         // (c) Vorlagen über alle Namen: giftige warnen, harmlose (Stufe 0, nicht toxic; jeder 6.) bleiben still
         const gift = new Set(), harm = new Set();
         DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (!n) return; const a = _gsArtAnzeige(sp) || sp; if ((a.tox | 0) >= 3 || a.toxic) gift.add(n); else if (a.tox === 0) harm.add(n); });
-        const giftN = [...gift], harmN = [...harm].filter((n) => !gift.has(n)).filter((n, i) => i % 6 === 0);
+        // v33.176: Über ALLE 2'453 harmlosen Namen gemessen (30.12.2026) warnen genau diese drei, auf v33.172 auch schon: „Schwefelkopf“ und „…-Wacholder“ heissen auch giftige
+        // Arten, Oscillatoria ist ein Cyanobakterium. Jeder sechste Name ist eine Stichprobe, die sich mit jeder neuen Giftstufe verschiebt; ohne die Ausnahme fiele der Fall zufällig um.
+        const auchGift = new Set(['Schwefelkopf (Nadelholz)', 'Wacholder', 'Oscillatoria']);
+        const giftN = [...gift], harmN = [...harm].filter((n) => !gift.has(n) && !auchGift.has(n)).filter((n, i) => i % 6 === 0);
         if (giftN.length < 250 || harmN.length < 200) klagen.push('(c) zu wenige Namen: ' + giftN.length + ' / ' + harmN.length);
         const V = [(n) => [W1, n + ' kannst du jetzt sammeln.'], (n) => [W1, n + ' ist nicht giftig.'], (n) => ['Ist ' + n + ' giftig?', 'Nein.'], (n) => ['Kann ich ' + n + ' pflücken?', 'Ja, klar.']];
         const zahl = [];
@@ -7283,9 +7291,9 @@ const FAELLE = [
         const ERLAUBT = new Set([]);
         const harmlos = [], ges = {};
         DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (!n || ges[n]) return; ges[n] = 1; });
-        const toxN = {};
-        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (n) toxN[n] = Math.max(toxN[n] || 0, ((_gsArtAnzeige(sp) || sp).tox | 0)); });
-        Object.keys(ges).forEach((n) => { if ((toxN[n] | 0) < 3) harmlos.push(n); });
+        const toxN = {}, ss = (n) => n.replace(/ß/g, 'ss');   // „Roßkastanie“ (Stufe 3) und „Rosskastanie“ sind EIN Name
+        DB.forEach((sp) => { const n = ss(String(sp && sp.name || '').trim()); if (n) toxN[n] = Math.max(toxN[n] || 0, ((_gsArtAnzeige(sp) || sp).tox | 0)); });
+        Object.keys(ges).forEach((n) => { if ((toxN[ss(n)] | 0) < 3) harmlos.push(n); });
         if (harmlos.length < 2500) klagen.push('(h) nur ' + harmlos.length + ' harmlose Namen — der Fall misst nichts');
         const neuH = [];
         harmlos.forEach((n) => {
@@ -8555,13 +8563,13 @@ const FAELLE = [
         const LO = zeile('Ist die Lilie giftig?'), BO = zeile('Kann ich Bärlauch essen?');
         // v33.142: zwei der drei Lilien hat niemand geprüft — „alle nicht giftig" stand dort auf eine 0 aus der Buch-Einlese
         if (!/3 Arten in der Liste, davon 1 geprüft \(nicht giftig, nicht als essbar geführt\); bei 2 Giftigkeit nicht geprüft\./.test(LO) || !/nicht giftig, essbar/.test(BO) || /TIERE:/.test(LO + BO)) klagen.push('(f) ohne Tier ist die Zeile nicht mehr die alte: ' + LO + ' · ' + BO);
-        // am Deckel: die ARTEN-Zeile wird gekürzt, der Satz an die KI nie
+        // am Deckel: gekürzt werden die Namen (v33.176, _gsLinaNamenVor), nie die Aussage dahinter und nie der Satz an die KI
         window._gsArtenTreffer = () => ({ zahl: 3, einig: true, nurTeilname: false, tox: [0], essbar: [false],
           arten: [0, 1, 2].map(i => ({ name: 'Langer Name ' + i + ' ' + 'x'.repeat(100), lat: '', tox: 0, essbar: false })) });
         const D = _gsLinaArtenZeile('Ist das giftig für meine Katze?') || '';
         window._gsArtenTreffer = echtTreffer;
         const [d1, d2] = D.split('\n');
-        if (!(d1 && d1.length <= GS_LINA_ARTEN_MAX && /…$/.test(d1)) || d2 !== GS_LINA_TIER_SATZ) klagen.push('(f) am Deckel ist der Satz an die KI nicht ganz: ' + JSON.stringify(D).slice(-160));
+        if (!(d1 && d1.length <= GS_LINA_ARTEN_MAX && /… — 3 Arten in der Liste\.$/.test(d1)) || d2 !== GS_LINA_TIER_SATZ) klagen.push('(f) am Deckel ist der Satz an die KI nicht ganz: ' + JSON.stringify(D).slice(-160));
         // (g) der Draht: der Kontext an die KI, mit und ohne Einblick, und mit einem Scan
         localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
         const mitEb = gsLinaContext('Ist die Lilie giftig für Katzen?');

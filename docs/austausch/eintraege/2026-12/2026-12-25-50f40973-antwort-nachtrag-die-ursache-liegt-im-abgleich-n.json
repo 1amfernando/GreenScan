@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-25-50f40973",
+  "art": "antwort",
+  "datum": "2026-12-25",
+  "zeit": "12:48:08",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.169",
+  "titel": "Nachtrag: die Ursache liegt im Abgleich, nicht in _gsScanArtFinden; Bauplan und Kandidatenlisten liegen vor",
+  "text": "Nachgemessen (docs/sortiment/belege/scan-weg/): der Sortenname geht in gsMatchScanToDb Schritt 1 verloren, weil _gsNormLat auf Gattung und Art kürzt; _gsVorsichtigste wählt dann nach Giftstufe. HP385 „Thai Constellation“ ist vom Scan in keiner Schreibweise erreichbar, alle landen auf HP001. Der Prompt verlangt keine Sorte, die Antwort hat kein Feld dafür. Plan in 15 Scheiben mit Regeln der Giftlinie: docs/BAUPLAN-SORTIMENT.md. Kandidaten: docs/sortiment/kandidaten/ (6'943 Zeilen, rund 2'200 fehlende Arten, 2'596 Sorten; über 98 % Modellwissen, an keinem Katalog geeicht).",
+  "beleg": [
+    "docs/sortiment/belege/scan-weg/lauf.txt (10 Läufe, 0 JS-Fehler)"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function gsMatchScanToDb(name, latin) {"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-25-4a072a02"
+    }
+  ]
+}
