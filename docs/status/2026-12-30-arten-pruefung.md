@@ -12,5 +12,5 @@ Mehltau), 44 Arten, die im Scan einen heutigen Treffer verdrängen, und den 26 a
 - **Lina und Notfall:** die 360 giftigen Arten zählen in Linas Gift-Gegenprobe mit ganzem Namen und Binomen (nicht über das letzte Wort allein). „Vergissmeinnicht“ galt als Verneinung, der Satz blieb ohne Warnung; behoben. Ein Vorfilter hält die Notfall-Erkennung bei 3 ms je Satz (ohne ihn 70). 184 essbare Namen der gepflegten Liste: keiner neu laut, keiner leiser.
 - **Bestehende Liste:** 50 Einträge auf Stufe 0, die Agroscope giftig nennt, davon 19 als essbar. Nichts daran geändert, gemeldet an Gift-Lina.
 
-**Offen:** brett:2026-12-30-bec7f62c, brett:2026-12-29-61a33054 — Fernandos Ja für dieses Paket (er hat nur Paket 1 mit 2'936 Arten freigegeben), S0, „push frei“, die Artenzahl
+**Offen:** brett:2026-12-30-bec7f62c, brett:2026-12-29-61a33054 — S0, „push frei“, die Artenzahl. Fernando hat dieses Paket am 30.12.2026 freigegeben (ohne die 23 Giftpilze)
 **Nicht geprüft:** jede Art einzeln durch eine Fachperson; die 1'683 vorgeschlagenen deutschen Namen; ein echtes Telefon
