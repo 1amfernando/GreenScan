@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.176.20261230">
+<meta name="app-version" content="33.177.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -605,6 +605,7 @@ body.dark .gs-map-lb{border-color:rgba(255,255,255,.2);}
 #gs-tour-live{position:absolute;left:10px;right:10px;bottom:26px;z-index:402;max-width:520px;margin:0 auto;background:var(--card);color:var(--text);border-radius:var(--r-xl);box-shadow:var(--elev-4);padding:12px 14px 14px;}
 .gs-live-kopf{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;}
 .gs-live-gps{font-weight:700;}
+.gs-live-hinweis{font-size:var(--fs-xs);color:var(--muted);margin:-4px 0 8px;}
 .gs-live-gps::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#9e9e9e;}
 .gs-live-gps.gut::before{background:#2e7d32;}.gs-live-gps.mittel::before{background:#f9a825;}.gs-live-gps.schlecht::before{background:#c62828;}
 .gs-live-klein{display:flex;gap:18px;font-size:var(--fs-md);color:var(--muted);margin:10px 0 12px;}
@@ -8128,6 +8129,7 @@ html, body{ scroll-behavior: smooth; }
     <!-- Laufende Aufzeichnung (gsTrackUpdateStats) -->
     <div id="gs-tour-live" hidden>
       <div class="gs-live-kopf"><span id="gs-live-gps" class="gs-live-gps ruht" role="status"></span><span data-i18n="tour_bildschirm" data-i18n-fallback="Bildschirm anlassen">Bildschirm anlassen</span></div>
+      <div class="gs-live-hinweis" data-i18n="tour_nur_an" data-i18n-fallback="Gesperrt oder im Hintergrund wird nicht gemessen.">Gesperrt oder im Hintergrund wird nicht gemessen.</div>
       <div class="gs-tour-gross"><div><b id="gs-live-strecke">0 m</b><span data-i18n="tour_strecke" data-i18n-fallback="Strecke">Strecke</span></div><div><b id="gs-live-zeit">0:00</b><span data-i18n="tour_zeit" data-i18n-fallback="Zeit">Zeit</span></div><div><b id="gs-live-tempo">–</b><span data-i18n="tour_tempo" data-i18n-fallback="Tempo">Tempo</span></div></div>
       <div class="gs-live-klein"><span><span data-i18n="tour_anstieg" data-i18n-fallback="Anstieg">Anstieg</span> <b id="gs-live-anstieg">–</b></span><span><span data-i18n="tour_hoehe" data-i18n-fallback="Höhe">Höhe</span> <b id="gs-live-hoehe">–</b></span></div>
       <div class="gs-tour-knoepfe" style="padding:0;"><button class="gs-tour-knopf" id="gs-live-pause" onclick="gsTrackPause()">Pause</button><button class="gs-tour-knopf rot voll" onclick="gsTrackStop()" data-i18n="tour_ende" data-i18n-fallback="Beenden">Beenden</button></div>
@@ -16815,6 +16817,9 @@ window.GS_I18N_JS_STRINGS = {
   'tour_keine': 'Noch keine Tour. Tippe auf der Karte auf «Aufzeichnen», dann misst GreenScan Strecke, Zeit und Höhe.',
   'tour_keine_hoehe': 'Das Telefon hat keine Höhen geliefert.',
   'tour_keine_zeitraum': 'Keine Tour in diesem Zeitraum.',
+  'tour_nur_an': 'Gesperrt oder im Hintergrund wird nicht gemessen.',
+  'tour_zu_wenig_profil': 'Zu wenig Strecke für ein Höhenprofil.',
+  'tour_zu_wenig_3d': 'Zu wenig Strecke für eine 3D-Ansicht.',
   'tour_kilometer': 'Kilometer',
   'tour_km_einheit': 'Minuten je Kilometer, Stehzeit eingerechnet.',
   'tour_laengste': 'Längste Tour',
@@ -69328,13 +69333,35 @@ var _gsTrack = { active:false, points:[], layer:null, head:null, start:0, lastUp
                  stale:false, centred:false, resumed:false, pannedAt:0,
                  pause:0, pausMs:0, neu:false, uhr:null };   // pause: seit wann von Hand angehalten · pausMs: Summe davor
 var _GS_TRACK_LIVE_KEY   = 'gs_track_live';       // Crash-Recovery-Snapshot
-var _GS_TRACK_MAX_PTS    = 2500;                  // Deckel beim Speichern; darunter ein Punkt je 5 s (die Messung bleibt auf 1 % gleich, der Speicher reicht fuer 30 Touren)
+var _GS_TRACK_MAX_PTS    = 2500;                  // Deckel beim Speichern (_gsTrackAusduennen behaelt die Kurven)
 var _GS_TRACK_SNAP_PTS   = 2500;                  // Deckel im Crash-Snapshot
 var _GS_TRACK_PERSIST_MS = 10000;                 // so oft wird gesichert
 var _GS_TRACK_STALE_MS   = 45000;                 // ohne Fix gilt der Watch als eingeschlafen
 var _GS_TRACK_REATTACH_MS= 30000;                 // frühestens so oft neu anhängen
 var _GS_TRACK_RECOVER_MS = 24*60*60*1000;         // so alt darf ein Snapshot höchstens sein
 var _GS_TRACK_FOLLOW_MS  = 25000;                 // nach eigenem Verschieben so lange nicht nachführen
+
+// Was gespeichert wird: die Form bleibt. Ein Punkt faellt nur weg, wenn er naeher als 3 m an der Geraden zwischen den
+// behaltenen Nachbarn liegt UND die nicht laenger als 5 s auseinander sind. Ein Punkt je 5 s (bis v33.174) waren bei
+// 120 km/h 166 m Abstand: aus jeder Kurve wurde ein Strich. Erst ueber dem Deckel wird gleichmaessig ausgeduennt.
+function _gsTrackAusduennen(pts, cap) {
+  if (!Array.isArray(pts) || pts.length <= 3) return pts || [];
+  var gut = pts.filter(function (p, i) { return !(p.acc > GS_TRACK_GROB_M) || p.neu; });
+  if (gut.length < 3) return _gsTrackThin(pts, cap);
+  var k = Math.cos(gut[0].ll[0] * Math.PI / 180) * 111195, x = gut.map(function (p) { return p.ll[1] * k; }), y = gut.map(function (p) { return p.ll[0] * 111195; });
+  var out = [gut[0]], a = 0;
+  for (var i = 1; i < gut.length - 1; i++) {
+    var n = i + 1, halten = !!(gut[i].neu || gut[n].neu) || gut[n].t - gut[a].t > 5000;
+    var dx = x[n] - x[a], dy = y[n] - y[a], l = dx * dx + dy * dy;
+    for (var j = a + 1; !halten && j <= i; j++) {
+      var u = l ? Math.max(0, Math.min(1, ((x[j] - x[a]) * dx + (y[j] - y[a]) * dy) / l)) : 0;
+      if (Math.hypot(x[j] - x[a] - u * dx, y[j] - y[a] - u * dy) > 3) halten = true;
+    }
+    if (halten) { out.push(gut[i]); a = i; }
+  }
+  out.push(gut[gut.length - 1]);
+  return _gsTrackThin(out, cap);
+}
 
 // Gleichmässig ausdünnen statt hinten abschneiden. Erster und letzter Punkt
 // bleiben in jedem Fall erhalten, damit Start- und Zielzeit stimmen.
@@ -69351,18 +69378,16 @@ function _gsTrackThin(pts, cap) {
   return out;
 }
 
-// Ein erster Fix kommt oft aus der Funkzelle und liegt hunderte Meter daneben.
-// Solche Punkte werden weiterhin gespeichert (die Statistik filtert sie selbst),
-// aber nicht in die Linie gezeichnet — sonst zieht sie einen Strich quer durch
-// den Kanton. Schwelle 70 km/h wie in _gsRobustDistance, damit Linie und
-// Statistik dieselbe Wirklichkeit zeigen.
+// Fuer den Kopf der Spur auf der Karte: dieselbe Grenze wie in der Messung (_gsTrackMessen). Bis v33.174 galt alles
+// ueber 70 km/h als Sprung: im Auto blieb der Punkt stehen, und die Tour zaehlte 0 m.
+var GS_TRACK_GROB_M = 60;      // schlechter als das zaehlt nicht (Funkzelle statt GPS)
+var GS_TRACK_VMAX = 70;        // m/s (252 km/h): schneller ist ein Messfehler, nicht die Fahrt
 function _gsTrackPlausible(prev, ll, acc, now) {
-  if (acc != null && acc > 100) return false;
+  if (acc != null && acc > GS_TRACK_GROB_M) return false;
   if (!prev) return true;
   var d = _gsHaversine(prev.ll, ll);
-  if (d < 3) return true;
-  var dt = Math.max(0.5, (now - prev.t) / 1000);
-  return ((d / dt) * 3.6) <= 70;
+  if (d <= 30) return true;
+  return d / Math.max(0.5, (now - prev.t) / 1000) <= GS_TRACK_VMAX;
 }
 
 // Monotone Gesamtzahlen für die Achievements. Fehlen sie (erster Lauf nach
@@ -69410,7 +69435,7 @@ function _gsTrackSaveTrack(track) {
   var rec = {
     ts: track.ts || (pts[0] && pts[0].t) || Date.now(),
     end: track.end || (pts[pts.length-1] && pts[pts.length-1].t) || Date.now(),
-    points: _gsTrackThin(pts, Math.max(3, Math.min(_GS_TRACK_MAX_PTS, Math.ceil((pts[pts.length-1].t - pts[0].t) / 5000) || _GS_TRACK_MAX_PTS))).map(function(p){   // auf 10 cm gerundet: sonst fuellen 16 Stellen den Speicher
+    points: _gsTrackAusduennen(pts, _GS_TRACK_MAX_PTS).map(function(p){   // auf 10 cm gerundet: sonst fuellen 16 Stellen den Speicher
       var q = { ll:[Math.round(p.ll[0]*1e6)/1e6, Math.round(p.ll[1]*1e6)/1e6], alt:(p.alt != null ? Math.round(p.alt*10)/10 : null), t:p.t };
       if (p.acc != null) q.acc = Math.round(p.acc);
       if (p.neu) q.neu = 1;
@@ -69476,7 +69501,7 @@ function _gsTrackPersistLive(force) {
       start: _gsTrack.start,
       lastSave: now,
       pausMs: _gsTrack.pausMs, pause: _gsTrack.pause,
-      points: _gsTrackThin(_gsTrack.points, _GS_TRACK_SNAP_PTS)
+      points: _gsTrackAusduennen(_gsTrack.points, _GS_TRACK_SNAP_PTS)
     }));
   } catch(_){}
 }
@@ -69529,7 +69554,7 @@ function _gsTrackAttachWatch() {
       console.warn('[gsTrack] GPS error', err);
       // Bei Permission-Denied: Stop. Bei timeout: ignorieren — der Wach-Timer hängt neu an.
       if (err && err.code === 1) { showProfileToast('GPS-Berechtigung verweigert', 'error'); gsTrackStop(); }
-    }, { enableHighAccuracy:true, maximumAge:2000, timeout:15000 });
+    }, { enableHighAccuracy:true, maximumAge:0, timeout:15000 });
   } catch(e) {
     console.warn('[gsTrack] watchPosition failed', e);
   }
@@ -69731,8 +69756,9 @@ function gsTrackUpdateStats() {
   // Die Linie auf der Karte ist dieselbe, die gemessen wird
   if (_gsTrack.layer && s.weg.length) {
     var st = _gsTrackStuecke(s.weg);
-    if (_gsTrack.lastGood && !_gsTrack.pause) st[st.length - 1].push(_gsTrack.lastGood.ll);
-    try { _gsTrack.layer.setzen(st); } catch (_) {}
+    var ende = s.weg[s.weg.length - 1];
+    if (_gsTrack.lastGood && !_gsTrack.pause && _gsTrack.lastGood.t - ende.t < 30000) st[st.length - 1].push(_gsTrack.lastGood.ll);
+    try { _gsTrack.layer.setzen(st, _gsTrackLuecken(s.weg)); } catch (_) {}
   }
 }
 function _gsTrackJetzt() { return _gsTrack.pause || Date.now(); }
@@ -69962,7 +69988,7 @@ function gsTrackShowOnMap(idx) {
       if (window._gsTrackReplay) try { gsMap.removeLayer(window._gsTrackReplay); } catch(_){}
       var weg = gsTrackComputeStats(t).weg;
       if (!weg.length) return;
-      window._gsTrackReplay = _gsTrackLinie(gsMap, _gsTrackStuecke(weg), '#1565c0');
+      window._gsTrackReplay = _gsTrackLinie(gsMap, _gsTrackStuecke(weg), '#1565c0', _gsTrackLuecken(weg));
       _gsTrackEnden(weg, window._gsTrackReplay);
       gsMap.fitBounds(window._gsTrackReplay.getBounds(), {padding:[30,30]});
       showProfileToast && showProfileToast('Tour auf der Karte');
@@ -70022,7 +70048,7 @@ function gsTrackExportGPX(idx) {
     var gpx = '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<gpx version="1.1" creator="GreenScan" xmlns="http://www.topografix.com/GPX/1/1">\n' +
       '<trk><name>GreenScan Tour ' + new Date(t.ts).toISOString() + '</name><trkseg>\n' +
-      t.points.filter(function(p){ return !(p.acc > 60); }).map(function(p, i){
+      gsTrackComputeStats(t).roh.map(function(p, i){
         return (p.neu && i ? '</trkseg><trkseg>\n' : '') + '<trkpt lat="' + p.ll[0] + '" lon="' + p.ll[1] + '">' +
           (p.alt!=null?'<ele>'+p.alt+'</ele>':'') +
           (p.t?'<time>'+new Date(p.t).toISOString()+'</time>':'') +
@@ -70068,42 +70094,75 @@ async function gsTrackDelete(idx) {
 // ── v33.171: die EINE Messung einer Aufzeichnung ──────────────────────────
 // Vorher zaehlte _gsRobustDistance je Punktepaar. Bei einem Punkt je Sekunde ist ein Schritt kuerzer als
 // die 3-m-Schwelle, und der Anker rueckte trotzdem nach: 5,0 km Gehen ergaben 3,1 km, eine Stunde Stehen 1,3 km.
-// Jetzt: grobe Punkte und Spruenge weg → ueber die Zeit geglaettet → wer sich in einer halben Minute nicht vom
-// Fleck bewegt, steht → erst dann wird die Strecke in Stuecken ab 8 m summiert.
-// Rueckgabe: distM · movingMs · maxKmh · lueckeM (Luftlinie ohne Signal) · weg [{ll,d,t,alt,neu}] (die Linie, auf der ALLES andere steht).
+// Jetzt: grobe Punkte und Spruenge weg → wo lange kein Signal kam, wird getrennt → ueber die Zeit geglaettet (schnell =
+// kurz, sonst schneidet das Mittel jede Kurve ab) → wer sich in einer halben Minute nicht vom Fleck bewegt, steht →
+// erst dann wird die Strecke in Stuecken ab 8 m summiert.
+// Nichts wird erfunden: ueber eine Luecke zaehlt nichts, und die Linie verbindet dort nicht (sie ist gestrichelt).
+// Rueckgabe: distM · movingMs · maxKmh · lueckeM/lueckeMs (ohne Signal, NICHT in distM) · weg [{ll,d,t,alt,neu,luecke}]
+// (die Linie, auf der ALLES andere steht) · roh (die angenommenen Messpunkte, fuer GPX).
+
+// Der uebliche Abstand zweier Fixes. Ueber 10 s ohne Fix (bei einem seltener liefernden Geraet das Dreifache) ist ein Loch.
+function _gsTrackUeblich(takte) {
+  if (!takte.length) return 1;
+  var s = takte.slice().sort(function (a, b) { return a - b; });
+  return s[Math.floor(s.length / 2)];
+}
 function _gsTrackMessen(pts) {
-  var r = { distM: 0, movingMs: 0, maxKmh: 0, lueckeM: 0, weg: [], jetztKmh: 0, steht: true };
-  var q = [], letzte = null, fern = [], neu = false, i, j;
+  var r = { distM: 0, movingMs: 0, maxKmh: 0, lueckeM: 0, lueckeMs: 0, weg: [], roh: [], jetztKmh: 0, steht: true };
+  var q = [], letzte = null, fern = [], takte = [], vv = null, neu = false, i, j;
+  var nimm = function (p, neuesStueck, luecke) {
+    letzte = { ll: p.ll, t: p.t, acc: (p.acc != null ? p.acc : 8), alt: (p.alt != null && isFinite(p.alt)) ? p.alt : null,
+      roh: p, neu: neuesStueck || !q.length, luecke: !!luecke && !!q.length };
+    q.push(letzte);
+  };
   for (i = 0; i < (pts || []).length; i++) {
     var p = pts[i];
     if (!p || !p.ll || p.ll[0] == null || p.ll[1] == null || p.t == null || !isFinite(p.ll[0]) || !isFinite(p.ll[1]) || !isFinite(p.t)) continue;   // isFinite(null) ist wahr
     if (p.neu) neu = true;                                    // nach einer Pause von Hand: neues Stueck
-    if (p.acc != null && p.acc > 60) continue;                // Funkzelle statt GPS
+    if (p.acc != null && p.acc > GS_TRACK_GROB_M) continue;   // Funkzelle statt GPS
     if (letzte && p.t <= letzte.t) continue;
-    if (letzte && !neu) {
-      var dt = (p.t - letzte.t) / 1000, d = _gsHaversine(letzte.ll, p.ll);
-      if (d > 30 && d / dt > 19.5) {                          // ueber 70 km/h: Sprung …
-        if (fern.length && _gsHaversine(fern[fern.length - 1].ll, p.ll) > 80) fern = [];
-        fern.push(p);
-        if (fern.length < 5) continue;
-        neu = true;                                           // … ausser er bleibt dort (Zug, Seilbahn)
-      }
+    if (!letzte || neu) { fern = []; takte = []; vv = null; nimm(p, true, false); neu = false; continue; }
+    var dt = (p.t - letzte.t) / 1000, d = _gsHaversine(letzte.ll, p.ll), v = d / dt;
+    // Loch ohne Signal (Tunnel, Bildschirm aus): weder verbinden noch zaehlen
+    var ueblich = _gsTrackUeblich(takte), loch = dt > (ueblich > 5.5 ? 3 * ueblich : 10) && d > 50;   // gespeichert sind es hoechstens 5 s: live und gespeichert messen gleich
+    // Sprung: schneller als jedes Fahrzeug, oder auf einen Schlag viel schneller als eben noch
+    var sprung = d > 30 && v > (vv == null ? GS_TRACK_VMAX : Math.min(GS_TRACK_VMAX, vv + 20 + 40 / dt));
+    if (sprung) {
+      var vor = fern[fern.length - 1];                        // … ausser er bleibt dort (Zug, Seilbahn, falscher erster Fix)
+      if (vor && !(_gsHaversine(vor.ll, p.ll) / Math.max(0.5, (p.t - vor.t) / 1000) <= GS_TRACK_VMAX)) fern = [];
+      fern.push(p);
+      if (fern.length < 5) continue;
+      r.lueckeM += _gsHaversine(letzte.ll, fern[0].ll); r.lueckeMs += fern[0].t - letzte.t;
+      var f = fern; fern = []; takte = []; vv = null;
+      f.forEach(function (x, n) { nimm(x, n === 0, n === 0); });
+      continue;
     }
     fern = [];
-    letzte = { ll: p.ll, t: p.t, acc: (p.acc != null ? p.acc : 8), alt: (p.alt != null && isFinite(p.alt)) ? p.alt : null, neu: neu || !q.length };
-    neu = false; q.push(letzte);
+    if (loch) { r.lueckeM += d; r.lueckeMs += p.t - letzte.t; takte = []; vv = null; nimm(p, true, true); continue; }
+    takte.push(dt); if (takte.length > 10) takte.shift();
+    if (dt <= 5) vv = v;
+    nimm(p, false, false);
   }
+  r.roh = q.map(function (x) { return { ll: x.ll, t: x.t, alt: x.roh.alt, neu: x.neu }; });
   if (!q.length) return r;
   var k = Math.cos(q[0].ll[0] * Math.PI / 180) * 111195, n = q.length, a = 0;
   while (a < n) {                                             // je zusammenhaengendes Stueck
     var b = a + 1;
     while (b < n && !q[b].neu) b++;
-    // Glaetten: Mittel ueber ±8 s, nie ueber eine Luecke
-    var gx = [], gy = [], lo = a, hi = a, sx = 0, sy = 0;
+    // Wie schnell wird hier gefahren (ueber ±5 s)? Danach richtet sich, wie weit geglaettet wird.
+    var px = [0], py = [0];
+    for (i = a; i < b; i++) { px.push(px[i - a] + q[i].ll[1]); py.push(py[i - a] + q[i].ll[0]); }
+    var gx = [], gy = [], u = a, w = a, lo = a, hi = a;
     for (i = a; i < b; i++) {
-      while (hi < b && q[hi].t - q[i].t <= 8000) { sx += q[hi].ll[1]; sy += q[hi].ll[0]; hi++; }
-      while (q[i].t - q[lo].t > 8000) { sx -= q[lo].ll[1]; sy -= q[lo].ll[0]; lo++; }
-      gx.push(sx / (hi - lo) * k); gy.push(sy / (hi - lo) * 111195);
+      while (q[i].t - q[u].t > 5000) u++;
+      if (w < i) w = i;
+      while (w < b - 1 && q[w + 1].t - q[i].t <= 5000) w++;
+      var tempo = w > u ? _gsHaversine(q[u].ll, q[w].ll) / Math.max(1, (q[w].t - q[u].t) / 1000) : 0;
+      // Beidseits gleich weit, sonst verschiebt das Mittel Anfang und Ende eines Stuecks nach innen
+      var h = Math.min(tempo < 2.5 ? 8000 : tempo < 6 ? 3000 : 0, q[i].t - q[a].t, q[b - 1].t - q[i].t);
+      for (lo = i; lo > a && q[i].t - q[lo - 1].t <= h; lo--);
+      for (hi = i + 1; hi < b && q[hi].t - q[i].t <= h; hi++);
+      gx.push((px[hi - a] - px[lo - a]) / (hi - lo) * k); gy.push((py[hi - a] - py[lo - a]) / (hi - lo) * 111195);
     }
     var weit = function (u, v) { var x = gx[u - a] - gx[v - a], y = gy[u - a] - gy[v - a]; return Math.sqrt(x * x + y * y); };
     // In Bewegung ist, wer 30 s vorher ODER 30 s nachher deutlich woanders war
@@ -70116,13 +70175,12 @@ function _gsTrackMessen(pts) {
       geht.push(Math.max(weg30(v0, i), weg30(i, n0)) >= Math.max(9, Math.min(22, q[i].acc * 1.4)));
     }
     var anker = a;
-    r.weg.push({ ll: [gy[0] / 111195, gx[0] / k], d: r.distM, t: q[a].t, alt: q[a].alt, neu: true });
+    r.weg.push({ ll: [gy[0] / 111195, gx[0] / k], d: r.distM, t: q[a].t, alt: q[a].alt, neu: true, luecke: q[a].luecke });
     for (i = a + 1; i < b; i++) {
-      var s = weit(anker, i), zeit = q[i].t - q[anker].t, luecke = q[i].t - q[i - 1].t > 60000;
-      if (!geht[i - a] && !luecke) { if (!geht[i - 1 - a]) anker = i; else if (s < 8) { anker = i; } if (s < 8 || anker === i) continue; }
+      var s = weit(anker, i), zeit = q[i].t - q[anker].t;
+      if (!geht[i - a]) { if (!geht[i - 1 - a]) anker = i; else if (s < 8) { anker = i; } if (s < 8 || anker === i) continue; }
       if (s < 8 && i < b - 1) continue;
       r.distM += s;
-      if (luecke) r.lueckeM += s;
       r.movingMs += Math.min(zeit, s / 0.35 * 1000);
       r.weg.push({ ll: [gy[i - a] / 111195, gx[i - a] / k], d: r.distM, t: q[i].t, alt: q[i].alt });
       anker = i;
@@ -70135,7 +70193,7 @@ function _gsTrackMessen(pts) {
     if (r.weg[i].neu) { j = i; continue; }
     while (j + 1 < i && r.weg[i].t - r.weg[j + 1].t >= 20000) j++;
     var ms = r.weg[i].t - r.weg[j].t;
-    if (ms >= 20000) { var v = (r.weg[i].d - r.weg[j].d) / ms * 3600; if (v > r.maxKmh) r.maxKmh = v; if (i === r.weg.length - 1) r.jetztKmh = v; }
+    if (ms >= 20000) { var tmp = (r.weg[i].d - r.weg[j].d) / ms * 3600; if (tmp > r.maxKmh) r.maxKmh = tmp; if (i === r.weg.length - 1) r.jetztKmh = tmp; }
   }
   if (r.steht) r.jetztKmh = 0;
   return r;
@@ -70185,18 +70243,18 @@ function gsTrackComputeStats(track) {
   var pts = (track && track.points) || [];
   var s = {
     points: pts.length, distM: 0, durMin: 0, durMs: 0, movingMin: 0, pauseMin: 0, gainM: 0, lossM: 0,
-    altMin: null, altMax: null, avgKmh: 0, maxKmh: 0, jetztKmh: 0, avgPaceMinKm: 0, lueckeM: 0,
+    altMin: null, altMax: null, avgKmh: 0, maxKmh: 0, jetztKmh: 0, avgPaceMinKm: 0, lueckeM: 0, lueckeMs: 0, roh: [],
     hasAlt: false, hoeheQuelle: null, weg: [], hoehen: [], splits: [],
     startTs: track && track.ts || 0, endTs: track && (track.end || track.ts) || 0
   };
   if (pts.length < 2) return s;
   var m = _gsTrackMessen(pts);
-  s.distM = m.distM; s.lueckeM = m.lueckeM; s.weg = m.weg; s.jetztKmh = m.jetztKmh;
+  s.distM = m.distM; s.lueckeM = m.lueckeM; s.lueckeMs = m.lueckeMs; s.weg = m.weg; s.roh = m.roh; s.jetztKmh = m.jetztKmh;
   s.maxKmh = Math.round(m.maxKmh * 10) / 10;
   s.durMs = Math.max(0, s.endTs - s.startTs - (Number(track.pausMs) || 0));
   s.durMin = s.durMs / 60000;
   s.movingMin = Math.min(m.movingMs, s.durMs || m.movingMs) / 60000;
-  s.pauseMin = Math.max(0, s.durMin - s.movingMin);
+  s.pauseMin = Math.max(0, s.durMin - s.movingMin - m.lueckeMs / 60000);   // ohne Signal ist nicht gestanden
   if (s.movingMin > 0 && s.distM > 0) {
     s.avgKmh = Math.round(s.distM / 1000 / (s.movingMin / 60) * 10) / 10;
     s.avgPaceMinKm = s.movingMin / (s.distM / 1000);
@@ -70232,11 +70290,18 @@ function _gsTrackStuecke(weg) {
   weg.forEach(function (p) { if (p.neu || !out.length) out.push([]); out[out.length - 1].push(p.ll); });
   return out;
 }
+// Wo kein Signal kam: von wo bis wo (gestrichelt gezeichnet, nie durchgezogen)
+function _gsTrackLuecken(weg) {
+  var out = [];
+  for (var i = 1; i < weg.length; i++) if (weg[i].luecke) out.push([weg[i - 1].ll, weg[i].ll]);
+  return out;
+}
 // Weisser Rand unter der Farbe: auf der bunten Landeskarte bleibt die Linie lesbar
-function _gsTrackLinie(karte, stuecke, farbe) {
+function _gsTrackLinie(karte, stuecke, farbe, luecken) {
   var art = function (f, w) { return L.polyline(stuecke, { color: f, weight: w, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }); };
-  var unten = art('#fff', 9), oben = art(farbe, 5), g = L.featureGroup([unten, oben]).addTo(karte);
-  g.setzen = function (st) { unten.setLatLngs(st); oben.setLatLngs(st); };
+  var unten = art('#fff', 9), oben = art(farbe, 5), loch = L.polyline(luecken || [], { color: '#616161', weight: 3, opacity: .9, dashArray: '2 8', interactive: false });
+  var g = L.featureGroup([loch, unten, oben]).addTo(karte);
+  g.setzen = function (st, lk) { unten.setLatLngs(st); oben.setLatLngs(st); loch.setLatLngs(lk || []); };
   return g;
 }
 function _gsTrackEnden(weg, gruppe) {
@@ -70472,26 +70537,31 @@ function gsTrack3DRender(track, container) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Daten normalisieren
+  // Daten normalisieren: Ost und Nord im SELBEN Massstab (bis v33.174 je fuer sich: eine gerade Strasse wurde Zickzack)
   var pts = track.points;
-  var lats = pts.map(function(p){ return p.ll[0]; });
-  var lngs = pts.map(function(p){ return p.ll[1]; });
-  var alts = pts.map(function(p){ return (p.alt != null && isFinite(p.alt)) ? p.alt : 0; });
+  var alts = pts.map(function(p){ return (p.alt != null && isFinite(p.alt)) ? p.alt : null; }).filter(function (a) { return a != null; });
+  var lats = pts.map(function(p){ return p.ll[0]; }), lngs = pts.map(function(p){ return p.ll[1]; });
   var latMin=Math.min.apply(null,lats), latMax=Math.max.apply(null,lats);
   var lngMin=Math.min.apply(null,lngs), lngMax=Math.max.apply(null,lngs);
-  var altMin=Math.min.apply(null,alts), altMax=Math.max.apply(null,alts);
-  var spanLat=latMax-latMin||1e-6, spanLng=lngMax-lngMin||1e-6, spanAlt=altMax-altMin;
+  var altMin = alts.length ? Math.min.apply(null,alts) : 0, altMax = alts.length ? Math.max.apply(null,alts) : 0, spanAlt = altMax - altMin;
+  var k = Math.cos(latMin * Math.PI / 180), masse = 4 / Math.max((lngMax - lngMin) * k, latMax - latMin, 1e-6);
   var hasAlt = spanAlt > 5; // sinnvolles Höhenprofil ab 5 m Differenz
   var ALT_SCALE = hasAlt ? 1.6 : 0.0;
   if (!spanAlt) spanAlt = 1;
 
   var vec = pts.map(function(p){
-    var x = ((p.ll[1] - lngMin) / spanLng - 0.5) * 4;
-    var z = -((p.ll[0] - latMin) / spanLat - 0.5) * 4;
+    var x = (p.ll[1] - (lngMin + lngMax) / 2) * k * masse;
+    var z = -(p.ll[0] - (latMin + latMax) / 2) * masse;
     var alt = (p.alt != null && isFinite(p.alt)) ? p.alt : altMin;
-    var y = ((alt - altMin) / spanAlt) * ALT_SCALE;
-    return new THREE.Vector3(x, y, z);
+    return new THREE.Vector3(x, ((alt - altMin) / spanAlt) * ALT_SCALE, z);
   });
+  // Je zusammenhaengendes Stueck eine Roehre; ueber eine Luecke wird nichts verbunden. Doppelte Punkte ergaeben NaN.
+  var stuecke = [];
+  vec.forEach(function (v, n) {
+    if (!stuecke.length || pts[n].neu) stuecke.push([v]);
+    else if (v.distanceTo(stuecke[stuecke.length - 1][stuecke[stuecke.length - 1].length - 1]) > 0.004) stuecke[stuecke.length - 1].push(v);
+  });
+  stuecke = stuecke.filter(function (st) { return st.length > 1; });
 
   // Boden-Grid (kontrastreicher)
   var grid = new THREE.GridHelper(8, 16, 0x4caf50, 0x1e3a1e);
@@ -70513,35 +70583,24 @@ function gsTrack3DRender(track, container) {
   }
 
   // Track-Tube — v24.13 mit MeshStandardMaterial → reagiert auf Sonnenlicht
-  var curve = new THREE.CatmullRomCurve3(vec);
-  var segments = Math.min(vec.length * 4, 800);
-  var tubeGeom = new THREE.TubeGeometry(curve, segments, 0.05, 10, false);
-  var colors = [];
-  var posCount = tubeGeom.attributes.position.count;
-  for (var i = 0; i < posCount; i++) {
-    var t = i / posCount;
-    var r = 0.30 + t * 0.55;       // 0.30 → 0.85 (warmer Verlauf)
-    var g = 0.75 + (1 - t) * 0.20; // 0.95 → 0.75
-    var b = 0.20 + t * 0.30;       // 0.20 → 0.50
-    colors.push(r, g, b);
-  }
-  tubeGeom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  var tube = new THREE.Mesh(tubeGeom, new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.55,
-    metalness: 0.20,
-    emissive: 0x113311,
-    emissiveIntensity: 0.18
-  }));
-  tube.castShadow = true;
-  tube.receiveShadow = true;
-  scene.add(tube);
-
-  // Schatten-Polyline auf Boden (visueller Pseudo-Schatten zusätzlich zur echten shadowMap)
-  var shadowPts = vec.map(function(v){ return new THREE.Vector3(v.x, 0.005, v.z); });
-  var shadowGeom = new THREE.BufferGeometry().setFromPoints(shadowPts);
-  var shadowLine = new THREE.Line(shadowGeom, new THREE.LineBasicMaterial({ color: 0x66bb6a, transparent:true, opacity:0.30 }));
-  scene.add(shadowLine);
+  var geoms = [], bahn = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.20, emissive: 0x113311, emissiveIntensity: 0.18 });
+  stuecke.forEach(function (st) {
+    var tubeGeom = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(st), Math.min(st.length * 4, 1600), 0.05, 10, false);
+    var colors = [], posCount = tubeGeom.attributes.position.count;
+    for (var i = 0; i < posCount; i++) {
+      var t = i / posCount;
+      colors.push(0.30 + t * 0.55, 0.75 + (1 - t) * 0.20, 0.20 + t * 0.30);   // warmer Verlauf
+    }
+    tubeGeom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    var tube = new THREE.Mesh(tubeGeom, bahn);
+    tube.castShadow = true;
+    tube.receiveShadow = true;
+    scene.add(tube);
+    // Schatten-Linie auf dem Boden
+    var sg = new THREE.BufferGeometry().setFromPoints(st.map(function(v){ return new THREE.Vector3(v.x, 0.005, v.z); }));
+    scene.add(new THREE.Line(sg, new THREE.LineBasicMaterial({ color: 0x66bb6a, transparent:true, opacity:0.30 })));
+    geoms.push(tubeGeom, sg);
+  });
 
   // Start-/End-Marker mit MeshStandardMaterial (reflektiert Licht)
   var startMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20),
@@ -70554,12 +70613,8 @@ function gsTrack3DRender(track, container) {
   // v24.13: Kilometer-Marker entlang der Strecke — aus ECHTER GPS-Distanz berechnet
   // (Distanz akkumulieren bis 1km erreicht ist, dann einen Marker setzen — präzise statt %-Schätzung)
   try {
-    var totalDistM = 0;
-    var realDistances = [0];
-    for (var di = 1; di < pts.length; di++) {
-      totalDistM += _gsHaversine(pts[di-1].ll, pts[di].ll);
-      realDistances.push(totalDistM);
-    }
+    var realDistances = pts.map(function (p) { return p.d || 0; });   // die gemessene Strecke, ohne Luecken
+    var totalDistM = realDistances[realDistances.length - 1] || 0;
     var kmCount = Math.floor(totalDistM / 1000);
     for (var km = 1; km <= Math.min(kmCount, 20); km++) {
       var targetM = km * 1000;
@@ -70694,7 +70749,7 @@ function gsTrack3DRender(track, container) {
       try { renderer.domElement.removeEventListener('touchmove', onTouchMove); } catch(_){}
       try { window.removeEventListener('resize', resize); } catch(_){}
       try { renderer.dispose(); } catch(_){}
-      try { tubeGeom.dispose(); shadowGeom.dispose(); } catch(_){}
+      try { geoms.forEach(function (g) { g.dispose(); }); bahn.dispose(); } catch(_){}
       window._gsTrack3DState = null;
     }
   };
@@ -70747,9 +70802,9 @@ function gsTrackOpenDetail(idx) {
         wert(_t('tour_stehzeit', 'Stehzeit'), _gsTrackDauer(s.pauseMin * 60000)) +
         (s.hasAlt ? wert(_t('tour_abstieg', 'Abstieg'), ca + Math.round(s.lossM) + ' m') + wert(_t('tour_tief', 'Tiefster Punkt'), ca + Math.round(s.altMin) + ' m') + wert(_t('tour_hoch', 'Höchster Punkt'), ca + Math.round(s.altMax) + ' m') : '') +
       '</div>' +
-      (s.lueckeM >= 100 ? '<p class="gs-tour-hinweis">' + escHtml(_gsSatz('Davon {1} ohne GPS-Signal, als gerade Linie gerechnet.', _gsTrackKm(s.lueckeM))) + '</p>' : '') +
+      (s.lueckeM >= 100 ? '<p class="gs-tour-hinweis">' + escHtml(_gsSatz('Ohne GPS-Signal: {1} Luftlinie in {2}. Nicht mitgezählt, auf der Karte gestrichelt.', _gsTrackKm(s.lueckeM), _gsTrackDauer(s.lueckeMs))) + '</p>' : '') +
       '<div class="gs-tour-teil"><h3>' + _t('tour_profil', 'Höhenprofil') + '<span id="gs-tour-wert"></span></h3>' +
-        (svg || '<p class="gs-tour-hinweis" style="margin:0;">' + _t('tour_keine_hoehe', 'Das Telefon hat keine Höhen geliefert.') + '</p>') +
+        (svg || '<p class="gs-tour-hinweis" style="margin:0;">' + (s.hasAlt ? _t('tour_zu_wenig_profil', 'Zu wenig Strecke für ein Höhenprofil.') : _t('tour_keine_hoehe', 'Das Telefon hat keine Höhen geliefert.')) + '</p>') +
         (echt ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_echt', 'Höhen: © swisstopo, Geländemodell. Anfang und Ende vom GPS.') + '</p>'
           : weg.length > 1 && s.distM > 0 ? (svg ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_gps', 'Höhen vom GPS des Telefons, oft um viele Meter daneben.') + '</p>' : '') +
             (_gsTrackSchutz(weg) ? '<button class="gs-tour-knopf" style="width:100%;margin-top:10px;" onclick="gsTrackHoeheHolen(\'' + _gsOcStr(String(track.ts)) + '\',this)">' + _t('tour_hoehe_knopf', 'Genaue Höhen holen') + '</button>' +
@@ -70783,7 +70838,7 @@ function gsTrackOpenDetail(idx) {
     // Auf dem Telefon scrollt der Finger das Blatt, nicht die kleine Karte
     var k = window._gsTourKarte = karte.k = L.map(box, { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.25 });
     L.tileLayer(GS_MAP_LAYERS.swisstopo.url, GS_MAP_LAYERS.swisstopo.opts).addTo(k);
-    var g = _gsTrackLinie(k, _gsTrackStuecke(weg), '#e65100');
+    var g = _gsTrackLinie(k, _gsTrackStuecke(weg), '#e65100', _gsTrackLuecken(weg));
     _gsTrackEnden(weg, g);
     funde.forEach(function (f) { L.marker(f.ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: [26, 26], html: '<div style="width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:var(--elev-2);display:grid;place-items:center;font-size:15px;">' + f.emoji + '</div>' }) }).addTo(k); });
     k.fitBounds(g.getBounds(), { padding: [26, 26], maxZoom: 17, animate: false });
@@ -70800,11 +70855,16 @@ function gsTrack3DUmschalten(idx) {
   if (!saved[idx]) return;
   var s = gsTrackComputeStats(saved[idx]);
   karte.hidden = true; canv.hidden = false; knopf.textContent = 'Karte';
+  if (s.distM < 20 || s.weg.length < 2) {   // nichts zu zeigen: sagen, nicht schwarz lassen
+    var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+    canv.innerHTML = '<div style="text-align:center;padding:100px 20px;color:#a5c4a5;">' + escHtml(_t('tour_zu_wenig_3d', 'Zu wenig Strecke für eine 3D-Ansicht.')) + '</div>';
+    return;
+  }
   canv.innerHTML = '<div style="text-align:center;padding:100px 20px;color:#a5c4a5;">3D-Ansicht wird geladen…</div>';
   _gsLoadThree().then(function () {
     if (canv.hidden || !canv.isConnected) return;
     canv.innerHTML = '';
-    gsTrack3DRender({ points: s.weg.map(function (p, i) { return { ll: p.ll, alt: s.hoehen[i], t: p.t }; }) }, canv);
+    gsTrack3DRender({ points: s.weg.map(function (p, i) { return { ll: p.ll, alt: s.hoehen[i], t: p.t, d: p.d, neu: p.neu }; }) }, canv);
   }).catch(function (e) {
     console.warn('[track3D]', e);
     canv.innerHTML = '<div style="text-align:center;padding:100px 20px;color:#a5c4a5;">⚠️ 3D-Rendering nicht möglich</div>';
@@ -92149,6 +92209,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.177', date: '30.12.2026',
+      headline: 'Touren messen wieder, auch im Auto',
+      summary: 'Die Aufzeichnung verwarf alles über 70 km/h als GPS-Sprung; im Auto kamen 0 Meter, eine gerade Linie und eine leere 3D-Ansicht heraus. Die Grenze liegt jetzt bei 252 km/h, die Linie folgt den Kurven auch in der gespeicherten Tour, ein Signalloch wird gestrichelt gezeigt und nicht mitgezählt, und Höhe, 3D und GPX behaupten nichts, was nicht gemessen wurde.',
+      user_summary: 'Touren messen wieder richtig, auch wenn es schnell geht.',
+      user_items: [
+        {emoji:'🚗', bold:'Im Auto und auf dem Velo:', text:' Strecke und Tempo zählen wieder, und die Linie folgt den Kurven.'},
+        {emoji:'📡', bold:'Ohne GPS-Signal:', text:' Die Lücke ist gestrichelt und zählt nicht mit. Die App sagt, wie weit es in der Luftlinie war.'},
+        {emoji:'📱', bold:'Bildschirm anlassen:', text:' Gesperrt oder im Hintergrund wird nicht gemessen. Das steht jetzt beim Aufzeichnen.'},
+        {emoji:'⛰️', bold:'3D und Höhe:', text:' Die 3D-Ansicht zeigt deine Spur, oder sie sagt, dass zu wenig Strecke da ist.'}
+      ]
+  },
+  {
     v: 'v33.176', date: '30.12.2026',
       headline: 'Giftpflanzen heissen jetzt giftig, und Essbares nennt seinen gefährlichen Doppelgänger',
       summary: 'Zwei Pakete an der Artenliste, nichts wurde milder. 118 bekannte Giftpflanzen aus der Buch-Einlese (Tabak, Goldlupine, Besenginster, Gnadenkraut …) standen auf „nicht geprüft“; sie tragen jetzt eine belegte Stufe mit Warnsatz und Quelle (docs/GIFTSTUFEN-BUCH.md). 163 essbare oder heilkundliche Einträge nennen in der Warnung den giftigen Doppelgänger, mit dem man sie verwechselt; kein Merkmal gibt mehr eine Art frei, die Nebelkappe ist kein Speisepilz mehr. Linas Zeile zur Artenliste kürzt nur noch Namen, nie die Aussage zur Giftigkeit; ihre Gegenprobe warnt weiter vor dem Hahnenfuss, und „Lattich“ bleibt der Salat. Unter Bräuchen und Garten-Techniken steht jetzt, wenn sie eine Giftpflanze nennen. Linas Namenssuche braucht je Text noch ein Viertel der Zeit, mit demselben Ergebnis. Ohne Netz antwortet sie jetzt zu jeder Art der Liste; bisher galt der erste Eintrag, der irgendein Wort mit der Frage teilt, und zu 16 giftigen Arten kam eine harmlosere. Passen mehrere, zeigt sie die giftigste.',
@@ -92373,17 +92445,6 @@ window.GS_RELEASES = [
         {emoji:'📐', bold:'Abmelden:', text:' Ein Garten-Plan, der noch wartet, geht mit Empfang vorher in die Cloud.'},
       ]
   },
-  {
-    v: 'v33.157', date: '24.12.2026',
-    headline: 'Zwei Geräte, nichts geht verloren',
-    summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
-    user_summary: 'Nutzt du GreenScan auf zwei Geräten, bleiben die Änderungen von beiden erhalten.',
-    user_items: [
-      {emoji:'📱', bold:'Zwei Geräte:', text:' Favoriten, Erfolge und Lernkarten von beiden kommen zusammen.'},
-      {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' Das gilt für einzelne Einträge. Eine Liste ganz zu leeren kommt drüben noch nicht an.'},
-      {emoji:'📶', bold:'Auch ohne Empfang:', text:' Was du unterwegs änderst, überschreibt das andere Gerät nicht mehr.'},
-    ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92594,7 +92655,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.176';
+var GS_VERSION = 'v33.177';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

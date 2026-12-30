@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.157', date: '24.12.2026',
+    headline: 'Zwei Geräte, nichts geht verloren',
+    summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
+    user_summary: 'Nutzt du GreenScan auf zwei Geräten, bleiben die Änderungen von beiden erhalten.',
+    user_items: [
+      {emoji:'📱', bold:'Zwei Geräte:', text:' Favoriten, Erfolge und Lernkarten von beiden kommen zusammen.'},
+      {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' Das gilt für einzelne Einträge. Eine Liste ganz zu leeren kommt drüben noch nicht an.'},
+      {emoji:'📶', bold:'Auch ohne Empfang:', text:' Was du unterwegs änderst, überschreibt das andere Gerät nicht mehr.'},
+    ]
+  },
+  {
     v: 'v33.156', date: '24.12.2026',
     headline: 'Darf ich hier sammeln?',
     summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',

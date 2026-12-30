@@ -74,6 +74,8 @@ run data         node scripts/data_check.js
 TAILN=8 run perf  node scripts/perf_check.js
 run field        python3 scripts/field_check.py
 run planer       node scripts/planer_check.js
+# Touren: stimmt die aufgezeichnete Strecke Meter fuer Meter (Auto, Fuss, Tunnel, Ausreisser)?
+run gps          node scripts/gps_check.js
 run scan         node scripts/scan_check.js
 # v33.58: zeigt ein Rezept auf die gemeinte Art und nie auf eine giftige? (reines Node, keine Seite)
 run rezept       node scripts/rezept_link_check.js
