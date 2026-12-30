@@ -17,4 +17,4 @@ Damit ist der GBIF-Lauf aus dem Bauplan Sortiment (E10) gemacht.
 **Nachtrag, Paket 1 als Entwurf:** `data/arten-mehr.v1.js` mit 2'936 Arten (70 KB gezippt), geladen 2,5 s nach dem Start, Merkmal `_mehr`.
 35 Arten sind zurückgestellt, weil sie im Scan einen heutigen Treffer verdrängen (*Jacobaea alpina* verlor so die Warnung). Bei den
 4'570 bestehenden Einträgen ändert sich kein Treffer. `gsArtenZahlen()` zählt weiter die gepflegte Liste und nennt die neuen getrennt
-(`mehr`). Volle Prüfstände: laufen beim Schreiben noch. Kein Einspielen ohne Fernandos Ja, S0 und „push frei“.
+(`mehr`). Volle Prüfstände: grün auf `734318f2` (CI, 29.12.2026). Abgelöst durch `2026-12-30-arten-pruefung.md`. Kein Einspielen ohne Fernandos Ja, S0 und „push frei“.

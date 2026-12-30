@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-30-bec7f62c",
+  "art": "befund",
+  "datum": "2026-12-30",
+  "zeit": "11:44:29",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.174",
+  "titel": "50 Einträge der Artenliste stehen auf Stufe 0, Agroscope führt die Art als giftig (31 davon keine Speisepflanzen, z. B. Breitblättriger Wurmfarn, Weisse Seerose, Echter Frühlings-Krokus)",
+  "vorschlag": "Gift-Lina: je Art entscheiden, Stufe nur anheben oder den giftigen Teil nennen; bei Speisepflanzen die Warnung für Kraut/roh statt einer Stufe",
+  "beleg": [
+    "Abgleich der Artenliste mit Agroscope TPPT (Zenodo 3548844, CC BY 4.0, Stand 2018) über GBIF-Namen, 30.12.2026: 108 Arten mit Stufe 0 und Giftklasse Mensch toxic/strong/very strong, 58 davon FD-Einträge (offen), 50 übrige. 19 sind als essbar geführt (Kartoffel, Aubergine, Bohne: das Kraut bzw. roh ist giftig; aber auch Echter Sanikel, Sumpf-Vergissmeinnicht, Mahonie). Liste mit Pflanzenteil: docs/arten-pruefung.json, bestehend_stufe0_quelle_giftig"
+  ],
+  "stichworte": [
+    "artenliste",
+    "giftstufe",
+    "agroscope"
+  ],
+  "anker": [
+    {
+      "datei": "docs/arten-pruefung.json",
+      "text": "bestehend_stufe0_quelle_giftig"
+    }
+  ]
+}
