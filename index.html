@@ -10521,14 +10521,11 @@ function gsNewPlantCard(p) {
   var waterW = p.water ? Math.round(p.water/3*100) : 33;
   var sunW   = p.sun   ? Math.round(p.sun/3*100) : 33;
 
-  // v26.57: Plant-Card zeigt p.photo (URL ODER base64) wenn vorhanden — sonst Emoji-Fallback.
-  // p.photo wurde seit v23.91 gespeichert aber nirgends im Listen-Render gezeigt.
-  var headerVisual = '<div class="plant-card-emoji">' + _gsEmoji(p.emoji, '🌿') + '</div>';   // v33.59: emoji aus KI/Scan/Backup ist Fremdtext
-  // v28.71 A3: CSS-url()-Injection härten — nur valide Bild-Schemata + breaking-chars strippen (quote-strip allein reicht nicht).
-  if (p.photo && typeof p.photo === 'string' && p.photo.length > 8 && /^(https?:\/\/|data:image\/|blob:)/i.test(p.photo)) {
-    var _safePhoto = p.photo.replace(/['"()\\\s<>]/g, '');
-    headerVisual = '<div class="plant-card-photo" style="width:42px;height:42px;border-radius:var(--r-sm);background:var(--surface2)f0 center/cover no-repeat url(\'' + _safePhoto + '\');flex-shrink:0;"></div>';
-  }
+  // Das Foto liegt über dem Symbol und erscheint, sobald es geladen ist: Ohne Foto, ohne Netz oder nach dem Löschen steht das Symbol da,
+  // nie ein leeres Kästchen. Bis 29.12.2026 stand hier „background:var(--surface2)f0 …", kein gültiger CSS-Wert: Jede Pflanze MIT Foto zeigte nichts.
+  var _foto = _gsFundFoto(p.photo, false);   // http(s), data:image oder ein Foto, das noch auf den Upload wartet (gsphoto://)
+  var headerVisual = '<div class="plant-card-emoji">' + _gsEmoji(p.emoji, '🌿') +   // v33.59: emoji aus KI/Scan/Backup ist Fremdtext
+    (_foto ? '<img src="' + _foto + '" alt="" loading="lazy" onload="this.style.opacity=1">' : '') + '</div>';
   return '<div class="plant-card ' + statusClass + '" id="mpcard-' + _pidA + '">' +
     // Header: tippen = expandieren
     '<div class="plant-card-head" data-action="toggle" data-id="' + _pidA + '">' +
@@ -10697,6 +10694,7 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
     '<div class="gs-prof-reihe">' +
       _gsProfilKnopf('📸 ' + escHtml(_gsSatz('Foto-Verlauf')), 'if(typeof gsOpenPhotoTimeline===\'function\')gsOpenPhotoTimeline(\'' + _gsOcStr(p.id) + '\')') +
       _gsProfilKnopf('➕ ' + escHtml(_gsSatz('Foto hinzufügen')), 'openPlantDiary(\'' + _gsOcStr(p.id) + '\')') +
+      _gsProfilKnopf('🖼️ ' + escHtml(_gsSatz('Profilbild')), 'gsProfilbildWaehlen(\'' + _gsOcStr(p.id) + '\')') +
     '</div>';
 
   return leiste +
@@ -15761,7 +15759,7 @@ async function answerSupaDailyQuiz(btn) {
   dqSaveStats(stats);
   dqSaveToday({ answered: true, correct: isCorrect, points: pts, timeMs: Math.round((Date.now()-_dqStartTime)), quizId: window._dqSupaQuizId });
 
-  // Ergebnis anzeigen
+  // Ergebnis anzeigen. Die Erklärung steht nur in ihrer eigenen Box darunter (dqShowPostAnswerActions), vorher zweimal.
   setTimeout(function() {
     var res = document.getElementById('dq-result');
     if (!res) return;
@@ -15772,13 +15770,11 @@ async function answerSupaDailyQuiz(btn) {
           '<div style="font-size:var(--fs-lg);font-weight:900;color:#a5d6a7;margin-bottom:4px;">Richtig!</div>' +
           '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);margin-bottom:8px;">+' + pts + ' Punkte' +
             (stats.streak > 1 ? ' · 🔥 ' + stats.streak + ' Tage Streak!' : '') + '</div>' +  // frisch gebucht = lebendig
-          (expl ? '<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.8);line-height:1.4;">' + expl.replace(/</g,'&lt;') + '</div>' : '') +
         '</div>'
       : '<div style="text-align:center;padding:8px 0;">' +
           '<div style="font-size:var(--fs-4xl);margin-bottom:6px;">😔</div>' +
           '<div style="font-size:var(--fs-lg);font-weight:900;color:#ef9a9a;margin-bottom:4px;">Falsch</div>' +
           '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);margin-bottom:8px;">Richtig: ' + _dqCorrect.replace(/</g,'&lt;') + '</div>' +
-          (expl ? '<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.8);line-height:1.4;">' + expl.replace(/</g,'&lt;') + '</div>' : '') +
         '</div>';
     dqShowPostAnswerActions(expl);
     if (typeof gsAddXP === 'function') gsAddXP(isCorrect ? pts : 10, 'quiz');
@@ -15927,7 +15923,8 @@ function dqShowPostAnswerActions(prefilledExpl) {
       '<div id="dq-inline-lb-rows" style="font-size:var(--fs-sm);opacity:.85;">⏳ Lädt…</div>' +
     '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-      '<button id="dq-explain-btn" onclick="dqAskKIExplain()" style="flex:1 1 48%;min-width:0;padding:11px;background:rgba(92,160,255,.22);border:1px solid rgba(92,160,255,.5);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI erklärt</button>' +
+      // Steht die Erklärung schon da, gibt es nichts zu fragen
+      (prefilledExpl ? '' : '<button id="dq-explain-btn" onclick="dqAskKIExplain()" style="flex:1 1 48%;min-width:0;padding:11px;background:rgba(92,160,255,.22);border:1px solid rgba(92,160,255,.5);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI erklärt</button>') +
       '<button onclick="openDqRanking()" style="flex:1 1 48%;min-width:0;padding:11px;background:rgba(255,215,0,.18);border:1px solid rgba(255,215,0,.5);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">🏆 Volle Rangliste</button>' +
     '</div>' +
     '<button onclick="closeDailyQuiz()" style="padding:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">Schliessen</button>';
@@ -15935,12 +15932,6 @@ function dqShowPostAnswerActions(prefilledExpl) {
   // v26.82/v28.37: Inline-Rangliste (Top-5) befüllen — jetzt via wiederverwendbare dqFillInlineLb
   // (wird nach jeder Antwort durch dqRefreshLeaderboards erneut aufgerufen → Echtzeit).
   if (typeof window.dqFillInlineLb === 'function') window.dqFillInlineLb();
-
-  // Wenn Server-Erklärung bereits da → KI-Button deaktivieren
-  if (prefilledExpl) {
-    var btn = document.getElementById('dq-explain-btn');
-    if (btn) { btn.textContent = '✅ Erklärung angezeigt'; btn.disabled = true; btn.style.opacity = '0.55'; btn.style.cursor = 'default'; }
-  }
 }
 
 async function dqAskKIExplain() {
@@ -22711,6 +22702,7 @@ function gsAddSpeciesToGarden(speciesId) {
   if (!sp) return;
   gsHaptic('medium');
   // Öffne Add-Plant Modal mit vorausgefüllten Daten
+  _gsPflanzenFormular();
   var nameEl = document.getElementById('mp-name');
   var emojiEl = document.getElementById('mp-emoji');
   var notesEl = document.getElementById('mp-notes');
@@ -22741,6 +22733,7 @@ function gsAddScanToGarden(preferOutdoor){
   var nm = (d && d.name) ? String(d.name) : '';
   if (!nm) { if (typeof gsToast === 'function') gsToast('Kein Art-Name zum Hinzufügen.', 'warn'); return; }
   gsHaptic('medium');
+  _gsPflanzenFormular();
   try { var nameEl = document.getElementById('mp-name'); if (nameEl) nameEl.value = nm; } catch(_){}
   try { var emojiEl = document.getElementById('mp-emoji'); if (emojiEl) emojiEl.value = _gsEmoji(d.emoji, '🌿'); } catch(_){}
   try { var notesEl = document.getElementById('mp-notes'); if (notesEl) notesEl.value = d.latin || ''; } catch(_){}
@@ -44252,6 +44245,7 @@ function gsPickScanLocation(cat){
 window.gsPickScanLocation = gsPickScanLocation;
 
 window.gsAddScanToMyPlants = async function(){
+  var wer = _gsPerson();   // vor dem ersten await: Wechselt das Konto, während das Foto hochlädt, gehört die Pflanze nicht dem nächsten (CLAUDE.md §3.6)
   try {
     var r = _lastScanResult;
     if (!r || !r.name) {
@@ -44302,6 +44296,7 @@ window.gsAddScanToMyPlants = async function(){
         photoVal = _lastScanThumb;
       }
     }
+    if (_gsPersonAnders(wer)) return;
     var now = Date.now();
     var nowIso = new Date().toISOString();
     // v33.72: hier stand `typeof EMOJI_BY_CAT === 'object' ? EMOJI_BY_CAT[…]` — eine
@@ -47244,8 +47239,10 @@ document.addEventListener('change', function(e){
 });
 
 // ─── Pflanze hinzufügen / bearbeiten ──────────────────────
-function openAddPlant(){
-  editingPlantId = null;
+// Jeder Weg in dieses Formular räumt zuerst auf: Welche Pflanze bearbeitet wird, „Garten“ und ein gewähltes Foto gelten nur für das eine Mal. Bis 29.12.2026 tat das
+// nur openAddPlant, und das Foto liess es liegen: Eine gescannte Art überschrieb die zuletzt bearbeitete Pflanze, ein abgebrochenes Foto kam auf die nächste.
+function _gsPflanzenFormular(p){   // p = die Pflanze, die bearbeitet wird; ohne sie entsteht eine neue
+  editingPlantId = p ? p.id : null;
   // v26.87: Location-Toggle reset (Standard: Wohnung) + Suggestion-Cache leeren
   try {
     var radIndoor = document.querySelector('input[name="mp-location"][value="indoor"]');
@@ -47263,13 +47260,17 @@ function openAddPlant(){
   // v25.21: Mischkultur-Score-Block leeren
   var cs = document.getElementById('mp-companion-score');
   if (cs) cs.innerHTML = '';
+  gsClearPlantPhoto();
+}
+function openAddPlant(){
+  _gsPflanzenFormular();
   openModal('modal-addplant');
 }
 
 function editPlant(id){
   const p = myPlants.find(x => x.id === id);
   if(!p) return;
-  editingPlantId = id;
+  _gsPflanzenFormular(p);
   document.getElementById('addplant-title').textContent = 'Pflanze bearbeiten';
   document.getElementById('mp-name').value = p.name || '';
   document.getElementById('mp-nick').value = p.nick || '';
@@ -47282,71 +47283,69 @@ function editPlant(id){
   openModal('modal-addplant');
 }
 
-// v24.11: Pflanzen-Foto-Handler — komprimieren + Cloud-Upload + Profilbild
-window._gsPlantPhotoB64 = null;
-window._gsPlantPhotoUrl = null;
+// „Profilbild“ im Abschnitt Fotos: dasselbe Formular, gleich beim Foto statt oben beim Namen (nach dem Fokus, den gsTrapFocus nach 30 ms setzt)
+function gsProfilbildWaehlen(id){
+  editPlant(id);
+  var img = document.getElementById('mp-photo-img'), zeig = img.onload, hin = function(){ document.getElementById('mp-photo-btn-camera').scrollIntoView({ block: 'center' }); };
+  img.onload = function(){ zeig(); hin(); };   // das gespeicherte Bild schiebt die Knöpfe nach unten
+  setTimeout(hin, 60);
+}
+
+// Das gewählte Foto: ein Versprechen auf die verkleinerten Daten, null = keine neue Wahl. Hochgeladen wird erst nach dem Speichern (_gsPflanzeFotoNachtragen).
+var _gsPflanzeFotoWahl = null;
+// Das gespeicherte Bild erscheint, sobald es geladen ist: ohne Netz steht kein leerer Rahmen da (dafür braucht es loading="eager", ein träges Bild lädt im ausgeblendeten Kasten nie).
+// Das ✕ verwirft nur eine neue Wahl; am gespeicherten Bild sähe es nach Löschen aus. Ein wartendes Foto (gsphoto://) löst gsResolvePhotosIn auf; findet es keins, blendet es das <img> aus.
+function _gsPflanzeFotoVorschau(src, neu) {
+  var prev = document.getElementById('mp-photo-preview'), img = document.getElementById('mp-photo-img');
+  if (!prev || !img) return;
+  prev.style.display = neu ? 'block' : 'none'; img.style.display = ''; img.removeAttribute('src');
+  img.onload = function () { prev.style.display = 'block'; };
+  prev.querySelector('button').style.display = neu ? '' : 'none';
+  if (src) { img.src = src; if (window.gsResolvePhotosIn) window.gsResolvePhotosIn(prev); }
+}
 function gsHandlePlantPhoto(ev) {
   var f = ev.target.files && ev.target.files[0];
   if (!f) return;
-  var statusEl = document.getElementById('mp-photo-status');
-  function showStatus(msg) { if (statusEl) { statusEl.style.display='block'; statusEl.textContent = msg; } }
-  function hideStatus() { if (statusEl) statusEl.style.display='none'; }
-  function showPreview(b64) {
-    var img = document.getElementById('mp-photo-img');
-    if (img) img.src = 'data:image/jpeg;base64,' + b64;
-    var prev = document.getElementById('mp-photo-preview');
-    if (prev) prev.style.display = 'block';
-  }
-  if (typeof window.gsCompressImage === 'function') {
-    showStatus('⏳ Komprimiere …');
-    window.gsCompressImage(f, { maxDim: 1280, quality: 0.85 }).then(function(r) {
-      window._gsPlantPhotoB64 = r.b64;
-      showPreview(r.b64);
-      // Direkt in Cloud hochladen wenn eingeloggt — Profilbild wird URL aus Storage
-      if (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof gsUploadImage === 'function') {
-        showStatus('☁️ Lade in Cloud …');
-        gsUploadImage(r.b64, 'scan-images', 'jpg').then(function(url) {
-          if (url) {
-            window._gsPlantPhotoUrl = url;
-            showStatus('✅ In Cloud gespeichert');
-            setTimeout(hideStatus, 2000);
-          } else {
-            showStatus('⚠️ Cloud-Upload fehlgeschlagen — wird lokal gespeichert');
-            setTimeout(hideStatus, 3000);
-          }
-        }).catch(function(){
-          showStatus('⚠️ Offline — wird beim nächsten Login hochgeladen');
-          setTimeout(hideStatus, 3000);
-        });
-      } else {
-        showStatus('💾 Lokal gespeichert — anmelden für Cloud-Sync');
-        setTimeout(hideStatus, 3000);
-      }
-    }).catch(function(){
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var d = e.target.result; var i = d.indexOf('base64,');
-        window._gsPlantPhotoB64 = i >= 0 ? d.slice(i + 7) : '';
-        var img = document.getElementById('mp-photo-img');
-        if (img) img.src = d;
-        var prev = document.getElementById('mp-photo-preview');
-        if (prev) prev.style.display = 'block';
-      };
-      reader.readAsDataURL(f);
-    });
-  }
+  var davor = _gsPflanzeFotoWahl;
+  var wahl = _gsPflanzeFotoWahl = window.gsCompressImage(f, { maxDim: 1280, quality: 0.85 }).then(function(r) {
+    if (!r.b64) throw new Error('leer');
+    if (_gsPflanzeFotoWahl === wahl) _gsPflanzeFotoVorschau('data:image/jpeg;base64,' + r.b64, true);
+    return r.b64;
+  }).catch(function(){   // nicht lesbar: Es gilt weiter, was vorher gewählt war, und das zeigt die Vorschau auch
+    gsToast('Dieses Foto liess sich nicht lesen. Bitte ein anderes (JPEG oder PNG) wählen.', 'warning');
+    return davor;
+  });
 }
+// Verwirft die neue Wahl. Das Formular zeigt dann das gespeicherte Bild der Pflanze, denn das bleibt beim Speichern stehen.
 function gsClearPlantPhoto() {
-  window._gsPlantPhotoB64 = null;
-  window._gsPlantPhotoUrl = null;
-  var prev = document.getElementById('mp-photo-preview'); if (prev) prev.style.display = 'none';
+  _gsPflanzeFotoWahl = null;
+  _gsPflanzeFotoVorschau(editingPlantId ? _gsFundFoto((myPlants.find(x => x.id === editingPlantId) || {}).photo, false) : '', false);
   var fc = document.getElementById('mp-photo-file-camera');  if (fc) fc.value = '';
   var fg = document.getElementById('mp-photo-file-gallery'); if (fg) fg.value = '';
-  var st = document.getElementById('mp-photo-status'); if (st) st.style.display = 'none';
+}
+// Das Foto kommt nach dem Text: Es wartet im Ausgangskorb, bis es oben ist, und übersteht so ein Funkloch und das Schliessen der App. Bis 29.12.2026 wartete das Speichern auf den Upload, und was
+// in dieser Zeit getippt, geöffnet oder abgeglichen wurde, ging verloren. `fotoAm` = welche Wahl gilt: Ein älteres Foto, das später ankommt, ersetzt das neuere nicht (_gsApplyPhotoUrl).
+async function _gsPflanzeFotoNachtragen(id, wahl){
+  var wer = _gsPerson(), finde = function(){ return _gsPersonAnders(wer) ? null : myPlants.find(x => x.id === id); }, p = finde();
+  var seit = Math.max(Date.now(), (Number(p && p.fotoAm) || 0) + 1);   // auch wenn die Uhr einmal vorging
+  var gilt = function(){ p = finde(); return !!p && !(Number(p.fotoAm) > seit); };   // nach jedem await neu suchen: Der Abgleich ersetzt die Liste
+  var b64 = await wahl;
+  if (!b64) return;
+  var ref = window.gsQueuePhoto ? await window.gsQueuePhoto('user-plant-photos', b64, { kind:'plant', ref: id, seit: seit }, wer) : null, bild = ref;
+  if (!bild && gilt()) try { bild = await window.gsUploadPhotoToBucket('user-plant-photos', b64); } catch(_) { bild = 'data:image/jpeg;base64,' + b64; }   // kein Ausgangskorb (IndexedDB fehlt oder ist voll): gleich hochladen, sonst bleibt das Bild an der Pflanze
+  if (!gilt()) return;
+  var vor = { photo: p.photo, photoUrl: p.photoUrl, fotoAm: p.fotoAm };
+  p.photo = bild; p.photoUrl = null; p.fotoAm = seit;
+  if (savePlantsToStorage() === false && !ref) {
+    Object.assign(p, vor);
+    gsToast(_gsSatz('Nicht gespeichert — der Speicher ist voll. Bitte alte Fotos oder Scans löschen und es noch einmal versuchen.'), 'error', 7000);
+  }
+  renderMyPlants();
+  if (ref) window.gsFlushPhotoQueue(ref);
 }
 
 async function savePlant(){
-  // v26.58: async für gsUploadPhotoToBucket (base64 → Storage-Bucket).
+  if (!document.getElementById('modal-addplant').classList.contains('open')) return;   // zweiter Tipp, während das Fenster zugeht: gespeichert ist schon
   // Nur für eingeloggte Nutzer
   // v30.46 FIX: Login-Hinweis SICHTBAR machen. Vorher öffnete gsRequire den Login-Dialog 800ms später UNTER dem
   // noch offenen Add-Modal → aus Nutzersicht „ich speichere und es passiert nichts". Jetzt erst das Add-Modal
@@ -47414,16 +47413,6 @@ async function savePlant(){
   const now = new Date().toISOString();
   var _gsEditVorher = null, _gsNeueId = null;   // v33.65: fuer die Ruecknahme, wenn der Speicher voll ist
   if(editingPlantId){
-    // v31.00 FIX: KEINE Objekt-Referenz ueber ein await hinweg halten.
-    // Vorher stand hier `const p = myPlants.find(...)`, danach ein `await` auf den
-    // Foto-Upload (Netz, kann Sekunden dauern). Genau in diesem Fenster kann
-    // gsSyncUserDataOnLogin `myPlants = pd.plants` ausfuehren und das ganze Array
-    // durch frische Objekte aus der Cloud ersetzen. `p` zeigte dann auf ein
-    // verwaistes Objekt: alle Aenderungen (Name, Spitzname, Emoji, Wasser, Sonne,
-    // Notizen, Foto) landeten im Nichts, savePlantsToStorage() serialisierte das
-    // NEUE Array — und der Nutzer bekam trotzdem einen Erfolgs-Toast.
-    // Jetzt: Felder erst einsammeln, dann uploaden, dann die Pflanze FRISCH
-    // per id auflösen und alles auf einmal anwenden.
     var _edits = {
       name:  name,
       nick:  document.getElementById('mp-nick').value.trim(),
@@ -47432,38 +47421,13 @@ async function savePlant(){
       sun:   +document.getElementById('mp-sun').value,
       notes: document.getElementById('mp-notes').value.trim()
     };
-    // v24.11/v26.58: Foto-Update — Cloud-URL hat Vorrang. Bei B64: Storage-Bucket-Upload,
-    // Fallback auf base64 nur wenn Upload-Fail (Privacy-/Quota-Safety).
-    if (window._gsPlantPhotoUrl) {
-      _edits.photoUrl = window._gsPlantPhotoUrl;
-      _edits.photo    = window._gsPlantPhotoUrl;
-    } else if (window._gsPlantPhotoB64) {
-      try {
-        var photoUrl = await window.gsUploadPhotoToBucket('user-plant-photos', window._gsPlantPhotoB64);
-        _edits.photo    = photoUrl;
-        _edits.photoUrl = photoUrl;
-      } catch (uploadErr) {
-        // v31.06: statt base64 in den 5-MB-Speicher zu legen, wandert das Bild in
-        // den Ausgangskorb (IndexedDB) und wird nachgetragen. Ein Foto belegt als
-        // base64 leicht 200 KB — ab ~13-20 Pflanzen ist die Grenze erreicht, und
-        // dann scheitert ALLES, nicht nur das naechste Foto.
-        var _qp = null;
-        try { _qp = await window.gsQueuePhoto('user-plant-photos', window._gsPlantPhotoB64, { kind:'plant', ref: editingPlantId }); } catch(_){}
-        if (_qp) { _edits.photo = _qp; _edits.photoUrl = null; }   // v31.07: sofort anzeigbarer Platzhalter
-        if (!_qp) {
-          // Ausgangskorb nicht verfuegbar -> altes Verhalten, damit das Bild nicht verloren geht.
-          _edits.photo = 'data:image/jpeg;base64,' + window._gsPlantPhotoB64;
-        }
-      }
-    }
-    // Erst JETZT — nach allen awaits — die Pflanze auflösen.
     const p = myPlants.find(x => x.id === editingPlantId);
     if (p) {
       _gsEditVorher = {}; Object.keys(_edits).forEach(function(k){ _gsEditVorher[k] = p[k]; });   // v33.65
       Object.keys(_edits).forEach(function(k){ p[k] = _edits[k]; });
       if (!Array.isArray(p.diary)) p.diary = [];
     } else {
-      // Die Pflanze ist waehrend des Uploads aus myPlants verschwunden (Cloud-Pull
+      // Die Pflanze ist aus myPlants verschwunden, waehrend das Formular offen war (Cloud-Pull
       // mit Loeschung von einem anderen Geraet). Ehrlich melden statt still schlucken.
       console.warn('[savePlant] Pflanze', editingPlantId, 'waehrend des Speicherns verschwunden — Aenderung nicht angewendet.');
       try {
@@ -47472,7 +47436,6 @@ async function savePlant(){
         }
       } catch(_){}
       try { closeModal('modal-addplant'); } catch(_){}
-      try { gsClearPlantPhoto(); } catch(_){}   // Foto-State nicht fuer den naechsten Add liegen lassen
       return;
     }
   } else {
@@ -47480,19 +47443,6 @@ async function savePlant(){
     // Vorher: lastDone:null → Fällig-Check interpretiert das als 1970 → sofort fällig.
     const water = +document.getElementById('mp-water').value;
     const waterInterval = water === 1 ? 14 : water === 2 ? 7 : 3;
-    // v26.58: Beim Anlegen — Foto direkt nach Bucket uploaden (URL statt base64)
-    var newPlantPhoto = window._gsPlantPhotoUrl || null;
-    if (!newPlantPhoto && window._gsPlantPhotoB64) {
-      try {
-        newPlantPhoto = await window.gsUploadPhotoToBucket('user-plant-photos', window._gsPlantPhotoB64);
-      } catch (_uErr) {
-        // v31.06: siehe oben — Ausgangskorb statt base64 im localStorage.
-        // Die id der neuen Pflanze steht erst unten fest, darum wird der
-        // Ausgangskorb nach dem Anlegen befuellt (_gsPendingNewPlantPhoto).
-        window._gsPendingNewPlantPhoto = window._gsPlantPhotoB64;
-        newPlantPhoto = null;
-      }
-    }
     const newPlant = {
       id: 'mp_' + Date.now(),
       name,
@@ -47501,9 +47451,8 @@ async function savePlant(){
       water: +document.getElementById('mp-water').value,
       sun:   +document.getElementById('mp-sun').value,
       notes: document.getElementById('mp-notes').value.trim(),
-      // v26.58: Profilbild — Storage-Bucket-URL (cross-device-sync, kein LS-Bloat)
-      photo: newPlantPhoto,
-      photoUrl: window._gsPlantPhotoUrl || (newPlantPhoto && newPlantPhoto.indexOf('data:') !== 0 ? newPlantPhoto : null),
+      photo: null,
+      photoUrl: null,
       // v23.91: Tagebuch — Verlaufseinträge
       diary: [],
       added: now,
@@ -47520,16 +47469,6 @@ async function savePlant(){
     };
     myPlants.push(newPlant);
     _gsNeueId = newPlant.id;   // v33.65
-    // v31.06: jetzt steht die id fest — haengengebliebenes Foto einreihen.
-    if (window._gsPendingNewPlantPhoto) {
-      var _pend = window._gsPendingNewPlantPhoto;
-      window._gsPendingNewPlantPhoto = null;
-      try {
-        var _qn = await window.gsQueuePhoto('user-plant-photos', _pend, { kind:'plant', ref: newPlant.id });
-        if (_qn) newPlant.photo = _qn;                            // v31.07: Platzhalter
-        else newPlant.photo = 'data:image/jpeg;base64,' + _pend;  // Notnagel
-      } catch(_){ newPlant.photo = 'data:image/jpeg;base64,' + _pend; }
-    }
   }
   var _wasEdit = !!editingPlantId;
   var _okPlant = savePlantsToStorage();
@@ -47549,8 +47488,7 @@ async function savePlant(){
     return;
   }
   closeModal('modal-addplant');
-  // v23.91: Photo-State zurücksetzen für nächsten Add
-  try { gsClearPlantPhoto(); } catch(_){}
+  if (_gsPflanzeFotoWahl) _gsPflanzeFotoNachtragen(editingPlantId || _gsNeueId, _gsPflanzeFotoWahl);
   renderMyPlants();
   scheduleAllNotifications();
   // v29.24 Bug-3: explizites Feedback inkl. Ziel-Hinweis (Pflanze landet in
@@ -55051,7 +54989,7 @@ async function gsDiarySubmitEntry() {
     // (Quota-/Row-Size-Risiko HL#10/#21). Bucket hat seit v29.40 owner-folder INSERT-Policy.
     // gsUploadPhotoToBucket macht atob OHNE Prefix-Strip → rohes base64 übergeben (wie Caller 24315).
     if (window._gsDiaryState.photoB64) {
-      var _dPhotoUrl = null;
+      var _dPhotoUrl = null, wer = _gsPerson();
       try {
         if (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof window.gsUploadPhotoToBucket === 'function') {
           var _draw = window._gsDiaryState.photoB64;
@@ -55059,6 +54997,7 @@ async function gsDiarySubmitEntry() {
           _dPhotoUrl = await window.gsUploadPhotoToBucket('garden-diary-photos', _draw);
         }
       } catch(e){ console.warn('[diary] photo upload failed, fallback base64', e && e.message); }
+      if (_gsPersonAnders(wer)) return;   // Kontowechsel während des Uploads: kein Eintrag beim nächsten Konto (CLAUDE.md §3.6)
       if (_dPhotoUrl) opts.photo_url = _dPhotoUrl;       // → garden_diary.photo_url (cross-device, kein Bloat)
       else opts.metadata.photo_b64 = window._gsDiaryState.photoB64; // Fallback offline/Gast: Foto nicht verlieren
     }
@@ -66757,7 +66696,7 @@ function _gsBackupEinspielen(data) {
   // kann jemand anderes gebaut haben.
   [['gardens', 'gs_gardens'], ['plantings', 'gs_plantings'], ['myPlants', 'ps_myplants'], ['deadPlants', 'gs_dead_plants']].forEach(function (pa) {
     if (!data[pa[0]]) return;
-    var e = _gsListeEinspielen(pa[1], Array.isArray(data[pa[0]]) ? data[pa[0]] : []);
+    var e = _gsListeEinspielen(pa[1], Array.isArray(data[pa[0]]) ? _gsStripSnapPhotoRefs(data[pa[0]]) : []);   // ein Platzhalter gsphoto://<n> gilt nur in SEINEM Korb
     if (!e.ok) nicht.push(pa[1]);
   });
   if (data.prefs) { userPrefs = data.prefs; applyAllPrefs(); }
@@ -68058,6 +67997,7 @@ async function gsAddMarker(lat, lng) {
   // v31.06: clientId schon HIER bilden — der Foto-Ausgangskorb braucht ein Ziel,
   // falls der Upload gleich fehlschlaegt. (Stand vorher weiter unten.)
   var clientId = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  var wer = _gsPerson();   // Wechselt das Konto während des Uploads, endet das Speichern still: Der Fundort gehört nicht dem nächsten (CLAUDE.md §3.6)
   if (photoB64 && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof window.gsUploadPhotoToBucket === 'function') {
     try {
       if (typeof gsToast === 'function') gsToast('📤 Foto wird hochgeladen…', 'info', 2500);
@@ -68065,6 +68005,7 @@ async function gsAddMarker(lat, lng) {
       console.log('[v26.84] gsAddMarker photo uploaded', photoUrl);
     } catch(e) {
       console.warn('[v26.84] gsAddMarker photo upload fail', e && e.message);
+      if (_gsPersonAnders(wer)) return;
       // v31.06: Foto NICHT mehr wegwerfen. Vorher hiess es hier „Fund wird ohne
       // Bild gespeichert" — und das Bild war endgueltig weg, auch wenn nur kurz
       // das Netz fehlte. Jetzt wandert es in den Ausgangskorb (IndexedDB) und
@@ -68091,6 +68032,7 @@ async function gsAddMarker(lat, lng) {
       }
     } catch(_){}
   }
+  if (_gsPersonAnders(wer)) return;
 
   var catMeta = GS_MARKER_CATS[cat];
   var icon = _gsCatIcon(cat, false);
@@ -75535,7 +75477,7 @@ async function _gsBildOhneMeta(x, opts) {
 // `garden-diary-photos` keine SELECT-Policy (v29_29, v29_40 — live nicht nachgemessen). Mit stabilem
 // Schluessel UND ohne Upsert meldet ein zweiter Anlauf „gibt es schon“ — und genau das ist dann der Erfolg:
 // der erste Anlauf kam durch, nur seine Antwort nicht. NUR fuer Schluessel, die EIN Bild meinen (ein
-// Tagebuch-Eintrag); `plant:<id>` meint „das aktuelle Foto“ und braucht das Ueberschreiben.
+// Tagebuch-Eintrag, ein Pflanzenfoto mit der Zeit seiner Wahl).
 // `window._gsUploadGrund` sagt nach einem `null`, WARUM: 'netz' (kein Empfang, Zeitueberschreitung) ·
 // 'server' (abgelehnt) · 'bild' (nicht lesbar) · '' (nicht angemeldet, Person gewechselt). Der Foto-Flush
 // zaehlt nur 'server' und 'bild' als Versuch — ein Funkloch ist kein Grund, ein Foto aufzugeben.
@@ -96509,8 +96451,9 @@ function gsRegisterServiceWorker() {
       var scope = root || document;
       var imgs = scope.querySelectorAll('img[src^="' + GS_PHOTO_REF + '"]');
       for (var i = 0; i < imgs.length; i++) {
-        var el = imgs[i];
-        var url = await window.gsResolvePhotoRef(el.getAttribute('src'));
+        var el = imgs[i], ref = el.getAttribute('src');
+        var url = await window.gsResolvePhotoRef(ref);
+        if (el.getAttribute('src') !== ref) continue;   // inzwischen zeigt es ein anderes Bild (das Pflanzen-Formular benutzt sein <img> weiter)
         if (url) { el.src = url; }
         else {
           // Bild nicht mehr im Korb (hochgeladen und aufgeraeumt) und das Ziel
@@ -96575,9 +96518,10 @@ function gsRegisterServiceWorker() {
       if (target.kind === 'plant') {
         if (typeof myPlants === 'undefined' || !Array.isArray(myPlants)) return false;
         var pl = myPlants.find(function(x){ return x && String(x.id) === String(target.ref); });
+        // im Pflanzenfriedhof? Dort zaehlt das Foto weiter — „Wiederherstellen“ ist jederzeit zugesagt.
+        var plTot = pl ? null : _gsTotePflanze(target.ref);
+        if (Number((pl || plTot || {}).fotoAm) > (target.seit || 0)) return false;   // inzwischen gilt ein neueres Foto
         if (!pl) {
-          // im Pflanzenfriedhof? Dort zaehlt das Foto weiter — „Wiederherstellen“ ist jederzeit zugesagt.
-          var plTot = _gsTotePflanze(target.ref);
           if (!plTot) return false;
           var _tv = { a: plTot.photo, b: plTot.photoUrl };
           plTot.photo = url; plTot.photoUrl = url;
@@ -96612,12 +96556,14 @@ function gsRegisterServiceWorker() {
     return false;
   }
 
-  window.gsFlushPhotoQueue = async function(){
+  // nur: ein Platzhalter (gsphoto://<n>) — genau dieses Foto, gleich nach dem Speichern der Pflanze. Das laeuft auch neben einem laufenden
+  // Durchgang, und ein Nein des Servers zaehlt hier nicht gegen die acht Anlaeufe.
+  window.gsFlushPhotoQueue = async function(nur){
     if (!navigator.onLine) return 0;
     if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return 0;
     if (typeof gsUploadImage !== 'function') return 0;
-    if (window._gsPhotoFlushing) return 0;
-    window._gsPhotoFlushing = true;
+    if (window._gsPhotoFlushing && !nur) return 0;
+    window._gsPhotoFlushing = (window._gsPhotoFlushing || 0) + 1;
     var done = 0;
     try {
       var db = await _open();
@@ -96631,15 +96577,16 @@ function gsRegisterServiceWorker() {
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
         // v32.22: fremdes Foto nicht in den eigenen Bucket laden.
-        if (!_gsGehoertMir(it)) continue;
+        if (!_gsGehoertMir(it) || (nur && nur !== GS_PHOTO_REF + it.id)) continue;
         // Scheibe 2: Pflanzen- und Tagebuch-Fotos erst NACH dem ersten Abgleich nachtragen — vorher steht in
         // myPlants ein Stand, den der Abgleich gleich ersetzen kann; die Adresse ginge mit ihm verloren.
         var _art = it.target && it.target.kind;
-        if ((_art === 'diary' || _art === 'plant') && window._gsInitialSyncDone !== true) continue;
+        if ((_art === 'diary' || _art === 'plant') && window._gsInitialSyncDone !== true) { window._gsFotosNachAbgleich = true; continue; }
         var drop = false;
         try {
           try { window._gsUploadGrund = ''; } catch(_){}
-          var url = await gsUploadImage(it.b64, it.bucket, 'jpg', it.key, _art === 'diary' ? { ohneUpsert: true } : undefined);
+          // Pflanzen- und Tagebuch-Fotos ohne Ueberschreiben (ihre Buckets haben keine Leseregel); das Pflanzenfoto traegt darum einen Schluessel je FOTO.
+          var url = await gsUploadImage(it.b64, it.bucket, 'jpg', _art === 'plant' ? it.key + '|' + it.queued_at : it.key, (_art === 'diary' || _art === 'plant') ? { ohneUpsert: true } : undefined);
           // Die Person hat waehrend des Uploads gewechselt: weder zaehlen noch archivieren noch eintragen.
           if (!_gsGehoertMir(it)) continue;
           if (url) {
@@ -96653,7 +96600,7 @@ function gsRegisterServiceWorker() {
             // (ohne Versuch zu zaehlen; der stabile Schluessel macht den naechsten Upload zur selben Datei).
             drop = (applied !== 'voll');
             if (applied === true) done++;
-          } else if (window._gsUploadGrund !== 'server' && window._gsUploadGrund !== 'bild') {
+          } else if (nur || (window._gsUploadGrund !== 'server' && window._gsUploadGrund !== 'bild')) {
             // Kein Empfang, Zeitueberschreitung, Sitzung weg: kein VERSUCH. Nur eine Ablehnung des Servers
             // oder ein unlesbares Bild zaehlt gegen die acht Anlaeufe — ein Funkloch im Wald nicht.
           } else {
@@ -96693,7 +96640,7 @@ function gsRegisterServiceWorker() {
       }
       if (done) console.log('[gsFlushPhotoQueue] ' + done + ' Foto(s) nachgetragen.');
     } catch(e){ console.warn('[gsFlushPhotoQueue]', e); }
-    finally { window._gsPhotoFlushing = false; }
+    finally { window._gsPhotoFlushing--; }
     try { await window.gsDiaryFotosNachziehen(); } catch(_){}
     return done;
   };
@@ -101329,7 +101276,7 @@ var GS_ABMELDEN_ANZEIGEN = { 'compose-avatar': '🌱' };
 // Beitrag oben im Feed — submitInlinePost laedt es hoch), window._gsListingPhotoB64 (submitListing
 // legt es ins Inserat), window._gsPostImage (Vorschau im Beitrags-Fenster). diagImageData leert
 // sein Oeffner selbst; igPhotoData gehoert zu einer Seite ohne Einstieg (#ig-post-screen).
-var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage', '_gsTrackAbmelden'];
+var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage', '_gsPflanzenFormular', '_gsTrackAbmelden'];
 
 function _gsAbmeldenFenster(){
   // Das Karten-Popup ist weder Dialog noch fest: eigene Zeile (Ampel-Antwort, getippter Punkt).
@@ -102291,6 +102238,7 @@ async function gsSyncUserDataOnLogin(anlass){
       return;
     }
     window._gsInitialSyncDone = true;
+    if (window._gsFotosNachAbgleich) { window._gsFotosNachAbgleich = false; window.gsFlushPhotoQueue(); }
     console.log('[gsSync] complete cross-device sync done for', uid);
     // 24.11.2026: war das Profil beim Start nicht lesbar (Start ohne Empfang), wird es jetzt nachgelesen —
     // vorher blieb es die ganze Sitzung ungelesen, und Scans, Ansichten und Meilensteine zaehlten nicht.
@@ -116931,7 +116879,10 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
   font-size: var(--fs-3xl);
   flex-shrink: 0;
   border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
 }
+.plant-card-emoji img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .plant-card-info { flex: 1; min-width: 0; }
 .plant-card-name {
   font-size: var(--fs-lg);
@@ -117841,9 +117792,8 @@ if (typeof window.gsGoBack !== 'function') {
       <div>
         <label style="display:block;font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:6px;">📸 Profilbild der Pflanze</label>
         <div id="mp-photo-preview" style="display:none;position:relative;margin-bottom:8px;">
-          <img id="mp-photo-img" alt="Pflanzen-Foto Vorschau" style="width:100%;max-height:200px;object-fit:cover;border-radius:var(--r-md);border:1px solid var(--border);">
+          <img id="mp-photo-img" loading="eager" alt="Pflanzen-Foto Vorschau" style="width:100%;max-height:200px;object-fit:cover;border-radius:var(--r-md);border:1px solid var(--border);">
           <button type="button" onclick="gsClearPlantPhoto()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:var(--fs-lg);">✕</button>
-          <div id="mp-photo-status" style="position:absolute;bottom:6px;left:6px;right:6px;text-align:center;font-size:var(--fs-sm);color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:var(--r-sm);display:none;"></div>
         </div>
         <input type="file" id="mp-photo-file-camera" accept="image/*" capture="environment" onchange="gsHandlePlantPhoto(event)" style="display:none;">
         <input type="file" id="mp-photo-file-gallery" accept="image/*" onchange="gsHandlePlantPhoto(event)" style="display:none;">
