@@ -112813,10 +112813,11 @@ var GS_FRISTEN = [
     titel: 'Jahres-Pro für die Quiz-Top-3',
     art: 'datum',
     datum: '2026-12-31',
+    jaehrlich: true,
     gemessen: '10.11.2026',
     quelle: 'Live-Datenbank, nur lesend: Cron quiz-top3-yearend (31.12., 23:00 UTC) ruft fn_grant_quiz_top3_pro',
-    was: 'Die drei Ersten der Quiz-Rangliste bekommen ein Jahr Pro. Solange die Migration fehlt, zählt dafür jede richtige Antwort auf jede Frage — nicht nur die Frage des Tages.',
-    tun: 'Vorher die Migration 20261110_sicherheit_quiz_punkte.sql anwenden (docs/FUER-FERNANDO.md §30). Danach das Datum hier und in docs/RISIKEN.md auf das nächste Jahr ziehen.'
+    was: 'Die drei Ersten der Quiz-Rangliste bekommen ein Jahr Pro. Die Lösungen der Fragen sind weiter öffentlich lesbar.',
+    tun: 'Angewandt am 23.12.2026: 20261110_sicherheit_quiz_punkte.sql und 20260907_quiz_antwort_formate.sql. Offen ist, ob die Vergabe so laufen soll, obwohl die Lösungen lesbar sind (brett:2026-11-11-a814).'
   },
   {
     id: 'quiz_vorrat',
@@ -112922,11 +112923,19 @@ function gsFristenStand() {
       if (!d || isNaN(d.getTime())) {
         e.zustand = 'nicht_bekannt'; e.grund = _gsSatz('Das Datum ist unlesbar.'); return e;
       }
-      var tage = Math.round((d - heute) / 86400000);
+      // Kalendertage (Mitternacht zu Mitternacht), nie gerundete Stunden. Ein jaehrlicher Termin, der vorbei ist, gilt wieder im naechsten Jahr.
+      var tag = function (x) { return Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()); };
+      var tage = Math.round((tag(d) - tag(heute)) / 86400000);
+      while (f.jaehrlich && tage < 0) {
+        d.setFullYear(d.getFullYear() + 1);
+        tage = Math.round((tag(d) - tag(heute)) / 86400000);
+      }
       e.tage = tage;
       e.wert = _gsDatumKurz(d);
       e.zustand = tage <= 0 ? 'faellig' : (tage <= 90 ? 'bald' : 'ok');
       e.grund = _gsSatz('Gemessen am {1}: {2}', f.gemessen, f.quelle);
+      // Ein erledigter Eintrag verlangt nichts mehr: { am: 'JJJJ-MM-TT', beleg: '…' }
+      if (f.erledigt) { e.erledigt = f.erledigt; e.zustand = 'ok'; }
       return e;
     }
     var m = null;
@@ -112955,6 +112964,14 @@ function _gsDatumKurz(d) {
   catch (_) { return String(d && d.getTime ? d.toISOString().slice(0, 10) : ''); }
 }
 
+// „heute“, „morgen“, „in 3 Tagen“, „seit gestern“ — nie „in 1 Tagen“ und nie eine negative Zahl.
+function _gsFristTage(tage) {
+  if (tage === 0) return _gsSatz('heute');
+  if (tage === 1) return _gsSatz('morgen');
+  if (tage === -1) return _gsSatz('seit gestern \u00fcberf\u00e4llig');
+  return tage > 0 ? _gsSatz('in {1} Tagen', tage) : _gsSatz('seit {1} Tagen \u00fcberf\u00e4llig', -tage);
+}
+
 // Die Karte im Admin-Panel. Sie holt nichts vom Server — deshalb steht sie
 // nicht in GS_ADM_SEKTIONEN (v33.42), sondern wird wie _gsAdminBroadcastHtml
 // direkt gerufen.
@@ -112974,9 +112991,11 @@ function _gsAdminFristenHtml() {
   var zeilen = stand.map(function (e) {
     var unten = (e.zustand === 'nicht_bekannt')
       ? esc(e.grund || '')
-      : (e.art === 'datum'
-          ? esc(_gsSatz('in {1} Tagen', e.tage) + ' \u00b7 ' + (e.was || ''))
-          : esc(e.was || ''));
+      : (e.erledigt
+          ? esc(_gsSatz('Erledigt am {1}: {2}', _gsDatumKurz(new Date(e.erledigt.am + 'T00:00:00')), e.erledigt.beleg || ''))
+          : (e.art === 'datum'
+              ? esc(_gsFristTage(e.tage) + ' \u00b7 ' + (e.was || ''))
+              : esc(e.was || '')));
     return '<div data-frist="' + esc(e.id) + '" data-zustand="' + esc(e.zustand) + '"' +
       ' style="display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm);">' +
       '<span aria-hidden="true" style="flex-shrink:0;">' + zeichen[e.zustand] + '</span>' +

@@ -244,7 +244,41 @@ async function r4() {
       return { liste, stand: stand.map(e => ({ id: e.id, zustand: e.zustand, wert: e.wert || '', grund: e.grund || '' })), karte: !!karte, zeilen, unbekannt };
     });
     if (r.fehler) return { ok: false, warum: r.fehler };
-    const klagen = [];
+    // Tage in Worten, zu festen Uhrzeiten — gelesen wird die gerenderte Karte.
+    const karteBei = async (zeit, erledigt) => {
+      await p.clock.setFixedTime(new Date(zeit));
+      return p.evaluate((erledigt) => {
+        const f = window.GS_FRISTEN.find(x => x.id === 'quiz_vorrat');
+        if (erledigt) f.erledigt = { am: '2027-01-02', beleg: 'Probe' };
+        const d = document.createElement('div');
+        try { d.innerHTML = _gsAdminFristenHtml(); } finally { delete f.erledigt; }
+        const z = {};
+        d.querySelectorAll('[data-frist]').forEach(e => { z[e.getAttribute('data-frist')] = { zustand: e.getAttribute('data-zustand'), text: e.textContent.replace(/\s+/g, ' ') }; });
+        z.alles = d.textContent.replace(/\s+/g, ' ');
+        return z;
+      }, !!erledigt);
+    };
+    const uhr = [];
+    const soll = [
+      ['2026-12-30T08:00:00', 'quiz_jahrespro', /morgen/, /31\.12\.2026/],
+      ['2026-12-30T18:00:00', 'quiz_jahrespro', /morgen/, /31\.12\.2026/],
+      ['2026-12-31T09:00:00', 'quiz_jahrespro', /heute/, /31\.12\.2026/],
+      ['2027-01-01T09:00:00', 'quiz_jahrespro', /in 364 Tagen/, /31\.12\.2027/],
+      ['2027-06-17T09:00:00', 'quiz_vorrat', /seit gestern/, /16\.06\.2027/],
+      ['2027-06-19T09:00:00', 'quiz_vorrat', /seit 3 Tagen überfällig/, /16\.06\.2027/],
+    ];
+    for (const [zeit, id, wort, datum] of soll) {
+      const k = await karteBei(zeit);
+      const t = (k[id] && k[id].text) || '';
+      if (!wort.test(t) || !datum.test(t)) uhr.push(zeit + ' ' + id + ': erwartet ' + wort + ' und ' + datum + ', steht „' + t.slice(0, 90) + '“');
+      const schief = /\bin [01] Tagen|in -\d|seit -\d/.exec(k.alles);
+      if (schief) uhr.push(zeit + ': „' + schief[0] + '“ steht auf der Karte');
+      if (/Vorher die Migration/.test(k.alles)) uhr.push(zeit + ': die Karte verlangt die Migration noch');
+    }
+    const erl = await karteBei('2027-06-19T09:00:00', true);
+    if (!erl.quiz_vorrat || erl.quiz_vorrat.zustand !== 'ok' || !/Erledigt am 02\.01\.2027: Probe/.test(erl.quiz_vorrat.text) || /→/.test(erl.quiz_vorrat.text))
+      uhr.push('ein erledigter Eintrag zeigt nicht „Erledigt am …“ ohne Auftrag: „' + ((erl.quiz_vorrat || {}).text || '').slice(0, 90) + '“');
+    const klagen = uhr.slice(0, 3);
     if (!r.liste.length) return { ok: false, warum: 'GS_FRISTEN fehlt oder ist leer — dann gibt es nichts zu zeigen' };
     if (!r.karte) klagen.push('die Karte #gs-admin-fristen-sec steht nicht im Admin-Panel — die Liste läge da und niemand sähe sie');
     const gezeigt = new Set(r.zeilen.map(z => z.id));
@@ -284,12 +318,40 @@ async function r4() {
   } finally { await br.close(); }
 }
 
+// ── R5 ────────────────────────────────────────────────────────────────────
+// Die Karte darf nichts verlangen, was das Dokument als erledigt fuehrt: steht in einer Zeile „Angewandt am“, sagt `tun`
+// des Eintrags mit demselben Datum nichts mehr von „anwenden“.
+function altAuftraege(doc, fristen) {
+  const klagen = [];
+  doc.split('\n').filter(z => z.startsWith('|') && /Angewandt am/.test(z)).forEach(z => {
+    const m = /\*\*(\d{2})\.(\d{2})\.(\d{4})\*\*/.exec(z);
+    if (!m) return;
+    fristen.filter(f => f.datum === m[3] + '-' + m[2] + '-' + m[1] && /anwend/i.test(f.tun || ''))
+      .forEach(f => klagen.push(f.id + ': docs/RISIKEN.md sagt „Angewandt am“, die Karte verlangt noch „' + f.tun.slice(0, 80) + '…“'));
+  });
+  return klagen;
+}
+function r5() {
+  const a = QUELLE.indexOf('var GS_FRISTEN = ['), e = QUELLE.indexOf('\n];', a);
+  const fristen = new Function('return ' + QUELLE.slice(a + 'var GS_FRISTEN = '.length, e + 2))();
+  const doc = fs.readFileSync(path.join(WURZEL, 'docs', 'RISIKEN.md'), 'utf8');
+  const zeile = '| X | **31.12.2026** | g | w | **Angewandt am 23.12.2026:** x |';
+  if (!altAuftraege(zeile, [{ id: 'probe', datum: '2026-12-31', tun: 'Vorher die Migration anwenden.' }]).length ||
+      altAuftraege(zeile, [{ id: 'probe', datum: '2026-12-31', tun: 'Angewandt am 23.12.2026.' }]).length) {
+    return { ok: false, warum: 'die Regel selbst taugt nicht (schlechter Fall nicht erkannt oder guter gemeldet)' };
+  }
+  const klagen = altAuftraege(doc, fristen);
+  if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+  return { ok: true, info: 'kein Eintrag verlangt ein „anwenden“, das das Inventar als erledigt führt' };
+}
+
 const FAELLE = [
   { name: 'R1 · Kein „dieses Jahr" in einem Text, der jedes Jahr wiederkehrt', lauf: r1 },
   { name: 'R1b · Wochenfakten: jeder Text einmal, und Woche und genannter Monat passen zusammen', lauf: r1b },
   { name: 'R2 · Jede Listen-Abfrage ohne limit= ist eingeordnet — Katalog, Einzelzeile oder wächst-mit-der-Person', lauf: r2 },
   { name: 'R3 · Was docs/RISIKEN.md als Zahl nennt, steht so auch im Quelltext', lauf: r3 },
   { name: 'R4 · Jede Frist steht nicht nur in der Liste, sondern auf dem Bildschirm — mit Zustand und Grund', lauf: r4 },
+  { name: 'R5 · Die Karte verlangt nichts, was docs/RISIKEN.md als angewandt führt', lauf: r5 },
 ];
 
 (async () => {
