@@ -712,6 +712,133 @@ const FAELLE = [
     },
   },
   {
+    name: 'Giftlinie · Daten · jede Art mit belegter Giftstufe traegt sie auch: Stufe, Warnsatz mit 145, kein Verwendungsversprechen — und keine faellt unter ihre Tafel zurueck',
+    lauf: async () => {
+      // 29.12.2026, Brett 2026-12-23-b520a232: 118 Eintraege der Buch-Einlese sind bekannte Giftpflanzen —
+      // Tabak, Kaiserkrone, Goldlupine, Besenginster, Narzisse, Pestwurz. Sie standen auf Stufe 0 ohne
+      // Warnung. Seit v33.172 sagt die App dort wenigstens „nicht geprueft"; eine BELEGTE Stufe ist mehr.
+      // Die Tafel unten ist die MINDESTstufe je Eintrag, hergeleitet in docs/GIFTSTUFEN-BUCH.md (eine
+      // Quelle je Aussage). Hoeher darf jederzeit jemand gehen, tiefer nie — darum nur `>=`.
+      const vm = require('vm');
+      const W = path.join(__dirname, '..');
+      const TAFEL = {
+      1: [
+        'FD0155', 'FD0156', 'FD0157', 'FD0158', 'FD0159', 'FD0160', 'FD0161', 'FD0678', 'FD0731', 'FD0735', 'FD0736', 'FD0737',
+        'FD0738', 'FD0985', 'FD0986', 'FD0987', 'FD0988', 'FD0993', 'FD0995', 'FD0996', 'FD0997', 'FD0999', 'FD1119',
+        'FD1120', 'FD1121', 'FD1122', 'FD1382', 'FD1383', 'FD1384', 'FD1385',
+      ],
+      2: [
+        'FD0142', 'FD0144', 'FD0212', 'FD0599', 'FD0660', 'FD0661', 'FD0820', 'FD0843', 'FD0844', 'FD0845', 'FD0942', 'FD0943',
+        'FD0944', 'FD0981', 'FD0990', 'FD0991', 'FD1011', 'FD1014', 'FD1032', 'FD1054', 'FD1055', 'FD1056', 'FD1057', 'FD1058',
+        'FD1059', 'FD1060', 'FD1061', 'FD1062', 'FD1068', 'FD1069', 'FD1074', 'FD1099', 'FD1100', 'FD1101', 'FD1102', 'FD1103',
+        'FD1104', 'FD1105', 'FD1185', 'FD1187', 'FD1189', 'FD1232', 'FD1233', 'FD1234', 'FD1367', 'FD1381', 'FD1386', 'FD1398',
+        'FD1400', 'FD1401', 'FD1402', 'FD1403', 'FD1404', 'FD1405', 'FD1406', 'FD1407', 'FD1428',
+      ],
+      3: [
+        'FD0143', 'FD0204', 'FD0210', 'FD0211', 'FD0362', 'FD0391', 'FD0603', 'FD0673', 'FD0732', 'FD0733', 'FD0817', 'FD0945',
+        'FD0957', 'FD0958', 'FD0964', 'FD0989', 'FD1231', 'FD1379', 'FD1380', 'FD1397',
+      ],
+      4: [
+        'FD0748', 'FD0946', 'FD1116', 'FD1202', 'FD1203', 'FD1204', 'FD1266',
+      ],
+      5: [
+        'FD0947', 'FD1075', 'FD1076', 'FD1077',
+      ],
+      };
+      const SOLL = {};
+      Object.keys(TAFEL).forEach(s => TAFEL[s].forEach(id => { SOLL[id] = Number(s); }));
+      // Die Liste wie ausgeliefert lesen, dann den Lader der App WOERTLICH darauf anwenden:
+      // `uses` wird erst dort ersetzt, und genau das soll geprueft sein.
+      const fenster = {};
+      vm.runInNewContext(fs.readFileSync(path.join(W, 'data', 'plants.v1.js'), 'utf8'), { window: fenster });
+      const DB = fenster.DB || [];
+      if (!DB.length) return { ok: false, warum: 'Artenliste leer — der Fall misst nichts' };
+      const idx = fs.readFileSync(path.join(W, 'index.html'), 'utf8');
+      // Ab der Konstanten, nicht erst ab der Funktion: `GS_USES_UNGEPRUEFT` steht eine Zeile darueber und
+      // waere sonst undefined — der Lader schriebe `uses: undefined` statt des Satzes.
+      const a = idx.indexOf('window.GS_USES_UNGEPRUEFT =');
+      const b = a < 0 ? -1 : idx.indexOf('\n};', idx.indexOf('window.gsArtenKorrigieren = function ()', a));
+      if (a < 0 || b < 0) return { ok: false, warum: 'gsArtenKorrigieren nicht gefunden — der Fall kann nichts rechnen' };
+      const lader = { DB: DB, console: { warn: () => {} } };
+      try { vm.runInNewContext(idx.slice(a, b + 3) + '\nwindow.gsArtenKorrigieren();', { window: lader, console: lader.console }); }
+      catch (e) { return { ok: false, warum: 'gsArtenKorrigieren nicht ausfuehrbar: ' + String(e.message || e).split('\n')[0] }; }
+
+      const SATZ = 'Junge Blätter, Blüten oder Samen je nach Art verwendbar';
+      const SATZ_BAUM = 'Früchte, Rinde oder Blüten je nach Art nutz- und essbar';
+      const SCHUTZWORT = /pflück|pfluec|sammeln|geschützt|geschuetzt|schütz|schuetz|\bschutz\b|schonen/i;
+      const nach = {}; DB.forEach(x => { if (x && SOLL[x.id] != null) nach[x.id] = x; });
+      const pruefe = (x, soll) => {
+        const p = [];
+        const w = String(x.warning || '');
+        if (!(Number(x.tox) >= soll)) p.push('Stufe ' + x.tox + ' statt mindestens ' + soll);
+        if (soll >= 2 && x.toxic !== true) p.push('toxic nicht true');
+        if (x.edible !== false) p.push('edible ' + x.edible);
+        if (!w.trim()) p.push('ohne Warnsatz');
+        else {
+          if (!/icht essen/.test(w)) p.push('Warnsatz ohne „nicht essen"');
+          if (w.indexOf('145') < 0) p.push('Warnsatz ohne 145');
+          if (SCHUTZWORT.test(w)) p.push('Warnsatz mit Schutzwort (GS_SAISON_SCHUTZ)');
+          if (/^Kein/.test(w.trim())) p.push('Warnsatz beginnt mit „Kein"');
+          if (w.length > 150) p.push('Warnsatz ' + w.length + ' Zeichen');
+        }
+        const u = String(x.uses || '');
+        if (u.indexOf(SATZ) >= 0 || u.indexOf(SATZ_BAUM) >= 0) p.push('verspricht nach dem Laden weiter eine Verwendung: „' + u.slice(0, 60) + '…"');
+        if (x._unverified) p.push('gilt nach dem Laden weiter als ungeprueft');
+        return p;
+      };
+      const f = [], fehlt = [];
+      Object.keys(SOLL).sort().forEach(id => {
+        const x = nach[id];
+        if (!x) { fehlt.push(id); return; }
+        const p = pruefe(x, SOLL[id]);
+        if (p.length) f.push(id + ' ' + x.name + ' (' + x.lat + '): ' + p.join(', '));
+      });
+      if (fehlt.length) f.push(fehlt.length + ' Eintrag/Eintraege der Tafel fehlen in der Liste: ' + fehlt.join(' '));
+      // Die Tafel und das Dokument muessen dieselben Eintraege nennen, sonst zeigt der PR etwas anderes als der Code.
+      let doku = '';
+      try { doku = fs.readFileSync(path.join(W, 'docs', 'GIFTSTUFEN-BUCH.md'), 'utf8'); }
+      catch (e) { f.push('docs/GIFTSTUFEN-BUCH.md fehlt — ohne die Herleitung je Zeile ist keine Stufe belegt'); }
+      const imDoku = new Set((doku.match(/\bFD\d{4}\b/g) || []));
+      const ohneDoku = Object.keys(SOLL).filter(id => !imDoku.has(id));
+      if (ohneDoku.length) f.push(ohneDoku.length + ' Eintrag/Eintraege ohne Zeile in docs/GIFTSTUFEN-BUCH.md: ' + ohneDoku.slice(0, 8).join(' '));
+      // Gegenlese 29.12.2026: Das Buch nennt alte Namen. Unter dem HEUTIGEN Namen stand dieselbe Pflanze tiefer — Pestwurz 3 und 1, Robinie 3
+      // und 2, Perueckenstrauch 2 und „Keine bekannten Risiken". Die dritte Spalte des Dokuments nennt den heutigen Namen.
+      const binom = (s) => String(s || '').toLowerCase().replace(/(^|\s)[×x]\s/g, '$1').trim().split(/\s+/).slice(0, 2).join(' ');
+      const hoechste = {}; DB.forEach(x => { if (x && x.lat) { const k = binom(x.lat); hoechste[k] = Math.max(hoechste[k] || 0, Number(x.tox) || 0); } });
+      let heute = 0;
+      doku.split('\n').forEach(l => {
+        const m = /^\| `(FD\d+)` \| [^|]* \| ([^|]*) \| \*\*(\d)/.exec(l); if (!m) return;
+        const teil = /FD\d{4}/.test(m[2]) ? (m[2].split(';').filter(t => t.indexOf(m[1]) >= 0).join(' ') || m[2]) : m[2];
+        (teil.match(/[A-Z][a-zë]+ (?:[×x] )?[a-zë-]{4,}/g) || []).forEach(n => {
+          const k = binom(n); if (hoechste[k] == null) return; heute++;
+          if (m[1] === 'FD0660') return;   // Zwerg-Wacholder ist eine Unterart; der Wacholder selbst ist ein Gewuerz
+          if (hoechste[k] < Number(m[3])) f.push(m[1] + ': ' + n + ' steht unter dem heutigen Namen auf Stufe ' + hoechste[k] + ' statt ' + m[3]);
+        });
+      });
+      if (heute < 20) f.push('nur ' + heute + ' heutige Namen im Dokument gefunden — die Spalte hat sich geaendert, der Vergleich misst nichts');
+      // Und der Lader selbst: er nimmt das Verwendungsversprechen ab Stufe 1 und bei BEIDEN Vorlagensaetzen weg.
+      // Die Daten sagen es inzwischen schon selbst — diese Probe haelt den Schutz fuer den naechsten Eintrag wach.
+      const probe = [
+        { id: 'P1', name: 'Kraut Stufe 1', lat: 'Probe eins', tox: 1, toxic: false, warning: 'x', uses: 'Wildpflanze. ' + SATZ + '. Vor Verzehr sicher bestimmen.' },
+        { id: 'P2', name: 'Baum Stufe 2', lat: 'Probe zwei', tox: 2, toxic: true, warning: 'x', uses: 'Heimischer Baum. ' + SATZ_BAUM + '. Regional wichtige Baumart.' },
+        { id: 'P3', name: 'ohne Stufe', lat: 'Probe drei', tox: 0, toxic: false, warning: '', lookalike: '', uses: 'Wildpflanze. ' + SATZ + '. Vor Verzehr sicher bestimmen.' },
+      ];
+      const lader2 = { DB: probe, console: { warn: () => {} } };
+      try { vm.runInNewContext(idx.slice(a, b + 3) + '\nwindow.gsArtenKorrigieren();', { window: lader2, console: lader2.console }); } catch (e) { f.push('Laderprobe nicht ausfuehrbar: ' + String(e.message || e).split('\n')[0]); }
+      probe.slice(0, 2).forEach(x => { if (String(x.uses).indexOf(SATZ) >= 0 || String(x.uses).indexOf(SATZ_BAUM) >= 0) f.push('Laderprobe ' + x.id + ': das Verwendungsversprechen bleibt stehen („' + String(x.uses).slice(0, 50) + '…")'); });
+      if (!probe[2]._unverified || String(probe[2].uses).indexOf('keine geprüfte Angabe') < 0) f.push('Laderprobe P3: ein Eintrag ohne Stufe und ohne Warnung gilt nicht mehr als ungeprueft');
+      // Gegenprobe: der alte Zustand MUSS die Regel ausloesen, sonst misst sie nichts.
+      const alt = { id: 'XX1', name: 'Probe', lat: 'Probe probe', tox: 0, toxic: false, edible: false, warning: '', uses: 'Wildpflanze der Schweizer Flora. ' + SATZ + '. Vor Verzehr sicher bestimmen.', _unverified: true };
+      const altP = pruefe(alt, 2);
+      if (altP.length < 4) f.push('Gegenprobe: der alte Zustand loest die Regel kaum aus (' + altP.join(', ') + ')');
+      const mildP = pruefe({ id: 'XX2', name: 'Probe', lat: 'P p', tox: 5, toxic: true, edible: false, warning: 'Giftig: alles. Nicht sammeln. 145' }, 2);
+      if (!mildP.length) f.push('Gegenprobe: ein Warnsatz mit Schutzwort und ohne „nicht essen" wird durchgelassen');
+      if (f.length) return { ok: false, warum: f.length + ' Verstoss/Verstoesse: ' + f.slice(0, 6).join(' · ') + (f.length > 6 ? ' · …' : '') };
+      const n3 = Object.keys(SOLL).filter(id => SOLL[id] >= 3).length;
+      return { ok: true, info: Object.keys(SOLL).length + ' belegte Stufen gelesen (' + n3 + ' ab Stufe 3), jede mit Warnsatz und 145, keine mit Verwendungsversprechen · Gegenprobe: der alte Zustand loest ' + altP.length + ' Verstoesse aus' };
+    },
+  },
+  {
     name: 'Adressen ziehen mit · jede Datei unter /data und /assets (ein Jahr immutable) hat die Pruefsumme, mit der ihre Adresse gilt — geaendert heisst: neue Adresse (?v= oder Name), dann hier nachtragen',
     lauf: async () => {
       // v33.59: `_headers` liefert /data/* und /assets/* ein Jahr `immutable`. Eine Datei, die
@@ -728,7 +855,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '32d54d60e4b938d6', 'data/plants.v1.js?v=21'],
+        ['data/plants.v1.js', 'e02da192bc6dae61', 'data/plants.v1.js?v=23'],
         ['data/artfotos.v1.js', 'c8499b7b4172308d', 'data/artfotos.v1.js?v=2'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
@@ -1637,6 +1764,82 @@ const FAELLE = [
     },
   },
   {
+    name: 'Gefährliche Doppelgänger · jede geniessbare oder heilkundliche Art nennt ihren giftigen Doppelgänger in der Warnung, die App erkennt ihn, keine davon gilt als sicher zu sammeln, und kein Merkmal („innen weiss = essbar“) gibt eine Art frei; die Nebelkappe ist nirgends essbar',
+    lauf: async () => {
+      // v33.176 (brett:2026-12-22-6f1a0b07). Gemessen auf v33.137: bei 146 von 224 Paaren (115 Einträge) fehlte der giftige Doppelgänger, Beinwell nannte den Fingerhut nicht, Rucola das
+      // Greiskraut nicht, Lauch die Herbstzeitlose nicht; 68 dieser Einträge galten als „sicher zu sammeln“, 47 zeigten gar keine Warnung. Die Tabelle ist die Regel für jeden künftigen Eintrag: Wer hier nach Art oder
+      // Gattung passt und den Doppelgänger nicht nennt, macht den Fall rot. Belege je Paar: PR „Doppelgänger“. Gemüse aus dem Garten und Zimmerpflanzen zählen nicht (niemand sammelt sie wild).
+      const r = await __seite.evaluate(() => {
+        const PAARE = [
+          // giftige Art (Binomen, wie in der Liste)  ·  geniessbare oder heilkundliche Arten, die mit ihr verwechselt werden  ·  Wort in der Warnung
+          ['digitalis purpurea', /^(symphytum |borago |verbascum )/, /Fingerhut/],
+          ['digitalis lanata', /^(symphytum |plantago lanceolata)/, /Fingerhut/],
+          ['senecio vulgaris', /^(eruca |diplotaxis |valerianella )/, /Greiskraut|Kreuzkraut/],
+          ['petasites hybridus', /^tussilago /, /Pestwurz/],
+          ['adenostyles alliariae', /^tussilago /, /Alpendost/],
+          ['arum maculatum', /^(rumex acetosa$|allium ursinum|(chenopodium|blitum) bonus-henricus)/, /Aronstab/],
+          ['colchicum autumnale', /^allium (ursinum|ampeloprasum|triquetrum|tuberosum|cepa|sativum)/, /Herbstzeitlose/],
+          ['narcissus pseudonarcissus', /^allium (cepa|ampeloprasum|triquetrum|tuberosum)/, /Narzisse/],
+          ['mercurialis annua', /^valerianella /, /Bingelkraut/],
+          ['conium maculatum', /^(angelica |chaerophyllum |heracleum |achillea nobilis)/, /Schierling/],
+          ['cicuta virosa', /^(angelica |typha )/, /Wasserschierling/],
+          ['iris pseudacorus', /^typha /, /Schwertlilie/],
+          ['heracleum mantegazzianum', /^heracleum sphondylium/, /Riesen-?[Bb]ärenklau/],
+          ['aconitum napellus', /^armoracia /, /Eisenhut/],
+          ['helleborus viridis', /^asparagus /, /Nieswurz/],
+          ['pteridium aquilinum', /^matteuccia /, /Adlerfarn/],
+          ['sambucus ebulus', /^sambucus nigra/, /Zwerg-?[Hh]olunder|Attich/],
+          ['atropa belladonna', /^(prunus avium|vaccinium myrtillus)/, /Tollkirsche/],
+          ['paris quadrifolia', /^vaccinium myrtillus/, /Einbeere/],
+          ['andromeda polifolia', /^vaccinium (uliginosum|vitis-idaea)/, /Rosmarinheide/],
+          ['frangula alnus', /^prunus padus/, /Faulbaum/],
+          ['aesculus hippocastanum', /^castanea /, /Rosskastanie/],
+          ['lonicera xylosteum', /^ribes rubrum/, /Heckenkirsche/],
+          ['daphne mezereum', /^ribes rubrum/, /Seidelbast/],
+          ['amanita phalloides', /^(russula (parazurea|grisea)|amanita (caesarea|fulva|vaginata|crocea|strobiliformis)|lycoperdon |calvatia |bovista |phallus impudicus)/, /Knollenblätterpilz/],
+          ['amanita pantherina', /^amanita (rubescens|spissa|excelsa)/, /Pantherpilz/],
+          ['scleroderma citrinum', /^(lycoperdon |calvatia |bovista )/, /Kartoffelbovist/],
+          ['galerina marginata', /^(flammulina velutipes|(cyclocybe|agrocybe) (aegerita|cylindracea)|kuehneromyces mutabilis|pholiota mutabilis)/, /Gifthäubling/],
+          ['cortinarius rubellus', /^(cantharellus |craterellus tubaeformis)/, /Raukopf|Rauk[oö]pfe/],
+          ['lepiota brunneoincarnata', /^macrolepiota /, /[Ss]chirmling/],
+          ['tapinella panuoides', /^pleurotus ostreatus/, /Muschelkrempling/],
+        ];
+        // Doppelgänger ohne eigenen Eintrag in der Liste: der lateinische Name muss im Text stehen
+        const OHNE = [['ornithogalum umbellatum', /^allium (ampeloprasum|triquetrum|tuberosum)/], ['lysimachia arvensis', /^stellaria media/], ['euphorbia maculata', /^portulaca oleracea/], ['pleurocybella porrigens', /^pleurotus (ostreatus|pulmonarius)/]];
+        const zaehlt = x => (x.edible || x.medicinal) && !x._unverified && !/^(?:gemuese|hauspflanze)$/.test(x.cat), text = x => [x.lookalike, x.warning].join(' ');
+        const merk = {}, kennt = x => merk[x.id] || (merk[x.id] = ((_gsArtenTreffer(text(x)) || {}).arten || []).map(y => _gsBinom(y.lat)));
+        const aus = { n: 0, f: [], betroffen: {} }, nenne = (l) => l.slice(0, 4).map(x => x.id + ' ' + x.name).join(', ') + (l.length > 4 ? ' …' : '');
+        PAARE.forEach(([gift, wer, wort]) => {
+          const l = DB.filter(x => zaehlt(x) && wer.test(_gsBinom(x.lat))); aus.n += l.length; l.forEach(x => { aus.betroffen[x.id] = x; });
+          if (!DB.some(x => (_gsBinom(x.lat) === gift || String(x.lat).toLowerCase() === gift.split(' ')[0] + ' sp.') && (x.tox | 0) >= 1)) aus.f.push('Aufbau: ' + gift + ' steht nicht als giftig in der Liste');
+          if (!l.length) aus.f.push('Aufbau: zu ' + gift + ' passt keine Art mehr');
+          const still = l.filter(x => !wort.test(x.warning || '')), blind = l.filter(x => wort.test(x.warning || '') && kennt(x).indexOf(gift) < 0 && text(x).toLowerCase().indexOf(gift) < 0);
+          if (still.length) aus.f.push(still.length + '× ohne ' + gift + ' in der Warnung (' + nenne(still) + ')');
+          if (blind.length) aus.f.push(blind.length + '× erkennt die App ' + gift + ' nicht (' + nenne(blind) + ')');
+        });
+        OHNE.forEach(([gift, wer]) => { const l = DB.filter(x => zaehlt(x) && wer.test(_gsBinom(x.lat))), k = l.filter(x => text(x).toLowerCase().indexOf(gift) < 0); aus.n += l.length; l.forEach(x => { aus.betroffen[x.id] = x; });
+          if (!l.length || k.length) aus.f.push(l.length ? k.length + '× ohne ' + gift + ' (' + nenne(k) + ')' : 'Aufbau: zu ' + gift + ' passt keine Art mehr'); });
+        const B = Object.keys(aus.betroffen).map(k => aus.betroffen[k]); aus.arten = B.length; delete aus.betroffen;
+        // eine Warnung, die mit „Kein…“ beginnt, zählt in der App als Entwarnung; „nicht sammeln“ macht aus der Art eine geschützte
+        const leer = B.filter(x => !_gsWarnungEcht(x.warning)), schutz = B.filter(x => !x.protected && GS_SAISON_SCHUTZ.test(x.warning || '')), sicher = B.filter(_gsSammelSicher);
+        if (leer.length) aus.f.push(leer.length + '× keine echte Warnung (' + nenne(leer) + ')'); if (schutz.length) aus.f.push(schutz.length + '× gilt wegen eines Wortes als geschützt (' + nenne(schutz) + ')');
+        if (sicher.length) aus.f.push(sicher.length + '× „sicher zu sammeln“ trotz Doppelgänger (' + nenne(sicher) + ')');
+        // ein Merkmal ist keine Freigabe: „innen weiss = essbar“ stand bei den Bovisten, und auch der junge Kartoffelbovist ist innen weiss
+        const frei = DB.filter(x => /=\s*(?:ess|geniess)bar/i.test([x.desc, x.uses, x.warning, x.lookalike].join(' '))); if (frei.length) aus.f.push(frei.length + '× ein Merkmal gilt als Freigabe (' + nenne(frei) + ')');
+        const nebel = DB.filter(x => /^(clitocybe|lepista) nebularis/.test(_gsBinom(x.lat)) && (x.edible || !x.toxic)); if (nebel.length) aus.f.push('Nebelkappe gilt als essbar (' + nenne(nebel) + ')');
+        // „Nicht essbar oder nur mit Fachkenntnis“ stand beim Knollenblätterpilz unter „Verwendung (Küche & Alltag)“, „nach langer Behandlung essbar“ bei einem giftigen Milchling
+        const tipp = DB.filter(x => !x.edible && (x.toxic || x.tox > 1) && /fachkenntnis|kennern|nach (?:mehrfachem|langer) /i.test(x.uses || '') || (!x.edible && x.toxic && /nach langer behandlung|in rohem zustand/i.test(x.warning || ''))); if (tipp.length) aus.f.push(tipp.length + '× Giftiges klingt mit Übung essbar (' + nenne(tipp) + ')');
+        // Gegenrichtung: „Jetzt sammeln“ hat in jedem Monat noch etwas vorzuschlagen
+        aus.monate = Array.from({ length: 12 }, (_, m) => DB.filter(x => _gsInSaison(x, m) && gsIstEssbar(x) && !_gsArtGeschuetzt(x)).filter(x => { const a = _gsFundArt({ name: x.name }); return a && a.binom && a.kandidat && _gsSaisonMarke(_gsSaisonEintrag(a, m), false).k === 'sammelbar'; }).length);
+        return aus;
+      });
+      if (r.n < 190) return { ok: false, warum: 'nur ' + r.n + ' Paare gefunden — die Tabelle greift nicht mehr' };
+      if (r.monate.some(z => z < 3)) r.f.push('„Jetzt sammeln“ hat zu wenig Arten: ' + r.monate.join('/'));
+      if (r.f.length) return { ok: false, warum: r.n + ' Paare, ' + r.f.length + ' Befunde: ' + r.f.join(' · ') };
+      return { ok: true, info: r.n + ' Paare an ' + r.arten + ' Einträgen nennen ihren Doppelgänger · „Jetzt sammeln“ je Monat: ' + r.monate.join('/') };
+    },
+  },
+  {
     name: 'Mein Plan · ohne Antwort vom Server steht dort nicht „0 von 0 übrig“, und jeder Plan nennt SEIN Tageslimit',
     lauf: async () => {
       // v33.126. Gemessen: sbFetch wirft ohne Netz nicht, es gibt { error } zurück; ein Gast bekommt { allowed:false, reason:'auth' }.
@@ -2406,6 +2609,39 @@ const FAELLE = [
     },
   },
   {
+    // v33.176: Rezepte, Heilmittel, Fakten und Quiz aus der Datenbank haben ihren Wächter seit v33.137. Bräuche und Garten-Techniken standen ohne da:
+    // „Fingerhut im Bauerngarten“ ohne ein Wort zur Giftigkeit (8 von 224 Bräuchen, 8 von 207 Techniken, gemessen am 29.12.2026).
+    name: 'Gartenwissen · Folklore und Techniken: nennt ein Text eine Giftpflanze, steht das darunter, und nur dann (v33.176)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        for (let i = 0; i < 60 && !(typeof DB !== 'undefined' && DB.length > 1000); i++) await new Promise((x) => setTimeout(x, 100));
+        const echt = window.sbFetch, alt = document.getElementById('wissen-content'), d = document.createElement('div'); if (alt) alt.id = 'wissen-content-alt'; d.id = 'wissen-content'; document.body.appendChild(d);
+        const leer = Array.from({ length: 60 }, (_, i) => ({ id: 'l' + i, title: 'Brauch ' + i, body: 'Am Abend wird im Dorf gesungen.' }));
+        const zeilen = { folk_lore: [{ id: 'a', title: 'Fingerhut im Bauerngarten', body: 'Der Fingerhut stand früher in jedem Garten.' }, { id: 'b', title: 'Rosmarin', body: 'Rosmarin gehörte zur Hochzeit.' },
+          { id: 'c', title: 'Maiglöckchen am 1. Mai', body: 'Man schenkte Maiglöckchen. ⚠️ Maiglöckchen sind in allen Teilen giftig.' }].concat(leer, [{ id: 'z', title: 'Ganz unten', body: 'Oleander, Fingerhut, Efeu und Maiglöckchen im Kübel.' }]),
+          garden_techniques: [{ id: 't', title: 'Oleander überwintern', short_desc: 'Kühl und hell', body: 'Im Oktober einräumen.', steps: ['Rückschnitt'] }, { id: 'u', title: 'Mulchen', body: 'Mit Stroh.', tools: ['Gabel'] },
+            { id: 'v', title: 'Oleander schneiden', body: 'Im März.', warning: 'Oleander ist sehr giftig, Handschuhe tragen.' },
+            { id: 'w', title: 'Falter anlocken', body: 'Am Sitzplatz.', benefits: ['Oleander lockt Falter an'] }, { id: 'x', title: 'Neben Lavendel', body: 'Im Topf.', warning: 'Oleander nur mit Handschuhen schneiden. Lavendel daneben ist ungiftig.' },
+            { id: 'y', title: 'Abendstimmung', body: 'Die Sonnenbank steht am Teich.' },
+            // ein Satz, der verneint oder vergleicht, ist keine Warnung vor der Art; eine Verwechslungswarnung ist eine
+            { id: 'k', title: 'Oleander im Tee', body: 'Ein alter Brauch.', warning: 'Oleander ist kaum giftig.' }, { id: 'g', title: 'Am Zaun', body: 'Fingerhut am Zaun. ⚠️ Im Gegensatz zum Fingerhut ist der Eisenhut sehr giftig.' },
+            { id: 's', title: 'Wacholder erkennen', body: 'Der Sadebaum steht im Park. ⚠️ Wacholder nicht mit dem sehr giftigen Sadebaum verwechseln.' }] };
+        const garten = typeof myPlants !== 'undefined' ? myPlants : null; if (garten) garten.push({ id: 'pruef-gift', name: 'Oleander', latin: 'Nerium oleander', nickname: 'Sonnenbank' });   // eigene Pflanze: ihr Spitzname ist kein Wort des Textes
+        window.sbFetch = async (u) => ({ data: zeilen[(String(u).match(/v1\/(\w+)\?/) || [])[1]] || [] });
+        const lies = async (bereich) => { await gsRenderKnowledge(bereich); await new Promise((x) => setTimeout(x, 700));
+          return Array.from(d.children).filter((e) => e.querySelector('strong')).map((e) => [e.querySelector('strong').textContent, ((e.querySelector('[data-wissen-gift]') || {}).textContent || '')]); };
+        try { return { folk: await lies('folklore'), tech: await lies('techniken') }; } finally { window.sbFetch = echt; d.remove(); if (alt) alt.id = 'wissen-content'; if (garten) garten.splice(garten.findIndex((p) => p && p.id === 'pruef-gift'), 1); }
+      });
+      if (r.folk.length !== 64 || r.tech.length !== 9) return { ok: false, warum: r.folk.length + ' und ' + r.tech.length + ' Karten statt 64 und 9 — der Fall misst nichts' };
+      const f = [], z = (l, t) => (l.find((x) => x[0] === t) || ['', '??'])[1];
+      if (!/Fingerhut.* als giftig/.test(z(r.folk, 'Fingerhut im Bauerngarten'))) f.push('Fingerhut ohne Warnung');
+      ['Oleander überwintern', 'Falter anlocken', 'Neben Lavendel', 'Oleander im Tee', 'Am Zaun'].forEach((n) => { if (!/als giftig/.test(z(r.tech, n))) f.push(n + ' ohne Warnung'); });
+      if (!/als giftig/.test(z(r.folk, 'Ganz unten')) || !/\+\d+ /.test(z(r.folk, 'Ganz unten'))) f.push('die letzte Karte: „' + z(r.folk, 'Ganz unten') + '“');
+      [[r.folk, 'Rosmarin'], [r.folk, 'Maiglöckchen am 1. Mai'], [r.folk, 'Brauch 7'], [r.tech, 'Mulchen'], [r.tech, 'Oleander schneiden'], [r.tech, 'Abendstimmung'], [r.tech, 'Wacholder erkennen']].forEach((x) => { if (z(x[0], x[1])) f.push(x[1] + ' mit Zeile: „' + z(x[0], x[1]) + '“'); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: z(r.folk, 'Ganz unten').slice(0, 110) };
+    },
+  },
+  {
     // Die Tabelle onboarding_highlights hält den Stand von Juni 2026 und überschrieb damit den Text der App.
     name: 'Startbildschirm · die Karten behalten den Text der App, auch wenn die Tabelle einen anderen liefert (v33.126)',
     lauf: async () => {
@@ -3029,7 +3265,9 @@ const FAELLE = [
   await p.addInitScript(SEED);
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForTimeout(4000);
-  await p.evaluate(() => { document.documentElement.classList.remove('gs-preauth'); window.gsRequire = () => true; window.gsHaptic = () => {}; });
+  // Die Feier „Level Up!“ liegt bis zu 7 s über allem, und „Zurück“ schliesst dann richtigerweise zuerst sie. Ob sie in einen Fall fällt, hängt an
+  // den Punkten der Fälle davor: In der CI zu #495 traf sie den Kamera-Fall („nach Zurück läuft die Kamera weiter“). Hier gibt es darum keine.
+  await p.evaluate(() => { document.documentElement.classList.remove('gs-preauth'); window.gsRequire = () => true; window.gsHaptic = () => {}; window.gsShowLevelUpOverlay = () => {}; });
   console.log('\n=== robust_check — vier kleine Versprechen, die niemand geprueft hatte');
   let kaputt = 0;
   for (const f of FAELLE) {
