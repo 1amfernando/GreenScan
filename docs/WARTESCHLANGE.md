@@ -10,6 +10,8 @@
 
 **30.12.2026, 01:20 UTC · HF: vier Pakete lokal (Quiz 1, Kartei, „Sorte 1“, Infokarte → Atelier), auf #487 gestapelt.** „Sorte 1“ darf die eine vorsichtigere Zeile in `openScanHistoryDetail` ändern. **Mac, für „Lesbar“/„Artenliste“:** (b) `gsBuildCompanionScoreBlock` im Dunkelmodus ~2,2:1; (c) FD0234–FD0246 heissen „Eberesche“ mit Latein von Birne/Apfel/Mispel/Weissdorn. **Menü:** bleibt nach Lina → Kalender/Formular/Pflanzendoktor usw. unter dem Fenster offen (verdeckt nie; eine Zeile in `gsLinaDispatch`), nach `scanner-blatt-zu`. **Für Fernando (eilt nicht):** GBIF-Quelle sichtbar nennen? Darf eine Sorte einer essbaren Art „Essbar: Ja“ heissen?
 
+**30.12.2026 · Mac-Stände (lokal):** Pilz `0a5e37d1`, Gift `801e554d` (neu: zehn+1 Giftpilze sagten bei „Verwendung“ „Nicht essbar oder nur mit Fachkenntnis“), Familien/Suche `d8b7f2d3`; Safari, Lesbar, Eingaben, Start unverändert. „Wissen warnt“ `e598beb6`: NICHT einreihen (braucht Fernandos Ja für DB-Texte). Menü/Lina-Zeile an `scanner-blatt-zu` weitergegeben. Laut Mac hat Fernando dort „ja“ gesagt zum Ausblenden von 242 DB-Einträgen und Anhalten von `knowledge-growth-daily`; gilt nur dafür (von mir nicht geprüft).
+
 **29.12.2026, 23:47 UTC · Menü über Scanner behoben:** `claude/scanner-blatt-zu`, Kopf `c3f5a86aad573928438d67c15b03337a6ad35928` (kein PR; laut Sitzung Fall rot→grün, Gegenprobe rot; Merge-Titel OHNE Skip). Offen, ungemessen: Menü → Lina → Pflanzendoktor lässt das Menü darunter liegen. Platz: kleiner PR, sobald #491 gemergt ist.
 
 **29.12.2026, 23:36 UTC · Neu (Fernandos Punkt 5, weitergegeben): Menü bleibt über der Scanner-Kamera** (Start aus Lina). Verteilt an frische Sitzung `session_011L7GJ9CYgTSGFG78YMY28T` (Zweig `claude/scanner-blatt-zu`, kein PR, Nummer bei „push frei“).
