@@ -171,6 +171,8 @@ mehr besteht, kommt als „behoben“ in deine Antwort statt in den Code. Vor je
 jemanden ausser `focused-volta` (siehe 28), lass den Punkt weg und schreib es dazu. Die Texte: `node scripts/austausch.mjs zeige <id>`.
 
 ## 28 · 44 fertige Reparaturen auf die Webseite bringen (C1, vor allem anderen)
+
+> **Stand 30.12.2026 (Auskunft des Koordinators, nicht nachgemessen): 28g ist auf `claude/liegengebliebenes` gebaut und erledigt — nicht doppelt bauen. 28a bis 28f sind offen.**
 Auf `origin/claude/focused-volta-3uhkvp` liegen seit dem 23.12. fertige Punkte aus neun Bereichen, je mit Prüfstand. **Neu seit dem 24.12., 23:40 UTC:
 kein Merge des ganzen Branches mehr** (13 Konfliktstellen in `index.html`, deine Antwort `567e0143`), sondern Commit für Commit auf dem heutigen `main`.
 Einzeln gemessen gegen `96f0dc4c`: Von 62 Commits passen 31 ohne Konflikt. Bei den übrigen liegt der Konflikt meist nur im Prüfstand.
