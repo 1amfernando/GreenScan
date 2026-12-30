@@ -43937,7 +43937,8 @@ function _gsVerwGiftigTreffer(r, verw) {
   for (var k in verw) if (!(weg && weg.schluessel(k)) && namen.length < GS_LINA_SCAN_ALTS_MAX && namen.indexOf(verw[k]) < 0) namen.push(verw[k]);
   if (!namen.length) return null;
   var t = _gsLinaScanTreffer({ name: '', latin: '', alternatives: namen.map(function (x) { return { name: x, latin: '' }; }) }, '');
-  if (weg && t && Array.isArray(t.arten) && t.arten.some(weg.art)) { t.arten = t.arten.filter(function (a) { return !weg.art(a); }); t.zahl = t.arten.length; }
+  // zug: der Name „Beifuss“ holt hier auch die neuen Arten der Auffüllung über die Namensfamilie zurück, wie den Pilz
+  if (t && Array.isArray(t.arten)) { t.arten = t.arten.filter(function (a) { return !a.zug && !(weg && weg.art(a)); }); t.zahl = t.arten.length; }
   return { namen: namen, t: t };
 }
 window._gsVerwGiftigTreffer = _gsVerwGiftigTreffer;
