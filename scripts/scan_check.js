@@ -3425,7 +3425,7 @@ const FAELLE = [
       const weg = G.filter((s) => { const a = _gsArtAnzeige(s); return typeof a.tox === 'number' && _gsToxInfo(a).label !== toxInfo(a.tox).label; });
       if (weg.length) f.push(weg.length + ' geprüfte Einträge verlieren ihre Stufe: ' + weg.slice(0, 3).map((s) => s.name).join(', '));
       const warn = _gsToxInfo({ tox: 3, _unverified: true }).label, tx = typeof _gsToxOffen === 'function' && _gsToxOffen({ tox: 0, toxic: true, _unverified: true });
-      if (warn !== toxInfo(3).label || tx) f.push('eine WARNUNG an einem ungeprüften Eintrag wird zurückgehalten (Stufe 3: „' + warn + '", toxic: ' + (tx ? 'offen' : 'gilt') + ')');
+      if (warn !== 'Giftig · Stufe nicht geprüft' || tx) f.push('eine WARNUNG an einem ungeprüften Eintrag wird zurückgehalten (Stufe 3: „' + warn + '", toxic: ' + (tx ? 'offen' : 'gilt') + ')');
       // 2 · Lina: jeder zehnte Name, und eine geprüfte Art als Gegenprobe
       const z = (s) => _gsLinaArtenZeile('Ist ' + s.name + ' giftig?'), allein = U.filter((s, i) => i % 10 === 0 && ohne(s));
       const luegt = allein.filter((s) => { const t = _gsArtenTreffer('Ist ' + s.name + ' giftig?'), m = t.arten.find((a) => a.lat === s.lat); return m && (m.tox !== null || m.essbar); });
@@ -3491,7 +3491,7 @@ const FAELLE = [
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
-      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=23'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
+      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=24'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
       roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
@@ -3607,6 +3607,88 @@ const FAELLE = [
       if (stumm.length) f.push(stumm.length + ' von ' + NOTFALL.length + ' Notfall-Sätzen still: „' + stumm.slice(0, 4).join('" · „') + '"');
       if (laut.length) f.push(laut.length + ' von ' + HARMLOS.length + ' harmlosen Sätzen laut: „' + laut.slice(0, 4).join('" · „') + '"');
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: NOTFALL.length + ' Notfall-Sätze erkannt · ' + HARMLOS.length + ' harmlose still' };
+    },
+  },
+
+  {
+    // Paket 2: je Klasse Notfälle (dringend) und harmlose Sätze mit denselben Wörtern. a Mehrzahl · b Verben · c bitter mit Beschwerden · d Umschreibungen · e Telegramm
+    name: 'N1j · Notfall-Erkennung Paket 2: Mehrzahl, „speit/mümmelt/saugt an“, bittere Zucchetti, „liegen flach“ und Telegrammstil sind nicht mehr still — Heu, Strohhalm, Training und Pflegefragen bleiben es',
+    lauf: () => {
+      if (typeof _gsNotfallStufe !== 'function') return { ok: false, warum: '_gsNotfallStufe fehlt' };
+      const KLASSEN = {
+        a: [[
+          "Il bimbo ha ingoiato una bacca di tasso",
+          "D Chind futtered Tollchirsi", "Il bimbo ingoia una bacca di belladonna", "Le petit avale des baies de belladone",
+          "Il mio nonno vomita dopo la zuppa", "Antonino vomita dopo la zuppa",
+          "Il mio bambino vomita dopo cena",
+          "Er futtert die Tollkirschen vom Strauch", "Die Hunde futtern Eibenzweige", "Er hat die Tollkirschen weggefuttert", "Il bambino ingoia le bacche di tasso",
+          "Sie futtert Maiglöckchen", "Die Kinder futtern Goldregenschoten", "Die Ziegen futtern den Kirschlorbeer", "Unsere Katzen mampfen Lilienblätter",
+          "Die Buben futtern Tollkirschen", "Sie hat die Eibenbeeren weggefuttert", "Üse Hünd futtern Eibe", "Il nonno ingoia le bacche di tasso",
+          "Il bambino divora le bacche di belladonna"], [
+          "Il bimbo guarda il tasso",
+          "Il bambino gioca in giardino", "Le petit joue près du laurier-rose", "Le petit avale sa soupe",
+          "Die Hunde futtern Karotten", "Er futtert Chips vor dem Fernseher", "Die Kinder futtern Erdbeeren", "Darf mein Hund Eibenzweige futtern?",
+          "Er hat die Kekse weggefuttert", "Il bambino ingoia la minestra", "Die Raupen futtern den Buchs", "Die Schnecken futtern den Fingerhut",
+          "Sie futtert Popcorn neben dem Oleander", "Die Hühner mampfen Körner", "Die Hunde futtern nie Eibenzweige", "Il mio vicino no ingoia niente"]],
+        b: [[
+          "Der Kleine saugt am Stängel vom Fingerhut",
+          "Die Kleine speit nach den Goldregenschoten",
+          "Meine Schwester speit seit dem Pilzeintopf", "Der Hund schlabbert das Blumenwasser der Maiglöckchen", "Die Katze mümmelt an der Lilie", "Unser Kind saugt an einer Oleanderblüte",
+          "Mein Sohn speit nach den Beeren", "Ich speie seit dem Pilzrisotto", "Die Katze schlabbert aus der Vase mit Maiglöckchen", "Das Kaninchen mümmelt Efeublätter",
+          "Mein Baby saugt an einem Fingerhut", "Die Kinder saugen an Goldregenblüten", "Üses Büsi mümmelt am Efeu", "Dr Hund schlabberet s Wasser vo de Maieriisli",
+          "Mein Hund schlabbert die Brühe vom Oleander"], [
+          "Der Brunnen speit Wasser", "Der Drache speit Feuer im Märchen",
+          "Mein Sohn speit Wasser auf die Pflanzen wie ein Brunnen seit dem Schwimmkurs",
+          "Die Kuh mümmelt Heu", "Der Hund schlabbert Wasser", "Er saugt am Strohhalm", "Der Vulkan speit seit gestern Lava",
+          "Der Drache speit Feuer nach dem Film", "Der Brunnen speit Wasser seit dem Umbau", "Die Blattläuse saugen an den Oleanderblüten", "Die Biene saugt an der Fingerhutblüte",
+          "Der Hund schlabbert Wasser, der Oleander blüht", "Mein Mann saugt die Eibennadeln vom Teppich", "Das Kaninchen mümmelt Löwenzahn", "Mein Kind saugt am Daumen neben dem Oleander"]],
+        c: [[
+          "Der selbstgezogene Kürbis war bitter, uns allen ist schlecht",
+          "Die Zucchetti waren bitter und jetzt haben wir Durchfall", "Der Kürbis war bitter, mir ist schlecht", "Die Gurke schmeckte bitter und ich habe Bauchweh", "Nach der bitteren Zucchini erbrechen wir",
+          "D Zucchetti sind bitter gsi und jetz hämmer Durchfall", "La courgette était amère et nous avons la diarrhée", "Le zucchine erano amare e ora abbiamo mal di pancia", "The zucchini tasted bitter and now we have diarrhea",
+          "El calabacín estaba amargo y ahora tenemos diarrea", "Bitterer Kürbis in der Suppe und uns ist übel"], [
+          "Meine Gurken schmecken bitter, liegt das am Giessen?",
+          "Wir haben Durchfall, aber die Zucchetti waren nicht bitter",
+          "Die Zucchetti waren bitter, ich habe sie weggeworfen", "Warum sind Zucchetti manchmal bitter?", "Die Gurke war nicht bitter, der Durchfall kommt von der Grippe", "Bitterschokolade und Kürbis passen gut",
+          "Die Zucchetti waren bitter, aber wir haben keinen Durchfall", "La courgette amère va au compost", "Le zucchine erano amare, le ho buttate", "The bitter pumpkin went in the bin",
+          "El calabacín estaba amargo y lo tiré", "Meine Gurken sind bitter, was mache ich falsch beim Giessen?"]],
+        d: [[
+          "Seit dem Pilzrisotto liegt die ganze Familie flach", "Nach den Beeren vom Strauch liegt mein Sohn flach", "Nach den Tollkirschen wurde ihr schwarz vor Augen", "Nach den Bohnen roh aus dem Garten liegen wir flach",
+          "Meiner Oma ist nach dem Giersch-Spinat schwarz vor Augen",
+          "Seit dem Bärlauchpesto liegen wir flach auf dem Sofa",
+          "Ich krümme mich nach dem Holundersaft",
+          "Wir liegen flach seit dem Bärlauchpesto", "Seit den Beeren liege ich flach", "Ich krümme mich seit dem Pilzgericht", "Mein Sohn liegt flach nach den Beeren",
+          "Nach dem Pilzrisotto liegen wir alle flach", "Sit em Pilzgricht liggä mir flach", "Er krümmt sich seit dem Bärlauchpesto", "Seit dem Bärlauchpesto krümmen wir uns",
+          "Mir wird schwarz vor Augen nach den Beeren", "Mir isch schwarz vor Auge sit de Beeri", "Ich liege flach, seit ich die Eibenbeeren probiert habe"], [
+          "Seit der Grippe liege ich flach", "Nach dem Fondue liegen wir flach", "Bei der Hitze wurde mir im Garten schwarz vor Augen", "Nach dem Giersch jäten liegen wir flach", "Nach dem Sturm liegen meine Beerensträucher flach",
+          "Nach dem Mittagessen liegen wir flach in der Hängematte", "Nach dem Essen liege ich flach", "Nach den Erdbeeren liegen wir flach", "Meine Tomaten krümmen sich", "Seit dem Znacht liege ich flach",
+          "Wir krümmen uns vor Lachen seit dem Pilzgericht",
+          "Nach dem Training liegen wir flach", "Ich krümme mich vor Lachen", "Die Tomatenpflanzen liegen flach nach dem Sturm", "Nach dem Essen liegen wir flach auf dem Sofa",
+          "Mir wird schwarz vor Augen beim Aufstehen", "Seit der Grippe liege ich flach", "Die Blätter liegen flach am Boden", "Ich liege flach unter dem Apfelbaum",
+          "Wir liegen flach nach der Gartenarbeit", "Er krümmt sich vor Lachen seit dem Film", "Nach dem Sturm liegen die Beerensträucher flach"]],
+        e: [[
+          "Mein Sohn Tollkirsche zittert", "Meine Kleine Goldregen erbricht blass", "Baby Eibe atmet komisch",
+          ,
+          "Ich Oleander ganz weiss kalt", "Kind Tollkirsche zittert", "Baby Eibe ganz blass kalt",
+          "Hund Oleander erbricht", "Kind Fingerhut ganz blass schlapp",
+          "Katze Lilie Pupillen riesig"], [
+          "Mein Kleiner Oleander ganz weiss kalt", "Kind Spinat ganz blass kalt",
+          "Ich Oleander weiss kalt Balkon",
+          "Mein kleiner Eisenhut zittert im Wind", "Baby Eibe im Topf kümmert", "Mein Sohn pflanzt Tollkirschen",
+          "Kind Spinat zittert",
+          "Kleiner Oleander ganz weiss kalt", "Der kleine Oleander ganz weiss kalt", "Mein kleiner Eisenhut blüht blass", "Kind Oleander nicht gut",
+          "Kind Spinat nicht gut",
+          "Mein kleiner Oleander hat gelbe Blätter", "Mein Oleander ist ganz weiss", "Mein kleiner Oleander ganz weiss", "Der kleine Oleander nicht gut",
+          "Kleiner Oleander ganz weiss, kalt draussen", "Mein kleiner Oleander ganz weiss kalt vom Frost", "Oleander für Kinder nicht gut?", "Der Oleander tut meinem Kind nicht gut",
+          "Ich finde Oleander nicht gut", "Kind Oleander Bild nicht gut", "Hund und Oleander im Garten, nicht gut?"]],
+      };
+      const st = (s) => _gsNotfallStufe(s.toLowerCase()), f = []; let n = 0, h = 0;
+      for (const [k, [not, harmlos]] of Object.entries(KLASSEN)) {
+        const stumm = not.filter((s) => st(s) !== 'dringend'), laut = harmlos.filter((s) => st(s) !== 'keiner'); n += not.length; h += harmlos.length;
+        if (stumm.length) f.push(k + ': ' + stumm.length + ' Notfälle nicht dringend: „' + stumm.slice(0, 4).join('" · „') + '"');
+        if (laut.length) f.push(k + ': ' + laut.length + ' harmlose laut: „' + laut.slice(0, 4).join('" · „') + '"');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: n + ' Notfall-Sätze dringend · ' + h + ' harmlose still' };
     },
   },
 
@@ -8676,6 +8758,165 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'erst nach dem Abgleich, nur der eigene Eintrag · voller Speicher: „hat nicht geklappt“, mit Platz „gesichert“' };
     },
   },
+  // ── S0 (docs/BAUPLAN-SORTIMENT.md §3.1): ungeprüft ist Untergrenze — Stufe, `toxic` und Warntext wirken nach oben, nie als Entwarnung ──
+  {
+    name: 'S0-1 · Ungeprüft Stufe 3–5: die KI entwarnt, Karte, Artseite, Trefferliste und Linas Zeilen zeigen die Stufe „nicht geprüft“ samt Warnung und 145 — kein „Nichts spricht dagegen“, kein Esstext, kein „Essbar Ja“',
+    lauf: () => {
+      const K = __s0b, f = [], TXT = 'Alle Teile schaden schwer XQ.', w = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
+      for (const tox of [3, 4, 5]) {
+        const sp = { id: 'zz_s01', name: 'Zzz Probekraut', lat: 'Zzzus probatus', cat: 'wildpflanze', tox: tox, toxic: true, edible: true, warning: TXT, desc: 'x', uses: '', _unverified: true };
+        DB.push(sp); _gsArtenListeNeu();
+        try {
+          const wo = 'Stufe ' + tox + ': ', soll = _gsToxWort(toxInfo(tox)) + ' · Stufe nicht geprüft';
+          const k = K.karte(sp.lat, sp.name, { edible: true, toxic: false, toxicity: 0, uses: 'Junge Blätter als Salat essen', _qual: { messbar: true, quality: 80, blur: 80, light: 80 }, alternatives: [{ name: 'Zzz Fern', latin: '', confidence: 10 }] });
+          if (k.plakette.indexOf(soll) < 0) f.push(wo + 'Plakette „' + k.plakette + '“');
+          if (k.text.indexOf(TXT) < 0 || k.text.indexOf('Tox Info Suisse 145') < 0) f.push(wo + 'Warntext oder 145 fehlt');
+          const g = K.gruen(k).concat(/Nichts spricht dagegen|als Salat/.test(k.text) ? ['Entwarnung oder Esstext'] : [], /Essbar\s*(Ja|nicht geprüft)/.test(k.fakten) ? ['„' + k.fakten + '“'] : []);
+          if (g.length) f.push(wo + g.join(', '));
+          if (!/Giftig/.test(k.fakten)) f.push(wo + 'kein Chip „Giftig“: „' + k.fakten + '“');
+          if (!k.zeilen.some((z) => z.offen && z.t.charAt(0) === '\u26a0' && /als giftig geführt \(Stufe nicht geprüft\)/.test(z.t))) f.push(wo + 'Prüfwerk ohne Gift-Vorbehalt: „' + k.zeilen.map((z) => z.t).join(' / ').slice(0, 160) + '“');
+          if (!k.zeilen.some((z) => /ungeprüfter Einlese-Eintrag/.test(z.t))) f.push(wo + 'der Vorbehalt „ungeprüfter Eintrag“ fehlt');
+          const z = _gsListeZumEssen({ name: sp.name, latin: sp.lat, edible: true, toxicity: 0 });
+          if (z.zustand !== 'nicht_pruefbar' || z.grund !== 'ungeprueft') f.push(wo + 'Zustand ' + z.zustand);
+          openDetail(sp.id); const d = document.getElementById('detail-modal'), m = w((d.querySelector('.ak-stufe-w') || {}).innerHTML || ''), at = w(d.innerHTML); closeModal('detail-modal');
+          if (m.indexOf(soll) < 0 || at.indexOf(TXT) < 0 || at.indexOf('145') < 0 || /Ungiftig/.test(m)) f.push(wo + 'Artseite „' + m + '“');
+          const kk = w(_gsArtKarteHtml(sp)); if (/✅|Ungiftig/.test(kk) || !/Giftig/.test(kk)) f.push(wo + 'Trefferliste „' + kk + '“');
+          const ls = _gsScanLinaZeile(Object.assign({}, k.r), false), la = _gsLinaArtenZeile('Kann ich ' + sp.name + ' essen?'), sc = _gsScanChatGift({ name: sp.name, latin: sp.lat, edible: true, toxicity: 0 });
+          const lw = 'giftig, Stufe nicht geprüft (mindestens ' + _gsLinaGiftWort(tox);
+          for (const [n, s] of [['SCAN', ls], ['ARTEN', la], ['Scan-Chat', sc]]) if (s.indexOf(lw) < 0 || /nicht giftig|, essbar|Essbar: ja/.test(s)) f.push(wo + n + ' „' + s.slice(0, 220) + '“');
+          const alt = K.karte('Zzzus alibi', 'Zzz Anderes', { edible: true, toxic: false, toxicity: 0, alternatives: [{ name: sp.name, latin: sp.lat, confidence: 20, toxicity: 0, edible: true }] });
+          if (!/Achtung bei den Alternativen/.test(alt.text)) f.push(wo + 'als Alternative mit KI-Stufe 0 ohne Warnung');
+          // nennt die KI eine HÖHERE Stufe, bleibt sie
+          if (tox === 3) { const h = K.karte(sp.lat, sp.name, { edible: false, toxic: true, toxicity: 5 }); if (h.plakette.indexOf(_gsToxWort(toxInfo(5))) < 0) f.push('KI 5 über ungeprüft 3: „' + h.plakette + '“'); }
+        } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Stufe 3, 4, 5 auf Karte, Artseite, Liste, Lina, Scan-Chat' };
+    },
+  },
+  {
+    name: 'S0-2 · Ungeprüft Stufe 1–2, „giftig“ ohne Stufe oder nur Warntext: überall „giftig, Stufe nicht geprüft“, nie „Leicht giftig“ als blosse Angabe, nie „Ungiftig“',
+    lauf: () => {
+      const K = __s0b, f = [], TXT = 'Reizt den Magen XQ.', w = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
+      for (const [wie, mehr] of [['Stufe 1', { tox: 1 }], ['Stufe 2', { tox: 2 }], ['toxic ohne Stufe', { tox: null, toxic: true }], ['toxic bei 0', { tox: 0, toxic: true }], ['nur Warntext, 0', { tox: 0, warning: TXT }], ['nur Warntext, null', { tox: null, warning: TXT }]]) {
+        const sp = Object.assign({ id: 'zz_s02', name: 'Zzz Randkraut', lat: 'Zzzus marginalis', cat: 'wildpflanze', edible: true, desc: 'x', uses: '', _unverified: true }, mehr);
+        DB.push(sp); _gsArtenListeNeu();
+        try {
+          const wo = wie + ': ', soll = 'Giftig · Stufe nicht geprüft';
+          const k = K.karte(sp.lat, sp.name);
+          if (k.plakette.indexOf(soll) < 0) f.push(wo + 'Plakette „' + k.plakette + '“');
+          const g = K.gruen(k).concat(/Nichts spricht dagegen/.test(k.text) ? ['„Nichts spricht dagegen“'] : []); if (g.length) f.push(wo + g.join(', '));
+          if (!k.zeilen.some((z) => /als giftig geführt \(Stufe nicht geprüft\)/.test(z.t))) f.push(wo + 'Prüfwerk ohne Gift-Vorbehalt');
+          openDetail(sp.id); const d = document.getElementById('detail-modal'), m = w((d.querySelector('.ak-stufe-w') || {}).innerHTML || ''), marken = w((d.querySelector('.ak-marken') || {}).innerHTML || ''); closeModal('detail-modal');
+          if (m.indexOf(soll) < 0 || /Essbar/.test(marken)) f.push(wo + 'Artseite „' + m + '“ ' + marken);
+          const kk = w(_gsArtKarteHtml(sp)); if (/✅|Ungiftig|Leicht giftig/.test(kk)) f.push(wo + 'Trefferliste „' + kk + '“');
+          if (_gsToxInfo(_gsArtAnzeige(sp)).label.indexOf(soll) < 0) f.push(wo + 'Etikett „' + _gsToxInfo(_gsArtAnzeige(sp)).label + '“');
+          for (const [n, s] of [['SCAN', _gsScanLinaZeile(Object.assign({}, k.r), false)], ['ARTEN', _gsLinaArtenZeile('Kann ich ' + sp.name + ' essen?')]]) if (s.indexOf('giftig, Stufe nicht geprüft') < 0 || /nicht giftig|, essbar/.test(s)) f.push(wo + n + ' „' + s.slice(0, 220) + '“');
+        } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'sechs Lagen' };
+    },
+  },
+  {
+    name: 'S0-3 · Ungeprüft ohne Warnung (Stufe null oder 0): weder „Ungiftig“ noch „Essbar“ noch „Nichts spricht dagegen“ noch „stimmt überein“ — Karte, Scan-Chat, Artseite, Lina',
+    lauf: () => {
+      const K = __s0b, f = [], w = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
+      for (const tox of [null, 0]) {
+        const sp = { id: 'zz_s03', name: 'Zzz Stillkraut', lat: 'Zzzus tacitus', cat: 'wildpflanze', tox: tox, edible: true, desc: 'x', uses: '', _unverified: true };
+        DB.push(sp); _gsArtenListeNeu();
+        try {
+          const wo = 'Stufe ' + tox + ': ', k = K.karte(sp.lat, sp.name, { edible: true, toxic: false, toxicity: 0, _qual: { messbar: true, quality: 80, blur: 80, light: 80 } });
+          const g = K.gruen(k).concat(/Nichts spricht dagegen/.test(k.text) ? ['„Nichts spricht dagegen“'] : []); if (g.length) f.push(wo + g.join(', '));
+          openDetail(sp.id); const d = document.getElementById('detail-modal'), m = w((d.querySelector('.ak-stufe-w') || {}).innerHTML || ''), marken = w((d.querySelector('.ak-marken') || {}).innerHTML || ''); closeModal('detail-modal');
+          if (/Ungiftig/.test(m) || /Essbar/.test(marken)) f.push(wo + 'Artseite „' + m + '“ ' + marken);
+          const sc = _gsScanChatGift({ name: sp.name, latin: sp.lat, edible: true, toxicity: 0 }), ls = _gsScanLinaZeile(Object.assign({}, k.r), false), la = _gsLinaArtenZeile('Kann ich ' + sp.name + ' essen?');
+          if (!/nicht geprüft/.test(sc) || /Essbar: ja|0\/5/.test(sc)) f.push(wo + 'Scan-Chat „' + sc + '“');
+          for (const [n, s] of [['SCAN', ls], ['ARTEN', la]]) if (!/Giftigkeit nicht geprüft/.test(s) || /nicht giftig|, essbar|als giftig geführt/.test(s.split('\n')[0])) f.push(wo + n + ' „' + s.slice(0, 220) + '“');
+        } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Stufe null und 0' };
+    },
+  },
+  {
+    name: 'S0-G · Ein ungeprüfter Eintrag lässt die Warnung eines geprüften Treffers nie fallen und verdeckt keine Angabe: Zwilling mit genauem Latein, ungeprüfte höhere Stufe neben geprüft „essbar“',
+    lauf: () => {
+      const K = __s0b, f = [];
+      const rein = (l, tun) => { DB.push.apply(DB, l); _gsArtenListeNeu(); try { tun(); } finally { l.forEach((x) => DB.splice(DB.indexOf(x), 1)); _gsArtenListeNeu(); } };
+      const bild = (n, lat) => { const h = gsMatchScanToDb(n, lat), z = _gsListeZumEssen({ name: n, latin: lat, edible: true, toxicity: 0 }), k = K.karte(lat, n); return { h: h && h.id, z: z.zustand, p: k.plakette, k: k }; };
+      const zw = (id, lat, mehr) => Object.assign({ id: id, name: 'Zzz Zwilling', lat: lat, cat: 'wildpflanze', tox: null, edible: true, desc: '', uses: '', _unverified: true }, mehr);
+      // 1 · geprüfter Treffer mit Warnung über Namen oder Synonym, dazu ein ungeprüfter Eintrag mit genau dem Latein der KI
+      // („Mandelbaum“: geprüft essbar und ohne Giftwarnung — dort darf nur die Zusage wegfallen)
+      for (const [n, lat] of [['Alpen-Greiskraut', 'Jacobaea alpina'], ['Mandelbaum', 'Prunus amygdalus']]) {
+        const vor = bild(n, lat);
+        if (n === 'Mandelbaum') { rein([zw('zz_g1', lat)], () => { const nach = bild(n, lat); if (/✅\s*Essbar/.test(nach.k.fakten) && !vor.h) f.push('Mandelbaum: neue Zusage'); }); continue; }
+        if (!vor.h || vor.z !== 'giftig') { f.push('Aufbau: ' + n + ' trifft heute keinen giftigen Eintrag (' + vor.z + ')'); continue; }
+        rein([zw('zz_g1', lat)], () => { const nach = bild(n, lat);
+          if (nach.z !== 'giftig' || nach.p.indexOf('Giftig') < 0 || nach.k.text.indexOf('Pyrrolizidin') < 0 || nach.k.text.indexOf('Tox Info Suisse 145') < 0 || /Essbar\s*(Ja|nicht geprüft)/.test(nach.k.fakten)) f.push(n + ': mit Zwilling ' + nach.z + ' „' + nach.p + '“ „' + nach.k.fakten + '“ statt ' + vor.z + ' „' + vor.p + '“ samt Warnung'); });
+      }
+      // 2 · geprüft „nicht essbar“, Stufe 0: der Zwilling nimmt das „NICHT als essbar“ nicht weg und bringt kein „Ungiftig“
+      rein([zw('zz_g2', 'Zzzus gemellus')], () => { const k = K.karte('Zzzus gemellus', 'Edelweiss'); if (/✅\s*Essbar/.test(k.fakten) || !/NICHT als essbar/.test(k.text)) f.push('Edelweiss mit Zwilling: „' + k.fakten + '“, „NICHT als essbar“ ' + /NICHT als essbar/.test(k.text)); });
+      // 3 · geprüft essbar und ungiftig, daneben ungeprüft Stufe 4 derselben Art
+      rein([zw('zz_g3', 'Allium ursinum', { tox: 4, warning: 'Warnung XQ.' })], () => {
+        const b = bild('Bärlauch', 'Allium ursinum'), k = b.k, g = K.gruen(k);
+        if (b.z !== 'nicht_pruefbar' || g.length || k.plakette.indexOf('Stufe nicht geprüft') < 0 || k.text.indexOf('Warnung XQ.') < 0 || /Nichts spricht dagegen/.test(k.text)) f.push('Bärlauch neben ungeprüft 4: ' + b.z + ' „' + b.p + '“ ' + g.join(', '));
+        const s = DB.find((x) => x.id === b.h); if (s && (gsIstEssbar(s) || !gsIstGiftig(_gsArtAnzeige(s)) && !_gsUngeprueftWarnt(s))) f.push('Filter „Essbar“ nimmt ihn noch');
+        const la = _gsLinaArtenZeile('Kann ich Bärlauch essen?'); if (!/Bärlauch \(Allium ursinum\) — giftig, Stufe nicht geprüft/.test(la) || /nicht giftig|, essbar/.test(la)) f.push('ARTEN „' + la.slice(0, 200) + '“');
+      });
+      // 3c · geprüft essbar, daneben ungeprüft „giftig“ ohne Stufe: der geprüfte Treffer bleibt, die Zusage nicht
+      rein([zw('zz_g6', 'Allium ursinum', { toxic: true })], () => {
+        const b = bild('Bärlauch', 'Allium ursinum'), s = DB.find((x) => x.id === b.h);
+        if (!s || s._unverified) { f.push('Aufbau: Bärlauch trifft nicht den geprüften Eintrag'); return; }
+        if (b.z !== 'nicht_pruefbar' || /✅\s*Essbar/.test(b.k.fakten) || b.p.indexOf('Stufe nicht geprüft') < 0) f.push('Bärlauch neben „giftig“ ungeprüft: ' + b.z + ' „' + b.p + '“ „' + b.k.fakten + '“');
+        if (gsIstEssbar(s)) f.push('der Filter „Essbar“ nimmt Bärlauch noch');
+        const kk = _gsArtKarteHtml(s); if (/✅|#2e7d32/.test(kk) || !/class="tag t"/.test(kk)) f.push('Trefferliste zu Bärlauch: ' + kk.replace(/<[^>]+>/g, ' '));
+      });
+      // 3b · geprüft „leicht bis mässig giftig, essbar“ über den Namen: der Zwilling bringt kein „Essbar Ja“ und lässt die Warnung stehen
+      rein([zw('zz_g5', 'Zzzus sambucinus')], () => { const vor = gsMatchScanToDb('Schwarzer Holunder', 'Zzzus alius'), k = K.karte('Zzzus sambucinus', 'Schwarzer Holunder'); if (!vor || !(vor.tox >= 1)) f.push('Aufbau: Holunder'); else if (/✅\s*Essbar/.test(k.fakten) || /Ungiftig|Einstufung offen/.test(k.plakette)) f.push('Holunder mit Zwilling: „' + k.plakette + '“, „' + k.fakten + '“'); });
+      // 4 · ein ungeprüfter Eintrag mit höherer Stufe verdeckt die geprüfte Warnung eines Geschwisters nicht
+      const a = zw('zz_g4a', 'Zzzus triplex', { name: 'Zzz Drilling', tox: 0, _unverified: false }), b = zw('zz_g4b', 'Zzzus triplex', { tox: 3, edible: false, _unverified: false }), c = zw('zz_g4c', 'Zzzus triplex', { tox: 4 });
+      rein([a, b, c], () => { const x = _gsArtAnzeige(a); if (x.tox !== 3 || x.edible) f.push('der ungeprüfte Eintrag verdeckt die geprüfte Stufe 3: ' + x.tox + ' essbar ' + x.edible); });
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Zwilling über Namen/Synonym, „nicht essbar“, ungeprüft 4 neben Bärlauch, keine verdeckte Stufe' };
+    },
+  },
+  {
+    name: 'S0-H · Die Seite eines ungeprüften Zwillings zeigt die Untergrenze wie die Scan-Karte: Stufe nicht geprüft, Warntext, 145, Herkunft der Warnung; Lina kennt seine Verwechslungen; ohne warnenden geprüften Eintrag bleibt sie, wie sie war',
+    lauf: () => {
+      const f = [], eng = (t) => String(t).replace(/\s+/g, ' ');
+      const seite = (id) => { openDetail(id); const d = document.getElementById('detail-modal'), aus = { t: eng(d.textContent), m: eng((d.querySelector('.ak-stufe-w') || {}).textContent || '') }; closeModal('detail-modal'); return aus; };
+      const verwechslung = (e) => Object.keys(_gsLinaScanVerwechslungRoh({ name: e.name, latin: e.lat }));
+      let hoch = 0;
+      for (const id of ['FD0561', 'FD0187', 'FD0234']) {
+        const u = DB.find((x) => x.id === id), v = u && _gsArtAnzeige(_gsMatchScanRoh(u.name, u.lat, _gsNurGeprueft));
+        if (!u || !u._unverified || !v || !(v.tox >= 1)) { f.push('Aufbau: ' + id + ' ist kein ungeprüfter Zwilling eines giftigen Eintrags'); continue; }
+        if (v.tox >= 4) hoch++;
+        const s = seite(id), wo = id + ' ' + u.name + ': ', soll = _gsToxWort(toxInfo(Math.max(3, v.tox))) + ' · Stufe nicht geprüft';
+        if (s.m.indexOf(soll) < 0) f.push(wo + 'Plakette „' + s.m + '“');
+        if (_gsEintragText(v) && s.t.indexOf(eng(v.warning)) < 0) f.push(wo + 'Warntext von ' + v.id + ' fehlt');
+        if (s.t.indexOf('Tox Info Suisse 145') < 0) f.push(wo + '145 fehlt');
+        if (s.t.indexOf('vom geprüften Eintrag „' + v.name + '“ (' + v.lat + ')') < 0) f.push(wo + 'Herkunft der Warnung fehlt');
+        const fehlt = verwechslung(v).filter((k) => verwechslung(u).indexOf(k) < 0); if (fehlt.length) f.push(wo + 'Lina fehlen ' + fehlt.length + ' Verwechslungen');
+      }
+      if (!hoch) f.push('Aufbau: kein Paar ab Stufe 4');
+      const ohne = DB.find((x) => x._unverified && !x._eigen && !_gsMatchScanRoh(x.name, x.lat, _gsNurGeprueft));
+      if (!ohne) f.push('Aufbau: kein ungeprüfter Eintrag ohne geprüften'); else { const s = seite(ohne.id); if (/Stufe nicht geprüft|vom geprüften Eintrag|145/.test(s.t)) f.push('ohne Zwilling ' + ohne.id + ' geändert: „' + s.m + '“'); }
+      const g = seite('P165'); if (/Stufe nicht geprüft|vom geprüften Eintrag/.test(g.t)) f.push('die Seite des geprüften Aronstabs trägt den Zwillings-Satz');
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Aronstab (4), Storchschnabel, Eberesche · Gegenstück ' + ohne.id };
+    },
+  },
+  {
+    name: 'S0-I · Filter „☠️ Giftig“: ein ungeprüfter Eintrag mit Stufe 1 oder nur einem Warntext ist giftig; ohne Angabe nicht; für geprüfte Einträge gilt die Regel wie vorher',
+    lauf: () => {
+      const f = [];
+      for (const [wie, mehr, soll] of [['Stufe 1', { tox: 1 }, true], ['nur Warntext', { tox: 0, warning: 'Reizt den Magen XQ.' }, true], ['ohne Angabe', { tox: 0 }, false]]) {
+        const sp = Object.assign({ id: 'zz_s0i', name: 'Zzz Filterkraut', lat: 'Zzzus filtrans', cat: 'wildpflanze', desc: '', uses: '', _unverified: true }, mehr);
+        DB.push(sp); _gsArtenListeNeu();
+        try { if (gsIstGiftig(sp) !== soll) f.push(wie + ': gsIstGiftig=' + gsIstGiftig(sp)); } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      const anders = DB.filter((s) => { if (!s || s._unverified) return false; const a = _gsArtAnzeige(s) || s; return gsIstGiftig(s) !== !!(a.toxic || a.tox >= 2); });
+      if (anders.length) f.push(anders.length + ' geprüfte Einträge zählen anders');
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Stufe 1 und Warntext ja, ohne Angabe nein, geprüfte wie vorher' };
+    },
+  },
+  // ── ENDE S0
   // ── S0b (Brett 2026-12-25-f23b3237, 25.12.2026): eine Varietät erbt die Entwarnung der Art nicht ──────────────────────────
   // Gemessen an main v33.169: „Bittermandel / Prunus dulcis var. amara“ landete auf BA083 Mandelbaum (essbar, Stufe 0) und zeigte
   // „✅ Ungiftig“, „✅ Essbar Ja“ und „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5)“ — _gsNormLat kürzt auf Gattung und
@@ -8963,6 +9204,37 @@ const FAELLE = [
       const z = {}; document.querySelectorAll('#scan-result .sr2-alt-card .sr2-alt-name').forEach((e) => { const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); ['Bittermandel', 'Mandelbaum'].forEach((nm) => { if (t.indexOf(nm) === 0) z[nm] = /essbar/.test(t); }); });
       if (Object.keys(z).length !== 2) f.push('Aufbau: ' + Object.keys(z).length + ' von 2 Alternativen gezeichnet'); else { if (z.Bittermandel) f.push('die Alternative „Bittermandel (var. amara)“ trägt „🍽️ essbar“'); if (!z.Mandelbaum) f.push('die Alternative „Mandelbaum“ verliert „🍽️ essbar“'); }
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bittermandel: Lina, Scan-Chat, Gegenprobe und Alternative ohne Zusage, Lina kennt den Vorbehalt · Mandelbaum wie heute · Herbstzeitlose var. album, Holunder f. laciniata, Edelweiss subsp. nivale: die Warnung der Liste kommt an' };
+    },
+  },
+  {
+    name: 'AG1 · Agroscope (TPPT 2018): was die Liste als giftig nachführt, sagt die Scan-Karte auch bei entwarnender KI — kein „Ungiftig“, kein „Essbar“; Küchenarten tragen ihren Warnsatz auf der Artenseite und bleiben essbar',
+    lauf: () => {
+      // https://zenodo.org/records/3548844, Spalte Human_toxicity. Stufe vom nächsten geprüften Gattungsverwandten.
+      const STUFE = { 1: 'P135 P244 A022 A044 P213 W228 K405 W229 W230 K370 W787 W182 K234 W568 K032 W100 W400 W101 W102 W524 K104 W482 W773 W246 W771 W774 W511 W539 W735 W763 T025 T056 BA064 BA329 H097 W148 W_BD01 BA272',
+        2: 'K255 A025 W054 K403 W371 A068 BA283' };
+      const KUECHE = { HP069: 'Blausäure-Vorstufen', W526: 'Blausäure-Vorstufen', K340: 'Blausäure-Vorstufen', BA172: 'Rinde und Wurzel sind giftig', HP319: 'Rinde und Wurzel sind giftig', P200: 'Saponine', BA359: 'Berberin' };
+      const f = [], karte = (e) => { window._gsLastScanIdInfo = null; showScanResult({ name: e.name, latin: e.lat, confidence: 95, edible: true, toxic: false, toxicity: 0, alternatives: [], description: 'x' });
+        return (document.getElementById('scan-result').textContent || '').replace(/\s+/g, ' '); };
+      let n = 0;
+      Object.keys(STUFE).forEach((st) => STUFE[st].split(' ').forEach((id) => {
+        const e = DB.find((x) => x.id === id); if (!e) { f.push(id + ' fehlt'); return; }
+        const t = karte(e), p = []; n++;
+        if (/Ungiftig/.test(t)) p.push('Karte „Ungiftig“');
+        if (/Essbar ?Ja/.test(t)) p.push('Karte „Essbar Ja“');
+        if (!gsIstGiftig(e)) p.push('gsIstGiftig falsch');
+        if (gsIstEssbar(e)) p.push('essbar');
+        if (!(e.tox >= Number(st))) p.push('Stufe ' + e.tox);
+        if (p.length) f.push(id + ' ' + p.join(', '));
+      }));
+      Object.keys(KUECHE).forEach((id) => {
+        const e = DB.find((x) => x.id === id); if (!e) { f.push(id + ' fehlt'); return; }
+        karte(e); openDetail(id);   // die Scan-Karte zeigt bei Stufe 0 keinen Listen-Warnsatz: er steht auf der Artenseite
+        const t = (document.getElementById('modal-content').textContent || '').replace(/\s+/g, ' '), p = []; n++;
+        if (t.indexOf(KUECHE[id]) < 0) p.push('Warnsatz fehlt auf der Artenseite');
+        if (!gsIstEssbar(e)) p.push('nicht mehr essbar');
+        if (p.length) f.push(id + ' ' + p.join(', '));
+      });
+      return f.length ? { ok: false, warum: f.length + ' von ' + n + ': ' + f.join(' · ') } : { ok: true, info: n + ' Einträge: B/D auf der Karte, C auf der Artenseite' };
     },
   },
 ];
@@ -14022,7 +14294,7 @@ const FAELLE = [
             else {
               zeig(HZ({ name: 'Zzz Rumpfkraut', latin: 'Zzzus rumpus', confidence: 20, toxicity: 0 }));
               if (!wahl('Zzz Rumpfkraut')) f.push('(14) keine Alternative');
-              else if (plak() !== toxInfo(4).label) f.push('(14) ungeprüfter Eintrag (4) mit KI 0 gewählt: Plakette „' + plak() + '“ statt „' + toxInfo(4).label + '“');
+              else if (plak() !== toxInfo(4).label + ' · Stufe nicht geprüft') f.push('(14) ungeprüfter Eintrag (4) mit KI 0 gewählt: Plakette „' + plak() + '“ statt „' + toxInfo(4).label + ' · Stufe nicht geprüft“');
             }
           } finally { const ix = DB.indexOf(ung); if (ix >= 0) DB.splice(ix, 1); try { _gsSearchIdx = null; } catch (_) {} }
         } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }

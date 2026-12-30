@@ -855,7 +855,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', 'e02da192bc6dae61', 'data/plants.v1.js?v=23'],
+        ['data/plants.v1.js', '69d7107877b48c4c', 'data/plants.v1.js?v=24'],
         ['data/artfotos.v1.js', 'c8499b7b4172308d', 'data/artfotos.v1.js?v=2'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],

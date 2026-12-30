@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.160', date: '24.12.2026',
+      headline: 'Von Lina direkt zum Foto: Scanner oder Pflanzendoktor',
+      summary: 'Neben Linas Eingabefeld steht jetzt ein 📷. Lina selbst sieht kein Foto, aber der Knopf führt dich zum richtigen Werkzeug: zum Scanner, wenn du wissen willst, was das ist, oder zum Pflanzendoktor, wenn deiner Pflanze etwas fehlt. Was du schon getippt hast, steht danach wieder im Feld. Gesendet wird erst, wenn du selbst sendest, jetzt auch nach dem Pflanzendoktor. Notfall: Hattest du „👤 Profil“ offen, war Linas Antwort samt Notfallnummer verdeckt. Jetzt schliesst sich die Ansicht, und die Nummer ist zu sehen. Tippst du einen Notfall ein und dann auf 📷, steht die richtige Nummer zuoberst: 145 bei Gift, 144 beim Stich, die Tierarztpraxis beim Tier. Und nach dem Scan eines essbaren Pilzes bekommt Lina den Hinweis mit, dass er zuerst zur Pilzkontrolle gehört.',
+      user_summary: 'Lina führt dich mit einem Tipp zum Scanner oder zum Pflanzendoktor, und deine Frage kommt mit.',
+      user_items: [
+        {emoji:'📷', bold:'Foto-Knopf bei Lina:', text:' „Was ist das?“ öffnet den Scanner, „Was fehlt meiner Pflanze?“ den Pflanzendoktor.'},
+        {emoji:'💬', bold:'Deine Frage kommt mit:', text:' Sie steht nach dem Ergebnis wieder im Feld. Senden tust immer du.'},
+        {emoji:'🆘', bold:'Notfallnummer sichtbar:', text:' Kein offenes Profil verdeckt sie mehr.'},
+      ]
+  },
+  {
     v: 'v33.159', date: '24.12.2026',
       headline: 'Der Planer zeigt dein Beet von nah und rechnet ehrlicher',
       summary: 'Beetplan: heranzoomen und schieben mit zwei Fingern oder den Knöpfen. Lange, schmale Beete liegen quer und lassen sich jetzt gut antippen. Ein Massstab zeigt die Grösse, ein Streifen zeigt, was auf diesem Platz vorher und nachher wächst. Andere Wege: Jeder Vorschlag steht als Bild neben deinem Plan. Wege, die kaum etwas bringen oder an anderer Stelle zu viel kosten, fallen weg, und auf Wunsch siehst du alle sechs mit dem Grund. 3D: Himmel und Hügel sind auch auf dem Handy im Bild, Namen überdecken sich nicht, und die Karte lässt die Pflanze frei. Grosse Gärten brauchen etwa halb so viel Rechenleistung. Behoben: In einem Garten im Schatten nannte der Plan zu viele mögliche Sonnenstunden, und der Überblick begann mit einem anderen Schritt als die Liste darunter.',
