@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.161', date: '24.12.2026',
+      headline: 'Was niemand geprüft hat, wird nicht zum Essen empfohlen',
+      summary: 'Sicherheit: Bei mehr als 1300 Arten, die aus einem Buch eingelesen und nie geprüft wurden, stand unter „Verwendung“ derselbe Satz: „Junge Blätter, Blüten oder Samen je nach Art verwendbar“. Er stand auch beim Tabak und bei der Gelben Narzisse. Jetzt steht dort: „Zur Verwendung liegt keine geprüfte Angabe vor.“ Arten mit einer eigenen Angabe bleiben, wie sie waren.',
+      user_summary: 'Bei Arten, die niemand geprüft hat, steht nicht mehr, dass Blätter oder Samen verwendbar seien.',
+      user_items: [
+        {emoji:'🍽️', bold:'Verwendung:', text:' Bei ungeprüften Arten steht jetzt offen da, dass keine geprüfte Angabe vorliegt.'},
+        {emoji:'🔍', bold:'Suche:', text:' „Samen“ oder „Blüten“ findet nur noch Arten, bei denen das wirklich in der Beschreibung steht.'},
+      ]
+  },
+  {
     v: 'v33.160', date: '24.12.2026',
       headline: 'Von Lina direkt zum Foto: Scanner oder Pflanzendoktor',
       summary: 'Neben Linas Eingabefeld steht jetzt ein 📷. Lina selbst sieht kein Foto, aber der Knopf führt dich zum richtigen Werkzeug: zum Scanner, wenn du wissen willst, was das ist, oder zum Pflanzendoktor, wenn deiner Pflanze etwas fehlt. Was du schon getippt hast, steht danach wieder im Feld. Gesendet wird erst, wenn du selbst sendest, jetzt auch nach dem Pflanzendoktor. Notfall: Hattest du „👤 Profil“ offen, war Linas Antwort samt Notfallnummer verdeckt. Jetzt schliesst sich die Ansicht, und die Nummer ist zu sehen. Tippst du einen Notfall ein und dann auf 📷, steht die richtige Nummer zuoberst: 145 bei Gift, 144 beim Stich, die Tierarztpraxis beim Tier. Und nach dem Scan eines essbaren Pilzes bekommt Lina den Hinweis mit, dass er zuerst zur Pilzkontrolle gehört.',

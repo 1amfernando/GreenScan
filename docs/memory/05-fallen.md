@@ -828,3 +828,18 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   der Fall dazu EINE ungepruefte Art nahm. Drei Regeln: (1) Ein Loeschen haengt an seinem eigenen Grund (hier: Die Art steht nicht mehr in der Liste), nie an einer Regel, die etwas anderes entscheidet; was gerade nicht
   gefragt werden darf, ruht. (2) Ein Fall zu „nichts geht verloren“ fragt JEDE Art der Liste und auch eine Regel, die es noch nicht gibt, nie ein Beispiel. (3) Bei einem rohen Eintrag ist nur der Name sicher: Auch
   Gruppe und Standort sind Angaben, die jemand als „falsch“ wertet.
+- **30.12.2026 (v33.181)** Der Schutz gegen versehentliches Leeren hielt auch das gewollte auf: Der letzte Favorit kam vom zweiten Geraet zurueck. Die erste Fassung nannte darum jede Liste „geleert“, die auf dem Geraet
+  leer war. Leer war dort fast alles, von Anfang an: Ein Geraet mit vollem Speicher oder ohne Basis haette so die Listen des anderen geloescht. Gefunden hat es ein unabhaengiger Leser, kein Fall; meiner begann immer mit
+  vollen Listen. Regel: LEER ist ein Zustand, GELEERT ein Ereignis. Wer es meldet, belegt das Vorher (die Basis kannte Eintraege), und der Fall beginnt auch dort, wo nie etwas stand.
+- **30.12.2026 (v33.181)** Was man erst nach der Antwort merkt, weiss man nach einem Funkloch nicht: Das Leeren kam an, die Antwort ging verloren, und der wieder gesetzte Stern galt als „vom anderen Geraet entfernt“.
+  Regel: Beim SENDEN merken, dass man es war; streichen erst, wenn ein Stand ankam.
+- **30.12.2026 (v33.181)** „Loeschen“ im Suchverlauf und im Pflanzendoktor raeumte nur hier; nach dem naechsten Start war alles wieder da. Der erste Fall sah es nicht, weil er selbst `[]` schrieb, wo die App den
+  Schluessel entfernt. Regel: Der Fall drueckt die echte Taste und misst nach einem Neustart.
+- **30.12.2026 (v33.181)** Die gestellte Cloud kannte `sbFetch`, aber nicht das rohe `fetch` von `flushNow`; dort kam `[]` zurueck. Fuer die App hiess das „ein anderes Geraet war schneller“, und sie sendete
+  nichts mehr. Regel: Hat die App zwei Wege zum Server, fuehrt der Fall beide auf DIESELBE Cloud.
+- **30.12.2026 (v33.181)** Eine offene Ansicht folgte ihrem Scan auch dann, wenn der Abgleich ihre Karte mit einer zweiten zusammenlegte. Zum Oeffnen und Berichtigen ist das richtig; der Papierkorb der doppelten
+  Karte haette so den einzigen Scan geloescht. Regel: Eine Zuordnung, die zum Zeigen reicht, reicht noch lange nicht zum Loeschen; dort zaehlt nur die Karte, die dastand.
+- **30.12.2026 (v33.181)** Vier Gegenproben blieben gruen, weil das naechste Sortieren den Fehler gleich wieder heilte. Regel: Heilt etwas hinterher, misst der Fall die ANFRAGE, nicht nur den Endstand.
+- **30.12.2026 (v33.181)** Lud die Artenliste nicht, legte die App 3,5 s nach dem Start die EINE freigegebene Art aus der Cloud hinein. Rund vierzig Stellen fragen nur nach der Laenge und hielten die Liste fuer da: Die Scan-Karte
+  nannte den Knollenblaetterpilz „gegengeprueft“, und das Sortieren loeschte „Giftige“ und „Bäume“ in der Cloud. Regel: „Ist etwas da?“ und „Ist ALLES da?“ sind zwei Fragen; wer eine Laenge als Antwort auf die zweite nimmt, laesst
+  niemanden einen einzelnen Eintrag dazulegen, bevor der Rest da ist. Und: Was ohne Daten leer aussieht, ist nicht leer. Vor jedem Loeschen fragen, woher die Leere kommt.

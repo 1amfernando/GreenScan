@@ -160,6 +160,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 23. ✅ v33.179 (`scan_check` GL1–GL21) — **Gelöscht heisst gelöscht:** Ein Scan verschwindet hier und in der Cloud, samt Foto, auch ohne Empfang. Vorher stand er nach dem nächsten Abgleich wieder da, und
     sein Foto blieb abrufbar. Sagt der Server Nein, bleibt der Scan stehen, und ein Satz sagt es. Ein sicher bestimmter Scan steht nicht mehr doppelt im Verlauf. Und „Scan-Verlauf speichern“ aus gilt jetzt
     auch für die Cloud.
+24. ✅ v33.181 (`scan_check` GL22, GL23; `sync_check` H18) — **Nachlese zu „Gelöscht heisst gelöscht“ (dazu `offline_check` 24b, 24c):** Notiz und „Falsch erkannt“ treffen immer den Scan, der dasteht, auch die Galerie öffnet den richtigen. Mit dem
+    letzten Scan geht die Art auch aus den automatischen Sammlungen. Und eine geleerte Liste bleibt leer: der letzte Favorit, der Suchverlauf, der Verlauf des Pflanzendoktors.
+    Dazu ein Fund vom Prüfen: Fehlt die Artenliste, sagt die Scan-Karte „Nicht gegengeprüft“, und die automatischen Sammlungen bleiben.
 
 ## Offen — Lina
 
