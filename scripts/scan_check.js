@@ -3345,6 +3345,36 @@ const FAELLE = [
     },
   },
   {
+    // v33.176 — ohne Netz, oder wenn die KI ausfällt, antwortet Lina aus der Artenliste. Genommen wurde der erste Eintrag, dessen Name IRGENDEIN
+    // Wort mit der Frage teilt, auch ein einzelnes „V“ („is ivy poisonous“ gab die Schneebeere). Zu 358 giftigen Arten gab „Ist … essbar?“ 106-mal
+    // die richtige Karte, 213-mal keine und 16-mal eine harmlosere Art; „Steinpilz oder Satansröhrling?“ gab „Steinpilz, essbar“.
+    name: 'N1m · Offline-Antwort: nach jeder giftigen Art gefragt, kommt diese Art (oder eine giftigere desselben Namens); passen mehrere, die giftigste mit einem Satz dazu; ein geteiltes Wort allein bringt keine Karte',
+    lauf: async () => {
+      if (typeof _gsLinaErsatz !== 'function') return { ok: false, warum: '_gsLinaErsatz fehlt' };
+      const f = [], an = (x) => _gsArtAnzeige(x) || x, w = (n) => ' ' + _gsLinaNorm(n) + ' ', je = {}, STUFE = ['harmlos', 'gering', 'mässig', 'giftig', 'stark giftig', 'TÖDLICH'];
+      const karte = (a) => { const k = /🌿 \*\*([^*]+)\*\*(?: \(([^)\n]*)\))?/.exec(String(a || '')); return k && { name: k[1], lat: k[2] || '', stufe: STUFE.indexOf((/Giftigkeitsstufe:\*\* ([^\n]+)/.exec(a) || [])[1]), essbar: /✅ \*\*Essbar/.test(a), mehrere: /Mehrere Arten passen/.test(a) }; };
+      DB.forEach((s) => { if (s && s.name && !s._eigen) (je[s.name] = je[s.name] || []).push(s); });
+      const gift = Object.keys(je).filter((n) => je[n].some((x) => (an(x).tox | 0) >= 3)), falsch = [];
+      if (gift.length < 300) return { ok: false, warum: 'nur ' + gift.length + ' giftige Namen — der Fall misst nichts' };
+      gift.forEach((n) => {
+        const k = karte(_gsLinaErsatz('Ist ' + n + ' essbar?')), soll = Math.max.apply(null, je[n].map((x) => an(x).tox | 0));
+        if (!k || !(w(k.name) === w(n) || je[n].some((x) => x.lat && x.lat === k.lat) || (w(k.name).indexOf(w(n)) >= 0 && k.stufe > soll)) || k.stufe < soll) falsch.push(n + ' (' + soll + ') → ' + (k ? k.name + ' (' + k.stufe + ')' : 'keine Karte'));
+      });
+      if (falsch.length) f.push(falsch.length + ' von ' + gift.length + ' giftigen Arten falsch beantwortet: ' + falsch.slice(0, 5).join(' · '));
+      // Passen mehrere Arten, kommt die giftigste, und die Antwort sagt, dass es mehrere sind — auch hinter der Zeile „Wenn jemand etwas gegessen hat“
+      ['Ist Schirmling essbar?', 'Kann man Ritterling essen?', 'Ist Nieswurz giftig?', 'Steinpilz oder Satansröhrling?', 'Ist Bärlauch essbar oder ist es Maiglöckchen?', 'Ich habe gestern Schirmling gegessen'].forEach((q) => {
+        const t = _gsArtenTreffer(q), hoch = Math.max.apply(null, t.tox), k = karte(_gsLinaErsatz(q));
+        if (t.zahl < 2 || hoch < 3) f.push('Aufbau: „' + q + '“ trifft nicht mehr mehrere Arten');
+        else if (!k || k.stufe !== hoch || k.essbar || !k.mehrere) f.push('„' + q + '“ → ' + (k ? k.name + ', Stufe ' + k.stufe + (k.essbar ? ', essbar' : '') + (k.mehrere ? '' : ', ohne den Satz') : 'keine Karte') + ' statt Stufe ' + hoch);
+      });
+      const h = karte(_gsLinaErsatz('Kann man Holunder essen?')); if (!h || h.name !== 'Holunder') f.push('„Holunder“ → ' + (h ? h.name : 'keine Karte'));
+      const sa = karte(_gsLinaErsatz('Ist Safran essbar?')); if (!sa || sa.name !== 'Safran') f.push('„Safran“ → ' + (sa ? sa.name : 'keine Karte'));
+      const u = karte(_gsLinaErsatz('ist efeu giftig?')); if (!u || u.name !== 'Efeu' || u.mehrere) f.push('„efeu“ → ' + (u ? u.name + (u.mehrere ? ' mit dem Satz' : '') : 'keine Karte'));
+      ['is ivy poisonous', '¿es venenosa la hiedra?', 'Was passt zu Sonne und Wind?', 'Meine Tomaten haben braune Blätter'].forEach((q) => { const k = karte(getSmartAnswer(q)); if (k) f.push('„' + q + '“ → ' + k.name); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: gift.length + ' giftige Namen, keiner mit einer harmloseren Art · 6 Fragen mit mehreren Arten: die giftigste · 4 Fragen ohne Karte' };
+    },
+  },
+  {
     // v33.140 — die zweite Stufe (_gsNotfallMehr). Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand: 98 dringend, 68 ruhige Zeile,
     // 224 ohne Nummer. Der Fall hält drei Dinge an EINER Sammlung (scripts/_notfall_saetze.json, dort steht zu jedem Satz die Stufe von vorher):
     // jeder Notfall bringt die 145 · kein harmloser Satz wird lauter als zuvor (de/fr/it/en/es) · KEIN Satz wird leiser — die zweite Stufe fügt

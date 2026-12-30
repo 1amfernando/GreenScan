@@ -1,4 +1,4 @@
-# 2026-12-29 — Gefährliche Doppelgänger: 163 Einträge der Artenliste, 226 Paare, eine Tabelle, die es festhält
+### 2026-12-29 (gefaehrliche-doppelgaenger) - v33.176: Gefährliche Doppelgänger: 163 Einträge der Artenliste, 226 Paare, eine Tabelle, die es festhält
 
 **Anlass:** brett:2026-12-22-6f1a0b07. Essbare Arten nannten ihren giftigen Doppelgänger nicht. Bei „Keine bekannten Risiken“ zeigt die Artenseite oben gar keinen Warnkasten,
 und die Saison-Karte nannte solche Arten „sicher zu sammeln“ (`_gsSammelSicher` liest `warning` und `lookalike`).

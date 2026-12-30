@@ -1,7 +1,17 @@
-# 2026-12-29 — Belegte Giftstufen für bekannte Giftpflanzen aus der Buch-Einlese
+### 2026-12-29 (giftstufen-belegt) - v33.176: Belegte Giftstufen für bekannte Giftpflanzen aus der Buch-Einlese
 
 **Stand:** v33.176 (Zweig `claude/giftstufen-belegt`, Basis `ed6f84103d4a0fa3f1a6f1476d4998e7b686a500` = v33.172)
-**Offen:** brett:2026-12-29-6f1a0b15, brett:2026-12-29-6f1a0b16
+**Nachtrag 30.12. (CI zu #495, drei rote Fälle):**
+- **Offline-Antwort:** „¿es venenosa la hiedra?“ brachte die Giftnummer. Dahinter steckte ein alter Fehler: Ohne Netz (oder wenn die KI ausfällt) nahm
+  `getSmartAnswer` den ersten Eintrag, dessen Name irgendein Wort mit der Frage teilt, auch das „V“ aus „Schneebeere V“. Eine zweite Prüfung verwarf das meiste
+  wieder, darum blieb Lina bei 1'926 von 3'377 Artnamen stumm; zu 16 von 358 giftigen Arten kam trotzdem eine harmlosere („Rehkopf-Schirmling“ → „Rötender
+  Schirmling, essbar“), und hinter der Zeile „Wenn jemand etwas gegessen hat …“ sah sie die Karte gar nicht. Jetzt entscheidet allein der strenge Vergleich
+  (`_gsArtDerFrage`): jeder der 3'377 Namen bekommt seine Karte; passen mehrere Arten („Nieswurz“, „Steinpilz oder Satansröhrling“), die giftigste mit einem Satz dazu.
+  Alt gegen neu über 4'540 Fragen: keine Karte ging verloren, 38 nennen eine tiefere Stufe, jedes Mal weil nun genau die gefragte Art dasteht. Fall N1m, auf v33.174 rot.
+- **Prüfstand:** Die Feier „Level Up!“ fiel wegen der Punkte aus einem neuen Fall in den Kamera-Fall; `robust_check` zeigt sie nicht mehr.
+- **Notiz:** die Nummer steht jetzt in der Überschrift.
+
+**Offen:** brett:2026-12-29-6f1a0b15, brett:2026-12-29-6f1a0b16, brett:2026-12-30-6f1a0b1d
 **Nicht geprüft:** ein echtes Telefon; keine Fachperson hat die Warnsätze gelesen. (Die Fälle, die beim Bauen niemand fahren konnte, sind nachgemessen, siehe unten.)
 **Schliesst:** brett:2026-12-23-b520a232 (= Codex-Auftrag 25 „Giftpflanzen in die Liste")
 

@@ -72124,6 +72124,22 @@ function _gsNotfallMehr(t, stufe, kontextRegel, verzehr) {
   return boden;
 }
 
+// v33.176: Welche Art meint die Frage? Es zählt nur der strenge Vergleich (_gsArtenTreffer). Steht ein ganzer Name da, gilt diese Art. Passen mehrere
+// („Nieswurz“, „Schirmling“, „Steinpilz oder Satansröhrling“) oder heisst eine giftigere auch so („Fingerhut“, Roter Fingerhut), gilt die giftigste, und
+// `mehrere` sagt es der Antwort. Ist die gefragte Art selbst essbar, bleibt es bei ihr: „Holunder“ ist nicht der Zwerg-Holunder.
+function _gsArtDerFrage(frage) {
+  try {
+    var ang = function (s) { return _gsArtAnzeige(s) || s; }, st = function (s) { var g = ang(s); return _gsToxOffen(g) ? (g.toxic ? 3 : -1) : (g.tox | 0); };
+    var k = _gsLinaArtKarten(frage).karten, ganz = k.length ? k[0].sp : null, n = ganz ? ' ' + _gsLinaNorm(ganz.name) + ' ' : '';
+    if (ganz && st(ganz) >= 0 && ang(ganz).edible) return { sp: ganz, mehrere: k.length > 1 };
+    var alle = _gsArtenTreffer(frage).arten.map(function (x) { return DB.find(function (s) { return s && s.name === x.name && String(s.lat || '') === String(x.lat || ''); }); })
+      .filter(function (s) { return s && (' ' + _gsLinaNorm(s.name) + ' ').indexOf(n) >= 0 && !(ganz && s.name.toLowerCase().indexOf(ganz.name.toLowerCase() + '-') >= 0); })   // der „Safran-Schirmpilz“ ist kein Safran
+      .sort(function (a, b) { return (st(b) - st(a)) || (!!ang(a).edible - !!ang(b).edible); });
+    if (ganz && !(alle.length && st(alle[0]) > st(ganz))) return { sp: ganz, mehrere: k.length > 1 };
+    return alle.length ? { sp: alle[0], mehrere: alle.length > 1 || k.length > 1 } : null;
+  } catch (_) { return null; }
+}
+window._gsArtDerFrage = _gsArtDerFrage;
 function getSmartAnswer(question) {
   const q = question.toLowerCase().trim();
   
@@ -72164,9 +72180,13 @@ function getSmartAnswer(question) {
     const l = (s.lat||'').toLowerCase();
     return q.includes(n) || (n.length > 4 && n.split(' ').some(w => q.includes(w)));
   });
+  // v33.176: Bis dahin kam hier der erste Eintrag, der irgendein Wort mit der Frage teilt: „Rehkopf-Schirmling“ gab den essbaren Rötenden Schirmling,
+  // „is ivy poisonous“ wegen des „v“ die „Schneebeere V“. Ein solcher Treffer allein ist jetzt keine Antwort mehr.
+  const gemeint = _gsArtDerFrage(question);
+  if (!gemeint && matchedPlants.length > 0) return _nfZeile.trim() || null;
   
-  if (matchedPlants.length > 0) {
-    const p = matchedPlants[0];
+  if (gemeint) {
+    const p = gemeint.sp;
     // v32.96: der Treffer kommt aus einem NAMENS-Vergleich — „Holunder" trifft
     // einen von neun Eintraegen derselben Art. Essbarkeit und Giftstufe kommen
     // deshalb von der Art (269 Eintraege wichen ab), Name und Text vom Eintrag,
@@ -72174,6 +72194,7 @@ function getSmartAnswer(question) {
     const pa = (typeof _gsArtAnzeige === 'function') ? _gsArtAnzeige(p) : p;
     var resp = '🌿 **' + p.name + '**';
     if (p.lat) resp += ' (' + p.lat + ')';
+    if (gemeint.mehrere) resp += '\n\n' + (gsIstGiftig(p) ? _gsSatz('Mehrere Arten passen zu deiner Frage, gezeigt ist die giftigste.') : _gsSatz('Mehrere Arten passen zu deiner Frage, gezeigt ist eine davon.'));
     resp += '\n\n' + (p.desc || '');
     if (pa.edible && !pa._unverified) resp += '\n\n✅ **Essbar**';   // v33.142: auch ein ungepruefter Eintrag kann edible:true tragen (68 tun es)
     if (pa.tox > 0) resp += '\n\n⚠️ **Giftigkeitsstufe:** ' + ['harmlos','gering','mässig','giftig','stark giftig','TÖDLICH'][pa.tox];
@@ -92130,7 +92151,7 @@ window.GS_RELEASES = [
   {
     v: 'v33.176', date: '30.12.2026',
       headline: 'Giftpflanzen heissen jetzt giftig, und Essbares nennt seinen gefährlichen Doppelgänger',
-      summary: 'Zwei Pakete an der Artenliste, nichts wurde milder. 118 bekannte Giftpflanzen aus der Buch-Einlese (Tabak, Goldlupine, Besenginster, Gnadenkraut …) standen auf „nicht geprüft“; sie tragen jetzt eine belegte Stufe mit Warnsatz und Quelle (docs/GIFTSTUFEN-BUCH.md). 163 essbare oder heilkundliche Einträge nennen in der Warnung den giftigen Doppelgänger, mit dem man sie verwechselt; kein Merkmal gibt mehr eine Art frei, die Nebelkappe ist kein Speisepilz mehr. Linas Zeile zur Artenliste kürzt nur noch Namen, nie die Aussage zur Giftigkeit; ihre Gegenprobe warnt weiter vor dem Hahnenfuss, und „Lattich“ bleibt der Salat. Unter Bräuchen und Garten-Techniken steht jetzt, wenn sie eine Giftpflanze nennen. Linas Namenssuche braucht je Text noch ein Viertel der Zeit, mit demselben Ergebnis.',
+      summary: 'Zwei Pakete an der Artenliste, nichts wurde milder. 118 bekannte Giftpflanzen aus der Buch-Einlese (Tabak, Goldlupine, Besenginster, Gnadenkraut …) standen auf „nicht geprüft“; sie tragen jetzt eine belegte Stufe mit Warnsatz und Quelle (docs/GIFTSTUFEN-BUCH.md). 163 essbare oder heilkundliche Einträge nennen in der Warnung den giftigen Doppelgänger, mit dem man sie verwechselt; kein Merkmal gibt mehr eine Art frei, die Nebelkappe ist kein Speisepilz mehr. Linas Zeile zur Artenliste kürzt nur noch Namen, nie die Aussage zur Giftigkeit; ihre Gegenprobe warnt weiter vor dem Hahnenfuss, und „Lattich“ bleibt der Salat. Unter Bräuchen und Garten-Techniken steht jetzt, wenn sie eine Giftpflanze nennen. Linas Namenssuche braucht je Text noch ein Viertel der Zeit, mit demselben Ergebnis. Ohne Netz antwortet sie jetzt zu jeder Art der Liste; bisher galt der erste Eintrag, der irgendein Wort mit der Frage teilt, und zu 16 giftigen Arten kam eine harmlosere. Passen mehrere, zeigt sie die giftigste.',
       user_summary: 'Bei rund 300 Einträgen der Artenliste warnt die App jetzt genauer.',
       user_items: [
         {emoji:'☠️', bold:'Giftpflanzen:', text:' 118 Einträge, zum Beispiel Tabak, Goldlupine und Besenginster, zeigen jetzt ihre Giftstufe und einen Warnsatz statt „nicht geprüft“.'},
@@ -92139,6 +92160,7 @@ window.GS_RELEASES = [
         {emoji:'🍽️', bold:'Verwendung:', text:' Bei elf Giftpilzen stand dort „Nicht essbar oder nur mit Fachkenntnis“. Jetzt steht dort klar: keine, giftig.'},
         {emoji:'📜', bold:'Folklore und Techniken:', text:' Nennt ein Brauch oder eine Garten-Technik eine Giftpflanze, steht das jetzt darunter.'},
         {emoji:'🧺', bold:'Jetzt sammeln:', text:' Die Liste ist kürzer. Wer einen giftigen Doppelgänger hat, gilt nicht mehr als sicher zu sammeln.'},
+        {emoji:'📡', bold:'Lina ohne Internet:', text:' Sie kennt jetzt jede Art der Liste. Passen mehrere zu deiner Frage, zeigt sie die giftigste.'},
       ]
   },
   {
@@ -109038,27 +109060,11 @@ function _gsLinaSpeicherPruefen(r){
 // und seit diesem Schnitt auch, wenn das Geraet online ist und die KI ausfaellt
 // (Timeout, Proxy-Fehler, leere Antwort). EINE Funktion fuer beide, damit die
 // Erdung nicht zweimal steht. Gibt Text oder null zurueck.
-// `getSmartAnswer` erdet mit dem GROBEN Namensvergleich — genau dem, den
-// v33.30 als unbrauchbar gemessen hat: „Meine Tomaten haben braune Blätter"
-// beantwortet er mit der **Braunen Krustenflechte**. Seine Artkarte gilt
-// deshalb nur, wenn der STRENGE Vergleich (_gsArtenTreffer) dieselbe Art auch
-// findet — sonst antwortet Lina lieber gar nicht als falsch.
+// Bis v33.175 prüfte diese Funktion die Artkarte nach, weil `getSmartAnswer` mit dem GROBEN Namensvergleich erdete („Meine Tomaten haben braune
+// Blätter“ → Braune Krustenflechte). Hinter der Zeile „Wenn jemand etwas gegessen hat …“ sah sie die Karte nicht. Jetzt sucht `getSmartAnswer` die Art
+// selbst mit dem strengen Vergleich (_gsArtDerFrage) und sagt sonst lieber nichts.
 function _gsLinaErsatz(text){
-  var _off = null;
-  try {
-    var _sa = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(text) : { zahl: 0, arten: [] };
-    var _roh = (typeof getSmartAnswer === 'function') ? getSmartAnswer(text) : null;
-    if (_roh) {
-      var _istArtKarte = /^🌿 \*\*/.test(String(_roh).trim());
-      if (!_istArtKarte) _off = _roh;                       // Notfall, Tipp, allgemeine Antwort
-      else if (_sa.zahl) {
-        // Artkarte — nur nehmen, wenn der strenge Vergleich dieselbe Art nennt
-        var _n0 = _gsLinaNorm(String(_roh).split('**')[1] || '');
-        _off = _sa.arten.some(function (a) { return _gsLinaNorm(a.name) === _n0; }) ? _roh : null;
-      }
-    }
-  } catch(_){ _off = null; }
-  return _off;
+  try { return getSmartAnswer(text) || null; } catch(_){ return null; }
 }
 window._gsLinaErsatz = _gsLinaErsatz;
 

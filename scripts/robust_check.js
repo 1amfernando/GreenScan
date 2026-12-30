@@ -3265,7 +3265,9 @@ const FAELLE = [
   await p.addInitScript(SEED);
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForTimeout(4000);
-  await p.evaluate(() => { document.documentElement.classList.remove('gs-preauth'); window.gsRequire = () => true; window.gsHaptic = () => {}; });
+  // Die Feier „Level Up!“ liegt bis zu 7 s über allem, und „Zurück“ schliesst dann richtigerweise zuerst sie. Ob sie in einen Fall fällt, hängt an
+  // den Punkten der Fälle davor: In der CI zu #495 traf sie den Kamera-Fall („nach Zurück läuft die Kamera weiter“). Hier gibt es darum keine.
+  await p.evaluate(() => { document.documentElement.classList.remove('gs-preauth'); window.gsRequire = () => true; window.gsHaptic = () => {}; window.gsShowLevelUpOverlay = () => {}; });
   console.log('\n=== robust_check — vier kleine Versprechen, die niemand geprueft hatte');
   let kaputt = 0;
   for (const f of FAELLE) {
