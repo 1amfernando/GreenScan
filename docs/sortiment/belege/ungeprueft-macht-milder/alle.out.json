@@ -1,0 +1,95 @@
+{
+ "finden": {
+  "nur_ungeprueft_selbst": 1372,
+  "BELEG_geprueft": 5,
+  "nur_ungeprueft_anderer": 6
+ },
+ "stufen": {
+  "Nichts spricht dagegen | art:unbekannt,gift:unbekannt": 1378,
+  "2 Vorbehalte | art:ok,gift:warn": 3,
+  "Ein Vorbehalt | art:ok,gift:ok": 2
+ },
+ "beispiele": {
+  "Nichts spricht dagegen | art:unbekannt,gift:unbekannt": [
+   "FD0002 Brennnessel / Urtica pilulifera",
+   "FD0003 Brennnessel / Urtica officinalis",
+   "FD0004 Brennnessel / Urtica ramiflora",
+   "FD0007 Riemenblume / Loranthus album"
+  ],
+  "2 Vorbehalte | art:ok,gift:warn": [
+   "FD0197 Springkraut / Impatiens noli tangere → W661 tox 0",
+   "FD0557 Froschlöffel / Alisma plantago → HP131 tox 1",
+   "FD1029 Bärentraube / Arctostaphylos uva ursi → P152 tox 1"
+  ],
+  "Ein Vorbehalt | art:ok,gift:ok": [
+   "FD1083 Minze / Mentha aquatica L. → H011 tox 0",
+   "FD1086 Minze / Mentha piperita → H004 tox 0"
+  ]
+ },
+ "gattung": {
+  "nicotiana": [],
+  "fritillaria": [],
+  "narcissus": [
+   "HP279 Narzisse / Narcissus sp. tox 3 w: GIFTIG! Lycorin und Narzitin"
+  ],
+  "galanthus": [],
+  "coronilla": [],
+  "securigera": [
+   "W525 Bunte Kronwicke / Securigera varia tox 2 w: Giftig! Nitrile in Samen"
+  ],
+  "lathyrus": [],
+  "aesculus": [
+   "T119 Rosskastanie / Aesculus hippocastanum tox 2 w: GIFTIG – Saponine",
+   "BA151 Rote Rosskastanie / Aesculus x carnea tox 3 w: Früchte GIFTIG!"
+  ],
+  "tamus": [],
+  "dioscorea": [],
+  "gratiola": [],
+  "calla": [],
+  "lupinus": [
+   "W109 Blaue Lupine / Lupinus angustifolius tox 2 w: Alkaloidhaltige Samen – bitter, nicht für Wildverzehr",
+   "W110 Vielblättige Lupine / Lupinus polyphyllus tox 1 w: Schwach giftig; invasiv und verdrängend"
+  ],
+  "robinia": [
+   "T129 Robinie / Robinia pseudoacacia tox 2 w: Rinde giftig!",
+   "BA078 Gewöhnliche Robinie / Robinia pseudoacacia tox 2 w: Rinde, Samen und Wurzeln giftig! Nur Blüten essbar"
+  ],
+  "tulipa": [
+   "HP281 Tulpe / Tulipa sp. tox 1 w: Zwiebeln giftig; Allergien beim Blumenzüchten"
+  ],
+  "iris": [
+   "K085 Echter Schwertlilien / Iris germanica tox 2 w: Giftig! Irisin",
+   "K086 Gelbe Schwertlilie / Iris pseudacorus tox 3 w: GIFTIG! Besonders Rhizom – Übelkeit, Durchfall",
+   "W271 Sibirische Schwertlilie / Iris sibirica tox 2 w: Giftig! Irisin",
+   "W272 Gewöhnliche Sumpf-Schwertlilie / Iris pseudacorus tox 3 w: GIFTIG! Irisin in Rhizom",
+   "W621 Deutsche Schwertlilie / Iris germanica tox 2 w: Giftig! Alle Teile",
+   "W664 Sumpf-Schwertlilie / Iris pseudacorus tox 3 w: Giftig! Irisäure"
+  ]
+ },
+ "schreibweisen": {
+  "Virginischer Tabak/Nicotiana tabacum": "NUR_UNGEPRUEFT FD1076 Nicotiana tabacum → Nichts spricht dagegen",
+  "Bauern-Tabak/Nicotiana rustica": "NUR_UNGEPRUEFT FD1075 Nicotiana rustica → Nichts spricht dagegen",
+  "Kaiserkrone/Fritillaria imperialis": "NUR_UNGEPRUEFT FD1380 Fritillaria imperialis → Nichts spricht dagegen",
+  "Osterglocke/Narcissus pseudonarcissus": "NUR_UNGEPRUEFT FD1397 Narcissus pseudonarcissus → Nichts spricht dagegen",
+  "Schneeglöckchen/Galanthus nivalis": "NUR_UNGEPRUEFT FD0599 Galanthus nivalis → Nichts spricht dagegen",
+  "Robinie/Robinia pseudoacacia": "BELEG T129 Robinia pseudoacacia tox 2 → 2 Vorbehalte",
+  "Gnadenkraut/Gratiola officinalis": "NUR_UNGEPRUEFT FD1116 Gratiola officinalis → Nichts spricht dagegen",
+  "Schmerwurz/Dioscorea communis": "kein Treffer → Ein Vorbehalt",
+  "Schmerwurz/Tamus communis": "NUR_UNGEPRUEFT FD0603 Tamus communis → Nichts spricht dagegen",
+  "Sumpf-Calla/Calla palustris": "NUR_UNGEPRUEFT FD1367 Calla palustris → Nichts spricht dagegen",
+  "Bunte Kronwicke/Securigera varia": "BELEG W525 Securigera varia tox 2 → 2 Vorbehalte",
+  "Garten-Tulpe/Tulipa gesneriana": "NUR_UNGEPRUEFT FD1381 Tulipa gesneriana → Nichts spricht dagegen",
+  "Gelbe Lupine/Lupinus luteus": "NUR_UNGEPRUEFT FD0946 Lupinus luteus → Nichts spricht dagegen",
+  "Giftbeere/Nicandra physalodes": "NUR_UNGEPRUEFT FD1074 Nicandra physaloides → Nichts spricht dagegen",
+  "Froschlöffel/Alisma plantago-aquatica": "BELEG HP131 Alisma plantago-aquatica tox 1 → 2 Vorbehalte",
+  "Bärentraube/Arctostaphylos uva-ursi": "BELEG P152 Arctostaphylos uva-ursi tox 1 → 2 Vorbehalte"
+ },
+ "bildgrundlage": {
+  "tabak_gut": "Nichts spricht dagegen",
+  "tabak_schlecht": "Ein Vorbehalt",
+  "tabak_ohne": "Nicht geprüft",
+  "keine_gut": "Ein Vorbehalt",
+  "keine_schlecht": "2 Vorbehalte",
+  "keine_ohne": "Ein Vorbehalt"
+ }
+}

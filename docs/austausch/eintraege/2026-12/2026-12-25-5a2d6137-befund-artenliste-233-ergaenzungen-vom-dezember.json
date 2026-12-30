@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-25-5a2d6137",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "12:47:52",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.169",
+  "titel": "Artenliste: 233 Ergänzungen vom Dezember gelten als geprüft, 215 davon ohne jeden Vermerk zur Herkunft",
+  "text": "Der Lader erkennt einen ungeprüften Eintrag nur am Sammelsatz in uses bei leerem warning und lookalike. Die Ergänzungen tragen eigene Texte und fallen deshalb durch, obwohl keine Quelle je Eintrag belegt ist. Ob sie als geprüft gelten dürfen, ist eine Entscheidung (docs/BAUPLAN-SORTIMENT.md E7).",
+  "vorschlag": "Bis zu einer Quelle je Eintrag: _unverified auch am Feld src festmachen (eine Liste ungeprüfter Herkünfte), dann zeigen diese Einträge den Satz „nicht geprüft“ und fehlen im Quiz. Vorher mit dem Januar-Datenpaket des Koordinators abstimmen (Punkt L11).",
+  "beleg": [
+    "docs/sortiment/belege/ergaenzungen-gelten-als-geprueft/roh.js und app.js mit Ausgaben (main v33.169): 233 Einträge mit src „ergaenzung-2026-12“ tragen nach dem Laden kein _unverified; alle 233 stehen im Quiz-Pool, 131 zeigen „✅ Ungiftig“, 17 „Essbar“. 18 nennen „nicht geprüft“ in bookRef, 215 nichts."
+  ],
+  "stichworte": [
+    "artenliste",
+    "giftlinie",
+    "ungeprueft"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (String(s.uses || '').indexOf(SATZ) < 0 && !s._uses_korrigiert) return;"
+    }
+  ]
+}

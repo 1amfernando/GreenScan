@@ -1,0 +1,1324 @@
+{"name":"Gewöhnlicher Löwenzahn","lat":"Taraxacum officinale","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P015","H036","P204","P243","HP098","W554"],"sorte":""}
+{"name":"Kanadische Goldrute","lat":"Solidago canadensis","gruppe":"neophyt","stufe":1,"status":"da","ids":["W116"],"sorte":""}
+{"name":"Wiesen-Knäuelgras","lat":"Dactylis glomerata","gruppe":"gras","stufe":1,"status":"da","ids":["W162"],"sorte":""}
+{"name":"Fliegenpilz","lat":"Amanita muscaria","gruppe":"pilz","stufe":1,"status":"da","ids":["F028","F054"],"sorte":""}
+{"name":"Fichte","lat":"Picea abies","gruppe":"baum","stufe":1,"status":"da","ids":["T001","BA034","BA308"],"sorte":""}
+{"name":"Hasel","lat":"Corylus avellana","gruppe":"strauch","stufe":1,"status":"da","ids":["T016","T104","W623"],"sorte":""}
+{"name":"Adlerfarn","lat":"Pteridium aquilinum","gruppe":"farn","stufe":1,"status":"da","ids":["P055"],"sorte":""}
+{"name":"Zypressen-Schlafmoos","lat":"Hypnum cupressiforme","gruppe":"moos","stufe":1,"status":"da","ids":["M005","M025","MO067","MO079"],"sorte":""}
+{"name":"Gewöhnliche Gelbflechte","lat":"Xanthoria parietina","gruppe":"flechte","stufe":1,"status":"da","ids":["L003","FL026","FL057","FL091"],"sorte":""}
+{"name":"Gänseblümchen","lat":"Bellis perennis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W022"],"sorte":""}
+{"name":"Fichten-Steinpilz","lat":"Boletus edulis","gruppe":"pilz","stufe":1,"status":"da","ids":["F001","F115","PI127","PI151","PI273","PI301"],"sorte":""}
+{"name":"Grosse Brennnessel","lat":"Urtica dioica","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P034","H035","P179","W219"],"sorte":""}
+{"name":"Spitzwegerich","lat":"Plantago lanceolata","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P036","H024","P085","K374"],"sorte":""}
+{"name":"Echter Pfifferling","lat":"Cantharellus cibarius","gruppe":"pilz","stufe":1,"status":"da","ids":["F002","F075","F092","PI002","PI060","PI128"],"sorte":""}
+{"name":"Breitwegerich","lat":"Plantago major","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P037","P086","P184","W217","K375"],"sorte":""}
+{"name":"Rotklee","lat":"Trifolium pratense","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P043","HP082","W396"],"sorte":""}
+{"name":"Englisches Raygras","lat":"Lolium perenne","gruppe":"gras","stufe":1,"status":"da","ids":["W158"],"sorte":""}
+{"name":"Schwarzer Holunder","lat":"Sambucus nigra","gruppe":"strauch","stufe":1,"status":"da","ids":["T019","H015","P144","HP126","W036","K182","K191","K304","K344"],"sorte":""}
+{"name":"Grüner Knollenblätterpilz","lat":"Amanita phalloides","gruppe":"pilz","stufe":1,"status":"da","ids":["F024","F055","PI280","PI334"],"sorte":""}
+{"name":"Weissklee","lat":"Trifolium repens","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P044","P102","HP128","W395","W521","K329"],"sorte":""}
+{"name":"Scharfer Hahnenfuss","lat":"Ranunculus acris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P023","W053","W693","K402"],"sorte":""}
+{"name":"Sparriges Kranzmoos","lat":"Rhytidiadelphus squarrosus","gruppe":"moos","stufe":1,"status":"da","ids":["M045","MO061","MO101"],"sorte":""}
+{"name":"Parasol","lat":"Macrolepiota procera","gruppe":"pilz","stufe":1,"status":"da","ids":["F013","X306","F052","F099","PI094","PI150","PI438","PI_K004"],"sorte":""}
+{"name":"Blasenflechte","lat":"Hypogymnia physodes","gruppe":"flechte","stufe":1,"status":"da","ids":["FL025","FL082"],"sorte":""}
+{"name":"Kriechender Hahnenfuss","lat":"Ranunculus repens","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P121","W052","W694"],"sorte":""}
+{"name":"Spätblühende Goldrute","lat":"Solidago gigantea","gruppe":"neophyt","stufe":1,"status":"da","ids":["W117","W415"],"sorte":""}
+{"name":"Rotbuche","lat":"Fagus sylvatica","gruppe":"baum","stufe":1,"status":"da","ids":["T007","BA033","BA248","BA249"],"sorte":""}
+{"name":"Gemeine Schafgarbe","lat":"Achillea millefolium","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P014","H032","P171","HP080","HP097","K093","W384","K240"],"sorte":""}
+{"name":"Maronen-Röhrling","lat":"Imleria badia","gruppe":"pilz","stufe":1,"status":"da","ids":["F009","F116"],"sorte":""}
+{"name":"Wiesen-Margerite","lat":"Leucanthemum vulgare","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P160","P172","P198","W016","W325","W812"],"sorte":""}
+{"name":"Einjähriges Rispengras","lat":"Poa annua","gruppe":"gras","stufe":1,"status":"da","ids":["W404"],"sorte":""}
+{"name":"Brombeere","lat":"Rubus fruticosus","gruppe":"strauch","stufe":1,"status":"da","ids":["T027","P139","T114","BA405"],"sorte":""}
+{"name":"Giersch","lat":"Aegopodium podagraria","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P003"],"sorte":""}
+{"name":"Rotfuss-Röhrling","lat":"Xerocomellus chrysenteron","gruppe":"pilz","stufe":1,"status":"da","ids":["F150","PI076","PI115","PI_K006"],"sorte":""}
+{"name":"Wiesen-Kerbel","lat":"Anthriscus sylvestris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P005","HP105"],"sorte":""}
+{"name":"Echter Wurmfarn","lat":"Dryopteris filix-mas","gruppe":"farn","stufe":1,"status":"da","ids":["W231","K166","K254"],"sorte":""}
+{"name":"Wiesen-Bärenklau","lat":"Heracleum sphondylium","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W418","K392"],"sorte":""}
+{"name":"Perlpilz","lat":"Amanita rubescens","gruppe":"pilz","stufe":1,"status":"da","ids":["F015","F053","PI131","PI427","PI446","PI492"],"sorte":""}
+{"name":"Wilde Möhre","lat":"Daucus carota","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P002","G013","W806"],"sorte":""}
+{"name":"Grosses Kranzmoos","lat":"Rhytidiadelphus triquetrus","gruppe":"moos","stufe":1,"status":"da","ids":["M046","MO102"],"sorte":""}
+{"name":"Gundermann","lat":"Glechoma hederacea","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P067","H034","HP074","K266"],"sorte":""}
+{"name":"Pantherpilz","lat":"Amanita pantherina","gruppe":"pilz","stufe":1,"status":"da","ids":["F027","F057"],"sorte":""}
+{"name":"Furchen-Schüsselflechte","lat":"Parmelia sulcata","gruppe":"flechte","stufe":1,"status":"da","ids":["L009","FL042","FL058","FL081"],"sorte":""}
+{"name":"Wiesen-Rispengras","lat":"Poa pratensis","gruppe":"gras","stufe":1,"status":"da","ids":["W157"],"sorte":""}
+{"name":"Kriechender Günsel","lat":"Ajuga reptans","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P060","P197","K400","W721"],"sorte":""}
+{"name":"Himbeere","lat":"Rubus idaeus","gruppe":"strauch","stufe":1,"status":"da","ids":["T028","P138","HP323"],"sorte":""}
+{"name":"Drüsiges Springkraut","lat":"Impatiens glandulifera","gruppe":"neophyt","stufe":1,"status":"da","ids":["W413"],"sorte":""}
+{"name":"Hallimasch","lat":"Armillaria mellea","gruppe":"pilz","stufe":1,"status":"da","ids":["F007","PI073","PI266","PI_K005"],"sorte":""}
+{"name":"Kleine Braunelle","lat":"Prunella vulgaris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P136","K017","K050","W440"],"sorte":""}
+{"name":"Weisstanne","lat":"Abies alba","gruppe":"baum","stufe":1,"status":"da","ids":["T002","BA035"],"sorte":""}
+{"name":"Wiesen-Salbei","lat":"Salvia pratensis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P069","H026","K074","K108"],"sorte":""}
+{"name":"Schopf-Tintling","lat":"Coprinus comatus","gruppe":"pilz","stufe":1,"status":"da","ids":["F012","F090","PI047","PI516"],"sorte":""}
+{"name":"Wiesen-Schaumkraut","lat":"Cardamine pratensis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P045","W194"],"sorte":""}
+{"name":"Hirtentäschel","lat":"Capsella bursa-pastoris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P047","P206","W195","K131","W569"],"sorte":""}
+{"name":"Gewöhnliches Rispengras","lat":"Poa trivialis","gruppe":"gras","stufe":1,"status":"da","ids":["W401"],"sorte":""}
+{"name":"Wiesen-Champignon","lat":"Agaricus campestris","gruppe":"pilz","stufe":1,"status":"da","ids":["F014","X309","F063","PI442","PI475","PI_K007"],"sorte":""}
+{"name":"Vogelmiere","lat":"Stellaria media","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P084","HP085","W515"],"sorte":""}
+{"name":"Schwarzdorn","lat":"Prunus spinosa","gruppe":"strauch","stufe":1,"status":"da","ids":["P010","T031","T080","T149","K096","BA088","BA398"],"sorte":""}
+{"name":"Rote Taubnessel","lat":"Lamium purpureum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P089","W577"],"sorte":""}
+{"name":"Etagenmoos","lat":"Hylocomium splendens","gruppe":"moos","stufe":1,"status":"da","ids":["M038"],"sorte":""}
+{"name":"Karbol-Champignon","lat":"Agaricus xanthodermus","gruppe":"pilz","stufe":1,"status":"da","ids":["F033","PI439"],"sorte":""}
+{"name":"Pflaumenflechte","lat":"Evernia prunastri","gruppe":"flechte","stufe":1,"status":"da","ids":["L010","FL032","FL064","FL105"],"sorte":""}
+{"name":"Weisse Taubnessel","lat":"Lamium album","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P066","P088","P186"],"sorte":""}
+{"name":"Gefleckte Taubnessel","lat":"Lamium maculatum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W576"],"sorte":""}
+{"name":"Zunderschwamm","lat":"Fomes fomentarius","gruppe":"pilz","stufe":1,"status":"da","ids":["F041","F136","PI085","PI124"],"sorte":""}
+{"name":"Kleinblütiges Springkraut","lat":"Impatiens parviflora","gruppe":"neophyt","stufe":1,"status":"da","ids":["FD0198"],"sorte":""}
+{"name":"Goldnessel","lat":"Lamium galeobdolon","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W444"],"sorte":""}
+{"name":"Wald-Frauenfarn","lat":"Athyrium filix-femina","gruppe":"farn","stufe":1,"status":"da","ids":["K253"],"sorte":""}
+{"name":"Glatthafer","lat":"Arrhenatherum elatius","gruppe":"gras","stufe":1,"status":"da","ids":["W406"],"sorte":""}
+{"name":"Wald-Föhre","lat":"Pinus sylvestris","gruppe":"baum","stufe":1,"status":"da","ids":["T003"],"sorte":""}
+{"name":"Gamander-Ehrenpreis","lat":"Veronica chamaedrys","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W079","W775"],"sorte":""}
+{"name":"Rotrandiger Baumschwamm","lat":"Fomitopsis pinicola","gruppe":"pilz","stufe":1,"status":"da","ids":["PI222"],"sorte":""}
+{"name":"Persischer Ehrenpreis","lat":"Veronica persica","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W605"],"sorte":""}
+{"name":"Eingriffeliger Weissdorn","lat":"Crataegus monogyna","gruppe":"strauch","stufe":1,"status":"da","ids":["H041","K095","BA255"],"sorte":""}
+{"name":"Wiesen-Sauerampfer","lat":"Rumex acetosa","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P033","P242","HP138","K023","W430"],"sorte":""}
+{"name":"Schmetterlings-Tramete","lat":"Trametes versicolor","gruppe":"pilz","stufe":1,"status":"da","ids":["F040","F137","PI084","PI120"],"sorte":""}
+{"name":"Stumpfblättriger Ampfer","lat":"Rumex obtusifolius","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W051","W166"],"sorte":""}
+{"name":"Rotstängelmoos","lat":"Pleurozium schreberi","gruppe":"moos","stufe":1,"status":"da","ids":["M048","MO087"],"sorte":""}
+{"name":"Wiesen-Labkraut","lat":"Galium mollugo","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["K156"],"sorte":""}
+{"name":"Grünblättriger Schwefelkopf","lat":"Hypholoma fasciculare","gruppe":"pilz","stufe":1,"status":"da","ids":["F095","F265"],"sorte":""}
+{"name":"Baummoos","lat":"Pseudevernia furfuracea","gruppe":"flechte","stufe":1,"status":"da","ids":["FL065"],"sorte":""}
+{"name":"Wiesen-Fuchsschwanz","lat":"Alopecurus pratensis","gruppe":"gras","stufe":1,"status":"da","ids":["W163","W407"],"sorte":""}
+{"name":"Kletten-Labkraut","lat":"Galium aparine","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P079","W042","K377"],"sorte":""}
+{"name":"Waldmeister","lat":"Galium odoratum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P185","P227","HP099","K376"],"sorte":""}
+{"name":"Stockschwämmchen","lat":"Kuehneromyces mutabilis","gruppe":"pilz","stufe":1,"status":"da","ids":["F061","PI010","PI233"],"sorte":""}
+{"name":"Hunds-Rose","lat":"Rosa canina","gruppe":"strauch","stufe":1,"status":"da","ids":["P009","P141","T123","W041","BA130"],"sorte":""}
+{"name":"Ruprechtskraut","lat":"Geranium robertianum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P128","W180","K371","K399"],"sorte":""}
+{"name":"Japanischer Staudenknöterich","lat":"Reynoutria japonica","gruppe":"neophyt","stufe":1,"status":"da","ids":["W152","W411"],"sorte":""}
+{"name":"Gift-Häubling","lat":"Galerina marginata","gruppe":"pilz","stufe":1,"status":"da","ids":["F029","F108","F199","PI169"],"sorte":""}
+{"name":"Wiesen-Storchschnabel","lat":"Geranium pratense","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P161"],"sorte":""}
+{"name":"Europäische Lärche","lat":"Larix decidua","gruppe":"baum","stufe":1,"status":"da","ids":["T006","BA039","BA163"],"sorte":""}
+{"name":"Wald-Storchschnabel","lat":"Geranium sylvaticum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P080"],"sorte":""}
+{"name":"Wiesen-Lieschgras","lat":"Phleum pratense","gruppe":"gras","stufe":1,"status":"da","ids":["W161"],"sorte":""}
+{"name":"Flaschen-Stäubling","lat":"Lycoperdon perlatum","gruppe":"pilz","stufe":1,"status":"da","ids":["F135","F315","PI054"],"sorte":""}
+{"name":"Wiesen-Flockenblume","lat":"Centaurea jacea","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P156","W314"],"sorte":""}
+{"name":"Acker-Witwenblume","lat":"Knautia arvensis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W830"],"sorte":""}
+{"name":"Tamarisken-Thujamoos","lat":"Thuidium tamariscinum","gruppe":"moos","stufe":1,"status":"da","ids":["M006","MO108"],"sorte":""}
+{"name":"Semmel-Stoppelpilz","lat":"Hydnum repandum","gruppe":"pilz","stufe":1,"status":"da","ids":["F072","F295"],"sorte":""}
+{"name":"Wiesen-Bocksbart","lat":"Tragopogon pratensis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W057","W365"],"sorte":""}
+{"name":"Acker-Schachtelhalm","lat":"Equisetum arvense","gruppe":"farn","stufe":1,"status":"da","ids":["P054","HP107","K013","K368"],"sorte":""}
+{"name":"Helm-Schwielenflechte","lat":"Physcia adscendens","gruppe":"flechte","stufe":1,"status":"da","ids":["FL041"],"sorte":""}
+{"name":"Roter Hartriegel","lat":"Cornus sanguinea","gruppe":"strauch","stufe":1,"status":"da","ids":["T078","K187","BA323"],"sorte":""}
+{"name":"Wiesen-Pippau","lat":"Crepis biennis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P199","HP141","K097","W557"],"sorte":""}
+{"name":"Trompetenpfifferling","lat":"Craterellus tubaeformis","gruppe":"pilz","stufe":1,"status":"da","ids":["PI509"],"sorte":""}
+{"name":"Wegwarte","lat":"Cichorium intybus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P018","P075","HP147","W095"],"sorte":""}
+{"name":"Wolliges Honiggras","lat":"Holcus lanatus","gruppe":"gras","stufe":1,"status":"da","ids":["FD1311"],"sorte":""}
+{"name":"Gewöhnliche Kratzdistel","lat":"Cirsium vulgare","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W091","W308"],"sorte":""}
+{"name":"Totentrompete","lat":"Craterellus cornucopioides","gruppe":"pilz","stufe":1,"status":"da","ids":["F005","F038","PI510"],"sorte":""}
+{"name":"Einjähriges Berufkraut","lat":"Erigeron annuus","gruppe":"neophyt","stufe":1,"status":"gattung_da","ids":["W155","W156","FD1199"],"sorte":""}
+{"name":"Acker-Kratzdistel","lat":"Cirsium arvense","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W096","W309","W824"],"sorte":""}
+{"name":"Berg-Ahorn","lat":"Acer pseudoplatanus","gruppe":"baum","stufe":1,"status":"da","ids":["T009","BA332"],"sorte":""}
+{"name":"Kohldistel","lat":"Cirsium oleraceum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W092","W306"],"sorte":""}
+{"name":"Speise-Morchel","lat":"Morchella esculenta","gruppe":"pilz","stufe":1,"status":"da","ids":["F003","F073","F105","F159","PI011","PI276"],"sorte":""}
+{"name":"Gemeiner Liguster","lat":"Ligustrum vulgare","gruppe":"strauch","stufe":1,"status":"da","ids":["T030","T090","T109","BA404"],"sorte":""}
+{"name":"Gewöhnlicher Beifuss","lat":"Artemisia vulgaris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["X301","P099","W031","W047","W566"],"sorte":""}
+{"name":"Schönes Frauenhaarmoos","lat":"Polytrichum formosum","gruppe":"moos","stufe":1,"status":"da","ids":["MO077"],"sorte":""}
+{"name":"Huflattich","lat":"Tussilago farfara","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P016","H033","K222","W472"],"sorte":""}
+{"name":"Spitz-Morchel","lat":"Morchella elata","gruppe":"pilz","stufe":1,"status":"da","ids":["F004"],"sorte":""}
+{"name":"Zarte Schwielenflechte","lat":"Physcia tenella","gruppe":"flechte","stufe":1,"status":"gattung_da","ids":["FL041","FL046"],"sorte":""}
+{"name":"Gewöhnliche Pestwurz","lat":"Petasites hybridus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P017","H020","W086","W327","K223"],"sorte":""}
+{"name":"Gewöhnliches Ruchgras","lat":"Anthoxanthum odoratum","gruppe":"gras","stufe":1,"status":"da","ids":["W348"],"sorte":""}
+{"name":"Gewöhnliches Greiskraut","lat":"Senecio vulgaris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["HP110","W318","W817"],"sorte":""}
+{"name":"Flockenstieliger Hexen-Röhrling","lat":"Neoboletus erythropus","gruppe":"pilz","stufe":1,"status":"gattung_da","ids":["F290","PI324"],"synonym_treffer":{"wie":"synonym","lat":"Neoboletus luridiformis","ids":["F290","PI324"]},"sorte":""}
+{"name":"Echtes Johanniskraut","lat":"Hypericum perforatum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P019","H022","P183","HP145","W225","K207","K268"],"sorte":""}
+{"name":"Echtes Mädesüss","lat":"Filipendula ulmaria","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P035","P210","HP088","K041"],"sorte":""}
+{"name":"Netzstieliger Hexen-Röhrling","lat":"Suillellus luridus","gruppe":"pilz","stufe":1,"status":"da","ids":["F291","PI099","PI325","PI350"],"sorte":""}
+{"name":"Efeu","lat":"Hedera helix","gruppe":"strauch","stufe":1,"status":"da","ids":["BA125","W374"],"sorte":""}
+{"name":"Kanadisches Berufkraut","lat":"Erigeron canadensis","gruppe":"neophyt","stufe":1,"status":"da","ids":["W156"],"sorte":""}
+{"name":"Wald-Erdbeere","lat":"Fragaria vesca","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["X320","P140","P191","BA226"],"sorte":""}
+{"name":"Riesen-Schachtelhalm","lat":"Equisetum telmateia","gruppe":"farn","stufe":1,"status":"da","ids":["W230","K370"],"sorte":""}
+{"name":"Gallen-Röhrling","lat":"Tylopilus felleus","gruppe":"pilz","stufe":1,"status":"da","ids":["F030","PI479"],"sorte":""}
+{"name":"Echte Nelkenwurz","lat":"Geum urbanum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P012"],"sorte":""}
+{"name":"Rot-Schwingel","lat":"Festuca rubra","gruppe":"gras","stufe":1,"status":"da","ids":["W160"],"sorte":""}
+{"name":"Gemeine Esche","lat":"Fraxinus excelsior","gruppe":"baum","stufe":1,"status":"da","ids":["T025","T056","BA064","BA329"],"sorte":""}
+{"name":"Gewöhnlicher Frauenmantel","lat":"Alchemilla vulgaris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P057","H029","P193","W263"],"sorte":""}
+{"name":"Goldenes Frauenhaarmoos","lat":"Polytrichum commune","gruppe":"moos","stufe":1,"status":"da","ids":["M003","M022","MO076"],"sorte":""}
+{"name":"Birkenpilz","lat":"Leccinum scabrum","gruppe":"pilz","stufe":1,"status":"da","ids":["F044","F078","F138","F305","PI075","PI416"],"sorte":""}
+{"name":"Gewöhnlicher Hornklee","lat":"Lotus corniculatus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P103","P174","W099","K326"],"sorte":""}
+{"name":"Landkartenflechte","lat":"Rhizocarpon geographicum","gruppe":"flechte","stufe":1,"status":"da","ids":["L004","FL024","FL075"],"sorte":""}
+{"name":"Vogel-Wicke","lat":"Vicia cracca","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W100","W400"],"sorte":""}
+{"name":"Butterpilz","lat":"Suillus luteus","gruppe":"pilz","stufe":1,"status":"da","ids":["F066","F307","PI044"],"sorte":""}
+{"name":"Gewöhnliche Waldrebe","lat":"Clematis vitalba","gruppe":"strauch","stufe":1,"status":"da","ids":["P230","W083","W375"],"sorte":""}
+{"name":"Zaun-Wicke","lat":"Vicia sepium","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W101"],"sorte":""}
+{"name":"Wiesen-Platterbse","lat":"Lathyrus pratensis","gruppe":"wildpflanze","stufe":1,"status":"gattung_da","ids":["FD0985","FD0986","FD0987","FD0988","FD0989"],"sorte":""}
+{"name":"Wiesen-Schwingel","lat":"Festuca pratensis","gruppe":"gras","stufe":1,"status":"da","ids":["W159"],"sorte":""}
+{"name":"Gold-Röhrling","lat":"Suillus grevillei","gruppe":"pilz","stufe":1,"status":"da","ids":["T039","F067","F117","PI327","PI431"],"sorte":""}
+{"name":"Hopfenklee","lat":"Medicago lupulina","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["HP115","W108"],"sorte":""}
+{"name":"Zaunwinde","lat":"Calystegia sepium","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W205","W729"],"sorte":""}
+{"name":"Sommerflieder","lat":"Buddleja davidii","gruppe":"neophyt","stufe":1,"status":"da","ids":["H097","W148","W_BD01"],"sorte":""}
+{"name":"Edel-Reizker","lat":"Lactarius deliciosus","gruppe":"pilz","stufe":1,"status":"da","ids":["F006","X307","F080","F096","PI004","PI215"],"sorte":""}
+{"name":"Acker-Winde","lat":"Convolvulus arvensis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W204"],"sorte":""}
+{"name":"Besen-Gabelzahnmoos","lat":"Dicranum scoparium","gruppe":"moos","stufe":1,"status":"da","ids":["M008","MO088"],"sorte":""}
+{"name":"Gewöhnlicher Beinwell","lat":"Symphytum officinale","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P062","H039","P119","K140"],"sorte":""}
+{"name":"Stiel-Eiche","lat":"Quercus robur","gruppe":"baum","stufe":1,"status":"da","ids":["T008","T052","BA031","BA250"],"sorte":""}
+{"name":"Pfaffenhütchen","lat":"Euonymus europaeus","gruppe":"strauch","stufe":1,"status":"da","ids":["T029","T097","T111","BA093","BA340","BA373"],"sorte":""}
+{"name":"Fichten-Reizker","lat":"Lactarius deterrimus","gruppe":"pilz","stufe":1,"status":"da","ids":["F048","F120"],"sorte":""}
+{"name":"Isländisches Moos","lat":"Cetraria islandica","gruppe":"flechte","stufe":1,"status":"da","ids":["L001","FL051","FL121"],"sorte":""}
+{"name":"Wald-Vergissmeinnicht","lat":"Myosotis sylvatica","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W771"],"sorte":""}
+{"name":"Goldhafer","lat":"Trisetum flavescens","gruppe":"gras","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Klatschmohn","lat":"Papaver rhoeas","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P108"],"sorte":""}
+{"name":"Frauen-Täubling","lat":"Russula cyanoxantha","gruppe":"pilz","stufe":1,"status":"da","ids":["F154","PI031","PI428"],"sorte":""}
+{"name":"Schöllkraut","lat":"Chelidonium majus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["H014"],"sorte":""}
+{"name":"Hirschzunge","lat":"Asplenium scolopendrium","gruppe":"farn","stufe":1,"status":"da","ids":["W234","K169"],"sorte":""}
+{"name":"Knoblauchsrauke","lat":"Alliaria petiolata","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P046","K385"],"sorte":""}
+{"name":"Ocker-Täubling","lat":"Russula ochroleuca","gruppe":"pilz","stufe":1,"status":"da","ids":["F285","PI032"],"sorte":""}
+{"name":"Weisser Gänsefuss","lat":"Chenopodium album","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P092","K022","W549"],"sorte":""}
+{"name":"Wolliger Schneeball","lat":"Viburnum lantana","gruppe":"strauch","stufe":1,"status":"da","ids":["T094"],"sorte":""}
+{"name":"Vogel-Knöterich","lat":"Polygonum aviculare","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W151","W429"],"sorte":""}
+{"name":"Kirschroter Spei-Täubling","lat":"Russula emetica","gruppe":"pilz","stufe":1,"status":"da","ids":["F060","PI034","PI370"],"sorte":""}
+{"name":"Robinie","lat":"Robinia pseudoacacia","gruppe":"neophyt","stufe":1,"status":"da","ids":["T129","BA078"],"sorte":""}
+{"name":"Zittergras","lat":"Briza media","gruppe":"gras","stufe":1,"status":"da","ids":["W072","W352"],"sorte":""}
+{"name":"Rote Lichtnelke","lat":"Silene dioica","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W302","W611"],"sorte":""}
+{"name":"Silber-Birnmoos","lat":"Bryum argenteum","gruppe":"moos","stufe":1,"status":"da","ids":["MO055"],"sorte":""}
+{"name":"Violetter Rötelritterling","lat":"Lepista nuda","gruppe":"pilz","stufe":1,"status":"da","ids":["F023","F070","F123"],"sorte":""}
+{"name":"Taubenkropf-Leimkraut","lat":"Silene vulgaris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W070","W304","W610","K390"],"sorte":""}
+{"name":"Rentierflechte","lat":"Cladonia rangiferina","gruppe":"flechte","stufe":1,"status":"da","ids":["L002","FL076"],"sorte":""}
+{"name":"Trauben-Eiche","lat":"Quercus petraea","gruppe":"baum","stufe":1,"status":"da","ids":["T041","T053","BA326"],"sorte":""}
+{"name":"Buschwindröschen","lat":"Anemone nemorosa","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W014","W362"],"sorte":""}
+{"name":"Nebelkappe","lat":"Clitocybe nebularis","gruppe":"pilz","stufe":1,"status":"da","ids":["F047","PI202"],"sorte":""}
+{"name":"Scharbockskraut","lat":"Ficaria verna","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P082"],"sorte":""}
+{"name":"Sumpfdotterblume","lat":"Caltha palustris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P120","P224"],"sorte":""}
+{"name":"Gemeiner Schneeball","lat":"Viburnum opulus","gruppe":"strauch","stufe":1,"status":"da","ids":["T036","T095","T110","K186"],"sorte":""}
+{"name":"Aufrechte Trespe","lat":"Bromus erectus","gruppe":"gras","stufe":1,"status":"da","ids":["W073"],"sorte":""}
+{"name":"Mairitterling","lat":"Calocybe gambosa","gruppe":"pilz","stufe":1,"status":"da","ids":["F068","F122","F183","F308","PI474"],"sorte":""}
+{"name":"Wald-Sauerklee","lat":"Oxalis acetosella","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["HP083","HP143","W171"],"sorte":""}
+{"name":"Wald-Veilchen","lat":"Viola reichenbachiana","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P041","P065"],"sorte":""}
+{"name":"Austern-Seitling","lat":"Pleurotus ostreatus","gruppe":"pilz","stufe":1,"status":"da","ids":["F008","F049","F101","PI027","PI129"],"sorte":""}
+{"name":"März-Veilchen","lat":"Viola odorata","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P042","P190"],"sorte":""}
+{"name":"Kirschlorbeer","lat":"Prunus laurocerasus","gruppe":"neophyt","stufe":1,"status":"da","ids":["BA101","BA399"],"sorte":""}
+{"name":"Mauer-Drehzahnmoos","lat":"Tortula muralis","gruppe":"moos","stufe":1,"status":"da","ids":["M009","MO057","MO111"],"sorte":""}
+{"name":"Wald-Schlüsselblume","lat":"Primula elatior","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W470"],"sorte":""}
+{"name":"Samtfussrübling","lat":"Flammulina velutipes","gruppe":"pilz","stufe":1,"status":"da","ids":["F016","X308","F050","F109","F271","PI051","PI356","PI403","PI489","PI_K003"],"sorte":""}
+{"name":"Frühlings-Schlüsselblume","lat":"Primula veris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P032","H018","P134"],"sorte":""}
+{"name":"Braunstieliger Streifenfarn","lat":"Asplenium trichomanes","gruppe":"farn","stufe":1,"status":"da","ids":["K173"],"sorte":""}
+{"name":"Echte Becherflechte","lat":"Cladonia pyxidata","gruppe":"flechte","stufe":1,"status":"da","ids":["L011","FL079"],"sorte":""}
+{"name":"Kriechende Quecke","lat":"Elymus repens","gruppe":"gras","stufe":1,"status":"da","ids":["W349"],"sorte":""}
+{"name":"Rote Heckenkirsche","lat":"Lonicera xylosteum","gruppe":"strauch","stufe":1,"status":"da","ids":["T091","BA269"],"sorte":""}
+{"name":"Schmalblättriges Weidenröschen","lat":"Epilobium angustifolium","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P112","W747"],"sorte":""}
+{"name":"Hänge-Birke","lat":"Betula pendula","gruppe":"baum","stufe":1,"status":"da","ids":["T014","X313","T064","BA143","BA419"],"sorte":""}
+{"name":"Judasohr","lat":"Auricularia auricula-judae","gruppe":"pilz","stufe":1,"status":"da","ids":["F111","PI006"],"sorte":""}
+{"name":"Blut-Weiderich","lat":"Lythrum salicaria","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P077"],"sorte":""}
+{"name":"Echter Baldrian","lat":"Valeriana officinalis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P063","P194","P249","W675"],"sorte":""}
+{"name":"Stinkmorchel","lat":"Phallus impudicus","gruppe":"pilz","stufe":1,"status":"da","ids":["F313"],"sorte":""}
+{"name":"Rundblättrige Glockenblume","lat":"Campanula rotundifolia","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P207"],"sorte":""}
+{"name":"Wiesen-Glockenblume","lat":"Campanula patula","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["FD1165"],"sorte":""}
+{"name":"Schwefelporling","lat":"Laetiporus sulphureus","gruppe":"pilz","stufe":1,"status":"da","ids":["F021","F103","F134","PI388"],"sorte":""}
+{"name":"Schilf","lat":"Phragmites australis","gruppe":"gras","stufe":1,"status":"da","ids":["A036","W190","A073"],"sorte":""}
+{"name":"Gewöhnlicher Dost","lat":"Origanum vulgare","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P070","H009","H051","P182","HP124","W131","K088","W267","K145","W446","HP339"],"sorte":""}
+{"name":"Heidelbeere","lat":"Vaccinium myrtillus","gruppe":"strauch","stufe":1,"status":"da","ids":["X316","P149","K309","BA395"],"sorte":""}
+{"name":"Polster-Kissenmoos","lat":"Grimmia pulvinata","gruppe":"moos","stufe":1,"status":"da","ids":["M035","MO058"],"sorte":""}
+{"name":"Arznei-Thymian","lat":"Thymus pulegioides","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["K138","K314","W715"],"sorte":""}
+{"name":"Birkenporling","lat":"Fomitopsis betulina","gruppe":"pilz","stufe":1,"status":"da","ids":["F042"],"sorte":""}
+{"name":"Riesen-Bärenklau","lat":"Heracleum mantegazzianum","gruppe":"neophyt","stufe":1,"status":"da","ids":["W417"],"sorte":""}
+{"name":"Trompetenflechte","lat":"Cladonia fimbriata","gruppe":"flechte","stufe":1,"status":"da","ids":["L018","FL038"],"sorte":""}
+{"name":"Wald-Ziest","lat":"Stachys sylvatica","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["K107","W208"],"sorte":""}
+{"name":"Violetter Lacktrichterling","lat":"Laccaria amethystina","gruppe":"pilz","stufe":1,"status":"da","ids":["F046","F113","PI092","PI316","PI500"],"sorte":""}
+{"name":"Zypressen-Wolfsmilch","lat":"Euphorbia cyparissias","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["T050","P126","W298","W668"],"sorte":""}
+{"name":"Spitz-Ahorn","lat":"Acer platanoides","gruppe":"baum","stufe":1,"status":"da","ids":["T010","BA331"],"sorte":""}
+{"name":"Wald-Bingelkraut","lat":"Mercurialis perennis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W435"],"sorte":""}
+{"name":"Nelken-Schwindling","lat":"Marasmius oreades","gruppe":"pilz","stufe":1,"status":"da","ids":["F082","F168","F309","PI515"],"sorte":""}
+{"name":"Rasen-Schmiele","lat":"Deschampsia cespitosa","gruppe":"gras","stufe":1,"status":"da","ids":["W347"],"sorte":""}
+{"name":"Bärlauch","lat":"Allium ursinum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P001","H013","H031","HP139"],"sorte":""}
+{"name":"Preiselbeere","lat":"Vaccinium vitis-idaea","gruppe":"strauch","stufe":1,"status":"da","ids":["P150","K310"],"sorte":""}
+{"name":"Maiglöckchen","lat":"Convallaria majalis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P030"],"sorte":""}
+{"name":"Kahler Krempling","lat":"Paxillus involutus","gruppe":"pilz","stufe":1,"status":"da","ids":["F032","PI309"],"sorte":""}
+{"name":"Mauerraute","lat":"Asplenium ruta-muraria","gruppe":"farn","stufe":1,"status":"da","ids":["K174"],"sorte":""}
+{"name":"Einbeere","lat":"Paris quadrifolia","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W284"],"sorte":""}
+{"name":"Purpurstieliges Hornzahnmoos","lat":"Ceratodon purpureus","gruppe":"moos","stufe":1,"status":"da","ids":["M041","MO090"],"sorte":""}
+{"name":"Vielblütige Weisswurz","lat":"Polygonatum multiflorum","gruppe":"wildpflanze","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Krause Glucke","lat":"Sparassis crispa","gruppe":"pilz","stufe":1,"status":"da","ids":["F010"],"sorte":""}
+{"name":"Herbstzeitlose","lat":"Colchicum autumnale","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P031","P221"],"sorte":""}
+{"name":"Gewöhnlicher Baumbart","lat":"Usnea filipendula","gruppe":"flechte","stufe":1,"status":"da","ids":["FL066"],"sorte":""}
+{"name":"Götterbaum","lat":"Ailanthus altissima","gruppe":"neophyt","stufe":1,"status":"da","ids":["BA080"],"sorte":""}
+{"name":"Gefleckter Aronstab","lat":"Arum maculatum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P165","W618"],"sorte":""}
+{"name":"Wald-Zwenke","lat":"Brachypodium sylvaticum","gruppe":"gras","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Riesenbovist","lat":"Calvatia gigantea","gruppe":"pilz","stufe":1,"status":"da","ids":["F011","F069","F114","PI503"],"sorte":""}
+{"name":"Hopfen","lat":"Humulus lupulus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P201","BA124","W378"],"sorte":""}
+{"name":"Rostblättrige Alpenrose","lat":"Rhododendron ferrugineum","gruppe":"strauch","stufe":1,"status":"da","ids":["P072","W002","BA116"],"sorte":""}
+{"name":"Mistel","lat":"Viscum album","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W181","W286"],"sorte":""}
+{"name":"Dickschaliger Kartoffelbovist","lat":"Scleroderma citrinum","gruppe":"pilz","stufe":1,"status":"da","ids":["F132","PI055","PI505"],"sorte":""}
+{"name":"Feld-Ahorn","lat":"Acer campestre","gruppe":"baum","stufe":1,"status":"da","ids":["T042","BA333","BA378"],"sorte":""}
+{"name":"Wasserdost","lat":"Eupatorium cannabinum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P098","W789"],"sorte":""}
+{"name":"Rainfarn","lat":"Tanacetum vulgare","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W320","W585","K372"],"sorte":""}
+{"name":"Gelber Knollenblätterpilz","lat":"Amanita citrina","gruppe":"pilz","stufe":1,"status":"da","ids":["PI281"],"sorte":""}
+{"name":"Echte Kamille","lat":"Matricaria chamomilla","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P013","H021","H042","P115","W807"],"sorte":""}
+{"name":"Wald-Segge","lat":"Carex sylvatica","gruppe":"gras","stufe":1,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Gemeines Kurzbüchsenmoos","lat":"Brachythecium rutabulum","gruppe":"moos","stufe":1,"status":"da","ids":["M012","MO125"],"sorte":""}
+{"name":"Wilde Malve","lat":"Malva sylvestris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P180","K332"],"sorte":""}
+{"name":"Kegelhütiger Knollenblätterpilz","lat":"Amanita virosa","gruppe":"pilz","stufe":1,"status":"da","ids":["F025","F056","PI136","PI335","PI471"],"sorte":""}
+{"name":"Bewimperte Alpenrose","lat":"Rhododendron hirsutum","gruppe":"strauch","stufe":1,"status":"da","ids":["P071"],"sorte":""}
+{"name":"Hundsflechte","lat":"Peltigera canina","gruppe":"flechte","stufe":1,"status":"da","ids":["L008","FL050","FL063","FL096"],"sorte":""}
+{"name":"Gewöhnlicher Natternkopf","lat":"Echium vulgare","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P118","W089","K066"],"sorte":""}
+{"name":"Essigbaum","lat":"Rhus typhina","gruppe":"neophyt","stufe":1,"status":"da","ids":["BA379"],"sorte":""}
+{"name":"Satans-Röhrling","lat":"Rubroboletus satanas","gruppe":"pilz","stufe":1,"status":"da","ids":["F031","F118"],"sorte":""}
+{"name":"Zottiger Klappertopf","lat":"Rhinanthus alectorolophus","gruppe":"wildpflanze","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Leberblümchen","lat":"Hepatica nobilis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P027","P228"],"sorte":""}
+{"name":"Gewöhnlicher Tüpfelfarn","lat":"Polypodium vulgare","gruppe":"farn","stufe":1,"status":"da","ids":["HP114","W236","K175","K256"],"sorte":""}
+{"name":"Riesen-Rötling","lat":"Entoloma sinuatum","gruppe":"pilz","stufe":1,"status":"da","ids":["PI385"],"sorte":""}
+{"name":"Trollblume","lat":"Trollius europaeus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P024","W701"],"sorte":""}
+{"name":"Hänge-Segge","lat":"Carex pendula","gruppe":"gras","stufe":1,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Hagebuche","lat":"Carpinus betulus","gruppe":"baum","stufe":1,"status":"da","ids":["T038","BA295"],"sorte":""}
+{"name":"Kuckucks-Lichtnelke","lat":"Silene flos-cuculi","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W071"],"sorte":""}
+{"name":"Ziegelroter Risspilz","lat":"Inocybe erubescens","gruppe":"pilz","stufe":1,"status":"da","ids":["PI343","PI523"],"sorte":""}
+{"name":"Schlangen-Knöterich","lat":"Bistorta officinalis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P162","W074"],"sorte":""}
+{"name":"Stechpalme","lat":"Ilex aquifolium","gruppe":"strauch","stufe":1,"status":"da","ids":["T022","T116","W285"],"sorte":""}
+{"name":"Spiessmoos","lat":"Calliergonella cuspidata","gruppe":"moos","stufe":1,"status":"da","ids":["M016","M032"],"sorte":""}
+{"name":"Kleinblütige Königskerze","lat":"Verbascum thapsus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P052","W392"],"sorte":""}
+{"name":"Orangefuchsiger Raukopf","lat":"Cortinarius orellanus","gruppe":"pilz","stufe":1,"status":"da","ids":["F034","PI186","PI435"],"sorte":""}
+{"name":"Wilde Karde","lat":"Dipsacus fullonum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W313","K219","W829"],"sorte":""}
+{"name":"Wolfsflechte","lat":"Letharia vulpina","gruppe":"flechte","stufe":1,"status":"da","ids":["FL087"],"sorte":""}
+{"name":"Tollkirsche","lat":"Atropa belladonna","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P219"],"sorte":""}
+{"name":"Blaugrüne Segge","lat":"Carex flacca","gruppe":"gras","stufe":1,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Spitzgebuckelter Raukopf","lat":"Cortinarius rubellus","gruppe":"pilz","stufe":1,"status":"da","ids":["PI436"],"sorte":""}
+{"name":"Bittersüsser Nachtschatten","lat":"Solanum dulcamara","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W061","K067"],"sorte":""}
+{"name":"Armenische Brombeere","lat":"Rubus armeniacus","gruppe":"neophyt","stufe":1,"status":"gattung_da","ids":["T027","T028","P138","P139","T093"],"sorte":""}
+{"name":"Schwarzer Nachtschatten","lat":"Solanum nigrum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W060"],"sorte":""}
+{"name":"Frühjahrs-Lorchel","lat":"Gyromitra esculenta","gruppe":"pilz","stufe":1,"status":"da","ids":["F035","X305","F074","F106","PI472"],"sorte":""}
+{"name":"Wacholder","lat":"Juniperus communis","gruppe":"strauch","stufe":1,"status":"da","ids":["T018","T081","K302","K343"],"sorte":""}
+{"name":"Gewöhnliches Leinkraut","lat":"Linaria vulgaris","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W260","W706"],"sorte":""}
+{"name":"Grosses Springkraut","lat":"Impatiens noli-tangere","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P097","W048","W212","W661","K389"],"sorte":""}
+{"name":"Falscher Pfifferling","lat":"Hygrophoropsis aurantiaca","gruppe":"pilz","stufe":1,"status":"da","ids":["F036"],"sorte":""}
+{"name":"Winter-Linde","lat":"Tilia cordata","gruppe":"baum","stufe":1,"status":"da","ids":["T024","T059"],"sorte":""}
+{"name":"Kleines Immergrün","lat":"Vinca minor","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P229"],"sorte":""}
+{"name":"Wellenblättriges Katharinenmoos","lat":"Atrichum undulatum","gruppe":"moos","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Flatter-Binse","lat":"Juncus effusus","gruppe":"gras","stufe":1,"status":"da","ids":["A038","W331","W499"],"sorte":""}
+{"name":"Breitblättriger Rohrkolben","lat":"Typha latifolia","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P233","A039","W120"],"sorte":""}
+{"name":"Tiger-Ritterling","lat":"Tricholoma pardinum","gruppe":"pilz","stufe":1,"status":"da","ids":["F124","PI311"],"sorte":""}
+{"name":"Gelbe Schwertlilie","lat":"Iris pseudacorus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["K086","W272","W664"],"sorte":""}
+{"name":"Breitblättriger Dornfarn","lat":"Dryopteris dilatata","gruppe":"farn","stufe":1,"status":"da","ids":["K255"],"sorte":""}
+{"name":"Caperatflechte","lat":"Flavoparmelia caperata","gruppe":"flechte","stufe":1,"status":"da","ids":["FL104"],"sorte":""}
+{"name":"Edelweiss","lat":"Leontopodium alpinum","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P022","W652"],"sorte":""}
+{"name":"Safran-Schirmling","lat":"Chlorophyllum rhacodes","gruppe":"pilz","stufe":1,"status":"da","ids":["PI017"],"sorte":""}
+{"name":"Besenheide","lat":"Calluna vulgaris","gruppe":"strauch","stufe":1,"status":"da","ids":["P153","P234","K134"],"sorte":""}
+{"name":"Arnika","lat":"Arnica montana","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P021","H019","W326"],"sorte":""}
+{"name":"Aufrechte Ambrosie","lat":"Ambrosia artemisiifolia","gruppe":"neophyt","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Sommer-Steinpilz","lat":"Boletus reticulatus","gruppe":"pilz","stufe":1,"status":"da","ids":["PI105","PI476"],"sorte":""}
+{"name":"Gelber Enzian","lat":"Gentiana lutea","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P040","P215","HP109","W007"],"sorte":""}
+{"name":"Feld-Hainsimse","lat":"Luzula campestris","gruppe":"gras","stufe":1,"status":"da","ids":["W330","W502"],"sorte":""}
+{"name":"Stängelloser Enzian","lat":"Gentiana acaulis","gruppe":"wildpflanze","stufe":1,"status":"gattung_da","ids":["P039","P040","P215","HP109","W003"],"sorte":""}
+{"name":"Dunkler Hallimasch","lat":"Armillaria ostoyae","gruppe":"pilz","stufe":1,"status":"da","ids":["PI074"],"sorte":""}
+{"name":"Frühlings-Enzian","lat":"Gentiana verna","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P039","K161"],"sorte":""}
+{"name":"Gewelltes Sternmoos","lat":"Plagiomnium undulatum","gruppe":"moos","stufe":1,"status":"da","ids":["M011","M036","MO107"],"sorte":""}
+{"name":"Türkenbund","lat":"Lilium martagon","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P155","W459"],"sorte":""}
+{"name":"Sommer-Linde","lat":"Tilia platyphyllos","gruppe":"baum","stufe":1,"status":"da","ids":["T023","H017","X314","T058"],"sorte":""}
+{"name":"Schneeheide","lat":"Erica carnea","gruppe":"strauch","stufe":1,"status":"da","ids":["K136"],"sorte":""}
+{"name":"Schaf-Champignon","lat":"Agaricus arvensis","gruppe":"pilz","stufe":1,"status":"da","ids":["F045","F153","F260","PI018"],"sorte":""}
+{"name":"Blauer Eisenhut","lat":"Aconitum napellus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P025","X310","P217","HP146","W038","K102"],"sorte":""}
+{"name":"Schriftflechte","lat":"Graphis scripta","gruppe":"flechte","stufe":1,"status":"da","ids":["FL048","FL115"],"sorte":""}
+{"name":"Silberdistel","lat":"Carlina acaulis","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W005","W827"],"sorte":""}
+{"name":"Wald-Hainsimse","lat":"Luzula sylvatica","gruppe":"gras","stufe":1,"status":"da","ids":["W329","W503"],"sorte":""}
+{"name":"Weisser Germer","lat":"Veratrum album","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P216"],"sorte":""}
+{"name":"Frühlings-Krokus","lat":"Crocus vernus","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["P213"],"sorte":""}
+{"name":"Schmalblättriges Greiskraut","lat":"Senecio inaequidens","gruppe":"neophyt","stufe":1,"status":"gattung_da","ids":["HP110","HP206","W317","W318","W319"],"sorte":""}
+{"name":"Alpen-Soldanelle","lat":"Soldanella alpina","gruppe":"wildpflanze","stufe":1,"status":"da","ids":["W453"],"sorte":""}
+{"name":"Roter Holunder","lat":"Sambucus racemosa","gruppe":"strauch","stufe":1,"status":"da","ids":["T020","P145","BA090","BA339"],"sorte":""}
+{"name":"Gelappter Schildfarn","lat":"Polystichum aculeatum","gruppe":"farn","stufe":1,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Aspidium aculeatum","ids":["FD1432"]},"sorte":""}
+{"name":"Brunnenlebermoos","lat":"Marchantia polymorpha","gruppe":"moos","stufe":1,"status":"da","ids":["M004","M029","MO072","MO095"],"sorte":""}
+{"name":"Schmalblättriges Wollgras","lat":"Eriophorum angustifolium","gruppe":"gras","stufe":1,"status":"da","ids":["W134","W244","K257"],"sorte":""}
+{"name":"Vogelbeere","lat":"Sorbus aucuparia","gruppe":"baum","stufe":1,"status":"da","ids":["T012","T068","T122","BA051","BA259"],"sorte":""}
+{"name":"Mauer-Kuchenflechte","lat":"Protoparmeliopsis muralis","gruppe":"flechte","stufe":1,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Lecanora muralis","ids":["L007"]},"sorte":""}
+{"name":"Berberitze","lat":"Berberis vulgaris","gruppe":"strauch","stufe":1,"status":"da","ids":["T021","T148","BA358"],"sorte":""}
+{"name":"Gewöhnliche Nachtkerze","lat":"Oenothera biennis","gruppe":"neophyt","stufe":1,"status":"da","ids":["P076","W583"],"sorte":""}
+{"name":"Borstgras","lat":"Nardus stricta","gruppe":"gras","stufe":1,"status":"da","ids":["W497"],"sorte":""}
+{"name":"Weissmoos","lat":"Leucobryum glaucum","gruppe":"moos","stufe":1,"status":"da","ids":["MO092"],"sorte":""}
+{"name":"Seidelbast","lat":"Daphne mezereum","gruppe":"strauch","stufe":1,"status":"da","ids":["P029","P168"],"sorte":""}
+{"name":"Vogel-Kirsche","lat":"Prunus avium","gruppe":"baum","stufe":1,"status":"da","ids":["T011","T073","T139","BA047","BA202"],"sorte":""}
+{"name":"Blaues Pfeifengras","lat":"Molinia caerulea","gruppe":"gras","stufe":1,"status":"gattung_da","ids":["FD1322"],"synonym_treffer":{"wie":"synonym","lat":"Molinia coerulea","ids":["FD1322"]},"sorte":""}
+{"name":"Rippenfarn","lat":"Blechnum spicant","gruppe":"farn","stufe":1,"status":"da","ids":["K172"],"sorte":""}
+{"name":"Kleinblütiges Knopfkraut","lat":"Galinsoga parviflora","gruppe":"neophyt","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Sumpf-Torfmoos","lat":"Sphagnum palustre","gruppe":"moos","stufe":1,"status":"da","ids":["M017","MO098"],"sorte":""}
+{"name":"Grün-Erle","lat":"Alnus viridis","gruppe":"strauch","stufe":1,"status":"da","ids":["BA418"],"sorte":""}
+{"name":"Mäuse-Gerste","lat":"Hordeum murinum","gruppe":"gras","stufe":1,"status":"da","ids":["W403"],"sorte":""}
+{"name":"Schwarz-Erle","lat":"Alnus glutinosa","gruppe":"baum","stufe":1,"status":"da","ids":["T015","T066","T126"],"sorte":""}
+{"name":"Kornelkirsche","lat":"Cornus mas","gruppe":"strauch","stufe":1,"status":"da","ids":["T077","BA066","BA087"],"sorte":""}
+{"name":"Hühnerhirse","lat":"Echinochloa crus-galli","gruppe":"gras","stufe":1,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Panicum crus galli","ids":["FD1295"]},"sorte":""}
+{"name":"Behaartes Knopfkraut","lat":"Galinsoga quadriradiata","gruppe":"neophyt","stufe":1,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Buchsbaum","lat":"Buxus sempervirens","gruppe":"strauch","stufe":1,"status":"da","ids":["H096"],"sorte":""}
+{"name":"Grau-Erle","lat":"Alnus incana","gruppe":"baum","stufe":1,"status":"da","ids":["T049","T067","BA142","BA417"],"sorte":""}
+{"name":"Mahonie","lat":"Mahonia aquifolium","gruppe":"neophyt","stufe":1,"status":"da","ids":["BA359"],"sorte":""}
+{"name":"Faulbaum","lat":"Frangula alnus","gruppe":"strauch","stufe":1,"status":"da","ids":["T037","K189"],"sorte":""}
+{"name":"Sal-Weide","lat":"Salix caprea","gruppe":"baum","stufe":1,"status":"da","ids":["T033","T062","T146","BA239"],"sorte":""}
+{"name":"Silber-Weide","lat":"Salix alba","gruppe":"baum","stufe":1,"status":"da","ids":["T048","BA238"],"sorte":""}
+{"name":"Zitter-Pappel","lat":"Populus tremula","gruppe":"baum","stufe":1,"status":"da","ids":["T032","T061","T102","BA002","BA233"],"sorte":""}
+{"name":"Eibe","lat":"Taxus baccata","gruppe":"baum","stufe":1,"status":"da","ids":["T017","T088","T118","BA040","BA166"],"sorte":""}
+{"name":"Arve","lat":"Pinus cembra","gruppe":"baum","stufe":1,"status":"da","ids":["T004","X312","BA118","BA138"],"sorte":""}
+{"name":"Berg-Föhre","lat":"Pinus mugo","gruppe":"baum","stufe":1,"status":"da","ids":["T005","T085","T135","BA038"],"sorte":""}
+{"name":"Edel-Kastanie","lat":"Castanea sativa","gruppe":"baum","stufe":1,"status":"da","ids":["T120","BA123","BA182"],"sorte":""}
+{"name":"Walnuss","lat":"Juglans regia","gruppe":"baum","stufe":1,"status":"da","ids":["X315","BA231"],"sorte":""}
+{"name":"Rosskastanie","lat":"Aesculus hippocastanum","gruppe":"baum","stufe":1,"status":"da","ids":["T119"],"sorte":""}
+{"name":"Berg-Ulme","lat":"Ulmus glabra","gruppe":"baum","stufe":1,"status":"da","ids":["T043","T057"],"sorte":""}
+{"name":"Mehlbeere","lat":"Sorbus aria","gruppe":"baum","stufe":1,"status":"da","ids":["T013","BA192"],"sorte":""}
+{"name":"Kiefern-Steinpilz","lat":"Boletus pinophilus","gruppe":"pilz","stufe":2,"status":"da","ids":["F303"],"sorte":""}
+{"name":"Schwarzhütiger Steinpilz","lat":"Boletus aereus","gruppe":"pilz","stufe":2,"status":"da","ids":["F304","PI107","PI302","PI512"],"sorte":""}
+{"name":"Knolliger Hahnenfuss","lat":"Ranunculus bulbosus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W055","W353","W358","W695"],"sorte":""}
+{"name":"Schönfuss-Röhrling","lat":"Caloboletus calopus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI156","PI303"],"sorte":""}
+{"name":"Mittlerer Wegerich","lat":"Plantago media","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W356","W657"],"sorte":""}
+{"name":"Gewöhnliches Hornkraut","lat":"Cerastium fontanum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K152"],"sorte":""}
+{"name":"Wurzelnder Bitterröhrling","lat":"Caloboletus radicans","gruppe":"pilz","stufe":2,"status":"da","ids":["PI155"],"sorte":""}
+{"name":"Efeublättriger Ehrenpreis","lat":"Veronica hederifolia","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["H028","K020","W078","W079","W080"],"synonym_treffer":{"wie":"falsche_gattung","lat":"Verbascum hederifolia L.","ids":["FD0453"]},"sorte":""}
+{"name":"Bachbungen-Ehrenpreis","lat":"Veronica beccabunga","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K020","W607"],"sorte":""}
+{"name":"Ziegenlippe","lat":"Xerocomus subtomentosus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI418","PI477"],"synonym_treffer":{"wie":"synonym","lat":"Xerocomellus subtomentosus","ids":["F289"]},"sorte":""}
+{"name":"Echter Ehrenpreis","lat":"Veronica officinalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["H028","W078"],"sorte":""}
+{"name":"Feld-Ehrenpreis","lat":"Veronica arvensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W080"],"sorte":""}
+{"name":"Herbst-Rotfussröhrling","lat":"Xerocomellus pruinatus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F150","F289","PI076","PI115","PI_K006"],"sorte":""}
+{"name":"Quendelblättriger Ehrenpreis","lat":"Veronica serpyllifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W776"],"sorte":""}
+{"name":"Blutroter Röhrling","lat":"Hortiboletus rubellus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI271"],"sorte":""}
+{"name":"Krauser Ampfer","lat":"Rumex crispus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W167","W743"],"sorte":""}
+{"name":"Kleiner Sauerampfer","lat":"Rumex acetosella","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P095","K153"],"sorte":""}
+{"name":"Pfeffer-Röhrling","lat":"Chalciporus piperatus","gruppe":"pilz","stufe":2,"status":"da","ids":["F163"],"sorte":""}
+{"name":"Alpen-Ampfer","lat":"Rumex alpinus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0022"],"sorte":""}
+{"name":"Stern-Schwielenflechte","lat":"Physcia stellaris","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["FL041","FL046"],"sorte":""}
+{"name":"Echtes Labkraut","lat":"Galium verum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P078","P188","W492"],"sorte":""}
+{"name":"Espen-Rotkappe","lat":"Leccinum aurantiacum","gruppe":"pilz","stufe":2,"status":"da","ids":["F043","F077","F139","F306"],"sorte":""}
+{"name":"Kreuzlabkraut","lat":"Cruciata laevipes","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K155"],"sorte":""}
+{"name":"Wald-Labkraut","lat":"Galium sylvaticum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P078","P079","P185","P188","P227"],"synonym_treffer":{"wie":"synonym","lat":"Galium silvaticum","ids":["FD1182"]},"sorte":""}
+{"name":"Birken-Rotkappe","lat":"Leccinum versipelle","gruppe":"pilz","stufe":2,"status":"da","ids":["F305"],"hand_hinweis":"falsch da (nur Namensgleichheit): F305 traegt den Namen Birken-Rotkappe mit lat Leccinum scabrum","sorte":""}
+{"name":"Sumpf-Labkraut","lat":"Galium palustre","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W495"],"sorte":""}
+{"name":"Pyrenäen-Storchschnabel","lat":"Geranium pyrenaicum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0188"],"sorte":""}
+{"name":"Hainbuchen-Raufuss","lat":"Leccinellum pseudoscabrum","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI422"],"synonym_treffer":{"wie":"synonym","lat":"Leccinum carpini","ids":["PI251"]},"sorte":""}
+{"name":"Blutroter Storchschnabel","lat":"Geranium sanguineum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P058","W130","W633"],"sorte":""}
+{"name":"Kleiner Storchschnabel","lat":"Geranium pusillum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W632"],"sorte":""}
+{"name":"Körnchen-Röhrling","lat":"Suillus granulatus","gruppe":"pilz","stufe":2,"status":"da","ids":["F288","PI021"],"sorte":""}
+{"name":"Weicher Storchschnabel","lat":"Geranium molle","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0194"],"sorte":""}
+{"name":"Blaugraue Schwielenflechte","lat":"Physcia caesia","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["FL041","FL046"],"sorte":""}
+{"name":"Schlitzblättriger Storchschnabel","lat":"Geranium dissectum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P058","P080","P128","P161","W130"],"sorte":""}
+{"name":"Kuh-Röhrling","lat":"Suillus bovinus","gruppe":"pilz","stufe":2,"status":"da","ids":["F178","PI049","PI480","PI481"],"sorte":""}
+{"name":"Tauben-Storchschnabel","lat":"Geranium columbinum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0195"],"sorte":""}
+{"name":"Gewöhnlicher Reiherschnabel","lat":"Erodium cicutarium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W635"],"sorte":""}
+{"name":"Sand-Röhrling","lat":"Suillus variegatus","gruppe":"pilz","stufe":2,"status":"da","ids":["F194","PI045"],"sorte":""}
+{"name":"Skabiosen-Flockenblume","lat":"Centaurea scabiosa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W822"],"sorte":""}
+{"name":"Berg-Flockenblume","lat":"Centaurea montana","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W316"],"sorte":""}
+{"name":"Grauer Lärchen-Röhrling","lat":"Suillus viscidus","gruppe":"pilz","stufe":2,"status":"da","ids":["F151"],"sorte":""}
+{"name":"Wacholder-Widertonmoos","lat":"Polytrichum juniperinum","gruppe":"moos","stufe":2,"status":"da","ids":["M031","MO063","MO078"],"sorte":""}
+{"name":"Kornblume","lat":"Centaurea cyanus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P109"],"sorte":""}
+{"name":"Hohlfuss-Röhrling","lat":"Suillus cavipes","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["T039","F066","F067","F117","F151"],"sorte":""}
+{"name":"Wald-Witwenblume","lat":"Knautia dipsacifolia","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W830"],"sorte":""}
+{"name":"Tauben-Skabiose","lat":"Scabiosa columbaria","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P157"],"sorte":""}
+{"name":"Gewöhnlicher Dornfarn","lat":"Dryopteris carthusiana","gruppe":"farn","stufe":2,"status":"gattung_da","ids":["W231","K166","K254","K255"],"synonym_treffer":{"wie":"synonym","lat":"Aspidium spinulosum","ids":["FD1428"]},"sorte":""}
+{"name":"Kreisförmige Schwielenflechte","lat":"Phaeophyscia orbicularis","gruppe":"flechte","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Physcia orbicularis","ids":["FL046"]},"sorte":""}
+{"name":"Strubbelkopf","lat":"Strobilomyces strobilaceus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI077"],"sorte":""}
+{"name":"Teufelsabbiss","lat":"Succisa pratensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P158"],"sorte":""}
+{"name":"Italienisches Raygras","lat":"Lolium multiflorum","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W158"],"sorte":""}
+{"name":"Gewöhnliches Ferkelkraut","lat":"Hypochaeris radicata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W090"],"sorte":""}
+{"name":"Amethyst-Pfifferling","lat":"Cantharellus amethysteus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F002","F075","F076","F092","PI002"],"sorte":""}
+{"name":"Rauer Löwenzahn","lat":"Leontodon hispidus","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Herbst-Löwenzahn","lat":"Scorzoneroides autumnalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W555"],"sorte":""}
+{"name":"Gelbe Kraterelle","lat":"Craterellus lutescens","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F005","F038","PI509","PI510"],"sorte":""}
+{"name":"Kleines Habichtskraut","lat":"Hieracium pilosella","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K024","W562"],"sorte":""}
+{"name":"Glashaar-Widertonmoos","lat":"Polytrichum piliferum","gruppe":"moos","stufe":2,"status":"da","ids":["M013"],"sorte":""}
+{"name":"Wald-Habichtskraut","lat":"Hieracium murorum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W561"],"sorte":""}
+{"name":"Schweinsohr","lat":"Gomphus clavatus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI036","PI143"],"sorte":""}
+{"name":"Hain-Rispengras","lat":"Poa nemoralis","gruppe":"gras","stufe":2,"status":"da","ids":["W405"],"sorte":""}
+{"name":"Orangerotes Habichtskraut","lat":"Hieracium aurantiacum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["HP117","K024","W560","W561","W562"],"sorte":""}
+{"name":"Gewöhnliche Bartflechte","lat":"Usnea barbata","gruppe":"flechte","stufe":2,"status":"da","ids":["L005","FL028"],"sorte":""}
+{"name":"Gewöhnliches Bitterkraut","lat":"Picris hieracioides","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1254"],"sorte":""}
+{"name":"Rotgelber Stoppelpilz","lat":"Hydnum rufescens","gruppe":"pilz","stufe":2,"status":"da","ids":["PI213","PI459"],"sorte":""}
+{"name":"Kleinköpfiger Pippau","lat":"Crepis capillaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W558"],"sorte":""}
+{"name":"Sumpf-Kratzdistel","lat":"Cirsium palustre","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W093","W307"],"sorte":""}
+{"name":"Habichtspilz","lat":"Sarcodon imbricatus","gruppe":"pilz","stufe":2,"status":"da","ids":["F296","PI198","PI456"],"sorte":""}
+{"name":"Stängellose Kratzdistel","lat":"Cirsium acaule","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W091","W092","W093","W096","W306"],"sorte":""}
+{"name":"Alpen-Rispengras","lat":"Poa alpina","gruppe":"gras","stufe":2,"status":"da","ids":["W504"],"sorte":""}
+{"name":"Nickende Distel","lat":"Carduus nutans","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W310"],"sorte":""}
+{"name":"Grauer Wulstling","lat":"Amanita excelsa","gruppe":"pilz","stufe":2,"status":"da","ids":["F089"],"sorte":""}
+{"name":"Zweigriffeliger Weissdorn","lat":"Crataegus laevigata","gruppe":"strauch","stufe":2,"status":"da","ids":["P011","H016","BA071","BA256"],"sorte":""}
+{"name":"Spreuschuppiger Wurmfarn","lat":"Dryopteris affinis","gruppe":"farn","stufe":2,"status":"gattung_da","ids":["W231","K166","K254","K255"],"sorte":""}
+{"name":"Schönes Kranzmoos","lat":"Rhytidiadelphus loreus","gruppe":"moos","stufe":2,"status":"gattung_da","ids":["M045","M046","MO061","MO101","MO102"],"sorte":""}
+{"name":"Golddistel","lat":"Carlina vulgaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1248"],"sorte":""}
+{"name":"Grosse Klette","lat":"Arctium lappa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P051","P116","HP067"],"sorte":""}
+{"name":"Grauer Scheidenstreifling","lat":"Amanita vaginata","gruppe":"pilz","stufe":2,"status":"da","ids":["PI132","PI296"],"sorte":""}
+{"name":"Sachalin-Staudenknöterich","lat":"Reynoutria sachalinensis","gruppe":"neophyt","stufe":2,"status":"da","ids":["W412"],"sorte":""}
+{"name":"Kleine Klette","lat":"Arctium minus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W179"],"sorte":""}
+{"name":"Brauner Moosbart","lat":"Bryoria fuscescens","gruppe":"flechte","stufe":2,"status":"da","ids":["FL107"],"sorte":""}
+{"name":"Rotbrauner Scheidenstreifling","lat":"Amanita fulva","gruppe":"pilz","stufe":2,"status":"da","ids":["PI297"],"sorte":""}
+{"name":"Strahlenlose Kamille","lat":"Matricaria discoidea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W808"],"sorte":""}
+{"name":"Alpen-Lieschgras","lat":"Phleum alpinum","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W161"],"sorte":""}
+{"name":"Geruchlose Kamille","lat":"Tripleurospermum inodorum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W324"],"sorte":""}
+{"name":"Porphyrbrauner Wulstling","lat":"Amanita porphyria","gruppe":"pilz","stufe":2,"status":"da","ids":["PI323"],"sorte":""}
+{"name":"Acker-Hundskamille","lat":"Anthemis arvensis","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W322","W323","K330","W810","W811"],"sorte":""}
+{"name":"Feld-Rose","lat":"Rosa arvensis","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["P009","P141","T123","T150","W041"],"sorte":""}
+{"name":"Weisse Pestwurz","lat":"Petasites albus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W474"],"sorte":""}
+{"name":"Narzissengelber Wulstling","lat":"Amanita gemmata","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F015","F024","F025","F026","F027"],"sorte":""}
+{"name":"Jakobs-Greiskraut","lat":"Jacobaea vulgaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K252"],"sorte":""}
+{"name":"Haarblättriges Birnmoos","lat":"Bryum capillare","gruppe":"moos","stufe":2,"status":"gattung_da","ids":["MO055","MO118"],"sorte":""}
+{"name":"Fuchs-Greiskraut","lat":"Senecio ovatus","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["HP110","HP206","W317","W318","W319"],"sorte":""}
+{"name":"Kaiserling","lat":"Amanita caesarea","gruppe":"pilz","stufe":2,"status":"da","ids":["F088"],"sorte":""}
+{"name":"Schaf-Schwingel","lat":"Festuca ovina","gruppe":"gras","stufe":2,"status":"da","ids":["FD1333"],"sorte":""}
+{"name":"Gewöhnliche Goldrute","lat":"Solidago virgaurea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P020","H040","HP091","K137"],"sorte":""}
+{"name":"Balfours Springkraut","lat":"Impatiens balfourii","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["P097","W048","HP228","W212","W413"],"sorte":""}
+{"name":"Echte Lungenflechte","lat":"Lobaria pulmonaria","gruppe":"flechte","stufe":2,"status":"da","ids":["L006","FL023","FL060","FL094"],"sorte":""}
+{"name":"Kohl-Gänsedistel","lat":"Sonchus oleraceus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W552"],"sorte":""}
+{"name":"Spitzschuppiger Stachel-Schirmling","lat":"Echinoderma asperum","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Hagrose","lat":"Rosa pendulina","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["P009","P141","T123","T150","W041"],"synonym_treffer":{"wie":"synonym","lat":"Rosa alpina","ids":["FD0941"]},"sorte":""}
+{"name":"Raue Gänsedistel","lat":"Sonchus asper","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W553"],"sorte":""}
+{"name":"Acker-Gänsedistel","lat":"Sonchus arvensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W094"],"sorte":""}
+{"name":"Stink-Schirmling","lat":"Lepiota cristata","gruppe":"pilz","stufe":2,"status":"da","ids":["F172","PI333"],"sorte":""}
+{"name":"Lanzen-Schildfarn","lat":"Polystichum lonchitis","gruppe":"farn","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Aspidium lonchitis","ids":["FD1431"]},"sorte":""}
+{"name":"Mauerlattich","lat":"Mycelis muralis","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Lactuca muralis","ids":["FD1267"]},"sorte":""}
+{"name":"Kompass-Lattich","lat":"Lactuca serriola","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["G009","FD1262","FD1263","FD1264","FD1265"],"synonym_treffer":{"wie":"synonym","lat":"Lactuca scariola","ids":["FD1265"]},"sorte":""}
+{"name":"Rohr-Schwingel","lat":"Festuca arundinacea","gruppe":"gras","stufe":2,"status":"da","ids":["W408"],"sorte":""}
+{"name":"Fleischbräunlicher Schirmling","lat":"Lepiota brunneoincarnata","gruppe":"pilz","stufe":2,"status":"da","ids":["F100"],"sorte":""}
+{"name":"Wetteranzeigendes Drehmoos","lat":"Funaria hygrometrica","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Rainkohl","lat":"Lapsana communis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W065"],"sorte":""}
+{"name":"Kratzbeere","lat":"Rubus caesius","gruppe":"strauch","stufe":2,"status":"da","ids":["T093","T137","BA406"],"sorte":""}
+{"name":"Hasenlattich","lat":"Prenanthes purpurea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1261"],"sorte":""}
+{"name":"Acker-Schirmling","lat":"Macrolepiota excoriata","gruppe":"pilz","stufe":2,"status":"da","ids":["PI437"],"sorte":""}
+{"name":"Kleiner Odermennig","lat":"Agrimonia eupatoria","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P137","HP111","W097"],"sorte":""}
+{"name":"Schneeflechte","lat":"Flavocetraria nivalis","gruppe":"flechte","stufe":2,"status":"da","ids":["L014"],"sorte":""}
+{"name":"Spanisches Gänseblümchen","lat":"Erigeron karvinskianus","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["W155","W156","FD1199"],"sorte":""}
+{"name":"Zitzen-Riesenschirmling","lat":"Macrolepiota mastoidea","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F013","X306","F052","F099","F149"],"sorte":""}
+{"name":"Gänse-Fingerkraut","lat":"Potentilla anserina","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P177"],"sorte":""}
+{"name":"Kriechendes Fingerkraut","lat":"Potentilla reptans","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W124"],"sorte":""}
+{"name":"Riesen-Schwingel","lat":"Festuca gigantea","gruppe":"gras","stufe":2,"status":"da","ids":["W165"],"sorte":""}
+{"name":"Garten-Safranschirmling","lat":"Chlorophyllum brunneum","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F164","PI017"],"sorte":""}
+{"name":"Blutwurz","lat":"Potentilla erecta","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W125","W850"],"sorte":""}
+{"name":"Frühlings-Fingerkraut","lat":"Potentilla verna","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0915"],"sorte":""}
+{"name":"Steinbeere","lat":"Rubus saxatilis","gruppe":"strauch","stufe":2,"status":"da","ids":["FD0849"],"sorte":""}
+{"name":"Rosablättriger Egerlingsschirmling","lat":"Leucoagaricus leucothites","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Lepiota naucina","ids":["PI394"]},"sorte":""}
+{"name":"Bach-Nelkenwurz","lat":"Geum rivale","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W222"],"sorte":""}
+{"name":"Schwanenhals-Sternmoos","lat":"Mnium hornum","gruppe":"moos","stufe":2,"status":"da","ids":["MO059"],"sorte":""}
+{"name":"Grosser Wiesenknopf","lat":"Sanguisorba officinalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P008","HP108","W381","W665","W779"],"sorte":""}
+{"name":"Wald-Champignon","lat":"Agaricus sylvaticus","gruppe":"pilz","stufe":2,"status":"da","ids":["F261"],"sorte":""}
+{"name":"Kleiner Wiesenknopf","lat":"Sanguisorba minor","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P007"],"sorte":""}
+{"name":"Wald-Schwingel","lat":"Festuca altissima","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W159","W160","W165","W408","FD1330"],"sorte":""}
+{"name":"Wald-Geissbart","lat":"Aruncus dioicus","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Grüner Streifenfarn","lat":"Asplenium viride","gruppe":"farn","stufe":2,"status":"gattung_da","ids":["W234","K169","K173","K174","HP466"],"sorte":""}
+{"name":"Wurmflechte","lat":"Thamnolia vermicularis","gruppe":"flechte","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Stadt-Champignon","lat":"Agaricus bitorquis","gruppe":"pilz","stufe":2,"status":"da","ids":["PI443"],"sorte":""}
+{"name":"Frühlings-Platterbse","lat":"Lathyrus vernus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0998"],"sorte":""}
+{"name":"Henrys Geissblatt","lat":"Lonicera henryi","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["P059","T091","T092","BA114","BA115"],"sorte":""}
+{"name":"Schwarze Heckenkirsche","lat":"Lonicera nigra","gruppe":"strauch","stufe":2,"status":"da","ids":["BA114"],"sorte":""}
+{"name":"Luzerne","lat":"Medicago sativa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W107"],"sorte":""}
+{"name":"Riesen-Champignon","lat":"Agaricus augustus","gruppe":"pilz","stufe":2,"status":"da","ids":["F200","PI206","PI332","PI_K002"],"sorte":""}
+{"name":"Weisser Steinklee","lat":"Melilotus albus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP116","W106"],"sorte":""}
+{"name":"Echter Steinklee","lat":"Melilotus officinalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP068","W105","W756"],"sorte":""}
+{"name":"Falten-Tintling","lat":"Coprinopsis atramentaria","gruppe":"pilz","stufe":2,"status":"da","ids":["PI046","PI167"],"sorte":""}
+{"name":"Wiesen-Kammgras","lat":"Cynosurus cristatus","gruppe":"gras","stufe":2,"status":"da","ids":["W191","W409"],"sorte":""}
+{"name":"Verwandtes Sternmoos","lat":"Plagiomnium affine","gruppe":"moos","stufe":2,"status":"da","ids":["M047"],"sorte":""}
+{"name":"Wundklee","lat":"Anthyllis vulneraria","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P173","W485"],"sorte":""}
+{"name":"Saat-Esparsette","lat":"Onobrychis viciifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W592","W760"],"sorte":""}
+{"name":"Glimmer-Tintling","lat":"Coprinellus micaceus","gruppe":"pilz","stufe":2,"status":"da","ids":["F268","PI166","PI517"],"sorte":""}
+{"name":"Hufeisenklee","lat":"Hippocrepis comosa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W537"],"sorte":""}
+{"name":"Alpen-Heckenkirsche","lat":"Lonicera alpigena","gruppe":"strauch","stufe":2,"status":"da","ids":["FD1187"],"sorte":""}
+{"name":"Wald-Rentierflechte","lat":"Cladonia arbuscula","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["L002","L011","L018","FL033","FL034"],"sorte":""}
+{"name":"Bunte Kronwicke","lat":"Securigera varia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W525"],"sorte":""}
+{"name":"Gesäter Tintling","lat":"Coprinellus disseminatus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI256"],"sorte":""}
+{"name":"Kriechende Hauhechel","lat":"Ononis repens","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W147"],"sorte":""}
+{"name":"Japanisches Geissblatt","lat":"Lonicera japonica","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["P059","T091","T092","BA114","BA115"],"sorte":""}
+{"name":"Weiche Trespe","lat":"Bromus hordeaceus","gruppe":"gras","stufe":2,"status":"da","ids":["W164"],"sorte":""}
+{"name":"Specht-Tintling","lat":"Coprinopsis picacea","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI046","PI167"],"sorte":""}
+{"name":"Dornige Hauhechel","lat":"Ononis spinosa","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W147"],"sorte":""}
+{"name":"Mittlerer Klee","lat":"Trifolium medium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP144"],"sorte":""}
+{"name":"Rauchblättriger Schwefelkopf","lat":"Hypholoma capnoides","gruppe":"pilz","stufe":2,"status":"da","ids":["F148","F264","PI231","PI275","PI469"],"sorte":""}
+{"name":"Berg-Klee","lat":"Trifolium montanum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W487","W593"],"sorte":""}
+{"name":"Punktiertes Wurzelsternmoos","lat":"Rhizomnium punctatum","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Eichenfarn","lat":"Gymnocarpium dryopteris","gruppe":"farn","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Aspidium dryopteris","ids":["FD1424"]},"sorte":""}
+{"name":"Wald-Geissblatt","lat":"Lonicera periclymenum","gruppe":"strauch","stufe":2,"status":"da","ids":["P059","T092","BA115","BA268"],"sorte":""}
+{"name":"Feld-Klee","lat":"Trifolium campestre","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P043","P044","P102","HP082","HP128"],"sorte":""}
+{"name":"Ziegelroter Schwefelkopf","lat":"Hypholoma lateritium","gruppe":"pilz","stufe":2,"status":"da","ids":["F266"],"sorte":""}
+{"name":"Kleiner Klee","lat":"Trifolium dubium","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P043","P044","P102","HP082","HP128"],"sorte":""}
+{"name":"Taube Trespe","lat":"Bromus sterilis","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W073","W164","FD1341","FD1342","FD1343"],"sorte":""}
+{"name":"Hasen-Klee","lat":"Trifolium arvense","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W103"],"sorte":""}
+{"name":"Stern-Rentierflechte","lat":"Cladonia stellaris","gruppe":"flechte","stufe":2,"status":"da","ids":["FL039"],"sorte":""}
+{"name":"Sparriger Schüppling","lat":"Pholiota squarrosa","gruppe":"pilz","stufe":2,"status":"da","ids":["F198","F312","PI227","PI262"],"sorte":""}
+{"name":"Süsser Tragant","lat":"Astragalus glycyphyllos","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["FD0959","FD0960","FD0961","FD0962","FD0963"],"sorte":""}
+{"name":"Acker-Vergissmeinnicht","lat":"Myosotis arvensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P244","K104","W482","W773"],"sorte":""}
+{"name":"Lungen-Seitling","lat":"Pleurotus pulmonarius","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F008","F049","F101","F144","F191"],"sorte":""}
+{"name":"Hanfpalme","lat":"Trachycarpus fortunei","gruppe":"neophyt","stufe":2,"status":"da","ids":["BA279","BA_TF01"],"sorte":""}
+{"name":"Sumpf-Vergissmeinnicht","lat":"Myosotis scorpioides","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P135"],"sorte":""}
+{"name":"Kreuzdorn","lat":"Rhamnus cathartica","gruppe":"strauch","stufe":2,"status":"da","ids":["T141","BA134"],"sorte":""}
+{"name":"Echtes Lungenkraut","lat":"Pulmonaria officinalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P061","HP089"],"sorte":""}
+{"name":"Lilastieliger Rötelritterling","lat":"Lepista personata","gruppe":"pilz","stufe":2,"status":"da","ids":["F195","PI473"],"sorte":""}
+{"name":"Rotes Straussgras","lat":"Agrostis capillaris","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Bäumchenmoos","lat":"Climacium dendroides","gruppe":"moos","stufe":2,"status":"da","ids":["MO110"],"sorte":""}
+{"name":"Dunkles Lungenkraut","lat":"Pulmonaria obscura","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP148"],"sorte":""}
+{"name":"Acker-Senf","lat":"Sinapis arvensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W196","K196","W570","K384"],"sorte":""}
+{"name":"Fuchsiger Rötelritterling","lat":"Paralepista flaccida","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Lepista flaccida","ids":["F278"]},"sorte":""}
+{"name":"Hederich","lat":"Raphanus raphanistrum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W170","W573","W574"],"sorte":""}
+{"name":"Scharlach-Becherflechte","lat":"Cladonia coccifera","gruppe":"flechte","stufe":2,"status":"da","ids":["FL033"],"sorte":""}
+{"name":"Echte Brunnenkresse","lat":"Nasturtium officinale","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P048","H027","HP062","A026"],"sorte":""}
+{"name":"Mönchskopf","lat":"Infundibulicybe geotropa","gruppe":"pilz","stufe":2,"status":"da","ids":["F126"],"hand_hinweis":"falsch da (nur Namensgleichheit): F126 traegt den Namen Moenchskopf mit lat Clitopilus prunulus","sorte":""}
+{"name":"Sanddorn","lat":"Hippophae rhamnoides","gruppe":"strauch","stufe":2,"status":"da","ids":["T100","K180","K307"],"sorte":""}
+{"name":"Bitteres Schaumkraut","lat":"Cardamine amara","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W193"],"sorte":""}
+{"name":"Kriechendes Straussgras","lat":"Agrostis stolonifera","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Behaartes Schaumkraut","lat":"Cardamine hirsuta","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P238","W734"],"sorte":""}
+{"name":"Ockerbrauner Trichterling","lat":"Infundibulicybe gibba","gruppe":"pilz","stufe":2,"status":"da","ids":["PI237"],"sorte":""}
+{"name":"Ruprechtsfarn","lat":"Gymnocarpium robertianum","gruppe":"farn","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Aspidium robertianum","ids":["FD1426"]},"sorte":""}
+{"name":"Wald-Schaumkraut","lat":"Cardamine flexuosa","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P045","P238","W193","W194","W733"],"synonym_treffer":{"wie":"synonym","lat":"Cardamine silvatica","ids":["FD0770"]},"sorte":""}
+{"name":"Blauglockenbaum","lat":"Paulownia tomentosa","gruppe":"neophyt","stufe":2,"status":"da","ids":["BA272"],"sorte":""}
+{"name":"Grüner Anis-Trichterling","lat":"Clitocybe odora","gruppe":"pilz","stufe":2,"status":"da","ids":["PI025"],"sorte":""}
+{"name":"Fieder-Zahnwurz","lat":"Cardamine heptaphylla","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P045","P238","W193","W194","W733"],"synonym_treffer":{"wie":"synonym","lat":"Dentaria pinnata","ids":["FD0772"]},"sorte":""}
+{"name":"Fuchsschwanzmoos","lat":"Thamnobryum alopecurum","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Finger-Zahnwurz","lat":"Cardamine pentaphyllos","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P045","P238","W193","W194","W733"],"synonym_treffer":{"wie":"synonym","lat":"Dentaria digitata","ids":["FD0774"]},"sorte":""}
+{"name":"Rinnigbereifter Trichterling","lat":"Clitocybe rivulosa","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F047","F186","PI025","PI141","PI202"],"synonym_treffer":{"wie":"synonym","lat":"Clitocybe dealbata","ids":["PI141"]},"sorte":""}
+{"name":"Zwiebel-Zahnwurz","lat":"Cardamine bulbifera","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W733"],"sorte":""}
+{"name":"Gewöhnliche Felsenbirne","lat":"Amelanchier ovalis","gruppe":"strauch","stufe":2,"status":"da","ids":["T035","K183"],"sorte":""}
+{"name":"Draht-Schmiele","lat":"Avenella flexuosa","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Aira flexuosa","ids":["FD1313"]},"sorte":""}
+{"name":"Acker-Hellerkraut","lat":"Thlaspi arvense","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W198"],"sorte":""}
+{"name":"Rotfrüchtige Säulenflechte","lat":"Cladonia macilenta","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["L002","L011","L018","FL033","FL034"],"sorte":""}
+{"name":"Keulenfuss-Trichterling","lat":"Ampulloclitocybe clavipes","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Weg-Rauke","lat":"Sisymbrium officinale","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W539","W735"],"sorte":""}
+{"name":"Gewöhnliches Barbarakraut","lat":"Barbarea vulgaris","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Erd-Ritterling","lat":"Tricholoma terreum","gruppe":"pilz","stufe":2,"status":"da","ids":["F125","PI048"],"sorte":""}
+{"name":"Acker-Schmalwand","lat":"Arabidopsis thaliana","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W571"],"sorte":""}
+{"name":"Frühlings-Hungerblümchen","lat":"Draba verna","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["FD0788","FD0789","FD0790"],"synonym_treffer":{"wie":"synonym","lat":"Erophila verna","ids":["W572"]},"sorte":""}
+{"name":"Vielblättrige Lupine","lat":"Lupinus polyphyllus","gruppe":"neophyt","stufe":2,"status":"da","ids":["W110"],"sorte":""}
+{"name":"Schwefel-Ritterling","lat":"Tricholoma sulphureum","gruppe":"pilz","stufe":2,"status":"da","ids":["PI315"],"sorte":""}
+{"name":"Krausblättriges Neckermoos","lat":"Neckera crispa","gruppe":"moos","stufe":2,"status":"da","ids":["MO104"],"sorte":""}
+{"name":"Rauschbeere","lat":"Vaccinium uliginosum","gruppe":"strauch","stufe":2,"status":"da","ids":["P151","K312"],"sorte":""}
+{"name":"Ausdauerndes Silberblatt","lat":"Lunaria rediviva","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0787"],"sorte":""}
+{"name":"Rohr-Glanzgras","lat":"Phalaris arundinacea","gruppe":"gras","stufe":2,"status":"da","ids":["W367","W425"],"sorte":""}
+{"name":"Guter Heinrich","lat":"Blitum bonus-henricus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP075"],"sorte":""}
+{"name":"Seifen-Ritterling","lat":"Tricholoma saponaceum","gruppe":"pilz","stufe":2,"status":"da","ids":["PI314"],"sorte":""}
+{"name":"Spreizende Melde","lat":"Atriplex patula","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P093","FD0721","FD0722","FD0723","FD0724"],"synonym_treffer":{"wie":"synonym","lat":"Atriplex patulum","ids":["FD0725"]},"sorte":""}
+{"name":"Portulak","lat":"Portulaca oleracea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K148"],"sorte":""}
+{"name":"Buchenfarn","lat":"Phegopteris connectilis","gruppe":"farn","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Aspidium phegopteris","ids":["FD1421","FD1422","FD1423","FD1425"]},"sorte":""}
+{"name":"Gabel-Säulenflechte","lat":"Cladonia furcata","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["L002","L011","L018","FL033","FL034"],"sorte":""}
+{"name":"Grünling","lat":"Tricholoma equestre","gruppe":"pilz","stufe":2,"status":"da","ids":["F143","F311","PI042","PI259","PI274"],"sorte":""}
+{"name":"Floh-Knöterich","lat":"Persicaria maculosa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W428","W546"],"sorte":""}
+{"name":"Wasser-Knöterich","lat":"Persicaria amphibia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W426"],"sorte":""}
+{"name":"Schwarzfaseriger Ritterling","lat":"Tricholoma portentosum","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F124","F125","F143","F311","PI042"],"sorte":""}
+{"name":"Land-Reitgras","lat":"Calamagrostis epigejos","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["HP608"],"sorte":""}
+{"name":"Immergrüne Bärentraube","lat":"Arctostaphylos uva-ursi","gruppe":"strauch","stufe":2,"status":"da","ids":["P152"],"sorte":""}
+{"name":"Winden-Knöterich","lat":"Fallopia convolvulus","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"falsche_gattung","lat":"Rumex convolvulus","ids":["FD0042"]},"sorte":""}
+{"name":"Weisse Lichtnelke","lat":"Silene latifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W303","W612"],"sorte":""}
+{"name":"Rötlicher Holzritterling","lat":"Tricholomopsis rutilans","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Glattes Neckermoos","lat":"Neckera complanata","gruppe":"moos","stufe":2,"status":"da","ids":["MO103"],"sorte":""}
+{"name":"Topinambur","lat":"Helianthus tuberosus","gruppe":"neophyt","stufe":2,"status":"da","ids":["W416"],"sorte":""}
+{"name":"Nickendes Leimkraut","lat":"Silene nutans","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W070","W113","W302","W303","W304"],"sorte":""}
+{"name":"Breitblättriger Rübling","lat":"Megacollybia platyphylla","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Echtes Seifenkraut","lat":"Saponaria officinalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P250","W112"],"sorte":""}
+{"name":"Rotes Seifenkraut","lat":"Saponaria ocymoides","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W609"],"sorte":""}
+{"name":"Wolliges Reitgras","lat":"Calamagrostis villosa","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["HP608"],"sorte":""}
+{"name":"Gewöhnliche Säulenflechte","lat":"Cladonia coniocraea","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["L002","L011","L018","FL033","FL034"],"sorte":""}
+{"name":"Butter-Rübling","lat":"Rhodocollybia butyracea","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schwarze Krähenbeere","lat":"Empetrum nigrum","gruppe":"strauch","stufe":2,"status":"da","ids":["W142"],"sorte":""}
+{"name":"Kartäuser-Nelke","lat":"Dianthus carthusianorum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W840"],"sorte":""}
+{"name":"Pracht-Nelke","lat":"Dianthus superbus","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W837","W838","W839","W840","W841"],"sorte":""}
+{"name":"Gefleckter Rübling","lat":"Rhodocollybia maculata","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gras-Sternmiere","lat":"Stellaria graminea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W516"],"sorte":""}
+{"name":"Grosse Sternmiere","lat":"Stellaria holostea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P239","W518"],"sorte":""}
+{"name":"Waldfreund-Rübling","lat":"Gymnopus dryophilus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI358"],"sorte":""}
+{"name":"Echter Wolfsfuss","lat":"Anomodon viticulosus","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Hain-Sternmiere","lat":"Stellaria nemorum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W517"],"sorte":""}
+{"name":"Buntes Reitgras","lat":"Calamagrostis varia","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["HP608"],"sorte":""}
+{"name":"Zerbrechlicher Blasenfarn","lat":"Cystopteris fragilis","gruppe":"farn","stufe":2,"status":"da","ids":["W235"],"sorte":""}
+{"name":"Niederliegendes Mastkraut","lat":"Sagina procumbens","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W514"],"sorte":""}
+{"name":"Schlitzblättriger Sonnenhut","lat":"Rudbeckia laciniata","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["K065","W391","HP580"],"sorte":""}
+{"name":"Alpenazalee","lat":"Kalmia procumbens","gruppe":"strauch","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Knopfstieliger Rübling","lat":"Gymnopus confluens","gruppe":"pilz","stufe":2,"status":"da","ids":["PI258"],"sorte":""}
+{"name":"Dreinervige Nabelmiere","lat":"Moehringia trinervia","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["FD0699","FD0700"],"sorte":""}
+{"name":"Acker-Hornkraut","lat":"Cerastium arvense","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K151","W519"],"sorte":""}
+{"name":"Finger-Becherflechte","lat":"Cladonia digitata","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["L002","L011","L018","FL033","FL034"],"sorte":""}
+{"name":"Brennender Rübling","lat":"Gymnopus peronatus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI462"],"sorte":""}
+{"name":"Gelbes Windröschen","lat":"Anemone ranunculoides","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W360","W363"],"sorte":""}
+{"name":"Gewöhnliche Akelei","lat":"Aquilegia vulgaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W703"],"sorte":""}
+{"name":"Spindeliger Rübling","lat":"Gymnopus fusipes","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI258","PI358","PI462"],"sorte":""}
+{"name":"Rohr-Pfeifengras","lat":"Molinia arundinacea","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["FD1322"],"sorte":""}
+{"name":"Dunkle Akelei","lat":"Aquilegia atrata","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W702","W703","W704"],"sorte":""}
+{"name":"Krautweide","lat":"Salix herbacea","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Gelber Eisenhut","lat":"Aconitum lycoctonum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P026"],"sorte":""}
+{"name":"Halsband-Schwindling","lat":"Marasmius rotula","gruppe":"pilz","stufe":2,"status":"da","ids":["PI524"],"sorte":""}
+{"name":"Eichhörnchenschwanzmoos","lat":"Leucodon sciuroides","gruppe":"moos","stufe":2,"status":"da","ids":["MO119"],"sorte":""}
+{"name":"Christophskraut","lat":"Actaea spicata","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Stinkende Nieswurz","lat":"Helleborus foetidus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W084"],"sorte":""}
+{"name":"Knoblauch-Schwindling","lat":"Mycetinis scorodonius","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Marasmius scorodonius","ids":["PI069"]},"sorte":""}
+{"name":"Erdmandelgras","lat":"Cyperus esculentus","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["HP362","HP363"],"sorte":""}
+{"name":"Wolliger Hahnenfuss","lat":"Ranunculus lanuginosus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W388"],"sorte":""}
+{"name":"Fieder-Zwenke","lat":"Brachypodium pinnatum","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schuppen-Hundsflechte","lat":"Peltigera praetextata","gruppe":"flechte","stufe":2,"status":"da","ids":["FL097"],"sorte":""}
+{"name":"Rosablättriger Helmling","lat":"Mycena galericulata","gruppe":"pilz","stufe":2,"status":"da","ids":["F272","PI392"],"sorte":""}
+{"name":"Eisenhutblättriger Hahnenfuss","lat":"Ranunculus aconitifolius","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0739"],"sorte":""}
+{"name":"Gold-Hahnenfuss","lat":"Ranunculus auricomus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W238","W698"],"sorte":""}
+{"name":"Netz-Weide","lat":"Salix reticulata","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Rettich-Helmling","lat":"Mycena pura","gruppe":"pilz","stufe":2,"status":"da","ids":["PI389"],"sorte":""}
+{"name":"Akeleiblättrige Wiesenraute","lat":"Thalictrum aquilegiifolium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W243"],"sorte":""}
+{"name":"Wald-Schachtelhalm","lat":"Equisetum sylvaticum","gruppe":"farn","stufe":2,"status":"da","ids":["W229"],"sorte":""}
+{"name":"Hohler Lerchensporn","lat":"Corydalis cava","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K100"],"sorte":""}
+{"name":"Rosa Rettich-Helmling","lat":"Mycena rosea","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F272","PI389","PI390","PI391","PI392"],"sorte":""}
+{"name":"Echtes Goldmoos","lat":"Homalothecium sericeum","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gefingerter Lerchensporn","lat":"Corydalis solida","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K101"],"sorte":""}
+{"name":"Nickendes Perlgras","lat":"Melica nutans","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gewöhnlicher Erdrauch","lat":"Fumaria officinalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W691"],"sorte":""}
+{"name":"Weissmilchender Helmling","lat":"Mycena galopus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F272","PI389","PI390","PI391","PI392"],"sorte":""}
+{"name":"Hain-Veilchen","lat":"Viola riviniana","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0176"],"sorte":""}
+{"name":"Douglasie","lat":"Pseudotsuga menziesii","gruppe":"baum","stufe":2,"status":"da","ids":["BA016","BA312"],"sorte":""}
+{"name":"Kanadische Wasserpest","lat":"Elodea canadensis","gruppe":"neophyt","stufe":2,"status":"da","ids":["A034","A052"],"sorte":""}
+{"name":"Stumpfblättrige Weide","lat":"Salix retusa","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Rauhaariges Veilchen","lat":"Viola hirta","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0165"],"sorte":""}
+{"name":"Grüne Schildflechte","lat":"Peltigera aphthosa","gruppe":"flechte","stufe":2,"status":"da","ids":["FL097"],"hand_hinweis":"falsch da (nur Namensgleichheit): FL097 traegt den Namen Gruene Schildflechte mit lat Peltigera praetextata","sorte":""}
+{"name":"Blut-Helmling","lat":"Mycena haematopus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI391"],"sorte":""}
+{"name":"Acker-Stiefmütterchen","lat":"Viola arvensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P176"],"hand_hinweis":"falsch da (nur Namensgleichheit): P176 traegt den Namen Acker-Stiefmuetterchen mit lat Viola tricolor","sorte":""}
+{"name":"Wildes Stiefmütterchen","lat":"Viola tricolor","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P176","W063"],"sorte":""}
+{"name":"Buntstieliger Helmling","lat":"Mycena inclinata","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F272","PI389","PI390","PI391","PI392"],"sorte":""}
+{"name":"Einblütiges Perlgras","lat":"Melica uniflora","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schaftlose Primel","lat":"Primula vulgaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P133"],"sorte":""}
+{"name":"Pfennigkraut","lat":"Lysimachia nummularia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP081","HP113","W076"],"sorte":""}
+{"name":"Rötlicher Lacktrichterling","lat":"Laccaria laccata","gruppe":"pilz","stufe":2,"status":"da","ids":["PI039","PI236"],"sorte":""}
+{"name":"Gelbes Goldmoos","lat":"Homalothecium lutescens","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gewöhnlicher Gilbweiderich","lat":"Lysimachia vulgaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W075"],"sorte":""}
+{"name":"Purpur-Weide","lat":"Salix purpurea","gruppe":"strauch","stufe":2,"status":"da","ids":["BA063"],"sorte":""}
+{"name":"Hain-Gilbweiderich","lat":"Lysimachia nemorum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["HP081","HP113","W075","W076","FD1030"],"sorte":""}
+{"name":"Buchen-Schleimrübling","lat":"Mucidula mucida","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Acker-Gauchheil","lat":"Lysimachia arvensis","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["HP081","HP113","W075","W076","FD1030"],"synonym_treffer":{"wie":"synonym","lat":"Anagallis arvensis","ids":["K162"]},"sorte":""}
+{"name":"Zottiges Weidenröschen","lat":"Epilobium hirsutum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P112","W747","W748","W749"],"sorte":""}
+{"name":"Nuttalls Wasserpest","lat":"Elodea nuttallii","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["A034","A052"],"sorte":""}
+{"name":"Wald-Flattergras","lat":"Milium effusum","gruppe":"gras","stufe":2,"status":"da","ids":["W350"],"sorte":""}
+{"name":"Wurzelnder Schleimrübling","lat":"Hymenopellis radicata","gruppe":"pilz","stufe":2,"status":"da","ids":["PI290"],"sorte":""}
+{"name":"Schwarz-Föhre","lat":"Pinus nigra","gruppe":"baum","stufe":2,"status":"da","ids":["T046"],"sorte":""}
+{"name":"Sumpf-Schachtelhalm","lat":"Equisetum palustre","gruppe":"farn","stufe":2,"status":"da","ids":["P164","W227"],"sorte":""}
+{"name":"Helle Kuchenflechte","lat":"Lecanora chlarotera","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["L007"],"sorte":""}
+{"name":"Berg-Weidenröschen","lat":"Epilobium montanum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W749"],"sorte":""}
+{"name":"Rehbrauner Dachpilz","lat":"Pluteus cervinus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI071","PI383"],"sorte":""}
+{"name":"Gewöhnliches Hexenkraut","lat":"Circaea lutetiana","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Korb-Weide","lat":"Salix viminalis","gruppe":"strauch","stufe":2,"status":"da","ids":["BA059"],"sorte":""}
+{"name":"Wald-Engelwurz","lat":"Angelica sylvestris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K012","W803"],"sorte":""}
+{"name":"Grosses Mausschwanzmoos","lat":"Isothecium alopecuroides","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schild-Rötling","lat":"Entoloma clypeatum","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI385","PI386"],"sorte":""}
+{"name":"Wald-Sanikel","lat":"Sanicula europaea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P200"],"sorte":""}
+{"name":"Grosse Sterndolde","lat":"Astrantia major","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1003"],"sorte":""}
+{"name":"Waldgerste","lat":"Hordelymus europaeus","gruppe":"gras","stufe":2,"status":"da","ids":["W351"],"sorte":""}
+{"name":"Mehl-Räsling","lat":"Clitopilus prunulus","gruppe":"pilz","stufe":2,"status":"da","ids":["F126","PI287","PI360"],"sorte":""}
+{"name":"Hecken-Kälberkropf","lat":"Chaerophyllum temulum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K120"],"sorte":""}
+{"name":"Behaarter Kälberkropf","lat":"Chaerophyllum hirsutum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["K120","W366"],"sorte":""}
+{"name":"Erdblättriger Risspilz","lat":"Inocybe geophylla","gruppe":"pilz","stufe":2,"status":"da","ids":["PI341"],"sorte":""}
+{"name":"Olivgrüne Schwarznapfflechte","lat":"Lecidella elaeochroma","gruppe":"flechte","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Goldfrüchtiger Kälberkropf","lat":"Chaerophyllum aureum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["K120","W366"],"sorte":""}
+{"name":"Grau-Weide","lat":"Salix cinerea","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Kaukasus-Fettkraut","lat":"Phedimus spurius","gruppe":"neophyt","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Sedum spurium","ids":["W639"]},"sorte":""}
+{"name":"Flaum-Eiche","lat":"Quercus pubescens","gruppe":"baum","stufe":2,"status":"da","ids":["T047","BA327"],"sorte":""}
+{"name":"Kleine Bibernelle","lat":"Pimpinella saxifraga","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP123","K069"],"sorte":""}
+{"name":"Kegeliger Risspilz","lat":"Inocybe rimosa","gruppe":"pilz","stufe":2,"status":"da","ids":["PI340"],"sorte":""}
+{"name":"Grosse Bibernelle","lat":"Pimpinella major","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K072","W266"],"sorte":""}
+{"name":"Kalk-Blaugras","lat":"Sesleria caerulea","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Wiesen-Kümmel","lat":"Carum carvi","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP056","HP118","W035","K007","K164"],"sorte":""}
+{"name":"Dach-Drehzahnmoos","lat":"Syntrichia ruralis","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Tortula ruralis","ids":["MO112"]},"sorte":""}
+{"name":"Reifpilz","lat":"Cortinarius caperatus","gruppe":"pilz","stufe":2,"status":"da","ids":["F273"],"sorte":""}
+{"name":"Pastinak","lat":"Pastinaca sativa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP072","G015"],"sorte":""}
+{"name":"Winter-Schachtelhalm","lat":"Equisetum hyemale","gruppe":"farn","stufe":2,"status":"da","ids":["W787"],"sorte":""}
+{"name":"Gefleckter Schierling","lat":"Conium maculatum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P006","K395"],"sorte":""}
+{"name":"Dunkelvioletter Schleierling","lat":"Cortinarius violaceus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI012","PI307"],"sorte":""}
+{"name":"Lavendel-Weide","lat":"Salix elaeagnos","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Hundspetersilie","lat":"Aethusa cynapium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W186","W289","K397"],"sorte":""}
+{"name":"Zwerg-Holunder","lat":"Sambucus ebulus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["T096","HP106","BA091","K345","BA353"],"sorte":""}
+{"name":"Blutroter Hautkopf","lat":"Cortinarius sanguineus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI308"],"sorte":""}
+{"name":"Mehlige Astflechte","lat":"Ramalina farinacea","gruppe":"flechte","stufe":2,"status":"da","ids":["FL093"],"sorte":""}
+{"name":"Grüne Borstenhirse","lat":"Setaria viridis","gruppe":"gras","stufe":2,"status":"da","ids":["FD1302"],"sorte":""}
+{"name":"Kleiner Baldrian","lat":"Valeriana dioica","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K244"],"sorte":""}
+{"name":"Seidiger Hornstrauch","lat":"Cornus sericea","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["T077","T078","BA066","BA087","K187"],"synonym_treffer":{"wie":"synonym","lat":"Cornus stolonifera","ids":["FD0354"]},"sorte":""}
+{"name":"Zimt-Hautkopf","lat":"Cortinarius cinnamomeus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI411"],"sorte":""}
+{"name":"Gewöhnlicher Feldsalat","lat":"Valerianella locusta","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["G012","W034","K157"],"sorte":""}
+{"name":"Rot-Eiche","lat":"Quercus rubra","gruppe":"baum","stufe":2,"status":"da","ids":["BA017"],"sorte":""}
+{"name":"Nesselblättrige Glockenblume","lat":"Campanula trachelium","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P207","P248","FD1163","FD1164","FD1165"],"sorte":""}
+{"name":"Verstecktfrüchtiges Spalthütchen","lat":"Schistidium apocarpum","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Geschmückter Gürtelfuss","lat":"Cortinarius armillatus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F034","F180","F273","F274","PI012"],"sorte":""}
+{"name":"Rapunzel-Glockenblume","lat":"Campanula rapunculus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P248"],"sorte":""}
+{"name":"Stachelbeere","lat":"Ribes uva-crispa","gruppe":"strauch","stufe":2,"status":"da","ids":["P147","BA109","BA407"],"sorte":""}
+{"name":"Knäuel-Glockenblume","lat":"Campanula glomerata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1168"],"sorte":""}
+{"name":"Fuchsrote Borstenhirse","lat":"Setaria pumila","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["FD1299","FD1300","FD1301","FD1302"],"synonym_treffer":{"wie":"synonym","lat":"Setaria glauca","ids":["FD1299"]},"sorte":""}
+{"name":"Lila Dickfuss","lat":"Cortinarius traganus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F034","F180","F273","F274","PI012"],"sorte":""}
+{"name":"Pfirsichblättrige Glockenblume","lat":"Campanula persicifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1163"],"sorte":""}
+{"name":"Ährige Teufelskralle","lat":"Phyteuma spicatum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["H030","W653","W655"],"sorte":""}
+{"name":"Tongrauer Fälbling","lat":"Hebeloma crustuliniforme","gruppe":"pilz","stufe":2,"status":"da","ids":["F127","PI520"],"sorte":""}
+{"name":"Eschen-Astflechte","lat":"Ramalina fraxinea","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["FL073","FL092","FL093"],"sorte":""}
+{"name":"Rundköpfige Teufelskralle","lat":"Phyteuma orbiculare","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W654"],"sorte":""}
+{"name":"Wirbeldost","lat":"Clinopodium vulgare","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W718"],"sorte":""}
+{"name":"Samtfuss-Krempling","lat":"Tapinella atrotomentosa","gruppe":"pilz","stufe":2,"status":"da","ids":["F157","PI230"],"sorte":""}
+{"name":"Alpen-Johannisbeere","lat":"Ribes alpinum","gruppe":"strauch","stufe":2,"status":"da","ids":["FD0214"],"sorte":""}
+{"name":"Runzelblättriger Schneeball","lat":"Viburnum rhytidophyllum","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["T036","T094","T095","T110","K186"],"sorte":""}
+{"name":"Ross-Minze","lat":"Mentha longifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K318","W582"],"sorte":""}
+{"name":"Teich-Schachtelhalm","lat":"Equisetum fluviatile","gruppe":"farn","stufe":2,"status":"da","ids":["W228","K405"],"sorte":""}
+{"name":"Blutrote Fingerhirse","lat":"Digitaria sanguinalis","gruppe":"gras","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Panicum sanguinale","ids":["FD1298"]},"sorte":""}
+{"name":"Moor-Birke","lat":"Betula pubescens","gruppe":"baum","stufe":2,"status":"da","ids":["T044"],"sorte":""}
+{"name":"Wasser-Minze","lat":"Mentha aquatica","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["H011","H061","P202","K221","K316","FD1083"],"sorte":""}
+{"name":"Gemeines Quellmoos","lat":"Fontinalis antipyretica","gruppe":"moos","stufe":2,"status":"da","ids":["M007","M024","MO081"],"sorte":""}
+{"name":"Kuhmaul","lat":"Gomphidius glutinosus","gruppe":"pilz","stufe":2,"status":"da","ids":["F287"],"sorte":""}
+{"name":"Acker-Minze","lat":"Mentha arvensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP100"],"sorte":""}
+{"name":"Sumpf-Ziest","lat":"Stachys palustris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K106","W419"],"sorte":""}
+{"name":"Kupferroter Gelbfuss","lat":"Chroogomphus rutilus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI254"],"sorte":""}
+{"name":"Echte Betonie","lat":"Betonica officinalis","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Stachys officinalis","ids":["W596"]},"sorte":""}
+{"name":"Aufrechter Ziest","lat":"Stachys recta","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W067","K105"],"sorte":""}
+{"name":"Rote Johannisbeere","lat":"Ribes rubrum","gruppe":"strauch","stufe":2,"status":"da","ids":["X317","BA408"],"sorte":""}
+{"name":"Speise-Täubling","lat":"Russula vesca","gruppe":"pilz","stufe":2,"status":"da","ids":["F037","F155"],"sorte":""}
+{"name":"Buschige Astflechte","lat":"Ramalina fastigiata","gruppe":"flechte","stufe":2,"status":"da","ids":["FL073","FL092"],"sorte":""}
+{"name":"Behaarte Segge","lat":"Carex hirta","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Gewöhnlicher Hohlzahn","lat":"Galeopsis tetrahit","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W578"],"sorte":""}
+{"name":"Klebriger Salbei","lat":"Salvia glutinosa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W357","W725"],"sorte":""}
+{"name":"Grüngefelderter Täubling","lat":"Russula virescens","gruppe":"pilz","stufe":2,"status":"da","ids":["F019","F058","F156","F283","PI095","PI158"],"sorte":""}
+{"name":"Quirlblütiger Salbei","lat":"Salvia verticillata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1087"],"sorte":""}
+{"name":"Schneebeere","lat":"Symphoricarpos albus","gruppe":"neophyt","stufe":2,"status":"da","ids":["BA179"],"sorte":""}
+{"name":"Farnähnliches Starknervmoos","lat":"Cratoneuron filicinum","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Buchen-Spei-Täubling","lat":"Russula nobilis","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F019","F037","F058","F060","F154"],"sorte":""}
+{"name":"Genfer Günsel","lat":"Ajuga genevensis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W216"],"sorte":""}
+{"name":"Trauben-Kirsche","lat":"Prunus padus","gruppe":"baum","stufe":2,"status":"da","ids":["T045","T072"],"sorte":""}
+{"name":"Edel-Gamander","lat":"Teucrium chamaedrys","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K027"],"sorte":""}
+{"name":"Schwarze Johannisbeere","lat":"Ribes nigrum","gruppe":"strauch","stufe":2,"status":"da","ids":["X319","BA107","BA409"],"sorte":""}
+{"name":"Frühlings-Segge","lat":"Carex caryophyllea","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Stink-Täubling","lat":"Russula foetens","gruppe":"pilz","stufe":2,"status":"da","ids":["F185"],"sorte":""}
+{"name":"Salbei-Gamander","lat":"Teucrium scorodonia","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["K027","W671","W673"],"sorte":""}
+{"name":"Wolfstrapp","lat":"Lycopus europaeus","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Dickblättriger Schwärz-Täubling","lat":"Russula nigricans","gruppe":"pilz","stufe":2,"status":"da","ids":["F197"],"sorte":""}
+{"name":"Immenblatt","lat":"Melittis melissophyllum","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Keulen-Bärlapp","lat":"Lycopodium clavatum","gruppe":"farn","stufe":2,"status":"da","ids":["K071"],"sorte":""}
+{"name":"Graue Tartschenflechte","lat":"Platismatia glauca","gruppe":"flechte","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Grossblütige Braunelle","lat":"Prunella grandiflora","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W439"],"sorte":""}
+{"name":"Apfel-Täubling","lat":"Russula paludosa","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F019","F037","F058","F060","F154"],"sorte":""}
+{"name":"Echtes Eisenkraut","lat":"Verbena officinalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP112","K015"],"sorte":""}
+{"name":"Berg-Segge","lat":"Carex montana","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Knotige Braunwurz","lat":"Scrophularia nodosa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W534"],"sorte":""}
+{"name":"Besenginster","lat":"Cytisus scoparius","gruppe":"strauch","stufe":2,"status":"da","ids":["H094","W145","HP283","W754"],"sorte":""}
+{"name":"Veränderliches Sichelstarknervmoos","lat":"Palustriella commutata","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Roter Herings-Täubling","lat":"Russula xerampelina","gruppe":"pilz","stufe":2,"status":"da","ids":["PI110","PI430"],"sorte":""}
+{"name":"Fünfblättrige Jungfernrebe","lat":"Parthenocissus quinquefolia","gruppe":"neophyt","stufe":2,"status":"da","ids":["FD0209"],"sorte":""}
+{"name":"Zimbelkraut","lat":"Cymbalaria muralis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1106"],"sorte":""}
+{"name":"Schwarz-Pappel","lat":"Populus nigra","gruppe":"baum","stufe":2,"status":"da","ids":["T034","BA041"],"sorte":""}
+{"name":"Grossblütige Königskerze","lat":"Verbascum densiflorum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P052","W392","W393","W394","FD0414"],"synonym_treffer":{"wie":"synonym","lat":"Verbascum thapsiforme","ids":["W394"]},"sorte":""}
+{"name":"Brauner Leder-Täubling","lat":"Russula integra","gruppe":"pilz","stufe":2,"status":"da","ids":["F160","PI429"],"sorte":""}
+{"name":"Schwarze Königskerze","lat":"Verbascum nigrum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W393"],"sorte":""}
+{"name":"Mehlige Königskerze","lat":"Verbascum lychnitis","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P052","W392","W393","W394","FD0414"],"synonym_treffer":{"wie":"synonym","lat":"Verbascum lychnites","ids":["FD0418"]},"sorte":""}
+{"name":"Gallen-Täubling","lat":"Russula fellea","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F019","F037","F058","F060","F154"],"sorte":""}
+{"name":"Zierliche Gelbflechte","lat":"Xanthoria elegans","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["L003","FL026","FL057","FL091","FL125"],"sorte":""}
+{"name":"Roter Fingerhut","lat":"Digitalis purpurea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P038","X311"],"sorte":""}
+{"name":"Finger-Segge","lat":"Carex digitata","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Färber-Ginster","lat":"Genista tinctoria","gruppe":"strauch","stufe":2,"status":"da","ids":["BA254","W762"],"sorte":""}
+{"name":"Grossblütiger Fingerhut","lat":"Digitalis grandiflora","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W451"],"sorte":""}
+{"name":"Zitronenblättriger Täubling","lat":"Russula sardonia","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F019","F037","F058","F060","F154"],"sorte":""}
+{"name":"Gelber Fingerhut","lat":"Digitalis lutea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P123"],"sorte":""}
+{"name":"Gekräuseltes Spiralzahnmoos","lat":"Tortella tortuosa","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Kleiner Klappertopf","lat":"Rhinanthus minor","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gold-Täubling","lat":"Russula aurea","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F019","F037","F058","F060","F154"],"sorte":""}
+{"name":"Gewöhnliche Jungfernrebe","lat":"Parthenocissus inserta","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["BA223","FD0209"],"sorte":""}
+{"name":"Wiesen-Augentrost","lat":"Euphrasia rostkoviana","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1124"],"sorte":""}
+{"name":"Sprossender Bärlapp","lat":"Lycopodium annotinum","gruppe":"farn","stufe":2,"status":"gattung_da","ids":["K071"],"sorte":""}
+{"name":"Lachs-Reizker","lat":"Lactarius salmonicolor","gruppe":"pilz","stufe":2,"status":"da","ids":["PI355"],"sorte":""}
+{"name":"Wiesen-Wachtelweizen","lat":"Melampyrum pratense","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W600"],"sorte":""}
+{"name":"Weisse Segge","lat":"Carex alba","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Silber-Pappel","lat":"Populus alba","gruppe":"baum","stufe":2,"status":"da","ids":["T145","BA001"],"sorte":""}
+{"name":"Wald-Wachtelweizen","lat":"Melampyrum sylvaticum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W599","W600"],"sorte":""}
+{"name":"Gemeiner Goldregen","lat":"Laburnum anagyroides","gruppe":"strauch","stufe":2,"status":"da","ids":["BA077","W753"],"sorte":""}
+{"name":"Birken-Reizker","lat":"Lactarius torminosus","gruppe":"pilz","stufe":2,"status":"da","ids":["F158","F280","PI495"],"sorte":""}
+{"name":"Schuppenwurz","lat":"Lathraea squamaria","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W615"],"sorte":""}
+{"name":"Vielfrüchtige Gelbflechte","lat":"Xanthoria polycarpa","gruppe":"flechte","stufe":2,"status":"da","ids":["FL125"],"sorte":""}
+{"name":"Gewöhnlicher Stechapfel","lat":"Datura stramonium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P232"],"sorte":""}
+{"name":"Brätling","lat":"Lactifluus volemus","gruppe":"pilz","stufe":2,"status":"da","ids":["F039"],"sorte":""}
+{"name":"Sonnwend-Wolfsmilch","lat":"Euphorbia helioscopia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W299"],"sorte":""}
+{"name":"Garten-Wolfsmilch","lat":"Euphorbia peplus","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["T050","P126","W298","W299","W300"],"sorte":""}
+{"name":"Eibenblättriges Spaltzahnmoos","lat":"Fissidens taxifolius","gruppe":"moos","stufe":2,"status":"da","ids":["MO113"],"sorte":""}
+{"name":"Winkel-Segge","lat":"Carex remota","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Wolliger Milchling","lat":"Lactifluus vellereus","gruppe":"pilz","stufe":2,"status":"da","ids":["F282"],"sorte":""}
+{"name":"Mandelblättrige Wolfsmilch","lat":"Euphorbia amygdaloides","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W669"],"sorte":""}
+{"name":"Alpen-Goldregen","lat":"Laburnum alpinum","gruppe":"strauch","stufe":2,"status":"da","ids":["BA218","BA402"],"sorte":""}
+{"name":"Süsse Wolfsmilch","lat":"Euphorbia dulcis","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["T050","P126","W298","W299","W300"],"sorte":""}
+{"name":"Amerikanische Kermesbeere","lat":"Phytolacca americana","gruppe":"neophyt","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Pfeffer-Milchling","lat":"Lactifluus piperatus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F039"],"synonym_treffer":{"wie":"synonym","lat":"Lactarius piperatus","ids":["PI079","PI217","PI497"]},"sorte":""}
+{"name":"Einjähriges Bingelkraut","lat":"Mercurialis annua","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W436"],"sorte":""}
+{"name":"Weisse Fetthenne","lat":"Sedum album","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W637"],"sorte":""}
+{"name":"Kanadische Pappel","lat":"Populus canadensis","gruppe":"baum","stufe":2,"status":"da","ids":["BA024"],"sorte":""}
+{"name":"Rotbrauner Milchling","lat":"Lactarius rufus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI023"],"sorte":""}
+{"name":"Dottergelbe Leuchterflechte","lat":"Candelariella vitellina","gruppe":"flechte","stufe":2,"status":"da","ids":["L016","FL037","FL055","FL089"],"sorte":""}
+{"name":"Scharfer Mauerpfeffer","lat":"Sedum acre","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W636"],"sorte":""}
+{"name":"Steife Segge","lat":"Carex elata","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Grosse Fetthenne","lat":"Hylotelephium telephium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP589"],"sorte":""}
+{"name":"Mohrenkopf-Milchling","lat":"Lactarius lignyotus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F006","F020","F048","X307","F079"],"sorte":""}
+{"name":"Wechselblättriges Milzkraut","lat":"Chrysosplenium alternifolium","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Strauchwicke","lat":"Hippocrepis emerus","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["W537"],"sorte":""}
+{"name":"Tannen-Bärlapp","lat":"Huperzia selago","gruppe":"farn","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Krausblättriges Krausblattmoos","lat":"Ulota crispa","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Sumpf-Herzblatt","lat":"Parnassia palustris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W139"],"sorte":""}
+{"name":"Olivbrauner Milchling","lat":"Lactarius turpis","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F006","F020","F048","X307","F079"],"sorte":""}
+{"name":"Fieberklee","lat":"Menyanthes trifoliata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K099"],"sorte":""}
+{"name":"Echtes Tausendgüldenkraut","lat":"Centaurium erythraea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP073"],"sorte":""}
+{"name":"Graugrüner Milchling","lat":"Lactarius blennius","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F006","F020","F048","X307","F079"],"sorte":""}
+{"name":"Verlotscher Beifuss","lat":"Artemisia verlotiorum","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["X301","P099","P100","H057","P187"],"sorte":""}
+{"name":"Sumpf-Segge","lat":"Carex acutiformis","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Schwalbenwurz","lat":"Vincetoxicum hirundinaria","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W780"],"sorte":""}
+{"name":"Süsslicher Milchling","lat":"Lactarius subdulcis","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F006","F020","F048","X307","F079"],"sorte":""}
+{"name":"Wohlriechende Weisswurz","lat":"Polygonatum odoratum","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Graue Lepraflechte","lat":"Lepraria incana","gruppe":"flechte","stufe":2,"status":"da","ids":["FL056","FL106"],"sorte":""}
+{"name":"Alpen-Waldrebe","lat":"Clematis alpina","gruppe":"strauch","stufe":2,"status":"da","ids":["W253","W438"],"sorte":""}
+{"name":"Bruch-Weide","lat":"Salix fragilis","gruppe":"baum","stufe":2,"status":"da","ids":["T063","BA058","BA237"],"sorte":""}
+{"name":"Quirlblättrige Weisswurz","lat":"Polygonatum verticillatum","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Eichen-Milchling","lat":"Lactarius quietus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI294","PI464"],"sorte":""}
+{"name":"Zweiblättrige Schattenblume","lat":"Maianthemum bifolium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W283"],"sorte":""}
+{"name":"Schnittlauch","lat":"Allium schoenoprasum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P064","P241","HP102","HP234","K203"],"sorte":""}
+{"name":"Kegelkopfmoos","lat":"Conocephalum conicum","gruppe":"moos","stufe":2,"status":"da","ids":["MO070","MO094"],"sorte":""}
+{"name":"Schnabel-Segge","lat":"Carex rostrata","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Grubiger Milchling","lat":"Lactarius scrobiculatus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F006","F020","F048","X307","F079"],"sorte":""}
+{"name":"Weinberg-Lauch","lat":"Allium vineale","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P001","P064","H013","H031","P241"],"sorte":""}
+{"name":"Ross-Lauch","lat":"Allium oleraceum","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P001","P064","H013","H031","P241"],"sorte":""}
+{"name":"Elfenbein-Schneckling","lat":"Hygrophorus eburneus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI415"],"sorte":""}
+{"name":"Wald-Gelbstern","lat":"Gagea lutea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1375"],"sorte":""}
+{"name":"Gestreifter Seidelbast","lat":"Daphne striata","gruppe":"strauch","stufe":2,"status":"gattung_da","ids":["P029","P168","BA099","FD1000"],"sorte":""}
+{"name":"Zurückgebogener Amarant","lat":"Amaranthus retroflexus","gruppe":"neophyt","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Zweiblättriger Blaustern","lat":"Scilla bifolia","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["HP624"],"sorte":""}
+{"name":"März-Schneckling","lat":"Hygrophorus marzuolus","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F179","PI224","PI414","PI415"],"sorte":""}
+{"name":"Doldiger Milchstern","lat":"Ornithogalum umbellatum","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Straussenfarn","lat":"Matteuccia struthiopteris","gruppe":"farn","stufe":2,"status":"da","ids":["P056","W233","HP366"],"sorte":""}
+{"name":"Bittere Porenflechte","lat":"Pertusaria amara","gruppe":"flechte","stufe":2,"status":"da","ids":["FL035"],"sorte":""}
+{"name":"Braune Segge","lat":"Carex nigra","gruppe":"gras","stufe":2,"status":"da","ids":["W188","W508"],"sorte":""}
+{"name":"Märzenbecher","lat":"Leucojum vernum","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"falsche_gattung","lat":"Galanthus vernum","ids":["FD0600"]},"sorte":""}
+{"name":"Feld-Ulme","lat":"Ulmus minor","gruppe":"baum","stufe":2,"status":"da","ids":["T147","BA348"],"sorte":""}
+{"name":"Frost-Schneckling","lat":"Hygrophorus hypothejus","gruppe":"pilz","stufe":2,"status":"da","ids":["F179"],"sorte":""}
+{"name":"Schneeglöckchen","lat":"Galanthus nivalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0599"],"sorte":""}
+{"name":"Gemeines Beckenmoos","lat":"Pellia epiphylla","gruppe":"moos","stufe":2,"status":"da","ids":["M014","M028","MO093"],"sorte":""}
+{"name":"Weisse Narzisse","lat":"Narcissus poeticus","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["HP279","FD1397"],"sorte":""}
+{"name":"Schwärzender Saftling","lat":"Hygrocybe conica","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI330"],"sorte":""}
+{"name":"Lorbeer-Seidelbast","lat":"Daphne laureola","gruppe":"strauch","stufe":2,"status":"da","ids":["BA099"],"sorte":""}
+{"name":"Gelbe Narzisse","lat":"Narcissus pseudonarcissus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1397"],"sorte":""}
+{"name":"Breitblättriges Knabenkraut","lat":"Dactylorhiza majalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K076"],"sorte":""}
+{"name":"Käppchen-Morchel","lat":"Morchella semilibera","gruppe":"pilz","stufe":2,"status":"da","ids":["F299"],"sorte":""}
+{"name":"Hirse-Segge","lat":"Carex panicea","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Fuchs' Knabenkraut","lat":"Dactylorhiza fuchsii","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W680"],"sorte":""}
+{"name":"Geflecktes Knabenkraut","lat":"Dactylorhiza maculata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W279"],"sorte":""}
+{"name":"Fingerhut-Verpel","lat":"Verpa conica","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Faden-Ehrenpreis","lat":"Veronica filiformis","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["H028","K020","W078","W079","W080"],"sorte":""}
+{"name":"Weisse Blatternflechte","lat":"Phlyctis argena","gruppe":"flechte","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Stattliches Knabenkraut","lat":"Orchis mascula","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W676","W685"],"sorte":""}
+{"name":"Böhmische Verpel","lat":"Verpa bohemica","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Helm-Knabenkraut","lat":"Orchis militaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W278"],"sorte":""}
+{"name":"Sefistrauch","lat":"Juniperus sabina","gruppe":"strauch","stufe":2,"status":"da","ids":["T040"],"sorte":""}
+{"name":"Elsbeere","lat":"Sorbus torminalis","gruppe":"baum","stufe":2,"status":"da","ids":["T071"],"sorte":""}
+{"name":"Mücken-Händelwurz","lat":"Gymnadenia conopsea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W281"],"sorte":""}
+{"name":"Kelch-Beckenmoos","lat":"Pellia endiviifolia","gruppe":"moos","stufe":2,"status":"gattung_da","ids":["M014","M028","MO093"],"sorte":""}
+{"name":"Herbst-Lorchel","lat":"Helvella crispa","gruppe":"pilz","stufe":2,"status":"da","ids":["F106"],"hand_hinweis":"falsch da (nur Namensgleichheit): F106 traegt den Namen Herbst-Lorchel mit lat Gyromitra esculenta","sorte":""}
+{"name":"Gelbe Segge","lat":"Carex flava","gruppe":"gras","stufe":2,"status":"da","ids":["W189"],"sorte":""}
+{"name":"Zweiblättrige Waldhyazinthe","lat":"Platanthera bifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W684"],"sorte":""}
+{"name":"Grosses Zweiblatt","lat":"Neottia ovata","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gruben-Lorchel","lat":"Helvella lacunosa","gruppe":"pilz","stufe":2,"status":"da","ids":["PI247"],"sorte":""}
+{"name":"Vogel-Nestwurz","lat":"Neottia nidus-avis","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Weisses Waldvögelein","lat":"Cephalanthera damasonium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W275"],"sorte":""}
+{"name":"Orangebecherling","lat":"Aleuria aurantia","gruppe":"pilz","stufe":2,"status":"da","ids":["F112","F300"],"sorte":""}
+{"name":"Langblättriges Waldvögelein","lat":"Cephalanthera longifolia","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["K075","W275"],"sorte":""}
+{"name":"Felsen-Schüsselflechte","lat":"Parmelia saxatilis","gruppe":"flechte","stufe":2,"status":"da","ids":["FL036","FL059","FL112"],"sorte":""}
+{"name":"Indische Scheinerdbeere","lat":"Potentilla indica","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["P177","W123","W124","W125","W849"],"sorte":""}
+{"name":"Breitblättrige Stendelwurz","lat":"Epipactis helleborine","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W273"],"sorte":""}
+{"name":"Davalls Segge","lat":"Carex davalliana","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Österreichischer Kelchbecherling","lat":"Sarcoscypha austriaca","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F170"],"sorte":""}
+{"name":"Pyramiden-Hundswurz","lat":"Anacamptis pyramidalis","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1414"],"sorte":""}
+{"name":"Gabeliges Igelhaubenmoos","lat":"Metzgeria furcata","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Moschuskraut","lat":"Adoxa moschatellina","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Sommer-Trüffel","lat":"Tuber aestivum","gruppe":"pilz","stufe":2,"status":"da","ids":["F017","F169","F301","PI057"],"sorte":""}
+{"name":"Wild-Apfel","lat":"Malus sylvestris","gruppe":"baum","stufe":2,"status":"da","ids":["T026","T075","BA388"],"sorte":""}
+{"name":"Haselwurz","lat":"Asarum europaeum","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Kleine Brennnessel","lat":"Urtica urens","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["H069","K265"],"sorte":""}
+{"name":"Hundsrute","lat":"Mutinus caninus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI348"],"sorte":""}
+{"name":"Zaunrübe","lat":"Bryonia dioica","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W379","K404"],"sorte":""}
+{"name":"Immergrüne Segge","lat":"Carex sempervirens","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Weg-Malve","lat":"Malva neglecta","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K333"],"sorte":""}
+{"name":"Tintenfischpilz","lat":"Clathrus archeri","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Linden-Schüsselflechte","lat":"Parmelina tiliacea","gruppe":"flechte","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Moschus-Malve","lat":"Malva moschata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["K334"],"sorte":""}
+{"name":"Hornfrüchtiger Sauerklee","lat":"Oxalis corniculata","gruppe":"neophyt","stufe":2,"status":"da","ids":["W434"],"sorte":""}
+{"name":"Birnen-Stäubling","lat":"Apioperdon pyriforme","gruppe":"pilz","stufe":2,"status":"da","ids":["PI181"],"sorte":""}
+{"name":"Gelber Wau","lat":"Reseda lutea","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gelbe Teichrose","lat":"Nuphar lutea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["A021"],"sorte":""}
+{"name":"Breites Wassersackmoos","lat":"Frullania dilatata","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Hasen-Stäubling","lat":"Lycoperdon utriforme","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["F135","F315","PI054","PI181","PI182"],"sorte":""}
+{"name":"Weisse Seerose","lat":"Nymphaea alba","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["A022"],"sorte":""}
+{"name":"Blaugrüne Binse","lat":"Juncus inflexus","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["A038","W331","W332","W424","W499"],"sorte":""}
+{"name":"Wild-Birne","lat":"Pyrus pyraster","gruppe":"baum","stufe":2,"status":"da","ids":["T076","T101","BA411"],"sorte":""}
+{"name":"Froschlöffel","lat":"Alisma plantago-aquatica","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["HP131","W077","A075"],"sorte":""}
+{"name":"Bleigrauer Bovist","lat":"Bovista plumbea","gruppe":"pilz","stufe":2,"status":"da","ids":["F177"],"sorte":""}
+{"name":"Kleine Wasserlinse","lat":"Lemna minor","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["A029","A055"],"sorte":""}
+{"name":"Schwimmendes Laichkraut","lat":"Potamogeton natans","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["A032","W337"],"sorte":""}
+{"name":"Gewimperter Erdstern","lat":"Geastrum fimbriatum","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI083"],"sorte":""}
+{"name":"Gewöhnliches Sonnenröschen","lat":"Helianthemum nummularium","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["FD0145","FD0146","FD0147","FD0148","FD0149"],"synonym_treffer":{"wie":"synonym","lat":"Helianthemum chamaecistus","ids":["FD0148"]},"sorte":""}
+{"name":"Röhrige Blasenflechte","lat":"Hypogymnia tubulosa","gruppe":"flechte","stufe":2,"status":"gattung_da","ids":["FL025","FL082"],"sorte":""}
+{"name":"Gewöhnliche Kreuzblume","lat":"Polygala vulgaris","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Zarte Binse","lat":"Juncus tenuis","gruppe":"gras","stufe":2,"status":"da","ids":["FD0569"],"sorte":""}
+{"name":"Halskrausen-Erdstern","lat":"Geastrum triplex","gruppe":"pilz","stufe":2,"status":"da","ids":["PI083"],"sorte":""}
+{"name":"Purgier-Lein","lat":"Linum catharticum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W527"],"sorte":""}
+{"name":"Aufrechter Sauerklee","lat":"Oxalis stricta","gruppe":"neophyt","stufe":2,"status":"gattung_da","ids":["HP083","HP143","W171","W173","W434"],"synonym_treffer":{"wie":"synonym","lat":"Oxalis fontana","ids":["W173"]},"sorte":""}
+{"name":"Flaches Kratzmoos","lat":"Radula complanata","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Ochsenauge","lat":"Buphthalmum salicifolium","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P159"],"sorte":""}
+{"name":"Gestreifter Teuerling","lat":"Cyathus striatus","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Kuhschelle","lat":"Pulsatilla alpina","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W455","W457"],"sorte":""}
+{"name":"Clusius' Enzian","lat":"Gentiana clusii","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W003"],"sorte":""}
+{"name":"Goldgelbe Koralle","lat":"Ramaria aurea","gruppe":"pilz","stufe":2,"status":"da","ids":["PI146"],"sorte":""}
+{"name":"Ahornblättrige Platane","lat":"Platanus hispanica","gruppe":"baum","stufe":2,"status":"gattung_da","ids":["BA010","BA183","FD0008"],"synonym_treffer":{"wie":"synonym","lat":"Platanus acerifolia","ids":["BA010"]},"sorte":""}
+{"name":"Purpur-Enzian","lat":"Gentiana purpurea","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P039","P040","P215","HP109","W003"],"sorte":""}
+{"name":"Kröten-Binse","lat":"Juncus bufonius","gruppe":"gras","stufe":2,"status":"da","ids":["FD0578"],"sorte":""}
+{"name":"Getüpfelter Enzian","lat":"Gentiana punctata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1041"],"sorte":""}
+{"name":"Dreifarbige Koralle","lat":"Ramaria formosa","gruppe":"pilz","stufe":2,"status":"da","ids":["PI147","PI242"],"sorte":""}
+{"name":"Schwalbenwurz-Enzian","lat":"Gentiana asclepiadea","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1042"],"sorte":""}
+{"name":"Gelbe Kiefernflechte","lat":"Vulpicida pinastri","gruppe":"flechte","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Cetraria pinastri","ids":["FL031"]},"sorte":""}
+{"name":"Deutscher Enzian","lat":"Gentianella germanica","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Gentiana germanica","ids":["FD1045"]},"sorte":""}
+{"name":"Steife Koralle","lat":"Ramaria stricta","gruppe":"pilz","stufe":2,"status":"da","ids":["F171","PI367"],"sorte":""}
+{"name":"Gefranster Enzian","lat":"Gentianopsis ciliata","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Gentiana ciliata","ids":["FD1039"]},"sorte":""}
+{"name":"Grosses Schiefmundmoos","lat":"Plagiochila asplenioides","gruppe":"moos","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gewöhnlicher Flieder","lat":"Syringa vulgaris","gruppe":"neophyt","stufe":2,"status":"da","ids":["BA159","BA160","BA351"],"sorte":""}
+{"name":"Hahnenkamm-Koralle","lat":"Ramaria botrytis","gruppe":"pilz","stufe":2,"status":"da","ids":["F297","PI145","PI376"],"sorte":""}
+{"name":"Mehl-Primel","lat":"Primula farinosa","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W252","W471"],"sorte":""}
+{"name":"Glieder-Binse","lat":"Juncus articulatus","gruppe":"gras","stufe":2,"status":"da","ids":["W332"],"sorte":""}
+{"name":"Aurikel","lat":"Primula auricula","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W251"],"sorte":""}
+{"name":"Kammförmige Koralle","lat":"Clavulina coralloides","gruppe":"pilz","stufe":2,"status":"da","ids":["PI368"],"sorte":""}
+{"name":"Zweiblütiges Veilchen","lat":"Viola biflora","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0177"],"sorte":""}
+{"name":"Langsporniges Veilchen","lat":"Viola calcarata","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P041","P042","P065","P176","P190"],"sorte":""}
+{"name":"Hopfenbuche","lat":"Ostrya carpinifolia","gruppe":"baum","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Klebriger Hörnling","lat":"Calocera viscosa","gruppe":"pilz","stufe":2,"status":"da","ids":["PI108","PI527"],"sorte":""}
+{"name":"Scheuchzers Glockenblume","lat":"Campanula scheuchzeri","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P207","P248","FD1163","FD1164","FD1165"],"sorte":""}
+{"name":"Bärtige Glockenblume","lat":"Campanula barbata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1170"],"sorte":""}
+{"name":"Herkuleskeule","lat":"Clavariadelphus pistillaris","gruppe":"pilz","stufe":2,"status":"da","ids":["PI423","PI_K008"],"sorte":""}
+{"name":"Behaarte Hainsimse","lat":"Luzula pilosa","gruppe":"gras","stufe":2,"status":"da","ids":["FD1387"],"sorte":""}
+{"name":"Niedliche Glockenblume","lat":"Campanula cochleariifolia","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P207","P248","FD1163","FD1164","FD1165"],"synonym_treffer":{"wie":"synonym","lat":"Campanula pusilla","ids":["FD1164"]},"sorte":""}
+{"name":"Magellans Torfmoos","lat":"Sphagnum magellanicum","gruppe":"moos","stufe":2,"status":"da","ids":["M001","M021","MO096"],"sorte":""}
+{"name":"Alpen-Frauenmantel","lat":"Alchemilla alpina","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W264"],"sorte":""}
+{"name":"Goldgelber Zitterling","lat":"Tremella mesenterica","gruppe":"pilz","stufe":2,"status":"da","ids":["F130","PI016","PI249","PI298"],"sorte":""}
+{"name":"Kartoffel-Rose","lat":"Rosa rugosa","gruppe":"neophyt","stufe":2,"status":"da","ids":["BA430"],"sorte":""}
+{"name":"Berg-Hahnenfuss","lat":"Ranunculus montanus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W239"],"sorte":""}
+{"name":"Knöllchen-Knöterich","lat":"Bistorta vivipara","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P162","W074"],"synonym_treffer":{"wie":"synonym","lat":"Persicaria vivipara","ids":["W547"]},"sorte":""}
+{"name":"Zitterzahn","lat":"Pseudohydnum gelatinosum","gruppe":"pilz","stufe":2,"status":"da","ids":["PI528"],"sorte":""}
+{"name":"Stängelloses Leimkraut","lat":"Silene acaulis","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["W070","W113","W302","W303","W304"],"sorte":""}
+{"name":"Weissliche Hainsimse","lat":"Luzula luzuloides","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W329","W330","W502","W503","FD1387"],"synonym_treffer":{"wie":"synonym","lat":"Luzula albida","ids":["FD1390"]},"sorte":""}
+{"name":"Berg-Hauswurz","lat":"Sempervivum montanum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W642"],"sorte":""}
+{"name":"Rötlicher Gallerttrichter","lat":"Guepinia helvelloides","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Blumen-Esche","lat":"Fraxinus ornus","gruppe":"baum","stufe":2,"status":"gattung_da","ids":["T025","T056","BA064","BA065","BA329"],"sorte":""}
+{"name":"Spinnweb-Hauswurz","lat":"Sempervivum arachnoideum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W641"],"sorte":""}
+{"name":"Trauben-Steinbrech","lat":"Saxifraga paniculata","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W646"],"sorte":""}
+{"name":"Striegelige Tramete","lat":"Trametes hirsuta","gruppe":"pilz","stufe":2,"status":"da","ids":["PI319"],"sorte":""}
+{"name":"Rundblättriger Steinbrech","lat":"Saxifraga rotundifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0837"],"sorte":""}
+{"name":"Spitzblättriges Torfmoos","lat":"Sphagnum capillifolium","gruppe":"moos","stufe":2,"status":"da","ids":["M002","MO120"],"sorte":""}
+{"name":"Fetthennen-Steinbrech","lat":"Saxifraga aizoides","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0831"],"sorte":""}
+{"name":"Buckel-Tramete","lat":"Trametes gibbosa","gruppe":"pilz","stufe":2,"status":"da","ids":["PI454"],"sorte":""}
+{"name":"Silberwurz","lat":"Dryas octopetala","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P073","W480","W836"],"sorte":""}
+{"name":"Vielblütige Rose","lat":"Rosa multiflora","gruppe":"neophyt","stufe":2,"status":"da","ids":["BA264"],"sorte":""}
+{"name":"Schneeweisse Hainsimse","lat":"Luzula nivea","gruppe":"gras","stufe":2,"status":"da","ids":["FD1392"],"sorte":""}
+{"name":"Zinnober-Tramete","lat":"Pycnoporus cinnabarinus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI452"],"sorte":""}
+{"name":"Alpen-Aster","lat":"Aster alpinus","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W153","W462"],"sorte":""}
+{"name":"Gold-Pippau","lat":"Crepis aurea","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P199","HP141","K097","W557","W558"],"sorte":""}
+{"name":"Flacher Lackporling","lat":"Ganoderma applanatum","gruppe":"pilz","stufe":2,"status":"da","ids":["PI087","PI176","PI379"],"sorte":""}
+{"name":"Grauer Alpendost","lat":"Adenostyles alliariae","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W650","K339"],"sorte":""}
+{"name":"Grüner Alpenlattich","lat":"Homogyne alpina","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Kirschpflaume","lat":"Prunus cerasifera","gruppe":"baum","stufe":2,"status":"da","ids":["BA082","BA297","BA315"],"sorte":""}
+{"name":"Glänzender Lackporling","lat":"Ganoderma lucidum","gruppe":"pilz","stufe":2,"status":"da","ids":["F102","PI086","PI125","PI173","PI378"],"sorte":""}
+{"name":"Alpen-Milchlattich","lat":"Cicerbita alpina","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W255","W556"],"sorte":""}
+{"name":"Wald-Simse","lat":"Scirpus sylvaticus","gruppe":"gras","stufe":2,"status":"da","ids":["W187"],"sorte":""}
+{"name":"Sparriges Torfmoos","lat":"Sphagnum squarrosum","gruppe":"moos","stufe":2,"status":"da","ids":["M010"],"sorte":""}
+{"name":"Meisterwurz","lat":"Imperatoria ostruthium","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Peucedanum ostruthium","ids":["HP122"]},"sorte":""}
+{"name":"Schuppiger Porling","lat":"Cerioporus squamosus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI346"],"sorte":""}
+{"name":"Alpen-Kratzdistel","lat":"Cirsium spinosissimum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W538"],"sorte":""}
+{"name":"Schwarzes Männertreu","lat":"Nigritella rhellicani","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Fächer-Zwergmispel","lat":"Cotoneaster horizontalis","gruppe":"neophyt","stufe":2,"status":"da","ids":["BA443"],"sorte":""}
+{"name":"Riesenporling","lat":"Meripilus giganteus","gruppe":"pilz","stufe":2,"status":"da","ids":["F133"],"sorte":""}
+{"name":"Alpen-Vergissmeinnicht","lat":"Myosotis alpestris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W246"],"sorte":""}
+{"name":"Alpen-Leinkraut","lat":"Linaria alpina","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W259"],"sorte":""}
+{"name":"Scheidiges Wollgras","lat":"Eriophorum vaginatum","gruppe":"gras","stufe":2,"status":"da","ids":["W135"],"sorte":""}
+{"name":"Klapperschwamm","lat":"Grifola frondosa","gruppe":"pilz","stufe":2,"status":"da","ids":["F022","F104","PI090","PI126"],"sorte":""}
+{"name":"Buchsblättrige Kreuzblume","lat":"Polygala chamaebuxus","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gewöhnliches Fettkraut","lat":"Pinguicula vulgaris","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W528"],"sorte":""}
+{"name":"Leberreischling","lat":"Fistulina hepatica","gruppe":"pilz","stufe":2,"status":"da","ids":["F294","PI015"],"sorte":""}
+{"name":"Holländische Linde","lat":"Tilia europaea","gruppe":"baum","stufe":2,"status":"gattung_da","ids":["T023","T024","H017","X314","T058"],"sorte":""}
+{"name":"Alpen-Fettkraut","lat":"Pinguicula alpina","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W529","W795"],"sorte":""}
+{"name":"Rundblättriger Sonnentau","lat":"Drosera rotundifolia","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["P237","K094","K258","W797"],"sorte":""}
+{"name":"Eichen-Wirrling","lat":"Daedalea quercina","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Katzenpfötchen","lat":"Antennaria dioica","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Scheuchzers Wollgras","lat":"Eriophorum scheuchzeri","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W134","W135","W244","K257"],"sorte":""}
+{"name":"Feuerlilie","lat":"Lilium bulbiferum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD1378"],"sorte":""}
+{"name":"Rötende Tramete","lat":"Daedaleopsis confragosa","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Weisse Trichterlilie","lat":"Paradisea liliastrum","gruppe":"wildpflanze","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Zaun-Blättling","lat":"Gloeophyllum sepiarium","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI460"],"sorte":""}
+{"name":"Braun-Klee","lat":"Trifolium badium","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P043","P044","P102","HP082","HP128"],"sorte":""}
+{"name":"Alpen-Klee","lat":"Trifolium alpinum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["W254","W522"],"sorte":""}
+{"name":"Wurzelschwamm","lat":"Heterobasidion annosum","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gold-Fingerkraut","lat":"Potentilla aurea","gruppe":"wildpflanze","stufe":2,"status":"gattung_da","ids":["P177","W123","W124","W125","W849"],"sorte":""}
+{"name":"Breitblättriges Wollgras","lat":"Eriophorum latifolium","gruppe":"gras","stufe":2,"status":"gattung_da","ids":["W134","W135","W244","K257"],"sorte":""}
+{"name":"Berg-Nelkenwurz","lat":"Geum montanum","gruppe":"wildpflanze","stufe":2,"status":"da","ids":["FD0846"],"sorte":""}
+{"name":"Angebrannter Rauchporling","lat":"Bjerkandera adusta","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schafporling","lat":"Albatrellus ovinus","gruppe":"pilz","stufe":2,"status":"da","ids":["PI450"],"sorte":""}
+{"name":"Semmelporling","lat":"Albatrellus confluens","gruppe":"pilz","stufe":2,"status":"da","ids":["PI451"],"sorte":""}
+{"name":"Striegeliger Schichtpilz","lat":"Stereum hirsutum","gruppe":"pilz","stufe":2,"status":"da","ids":["F189","PI123"],"sorte":""}
+{"name":"Spaltblättling","lat":"Schizophyllum commune","gruppe":"pilz","stufe":2,"status":"da","ids":["PI397","PI483"],"sorte":""}
+{"name":"Geweihförmige Holzkeule","lat":"Xylaria hypoxylon","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Vielgestaltige Holzkeule","lat":"Xylaria polymorpha","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Zinnoberroter Pustelpilz","lat":"Nectria cinnabarina","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Grünspan-Träuschling","lat":"Stropharia aeruginosa","gruppe":"pilz","stufe":2,"status":"da","ids":["PI502"],"sorte":""}
+{"name":"Behangener Faserling","lat":"Psathyrella candolleana","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Weisser Büschelrasling","lat":"Leucocybe connata","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Lyophyllum connatum","ids":["PI264"]},"sorte":""}
+{"name":"Brauner Büschelrasling","lat":"Lyophyllum decastes","gruppe":"pilz","stufe":2,"status":"gattung_da","ids":["PI264","PI407"],"sorte":""}
+{"name":"Fichten-Zapfenrübling","lat":"Strobilurus esculentus","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gelbe Lohblüte","lat":"Fuligo septica","gruppe":"pilz","stufe":2,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Blutmilchpilz","lat":"Lycogala epidendrum","gruppe":"pilz","stufe":2,"status":"da","ids":["PI349"],"sorte":""}
+{"name":"Borstiger Schildfarn","lat":"Polystichum setiferum","gruppe":"farn","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Wein-Rose","lat":"Rosa rubiginosa","gruppe":"strauch","stufe":3,"status":"da","ids":["BA212","BA347"],"sorte":""}
+{"name":"Bereifte Rose","lat":"Rosa glauca","gruppe":"strauch","stufe":3,"status":"da","ids":["BA211"],"sorte":""}
+{"name":"Nordischer Streifenfarn","lat":"Asplenium septentrionale","gruppe":"farn","stufe":3,"status":"gattung_da","ids":["W234","K169","K173","K174","HP466"],"sorte":""}
+{"name":"Bibernell-Rose","lat":"Rosa spinosissima","gruppe":"strauch","stufe":3,"status":"da","ids":["T150"],"sorte":""}
+{"name":"Breitblättriges Pfaffenhütchen","lat":"Euonymus latifolius","gruppe":"strauch","stufe":3,"status":"da","ids":["BA341"],"sorte":""}
+{"name":"Blaue Heckenkirsche","lat":"Lonicera caerulea","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["P059","T091","T092","BA114","BA115"],"synonym_treffer":{"wie":"synonym","lat":"Lonicera coerulea","ids":["FD1186"]},"sorte":""}
+{"name":"Schriftfarn","lat":"Asplenium ceterach","gruppe":"farn","stufe":3,"status":"gattung_da","ids":["W234","K169","K173","K174","HP466"],"sorte":""}
+{"name":"Jelängerjelieber","lat":"Lonicera caprifolium","gruppe":"strauch","stufe":3,"status":"da","ids":["FD1185"],"sorte":""}
+{"name":"Kapuzenflechte","lat":"Flavocetraria cucullata","gruppe":"flechte","stufe":3,"status":"gattung_da","ids":["L014"],"sorte":""}
+{"name":"Alpen-Kreuzdorn","lat":"Rhamnus alpina","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T098","T141","BA134","FD0210","FD0211"],"sorte":""}
+{"name":"Bergfarn","lat":"Oreopteris limbosperma","gruppe":"farn","stufe":3,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Aspidium montanum","ids":["FD1427"]},"sorte":""}
+{"name":"Gewöhnliche Zwergmispel","lat":"Cotoneaster integerrimus","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["FD0843","FD0844","FD0845","BA443"],"synonym_treffer":{"wie":"synonym","lat":"Cotoneaster vulgaris","ids":["FD0844"]},"sorte":""}
+{"name":"Gewöhnliche Porenflechte","lat":"Pertusaria pertusa","gruppe":"flechte","stufe":3,"status":"gattung_da","ids":["FL035","FL114"],"sorte":""}
+{"name":"Filzige Zwergmispel","lat":"Cotoneaster tomentosus","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["FD0843","FD0844","FD0845","BA443"],"synonym_treffer":{"wie":"synonym","lat":"Cotoneaster tomentosa","ids":["FD0843"]},"sorte":""}
+{"name":"Zonierte Porenflechte","lat":"Pertusaria albescens","gruppe":"flechte","stufe":3,"status":"da","ids":["FL114"],"sorte":""}
+{"name":"Sumpffarn","lat":"Thelypteris palustris","gruppe":"farn","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Flaumiger Seidelbast","lat":"Daphne cneorum","gruppe":"strauch","stufe":3,"status":"da","ids":["FD1000"],"sorte":""}
+{"name":"Pustelflechte","lat":"Lasallia pustulata","gruppe":"flechte","stufe":3,"status":"da","ids":["FL083","FL110"],"sorte":""}
+{"name":"Moosbeere","lat":"Vaccinium oxycoccos","gruppe":"strauch","stufe":3,"status":"da","ids":["W143","K185","K311"],"sorte":""}
+{"name":"Rosenmoos","lat":"Rhodobryum roseum","gruppe":"moos","stufe":3,"status":"da","ids":["M019","MO109"],"sorte":""}
+{"name":"Asiatische Kermesbeere","lat":"Phytolacca acinosa","gruppe":"neophyt","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Rosmarinheide","lat":"Andromeda polifolia","gruppe":"strauch","stufe":3,"status":"da","ids":["W137"],"sorte":""}
+{"name":"Alpen-Frauenfarn","lat":"Athyrium distentifolium","gruppe":"farn","stufe":3,"status":"gattung_da","ids":["K253"],"sorte":""}
+{"name":"Zylindrische Nabelflechte","lat":"Umbilicaria cylindrica","gruppe":"flechte","stufe":3,"status":"gattung_da","ids":["L012","L020","FL030","FL084"],"sorte":""}
+{"name":"Straussenfedermoos","lat":"Ptilium crista-castrensis","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Weymouth-Föhre","lat":"Pinus strobus","gruppe":"baum","stufe":3,"status":"da","ids":["BA025"],"sorte":""}
+{"name":"Purpur-Klee","lat":"Trifolium rubens","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P043","P044","P102","HP082","HP128"],"sorte":""}
+{"name":"Färber-Hundskamille","lat":"Anthemis tinctoria","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W322","K330","W810"],"sorte":""}
+{"name":"Alpen-Bärentraube","lat":"Arctostaphylos alpinus","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["P152","FD1029"],"sorte":""}
+{"name":"Kornrade","lat":"Agrostemma githago","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W301"],"sorte":""}
+{"name":"Syrische Seidenpflanze","lat":"Asclepias syriaca","gruppe":"neophyt","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Sumpf-Schafgarbe","lat":"Achillea ptarmica","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W784"],"sorte":""}
+{"name":"Pyramiden-Kammschmiele","lat":"Koeleria pyramidata","gruppe":"gras","stufe":3,"status":"da","ids":["W498"],"sorte":""}
+{"name":"Sumpf-Storchschnabel","lat":"Geranium palustre","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD0189"],"sorte":""}
+{"name":"Gelbe Staubflechte","lat":"Chrysothrix candelaris","gruppe":"flechte","stufe":3,"status":"da","ids":["FL118"],"sorte":""}
+{"name":"Sumpf-Blutauge","lat":"Comarum palustre","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Potentilla palustris","ids":["W123"]},"sorte":""}
+{"name":"Sumpf-Veilchen","lat":"Viola palustris","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W138"],"sorte":""}
+{"name":"Wolliges Zackenmützenmoos","lat":"Racomitrium lanuginosum","gruppe":"moos","stufe":3,"status":"da","ids":["MO091"],"sorte":""}
+{"name":"Ohr-Weide","lat":"Salix aurita","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Sumpf-Helmkraut","lat":"Scutellaria galericulata","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Nickender Zweizahn","lat":"Bidens cernua","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD1206","FD1207","FD1208","FD1209","HP546"],"sorte":""}
+{"name":"Japanische Lärche","lat":"Larix kaempferi","gruppe":"baum","stufe":3,"status":"da","ids":["BA164","BA311"],"sorte":""}
+{"name":"Flaumhafer","lat":"Helictotrichon pubescens","gruppe":"gras","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Dreiteiliger Zweizahn","lat":"Bidens tripartita","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD1206","FD1207","FD1208","FD1209","HP546"],"synonym_treffer":{"wie":"synonym","lat":"Bidens tripartitus","ids":["FD1208"]},"sorte":""}
+{"name":"Königsfarn","lat":"Osmunda regalis","gruppe":"farn","stufe":3,"status":"da","ids":["FD0667"],"sorte":""}
+{"name":"Flutender Hahnenfuss","lat":"Ranunculus fluitans","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["A043"],"sorte":""}
+{"name":"Haarblättriger Wasserhahnenfuss","lat":"Ranunculus trichophyllus","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["A069"],"sorte":""}
+{"name":"Gauklerblume","lat":"Mimulus guttatus","gruppe":"neophyt","stufe":3,"status":"da","ids":["FD1117"],"hand_hinweis":"falsch da (nur Namensgleichheit): FD1117 Gauklerblume ist Mimulus luteus","sorte":""}
+{"name":"Ähriges Tausendblatt","lat":"Myriophyllum spicatum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["A033","W339","A066"],"sorte":""}
+{"name":"Einfarbige Leuchterflechte","lat":"Candelaria concolor","gruppe":"flechte","stufe":3,"status":"da","ids":["FL070"],"sorte":""}
+{"name":"Reif-Weide","lat":"Salix daphnoides","gruppe":"strauch","stufe":3,"status":"da","ids":["BA061","BA243"],"sorte":""}
+{"name":"Sibirische Schwertlilie","lat":"Iris sibirica","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W271"],"sorte":""}
+{"name":"Graues Zackenmützenmoos","lat":"Racomitrium canescens","gruppe":"moos","stufe":3,"status":"gattung_da","ids":["MO091"],"sorte":""}
+{"name":"Windhalm","lat":"Apera spica-venti","gruppe":"gras","stufe":3,"status":"da","ids":["W410"],"sorte":""}
+{"name":"Mauer-Glaskraut","lat":"Parietaria judaica","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD0671","FD0672"],"synonym_treffer":{"wie":"synonym","lat":"Parietaria ramiflora","ids":["FD0672"]},"sorte":""}
+{"name":"Färber-Wau","lat":"Reseda luteola","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Acker-Krummhals","lat":"Anchusa arvensis","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD1061","FD1062"],"sorte":""}
+{"name":"Küsten-Tanne","lat":"Abies grandis","gruppe":"baum","stufe":3,"status":"gattung_da","ids":["T002","BA035","BA306","BA307"],"sorte":""}
+{"name":"Gewöhnliche Ochsenzunge","lat":"Anchusa officinalis","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD1061"],"sorte":""}
+{"name":"Schwarzwerdende Weide","lat":"Salix myrsinifolia","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Stein-Nelke","lat":"Dianthus sylvestris","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W839"],"sorte":""}
+{"name":"Acker-Fuchsschwanz","lat":"Alopecurus myosuroides","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W163","W407","FD1304","FD1305","FD1306"],"sorte":""}
+{"name":"Kriechendes Gipskraut","lat":"Gypsophila repens","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["HP601"],"sorte":""}
+{"name":"Späte Traubenkirsche","lat":"Prunus serotina","gruppe":"neophyt","stufe":3,"status":"gattung_da","ids":["P010","T011","T031","T045","T072"],"sorte":""}
+{"name":"Schwarze Kuchenflechte","lat":"Tephromela atra","gruppe":"flechte","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Hügel-Meier","lat":"Asperula cynanchica","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"falsche_gattung","lat":"Sherardia cynanchica","ids":["FD0523"]},"sorte":""}
+{"name":"Feld-Mannstreu","lat":"Eryngium campestre","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W491"],"sorte":""}
+{"name":"Echtes Apfelmoos","lat":"Bartramia pomiformis","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Mannstreu","lat":"Eryngium alpinum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W490"],"sorte":""}
+{"name":"Krauser Rollfarn","lat":"Cryptogramma crispa","gruppe":"farn","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Berg-Aster","lat":"Aster amellus","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W154"],"sorte":""}
+{"name":"Grossblättrige Weide","lat":"Salix appendiculata","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Gewöhnliche Küchenschelle","lat":"Pulsatilla vulgaris","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["P225","W456"],"sorte":""}
+{"name":"Flug-Hafer","lat":"Avena fatua","gruppe":"gras","stufe":3,"status":"da","ids":["K061"],"sorte":""}
+{"name":"Berg-Küchenschelle","lat":"Pulsatilla montana","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P225","W455","W456","W457","FD0732"],"sorte":""}
+{"name":"Nordmann-Tanne","lat":"Abies nordmanniana","gruppe":"baum","stufe":3,"status":"da","ids":["BA306"],"sorte":""}
+{"name":"Frühlings-Küchenschelle","lat":"Pulsatilla vernalis","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD0732"],"sorte":""}
+{"name":"Frühlings-Adonis","lat":"Adonis vernalis","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Punktflechte","lat":"Punctelia subrudecta","gruppe":"flechte","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Bastard-Indigo","lat":"Amorpha fruticosa","gruppe":"neophyt","stufe":3,"status":"da","ids":["BA271"],"sorte":""}
+{"name":"Elfenbein-Röhrling","lat":"Suillus placidus","gruppe":"pilz","stufe":3,"status":"da","ids":["PI328"],"sorte":""}
+{"name":"Diptam","lat":"Dictamnus albus","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["K068"],"sorte":""}
+{"name":"Welliges Plattmoos","lat":"Plagiothecium undulatum","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schweizer Weide","lat":"Salix helvetica","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Sichelblättriges Hasenohr","lat":"Bupleurum falcatum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["K158"],"sorte":""}
+{"name":"Federgras","lat":"Stipa pennata","gruppe":"gras","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Zirben-Röhrling","lat":"Suillus plorans","gruppe":"pilz","stufe":3,"status":"gattung_da","ids":["T039","F066","F067","F117","F151"],"sorte":""}
+{"name":"Kugelköpfiger Lauch","lat":"Allium sphaerocephalon","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P001","P064","H013","H031","P241"],"sorte":""}
+{"name":"Allermannsharnisch","lat":"Allium victorialis","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P001","P064","H013","H031","P241"],"sorte":""}
+{"name":"Kornblumen-Röhrling","lat":"Gyroporus cyanescens","gruppe":"pilz","stufe":3,"status":"da","ids":["PI029","PI122","PI419"],"sorte":""}
+{"name":"Schopfige Traubenhyazinthe","lat":"Muscari comosum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD1382"],"sorte":""}
+{"name":"Kleine Traubenhyazinthe","lat":"Muscari botryoides","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD1385"],"sorte":""}
+{"name":"Hasen-Röhrling","lat":"Gyroporus castaneus","gruppe":"pilz","stufe":3,"status":"da","ids":["PI420"],"sorte":""}
+{"name":"Zerr-Eiche","lat":"Quercus cerris","gruppe":"baum","stufe":3,"status":"da","ids":["BA252"],"sorte":""}
+{"name":"Trauben-Graslilie","lat":"Anthericum liliago","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Spiess-Weide","lat":"Salix hastata","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Kleines Liebesgras","lat":"Eragrostis minor","gruppe":"gras","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Ästige Graslilie","lat":"Anthericum ramosum","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Mondraute","lat":"Botrychium lunaria","gruppe":"farn","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gelbgrüne Felsen-Schüsselflechte","lat":"Xanthoparmelia conspersa","gruppe":"flechte","stufe":3,"status":"da","ids":["FL100"],"sorte":""}
+{"name":"Wiesel-Täubling","lat":"Russula mustelina","gruppe":"pilz","stufe":3,"status":"gattung_da","ids":["F019","F037","F058","F060","F154"],"sorte":""}
+{"name":"Trauben-Gamander","lat":"Teucrium botrys","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W671"],"sorte":""}
+{"name":"Grünes Koboldmoos","lat":"Buxbaumia viridis","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Kudzu","lat":"Pueraria lobata","gruppe":"neophyt","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Berg-Gamander","lat":"Teucrium montanum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W673"],"sorte":""}
+{"name":"Zedernholz-Täubling","lat":"Russula badia","gruppe":"pilz","stufe":3,"status":"da","ids":["F165"],"sorte":""}
+{"name":"Pyramiden-Günsel","lat":"Ajuga pyramidalis","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W722"],"sorte":""}
+{"name":"Straussblütige Wucherblume","lat":"Tanacetum corymbosum","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["K032","W320","W585","K372"],"sorte":""}
+{"name":"Kampfer-Milchling","lat":"Lactarius camphoratus","gruppe":"pilz","stufe":3,"status":"da","ids":["PI465"],"sorte":""}
+{"name":"Chinaschilf","lat":"Miscanthus sinensis","gruppe":"gras","stufe":3,"status":"da","ids":["HP606"],"sorte":""}
+{"name":"Mandel-Weide","lat":"Salix triandra","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T033","T048","T062","T063","T146"],"sorte":""}
+{"name":"Dach-Hauswurz","lat":"Sempervivum tectorum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["HP273","W640"],"sorte":""}
+{"name":"Kreuz-Enzian","lat":"Gentiana cruciata","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD1040"],"sorte":""}
+{"name":"Kirschroter Saftling","lat":"Hygrocybe coccinea","gruppe":"pilz","stufe":3,"status":"gattung_da","ids":["PI330"],"sorte":""}
+{"name":"Bayerischer Enzian","lat":"Gentiana bavarica","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P039","P040","P215","HP109","W003"],"sorte":""}
+{"name":"Schneeballblättriger Ahorn","lat":"Acer opalus","gruppe":"baum","stufe":3,"status":"gattung_da","ids":["T009","T010","T042","BA028","BA155"],"sorte":""}
+{"name":"Gelbe Windbartflechte","lat":"Alectoria ochroleuca","gruppe":"flechte","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schnee-Enzian","lat":"Gentiana nivalis","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P039","P040","P215","HP109","W003"],"sorte":""}
+{"name":"Papageien-Saftling","lat":"Gliophorus psittacinus","gruppe":"pilz","stufe":3,"status":"da","ids":["PI210"],"sorte":""}
+{"name":"Leuchtmoos","lat":"Schistostega pennata","gruppe":"moos","stufe":3,"status":"da","ids":["M023"],"sorte":""}
+{"name":"Feld-Enzian","lat":"Gentianella campestris","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Glattes Zackenschötchen","lat":"Bunias orientalis","gruppe":"neophyt","stufe":3,"status":"da","ids":["W545"],"sorte":""}
+{"name":"Flutender Schwaden","lat":"Glyceria fluitans","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["A074"],"sorte":""}
+{"name":"Wiesen-Ellerling","lat":"Cuphophyllus pratensis","gruppe":"pilz","stufe":3,"status":"gattung_da","ids":["PI255"],"synonym_treffer":{"wie":"synonym","lat":"Camarophyllus pratensis","ids":["PI209"]},"sorte":""}
+{"name":"Behaarte Primel","lat":"Primula hirsuta","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P032","H018","P133","P134","W251"],"sorte":""}
+{"name":"Deutsche Tamariske","lat":"Myricaria germanica","gruppe":"strauch","stufe":3,"status":"da","ids":["FD0154"],"sorte":""}
+{"name":"Alpen-Mannsschild","lat":"Androsace alpina","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schnee-Ellerling","lat":"Cuphophyllus virgineus","gruppe":"pilz","stufe":3,"status":"da","ids":["PI255"],"sorte":""}
+{"name":"Himmelsherold","lat":"Eritrichium nanum","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Natternzunge","lat":"Ophioglossum vulgatum","gruppe":"farn","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gletscher-Hahnenfuss","lat":"Ranunculus glacialis","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P023","P121","A025","A043","W052"],"sorte":""}
+{"name":"Semmelgelber Schleimkopf","lat":"Cortinarius varius","gruppe":"pilz","stufe":3,"status":"gattung_da","ids":["F034","F180","F273","F274","PI012"],"sorte":""}
+{"name":"Alpen-Hahnenfuss","lat":"Ranunculus alpestris","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W240","W699"],"sorte":""}
+{"name":"Grosser Schwaden","lat":"Glyceria maxima","gruppe":"gras","stufe":3,"status":"da","ids":["A074"],"sorte":""}
+{"name":"Narzissenblütiges Windröschen","lat":"Anemone narcissiflora","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W359"],"sorte":""}
+{"name":"Safranflechte","lat":"Solorina crocea","gruppe":"flechte","stufe":3,"status":"da","ids":["FL072"],"sorte":""}
+{"name":"Scharlachroter Kelchbecherling","lat":"Sarcoscypha coccinea","gruppe":"pilz","stufe":3,"status":"da","ids":["F170"],"sorte":""}
+{"name":"Felsen-Johannisbeere","lat":"Ribes petraeum","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["X317","X318","X319","P147","BA107"],"sorte":""}
+{"name":"Eschen-Ahorn","lat":"Acer negundo","gruppe":"baum","stufe":3,"status":"da","ids":["BA330"],"sorte":""}
+{"name":"Fleischers Weidenröschen","lat":"Epilobium fleischeri","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P112","W747","W748","W749"],"sorte":""}
+{"name":"Durchscheinendes Georgsmoos","lat":"Tetraphis pellucida","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Dreiblättriger Baldrian","lat":"Valeriana tripteris","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W752"],"sorte":""}
+{"name":"Eselsohr","lat":"Otidea onotica","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Pfeilkresse","lat":"Lepidium draba","gruppe":"neophyt","stufe":3,"status":"da","ids":["FD0803"],"sorte":""}
+{"name":"Berg-Baldrian","lat":"Valeriana montana","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["K398"],"sorte":""}
+{"name":"Alpen-Mutterwurz","lat":"Ligusticum mutellina","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["HP120"],"sorte":""}
+{"name":"Kronenbecherling","lat":"Sarcosphaera coronaria","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Rispen-Segge","lat":"Carex paniculata","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Bärwurz","lat":"Meum athamanticum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["P131","HP070","W270"],"sorte":""}
+{"name":"Breitblättriges Laserkraut","lat":"Laserpitium latifolium","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W269"],"sorte":""}
+{"name":"Deutscher Ginster","lat":"Genista germanica","gruppe":"strauch","stufe":3,"status":"da","ids":["W755"],"sorte":""}
+{"name":"Schiefer Schillerporling","lat":"Inonotus obliquus","gruppe":"pilz","stufe":3,"status":"da","ids":["PI121","PI174"],"sorte":""}
+{"name":"Straussblütige Glockenblume","lat":"Campanula thyrsoides","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P207","P248","FD1163","FD1164","FD1165"],"sorte":""}
+{"name":"Alpen-Korallenflechte","lat":"Stereocaulon alpinum","gruppe":"flechte","stufe":3,"status":"da","ids":["L015"],"sorte":""}
+{"name":"Rautenblättrige Glockenblume","lat":"Campanula rhomboidalis","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD1166"],"sorte":""}
+{"name":"Zottiger Schillerporling","lat":"Inonotus hispidus","gruppe":"pilz","stufe":3,"status":"gattung_da","ids":["PI121","PI174"],"sorte":""}
+{"name":"Stein-Goldhaarmoos","lat":"Orthotrichum anomalum","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Betonienblättrige Rapunzel","lat":"Phyteuma betonicifolium","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["H030","W653","W654","W655"],"sorte":""}
+{"name":"Flatter-Ulme","lat":"Ulmus laevis","gruppe":"baum","stufe":3,"status":"da","ids":["BA021","BA350"],"sorte":""}
+{"name":"Bleiche Segge","lat":"Carex pallescens","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Halbkugelige Rapunzel","lat":"Phyteuma hemisphaericum","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["H030","W653","W654","W655"],"sorte":""}
+{"name":"Gemeiner Feuerschwamm","lat":"Phellinus igniarius","gruppe":"pilz","stufe":3,"status":"da","ids":["PI380"],"sorte":""}
+{"name":"Bunter Schachtelhalm","lat":"Equisetum variegatum","gruppe":"farn","stufe":3,"status":"gattung_da","ids":["P054","P164","HP107","K013","W227"],"sorte":""}
+{"name":"Quirlblättriges Läusekraut","lat":"Pedicularis verticillata","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD1119","FD1120","FD1121","FD1122"],"sorte":""}
+{"name":"Virginische Kresse","lat":"Lepidium virginicum","gruppe":"neophyt","stufe":3,"status":"gattung_da","ids":["K213","HP334","FD0798","FD0799","FD0800"],"sorte":""}
+{"name":"Flügelginster","lat":"Genista sagittalis","gruppe":"strauch","stufe":3,"status":"da","ids":["FD0943"],"sorte":""}
+{"name":"Kiefern-Braunporling","lat":"Phaeolus schweinitzii","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpenhelm","lat":"Bartsia alpina","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Gegenblättriger Steinbrech","lat":"Saxifraga oppositifolia","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W645"],"sorte":""}
+{"name":"Ästiger Stachelbart","lat":"Hericium coralloides","gruppe":"pilz","stufe":3,"status":"da","ids":["F131","PI199","PI508"],"sorte":""}
+{"name":"Sternblütiger Steinbrech","lat":"Saxifraga stellaris","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W647"],"sorte":""}
+{"name":"Hasenpfoten-Segge","lat":"Carex leporina","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Moos-Steinbrech","lat":"Saxifraga bryoides","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W644"],"sorte":""}
+{"name":"Heideflechte","lat":"Icmadophila ericetorum","gruppe":"flechte","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Igel-Stachelbart","lat":"Hericium erinaceus","gruppe":"pilz","stufe":3,"status":"da","ids":["F110","PI200","PI507"],"sorte":""}
+{"name":"Alpen-Margerite","lat":"Leucanthemopsis alpina","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Mond-Bechermoos","lat":"Lunularia cruciata","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpenmasslieb","lat":"Bellidiastrum michelii","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Blasenstrauch","lat":"Colutea arborescens","gruppe":"strauch","stufe":3,"status":"da","ids":["BA414"],"sorte":""}
+{"name":"Ohrlöffel-Stacheling","lat":"Auriscalpium vulgare","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Grossblütige Gämswurz","lat":"Doronicum grandiflorum","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W477"],"sorte":""}
+{"name":"Speierling","lat":"Sorbus domestica","gruppe":"baum","stufe":3,"status":"da","ids":["T070"],"sorte":""}
+{"name":"Alpen-Greiskraut","lat":"Jacobaea alpina","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W819"],"sorte":""}
+{"name":"Neubelgien-Aster","lat":"Symphyotrichum novi-belgii","gruppe":"neophyt","stufe":3,"status":"da","ids":["HP588"],"sorte":""}
+{"name":"Rötliche Kohlenbeere","lat":"Hypoxylon fragiforme","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Kahler Alpendost","lat":"Adenostyles alpina","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["W650","K339"],"sorte":""}
+{"name":"Polster-Segge","lat":"Carex firma","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Alpen-Pestwurz","lat":"Petasites paradoxus","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W475"],"sorte":""}
+{"name":"Brandkrustenpilz","lat":"Kretzschmaria deusta","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Moschus-Schafgarbe","lat":"Achillea moschata","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P014","H032","P171","HP080","HP097"],"synonym_treffer":{"wie":"synonym","lat":"Achillea erba-rotta","ids":["W783"]},"sorte":""}
+{"name":"Pimpernuss","lat":"Staphylea pinnata","gruppe":"strauch","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schwarze Schafgarbe","lat":"Achillea atrata","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W387"],"sorte":""}
+{"name":"Alpen-Flachbärlapp","lat":"Diphasiastrum alpinum","gruppe":"farn","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Braune Köpfchenflechte","lat":"Baeomyces rufus","gruppe":"flechte","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Riesen-Träuschling","lat":"Stropharia rugosoannulata","gruppe":"pilz","stufe":3,"status":"da","ids":["F176"],"sorte":""}
+{"name":"Dreilappiges Peitschenmoos","lat":"Bazzania trilobata","gruppe":"moos","stufe":3,"status":"da","ids":["M026","MO068"],"sorte":""}
+{"name":"Echte Edelraute","lat":"Artemisia umbelliformis","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["X301","P099","P100","H057","P187"],"sorte":""}
+{"name":"Alpen-Wegerich","lat":"Plantago alpina","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W656"],"sorte":""}
+{"name":"Spitzkegeliger Kahlkopf","lat":"Psilocybe semilanceata","gruppe":"pilz","stufe":3,"status":"da","ids":["PI448"],"sorte":""}
+{"name":"Krumm-Segge","lat":"Carex curvula","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Berg-Wegerich","lat":"Plantago atrata","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P036","P037","H024","P085","P086"],"synonym_treffer":{"wie":"synonym","lat":"Plantago montana","ids":["FD1162"]},"sorte":""}
+{"name":"Mougeots Mehlbeere","lat":"Sorbus mougeotii","gruppe":"baum","stufe":3,"status":"gattung_da","ids":["T012","T013","T068","T070","T071"],"synonym_treffer":{"wie":"synonym","lat":"Pirus mougeotii","ids":["FD0239"]},"sorte":""}
+{"name":"Alpen-Süssklee","lat":"Hedysarum hedysaroides","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Tränender Saumpilz","lat":"Lacrymaria lacrymabunda","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Lanzett-Aster","lat":"Symphyotrichum lanceolatum","gruppe":"neophyt","stufe":3,"status":"gattung_da","ids":["HP588"],"sorte":""}
+{"name":"Alpen-Tragant","lat":"Astragalus alpinus","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD0959","FD0960","FD0961","FD0962","FD0963"],"sorte":""}
+{"name":"Perückenstrauch","lat":"Cotinus coggygria","gruppe":"strauch","stufe":3,"status":"da","ids":["BA131","BA394"],"sorte":""}
+{"name":"Heu-Düngerling","lat":"Panaeolina foenisecii","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Hornklee","lat":"Lotus alpinus","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W258"],"sorte":""}
+{"name":"Kriechende Nelkenwurz","lat":"Geum reptans","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P012","W222","FD0846","FD0847"],"sorte":""}
+{"name":"Rost-Segge","lat":"Carex ferruginea","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Lederflechte","lat":"Dermatocarpon miniatum","gruppe":"flechte","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Glocken-Düngerling","lat":"Panaeolus papilionaceus","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Leberbalsam","lat":"Erinus alpinus","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Zweizähniges Kammkelchmoos","lat":"Lophocolea bidentata","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Herzblättrige Kugelblume","lat":"Globularia cordifolia","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD0514"],"sorte":""}
+{"name":"Gold-Mistpilz","lat":"Bolbitius titubans","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Nacktstängelige Kugelblume","lat":"Globularia nudicaulis","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD0513","FD0514"],"sorte":""}
+{"name":"Zwerg-Mehlbeere","lat":"Sorbus chamaemespilus","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T012","T013","T068","T070","T071"],"sorte":""}
+{"name":"Alpen-Gänsekresse","lat":"Arabis alpina","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["K150"],"sorte":""}
+{"name":"Frühlings-Ackerling","lat":"Agrocybe praecox","gruppe":"pilz","stufe":3,"status":"da","ids":["F174"],"sorte":""}
+{"name":"Gämskresse","lat":"Hornungia alpina","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Hutchinsia alpina","ids":["FD0804"]},"sorte":""}
+{"name":"Felsen-Kirsche","lat":"Prunus mahaleb","gruppe":"baum","stufe":3,"status":"da","ids":["BA298","BA299"],"sorte":""}
+{"name":"Vogelfuss-Segge","lat":"Carex ornithopoda","gruppe":"gras","stufe":3,"status":"gattung_da","ids":["W188","W189","W506","W507","W508"],"sorte":""}
+{"name":"Dorniger Moosfarn","lat":"Selaginella selaginoides","gruppe":"farn","stufe":3,"status":"gattung_da","ids":["HP411"],"sorte":""}
+{"name":"Immergrünes Felsenblümchen","lat":"Draba aizoides","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD0788"],"sorte":""}
+{"name":"Bocksdorn","lat":"Lycium barbarum","gruppe":"neophyt","stufe":3,"status":"da","ids":["K216"],"sorte":""}
+{"name":"Ohrförmiger Weissseitling","lat":"Pleurocybella porrigens","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Säuerling","lat":"Oxyria digyna","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Sonnenröschen","lat":"Helianthemum alpestre","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["FD0145","FD0146","FD0147","FD0148","FD0149"],"synonym_treffer":{"wie":"synonym","lat":"Helianthemum oelandicum","ids":["FD0149"]},"sorte":""}
+{"name":"Schwarze Warzenflechte","lat":"Verrucaria nigrescens","gruppe":"flechte","stufe":3,"status":"da","ids":["FL062"],"sorte":""}
+{"name":"Gelbstieliger Muschelseitling","lat":"Sarcomyxa serotina","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Flachblättriges Kahlfruchtmoos","lat":"Porella platyphylla","gruppe":"moos","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Alpen-Steinquendel","lat":"Clinopodium alpinum","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["W718"],"synonym_treffer":{"wie":"synonym","lat":"Calamintha alpina","ids":["FD1092"]},"sorte":""}
+{"name":"Zwerg-Birke","lat":"Betula nana","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["T014","T044","X313","T064","BA143"],"sorte":""}
+{"name":"Einblütiges Hornkraut","lat":"Cerastium uniflorum","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["K151","K152","W519","FD0704","FD0705"],"sorte":""}
+{"name":"Herber Zwergknäueling","lat":"Panellus stipticus","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Dreispaltige Binse","lat":"Juncus trifidus","gruppe":"gras","stufe":3,"status":"da","ids":["FD0575"],"sorte":""}
+{"name":"Breitblättriges Hornkraut","lat":"Cerastium latifolium","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["K151","K152","W519","FD0704","FD0705"],"sorte":""}
+{"name":"Bittere Kreuzblume","lat":"Polygala amarella","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Fleischroter Gallertbecher","lat":"Ascocoryne sarcoides","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Ungleichblättriges Labkraut","lat":"Galium anisophyllon","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["P078","P079","P185","P188","P227"],"sorte":""}
+{"name":"Schwarznuss","lat":"Juglans nigra","gruppe":"baum","stufe":3,"status":"da","ids":["BA027"],"sorte":""}
+{"name":"Nesselblättriger Ehrenpreis","lat":"Veronica urticifolia","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["H028","K020","W078","W079","W080"],"synonym_treffer":{"wie":"falsche_gattung","lat":"Verbascum urticifolia","ids":["FD0465"]},"sorte":""}
+{"name":"Schmutzbecherling","lat":"Bulgaria inquinans","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Samtpappel","lat":"Abutilon theophrasti","gruppe":"neophyt","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Mäusedorn","lat":"Ruscus aculeatus","gruppe":"strauch","stufe":3,"status":"da","ids":["P146","HP129"],"sorte":""}
+{"name":"Alpen-Ehrenpreis","lat":"Veronica alpina","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W247"],"sorte":""}
+{"name":"Teichbinse","lat":"Schoenoplectus lacustris","gruppe":"gras","stufe":3,"status":"da","ids":["A037","W141"],"sorte":""}
+{"name":"Wimpernflechte","lat":"Anaptychia ciliaris","gruppe":"flechte","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Mutterkorn","lat":"Claviceps purpurea","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Felsen-Ehrenpreis","lat":"Veronica fruticans","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["H028","K020","W078","W079","W080"],"sorte":""}
+{"name":"Trügerisches Torfmoos","lat":"Sphagnum fallax","gruppe":"moos","stufe":3,"status":"da","ids":["MO097"],"sorte":""}
+{"name":"Rundblättriges Wintergrün","lat":"Pyrola rotundifolia","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W690"],"sorte":""}
+{"name":"Goldfarbener Glimmerschüppling","lat":"Phaeolepiota aurea","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Fichtenspargel","lat":"Monotropa hypopitys","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Schweizer Moosfarn","lat":"Selaginella helvetica","gruppe":"farn","stufe":3,"status":"gattung_da","ids":["HP411"],"sorte":""}
+{"name":"Einblütiges Wintergrün","lat":"Moneses uniflora","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W688"],"sorte":""}
+{"name":"Amiant-Körnchenschirmling","lat":"Cystoderma amianthinum","gruppe":"pilz","stufe":3,"status":"da","ids":["PI361"],"sorte":""}
+{"name":"Holunder-Knabenkraut","lat":"Dactylorhiza sambucina","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["K076","W279","W677","W680"],"synonym_treffer":{"wie":"synonym","lat":"Orchis sambucina","ids":["FD0627"]},"sorte":""}
+{"name":"Baum-Heide","lat":"Erica arborea","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["K135","K136"],"sorte":""}
+{"name":"Rasenbinse","lat":"Trichophorum cespitosum","gruppe":"gras","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Kleines Knabenkraut","lat":"Anacamptis morio","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W277"],"sorte":""}
+{"name":"Anis-Zähling","lat":"Lentinellus cochleatus","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Brand-Knabenkraut","lat":"Neotinea ustulata","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Orchis ustulata","ids":["FD0624"]},"sorte":""}
+{"name":"Zürgelbaum","lat":"Celtis australis","gruppe":"baum","stufe":3,"status":"da","ids":["BA413"],"sorte":""}
+{"name":"Kupfer-Felsenbirne","lat":"Amelanchier lamarckii","gruppe":"neophyt","stufe":3,"status":"da","ids":["BA102","BA321"],"sorte":""}
+{"name":"Rotes Waldvögelein","lat":"Cephalanthera rubra","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["K075"],"sorte":""}
+{"name":"Krustige Schüsselflechte","lat":"Diploschistes scruposus","gruppe":"flechte","stufe":3,"status":"da","ids":["FL043","FL061"],"sorte":""}
+{"name":"Schuppiger Sägeblättling","lat":"Neolentinus lepideus","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Girgensohns Torfmoos","lat":"Sphagnum girgensohnii","gruppe":"moos","stufe":3,"status":"gattung_da","ids":["M001","M002","M010","M017","M021"],"sorte":""}
+{"name":"Braunrote Stendelwurz","lat":"Epipactis atrorubens","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["W273","FD1415","FD1416","FD1417"],"synonym_treffer":{"wie":"synonym","lat":"Epipactis rubiginosa","ids":["FD1416"]},"sorte":""}
+{"name":"Sumpf-Stendelwurz","lat":"Epipactis palustris","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["FD1415"],"sorte":""}
+{"name":"Winter-Porling","lat":"Lentinus brumalis","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Salbeiblättrige Zistrose","lat":"Cistus salviifolius","gruppe":"strauch","stufe":3,"status":"gattung_da","ids":["HP564"],"sorte":""}
+{"name":"Gewöhnliche Sumpfbinse","lat":"Eleocharis palustris","gruppe":"gras","stufe":3,"status":"da","ids":["W140","W423"],"sorte":""}
+{"name":"Frauenschuh","lat":"Cypripedium calceolus","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["P074","W687"],"sorte":""}
+{"name":"Fliegen-Ragwurz","lat":"Ophrys insectifera","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["W681","W682","FD1409","FD1410","FD1411"],"synonym_treffer":{"wie":"synonym","lat":"Ophrys muscifera","ids":["FD1409"]},"sorte":""}
+{"name":"Mäuseschwanz","lat":"Baeospora myosura","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Hummel-Ragwurz","lat":"Ophrys holoserica","gruppe":"wildpflanze","stufe":3,"status":"gattung_da","ids":["W681","W682","FD1409","FD1410","FD1411"],"synonym_treffer":{"wie":"synonym","lat":"Ophrys fuciflora","ids":["FD1412"]},"sorte":""}
+{"name":"Bienen-Ragwurz","lat":"Ophrys apifera","gruppe":"wildpflanze","stufe":3,"status":"da","ids":["W681"],"sorte":""}
+{"name":"Gelber Faltenschirmling","lat":"Leucocoprinus birnbaumii","gruppe":"pilz","stufe":3,"status":"fehlt","ids":[],"sorte":""}
+{"name":"Bocks-Riemenzunge","lat":"Himantoglossum hircinum","gruppe":"wildpflanze","stufe":3,"status":"fehlt","ids":[],"synonym_treffer":{"wie":"synonym","lat":"Orchis hircinum","ids":["FD0648"]},"sorte":""}
