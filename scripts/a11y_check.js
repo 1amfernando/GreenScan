@@ -29,12 +29,14 @@ const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 const SEED = require('./_seed.js');
 
-const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner','scanner-nein'];
+const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner','scanner-nein','settings','settings-dunkel'];
 const TAB_OEFFNEN = require('./_tab_oeffnen.js');
 
 const PRUEFUNG = () => {
   const funde = [];
   const sichtbar = (el) => {
+    // Ein Schalter ist ein Kästchen von 0×0 mit opacity:0; sichtbar und bedienbar ist sein <label class="settings-toggle">.
+    if (el.matches('.settings-toggle input')) el = el.closest('.settings-toggle');
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
     const b = el.getBoundingClientRect();

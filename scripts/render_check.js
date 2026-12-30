@@ -17,7 +17,7 @@
 const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 
-const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner'];
+const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner','settings','settings-dunkel'];
 
 // v31.45 — Klassische Zeichen einer danebengegangenen Zuordnung oder
 // Formatierung. Anlass war v31.44: fuenf Kategorien standen in keiner
@@ -34,6 +34,7 @@ const MUELL = [
 ];
 
 const SEED = require('./_seed.js');
+const TAB_OEFFNEN = require('./_tab_oeffnen.js');
 
 
 const CENSUS = () => {
@@ -170,7 +171,9 @@ async function scan(browser, file) {
   const rows = [];
   const perTab = {};
   for (const t of TABS) {
-    try { await page.evaluate(t => { if (typeof switchTab === 'function') switchTab(t); }, t); } catch (_) {}
+    // Die Einstellungen öffnet der gemeinsame Helfer (Gruppen und Push-Feld auf, hell bzw. dunkel); geht er nicht auf, ist das ein Fehler.
+    if (t.startsWith('settings')) await page.evaluate(TAB_OEFFNEN, t);
+    else try { await page.evaluate(t => { if (typeof switchTab === 'function') switchTab(t); }, t); } catch (_) {}
     await page.waitForTimeout(600);
     // v33.126: Unterseiten gleiten von rechts herein — gemessen wird die Ruhelage, nicht ein Bild unterwegs.
     await page.evaluate(() => document.getAnimations().forEach(a => { try { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish(); } catch (_) {} }));

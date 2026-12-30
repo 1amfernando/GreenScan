@@ -34,6 +34,7 @@
 const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 const SEED = require('./_seed.js');
+const TAB_OEFFNEN = require('./_tab_oeffnen.js');
 
 let kaputt = 0;
 const melde = (frage, ok, wie) => {
@@ -1044,8 +1045,96 @@ const melde = (frage, ok, wie) => {
     NM.nachNein === 0 && NM.schalterAusDanach && !NM.ueberAlt,
     NM.nachNein === 0 && NM.schalterAusDanach && !NM.ueberAlt ? '0 Anfragen · Schalter aus · Über-Satz aktualisiert' : JSON.stringify({ nachNein: NM.nachNein, schalterAus: NM.schalterAusDanach, ueberAlt: NM.ueberAlt }));
 
+
+  // ── Scheibe 3 (Plan Einstellungen) · Kein Schalter nimmt eine Warnung weg ──
+  //
+  // Die Bedienelemente kommen aus dem Dokument: ein neuer Schalter ist damit
+  // von selbst dabei. Eigene Seite, weil die Sprache „Auto" neu lädt und die
+  // Attrappen oben nichts davon mitbringen sollen. Die Änderungen bleiben
+  // stehen (am Ende ist alles umgestellt), zum Schluss einmal neu geladen.
+  const SW = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage();
+  SW.on('pageerror', e => fehler.push('Warnfall: ' + e.message.split('\n')[0]));
+  await SW.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await SW.addInitScript(SEED);
+  const swFertig = async () => {
+    await SW.waitForTimeout(3500);
+    await SEED.anmeldebildWeg(SW);
+    await SW.evaluate(() => {
+      window.__swDa = true;
+      navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
+      window.gsScanStatusShow = () => {}; window.gsStopScanStatus = () => {};
+      window.gsScanPersistToCloud = () => Promise.resolve(true);
+      window.gsAddToScanHistory = () => {}; window.gsHaptic = () => {};
+    });
+    await SW.evaluate(TAB_OEFFNEN, 'settings');
+  };
+  await SW.goto('file://' + path.join(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await swFertig();
+  const SEL = '#screen-settings input[type=checkbox], #screen-settings input[type=radio], #screen-settings input[type=range], #screen-settings select, #screen-settings .theme-swatch';
+  const bedien = await SW.evaluate((sel) => [...document.querySelectorAll(sel)].flatMap((e, i) => {
+    const n = e.id || e.getAttribute('data-theme') || ('#' + i);
+    if (e.tagName === 'SELECT') return [...e.options].filter(o => o.value !== e.value).map(o => ({ i, n: n + '=' + o.value, wert: o.value }));
+    if (e.type === 'range') return [e.min, e.max].map(w => ({ i, n: n + '=' + w, wert: w }));
+    return [{ i, n }];
+  }), SEL);
+
+  // Was der Mensch nach dem Umstellen sehen muss. innerText liefert nur Gezeichnetes.
+  const warnungen = () => SW.evaluate(async () => {
+    const warte = (ms) => new Promise(w => setTimeout(w, ms));
+    const fehlt = [];
+    switchTab('scanner');
+    showScanResult({ name: 'Tollkirsche', latin: 'Atropa belladonna', family: 'Solanaceae', category: 'wildpflanze', confidence: 90,
+      edible: false, toxic: true, toxicity: 5, description: 'Schwarze Beeren.', _shotCount: 1,
+      _qual: { messbar: true, quality: 70, blur: 66, light: 74, warnings: [] } });
+    const r = document.getElementById('scan-result');
+    r.style.display = 'block';
+    await warte(150);
+    const t = r.offsetHeight ? r.innerText : '';
+    const marke = r.querySelector('.scan-tox-badge');
+    if (!marke || !marke.offsetHeight || !/☠/.test(marke.innerText)) fehlt.push('Plakette „tödlich giftig"');
+    if (!/5\s*\/\s*5/.test(t)) fehlt.push('Stufe 5/5');
+    if (!/145/.test(t)) fehlt.push('145 beim Fund');
+    await gsOpenLina(); await warte(40); gsLinaNew();
+    window._gsLinaSending = false;
+    document.getElementById('gs-lina-input').value = 'Mein Kind hat Tollkirschen gegessen!';
+    gsLinaSend();
+    await warte(150);
+    const c = document.getElementById('gs-lina-scroll');
+    if (!c || !c.offsetHeight || !/145/.test(c.innerText)) fehlt.push('145 bei Lina');
+    return fehlt;
+  });
+
+  const vorher = await warnungen();
+  const schuld = [];
+  if (vorher.length) schuld.push('schon ohne Umstellen: ' + vorher.join(', '));
+  else for (const s of bedien) {
+    await SW.evaluate(({ sel, s }) => {
+      const e = document.querySelectorAll(sel)[s.i];
+      if (e.classList.contains('theme-swatch')) e.click();
+      else {
+        if (e.type === 'checkbox' || e.type === 'radio') e.checked = !e.checked; else e.value = s.wert;
+        e.dispatchEvent(new Event('input', { bubbles: true }));
+        e.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }, { sel: SEL, s }).catch(() => {});   // „Auto" lädt neu, mitten im Aufruf
+    await SW.waitForTimeout(300);
+    if (!await SW.evaluate(() => !!window.__swDa).catch(() => false)) await swFertig();
+    const f = await warnungen();
+    if (f.length) { schuld.push('nach ' + s.n + ': ' + f.join(', ')); break; }
+  }
+  if (!schuld.length) {
+    await SW.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
+    await swFertig();
+    const f = await warnungen();
+    if (f.length) schuld.push('nach dem Neuladen mit allem umgestellt: ' + f.join(', '));
+  }
+  // Die Untergrenze macht „nichts gefunden" (kein Element, kein Lauf) rot.
+  melde('Kein Schalter und keine Auswahl der Einstellungen nimmt Giftwarnung oder 145 weg',
+    !schuld.length && bedien.length >= 30,
+    schuld.length ? schuld.join(' · ') : bedien.length + ' Stellungen umgestellt, dazu einmal neu geladen');
+
   console.log('  ---');
-  console.log('  Fragen geprueft: 39 · davon rot: ' + kaputt);
+  console.log('  Fragen geprueft: 40 · davon rot: ' + kaputt);
   console.log('  JS-Fehler: ' + (fehler.length ? fehler.slice(0, 4).join(' | ') : 'keine'));
   console.log('  Gestellte Sperren: Notification.requestPermission → granted · setTimeout beim');
   console.log('  Löschen abgefangen (`location.reload` lässt sich nicht zuverlässig ersetzen —');
