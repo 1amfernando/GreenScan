@@ -3285,7 +3285,6 @@ window.GS_ARTEN_MEHR = {
 [3039270,"Stechende Oelweide","Elaeagnus pungens",357,5,0],
 [2539484,"Violetter Rötling","Entoloma euchroum",216,4,1],
 [9067519,"Sumpf-Häubling","Galerina sphagnorum",96,4,1],
-[5359660,"Sojabohne","Glycine max",2,0,1,1,4,25],
 [2682005,"Heide-Schlafmoos","Hypnum jutlandicum",338,1,0],
 [2605504,"Hypotrachyna sinuosa","Hypotrachyna sinuosa",100,2,0],
 [7995602,"Trapezsporiger Risspilz","Inocybe subcarpta",178,4,1],

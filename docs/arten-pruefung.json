@@ -457,7 +457,6 @@
 [2891664,"Oxalis articulata","vorsicht",0,{"kew":["EU","ME"],"nc":{"sev":["Low"],"haut":["No"],"seite":"oxalis-articulata"}}],
 [2706052,"Hordeum jubatum","vorsicht",0,{"kew":["GS","ME","PO"]}],
 [2529240,"Cortinarius gentilis","gift",5,{"gift":"Cortinarius gentilis Goldgelber Raukopf Verdächtig Orellanus-Syndrom"}],
-[5359660,"Glycine max","gift",4,{"tppt":["strong toxic","strong toxic","Seed (or whole plant)"],"efsa":1,"kew":["AF","EU","FU","GS","HF","MA","ME","PO"],"nc":{"sev":[],"haut":[],"seite":"glycine-max"}}],
 [8802917,"Cortinarius armillatus","gift",3,{"gift":"Cortinarius armillatus Geschmückter Gürtelfuß In Nordamerika geringe Mengen von"}],
 [3151751,"Symphyotrichum versicolor","nahrung",0,{"tppt":["nontoxic",null,null]}],
 [2781103,"Hemerocallis lilioasphodelus","gift",3,{"tppt":["toxic (unknown strength)","very strong toxic (cat)","Whole plant"],"kew":["EU","HF","ME"]}],

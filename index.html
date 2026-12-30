@@ -43558,7 +43558,8 @@ function _gsLinaScanVerwechslungRoh(r, eigene) {
     texte.forEach(function (t) {
       ((_gsArtenTreffer(t) || {}).arten || []).forEach(function (a) {
         var k = _gsLinaArtSchluessel(a);
-        if (k && !eig[k] && !v[k]) v[k] = a.name;
+        // zug: „Beifuss“ in einem Text der Liste meint keine Art, die erst die Auffüllung brachte (Estragon warnte vor dem Einjährigen Beifuss)
+        if (k && !a.zug && !eig[k] && !v[k]) v[k] = a.name;
       });
     });
   } catch (_) {}
@@ -45104,7 +45105,8 @@ function _gsSucheRang(text, pass, info){
     }
     // v30.72: Synonym-Boost (ergänzt, überschreibt keinen stärkeren echten Namens-Treffer)
     if (synLat.length && e.lat){ var _sl = -1; for (var _si=0; _si<synLat.length; _si++){ var _p = e.lat.indexOf(synLat[_si]); if (_p>=0 && (_sl<0 || _p<_sl)) _sl=_p; } if (_sl===0) sc=Math.max(sc,620); else if (_sl>0) sc=Math.max(sc,600); }
-    if (sc>0){ sc -= Math.min(50, e.name.length); scored.push({sp:e.sp, sc:sc}); }
+    // Auffüllung hinter die gepflegten Arten derselben Stufe: „weisser pilz“ zeigte sonst acht Risspilze statt des Knollenblätterpilzes.
+    if (sc>0){ sc -= Math.min(50, e.name.length) + (e.sp._mehr && sc >= 250 ? 40 : 0); scored.push({sp:e.sp, sc:sc}); }
   }
   // SUCHE-2: Tippfehler. Bis hierher lief der Rueckfall nur bei NULL Treffern — ein einziger
   // Treffer irgendwo in einer Beschreibung schaltete ihn ab („bärlauhc" fand einen Fliesstext, nicht
@@ -46052,7 +46054,7 @@ function _gsM3dKarte(sp, bp, k) {   // die Infokarte eines Teils als HTML — al
   var kopf = function (s) { return '<div style="font-size:var(--fs-xs);font-weight:800;color:var(--muted);margin:10px 0 4px;">' + escHtml(s) + '</div>'; };
   var ul = '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.5;color:var(--text);">';
   h += '<div style="font-size:var(--fs-lg);font-weight:800;color:var(--text);">' + escHtml(t.n) + '</div>';
-  var ti = _gsToxInfo(sp), gift = (Number(sp.tox) >= 1) || sp.toxic === true, offen = !!(sp._eigen || sp._unverified);
+  var ti = _gsToxInfo(sp), gift = (Number(sp.tox) >= 1) || sp.toxic === true, offen = !!(sp._eigen || (sp._unverified && !(sp._mehr && gift)));   // _mehr mit Stufe: eine Fachliste nennt sie giftig
   var rot = function (s) { return '<div class="gs-m3d-gift" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#ffebee;color:#8e1515;font-size:var(--fs-sm);font-weight:700;">☠️ ' + escHtml(s) + '</div>'; };
   if (offen) {
     // Eigene und Community-Arten stehen nicht in der geprüften Liste: das steht auf jeder Karte, und eine Warnung — auch eine nur als
@@ -105204,8 +105206,10 @@ function _gsArtenTreffer(text) {
     // Scanner verhindert. Also: jeder Eintrag, dessen Name den getroffenen
     // Namen als GANZES Wort enthaelt, gehoert dazu.
     try {
-      var stamm = {};
+      var stamm = {}, qFrei = q;
       for (var gi = 0; gi < gefunden.length; gi++) stamm[_gsLinaNorm(gefunden[gi].name)] = true;
+      // „Gemeiner Beifuss“ nennt eine gepflegte Art ganz: dann zieht er keine der Auffüllung mit („Einjähriger Beifuss“). Das blosse Wort „Beifuss“ schon.
+      ganzeNamen.forEach(function (gn) { if (gn.indexOf(' ') > 0) qFrei = qFrei.split(' ' + gn + ' ').join('  '); });
       for (var di = 0; di < DB.length; di++) {
         var kand = DB[di];
         if (!kand || !kand.name) continue;
@@ -105213,7 +105217,10 @@ function _gsArtenTreffer(text) {
         var kn = ' ' + _gsLinaNorm(kand._mehr ? String(kand.name).replace(/\([^)]*\)\s*$/, '') : kand.name) + ' ';
         for (var st in stamm) {
           var stP = st.length > 3 ? kn.lastIndexOf(' ' + st + ' ') : -1;
-          if (stP !== -1 && (!kand._mehr || stP + st.length + 2 === kn.length)) { gefunden.push(kand); break; }
+          if (stP !== -1 && (!kand._mehr || (stP + st.length + 2 === kn.length && qFrei.indexOf(' ' + st + ' ') !== -1))) {
+            if (kand._mehr && gefunden.indexOf(kand) < 0) { kand = Object.create(kand); kand._zug = true; }   // nur über die Namensfamilie dabei
+            gefunden.push(kand); break;
+          }
         }
       }
     } catch(_){}
@@ -105228,7 +105235,7 @@ function _gsArtenTreffer(text) {
       // `cat` (16.11.2026): _gsSammelSicher fragt, ob ein Treffer ein Pilz ist — ein Pilz ist kein Doppelgänger einer Pflanze
       // S2: null = nicht geprueft; v33.142 auch fuer eine Art, die nur ungepruefte Buch-Eintraege kennt — sie ist dann auch nicht „essbar"
       var offen = _gsToxOffen(ang) && _gsArtOffen(g);
-      reihe.push({ name: g.name, lat: g.lat, cat: g.cat || '', tox: offen ? null : (ang.tox | 0), essbar: !!ang.edible && !offen, eigen: !!g._eigen, nurTeilname: !!g._nurTeilname });
+      reihe.push({ name: g.name, lat: g.lat, cat: g.cat || '', tox: offen ? null : (ang.tox | 0), essbar: !!ang.edible && !offen, eigen: !!g._eigen, nurTeilname: !!g._nurTeilname, zug: !!g._zug });
     }
     var toxe = [], essb = [];
     for (var k = 0; k < reihe.length; k++) {
