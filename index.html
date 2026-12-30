@@ -17331,6 +17331,9 @@ window.GS_I18N_JS_STRINGS = {
   'tox_scale':                 'Skala 0–5 · Stufe',
   'detail_uses':               '🍽️ Verwendung (Küche & Alltag)',
   'uses_ungeprueft':           'Zur Verwendung liegt keine geprüfte Angabe vor.',
+  'tox_stufe_ungeprueft':      '{1} · Stufe nicht geprüft',
+  'tox_liste_ungeprueft':      'In unserer Liste als giftig geführt (Stufe nicht geprüft).',
+  'tox_warnung_von_eintrag':   'Die Warnung stammt vom geprüften Eintrag „{1}“ ({2}).',
   'detail_medicinal':          '💊 Heilwirkung & Medizin',
   'detail_watering':           '💧 Giessintervall',
   'water_every':               'Alle',
@@ -19482,8 +19485,42 @@ function _gsArtGruppe(sp, abfrageLat) {
 // ungepruefter Community-Eintrag ist keine Zusage. Vorher las der Filter „✅ Essbar" den
 // Roheintrag: ein Eintrag mit `edible:true`, dessen Art die Liste als nicht essbar fuehrt,
 // stand im Filter — waehrend seine Karte in derselben Liste KEIN „Essbar" trug.
+// ══ S0 · UNGEPRÜFT IST UNTERGRENZE ══ Stufe ab 1, `toxic` und Warntext eines ungeprüften Eintrags gelten nach OBEN, nie als Entwarnung.
+function _gsEintragStufe(x) { var n = x && x.tox != null ? Number(x.tox) : 0; return n >= 1 ? Math.min(5, Math.round(n)) : 0; }
+function _gsEintragText(x) {
+  var w = x && x.warning;
+  return (typeof w === 'string' && !x._warning_tpl && w !== 'Keine bekannte Heilwirkung' && !gsWarnungLeer(w) && !(typeof _gsScanKiEntwarnung === 'function' && _gsScanKiEntwarnung(w))) ? w : '';
+}
+function _gsEintragWarnt(x) { return !!x && (_gsEintragStufe(x) > 0 || x.toxic === true || !!_gsEintragText(x)); }
+// Was warnt an dieser Art UNGEPRÜFT? { tox: Stufe 1–5 oder null, warning } — oder null. Für einen geprüften Eintrag nur, was über die
+// geprüfte Angabe HINAUSGEHT. Eine eigene Art wirkt nur auf sich selbst.
+function _gsUngeprueftWarnt(sp) {
+  if (!sp) return null;
+  try {
+    var g = sp.lat ? (_gsArtGruppe(sp, sp.lat) || []) : [];
+    var w = g.filter(function (x) { return x && x._unverified && !x._eigen && _gsEintragWarnt(x); });
+    if (sp._unverified && _gsEintragWarnt(sp) && !g.some(function (x) { return x.id === sp.id; })) w.push(sp);   // eine Anzeige-Kopie trägt auch geerbte, geprüfte Angaben
+    if (!w.length) return null;
+    var max = function (l) { return l.reduce(function (m, x) { return Math.max(m, _gsEintragStufe(x)); }, 0); };
+    var tox = max(w), ver = g.filter(function (x) { return x && !x._unverified; });
+    if (!sp._unverified && !(tox > max(ver) || (!max(ver) && !ver.some(function (x) { return x.toxic === true; })))) return null;
+    var texte = w.map(_gsEintragText).filter(function (t, i, l) { return t && l.indexOf(t) === i; });
+    return { tox: tox || null, warning: texte.join(' ') };
+  } catch (_) { return null; }
+}
+window._gsUngeprueftWarnt = _gsUngeprueftWarnt;
+function _gsUngeprueftMarke(w) {
+  var b = toxInfo(w.tox >= 3 ? w.tox : 3);
+  return Object.assign({}, b, { label: _gsSatz('{1} · Stufe nicht geprüft', _gsToxWort(b)) });
+}
+// Etikett eines Eintrags. Eine eigene oder Community-Art mit eigener Stufe ab 1 behält ihren Wortlaut (sie entwarnt nicht).
+function _gsUngeprueftEtikett(sp) {
+  if (!sp || ((sp._eigen || sp._community) && _gsEintragStufe(sp))) return null;
+  var w = _gsUngeprueftWarnt(sp);
+  return w ? _gsUngeprueftMarke(w) : null;
+}
 function gsIstEssbar(sp) {
-  if (!sp || sp._unverified) return false;
+  if (!sp || sp._unverified || _gsUngeprueftWarnt(sp)) return false;
   var a = (typeof _gsArtAnzeige === 'function') ? (_gsArtAnzeige(sp) || sp) : sp;
   return !!a.edible;
 }
@@ -19498,7 +19535,7 @@ window.gsIstEssbar = gsIstEssbar;
 function gsIstGiftig(sp) {
   if (!sp) return false;
   var a = (typeof _gsArtAnzeige === 'function') ? (_gsArtAnzeige(sp) || sp) : sp;
-  return !!(a.toxic || a.tox >= 2);
+  return !!(a.toxic || a.tox >= 2 || (sp._unverified && _gsUngeprueftWarnt(sp)));   // S0: ungeprüft zählt jede Warnung
 }
 window.gsIstGiftig = gsIstGiftig;
 
@@ -19526,7 +19563,8 @@ function _gsArtAnzeige(sp) {
     if (Object.prototype.hasOwnProperty.call(_gsAnzeigeMemo, sp.id)) return _gsAnzeigeMemo[sp.id] || sp;
     var erg = null;
     if (sp.lat && typeof _gsArtGruppe === 'function' && typeof _gsVorsichtigste === 'function') {
-      var v = _gsVorsichtigste(_gsArtGruppe(sp, sp.lat));
+      var gr = _gsArtGruppe(sp, sp.lat), gv = gr.filter(function (x) { return !x._unverified; });   // S0: ein ungeprüfter Eintrag verdeckt keine geprüfte Angabe
+      var v = _gsVorsichtigste(gv.length ? gv : gr);
       if (v && v.id !== sp.id && !v._unverified) {
         var hoeher = (v.tox || 0) > (sp.tox || 0);
         var essbarWeg = !!sp.edible && !v.edible;
@@ -19587,7 +19625,12 @@ window._gsHatQualifier = _gsHatQualifier;
 // („in DB" im Verlauf, „📖 Vollständiger Eintrag", ein Foto-Beitrag mit einer Kennung, die der Server nicht kennt, die Felder
 // der eigenen Art beim Wechsel auf eine Alternative) — und ein Art-Vorschlag ginge nie hinaus (gsScanPersistToCloud fragt hier).
 function _gsListenEintrag(sp) { return !!sp && !sp._eigen; }
-function gsMatchScanToDb(name, latin) {
+// S0: `nur` = _gsNurGeprueft fragt, welchen GEPRÜFTEN Eintrag ein ungeprüfter Treffer verdeckt (_gsScanArtFinden). Der Treffer selbst
+// bleibt: ein Umlenken über den Namen schöbe 42 Einträge auf eine andere Art (scan_check „Selbstabfrage“). Die Warnung geht mit.
+function _gsNurGeprueft(sp) { return _gsListenEintrag(sp) && !sp._unverified; }
+function gsMatchScanToDb(name, latin) { return _gsMatchScanRoh(name, latin, _gsListenEintrag); }
+function _gsMatchScanRoh(name, latin, nur) {
+  var beste = function (h) { var g = _gsArtGruppe(h, latin); return _gsVorsichtigste(nur === _gsNurGeprueft ? g.filter(nur) : g) || h; };
   if (!DB || !Array.isArray(DB) || (!name && !latin)) return null;
   var n = String(name||'').toLowerCase().trim();
   var segs = String(name||'').split(/[\/,()]+/).map(function(x){ return _gsNorm(x); }).filter(function(x){ return x && x.length>=5; });
@@ -19597,7 +19640,7 @@ function gsMatchScanToDb(name, latin) {
   try {
     if (window.GS_SYNONYMS && typeof _gsSearchNorm === 'function') {
       var _syn = _gsSynZiele(window.GS_SYNONYMS[_gsSearchNorm(name)]);
-      if (_syn.length) { hit = _gsVorsichtigste(DB.filter(function(sp){ return _gsListenEintrag(sp) && sp.lat && _syn.some(function(z){ return _gsSearchNorm(sp.lat).indexOf(z) >= 0; }); })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
+      if (_syn.length) { hit = _gsVorsichtigste(DB.filter(function(sp){ return nur(sp) && sp.lat && _syn.some(function(z){ return _gsSearchNorm(sp.lat).indexOf(z) >= 0; }); })); if (hit) return beste(hit); }
     }
   } catch(_){}
   // ══ v32.43 · LATEIN VOR DEUTSCH ═══════════════════════════════════
@@ -19619,24 +19662,24 @@ function gsMatchScanToDb(name, latin) {
   //
   // 1) lateinische Gattung+Art (nur wenn beide vorhanden → kein zu unscharfer genus-only-Match)
   if (lat && lat.indexOf(' ') > 0) {
-    var kand = (_gsLatIndex()[lat] || []).filter(_gsListenEintrag);   // S2
+    var kand = (_gsLatIndex()[lat] || []).filter(nur);   // S2
     if (kand.length) {
       // Mit Qualifier zuerst der exakte Treffer, sonst die Art ohne Unterarten.
-      hit = _gsVorsichtigste(_gsArtGruppe(kand[0], latin));
+      hit = beste(kand[0]);
       if (hit) return hit;
     }
   }
   // 2) exakter deutscher Name
-  if (n) { hit = _gsVorsichtigste(DB.filter(function(sp){ return _gsListenEintrag(sp) && sp.name && sp.name.toLowerCase().trim() === n; })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
+  if (n) { hit = _gsVorsichtigste(DB.filter(function(sp){ return nur(sp) && sp.name && sp.name.toLowerCase().trim() === n; })); if (hit) return beste(hit); }
   // 3) deutsches Namens-Segment exakt (beide Seiten zerlegen, volle normalisierte Tokens)
   if (segs.length) {
     hit = _gsVorsichtigste(DB.filter(function(sp){
-      if (!_gsListenEintrag(sp) || !sp.name) return false;   // S2
+      if (!nur(sp) || !sp.name) return false;   // S2
       var dbsegs = String(sp.name).split(/[\/,()]+/).map(function(x){ return _gsNorm(x); }).filter(function(x){ return x && x.length>=5; });
       for (var i=0;i<segs.length;i++){ if (dbsegs.indexOf(segs[i])>=0) return true; }
       return false;
     }));
-    if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin));
+    if (hit) return beste(hit);
   }
   return null;
 }
@@ -23892,7 +23935,7 @@ function _gsKarteiLesen() {
 function _gsKarteiMarke(g) {
   var sp = g.sp || g.nur, a = sp ? _gsArtAnzeige(sp) : null, offen = !!sp && _gsArtOffen(sp), _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
   if (a) {
-    if (Math.round(Number(a.tox)) >= 1) return _gsToxInfo(a);
+    if (Math.round(Number(a.tox)) >= 1 || _gsUngeprueftEtikett(a)) return _gsToxInfo(a);
     if (a.toxic) return Object.assign({}, toxInfo(3), { label: _t('badge_giftig', 'Giftig') });   // „giftig“ ohne Stufe, etwa eine Community-Art
     if (g.sp && !offen) return null;
   }
@@ -29563,6 +29606,8 @@ function _gsVerwendungText(u) {
 window._gsVerwendungText = _gsVerwendungText;
 function _gsToxInfo(sp) {
   var n = sp ? Number(sp.tox) : NaN;
+  var u = _gsUngeprueftEtikett(sp);   // S0
+  if (u) return u;
   if (_gsToxOffen(sp)) {
     var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
     return { sym: '❔', label: _t('tox_unverified', 'Noch nicht geprüft'), color: 'var(--muted)', bg: 'var(--surface2)', voll: 'var(--muted)' };
@@ -41544,9 +41589,31 @@ function _gsScanArtFinden(res) {
       }
     }
     if (!t) return null;
-    return t._unverified ? { _nur_ungeprueft: true, art: t } : t;
+    if (!t._unverified) return t;
+    return { _nur_ungeprueft: true, art: t, geprueft: _gsVerdeckt(res && res.name, res && res.latin) };
   } catch (_) { return null; }
 }
+// S0: der geprüfte Eintrag, den ein ungeprüfter Treffer verdeckt — und was seine Giftangabe zur Untergrenze beiträgt. Scan und Artseite.
+function _gsVerdeckt(name, latin) {
+  var g = _gsMatchScanRoh(name, latin, _gsNurGeprueft);
+  return g ? (_gsArtAnzeige(g) || g) : null;
+}
+function _gsMitVerdeckt(w, g) {
+  if (!g || !(_gsEintragStufe(g) || g.toxic === true)) return w;
+  var t = _gsEintragText(g);
+  return { tox: Math.max(_gsEintragStufe(g), (w && w.tox) || 0) || null, warning: ((w && w.warning && w.warning !== t ? t + ' ' + w.warning : t || (w && w.warning) || '')).trim() };
+}
+// S0: die ungeprüfte Untergrenze zu EINER Bestimmung — oder null. Verdeckt der ungeprüfte Treffer eine geprüfte Warnung, geht ihr Text mit.
+function _gsScanGift(res) {
+  try {
+    var a = _gsScanArtFinden(res);
+    if (!a) return null;
+    var w = _gsUngeprueftWarnt(a._nur_ungeprueft ? a.art : a);
+    var g = a._nur_ungeprueft ? a.geprueft : null;
+    return _gsMitVerdeckt(w, g);
+  } catch (_) { return null; }
+}
+window._gsScanGift = _gsScanGift;
 
 // ══ S0b (Brett 2026-12-25-f23b3237) · EINE VARIETÄT ERBT KEINE ENTWARNUNG DER ART ═════════════════
 // Gemessen an main v33.169: „Bittermandel / Prunus dulcis var. amara“ landete auf BA083 Mandelbaum (essbar, Stufe 0) und zeigte
@@ -41660,6 +41727,7 @@ function _gsListeZumEssen(res) {
     // v33.122: ein Pilz auch über die Gattung (_gsIstPilz). Der Lärchen-Röhrling (T039, Suillus grevillei) steht in der Liste unter
     // „baum“; ohne die Kategorie der KI zeigte die Karte „essbar“ ohne Pilzkontrolle — und Lina mit ihr.
     var _pilzArt = function (x) { return !!x && (x.cat === 'pilz' || (typeof _gsIstPilz === 'function' && _gsIstPilz(x))); };
+    if (t._nur_ungeprueft && t.geprueft && t.geprueft.tox >= 3) return aus('giftig', 'liste', t.geprueft, kiPilz || _pilzArt(t.art) || _pilzArt(t.geprueft));   // S0: die verdeckte Warnung
     if (t._nur_ungeprueft) return aus('nicht_pruefbar', 'ungeprueft', null, kiPilz || _pilzArt(t.art));
     var a = (typeof _gsArtAnzeige === 'function' ? _gsArtAnzeige(t) : t) || t;
     var pilz = kiPilz || _pilzArt(a);
@@ -41667,6 +41735,7 @@ function _gsListeZumEssen(res) {
     // koennte — `Number(null)` waere 0 und damit eine erfundene Entwarnung.
     if (a._unverified || typeof a.tox !== 'number' || !isFinite(a.tox)) return aus('nicht_pruefbar', 'ungeprueft', null, pilz);
     if (a.tox >= 3) return aus('giftig', 'liste', a, pilz);
+    if (a.edible && _gsUngeprueftWarnt(t)) return aus('nicht_pruefbar', 'ungeprueft', null, pilz);   // S0
     if (!gsIstEssbar(a)) return aus('nicht_essbar', 'liste', a, pilz);
     if (a.tox >= 1 || a.toxic === true) return aus('bedingt', 'liste', a, pilz);
     // S0b: „essbar und ungiftig“ ist eine reine Zusage — für eine Varietät, die kein Eintrag trägt, gilt sie nicht. Was eine Warnung
@@ -42168,6 +42237,9 @@ function _gsScanPruefwerk(res, qual) {
     var nurArt = db ? _gsScanNurArt(res, db) : '';   // S0b: die Bestimmung nennt eine Varietät, die kein Eintrag der Art trägt
     p.art = db || null;
     p.nurUngeprueft = !!nurUngeprueft;
+    var uGift = p.uGift = _gsScanGift(res);   // S0
+    var _verdeckt = nurUngeprueft ? art.geprueft : null;
+    p.verdecktText = _verdeckt ? _gsEintragText(_verdeckt) : '';
 
     // ── S1 · Kennen wir die Art ueberhaupt? ──────────────────────────────
     // Ein lateinischer Name, den keine der 4'342 Arten kennt, ist kein
@@ -42228,6 +42300,8 @@ function _gsScanPruefwerk(res, qual) {
     // gepruefte, nicht essbare Arten blieben „essbar", sobald die KI es sagte
     // (Arnika, Johanniskraut, Wiesenkerbel). Der Zweig hatte keinen Fall.
     // Zwei Fragen, zwei Vergleiche — und EINE Regel in der Bilanz.
+    // S0: der verdeckte geprüfte Eintrag hält „essbar“ dagegen — im Warnkasten, nicht als weiterer Vorbehalt (S1b)
+    if (_verdeckt && _verdeckt.edible === false && res.edible === true) { res.edible = false; res._essbar_korrigiert = true; }
     var _essbarWeg = !!(db && db.edible === false && res.edible === true);
     if (_essbarWeg) {
       _warnSatz = _gsSaetze(_warnSatz, _gsSatzZwei('Unsere Artenliste führt {1} NICHT als essbar.', _e(db.name || res.name)), VORSICHT);
@@ -42251,7 +42325,13 @@ function _gsScanPruefwerk(res, qual) {
     var _ohneKiSatz = _kiGiftigListeNull
       ? _gsSaetze(_gsSatzZwei('Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig ({1} von 5).', dbTox), VORSICHT)
       : (_toxOhneKi ? _gsSatzZwei('Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste ({1} von 5).', dbTox) : null);
-    if (_toxHoeher || _essbarWeg) {
+    // S0: die ungeprüfte Warnung steht als Vorbehalt da, „essbar“ bleibt offen (null, nicht false — siehe oben)
+    if (uGift && res.edible === true) res.edible = null;
+    if (uGift) {
+      var _uSatz = _gsSaetze(_gsSatzZwei('In unserer Liste als giftig geführt (Stufe nicht geprüft).'), VORSICHT);
+      p.warnung = _gsSaetze(_warnSatz, _uSatz).text;
+      regel('gift', 'warn', _gsSaetze(_warnSatz, _uSatz));
+    } else if (_toxHoeher || _essbarWeg) {
       regel('gift', 'warn', _gsSaetze(_warnSatz, _ohneKiSatz));
     } else if (nurArt && dbTox != null && isFinite(dbTox) && dbTox < 1 && !_kiGiftigListeNull && (_toxOhneKi || (_toxVergleich && kiTox === dbTox))) {
       // S0b: „stimmt überein (0 von 5)“ und „es gilt die unserer Artenliste (0 von 5)“ wären eine Entwarnung aus der Stufe der ART.
@@ -42760,7 +42840,7 @@ function _gsAltTox(a) {
       var lat = String(a.latin).toLowerCase().trim();
       for (var i = 0; i < DB.length; i++) {
         if (String(DB[i].lat || '').toLowerCase().trim() !== lat) continue;
-        if (DB[i]._unverified) continue;
+        if (DB[i]._unverified && !(_gsEintragStufe(DB[i]) || DB[i].toxic === true)) continue;   // S0: ungeprüft zählt nur als Warnung
         var tx = DB[i].tox;
         if (typeof tx === 'number') ausDB = Math.max(ausDB == null ? -1 : ausDB, tx);
         if (DB[i].toxic === true) ausDB = Math.max(ausDB == null ? -1 : ausDB, 3);
@@ -42921,7 +43001,8 @@ function showScanResult(r, opts){
   const _ungeprueft = _essen.zustand === 'nicht_pruefbar';
   const _i18n = function (k, f) { return (typeof _lt === 'function') ? _lt(k, f) : f; };
   // K-STUFE (Brett 2026-12-09-4c0a): EINE Regel für die Plakette — eine fehlende Stufe ist nie „Ungiftig“
-  let t = _gsScanKarteTox(r, _ungeprueft || !!_essen.nurArt);   // S0b: die Stufe 0 der Art ist für eine nicht gelistete Varietät keine Zusage
+  const _uw = _gsScanGift(r);   // S0
+  let t = _gsScanKarteTox(r, _ungeprueft || !!_essen.nurArt, _uw);   // S0b: die Stufe 0 der Art ist für eine nicht gelistete Varietät keine Zusage
   const conf = r.confidence||0;
   // v31.99: die drei Farben waren fuer FLAECHEN gedacht und standen als
   // TEXT auf fast weissem Grund — „Wahrscheinlich" in `#f9a825` sind 1,87:1
@@ -43054,23 +43135,24 @@ function showScanResult(r, opts){
   // „Toxizität 9/5“ neben „Tödlich giftig“, „Toxizität 3/5“ für [3], und „giftig“ ohne Zahl („hoch“) bekam keinen Kasten.
   var _kasten = _gsScanKiStufe(r.toxicity);
   var _kastenGiftig = r.toxic === true || _kasten.giftig;
-  if (!gsWarnungLeer(r.lookalike_warning) || (_kasten.n != null && _kasten.n >= 3) || r._tox_korrigiert || r._essbar_korrigiert) { /* v33.58 · P1-5 */
+  if (!gsWarnungLeer(r.lookalike_warning) || (_kasten.n != null && _kasten.n >= 3) || r._tox_korrigiert || r._essbar_korrigiert || _uw) { /* v33.58 · P1-5 */
     // v31.99: Wurde die Angabe nach oben korrigiert, steht DAS zuerst — es
     // ist die wichtigere Aussage als der Text, den das Modell geliefert hat.
     var warnTxt = (r._tox_korrigiert
                     ? _gsSatz('Unsere Artenliste stuft diese Art als giftiger ein ({1} von 5) als die Bestimmung ({2}).', r._tox_korrigiert.auf, r._tox_korrigiert.von) + ' ' + _gsSatz('Es gilt die vorsichtigere Angabe.') + ' '
                     : '') +
                   (r._essbar_korrigiert ? _gsSatz('Unsere Artenliste führt diese Art NICHT als essbar.') + ' ' + _gsSatz('Es gilt die vorsichtigere Angabe.') + ' ' : '') +
-                  ((gsWarnungLeer(r.lookalike_warning) ? '' : r.lookalike_warning) || (gsWarnungLeer(r.warning) ? '' : r.warning) || (r._tox_korrigiert || r._essbar_korrigiert ? '' : _gsSatz('Toxizität {1}/5 — Vorsicht geboten.', _kasten.n)));
+                  (_uw ? [_gsSatz('In unserer Liste als giftig geführt (Stufe nicht geprüft).'), _uw.warning, r.lookalike_warning, r.warning].filter(function (w, i, l) { return w && l.indexOf(w) === i && (i < 2 || (!gsWarnungLeer(w) && !_gsScanKiEntwarnung(w))); }).join(' ')   // S0
+                    : ((gsWarnungLeer(r.lookalike_warning) ? '' : r.lookalike_warning) || (gsWarnungLeer(r.warning) ? '' : r.warning) || (r._tox_korrigiert || r._essbar_korrigiert ? '' : _gsSatz('Toxizität {1}/5 — Vorsicht geboten.', _kasten.n))));
     teil.warnung = '<div class="sr2-card sr2-kasten" data-sr2-warnung style="background:linear-gradient(135deg,rgba(198,40,40,.12),rgba(198,40,40,.03));border-left:4px solid #c62828;">' +
       '<div class="sr2-card-lbl" style="color:var(--c-danger-d);font-size:var(--fs-sm);">⚠️ ' + esc(_gsSatz('Wichtig — Verwechslungsgefahr / Toxizität')) + '</div>' +   /* v31.99: --c-danger war 4,47:1 auf dieser Flaeche */
       '<div class="sr2-card-body" style="font-size:var(--fs-md);">' + esc(warnTxt) +
         '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(198,40,40,.3);font-size:var(--fs-sm);color:var(--c-danger);font-weight:700;">☎️ ' + _gsSatzHtml('Bei Giftverdacht: {1}', 'Tox Info Suisse <b>' + GS_NOTFALL_NUMMERN.tox + '</b>') + '</div>' +
       '</div></div>';
-  } else if (!gsWarnungLeer(r.warning) || (_kasten.n != null && _kasten.n >= 1) || _kastenGiftig) { /* v33.58 · P1-5: Vorgabe nur bei Giftstufe >= 1 — oder „giftig“ der KI ohne Zahl (K-STUFE) */
+  } else if ((_pw && _pw.verdecktText) || !gsWarnungLeer(r.warning) || (_kasten.n != null && _kasten.n >= 1) || _kastenGiftig) { /* v33.58 · P1-5: Vorgabe nur bei Giftstufe >= 1 — oder „giftig“ der KI ohne Zahl (K-STUFE) */
     teil.warnung = '<div class="sr2-card sr2-kasten" data-sr2-warnung style="background:linear-gradient(135deg,rgba(230,81,0,.10),rgba(230,81,0,.02));border-left:3px solid #e65100;">' +
       '<div class="sr2-card-lbl" style="color:#bf5600;">⚠️ ' + esc(_gsSatz('Hinweis')) + '</div>' +
-      '<div class="sr2-card-body">' + esc(gsWarnungLeer(r.warning) ? _gsSatz('Nicht essen. Bei Vergiftung: {1}', 'Tox Info Suisse ' + GS_NOTFALL_NUMMERN.tox) : r.warning) + '</div>' +
+      '<div class="sr2-card-body">' + esc([(_pw && _pw.verdecktText) || '', !gsWarnungLeer(r.warning) ? r.warning : (((_kasten.n != null && _kasten.n >= 1) || _kastenGiftig) ? _gsSatz('Nicht essen. Bei Vergiftung: {1}', 'Tox Info Suisse ' + GS_NOTFALL_NUMMERN.tox) : '')].filter(Boolean).join(' ')) + '</div>' +
     '</div>';
   }
 
@@ -43082,7 +43164,7 @@ function showScanResult(r, opts){
   // sicher sich das MODELL ist. Die Stufe hier sagt, wie viele UNABHAENGIGE
   // Belege dafuer sprechen — das ist etwas anderes, und der Unterschied ist
   // der ganze Punkt.
-  var _fotoWarn = _pw ? _pw.warn - (_pw.nurUngeprueft ? 1 : 0) : 0;   // „ungeprüft in der Liste“ klärt kein weiteres Foto
+  var _fotoWarn = _pw ? _pw.warn - (_pw.nurUngeprueft ? 1 : 0) - (_pw.uGift ? 1 : 0) : 0;   // „ungeprüft in der Liste“ klärt kein weiteres Foto
   if (_pw && _pw.regeln && _pw.regeln.length) {
     var _stf = _pw.stufe || { schl: 'mittel', label: '', text: '' };
     var _stTxt = _pw.unbekannt !== 1 || _pw.warn ? _stf.text
@@ -43243,7 +43325,8 @@ function showScanResult(r, opts){
   // die Plakette „Leicht giftig“ sagte. Ohne lesbare Zahl steht „?/5“, wie schon bei „giftig“ ohne Stufe.
   var _chipSt = _gsScanKiStufe(r.toxicity);
   var _chipN = (_chipSt.n != null && _chipSt.n >= 1) ? _chipSt.n : null;
-  if (r.edible === true && _listeEssbar && !_essen.nurArt) facts.push({ico:'✅', lbl:esc(_gsSatz('Essbar')), val:esc(_gsSatz('Ja')), bg:'#e8f5e9', fg:'#1b5e20'});
+  if (_uw) facts.push({ico:'☠️', lbl:esc(_gsSatz('Giftig')), val:(_chipN != null && _chipN > (_uw.tox || 0) ? _chipN + '/5' : esc(_i18n('tag_unverified', 'nicht geprüft'))), bg:'#ffebee', fg:'#b71c1c'});   // S0
+  else if (r.edible === true && _listeEssbar && !_essen.nurArt) facts.push({ico:'✅', lbl:esc(_gsSatz('Essbar')), val:esc(_gsSatz('Ja')), bg:'#e8f5e9', fg:'#1b5e20'});
   else if (r.edible === true && (_ungeprueft || _essen.nurArt)) facts.push({ico:'❔', lbl:esc(_gsSatz('Essbar')), val:esc(_i18n('tag_unverified', 'nicht geprüft')), bg:'#eceff1', fg:'#455a64'});
   else if (r.toxic === true || _chipSt.giftig || _chipN != null) facts.push({ico:'☠️', lbl:esc(_gsSatz('Giftig')), val:(_chipN != null ? String(_chipN) : '?') + '/5', bg:'#ffebee', fg:'#b71c1c'});
   else if (r.edible === false || r.edible === true) facts.push({ico:'⚪', lbl:esc(_gsSatz('Nicht essbar')), val:'—', bg:'#eceff1', fg:'#455a64'});
@@ -43268,7 +43351,7 @@ function showScanResult(r, opts){
   // ── Über die Art: Beschreibung, Vorkommen, Verwendung und der Weg zum ganzen Eintrag in EINEM Abschnitt (vorher vier Karten)
   var infoRows = '';
   if (r.habitat) infoRows += '<div class="sr2-row"><span class="sr2-row-ic">📍</span><span class="sr2-row-txt">' + esc(r.habitat) + '</span></div>';
-  if (r.uses)    infoRows += '<div class="sr2-row"><span class="sr2-row-ic">🍽️</span><span class="sr2-row-txt">' + esc(_gsVerwendungText(r.uses)) + '</span></div>';
+  if (r.uses && !_uw) infoRows += '<div class="sr2-row"><span class="sr2-row-ic">🍽️</span><span class="sr2-row-txt">' + esc(_gsVerwendungText(r.uses)) + '</span></div>';
   // ── v33.20: der Scan kennt den Aussaatkalender ─────────────────────
   // Ist die erkannte Art eine der Kulturen aus GS_SAE_DB — derselbe Matcher
   // wie der Kalender (v33.13), erst der Name aus der Artenliste, dann der
@@ -43549,9 +43632,10 @@ window._gsScanKiAngabe = _gsScanKiAngabe;
 // wenn die KI „giftig“ sagte —, und `true` hiess „Leicht giftig“ (Number(true) = 1). Eine Stufe ab 1 zeigt ihre Stufe; sagt die
 // KI „giftig“ ohne Stufe ab 1, steht „Giftig laut KI“; eine 0 heisst nur „Ungiftig“, wenn die Art in der Liste steht — sonst,
 // und ohne lesbare Stufe, „Einstufung offen“. Der Vergleich (_gsVglMerken) übernimmt dieselbe Plakette.
-function _gsScanKarteTox(r, ungeprueft) {
+function _gsScanKarteTox(r, ungeprueft, uw) {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
   var st = _gsScanKiStufe(r ? r.toxicity : null);
+  if (uw && !(st.n >= 3 && st.n > (uw.tox || 0))) return _gsUngeprueftMarke(uw);   // S0: nur eine HÖHERE Stufe der KI steht darüber
   if (st.n != null && st.n >= 1) return toxInfo(st.n);
   if (r && (r.toxic === true || st.giftig)) return Object.assign({}, toxInfo(3), { label: _t('tox_ki_giftig', 'Giftig laut KI') });
   if (st.n === 0 && !ungeprueft) return toxInfo(0);
@@ -43583,9 +43667,11 @@ function _gsScanChatGift(r, frage) {
   // kein „0/5“, kein „Essbar“, kein „nicht giftig“ — die Liste führt Stufen für Menschen. Eine Warnung bleibt, als Angabe für
   // Menschen (_gsTierStufeWort), auch eine der KI. Ohne Tierfrage bleibt alles darunter, wie es war. Den Satz TIERE setzt
   // sendScanChat dazu (GS_LINA_TIER_SATZ).
+  var uw = r ? _gsScanGift(r) : null;   // S0
   if (frage != null && typeof _gsLinaTierFrage === 'function' && _gsLinaTierFrage(frage)) {
     var tw;
-    if (geprueft && n != null) tw = _gsTierStufeWort(n);
+    if (uw) tw = 'giftig für Menschen, Stufe nicht geprüft' + (uw.tox ? ' (mindestens ' + _gsLinaGiftWort(uw.tox) + ')' : '');
+    else if (geprueft && n != null) tw = _gsTierStufeWort(n);
     else if (n != null && n >= 1) tw = _gsTierStufeWort(n) + ' (Angabe der KI, nicht geprüft)';
     else tw = _gsTierStufeWort(null);
     var tki = [];
@@ -43596,6 +43682,10 @@ function _gsScanChatGift(r, frage) {
   }
   var txt;
   // S0b: die Stufe 0 der Art ist für eine Varietät, die kein Eintrag trägt, keine Zusage (eine Stufe ab 1 bleibt)
+  if (uw) {   // S0
+    var k0 = _gsScanKiAngabe(r);
+    return 'Liste (ungeprüft): ' + _gsLinaUngeprueftWort(uw) + (k0.toxicity != null && k0.toxicity >= 1 ? ', Toxizität: ' + k0.toxicity + '/5 (Angabe der KI, nicht geprüft)' : (k0.toxic === true ? ', giftig (Angabe der KI)' : '')) + (r.edible === false ? ', Essbar: nein' : ', Essbar: nicht zusagen');
+  }
   if (geprueft && ze.nurArt && n != null && n < 1) txt = 'Giftstufe für „' + ze.nurArt + '“ nicht geprüft';
   else if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';
   else if (n != null && n >= 1) txt = 'Toxizität: ' + n + '/5 (Angabe der KI, nicht geprüft)';
@@ -43914,7 +44004,9 @@ function _gsScanLinaZeile(r, tier) {
     var ohneNamen = !_gsScanHatNamen(r), altsO = ohneNamen ? _gsLinaScanAlts(r) : null;
     if (ohneNamen && !altsO.length) return '';
     var nm = function (x) { return _gsLinaKurz(_gsScanKiText(x.name || x.latin), 60) + (x.name && x.latin ? ' (' + _gsLinaKurz(_gsScanKiText(x.latin), 60) + ')' : ''); };
-    var liste = function (l) {
+    var liste = function (l, x) {
+      var uw = _gsScanGift({ name: x.name, latin: x.latin });   // S0
+      if (uw) return tier ? 'Liste (ungeprüft): giftig für Menschen, Stufe nicht geprüft' : 'Liste (ungeprüft): ' + _gsLinaUngeprueftWort(uw);
       if (tier) { if (!l) return 'nicht in der Liste, Giftigkeit nicht geprüft'; var w = _gsTierStufeWort(l.tox); return w ? 'Liste: ' + w : ''; }
       // S0b: die Liste führt nur die ART — ihre Warnung geht mit, „nicht giftig“ und „essbar“ nicht
       if (l && l.nurArt) { var wa = [(l.tox != null && l.tox >= 1) ? _gsLinaGiftWort(l.tox) : '', l.essbar ? '' : 'nicht als essbar geführt'].filter(Boolean); return 'Liste führt nur die Art, „' + l.nurArt + '“ ist nicht geprüft' + (wa.length ? '; die Art: ' + wa.join(', ') : ''); }
@@ -43924,7 +44016,7 @@ function _gsScanLinaZeile(r, tier) {
     var teile = [];
     var conf = ohneNamen ? null : _gsScanKonfidenz(r);
     var haupt = ohneNamen ? null : _gsScanLinaListe(r);
-    teile.push(ohneNamen ? 'Nicht bestimmt: die KI nannte keine Art, nur Möglichkeiten.' : nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + mit(liste(haupt)) + '.');
+    teile.push(ohneNamen ? 'Nicht bestimmt: die KI nannte keine Art, nur Möglichkeiten.' : nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + mit(liste(haupt, r)) + '.');
     // Ein Pilz, den die Liste essbar führt (oder nicht kennt): „essbar“ stand hier ohne die Pilzkontrolle. Bei einem giftigen und bei „nicht
     // als essbar geführt“ klänge der Satz wie eine Erlaubnis unter Vorbehalt, bei einer Tierfrage wie eine Zusage — dort steht er nicht.
     // Steht er nicht beim Namen, trägt ihn jede essbare Möglichkeit („Wiesenchampignon … essbar“ hinter dem Grünen Knollenblätterpilz).
@@ -43947,7 +44039,7 @@ function _gsScanLinaZeile(r, tier) {
     if (_vw) teile.push('Verwechslung laut KI: ' + _vw);
     var alts = ohneNamen ? altsO : (Array.isArray(r.alternatives) ? r.alternatives : []).filter(function (a) { return a && (a.name || a.latin); });
     alts.slice(0, GS_LINA_SCAN_ALT_MAX).forEach(function (a, i) {
-      teile.push((i === 0 ? (ohneNamen ? 'Möglichkeiten laut KI: ' : 'Andere Möglichkeiten laut KI: ') : '') + nm(a) + mit(liste(_gsScanLinaListe(a))) + (!pilzDa && nurKontrolle({ name: a.name, latin: a.latin }) ? '; Pilz — nur nach Pilzkontrolle' : '') + '.');
+      teile.push((i === 0 ? (ohneNamen ? 'Möglichkeiten laut KI: ' : 'Andere Möglichkeiten laut KI: ') : '') + nm(a) + mit(liste(_gsScanLinaListe(a), a)) + (!pilzDa && nurKontrolle({ name: a.name, latin: a.latin }) ? '; Pilz — nur nach Pilzkontrolle' : '') + '.');
     });
     if (alts.length > GS_LINA_SCAN_ALT_MAX) teile.push('(+' + (alts.length - GS_LINA_SCAN_ALT_MAX) + ' weitere Möglichkeiten)');
     (tier ? (Array.isArray(r._linaHinweiseTier) ? r._linaHinweiseTier : []) : (Array.isArray(r._linaHinweise) ? r._linaHinweise : [])).forEach(function (h, i) {
@@ -44021,7 +44113,8 @@ function _gsLinaScanVerwechslungRoh(r, eigene) {
     if (!r) return v;
     var texte = [];
     var hit = (_gsScanHatNamen(r) && typeof gsMatchScanToDb === 'function') ? gsMatchScanToDb(r.name, r.latin) : null;   // K1-Rest: „Pilz“ ist keine Art
-    if (hit) (_gsArtGruppe(hit, r.latin) || []).forEach(function (e) {
+    var verdeckt = hit && hit._unverified ? _gsVerdeckt(r.name, r.latin) : null;   // S0: die Verwechslungen des verdeckten Eintrags gehen mit
+    if (hit) (_gsArtGruppe(hit, r.latin) || []).concat(verdeckt && _gsEintragWarnt(verdeckt) ? _gsArtGruppe(verdeckt, verdeckt.lat) || [] : []).forEach(function (e) {
       if (e && e.lookalike && !e._lookalike_tpl && texte.indexOf(String(e.lookalike)) < 0) texte.push(String(e.lookalike));   // v33.123: derselbe Text nur einmal
       if (e && e.warning && !e._warning_tpl && texte.indexOf(String(e.warning)) < 0) texte.push(String(e.warning));
     });
@@ -45246,6 +45339,8 @@ function openScanHistoryDetail(idx) {
   var _essbar = (sp && !_kiWarntV && !_gsScanNurArt(e, sp)) ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
   // Stufe 5 heisst wie auf der Karte; 2 und 3 bleiben beim stärkeren Wort des Verlaufs (Angleichen wäre ein Abschwächen).
   var toxLabel = _tox>=5 ? '☠️ ' + _gsToxWort(toxInfo(5)) : _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
+  var _uwV = sp ? _gsUngeprueftEtikett(sp) : null;   // S0
+  if (_uwV && !(_tox >= 3 && _tox > (_gsUngeprueftWarnt(sp).tox || 0))) toxLabel = _uwV.sym + ' ' + _uwV.label;
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
   var loc = (ctx.lat && ctx.lon && isFinite(_lat) && isFinite(_lon)) ? (_lat.toFixed(4) + ', ' + _lon.toFixed(4)) : '';
@@ -45690,7 +45785,8 @@ function _gsArtKarteHtml(_rohSp, _t) {
   var t = _gsToxInfo(sp);   // S2: ohne Giftstufe „❔ nicht geprüft", nie ✅
   // Tags: max 2 anzeigen (Karte bleibt gleich hoch)
   var tags = [];
-  if (sp.tox >= 3) tags.push('<span class="tag t">' + t.sym + ' ' + _t('badge_giftig','Giftig') + '</span>');
+  var _uw = _gsUngeprueftEtikett(sp);   // S0 — eigene und Community-Arten mit eigener Stufe bleiben, wie sie waren
+  if (sp.tox >= 3 || _uw) tags.push('<span class="tag t">' + t.sym + ' ' + _t('badge_giftig','Giftig') + '</span>');
   // v31.91: Dieselbe Regel wie auf der Detailkarte (v31.90) — eine gruene
   // „Essbar"-Plakette auf einem ungeprueften Eintrag ist dieselbe Zusage,
   // ob sie in der Liste oder im Detail steht.
@@ -45701,7 +45797,7 @@ function _gsArtKarteHtml(_rohSp, _t) {
   if (sp.medicinal) tags.push('<span class="tag m">💊 ' + _t('tag_medicinal','Heilpflanze') + '</span>');
   if (sp.protected) tags.push('<span class="tag p">🛡️ ' + _t('tag_protected','Geschützt') + '</span>');
   var latName = sp.lat ? sp.lat : '​'; // Zero-width space wenn leer → Höhe bleibt
-  var toxBorder = sp.tox >= 4 ? '#c62828' : sp.tox >= 2 ? '#f57f17' : (sp.tox === 0 && sp.edible && !sp._unverified) ? '#2e7d32' : 'transparent';
+  var toxBorder = sp.tox >= 4 ? '#c62828' : sp.tox >= 2 ? '#f57f17' : (sp.tox === 0 && sp.edible && !sp._unverified && !_uw) ? '#2e7d32' : 'transparent';
   return '<div class="sp-card" onclick="openDetail(this.dataset.sid)" data-sid="' + escHtml(String(sp.id)) + '" style="border-left:3px solid ' + toxBorder + ';">' +
     '<div class="sp-inner">' +
       '<div class="sp-emoji">' + escHtml(typeof getEmoji === 'function' ? getEmoji(sp) : (sp.emoji || '🌿')) + '</div>' +
@@ -46853,6 +46949,12 @@ function openDetail(id){
   // A0 · N5 (Lese-Pruefung #382): „giftig“ ohne Stufe stand nur unter „Belege“ und im Filter — oben „❔ Noch nicht geprueft“ (eine
   // Art der Liste ohne Stufe zeigte sogar „Ungiftig“, toxInfo(null)). Eine Warnung steht oben, auch ohne Zahl.
   if (sp.toxic === true && typeof sp.tox !== 'number') t = { sym: TOX[3].sym, label: _gsSatz('Giftig (Stufe unbekannt)'), color: TOX[3].color, bg: TOX[3].bg, voll: TOX[3].voll };
+  // S0: ein ungeprüfter Zwilling trägt dieselbe Untergrenze wie auf der Scan-Karte — die des geprüften Eintrags, den er verdeckt
+  const _vg = (_unv && !sp._eigen) ? _gsVerdeckt(sp.name, sp.lat) : null, _vd = _vg && _gsEintragWarnt(_vg) ? _vg : null;
+  const _vdGift = !!(_vd && (_gsEintragStufe(_vd) || _vd.toxic === true));
+  const _uw = _gsMitVerdeckt(_gsUngeprueftWarnt(sp), _vd), _um = _gsUngeprueftEtikett(sp);
+  if (_um) t = _um;
+  if (_vdGift && !(Number(sp.tox) > _uw.tox)) t = _gsUngeprueftMarke(_uw);
   // ══ v33.169: DIE KARTEIKARTE ══ Fernando: „schlichter und funktionell besser … das was nicht nötig ist soll weg“. Drei Regeln:
   //  1 · Warnungen zuerst: gleich unter dem Namen, ganz, ohne Antippen. Skala und Bild folgen. Der Bildkasten ist immer gleich hoch;
   //      über den Warnungen schöbe er jede um diese Höhe nach unten, auch dort, wo es kein Bild gibt. Nur eine Art ohne jede Warnung
@@ -46883,7 +46985,7 @@ function openDetail(id){
   // Die Giftwarnung steht EINMAL und oben. Bis v33.169 stand sie ab Stufe 3 zweimal: hier ohne Überschrift, rund 700 px tiefer noch einmal
   // mit „STARK GIFTIG“ und der 145. „Keine bekannten Risiken“ u. ä. ist keine Warnung (gsWarnungLeer, v33.58); ohne echten Text gilt die
   // Vorgabe ab Stufe 1. Eine Stufe, die keine Zahl ist, warnt wie bisher (darum `!(tox < 3)`, nicht `tox >= 3`).
-  var _leer = gsWarnungLeer(sp.warning), _stark = !(sp.tox < 3), _toedlich = sp.tox >= 4;
+  var _leer = gsWarnungLeer(sp.warning), _stark = !(sp.tox < 3) || !!(_uw && _uw.tox >= 3), _toedlich = sp.tox >= 4 || !!(_uw && _uw.tox >= 4);
   var _vorgabe = escHtml(_t('tox_warn_default','Nicht essen. Bei Vergiftung: Tox Info Suisse 145'));
   // S1: bei einer eigenen Art ist die Warnung ein Hinweis der KI — er bleibt sichtbar (im Zweifel eine Warnung zu viel), sagt aber, woher er kommt
   var _vorKi = sp._eigen ? '<b>' + _gsSatzHtml('Hinweis der KI · nicht geprüft:') + '</b> ' : '';
@@ -46893,8 +46995,15 @@ function openDetail(id){
     (_leer ? '' : _vorKi + escHtml(sp.warning)) + (!_leer && /145/.test(sp.warning) ? '' : (_leer ? '' : '<br>') + _vorgabe),   // v33.137: auf jeder Seite einer giftigen Art steht die 145
     _toedlich ? 'danger-box' : 'warn-box');
   else if (!_leer && sp.warning !== 'Keine bekannte Heilwirkung') giftBox = _gsAkKasten(_z(_vorKi ? '' : sp.warning), '', _vorKi + escHtml(sp.warning), 'warn-box');
-  else if (_leer && (+sp.tox) >= 1) giftBox = _gsAkKasten('⚠️', '', _vorgabe, 'warn-box');
+  else if (_leer && ((+sp.tox) >= 1 || _uw)) giftBox = _gsAkKasten('⚠️', '', _vorgabe, 'warn-box');
   // Der Satz zu Speisepilzen (garen, Pilzkontrolle) gehört dazu: Unter dem Bild sah ihn auf dem Telefon nur, wer rollt.
+  // S0: die Warnung eines ungeprüften Geschwisters steht an keinem Feld dieses Eintrags
+  if (_uw && !_unv) giftBox += _gsAkKasten('⚠️', '', _gsSatzHtml('In unserer Liste als giftig geführt (Stufe nicht geprüft).') + (_uw.warning ? ' ' + escHtml(_uw.warning) : ''), 'warn-box');
+  if (_vd) {
+    var _vt = _gsEintragText(_vd);
+    giftBox += _gsAkKasten('⚠️', '', (_vt ? escHtml(_vt) + '<br>' : '') + _gsSatzHtml('Die Warnung stammt vom geprüften Eintrag „{1}“ ({2}).', gsEscHtml(_vd.name || ''), gsEscHtml(_vd.lat || '')) +
+      (_vdGift && giftBox.indexOf('145') < 0 ? '<br>' + _vorgabe : ''), 'warn-box');
+  }
   var warnHtml = nameBox + unvBox + korrBox + giftBox + _gsPilzSatz(sp, _unv);
 
   // ── Kopf: Name, Latein · Familie, Plaketten ──
@@ -46902,7 +47011,7 @@ function openDetail(id){
   const tags = [];
   if (sp.tox >= 4) tags.push(['gift', '☠️ ' + _t('tag_toxic','GIFTIG')]);
   if (sp.protected) tags.push(['schutz', '🛡️ ' + _t('tag_protected','Geschützt')]);
-  if (sp.edible && !_unv) tags.push(['ess', '🍽️ ' + _t('tag_edible','Essbar')]);
+  if (sp.edible && !_unv && !_uw) tags.push(['ess', '🍽️ ' + _t('tag_edible','Essbar')]);
   if (sp.medicinal) tags.push(['heil', '💊 ' + _t('tag_medicinal','Heilpflanze')]);
   const kopfHtml = '<div class="ak-kopf"><div class="mhandle"></div>' +
       '<button class="modal-close-btn" onclick="closeModal(\'detail-modal\')" title="' + _t('modal_close','Schliessen') + '">✕</button>' +
@@ -46988,7 +47097,7 @@ function openDetail(id){
     }, sp.cat, null) || _t('lookalike_default','Auf ähnliche Arten achten.'));
 
   // Leere Aussagen sind keine: „Heilwirkung: Keine" (390 Einträge), „Verwendung: Kein Nutzen" (446). Ein Satz mit mehr („…; enthält Amatoxine, giftig") bleibt.
-  const _nutzen = /^(–|Keine|Kein Nutzen|Keine Nutzung bekannt|Keine bekannte kulinarische Verwendung)?\.?$/.test(sp.uses || '') ? '' : _gsVerwendungText(sp.uses);
+  const _nutzen = ((_vdGift || (_vd && !_vd.edible)) && sp.uses !== window.GS_USES_UNGEPRUEFT) ? '' : /^(–|Keine|Kein Nutzen|Keine Nutzung bekannt|Keine bekannte kulinarische Verwendung)?\.?$/.test(sp.uses || '') ? '' : _gsVerwendungText(sp.uses);
   const _heil = /^(–|Keine|Keine – giftig|Keine Heilwirkung|Keine bekannte Heilwirkung|Keine bekannte medizinische Anwendung)?\.?$/.test(sp.medicinalUse || '') ? '' : sp.medicinalUse;
   // GS_RECIPE_LINKS v1: Rezepte-/Heilmittel-Buttons nur per ID; giftige Arten nie mit Rezepte-Button
   const _rezepte = _gsSpeciesRecipeButtonsHtml(sp);
@@ -72804,8 +72913,10 @@ function getSmartAnswer(question) {
     if (p.lat) resp += ' (' + p.lat + ')';
     if (gemeint.mehrere) resp += '\n\n' + (gsIstGiftig(p) ? _gsSatz('Mehrere Arten passen zu deiner Frage, gezeigt ist die giftigste.') : _gsSatz('Mehrere Arten passen zu deiner Frage, gezeigt ist eine davon.'));
     resp += '\n\n' + (p.desc || '');
-    if (pa.edible && !pa._unverified) resp += '\n\n✅ **Essbar**';   // v33.142: auch ein ungepruefter Eintrag kann edible:true tragen (68 tun es)
-    if (pa.tox > 0) resp += '\n\n⚠️ **Giftigkeitsstufe:** ' + ['harmlos','gering','mässig','giftig','stark giftig','TÖDLICH'][pa.tox];
+    const _um = _gsUngeprueftEtikett(pa);   // S0
+    if (pa.edible && !pa._unverified && !_um) resp += '\n\n✅ **Essbar**';   // v33.142: auch ein ungepruefter Eintrag kann edible:true tragen (68 tun es)
+    if (_um) resp += '\n\n⚠️ **' + _um.label + '**';
+    else if (pa.tox > 0) resp += '\n\n⚠️ **Giftigkeitsstufe:** ' + ['harmlos','gering','mässig','giftig','stark giftig','TÖDLICH'][pa.tox];
     if (_gsToxOffen(pa)) resp += '\n\n❔ **Giftigkeit:** nicht geprüft';   // Nachlese N6: eine Art ohne Stufe ist nicht „harmlos“; v33.142: ein ungepruefter Eintrag auch nicht
     if (p.uses && p.uses !== 'Keine' && p.uses !== 'Keine bekannte kulinarische Verwendung') resp += '\n🍽️ **Verwendung:** ' + _gsVerwendungText(p.uses);
     if (p.medicinalUse && p.medicinalUse !== 'Keine' && p.medicinalUse !== 'Keine bekannte Heilwirkung') resp += '\n💊 **Heilwirkung:** ' + p.medicinalUse;
@@ -105894,7 +106005,8 @@ function _gsArtenTreffer(text) {
       // `cat` (16.11.2026): _gsSammelSicher fragt, ob ein Treffer ein Pilz ist — ein Pilz ist kein Doppelgänger einer Pflanze
       // S2: null = nicht geprueft; v33.142 auch fuer eine Art, die nur ungepruefte Buch-Eintraege kennt — sie ist dann auch nicht „essbar"
       var offen = _gsToxOffen(ang) && _gsArtOffen(g);
-      reihe.push({ name: g.name, lat: g.lat, cat: g.cat || '', tox: offen ? null : (ang.tox | 0), essbar: !!ang.edible && !offen, eigen: !!g._eigen, nurTeilname: !!g._nurTeilname });
+      var warnt = ((g._eigen || g._community) && ang.tox >= 1 && !ang.edible) ? null : _gsUngeprueftWarnt(g);   // S0
+      reihe.push({ warnt: warnt, name: g.name, lat: g.lat, cat: g.cat || '', tox: warnt ? (Math.max(Number(ang.tox) || 0, warnt.tox || 0) || null) : (offen ? null : (ang.tox | 0)), essbar: !!ang.edible && !offen && !warnt, eigen: !!g._eigen, nurTeilname: !!g._nurTeilname });
     }
     var toxe = [], essb = [];
     for (var k = 0; k < reihe.length; k++) {
@@ -105934,6 +106046,9 @@ function _gsArtenNamen(arten) {
 }
 
 /** Das Wort zu einer Giftstufe der LISTE, wie Lina es liest — `null` heisst „nicht geprüft“ (S2), nie „nicht giftig“. */
+function _gsLinaUngeprueftWort(w) {   // S0
+  return 'giftig, Stufe nicht geprüft (' + (w.tox ? 'mindestens ' + _gsLinaGiftWort(w.tox) + '; ' : '') + 'kennst du eine stärkere Wirkung, nenne sie)';
+}
 function _gsLinaGiftWort(n, eigen) {
   if (n == null) return 'Giftigkeit nicht geprüft' + (eigen ? ' (eigener Scan, nicht in der geprüften Liste)' : '');   // S2; v33.142: auch ein Buch-Eintrag, den niemand geprüft hat
   return ['nicht giftig', 'gering giftig', 'mässig giftig', 'giftig', 'stark giftig', 'TÖDLICH giftig'][n] || ('Giftstufe ' + n);
@@ -106282,6 +106397,24 @@ function _gsLinaArtenZeile(text, frage) {
   try {
     var t = _gsArtenTreffer(text);
     if (!t.zahl) return '';
+    // S0: eine ungeprüft Gewarnte zählt unten wie „nicht geprüft“ (keine Stufe, nie essbar); ihre Warnung steht VOR allem anderen
+    var gewarnt = t.arten.filter(function (x) { return x.warnt; }), vorweg = '';
+    var tierFrage = _gsLinaTierFrage(frage == null ? text : frage);
+    if (gewarnt.length) {
+      var wort = function (x) { return tierFrage ? 'giftig für Menschen, Stufe nicht geprüft' : _gsLinaUngeprueftWort(x.warnt); };
+      if (t.zahl === 1) {
+        var u = t.arten[0];
+        var z1 = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + u.name + (u.lat ? ' (' + u.lat + ')' : '') + ' — ' + wort(u) + '.'
+          + (t.nurTeilname ? ' Der volle Name stand nicht in der Frage: frag nach, ob diese Art gemeint ist.' : '');
+        return z1 + '\n' + (tierFrage ? GS_LINA_TIER_SATZ : GS_LINA_OFFEN_SATZ);
+      }
+      vorweg = gewarnt.slice(0, 3).map(function (x) { return x.name + ' — ' + wort(x); }).join('; ') + '. ';
+      var rest = t.arten.map(function (x) { return x.warnt ? Object.assign({}, x, { tox: null, essbar: false }) : x; });
+      var gp = rest.filter(function (x) { return x.tox != null; }), toxe = [], essb = [];
+      rest.forEach(function (x) { if (toxe.indexOf(x.tox) < 0) toxe.push(x.tox); if (essb.indexOf(x.essbar) < 0) essb.push(x.essbar); });
+      t = Object.assign({}, t, { arten: rest, geprueft: gp.length, tox: toxe.sort(function (a, b) { return a - b; }), essbar: essb,
+        einig: !t.nurTeilname && gp.every(function (x) { return x.tox === gp[0].tox && x.essbar === gp[0].essbar; }) });
+    }
     var giftWort = _gsLinaGiftWort;   // Scheibe A: dieselben Wörter stehen in der SCAN-Zeile (_gsScanLinaZeile)
     // Fund 2: an der FRAGE entschieden — der Name eines Scans, der vorn im Text steht, macht keine Tierfrage
     var tier = _gsLinaTierFrage(frage == null ? text : frage);
@@ -106314,7 +106447,7 @@ function _gsLinaArtenZeile(text, frage) {
         + '. Frag nach, welche gemeint ist, statt zu raten.';
       zeile = mitNamen(schluss);
     }
-    var txt = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + zeile;
+    var txt = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + vorweg + zeile;
     if (txt.length > GS_LINA_ARTEN_MAX) txt = txt.slice(0, GS_LINA_ARTEN_MAX - 1) + '…';
     if (tier) return txt + '\n' + GS_LINA_TIER_SATZ;   // Fund 2: der Satz steht ganz und nach dem Deckel, nie abgeschnitten
     return t.tox.indexOf(null) >= 0 ? txt + '\n' + GS_LINA_OFFEN_SATZ : txt;

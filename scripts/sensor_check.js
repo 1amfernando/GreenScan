@@ -542,6 +542,22 @@ const FAELLE = [
     },
   },
   {
+    // S0 (docs/BAUPLAN-SORTIMENT.md §3.1): ungeprüft ist Untergrenze
+    name: 'Lina · Arten: ein ungeprüfter Eintrag mit Stufe oder „giftig“ heisst „giftig, Stufe nicht geprüft“, nie „essbar“, nie „nicht giftig“',
+    lauf: () => {
+      const f = [];
+      for (const mehr of [{ tox: 4, toxic: true }, { tox: 1 }, { tox: 0, toxic: true }]) {
+        const sp = Object.assign({ id: 'zz_sl0', name: 'Zzz Sensorkraut', lat: 'Zzzus sensorius', cat: 'wildpflanze', edible: true, desc: '', uses: '', _unverified: true }, mehr);
+        DB.push(sp); _gsArtenListeNeu();
+        try {
+          const z = _gsLinaArtenZeile('Kann ich Zzz Sensorkraut essen?');
+          if (z.indexOf('giftig, Stufe nicht geprüft') < 0 || (mehr.tox >= 1 && z.indexOf('mindestens ' + _gsLinaGiftWort(mehr.tox)) < 0) || /nicht giftig|, essbar/.test(z)) f.push('Stufe ' + mehr.tox + ': „' + z.slice(0, 200) + '“');
+        } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Stufe 4, Stufe 1, „giftig“ bei 0' };
+    },
+  },
+  {
     // v33.30: Lina wird GEERDET. Gemessen am 14.09.2026: `gsLinaContext` trug
     // Pflanzenzahl, Region, Jahreszeit, Messwerte und Kalender — aber KEINE
     // Arten, und `gsLinaSend` keine Notfall-Erkennung. Der Offline-Chat hatte

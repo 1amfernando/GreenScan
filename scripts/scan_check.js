@@ -3425,7 +3425,7 @@ const FAELLE = [
       const weg = G.filter((s) => { const a = _gsArtAnzeige(s); return typeof a.tox === 'number' && _gsToxInfo(a).label !== toxInfo(a.tox).label; });
       if (weg.length) f.push(weg.length + ' geprüfte Einträge verlieren ihre Stufe: ' + weg.slice(0, 3).map((s) => s.name).join(', '));
       const warn = _gsToxInfo({ tox: 3, _unverified: true }).label, tx = typeof _gsToxOffen === 'function' && _gsToxOffen({ tox: 0, toxic: true, _unverified: true });
-      if (warn !== toxInfo(3).label || tx) f.push('eine WARNUNG an einem ungeprüften Eintrag wird zurückgehalten (Stufe 3: „' + warn + '", toxic: ' + (tx ? 'offen' : 'gilt') + ')');
+      if (warn !== 'Giftig · Stufe nicht geprüft' || tx) f.push('eine WARNUNG an einem ungeprüften Eintrag wird zurückgehalten (Stufe 3: „' + warn + '", toxic: ' + (tx ? 'offen' : 'gilt') + ')');
       // 2 · Lina: jeder zehnte Name, und eine geprüfte Art als Gegenprobe
       const z = (s) => _gsLinaArtenZeile('Ist ' + s.name + ' giftig?'), allein = U.filter((s, i) => i % 10 === 0 && ohne(s));
       const luegt = allein.filter((s) => { const t = _gsArtenTreffer('Ist ' + s.name + ' giftig?'), m = t.arten.find((a) => a.lat === s.lat); return m && (m.tox !== null || m.essbar); });
@@ -8758,6 +8758,165 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'erst nach dem Abgleich, nur der eigene Eintrag · voller Speicher: „hat nicht geklappt“, mit Platz „gesichert“' };
     },
   },
+  // ── S0 (docs/BAUPLAN-SORTIMENT.md §3.1): ungeprüft ist Untergrenze — Stufe, `toxic` und Warntext wirken nach oben, nie als Entwarnung ──
+  {
+    name: 'S0-1 · Ungeprüft Stufe 3–5: die KI entwarnt, Karte, Artseite, Trefferliste und Linas Zeilen zeigen die Stufe „nicht geprüft“ samt Warnung und 145 — kein „Nichts spricht dagegen“, kein Esstext, kein „Essbar Ja“',
+    lauf: () => {
+      const K = __s0b, f = [], TXT = 'Alle Teile schaden schwer XQ.', w = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
+      for (const tox of [3, 4, 5]) {
+        const sp = { id: 'zz_s01', name: 'Zzz Probekraut', lat: 'Zzzus probatus', cat: 'wildpflanze', tox: tox, toxic: true, edible: true, warning: TXT, desc: 'x', uses: '', _unverified: true };
+        DB.push(sp); _gsArtenListeNeu();
+        try {
+          const wo = 'Stufe ' + tox + ': ', soll = _gsToxWort(toxInfo(tox)) + ' · Stufe nicht geprüft';
+          const k = K.karte(sp.lat, sp.name, { edible: true, toxic: false, toxicity: 0, uses: 'Junge Blätter als Salat essen', _qual: { messbar: true, quality: 80, blur: 80, light: 80 }, alternatives: [{ name: 'Zzz Fern', latin: '', confidence: 10 }] });
+          if (k.plakette.indexOf(soll) < 0) f.push(wo + 'Plakette „' + k.plakette + '“');
+          if (k.text.indexOf(TXT) < 0 || k.text.indexOf('Tox Info Suisse 145') < 0) f.push(wo + 'Warntext oder 145 fehlt');
+          const g = K.gruen(k).concat(/Nichts spricht dagegen|als Salat/.test(k.text) ? ['Entwarnung oder Esstext'] : [], /Essbar\s*(Ja|nicht geprüft)/.test(k.fakten) ? ['„' + k.fakten + '“'] : []);
+          if (g.length) f.push(wo + g.join(', '));
+          if (!/Giftig/.test(k.fakten)) f.push(wo + 'kein Chip „Giftig“: „' + k.fakten + '“');
+          if (!k.zeilen.some((z) => z.offen && z.t.charAt(0) === '\u26a0' && /als giftig geführt \(Stufe nicht geprüft\)/.test(z.t))) f.push(wo + 'Prüfwerk ohne Gift-Vorbehalt: „' + k.zeilen.map((z) => z.t).join(' / ').slice(0, 160) + '“');
+          if (!k.zeilen.some((z) => /ungeprüfter Einlese-Eintrag/.test(z.t))) f.push(wo + 'der Vorbehalt „ungeprüfter Eintrag“ fehlt');
+          const z = _gsListeZumEssen({ name: sp.name, latin: sp.lat, edible: true, toxicity: 0 });
+          if (z.zustand !== 'nicht_pruefbar' || z.grund !== 'ungeprueft') f.push(wo + 'Zustand ' + z.zustand);
+          openDetail(sp.id); const d = document.getElementById('detail-modal'), m = w((d.querySelector('.ak-stufe-w') || {}).innerHTML || ''), at = w(d.innerHTML); closeModal('detail-modal');
+          if (m.indexOf(soll) < 0 || at.indexOf(TXT) < 0 || at.indexOf('145') < 0 || /Ungiftig/.test(m)) f.push(wo + 'Artseite „' + m + '“');
+          const kk = w(_gsArtKarteHtml(sp)); if (/✅|Ungiftig/.test(kk) || !/Giftig/.test(kk)) f.push(wo + 'Trefferliste „' + kk + '“');
+          const ls = _gsScanLinaZeile(Object.assign({}, k.r), false), la = _gsLinaArtenZeile('Kann ich ' + sp.name + ' essen?'), sc = _gsScanChatGift({ name: sp.name, latin: sp.lat, edible: true, toxicity: 0 });
+          const lw = 'giftig, Stufe nicht geprüft (mindestens ' + _gsLinaGiftWort(tox);
+          for (const [n, s] of [['SCAN', ls], ['ARTEN', la], ['Scan-Chat', sc]]) if (s.indexOf(lw) < 0 || /nicht giftig|, essbar|Essbar: ja/.test(s)) f.push(wo + n + ' „' + s.slice(0, 220) + '“');
+          const alt = K.karte('Zzzus alibi', 'Zzz Anderes', { edible: true, toxic: false, toxicity: 0, alternatives: [{ name: sp.name, latin: sp.lat, confidence: 20, toxicity: 0, edible: true }] });
+          if (!/Achtung bei den Alternativen/.test(alt.text)) f.push(wo + 'als Alternative mit KI-Stufe 0 ohne Warnung');
+          // nennt die KI eine HÖHERE Stufe, bleibt sie
+          if (tox === 3) { const h = K.karte(sp.lat, sp.name, { edible: false, toxic: true, toxicity: 5 }); if (h.plakette.indexOf(_gsToxWort(toxInfo(5))) < 0) f.push('KI 5 über ungeprüft 3: „' + h.plakette + '“'); }
+        } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Stufe 3, 4, 5 auf Karte, Artseite, Liste, Lina, Scan-Chat' };
+    },
+  },
+  {
+    name: 'S0-2 · Ungeprüft Stufe 1–2, „giftig“ ohne Stufe oder nur Warntext: überall „giftig, Stufe nicht geprüft“, nie „Leicht giftig“ als blosse Angabe, nie „Ungiftig“',
+    lauf: () => {
+      const K = __s0b, f = [], TXT = 'Reizt den Magen XQ.', w = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
+      for (const [wie, mehr] of [['Stufe 1', { tox: 1 }], ['Stufe 2', { tox: 2 }], ['toxic ohne Stufe', { tox: null, toxic: true }], ['toxic bei 0', { tox: 0, toxic: true }], ['nur Warntext, 0', { tox: 0, warning: TXT }], ['nur Warntext, null', { tox: null, warning: TXT }]]) {
+        const sp = Object.assign({ id: 'zz_s02', name: 'Zzz Randkraut', lat: 'Zzzus marginalis', cat: 'wildpflanze', edible: true, desc: 'x', uses: '', _unverified: true }, mehr);
+        DB.push(sp); _gsArtenListeNeu();
+        try {
+          const wo = wie + ': ', soll = 'Giftig · Stufe nicht geprüft';
+          const k = K.karte(sp.lat, sp.name);
+          if (k.plakette.indexOf(soll) < 0) f.push(wo + 'Plakette „' + k.plakette + '“');
+          const g = K.gruen(k).concat(/Nichts spricht dagegen/.test(k.text) ? ['„Nichts spricht dagegen“'] : []); if (g.length) f.push(wo + g.join(', '));
+          if (!k.zeilen.some((z) => /als giftig geführt \(Stufe nicht geprüft\)/.test(z.t))) f.push(wo + 'Prüfwerk ohne Gift-Vorbehalt');
+          openDetail(sp.id); const d = document.getElementById('detail-modal'), m = w((d.querySelector('.ak-stufe-w') || {}).innerHTML || ''), marken = w((d.querySelector('.ak-marken') || {}).innerHTML || ''); closeModal('detail-modal');
+          if (m.indexOf(soll) < 0 || /Essbar/.test(marken)) f.push(wo + 'Artseite „' + m + '“ ' + marken);
+          const kk = w(_gsArtKarteHtml(sp)); if (/✅|Ungiftig|Leicht giftig/.test(kk)) f.push(wo + 'Trefferliste „' + kk + '“');
+          if (_gsToxInfo(_gsArtAnzeige(sp)).label.indexOf(soll) < 0) f.push(wo + 'Etikett „' + _gsToxInfo(_gsArtAnzeige(sp)).label + '“');
+          for (const [n, s] of [['SCAN', _gsScanLinaZeile(Object.assign({}, k.r), false)], ['ARTEN', _gsLinaArtenZeile('Kann ich ' + sp.name + ' essen?')]]) if (s.indexOf('giftig, Stufe nicht geprüft') < 0 || /nicht giftig|, essbar/.test(s)) f.push(wo + n + ' „' + s.slice(0, 220) + '“');
+        } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'sechs Lagen' };
+    },
+  },
+  {
+    name: 'S0-3 · Ungeprüft ohne Warnung (Stufe null oder 0): weder „Ungiftig“ noch „Essbar“ noch „Nichts spricht dagegen“ noch „stimmt überein“ — Karte, Scan-Chat, Artseite, Lina',
+    lauf: () => {
+      const K = __s0b, f = [], w = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
+      for (const tox of [null, 0]) {
+        const sp = { id: 'zz_s03', name: 'Zzz Stillkraut', lat: 'Zzzus tacitus', cat: 'wildpflanze', tox: tox, edible: true, desc: 'x', uses: '', _unverified: true };
+        DB.push(sp); _gsArtenListeNeu();
+        try {
+          const wo = 'Stufe ' + tox + ': ', k = K.karte(sp.lat, sp.name, { edible: true, toxic: false, toxicity: 0, _qual: { messbar: true, quality: 80, blur: 80, light: 80 } });
+          const g = K.gruen(k).concat(/Nichts spricht dagegen/.test(k.text) ? ['„Nichts spricht dagegen“'] : []); if (g.length) f.push(wo + g.join(', '));
+          openDetail(sp.id); const d = document.getElementById('detail-modal'), m = w((d.querySelector('.ak-stufe-w') || {}).innerHTML || ''), marken = w((d.querySelector('.ak-marken') || {}).innerHTML || ''); closeModal('detail-modal');
+          if (/Ungiftig/.test(m) || /Essbar/.test(marken)) f.push(wo + 'Artseite „' + m + '“ ' + marken);
+          const sc = _gsScanChatGift({ name: sp.name, latin: sp.lat, edible: true, toxicity: 0 }), ls = _gsScanLinaZeile(Object.assign({}, k.r), false), la = _gsLinaArtenZeile('Kann ich ' + sp.name + ' essen?');
+          if (!/nicht geprüft/.test(sc) || /Essbar: ja|0\/5/.test(sc)) f.push(wo + 'Scan-Chat „' + sc + '“');
+          for (const [n, s] of [['SCAN', ls], ['ARTEN', la]]) if (!/Giftigkeit nicht geprüft/.test(s) || /nicht giftig|, essbar|als giftig geführt/.test(s.split('\n')[0])) f.push(wo + n + ' „' + s.slice(0, 220) + '“');
+        } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Stufe null und 0' };
+    },
+  },
+  {
+    name: 'S0-G · Ein ungeprüfter Eintrag lässt die Warnung eines geprüften Treffers nie fallen und verdeckt keine Angabe: Zwilling mit genauem Latein, ungeprüfte höhere Stufe neben geprüft „essbar“',
+    lauf: () => {
+      const K = __s0b, f = [];
+      const rein = (l, tun) => { DB.push.apply(DB, l); _gsArtenListeNeu(); try { tun(); } finally { l.forEach((x) => DB.splice(DB.indexOf(x), 1)); _gsArtenListeNeu(); } };
+      const bild = (n, lat) => { const h = gsMatchScanToDb(n, lat), z = _gsListeZumEssen({ name: n, latin: lat, edible: true, toxicity: 0 }), k = K.karte(lat, n); return { h: h && h.id, z: z.zustand, p: k.plakette, k: k }; };
+      const zw = (id, lat, mehr) => Object.assign({ id: id, name: 'Zzz Zwilling', lat: lat, cat: 'wildpflanze', tox: null, edible: true, desc: '', uses: '', _unverified: true }, mehr);
+      // 1 · geprüfter Treffer mit Warnung über Namen oder Synonym, dazu ein ungeprüfter Eintrag mit genau dem Latein der KI
+      // („Mandelbaum“: geprüft essbar und ohne Giftwarnung — dort darf nur die Zusage wegfallen)
+      for (const [n, lat] of [['Alpen-Greiskraut', 'Jacobaea alpina'], ['Mandelbaum', 'Prunus amygdalus']]) {
+        const vor = bild(n, lat);
+        if (n === 'Mandelbaum') { rein([zw('zz_g1', lat)], () => { const nach = bild(n, lat); if (/✅\s*Essbar/.test(nach.k.fakten) && !vor.h) f.push('Mandelbaum: neue Zusage'); }); continue; }
+        if (!vor.h || vor.z !== 'giftig') { f.push('Aufbau: ' + n + ' trifft heute keinen giftigen Eintrag (' + vor.z + ')'); continue; }
+        rein([zw('zz_g1', lat)], () => { const nach = bild(n, lat);
+          if (nach.z !== 'giftig' || nach.p.indexOf('Giftig') < 0 || nach.k.text.indexOf('Pyrrolizidin') < 0 || nach.k.text.indexOf('Tox Info Suisse 145') < 0 || /Essbar\s*(Ja|nicht geprüft)/.test(nach.k.fakten)) f.push(n + ': mit Zwilling ' + nach.z + ' „' + nach.p + '“ „' + nach.k.fakten + '“ statt ' + vor.z + ' „' + vor.p + '“ samt Warnung'); });
+      }
+      // 2 · geprüft „nicht essbar“, Stufe 0: der Zwilling nimmt das „NICHT als essbar“ nicht weg und bringt kein „Ungiftig“
+      rein([zw('zz_g2', 'Zzzus gemellus')], () => { const k = K.karte('Zzzus gemellus', 'Edelweiss'); if (/✅\s*Essbar/.test(k.fakten) || !/NICHT als essbar/.test(k.text)) f.push('Edelweiss mit Zwilling: „' + k.fakten + '“, „NICHT als essbar“ ' + /NICHT als essbar/.test(k.text)); });
+      // 3 · geprüft essbar und ungiftig, daneben ungeprüft Stufe 4 derselben Art
+      rein([zw('zz_g3', 'Allium ursinum', { tox: 4, warning: 'Warnung XQ.' })], () => {
+        const b = bild('Bärlauch', 'Allium ursinum'), k = b.k, g = K.gruen(k);
+        if (b.z !== 'nicht_pruefbar' || g.length || k.plakette.indexOf('Stufe nicht geprüft') < 0 || k.text.indexOf('Warnung XQ.') < 0 || /Nichts spricht dagegen/.test(k.text)) f.push('Bärlauch neben ungeprüft 4: ' + b.z + ' „' + b.p + '“ ' + g.join(', '));
+        const s = DB.find((x) => x.id === b.h); if (s && (gsIstEssbar(s) || !gsIstGiftig(_gsArtAnzeige(s)) && !_gsUngeprueftWarnt(s))) f.push('Filter „Essbar“ nimmt ihn noch');
+        const la = _gsLinaArtenZeile('Kann ich Bärlauch essen?'); if (!/Bärlauch \(Allium ursinum\) — giftig, Stufe nicht geprüft/.test(la) || /nicht giftig|, essbar/.test(la)) f.push('ARTEN „' + la.slice(0, 200) + '“');
+      });
+      // 3c · geprüft essbar, daneben ungeprüft „giftig“ ohne Stufe: der geprüfte Treffer bleibt, die Zusage nicht
+      rein([zw('zz_g6', 'Allium ursinum', { toxic: true })], () => {
+        const b = bild('Bärlauch', 'Allium ursinum'), s = DB.find((x) => x.id === b.h);
+        if (!s || s._unverified) { f.push('Aufbau: Bärlauch trifft nicht den geprüften Eintrag'); return; }
+        if (b.z !== 'nicht_pruefbar' || /✅\s*Essbar/.test(b.k.fakten) || b.p.indexOf('Stufe nicht geprüft') < 0) f.push('Bärlauch neben „giftig“ ungeprüft: ' + b.z + ' „' + b.p + '“ „' + b.k.fakten + '“');
+        if (gsIstEssbar(s)) f.push('der Filter „Essbar“ nimmt Bärlauch noch');
+        const kk = _gsArtKarteHtml(s); if (/✅|#2e7d32/.test(kk) || !/class="tag t"/.test(kk)) f.push('Trefferliste zu Bärlauch: ' + kk.replace(/<[^>]+>/g, ' '));
+      });
+      // 3b · geprüft „leicht bis mässig giftig, essbar“ über den Namen: der Zwilling bringt kein „Essbar Ja“ und lässt die Warnung stehen
+      rein([zw('zz_g5', 'Zzzus sambucinus')], () => { const vor = gsMatchScanToDb('Schwarzer Holunder', 'Zzzus alius'), k = K.karte('Zzzus sambucinus', 'Schwarzer Holunder'); if (!vor || !(vor.tox >= 1)) f.push('Aufbau: Holunder'); else if (/✅\s*Essbar/.test(k.fakten) || /Ungiftig|Einstufung offen/.test(k.plakette)) f.push('Holunder mit Zwilling: „' + k.plakette + '“, „' + k.fakten + '“'); });
+      // 4 · ein ungeprüfter Eintrag mit höherer Stufe verdeckt die geprüfte Warnung eines Geschwisters nicht
+      const a = zw('zz_g4a', 'Zzzus triplex', { name: 'Zzz Drilling', tox: 0, _unverified: false }), b = zw('zz_g4b', 'Zzzus triplex', { tox: 3, edible: false, _unverified: false }), c = zw('zz_g4c', 'Zzzus triplex', { tox: 4 });
+      rein([a, b, c], () => { const x = _gsArtAnzeige(a); if (x.tox !== 3 || x.edible) f.push('der ungeprüfte Eintrag verdeckt die geprüfte Stufe 3: ' + x.tox + ' essbar ' + x.edible); });
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Zwilling über Namen/Synonym, „nicht essbar“, ungeprüft 4 neben Bärlauch, keine verdeckte Stufe' };
+    },
+  },
+  {
+    name: 'S0-H · Die Seite eines ungeprüften Zwillings zeigt die Untergrenze wie die Scan-Karte: Stufe nicht geprüft, Warntext, 145, Herkunft der Warnung; Lina kennt seine Verwechslungen; ohne warnenden geprüften Eintrag bleibt sie, wie sie war',
+    lauf: () => {
+      const f = [], eng = (t) => String(t).replace(/\s+/g, ' ');
+      const seite = (id) => { openDetail(id); const d = document.getElementById('detail-modal'), aus = { t: eng(d.textContent), m: eng((d.querySelector('.ak-stufe-w') || {}).textContent || '') }; closeModal('detail-modal'); return aus; };
+      const verwechslung = (e) => Object.keys(_gsLinaScanVerwechslungRoh({ name: e.name, latin: e.lat }));
+      let hoch = 0;
+      for (const id of ['FD0561', 'FD0187', 'FD0234']) {
+        const u = DB.find((x) => x.id === id), v = u && _gsArtAnzeige(_gsMatchScanRoh(u.name, u.lat, _gsNurGeprueft));
+        if (!u || !u._unverified || !v || !(v.tox >= 1)) { f.push('Aufbau: ' + id + ' ist kein ungeprüfter Zwilling eines giftigen Eintrags'); continue; }
+        if (v.tox >= 4) hoch++;
+        const s = seite(id), wo = id + ' ' + u.name + ': ', soll = _gsToxWort(toxInfo(Math.max(3, v.tox))) + ' · Stufe nicht geprüft';
+        if (s.m.indexOf(soll) < 0) f.push(wo + 'Plakette „' + s.m + '“');
+        if (_gsEintragText(v) && s.t.indexOf(eng(v.warning)) < 0) f.push(wo + 'Warntext von ' + v.id + ' fehlt');
+        if (s.t.indexOf('Tox Info Suisse 145') < 0) f.push(wo + '145 fehlt');
+        if (s.t.indexOf('vom geprüften Eintrag „' + v.name + '“ (' + v.lat + ')') < 0) f.push(wo + 'Herkunft der Warnung fehlt');
+        const fehlt = verwechslung(v).filter((k) => verwechslung(u).indexOf(k) < 0); if (fehlt.length) f.push(wo + 'Lina fehlen ' + fehlt.length + ' Verwechslungen');
+      }
+      if (!hoch) f.push('Aufbau: kein Paar ab Stufe 4');
+      const ohne = DB.find((x) => x._unverified && !x._eigen && !_gsMatchScanRoh(x.name, x.lat, _gsNurGeprueft));
+      if (!ohne) f.push('Aufbau: kein ungeprüfter Eintrag ohne geprüften'); else { const s = seite(ohne.id); if (/Stufe nicht geprüft|vom geprüften Eintrag|145/.test(s.t)) f.push('ohne Zwilling ' + ohne.id + ' geändert: „' + s.m + '“'); }
+      const g = seite('P165'); if (/Stufe nicht geprüft|vom geprüften Eintrag/.test(g.t)) f.push('die Seite des geprüften Aronstabs trägt den Zwillings-Satz');
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Aronstab (4), Storchschnabel, Eberesche · Gegenstück ' + ohne.id };
+    },
+  },
+  {
+    name: 'S0-I · Filter „☠️ Giftig“: ein ungeprüfter Eintrag mit Stufe 1 oder nur einem Warntext ist giftig; ohne Angabe nicht; für geprüfte Einträge gilt die Regel wie vorher',
+    lauf: () => {
+      const f = [];
+      for (const [wie, mehr, soll] of [['Stufe 1', { tox: 1 }, true], ['nur Warntext', { tox: 0, warning: 'Reizt den Magen XQ.' }, true], ['ohne Angabe', { tox: 0 }, false]]) {
+        const sp = Object.assign({ id: 'zz_s0i', name: 'Zzz Filterkraut', lat: 'Zzzus filtrans', cat: 'wildpflanze', desc: '', uses: '', _unverified: true }, mehr);
+        DB.push(sp); _gsArtenListeNeu();
+        try { if (gsIstGiftig(sp) !== soll) f.push(wie + ': gsIstGiftig=' + gsIstGiftig(sp)); } finally { DB.splice(DB.indexOf(sp), 1); _gsArtenListeNeu(); }
+      }
+      const anders = DB.filter((s) => { if (!s || s._unverified) return false; const a = _gsArtAnzeige(s) || s; return gsIstGiftig(s) !== !!(a.toxic || a.tox >= 2); });
+      if (anders.length) f.push(anders.length + ' geprüfte Einträge zählen anders');
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.join(' · ') } : { ok: true, info: 'Stufe 1 und Warntext ja, ohne Angabe nein, geprüfte wie vorher' };
+    },
+  },
+  // ── ENDE S0
   // ── S0b (Brett 2026-12-25-f23b3237, 25.12.2026): eine Varietät erbt die Entwarnung der Art nicht ──────────────────────────
   // Gemessen an main v33.169: „Bittermandel / Prunus dulcis var. amara“ landete auf BA083 Mandelbaum (essbar, Stufe 0) und zeigte
   // „✅ Ungiftig“, „✅ Essbar Ja“ und „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5)“ — _gsNormLat kürzt auf Gattung und
@@ -14104,7 +14263,7 @@ const FAELLE = [
             else {
               zeig(HZ({ name: 'Zzz Rumpfkraut', latin: 'Zzzus rumpus', confidence: 20, toxicity: 0 }));
               if (!wahl('Zzz Rumpfkraut')) f.push('(14) keine Alternative');
-              else if (plak() !== toxInfo(4).label) f.push('(14) ungeprüfter Eintrag (4) mit KI 0 gewählt: Plakette „' + plak() + '“ statt „' + toxInfo(4).label + '“');
+              else if (plak() !== toxInfo(4).label + ' · Stufe nicht geprüft') f.push('(14) ungeprüfter Eintrag (4) mit KI 0 gewählt: Plakette „' + plak() + '“ statt „' + toxInfo(4).label + ' · Stufe nicht geprüft“');
             }
           } finally { const ix = DB.indexOf(ung); if (ix >= 0) DB.splice(ix, 1); try { _gsSearchIdx = null; } catch (_) {} }
         } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
