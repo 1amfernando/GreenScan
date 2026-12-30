@@ -15188,17 +15188,22 @@ function _gsTrainingSchluessel(sp, typ) {
   var lat = (typeof _gsNormLat === 'function') ? _gsNormLat(sp && sp.lat || '') : String(sp && sp.lat || '');
   return (lat || ('id:' + (sp && sp.id))) + '|' + typ;
 }
+// Alle Einträge der Liste zu einer Karte. Leer heisst: Die Art steht nicht mehr da, und nur dann wird die Karte gelöscht (v33.179).
+// S2: eine eigene Art (Scan, KI-Steckbrief) traegt keine gepruefte Angabe — eine Karte zu ihr gibt es nicht
+function _gsTrainingEintraege(k) {
+  var lat = String(k || '').split('|')[0], norm = (typeof _gsNormLat === 'function') ? _gsNormLat : function (x) { return x; };
+  if (!lat || typeof DB === 'undefined' || !DB) return [];
+  var g = lat.indexOf('id:') === 0 ? DB.filter(function (s) { return s && s.id === lat.slice(3); })
+    : lat.indexOf(' ') > 0 ? (_gsLatIndex()[lat] || []) : DB.filter(function (s) { return s && s.lat && norm(s.lat) === lat; });   // das Verzeichnis: 500 Karten sind sonst zwei Millionen Vergleiche je Schritt
+  return g.filter(function (s) { return !s._eigen; });
+}
+// Zu welchem Eintrag darf „Üben“ diese Karte gerade fragen? `null` heisst: zu keinem. Sie ruht dann, gelöscht wird sie deswegen nicht.
 function _gsTrainingArtZuSchluessel(k) {
-  var lat = String(k || '').split('|')[0];
-  if (!lat || typeof DB === 'undefined' || !DB) return null;
-  // S2: eine eigene Art (Scan, KI-Steckbrief) traegt keine gepruefte Angabe — eine Karte zu ihr gibt es nicht (_gsQuizArt)
-  // v33.142: neue Fragen zieht das Quiz nur noch aus geprueften Eintraegen. Eine Karte, die es schon gibt, bleibt trotzdem (wer sie
-  // geuebt hat, verliert nichts) — ausser sie fragt nach der Giftstufe (2) oder der Essbarkeit (5): dort kannte niemand die Antwort.
-  var typ = parseInt(String(k).split('|')[1], 10) || 0;
-  var geuebt = function (s) { return typ !== 2 && typ !== 5 && !s._eigen && s._unverified === true && typeof s.tox === 'number'; };
-  if (lat.indexOf('id:') === 0) { var id = lat.slice(3); return DB.find(function (s) { return s && s.id === id && (_gsQuizArt(s) || geuebt(s)); }) || null; }
-  var norm = (typeof _gsNormLat === 'function') ? _gsNormLat : function (x) { return x; };
-  return DB.find(function (s) { return s && (_gsQuizArt(s) || geuebt(s)) && s.lat && norm(s.lat) === lat; }) || null;
+  // v33.142: neue Fragen zieht das Quiz nur noch aus geprueften Eintraegen. Eine Karte, die jemand schon geuebt hat, fragt „Ueben“ weiter, aber zu einem Eintrag,
+  // den niemand durchgesehen hat, nur nach dem Namen (0 deutsch, 3 lateinisch). Giftstufe (2) und Essbarkeit (5) kennt dort niemand, und Gruppe, Saison und
+  // Standort sind roh (v33.179): Bei 103 von 977 nennt so ein Eintrag eine andere Gruppe als seine Gattung („Roßkastanie: Wildpflanze“). Das gilt fuer jeden Eintrag, nicht nur fuer „ungeprueft“.
+  var typ = parseInt(String(k).split('|')[1], 10) || 0, g = _gsTrainingEintraege(k), roh = typ === 0 || typ === 3;
+  return g.find(_gsQuizArt) || (roh && g.find(function (s) { return s.cat !== 'tier'; })) || null;
 }
 function _gsTrainingLeer() {
   return { v: 1, karten: {}, tag: (typeof dqDayKey === 'function' ? dqDayKey() : ''), heute: 0, xpHeute: 0 };
@@ -15206,15 +15211,20 @@ function _gsTrainingLeer() {
 // Beim LESEN wird aufgeraeumt, nicht beim Schreiben: die Artenliste wird
 // gepflegt, und eine Karte zu einer Art, die es nicht mehr gibt, ist eine
 // Karteileiche, die sonst ewig mitreist.
+// Eine Karte, die „Üben“ gerade nicht fragen darf, ist keine: Sie ruht (`t.ruht`), wird also nicht gefragt und nicht gezählt, aber auch nicht gelöscht (v33.179).
+// Bis dahin entschied über beides die Regel, die neue Fragen aussucht. Als v33.176 sie enger zog, waren die Karten zu 143 Arten weg.
 function gsTrainingLaden() {
   var t = null;
   try { t = JSON.parse(localStorage.getItem(GS_TRAINING_KEY) || 'null'); } catch (_) {}
   if (!t || typeof t !== 'object' || !t.karten || typeof t.karten !== 'object') t = _gsTrainingLeer();
   var heute = (typeof dqDayKey === 'function') ? dqDayKey() : '';
   if (t.tag !== heute) { t.tag = heute; t.heute = 0; t.xpHeute = 0; }
+  var ruht = Object.create(null);
+  Object.defineProperty(t, 'ruht', { value: ruht });   // nicht aufzählbar, geht also nicht in den Speicher
   if (typeof DB !== 'undefined' && DB && DB.length) {
     Object.keys(t.karten).forEach(function (k) {
-      if (!_gsTrainingArtZuSchluessel(k)) delete t.karten[k];
+      if (!_gsTrainingEintraege(k).length) delete t.karten[k];
+      else if (!_gsTrainingTypOk(_gsTrainingArtZuSchluessel(k), parseInt(String(k).split('|')[1], 10) || 0)) ruht[k] = 1;
     });
   }
   return t;
@@ -15234,7 +15244,7 @@ function _gsTrainingTagPlus(n) {
 // Der Deckel wirft die Karte mit der HOECHSTEN Box weg — die sitzt schon.
 // Die neueste wegzuwerfen hiesse, das Lernen wegzuwerfen.
 function _gsTrainingDeckeln(t) {
-  var k = Object.keys(t.karten);
+  var k = Object.keys(t.karten).filter(function (x) { return !(t.ruht && t.ruht[x]); });   // ruhende zählen nicht mit und bleiben (v33.179)
   if (k.length <= GS_TRAINING_KARTEN_MAX) return 0;
   k.sort(function (a, b) {
     var ka = t.karten[a], kb = t.karten[b];
@@ -15281,7 +15291,7 @@ function gsTrainingNaechste(kat) {
              grund: _gsSatz('Box {1} · fällig seit {2}', (t.karten[k0].b | 0), _gsTrainingDatum(t.karten[k0].faellig || heute)) };
   }
   // Nichts faellig → eine NEUE Karte, solange der Deckel es zulaesst.
-  var vorhanden = Object.keys(t.karten).length;
+  var vorhanden = Object.keys(t.karten).filter(function (k) { return !t.ruht[k]; }).length;
   if (vorhanden >= GS_TRAINING_KARTEN_MAX) {
     return { karte: null, grund: _gsSatz('Alle {1} Karten sitzen für heute.', vorhanden) + ' ' + _gsTrainingNaechsteFaelligkeit(t) };
   }
@@ -15302,20 +15312,20 @@ function _gsTrainingDatum(iso) {
   catch (_) { return String(iso); }
 }
 function _gsTrainingNaechsteFaelligkeit(t) {
-  var tage = Object.keys(t.karten).map(function (k) { return String(t.karten[k].faellig || ''); }).filter(Boolean).sort();
+  var tage = Object.keys(t.karten).filter(function (k) { return !t.ruht[k]; }).map(function (k) { return String(t.karten[k].faellig || ''); }).filter(Boolean).sort();
   return tage.length ? _gsSatz('Nächste Karte am {1}.', _gsTrainingDatum(tage[0])) : _gsSatz('Noch keine Karte angelegt.');
 }
 function gsTrainingZahlen() {
   var t = gsTrainingLaden();
   var heute = (typeof dqDayKey === 'function') ? dqDayKey() : '';
-  var boxen = [0, 0, 0, 0, 0, 0], faellig = 0, r = 0, f = 0;
-  Object.keys(t.karten).forEach(function (k) {
+  var boxen = [0, 0, 0, 0, 0, 0], faellig = 0, r = 0, f = 0, zaehlt = Object.keys(t.karten).filter(function (k) { return !t.ruht[k]; });
+  zaehlt.forEach(function (k) {
     var c = t.karten[k];
     boxen[Math.max(1, Math.min(5, c.b | 0))]++;
     if (String(c.faellig || '') <= heute) faellig++;
     r += (c.r | 0); f += (c.f | 0);
   });
-  return { gesamt: Object.keys(t.karten).length, faellig: faellig, boxen: boxen, heute: t.heute | 0, xpHeute: t.xpHeute | 0, richtig: r, falsch: f };
+  return { gesamt: zaehlt.length, faellig: faellig, boxen: boxen, heute: t.heute | 0, xpHeute: t.xpHeute | 0, richtig: r, falsch: f };
 }
 window.gsTrainingLaden = gsTrainingLaden;
 window.gsTrainingBuchen = gsTrainingBuchen;
@@ -113587,8 +113597,7 @@ var GS_FRISTEN = [
     mess: function () {
       try {
         if (typeof gsTrainingLaden !== 'function') return null;
-        var t = gsTrainingLaden();
-        var n = (t && t.karten) ? Object.keys(t.karten).length : 0;
+        var n = gsTrainingZahlen().gesamt;   // ohne die ruhenden, wie der Deckel
         return { ist: n, von: (typeof GS_TRAINING_KARTEN_MAX === 'number') ? GS_TRAINING_KARTEN_MAX : 500 };
       } catch (_) { return null; }
     },

@@ -3465,13 +3465,13 @@ const FAELLE = [
       const q = U.filter(_gsQuizArt); if (q.length) f.push(q.length + ' ungeprüfte Einträge im Quiz: „Wie giftig ist ' + q[0].name + '?" hätte ' + dqBuildQuestion(q[0], 2, G.slice(0, 5)).a);
       const GQ = G.filter((s) => !s._quelle_einlese);   // v33.176: ein Buch-Rohling mit belegter Stufe ist keine Quizfrage (GB1)
       if (GQ.length < 2500 || GQ.filter(_gsQuizArt).length < GQ.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + GQ.filter(_gsQuizArt).length + ' von ' + GQ.length + ')');
-      const roh = localStorage.getItem(GS_TRAINING_KEY); let bleibt = '';
+      const roh = localStorage.getItem(GS_TRAINING_KEY); let bleibt = '', ruht = '';
       try {
         const karten = {}; [0, 1, 2, 3, 5].forEach((y) => { karten[_gsTrainingSchluessel(tabak, y)] = { b: 3, faellig: '2020-01-01', r: 3, f: 0 }; }); karten[_gsTrainingSchluessel(gut || G[0], 2)] = { b: 2, faellig: '2020-01-01', r: 1, f: 0 };
         localStorage.setItem(GS_TRAINING_KEY, JSON.stringify({ v: 1, karten: karten, tag: '2020-01-01', heute: 0, xpHeute: 0 }));
-        bleibt = Object.keys(gsTrainingLaden().karten).map((k) => k.split('|')[1]).sort().join('');
+        const tr = gsTrainingLaden(), typen = (l) => l.map((k) => k.split('|')[1]).sort().join(''); bleibt = typen(Object.keys(tr.karten).filter((k) => !(tr.ruht || {})[k])); ruht = typen(Object.keys(tr.ruht || {}));
       } finally { if (roh == null) localStorage.removeItem(GS_TRAINING_KEY); else localStorage.setItem(GS_TRAINING_KEY, roh); }
-      if (bleibt !== '0123') f.push('Üben: von den Karten einer ungeprüften Art sollen Name, Latein und Gruppe bleiben, Giftstufe und Essbarkeit gehen, die Giftstufe einer geprüften Art bleibt (0123) — da sind ' + bleibt);
+      if (bleibt !== '023' || ruht !== '125') f.push('Üben: von den Karten einer ungeprüften Art sollen Name und Latein bleiben, Gruppe, Giftstufe und Essbarkeit ruhen (bis v33.178 fragte es die Gruppe, und Gift und Essbarkeit verschwanden), die Giftstufe einer geprüften Art bleibt (023, ruhend 125) — da sind ' + bleibt + ', ruhend ' + ruht);
       // 6 · Sammlung „Essbare", ihr Symbol und die Marke im Blühkalender
       const ue = U.filter((s) => s.edible), ge = G.filter((s) => { const a = _gsArtAnzeige(s); return !!a.edible && a.tox === 0; }), reg = GS_SYSTEM_COLLECTIONS.find((c) => c.key === 'sys_essbar');
       [['Sammlung „Essbare"', (s) => !!reg.test(_gsArtAnzeige(s), {})], ['Symbol der Sammlung', (s) => _gsSmartSpeciesEmoji(s) === '🍽️'], ['Blühkalender', (s) => /gs-bl-essbar/.test(_gsBlMarken(s))]].forEach(([was, ja]) => {
