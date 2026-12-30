@@ -54,6 +54,8 @@ exports.helfer = function () {
     // die App auf diese Cloud stellen; zurück kommt der Rückweg
     an: () => {
       const K = __ka, zurueck = K.merken(), alt = [window.gsToast, window.showProfileToast, window._gsFetch, window._gsFreshToken, window.gsUploadImage, userPrefs.scanHistory], uid = gsStore.get('gs_sb_uid', null), marken = localStorage.getItem('gs_geloescht');
+      // Die App gleicht alle zwei Minuten von selbst ab und arbeitet alle fünf die Warteschlange ab. Fällt das in eine Lage, misst der Fall etwas anderes: Was er braucht, ruft er selbst
+      window._gsConstantSyncSetup = window._gsAutoSyncSetup = true; [window._gsConstPullInterval, window._gsAutoSyncInterval].forEach(clearInterval);
       W.neu(uid); W.B = 'uid-B'; userPrefs.scanHistory = true;
       window.gsScanPersistToCloud = K.echt('async function gsScanPersistToCloud(r) {'); window.sbFetch = W.sb; window._gsFetch = W.holen; window.sbIsLoggedIn = () => !!gsStore.get('gs_sb_uid', null); window.gsConfirmModal = async (x) => { W.frage = x; return true; };
       const satz = (a) => { W.saetze.push(typeof a === 'string' ? a : [a.title, a.body].filter(Boolean).join(' — ')); }; window.showProfileToast = satz; window.gsToast = satz;
@@ -74,7 +76,7 @@ exports.helfer = function () {
     db: () => new Promise((r, j) => { const q = indexedDB.open('gs_offline'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }),
     lager: async (st) => { const db = await W.db(); return new Promise((r, j) => { const q = db.transaction(st).objectStore(st).getAll(); q.onsuccess = () => { db.close(); r(q.result); }; q.onerror = () => j(q.error); }); },
     leeren: async () => { const db = await W.db(); await new Promise((r) => { const tx = db.transaction(['pending_scans', 'pending_sync'], 'readwrite'); tx.objectStore('pending_scans').clear(); tx.objectStore('pending_sync').clear(); tx.oncomplete = r; }); db.close(); },
-    flush: async () => { await window.gsFlushOfflineQueue(true); await W.wart(30); },
+    flush: async () => { for (let n = 0; window._gsFlushing && n < 1000; n++) await W.wart(10); await window.gsFlushOfflineQueue(true); await W.wart(30); },   // läuft schon eine, kehrte diese sofort um
     // eine andere Person meldet sich an diesem Gerät an — über das echte Abmelden
     wechsel: (uid) => { gsOnLogout(); try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} if (uid) gsStore.set('gs_sb_uid', uid); },
     // ein Scan wie aus dem Scanner: Eintrag im Verlauf und Hochladen, beides mit derselben Kennung
@@ -549,7 +551,7 @@ exports.faelle = [
           const ist = W.namen() + '/' + W.zeilen.map((z) => z.species_name).join() + '/' + Object.keys(W.fotos).length + '/' + (await W.lager('pending_sync')).length; if (ist !== 'Neukraut/Neukraut/1/0') f.push(name + ': Verlauf/Cloud/Fotos/Aufträge „' + ist + '“'); if (wartet !== (oben ? '' : 'Neukraut')) f.push(name + ': in der Warteschlange „' + wartet + '“'); if (satz !== 'Alle Scans gelöscht') f.push(name + ': gesagt „' + satz + '“'); if (!W.verlauf()[0] || !W.fotos[String(W.verlauf()[0].photoUrl).slice(W.BASIS.length)]) f.push(name + ': das Foto des neuen fehlt');
         }
         // die Antwort dauert zu lange: Der Auftrag für später gilt bis zum Tippen
-        await W.frisch(); await W.scan('scan_' + (Date.now() - 90000) + '_alt1', 'Altkraut').los; W.zeilen[0].created_at = new Date(Date.now() - 90000).toISOString(); GS_SCAN_WEG_MS = 120; const h = halt(wege['die Frage nach den Zeilen läuft']), weg = gsScanHistDeleteAll(); if (!(await h.da())) return { ok: false, warum: 'Aufbau: die Frage hängt nicht' }; await K.warte(20); { const g = W.halt; W.halt = null; await W.scan('scan_' + Date.now() + '_neu', 'Neukraut').los; W.halt = g; } await weg; h.los(); await K.warte(60); await W.flush(); await gsLoadCloudScans(); n++;
+        await W.frisch(); await W.scan('scan_' + (Date.now() - 90000) + '_alt1', 'Altkraut').los; W.zeilen[0].created_at = new Date(Date.now() - 90000).toISOString(); const frist = GS_SCAN_WEG_MS; GS_SCAN_WEG_MS = 120; const h = halt(wege['die Frage nach den Zeilen läuft']), weg = gsScanHistDeleteAll(); if (!(await h.da())) return { ok: false, warum: 'Aufbau: die Frage hängt nicht' }; await K.warte(20); { const g = W.halt; W.halt = null; await W.scan('scan_' + Date.now() + '_neu', 'Neukraut').los; W.halt = g; } await weg; GS_SCAN_WEG_MS = frist; h.los(); await K.warte(60); await W.flush(); await gsLoadCloudScans(); n++;
         if (W.namen() + '/' + W.zeilen.map((z) => z.species_name).join() !== 'Neukraut/Neukraut') f.push('nach der Frist: „' + W.namen() + '/' + W.zeilen.map((z) => z.species_name) + '“'); if (!W.satz(/^Alle Scans hier gelöscht/)) f.push('nach der Frist gesagt: „' + W.gesagt() + '“');
         // … und dieser Auftrag nennt den neuen auch dann nicht, wenn das Gerät ihn nicht mehr kennt: Der neue ist schon oben, da reisst das Netz ab, danach meldet sich A ab und wieder an
         await W.frisch(); const h3 = halt(wege['ein älterer lädt noch hoch']), fr = W.scan('scan_' + (Date.now() - 5000) + '_alt3', 'Eilkraut'); if (!(await h3.da())) return { ok: false, warum: 'Aufbau: Das Hochladen hängt nicht' }; const weg3 = gsScanHistDeleteAll(); await K.warte(20); { const g = W.halt; W.halt = null; await W.scan('scan_' + Date.now() + '_neu', 'Neukraut').los; W.halt = g; }
