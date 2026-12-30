@@ -3914,7 +3914,7 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 >
 > **Wer gespeichert hat, wartet auf nichts mehr** (v33.174, 29.12.2026). „Speichern“ im Pflanzen-Formular wartete, bis das Foto oben war. In dieser Zeit tippte die Person weiter, öffnete die
 > nächste Pflanze, glich ab oder meldete sich ab. Gemessen auf `main`: Die falsche Pflanze wurde überschrieben, ein zweiter Tipp legte zwei an, Getipptes war weg, und nach einem Abmelden lagen
-> Pflanze, gescannte Pflanze, Fundort mit Koordinaten und Tagebuch-Eintrag beim nächsten Konto. Acht Lehren:
+> Pflanze, gescannte Pflanze, Fundort mit Koordinaten und Tagebuch-Eintrag beim nächsten Konto. Neun Lehren:
 > 1. **Wer das Warten bewacht, baut neue Löcher.** Der erste Umbau merkte sich vor dem Warten, was galt, und prüfte danach. Eine Gegenlese fand acht Verluste, drei davon hatte er selbst aufgerissen.
 >    Geschlossen hat es erst, nicht mehr zu warten: Der Text steht sofort, das Foto kommt nach (`_gsPflanzeFotoNachtragen`).
 > 2. **Ein Formular mit mehreren Eingängen wird an EINER Stelle geleert.** Vier Wege öffnen es, aufgeräumt hat nur „Neue Pflanze“. Über Scan und Artenseite stand noch die zuletzt bearbeitete Pflanze
@@ -3929,6 +3929,8 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > 7. **Den Weg ohne die neue Technik fährt man einmal.** Ohne IndexedDB gibt es den Ausgangskorb nicht, nicht einmal seine Funktionen; das Foto lädt dann wie früher gleich hoch.
 > 8. **Ein ungültiger CSS-Wert meldet nichts.** `background:var(--surface2)f0 …` zeigte bei jeder Pflanze MIT Foto ein leeres Kästchen. Gesehen hat es Fernando auf dem Telefon. Der Fall misst
 >    jetzt das geladene Bild über dem Symbol, nicht den Quelltext.
+> 9. **Eine Lesegrenze im Prüfstand meldet „gibt es nicht mehr“.** `contrast_check` las je Funktion 40'000 Zeichen. `_gsOfflineEngineInit` wuchs von 39'288 auf 40'150 und galt als entfernt: rot ohne
+>    Farbfehler. Zwei Sitzungen trafen dieselbe Grenze unabhängig; jetzt sind es 200'000. `touch_check` und `wiring_check` tragen die alte noch, ihr längster Öffner hat 18'962 Zeichen.
 >
 > Prüfstände: `save_check`, `nutzersicht_check` E32 und E33, `offline_check` 9c, `quiz_check`, `sicherheit_check` 50 und 71 (Tor u, v). 61 Gegenproben, jede einzeln rot.
 >

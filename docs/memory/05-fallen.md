@@ -792,3 +792,5 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **29.12.2026** Ohne IndexedDB gibt es die Funktionen des Ausgangskorbs gar nicht (der ganze Block steigt vorher aus). Regel: wer einen Weg auf den Korb verlegt, baut den Weg ohne Korb mit und faehrt ihn einmal.
 - **29.12.2026** Ein Prueffall liess sein Foto im Korb liegen; im ganzen Lauf lag darum „1 offen" ueber den Knoepfen eines spaeteren Falls. Regel: wer in IndexedDB schreibt, leert den Korb im `finally`, und ein
   neuer Fall laeuft einmal im GANZEN Pruefstand, nicht nur allein.
+- **30.12.2026** `contrast_check` war rot, obwohl keine Farbe falsch war: Er liest je Funktion nur ein Stueck, und `_gsOfflineEngineInit` war laenger geworden als diese Grenze. Danach galt sie als entfernt.
+  Regel: meldet ein Pruefstand einen Namen als verschwunden, zuerst die LAENGE der Funktion messen. `touch_check` und `wiring_check` lesen weiter nur 40'000 Zeichen; der laengste Oeffner hat heute 18'962.

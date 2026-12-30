@@ -26,6 +26,8 @@ Sekunde nach „Speichern“, steht der Text, das Foto fehlt (vorher fehlte beid
 **Geprüft:** auf dem Endstand (`main` v33.173 eingezogen) `save_check` 31/0, `offline_check` 51/0, `nutzersicht_check` 27/0, `quiz_check` 21/0 (die SQL-Hälfte braucht Postgres, die fährt die CI),
 `sicherheit_check` 50 und 71, `scan_check` 325/0, `robust_check` 69/0, `statik_check` 10/0, `austausch_check` 59/0. Davor am Stand v33.172 ausserdem `sicherheit_check` 10, 90, 91, 92 und 98,
 `sensor_check`, `planer_check`, `kalender_check`, `speicher_check`, `sync_check` und andere, alle ohne Befund. Den Rest fährt die CI.
+Der erste CI-Lauf war in `contrast_check` rot, ohne Farbfehler: Der Prüfstand las je Funktion nur 40'000 Zeichen, und `_gsOfflineEngineInit` ist von 39'288 auf 40'150 gewachsen. Er hielt sie für entfernt.
+Jetzt liest er 200'000 Zeichen und findet dieselben 21 Dialoge wie auf `main`. Die zwei Zeilen sind wörtlich aus #487 übernommen.
 
 **Offen:** nichts
 **Nicht geprüft:** Safari und iOS, Fotos von einem echten Telefon mit langsamem Netz, der echte Speicher von Supabase, zwei echte Geräte
