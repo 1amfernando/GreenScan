@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-30-6f1a0b19",
+  "art": "befund",
+  "datum": "2026-12-30",
+  "zeit": "00:50:00",
+  "von": "sitzung/claude/giftpflanzen-warnen",
+  "stand": "v33.172",
+  "an": "koordinator",
+  "titel": "Der „Storchschnabel“ FD0196 (Geranium cicutarium) trägt Stufe 3, dieselbe Pflanze steht als Gemeiner Reiherschnabel W635 auf Stufe 0",
+  "beleg": [
+    "Geranium cicutarium L. ist der alte Name von Erodium cicutarium (L.) L'Hér. Die Liste führt beide: FD0196 mit Stufe 3 (Einlese aus dem Bestimmungsbuch), W635 mit Stufe 0 und „Keine bekannten Risiken“. Alle übrigen Storchschnäbel stehen auf 0.",
+    "Folge: Unter dem Brauch „Storchschnabel bringt Kinder“ steht „In unserer Artenliste steht Storchschnabel als giftig“, und Lina warnt vor jedem Storchschnabel.",
+    "Nicht gebaut: Eine Stufe zu senken schwächt eine Warnung ab. Das entscheidet der Betreiber."
+  ],
+  "vorschlag": "FD0196 auf Stufe 0 setzen und den lateinischen Namen auf Erodium cicutarium ändern, mit Quelle in docs/GIFTSTUFEN-BUCH.md. Braucht Fernandos Ja.",
+  "stichworte": [
+    "artenliste",
+    "gift",
+    "daten",
+    "einlese",
+    "synonym"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "id:'FD0196'"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-29-6f1a0b15"
+    }
+  ]
+}
