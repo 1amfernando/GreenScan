@@ -67,3 +67,4 @@ verlangt CC BY. Nebenwirkung, gewollt: wo es ein Artenfoto gibt, geht für das B
 - **279 Artnamen kommen dazu, zusammen 2'016.** Kein vorhandener Eintrag ist verändert.
 - Lehre: „erste Stelle mit 1,00“ ist kein Beweis. Der Pillenfarn bestand so mit einem Bild, auf dem runde Wassernabel-Blätter zu sehen sind. Das Ansehen bleibt Pflicht.
 - Wikimedia Commons (Weg für Kulturpflanzen) ist nicht gemessen: die Schnittstelle antwortete aus der Cloud-Sitzung durchgehend mit 429.
+- Upload am 29.12.2026 auf Fernandos Ja: 279 Dateien, danach 2'016 von 2'016 byte-genau; die einmalige Schreibfreigabe ist wieder entfernt.
