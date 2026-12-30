@@ -605,6 +605,7 @@ body.dark .gs-map-lb{border-color:rgba(255,255,255,.2);}
 #gs-tour-live{position:absolute;left:10px;right:10px;bottom:26px;z-index:402;max-width:520px;margin:0 auto;background:var(--card);color:var(--text);border-radius:var(--r-xl);box-shadow:var(--elev-4);padding:12px 14px 14px;}
 .gs-live-kopf{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;}
 .gs-live-gps{font-weight:700;}
+.gs-live-hinweis{font-size:var(--fs-xs);color:var(--muted);margin:-4px 0 8px;}
 .gs-live-gps::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#9e9e9e;}
 .gs-live-gps.gut::before{background:#2e7d32;}.gs-live-gps.mittel::before{background:#f9a825;}.gs-live-gps.schlecht::before{background:#c62828;}
 .gs-live-klein{display:flex;gap:18px;font-size:var(--fs-md);color:var(--muted);margin:10px 0 12px;}
@@ -8121,6 +8122,7 @@ html, body{ scroll-behavior: smooth; }
     <!-- Laufende Aufzeichnung (gsTrackUpdateStats) -->
     <div id="gs-tour-live" hidden>
       <div class="gs-live-kopf"><span id="gs-live-gps" class="gs-live-gps ruht" role="status"></span><span data-i18n="tour_bildschirm" data-i18n-fallback="Bildschirm anlassen">Bildschirm anlassen</span></div>
+      <div class="gs-live-hinweis" data-i18n="tour_nur_an" data-i18n-fallback="Gesperrt oder im Hintergrund wird nicht gemessen.">Gesperrt oder im Hintergrund wird nicht gemessen.</div>
       <div class="gs-tour-gross"><div><b id="gs-live-strecke">0 m</b><span data-i18n="tour_strecke" data-i18n-fallback="Strecke">Strecke</span></div><div><b id="gs-live-zeit">0:00</b><span data-i18n="tour_zeit" data-i18n-fallback="Zeit">Zeit</span></div><div><b id="gs-live-tempo">–</b><span data-i18n="tour_tempo" data-i18n-fallback="Tempo">Tempo</span></div></div>
       <div class="gs-live-klein"><span><span data-i18n="tour_anstieg" data-i18n-fallback="Anstieg">Anstieg</span> <b id="gs-live-anstieg">–</b></span><span><span data-i18n="tour_hoehe" data-i18n-fallback="Höhe">Höhe</span> <b id="gs-live-hoehe">–</b></span></div>
       <div class="gs-tour-knoepfe" style="padding:0;"><button class="gs-tour-knopf" id="gs-live-pause" onclick="gsTrackPause()">Pause</button><button class="gs-tour-knopf rot voll" onclick="gsTrackStop()" data-i18n="tour_ende" data-i18n-fallback="Beenden">Beenden</button></div>
@@ -16808,6 +16810,9 @@ window.GS_I18N_JS_STRINGS = {
   'tour_keine': 'Noch keine Tour. Tippe auf der Karte auf «Aufzeichnen», dann misst GreenScan Strecke, Zeit und Höhe.',
   'tour_keine_hoehe': 'Das Telefon hat keine Höhen geliefert.',
   'tour_keine_zeitraum': 'Keine Tour in diesem Zeitraum.',
+  'tour_nur_an': 'Gesperrt oder im Hintergrund wird nicht gemessen.',
+  'tour_zu_wenig_profil': 'Zu wenig Strecke für ein Höhenprofil.',
+  'tour_zu_wenig_3d': 'Zu wenig Strecke für eine 3D-Ansicht.',
   'tour_kilometer': 'Kilometer',
   'tour_km_einheit': 'Minuten je Kilometer, Stehzeit eingerechnet.',
   'tour_laengste': 'Längste Tour',
@@ -70023,7 +70028,7 @@ function gsTrackExportGPX(idx) {
     var gpx = '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<gpx version="1.1" creator="GreenScan" xmlns="http://www.topografix.com/GPX/1/1">\n' +
       '<trk><name>GreenScan Tour ' + new Date(t.ts).toISOString() + '</name><trkseg>\n' +
-      t.points.filter(function(p){ return !(p.acc > 60); }).map(function(p, i){
+      gsTrackComputeStats(t).roh.map(function(p, i){
         return (p.neu && i ? '</trkseg><trkseg>\n' : '') + '<trkpt lat="' + p.ll[0] + '" lon="' + p.ll[1] + '">' +
           (p.alt!=null?'<ele>'+p.alt+'</ele>':'') +
           (p.t?'<time>'+new Date(p.t).toISOString()+'</time>':'') +
@@ -70777,7 +70782,7 @@ function gsTrackOpenDetail(idx) {
         wert(_t('tour_stehzeit', 'Stehzeit'), _gsTrackDauer(s.pauseMin * 60000)) +
         (s.hasAlt ? wert(_t('tour_abstieg', 'Abstieg'), ca + Math.round(s.lossM) + ' m') + wert(_t('tour_tief', 'Tiefster Punkt'), ca + Math.round(s.altMin) + ' m') + wert(_t('tour_hoch', 'Höchster Punkt'), ca + Math.round(s.altMax) + ' m') : '') +
       '</div>' +
-      (s.lueckeM >= 100 ? '<p class="gs-tour-hinweis">' + escHtml(_gsSatz('Davon {1} ohne GPS-Signal, als gerade Linie gerechnet.', _gsTrackKm(s.lueckeM))) + '</p>' : '') +
+      (s.lueckeM >= 100 ? '<p class="gs-tour-hinweis">' + escHtml(_gsSatz('Ohne GPS-Signal: {1} Luftlinie in {2}. Nicht mitgezählt, auf der Karte gestrichelt.', _gsTrackKm(s.lueckeM), _gsTrackDauer(s.lueckeMs))) + '</p>' : '') +
       '<div class="gs-tour-teil"><h3>' + _t('tour_profil', 'Höhenprofil') + '<span id="gs-tour-wert"></span></h3>' +
         (svg || '<p class="gs-tour-hinweis" style="margin:0;">' + (s.hasAlt ? _t('tour_zu_wenig_profil', 'Zu wenig Strecke für ein Höhenprofil.') : _t('tour_keine_hoehe', 'Das Telefon hat keine Höhen geliefert.')) + '</p>') +
         (echt ? '<p class="gs-tour-hinweis" style="margin:6px 0 0;">' + _t('tour_hoehe_echt', 'Höhen: © swisstopo, Geländemodell. Anfang und Ende vom GPS.') + '</p>'
