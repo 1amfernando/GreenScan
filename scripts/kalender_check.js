@@ -2760,6 +2760,51 @@ const FAELLE = [
     },
   },
   {
+    // v33.178 · Am 1. Januar war das alte Jahr weg: „Mein Naturjahr“ kannte nur das laufende, und die Ernte-Seite blieb auf dem alten stehen, ohne
+    // Eingabefeld. Alle Einträge liegen im Vorjahr, das laufende ist leer — wie an Neujahr. Darum läuft der Fall an jedem Tag.
+    name: 'Naturjahr M3 · Jahreswechsel: ist das neue Jahr leer, öffnet das alte als Rückblick und beide stehen zur Wahl; Quiz-Punkte bleiben bei ihrem Jahr, und die Ernte-Seite zeigt wieder das Eingabefeld',
+    lauf: () => {
+      const J = new Date().getFullYear(), V = J - 1, k = ['gs_scan_history', 'greenscan_markers', 'gs_dq_stats', 'gs_dq_archive', 'gs_ernte_log', 'gs_ernte_year', 'gs_ernte_view'], alt = k.map(x => localStorage.getItem(x));
+      const mp = myPlants, pl = plantings, f = [], setz = (x, w) => w == null ? localStorage.removeItem(x) : localStorage.setItem(x, typeof w === 'string' ? w : JSON.stringify(w));
+      const mc = () => document.getElementById('modal-content'), txt = () => (mc().textContent || '').replace(/\s+/g, ' ');
+      const kachel = (l) => { const e = Array.from(mc().querySelectorAll('div')).find(d => !d.children.length && d.textContent.trim() === l); return e && e.previousElementSibling ? e.previousElementSibling.textContent.trim() : null; };
+      const knoepfe = () => Array.from(mc().querySelectorAll('.gs-nj-jahre button')).map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' ');
+      try {
+        myPlants = []; plantings = [];
+        setz('gs_scan_history', [{ name: 'Löwenzahn', ts: Date.UTC(V, 5, 10, 12) }, { name: 'Bärlauch', ts: Date.UTC(V, 3, 2, 12) }]); setz('greenscan_markers', []);
+        setz('gs_dq_stats', { points: 340, correct: 30, total: 41, streak: 4, bestStreak: 9, year: V }); setz('gs_dq_archive', []); setz('gs_ernte_log', []); window._gsErnteLog = null;
+        gsOpenNaturjahr();
+        if (txt().indexOf('Mein Naturjahr ' + V) < 0 || knoepfe() !== J + ' ' + V + '*') f.push('ein leeres neues Jahr öffnet nicht das alte: „' + txt().slice(0, 60) + '“, Knöpfe „' + knoepfe() + '“');
+        if (kachel('Scans') !== '2' || kachel('Quiz-Pkt') !== '340') f.push('Rückblick ' + V + ': Scans ' + kachel('Scans') + ' statt 2, Punkte ' + kachel('Quiz-Pkt') + ' statt 340');
+        gsOpenNaturjahr(J);
+        if (txt().indexOf('Mein Naturjahr ' + J) < 0 || !/Noch keine Aktivität/.test(txt()) || knoepfe() !== J + '* ' + V) f.push('das neue Jahr: „' + txt().slice(0, 90) + '“, Knöpfe „' + knoepfe() + '“');
+        // nach der ersten Frage im neuen Jahr: die alten Punkte liegen im Archiv
+        setz('gs_dq_stats', { points: 15, correct: 1, total: 1, streak: 5, bestStreak: 9, year: J }); setz('gs_dq_archive', [{ year: V, points: 340, bestStreak: 9 }]);
+        gsOpenNaturjahr(J); const pJ = kachel('Quiz-Pkt'); gsOpenNaturjahr(V); const pV = kachel('Quiz-Pkt');
+        if (pJ !== '15' || pV !== '340') f.push('Punkte ' + J + ': ' + pJ + ' statt 15 · ' + V + ': ' + pV + ' statt 340');
+        // Tippen auf ein Jahr: der Fokus bleibt auf dem gewählten Knopf
+        const kn = mc().querySelector('.gs-nj-jahre button'); if (kn) kn.click(); const fo = document.activeElement; if (!kn || !fo || fo.getAttribute('aria-pressed') !== 'true' || fo.textContent.trim() !== String(J)) f.push('nach dem Tippen auf ' + J + ' liegt der Fokus auf „' + (fo ? fo.tagName + ' ' + fo.textContent.trim().slice(0, 20) : '') + '“');
+        // schon Punkte im neuen Jahr: dann öffnet das neue. Und wer nur Quiz spielt, behält sein altes Jahr
+        gsOpenNaturjahr(); if (txt().indexOf('Mein Naturjahr ' + J) < 0) f.push('15 Punkte im neuen Jahr, trotzdem öffnet „' + txt().slice(0, 40) + '“');
+        setz('gs_scan_history', []); setz('gs_dq_stats', { points: 340, bestStreak: 9, year: V }); setz('gs_dq_archive', []); gsOpenNaturjahr();
+        if (txt().indexOf('Mein Naturjahr ' + V) < 0 || kachel('Quiz-Pkt') !== '340' || knoepfe() !== J + ' ' + V + '*') f.push('nur Quiz im alten Jahr: „' + txt().slice(0, 60) + '“, Punkte ' + kachel('Quiz-Pkt') + ', Knöpfe „' + knoepfe() + '“');
+        // Ernte: die Wahl vom letzten Jahr gilt nicht mehr, eine Wahl von heuer schon
+        const feld = () => { window._gsErnteLog = null; openErnteTracking(); return !!document.getElementById('ernte-pflanze'); };
+        setz('gs_ernte_log', [{ id: 'e-v', pflanze: 'Federkohl', emoji: '🥬', menge: 1, unit: 'kg', ts: V + '-10-04T10:00:00.000Z' }]); setz('gs_ernte_view', 'all');
+        for (const w of [String(V), String(V - 1), V + '@' + V]) { setz('gs_ernte_year', w); if (!feld()) f.push('gemerkt „' + w + '“: das Eingabefeld fehlt'); }
+        gsErnteSetYear(V); if (feld() || !/Federkohl/.test(txt())) f.push('das alte Jahr lässt sich nicht mehr ansehen');
+        gsErnteSetYear(J); if (!feld()) f.push('zurück im neuen Jahr fehlt das Eingabefeld');
+        // Der Vergleich im laufenden Jahr geht bis zum selben Tag: Eine Ernte vom 31. Dezember zählt heute noch nicht gegen das neue Jahr
+        const vgl = (tag) => { setz('gs_ernte_log', [{ id: 'e-w', pflanze: 'Federkohl', emoji: '🥬', menge: 3, unit: 'kg', ts: V + '-' + tag + 'T12:00:00.000Z' }]); feld(); return (txt().match(/[▲▼•] [\d.]+ kg gegenüber \d+( bis zum selben Tag)?/) || [''])[0]; };
+        const spaet = vgl('12-31'), frueh = vgl('01-01');
+        if ((spaet && !/-12-31$/.test(_gsKalTag(new Date()))) || frueh !== '▼ 3.0 kg gegenüber ' + V + ' bis zum selben Tag') f.push('Vergleich mit ' + V + ': Ernte vom 31.12. „' + spaet + '“ statt nichts, Ernte vom 1.1. „' + frueh + '“');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Rückblick ' + V + ' offen, ' + J + ' wählbar · Punkte bei ihrem Jahr · Ernte: Eingabefeld da, ' + V + ' ansehbar' };
+      } finally {
+        myPlants = mp; plantings = pl; k.forEach((x, i) => setz(x, alt[i])); window._gsErnteLog = null; try { closeModal('detail-modal'); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Naturjahr M2 · die Garten-Timeline ist im Kalender aufgegangen: der Menüeintrag öffnet ihn mit dem Rückblick, die alte Funktion gibt es nicht mehr',
     lauf: () => {
       const klagen = [];
