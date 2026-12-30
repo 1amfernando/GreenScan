@@ -2770,10 +2770,9 @@ const FAELLE = [
       const r = await __seite.evaluate(async () => {
         const warte = ms => new Promise(w => setTimeout(w, ms)), alt = localStorage.getItem(SCAN_HISTORY_KEY), frage = window.gsConfirmModal;
         const bild = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=', aus = {};
-        const paare = wo => Array.from(document.querySelectorAll(wo + ' button[onclick*="openScanHistoryDetail"]')).map(b => {
-          const h = getScanHistory()[Number(b.getAttribute('onclick').match(/Detail\((\d+)\)/)[1])];
-          return b.getAttribute('data-n') || ((b.querySelector('img').alt || '?') + '→' + ((h && h.name) || 'nichts'));
-        });
+        // angetippt, nicht aus dem Text der Taste gelesen: Welchen Scan öffnet das Foto?
+        const tippe = b => { const echt = window.openScanHistoryDetail; let i = -1; window.openScanHistoryDetail = x => { i = x; }; try { b.click(); } finally { window.openScanHistoryDetail = echt; } const h = getScanHistory()[i]; return (h && h.name) || 'nichts'; };
+        const fotos = wo => Array.from(document.querySelectorAll(wo + ' button')).filter(b => b.querySelector('img')), paare = wo => fotos(wo).map(b => (b.querySelector('img').alt || '?') + '→' + tippe(b));
         try {
           window.gsConfirmModal = async () => true;
           const satz = () => localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(['Bärlauch', 'Maiglöckchen', 'Tanne', 'Tanne'].map((n, i) => ({ name: n, latin: '', thumb: bild, ts: 1000 - i }))));
@@ -2783,7 +2782,7 @@ const FAELLE = [
           aus.nachher = paare('#gs-gallery-grid');
           gsGalOpenSpecies('Tanne'); await warte(150);
           await gsScanHistoryDelete(0); await warte(300);                 // „Maiglöckchen“ weg: die zwei Tannen rücken auf 0 und 1
-          aus.art = Array.from(document.querySelectorAll('#gs-gal-species-ov button[onclick*="openScanHistoryDetail"]')).map(b => { const h = getScanHistory()[Number(b.getAttribute('onclick').match(/Detail\((\d+)\)/)[1])]; return (h && h.name) || 'nichts'; });
+          aus.art = fotos('#gs-gal-species-ov').map(tippe);
         } finally {
           window.gsConfirmModal = frage;
           if (alt === null) localStorage.removeItem(SCAN_HISTORY_KEY); else localStorage.setItem(SCAN_HISTORY_KEY, alt);

@@ -23368,12 +23368,28 @@ function _gsScanListe(c) {
 // Scannen vor, läge ein alter Scan in der Zukunft und bliebe bei „Alle löschen“ stehen. Eine Kopie von einem anderen Gerät (ohne `id`) zählt nicht.
 function _gsScansDa() { return getScanHistory().map(function (h) { return String((h && h.id) || ''); }).concat(Object.keys(_gsScanUnterwegs)).filter(function (k, i, l) { return k && l.indexOf(k) === i; }); }
 function _gsScansDanach(da) { return _gsScansDa().filter(function (k) { return (da || []).indexOf(k) < 0; }); }
-// Der Eintrag zu einer Zeile der Anzeige (`h_3`, `c_0`) — oder null, wenn er nicht mehr da ist.
+// Kennung von vorher → heutige, nur in dieser Sitzung: Der Abgleich legt zwei Karten desselben Scans zusammen, oder die Person berichtigt den Namen. Eine offene Ansicht trägt dann noch die alte.
+var _gsScanGing = Object.create(null);
+function _gsScanGeht(alt, h) { if (alt && h && !_gsScanIst(h, alt)) _gsScanGing[alt] = _gsScanKennung(h); }
+// Der Eintrag zu einer Zeile der Anzeige (`h_3`, `c_0`) — oder null, wenn er nicht mehr da ist. `i` ist seine heutige Stelle. `nah`: Es ist derselbe Scan, aber nicht mehr die Karte, die dastand.
+// Das reicht zum Öffnen und Berichtigen, nie zum Löschen: Wer von zwei gleichen Karten eine löschen will, die der Abgleich eben zusammenlegte, verlöre den einzigen Scan.
 function _gsScanZiel(uid, kennung) {
-  var c = /^c_/.test(String(uid)), liste = _gsScanListe(c), i = parseInt(String(uid).slice(2), 10);
-  if (kennung && !_gsScanIst(liste[i], kennung)) i = liste.findIndex(function (x) { return _gsScanIst(x, kennung); });
-  return liste[i] ? { c: c, k: _gsScanKennung(liste[i]), e: liste[i] } : null;
+  var c = /^c_/.test(String(uid)), liste = _gsScanListe(c), i = parseInt(String(uid).slice(2), 10), nah = false, such = function (k) { return liste.findIndex(function (x) { return _gsScanIst(x, k); }); };
+  if (kennung && !_gsScanIst(liste[i], kennung)) {
+    i = such(kennung);
+    for (var k = _gsScanGing[kennung], n = 0; i < 0 && k && n < 6; n++, k = _gsScanGing[k]) { nah = true; i = such(k); }
+  }
+  // Eine bestätigte Art steht für ihren Scan, bis er aus der Cloud da ist; dann ist er gemeint. Fest steht es nur über seine Kennung, nicht über Name und Zeit.
+  var b = c && liste[i], h = b ? getScanHistory() : [], j = h.findIndex(function (x) { return _gsScanGehoertZu(b, x); });
+  if (j >= 0) return { c: false, k: _gsScanKennung(h[j]), e: h[j], i: j, nah: nah || !b.scan_id || String(b.scan_id) !== _gsScanSid(h[j]) };
+  return liste[i] ? { c: c, k: _gsScanKennung(liste[i]), e: liste[i], i: i, nah: nah } : null;
 }
+// Den Scan, den diese Ansicht noch zeigt, gibt es nicht mehr, oder (`z`) nicht mehr so, wie er dastand. Ein Satz sagt es, und was dahinter offen ist, zeichnet sich neu.
+function _gsScanFehlt(z) {
+  showProfileToast(z ? { type: 'info', title: _gsSatz('Der Verlauf hat sich eben geändert'), body: _gsSatz('Gelöscht ist nichts. Sieh nach, was jetzt dasteht, und tippe dort noch einmal.'), duration: 6000 } : { type: 'info', title: _gsSatz('Diesen Scan gibt es nicht mehr.'), duration: 4000 });
+  _gsScanListeNeu(); _gsGalNeu();
+}
+function _gsScanListeNeu() { var m = document.getElementById('modal-scan-history-full'); if (m && m.style.display !== 'none') renderScanHistFull(); }
 // Eine Zeit, mit der sich rechnen lässt, sonst 0. Aus einem alten Backup kann hier alles stehen, und `toISOString` wirft bei einer Zahl ausserhalb des Kalenders.
 function _gsScanZeitOk(ms) { return typeof ms === 'number' && ms > 0 && ms < 253370764800000 ? ms : 0; }   // bis zum Jahr 9999
 // Was in der Cloud zu diesem Scan gehört: die bekannten Zeilen, und woran der Server die übrigen findet. `eigen`: Seine Zeile trägt seine Kennung. `wolke`: Er kam selbst aus einer Zeile, `ts` ist deren Zeitpunkt.
@@ -23751,7 +23767,7 @@ async function _gsScanVerborgen() {
 }
 async function gsScanHistDelete(uid, kennung) {
   var z = _gsScanZiel(uid, kennung);
-  if (!z) { renderScanHistFull(); return; }   // inzwischen weg: Die Liste zeigt es
+  if (!z || z.nah) { _gsScanFehlt(z); return; }
   if (await _gsScanLoeschFrage(z)) await _gsScanWeg(z, renderScanHistFull);
 }
 async function gsScanHistDeleteAll() {
@@ -23835,7 +23851,7 @@ function renderScanHistFull() {
       : '<div style="width:48px;height:48px;background:var(--surface2);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:var(--fs-2xl);flex-shrink:0;">' + _gsEmoji(item.emoji, '🔬') + '</div>';
 
     return '<div data-uid="' + escHtml(item.uid) + '" style="display:flex;align-items:center;gap:11px;padding:10px 14px;border-bottom:1px solid var(--border);transition:background var(--dur-fast);-webkit-tap-highlight-color:transparent;">' +
-      '<div onclick="gsScanHistoryOpen(\'' + _gsOcStr(item.uid) + '\')" style="display:flex;align-items:center;gap:11px;flex:1;cursor:pointer;min-width:0;">' +
+      '<div onclick="gsScanHistoryOpen(\'' + _gsOcStr(item.uid) + '\',\'' + _gsOcStr(item.kennung) + '\')" style="display:flex;align-items:center;gap:11px;flex:1;cursor:pointer;min-width:0;">' +
         thumbHtml +
         '<div style="flex:1;min-width:0;">' +
           '<div style="font-size:var(--fs-md);font-weight:800;color:var(--text);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (typeof escHtml==='function'?escHtml(item.name):item.name) + '</div>' +
@@ -24094,7 +24110,12 @@ function openScanHistoryFull(ansicht) {
 
 // v23.98: Detail-View — akzeptiert UID-String (h_0/c_0) ODER numerischen Index (Backwards-Compat)
 var _scanHistAll = [];
-function gsScanHistoryOpen(uidOrIdx) {
+function gsScanHistoryOpen(uidOrIdx, kennung) {
+  if (kennung) {   // die Zeile der Liste nennt ihren Scan: Inzwischen kann ein neuerer davor liegen
+    var ziel = _gsScanZiel(uidOrIdx, kennung);
+    if (!ziel) { _gsScanFehlt(); return; }
+    uidOrIdx = (ziel.c ? 'c_' : 'h_') + ziel.i;
+  }
   var all = (typeof _gsBuildScanHistList === 'function') ? _gsBuildScanHistList() : null;
   if (!all) {
     // Fallback (alter Code-Pfad): wie vorher
@@ -24215,13 +24236,20 @@ function _gsGalleryItems(){
     var img=h.photoUrl||h.photo||h.thumb||'';
     if(!img) continue;
     var ts=h.ts||h.createdAt||0; if(!ts&&h.timestamp){ try{ ts=Date.parse(h.timestamp); }catch(_){ ts=0; } }
-    out.push({ idx:i, name:h.name||'Unbekannt', lat:h.latin||'', img:img,
+    out.push({ idx:i, kennung:_gsScanKennung(h), name:h.name||'Unbekannt', lat:h.latin||'', img:img,
       cloud:!!(h.photoUrl||h._cloud), needsSync:!!h._needsPhotoSync,
       conf:_gsScanKonfidenz(h),                        // v33.39: EIN Leser
       ts:ts||0, cat:String(h.category||'').toLowerCase(), emoji:h.emoji||'🔬' });
   }
   out.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
   return out;
+}
+// Ein Foto öffnet den Scan, den es zeigt. Seine Stelle im Verlauf kann ein Abgleich inzwischen verschoben haben.
+function gsGalScan(idx, kennung){ var z=_gsScanZiel('h_'+idx, kennung); if(z) openScanHistoryDetail(z.i); else _gsScanFehlt(); }
+function _gsGalNeu(){
+  gsGalleryRender();
+  var art=document.getElementById('gs-gal-species-ov'), wer=window._gsGalSpecies&&window._gsGalSpecies.name;
+  if(art&&art.style.display!=='none'){ if(_gsGalleryItems().some(function(x){ return x.name===wer; })) gsGalOpenSpecies(wer); else gsGalCloseSpecies(); }
 }
 function _gsGalCat(cat){
   if(/pilz|fung|champ|hongo|mushroom/.test(cat)) return 'fungi';
@@ -24264,7 +24292,7 @@ function gsGalleryRender(){
     // SCANNER-6: dieselben Schwellen wie die Ergebniskarte (_gsKonfidenzStufe), die eigene Palette bleibt
     var _gst = x.conf>0 ? _gsKonfidenzStufe(x.conf).stufe : '';
     var conf = x.conf>0 ? '<span style="position:absolute;bottom:5px;left:5px;background:'+(_gst==='hoch'?'rgba(46,125,50,.92)':_gst==='mittel'?'rgba(245,127,23,.92)':'rgba(198,40,40,.92)')+';color:#fff;font-size:var(--fs-xs);padding:1px 5px;border-radius:var(--r-sm);font-weight:800;">'+x.conf+'%</span>' : '';
-    return '<button onclick="if(typeof openScanHistoryDetail===\'function\')openScanHistoryDetail('+x.idx+');" '
+    return '<button onclick="gsGalScan('+x.idx+',\''+_gsOcStr(x.kennung)+'\')" '
       +'style="position:relative;aspect-ratio:1/1;border:none;border-radius:var(--r-md);overflow:hidden;padding:0;cursor:pointer;background:var(--surface2);font-family:inherit;-webkit-tap-highlight-color:transparent;">'
       +'<img src="'+esc(x.img)+'" alt="'+esc(x.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">'
       +badge+conf
@@ -24377,7 +24405,7 @@ function gsGalOpenSpecies(name){
   var strip=ph.map(function(x,i){
     var d=''; try{ if(x.ts) d=new Date(x.ts).toLocaleDateString(gsLocale(),{day:'numeric',month:'short',year:'2-digit'}); }catch(_){}
     return '<div style="flex:0 0 auto;width:150px;">'
-      +'<button onclick="if(typeof openScanHistoryDetail===\'function\')openScanHistoryDetail('+x.idx+')" style="border:none;padding:0;background:none;cursor:pointer;width:100%;">'
+      +'<button onclick="gsGalScan('+x.idx+',\''+_gsOcStr(x.kennung)+'\')" style="border:none;padding:0;background:none;cursor:pointer;width:100%;">'
       +'<img src="'+esc(x.img)+'" loading="lazy" style="width:150px;height:150px;object-fit:cover;border-radius:var(--r-md);display:block;background:var(--surface2);"></button>'
       +'<div style="font-size:var(--fs-xs);color:var(--muted);font-weight:700;text-align:center;margin-top:4px;">'+(i===0?'🌱 ':(i===ph.length-1?'🌿 ':''))+(d||'—')+'</div></div>';
   }).join('');
@@ -45203,7 +45231,7 @@ async function gsLoadCloudScans(_nebenZiel) {
     local = Array.isArray(local) ? local.filter(function(e) { return e && typeof e === 'object'; }) : [];
     // Was noch auf Empfang wartet, hat keine Zeile, und wenn es eine bekommt, trägt sie seine Kennung.
     local.forEach(function(e) { if (e.id && (_wartet[e.id] || _gsScanUnterwegs[e.id])) e._kennung = 1; });
-    var paar = _gsScansPaaren(cloudEntries, local), merged = [], bekannt = [].concat.apply([], cloudEntries.map(_gsScanZeilen));
+    var vorher = local.map(function(e) { return _gsScanKennung(e); }), paar = _gsScansPaaren(cloudEntries, local), merged = [], bekannt = [].concat.apply([], cloudEntries.map(_gsScanZeilen));
     _gsScanNahe = Object.create(null); local.forEach(function(e, i) { if (e.id && paar.nah[i].length) _gsScanNahe[e.id] = 1; });
     // v30.31: Felder, die nur das Gerät kennt, auf den behaltenen (Cloud-)Eintrag retten — user_scans hat KEINE note-Spalte
     var rette = function(ziel, e) {
@@ -45244,6 +45272,7 @@ async function gsLoadCloudScans(_nebenZiel) {
       if (e.note && ziel.note && String(ziel.note).indexOf(e.note) < 0) ziel.note += '\n' + e.note;
       rette(ziel, e);
     });
+    vorher.forEach(function(alt, i) { _gsScanGeht(alt, stelle[paar.doppelt[i] !== undefined ? paar.doppelt[i] : i]); });
     if (rand) paar.neu = paar.neu.filter(function(c) { return _gsScanZeilen(c)[0] !== rand.id; });
     paar.neu.forEach(function(c) { merged.push(c); });
     cloudEntries.forEach(function(c) { delete c._kurz; });
@@ -45393,7 +45422,7 @@ function openScanHistoryDetail(idx) {
           '<div style="margin-top:12px;">' +
             '<label style="display:block;font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:4px;">' + _t('scan_own_note','📝 Eigene Notiz') + '</label>' +
             '<textarea id="sh-note" rows="2" placeholder="' + _t('scan_note_placeholder','z.B. „Gesehen am Bachufer", „nochmal prüfen"…') + '" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;background:var(--input-bg);color:var(--text);box-sizing:border-box;resize:vertical;">' + esc(note) + '</textarea>' +
-            '<button onclick="gsScanHistorySaveNote(' + idx + ')" class="gs-btn-info" style="margin-top:6px;padding:6px 12px;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('scan_save_note','💾 Notiz speichern') + '</button>' +
+            '<button onclick="gsScanHistorySaveNote(' + idx + ',\'' + _gsOcStr(_gsScanKennung(e)) + '\')" class="gs-btn-info" style="margin-top:6px;padding:6px 12px;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('scan_save_note','💾 Notiz speichern') + '</button>' +
           '</div>' +
           // Aktionen
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">' +
@@ -45404,7 +45433,7 @@ function openScanHistoryDetail(idx) {
           // v30.44 Block D-Rest (D.2.4): aus dem Scan direkt zur eigenen Pflanzen-Liste hinzufügen (nur bei DB-Treffer).
           (sp ? '<button onclick="closeScanDetail();if(typeof closeScanHistory===\'function\')closeScanHistory();if(typeof gsAddSpeciesToGarden===\'function\')gsAddSpeciesToGarden(\'' + _gsOcStr(sp.id) + '\')" style="width:100%;padding:11px;margin-top:8px;background:linear-gradient(135deg,#2e7d32,#43a047);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">' + _t('scan_add_to_plants','🌱 Zu meinen Pflanzen hinzufügen') + '</button>' : '') +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">' +
-            '<button onclick="gsScanHistoryReportWrong(' + idx + ')" style="padding:10px;background:var(--card);border:1.5px solid var(--c-warn);color:var(--c-warn-d);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('scan_report_wrong','⚠️ Falsch erkannt') + '</button>' +
+            '<button onclick="gsScanHistoryReportWrong(' + idx + ',\'' + _gsOcStr(_gsScanKennung(e)) + '\')" style="padding:10px;background:var(--card);border:1.5px solid var(--c-warn);color:var(--c-warn-d);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('scan_report_wrong','⚠️ Falsch erkannt') + '</button>' +
             '<button onclick="gsScanHistoryDelete(' + idx + ',\'' + _gsOcStr(_gsScanKennung(e)) + '\')" style="padding:10px;background:var(--card);border:1.5px solid var(--c-danger);color:var(--c-danger);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('scan_delete_history','🗑️ Aus History löschen') + '</button>' +
           '</div>' +
         '</div>' +
@@ -45416,27 +45445,21 @@ function openScanHistoryDetail(idx) {
   if (sp && typeof gsLoadSpeciesImage === 'function') { setTimeout(function(){ try { gsLoadSpeciesImage(sp.id, sp.lat, 'shd-spimg'); } catch(_){} }, 120); }
 }
 
-// v24.10: Notiz speichern (lokal + cloud)
-window.gsScanHistorySaveNote = function(idx) {
-  try {
-    var hist = getScanHistory();
-    if (!hist[idx]) return;
-    var noteEl = document.getElementById('sh-note');
-    var note = noteEl ? noteEl.value.trim() : '';
-    hist[idx].note = note;
-    localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(hist));
-    if (typeof showProfileToast === 'function') {
-      var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
-      showProfileToast({type:'success', icon:'✅', title:_t('scan_note_saved','Notiz gespeichert'), body:'', duration:2500});
-    }
-  } catch(e) {}
+// v24.10: Notiz speichern, nur auf diesem Gerät (user_scans hat keine Spalte dafür). Gemeint ist der Scan, der dasteht: Seine Stelle in der Liste kann ein Abgleich inzwischen verschoben haben, darum gilt die Kennung.
+window.gsScanHistorySaveNote = function(idx, kennung) {
+  var feld = document.getElementById('sh-note'), z = _gsScanZiel('h_' + idx, kennung), hist = getScanHistory(), _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
+  if (!feld) return;
+  var nein = function(grund) { showProfileToast({type:'error', title:_gsSatz('Notiz nicht gespeichert'), body:grund, duration:5000}); };
+  if (!z) { nein(_gsSatz('Diesen Scan gibt es nicht mehr.')); return; }
+  hist[z.i].note = feld.value.trim();
+  if (localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(hist)) === false) { nein(_gsSatz('Der Gerätespeicher ist voll.')); return; }
+  showProfileToast({type:'success', icon:'✅', title:_t('scan_note_saved','Notiz gespeichert'), body:'', duration:2500});
 };
 
 // v24.10: Falsch-erkannt-Korrektur (öffnet einfacher Prompt + sendet an scan_corrections)
-window.gsScanHistoryReportWrong = async function(idx) {
-  var hist = getScanHistory();
-  var e = hist[idx];
-  if (!e) return;
+window.gsScanHistoryReportWrong = async function(idx, kennung) {
+  var ziel = _gsScanZiel('h_' + idx, kennung), e = ziel && ziel.e;
+  if (!e) { _gsScanFehlt(); return; }
   var _wer = _gsPersonJetzt();   // Tor (19.11.2026): die Korrektur gehoert der Person, die den Verlauf sah
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   // v28.90 HL#2: native prompt() friert iOS-PWA ein → gsPromptModal (Promise-API). v28.92 i18n.
@@ -45462,24 +45485,26 @@ window.gsScanHistoryReportWrong = async function(idx) {
   // Tor (19.11.2026, Brett 89ee): nach einem Kontowechsel weder umbenennen (der Verlauf ist
   // jetzt der von B) noch einreihen (die Warteschlange ginge mit dem Konto von B hinaus).
   if (_st === 'gewechselt' || _gsPersonAnders(_wer)) return;
+  var _voll = false;
   // Scanner 3: die Korrektur gilt auch im Verlauf selbst — der Eintrag traegt
   // danach den gemeldeten Namen, mit den Angaben unserer Artenliste oder ohne.
   try {
-    var _h2 = getScanHistory();
-    var _i2 = (e.id != null) ? _h2.findIndex(function (x) { return x && x.id === e.id; }) : idx;
-    if (_i2 < 0) _i2 = idx;
+    var _z2 = _gsScanZiel('h_' + ziel.i, ziel.k), _i2 = _z2 ? _z2.i : -1, _h2 = getScanHistory();   // neu gesucht: Während des Dialogs kann ein Scan dazugekommen sein
     if (_h2[_i2] && _h2[_i2].name === e.name && e.name.toLowerCase() !== correctName.trim().toLowerCase()) {
       var _n2 = _gsScanNeueArt({ name: _h2[_i2].ki_name || e.name, category: e.category }, { name: correctName.trim() }, 'korrektur');
-      if (_gsVerlaufEintragUmbenennen(_h2[_i2], _n2) && localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(_h2)) !== false) {
+      var _neu = _gsVerlaufEintragUmbenennen(_h2[_i2], _n2);
+      _voll = _neu && localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(_h2)) === false;
+      if (_neu && !_voll) {
+        _gsScanGeht(ziel.k, _h2[_i2]);
         _gsEigeneFotosNachtragen();   // v33.169
-        try { if (typeof openScanHistory === 'function') { var _lm = document.getElementById('scan-history-modal'); if (_lm && _lm.style.display !== 'none') openScanHistory(); } } catch (_) {}
+        try { _gsScanListeNeu(); _gsGalNeu(); } catch (_) {}   // dahinter steht er sonst weiter unter dem alten Namen
         try { openScanHistoryDetail(_i2); } catch (_) {}
       }
     }
   } catch (err) { console.warn('[gsScanHistoryReportWrong] Verlauf', err); }
   if (typeof showProfileToast !== 'function') return;
   if (_st === 'ok') {
-    showProfileToast({type:'success', icon:'🙏', title:'Danke für die Korrektur!', body:'KI lernt aus deinem Feedback.', duration:4500});
+    showProfileToast({type:'success', icon:'🙏', title:'Danke für die Korrektur!', body:_voll ? _gsSatz('Im Verlauf steht weiter der alte Name: Der Gerätespeicher ist voll.') : 'KI lernt aus deinem Feedback.', duration:4500});
   } else if (_gsKorrekturEinreihen(_satz)) {
     showProfileToast({type:'info', icon:'💾', title:'Korrektur gespeichert',
       body: _st === 'kein-netz' ? 'Wird übertragen, sobald du online und angemeldet bist.'
@@ -45494,15 +45519,13 @@ window.gsScanHistoryReportWrong = async function(idx) {
 // v24.10: Einzelnen Scan aus History entfernen
 window.gsScanHistoryDelete = async function(idx, kennung) {
   var z = _gsScanZiel('h_' + idx, kennung);
-  if (!z || !(await _gsScanLoeschFrage(z))) return;
+  if (!z || z.nah) { closeScanDetail(); _gsScanFehlt(z); return; }
+  if (!(await _gsScanLoeschFrage(z))) return;
   await _gsScanWeg(z, function () {   // nur wenn er weg ist: Sagt der Server Nein, bleibt auch diese Ansicht stehen
     closeScanDetail();
     if (typeof openScanHistory === 'function') openScanHistory();
     if (typeof updateScanHistoryBadge === 'function') updateScanHistoryBadge();
-    // v33.126: die Kacheln der Galerie tragen die Nummer im Verlauf — ohne Neuzeichnen oeffnete danach jede den falschen Scan.
-    gsGalleryRender();
-    var art = document.getElementById('gs-gal-species-ov'), wer = window._gsGalSpecies && window._gsGalSpecies.name;
-    if (art && art.style.display !== 'none') { if (_gsGalleryItems().some(function (x) { return x.name === wer; })) gsGalOpenSpecies(wer); else gsGalCloseSpecies(); }
+    _gsGalNeu();   // v33.126: und die Galerie dahinter zeigt ihn nicht mehr
   });
 };
 
@@ -101766,6 +101789,7 @@ function gsOnLogout() {
   // die nach dem Abmelden und Wiederanmelden DESSELBEN Kontos ankam, allein im neuen Gespräch und ging als
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
+  try { _gsScanGing = Object.create(null); } catch(_){}
   try { _gsScanWegMerk = { sid: Object.create(null), zeile: Object.create(null) }; } catch(_){}   // v33.179: was diese Person eben geloescht hat
   try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
   try { _gsLinaScanMerkEintrag = null; } catch(_){}   // v33.122: der Zwischenspeicher je Scan gehört der Person, die geht
