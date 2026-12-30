@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.176.20261230">
+<meta name="app-version" content="33.177.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -92209,6 +92209,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.177', date: '30.12.2026',
+      headline: 'Touren messen wieder, auch im Auto',
+      summary: 'Die Aufzeichnung verwarf alles über 70 km/h als GPS-Sprung; im Auto kamen 0 Meter, eine gerade Linie und eine leere 3D-Ansicht heraus. Die Grenze liegt jetzt bei 252 km/h, die Linie folgt den Kurven auch in der gespeicherten Tour, ein Signalloch wird gestrichelt gezeigt und nicht mitgezählt, und Höhe, 3D und GPX behaupten nichts, was nicht gemessen wurde.',
+      user_summary: 'Touren messen wieder richtig, auch wenn es schnell geht.',
+      user_items: [
+        {emoji:'🚗', bold:'Im Auto und auf dem Velo:', text:' Strecke und Tempo zählen wieder, und die Linie folgt den Kurven.'},
+        {emoji:'📡', bold:'Ohne GPS-Signal:', text:' Die Lücke ist gestrichelt und zählt nicht mit. Die App sagt, wie weit es in der Luftlinie war.'},
+        {emoji:'📱', bold:'Bildschirm anlassen:', text:' Gesperrt oder im Hintergrund wird nicht gemessen. Das steht jetzt beim Aufzeichnen.'},
+        {emoji:'⛰️', bold:'3D und Höhe:', text:' Die 3D-Ansicht zeigt deine Spur, oder sie sagt, dass zu wenig Strecke da ist.'}
+      ]
+  },
+  {
     v: 'v33.176', date: '30.12.2026',
       headline: 'Giftpflanzen heissen jetzt giftig, und Essbares nennt seinen gefährlichen Doppelgänger',
       summary: 'Zwei Pakete an der Artenliste, nichts wurde milder. 118 bekannte Giftpflanzen aus der Buch-Einlese (Tabak, Goldlupine, Besenginster, Gnadenkraut …) standen auf „nicht geprüft“; sie tragen jetzt eine belegte Stufe mit Warnsatz und Quelle (docs/GIFTSTUFEN-BUCH.md). 163 essbare oder heilkundliche Einträge nennen in der Warnung den giftigen Doppelgänger, mit dem man sie verwechselt; kein Merkmal gibt mehr eine Art frei, die Nebelkappe ist kein Speisepilz mehr. Linas Zeile zur Artenliste kürzt nur noch Namen, nie die Aussage zur Giftigkeit; ihre Gegenprobe warnt weiter vor dem Hahnenfuss, und „Lattich“ bleibt der Salat. Unter Bräuchen und Garten-Techniken steht jetzt, wenn sie eine Giftpflanze nennen. Linas Namenssuche braucht je Text noch ein Viertel der Zeit, mit demselben Ergebnis. Ohne Netz antwortet sie jetzt zu jeder Art der Liste; bisher galt der erste Eintrag, der irgendein Wort mit der Frage teilt, und zu 16 giftigen Arten kam eine harmlosere. Passen mehrere, zeigt sie die giftigste.',
@@ -92433,17 +92445,6 @@ window.GS_RELEASES = [
         {emoji:'📐', bold:'Abmelden:', text:' Ein Garten-Plan, der noch wartet, geht mit Empfang vorher in die Cloud.'},
       ]
   },
-  {
-    v: 'v33.157', date: '24.12.2026',
-    headline: 'Zwei Geräte, nichts geht verloren',
-    summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
-    user_summary: 'Nutzt du GreenScan auf zwei Geräten, bleiben die Änderungen von beiden erhalten.',
-    user_items: [
-      {emoji:'📱', bold:'Zwei Geräte:', text:' Favoriten, Erfolge und Lernkarten von beiden kommen zusammen.'},
-      {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' Das gilt für einzelne Einträge. Eine Liste ganz zu leeren kommt drüben noch nicht an.'},
-      {emoji:'📶', bold:'Auch ohne Empfang:', text:' Was du unterwegs änderst, überschreibt das andere Gerät nicht mehr.'},
-    ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92654,7 +92655,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.176';
+var GS_VERSION = 'v33.177';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
