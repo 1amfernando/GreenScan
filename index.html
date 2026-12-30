@@ -105173,7 +105173,8 @@ function _gsArtenTreffer(text) {
       // Fuer die Deklinations-Regel zaehlt deshalb der Name OHNE Zusatz.
       var ohneZusatz = _gsLinaNorm(String(sp.name || '').replace(/\([^)]*\)\s*$/, ''));
       var teile = ohneZusatz.split(' ');
-      if (teile.length > 1) {
+      // Auffüllung ohne deutschen Namen: „belladonna“ ist kein Hauptwort. Sonst zöge die Tollkirsche die Amaryllis mit.
+      if (teile.length > 1 && !(sp._mehr && sp.name === sp.lat)) {
         var letztes = teile[teile.length - 1];
         if (letztes.length >= 10 && q.indexOf(' ' + letztes + ' ') !== -1) {
           sp = Object.create(sp); sp._nurTeilname = true;   // gemerkt, siehe unten

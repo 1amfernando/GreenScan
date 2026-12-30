@@ -8670,6 +8670,7 @@ const FAELLE = [
       if (n !== neu.length || zwei !== 0) f.push('Einfügen nicht wiederholbar: ' + n + ' und ' + zwei + ' statt ' + neu.length + ' und 0');
       const m = gsMatchScanToDb('Alpen-Greiskraut', 'Jacobaea alpina');
       if (!m || !(m.tox >= 3)) f.push('Alpen-Greiskraut ohne Warnung');
+      if (_gsArtenTreffer('Tollkirsche, Atropa belladonna').arten.some(x => x.lat === 'Amaryllis belladonna')) f.push('„belladonna“ zieht die Amaryllis mit');
       if (_gsArtenTreffer('Wegerich').arten.some(x => x.lat === 'Ranunculus kuepferi')) f.push('„Wegerich“ zieht den Wegerich-Hahnenfuss mit');
       if (!_gsArtenTreffer('Ist Wegerich-Hahnenfuss giftig?').arten.some(x => x.lat === 'Ranunculus kuepferi' && x.tox >= 3)) f.push('der Wegerich-Hahnenfuss wird mit ganzem Namen nicht erkannt');
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: neu.length + ' Arten' };
