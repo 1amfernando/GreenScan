@@ -1,0 +1,83 @@
+{
+ "tabak_heute": {
+  "stufe": "– Nichts spricht dagegen",
+  "zeilen": [
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.",
+   "SICHTBAR ✓Bildgrundlage brauchbar (Schärfe 100, Licht 68).",
+   "SICHTBAR –Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Höhenangabe zum Vergleich.",
+   "SICHTBAR –Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+  ],
+  "plakette": "❔ Einstufung offen",
+  "zweitesFoto": false,
+  "jsFehler": []
+ },
+ "tabak_mit_fix": {
+  "patchTreffer": 1,
+  "patchAktiv": true,
+  "stufe": "– Ein Vorbehalt",
+  "zeilen": [
+   "SICHTBAR ⚠Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.",
+   "SICHTBAR ✓Bildgrundlage brauchbar (Schärfe 100, Licht 68).",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Höhenangabe zum Vergleich.",
+   "SICHTBAR –Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+  ],
+  "plakette": "❔ Einstufung offen",
+  "zweitesFoto": true,
+  "jsFehler": []
+ },
+ "baerlauch_mit_fix": {
+  "patchTreffer": 1,
+  "patchAktiv": true,
+  "stufe": "– Ein Vorbehalt",
+  "zeilen": [
+   "SICHTBAR ⚠Die hinterlegte Zeit ist Apr–Jun — wir haben aber Dezember. Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher.",
+   "SICHTBAR ✓In unserer Artenliste vorhanden (Buch S.12).",
+   "SICHTBAR ✓Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).",
+   "SICHTBAR ✓Bildgrundlage brauchbar (Schärfe 100, Licht 68).",
+   "SICHTBAR –Im Foto überwiegt das Blattwerk (Grün 99 %) — daraus lässt sich keine Blütenfarbe ablesen.",
+   "SICHTBAR –Ohne Standort ist die Höhenlage nicht bekannt.",
+   "SICHTBAR –Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+  ],
+  "plakette": "✅ Ungiftig",
+  "zweitesFoto": true,
+  "jsFehler": []
+ },
+ "baerlauch_heute": {
+  "stufe": "– Ein Vorbehalt",
+  "zeilen": [
+   "SICHTBAR ⚠Die hinterlegte Zeit ist Apr–Jun — wir haben aber Dezember. Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher.",
+   "SICHTBAR ✓In unserer Artenliste vorhanden (Buch S.12).",
+   "SICHTBAR ✓Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).",
+   "SICHTBAR ✓Bildgrundlage brauchbar (Schärfe 100, Licht 68).",
+   "SICHTBAR –Im Foto überwiegt das Blattwerk (Grün 99 %) — daraus lässt sich keine Blütenfarbe ablesen.",
+   "SICHTBAR –Ohne Standort ist die Höhenlage nicht bekannt.",
+   "SICHTBAR –Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+  ],
+  "plakette": "✅ Ungiftig",
+  "zweitesFoto": true,
+  "jsFehler": []
+ },
+ "ohne_eintrag_mit_fix": {
+  "patchTreffer": 1,
+  "patchAktiv": true,
+  "stufe": "– Ein Vorbehalt",
+  "zeilen": [
+   "SICHTBAR ⚠Steht in keiner unserer 3’369 Arten. Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.",
+   "SICHTBAR ✓Bildgrundlage brauchbar (Schärfe 100, Licht 68).",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich.",
+   "SICHTBAR –Ohne Eintrag in unserer Artenliste keine Höhenangabe zum Vergleich.",
+   "SICHTBAR –Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar."
+  ],
+  "plakette": "❔ Einstufung offen",
+  "zweitesFoto": true,
+  "jsFehler": []
+ }
+}

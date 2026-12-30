@@ -201,13 +201,15 @@ module.exports = [
           myPlants: [
             { id: '"><img src=x onerror="window.__pwned=1">', name: "Tom's <Bio>", emoji: boese, photo: 'x" onerror="window.__pwned=1', diary: [{ ts: Date.now(), action: 'water', photo: 'javascript:alert(1)' }] },
             { id: '', name: 'ohne Id', emoji: '🌻', photo: 'https://beispiel.example/a.jpg', water: '2' },
+            { id: 'mp_alt', name: 'alte Datei', emoji: '🌵', photo: 'gsphoto://1', diary: [{ ts: 5, action: 'photo', photo: 'gsphoto://2' }] },
           ],
+          deadPlants: [{ id: 'mp_tot', name: 'alte Datei', emoji: '🌵', photo: 'gsphoto://3' }],
           geraete: [{ id: oc, name: 'G', garden_id: oc }],
         };
         const e = _gsBackupEinspielen(backup);
         const gesp = JSON.parse(localStorage.getItem('ps_myplants') || '[]');
         renderGarden();
-        return { ok: e.ok, g: gardens[0], pl: plantings[0], mp: myPlants, gesp, ger: JSON.parse(localStorage.getItem('gs_geraete') || '[]')[0] };
+        return { ok: e.ok, ref: /gsphoto/.test(JSON.stringify([myPlants, deadPlants, gesp])), g: gardens[0], pl: plantings[0], mp: myPlants, gesp, ger: JSON.parse(localStorage.getItem('gs_geraete') || '[]')[0] };
       }, [h.BOESE, h.OC]);
       await h.warte(300);
       // Die Gartenkarte und die Pflanzung antippen — dort sass die Id im onclick.
@@ -225,6 +227,7 @@ module.exports = [
       if ('count' in r.pl || 'width' in r.g || r.g.length !== '4') return { ok: false, warum: 'Zahlenfelder: ' + JSON.stringify({ count: r.pl.count, width: r.g.width, length: r.g.length }) };
       const [a, b] = r.mp;
       if (/["<>]/.test(a.id) || 'emoji' in a || 'photo' in a || 'photo' in a.diary[0]) return { ok: false, warum: 'Pflanze nicht gesaeubert: ' + JSON.stringify(a) };
+      if (r.ref) return { ok: false, warum: 'ein Platzhalter gsphoto:// aus der Datei bleibt stehen — auf diesem Geraet ist das die Nummer eines ANDEREN wartenden Fotos' };
       if (a.name !== "Tom's <Bio>") return { ok: false, warum: 'Name veraendert: ' + a.name };
       if (!/^mp_\d+_\d+$/.test(b.id) || b.emoji !== '🌻' || b.photo !== 'https://beispiel.example/a.jpg' || b.water !== '2') return { ok: false, warum: 'gute Pflanze veraendert: ' + JSON.stringify(b) };
       if (JSON.stringify(r.gesp) !== JSON.stringify(r.mp)) return { ok: false, warum: 'gespeichert ist etwas anderes als im Speicher' };

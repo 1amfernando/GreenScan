@@ -1,0 +1,49 @@
+{
+ "vorher": {
+  "quizTagesPool": 233,
+  "quizNichtGiftigRichtig": 131,
+  "symbol": {
+   "🟠 Mässig giftig": 52,
+   "✅ Ungiftig": 131,
+   "🟡 Leicht giftig": 50
+  },
+  "aktiveFilterU": "[\"ungiftig\"]",
+  "filterUngiftig": 131,
+  "filterUngiftigGesamt": 2293,
+  "aktiveFilterE": "[\"essbar\"]",
+  "filterEssbar": 17,
+  "aktiveFilterDanach": "[]",
+  "essbar": 17,
+  "regelArt": {
+   "ok | In unserer Artenliste vorhanden.": 215,
+   "ok | In unserer Artenliste vorhanden (Buch …).": 18
+  },
+  "listeZumEssen": {
+   "nicht_essbar/liste": 216,
+   "essbar/liste": 14,
+   "bedingt/liste": 3
+  }
+ },
+ "mitFlag": {
+  "quizTagesPool": 0,
+  "quizNichtGiftigRichtig": 0,
+  "symbol": {
+   "🟠 Mässig giftig": 52,
+   "❔ Noch nicht geprüft": 131,
+   "🟡 Leicht giftig": 50
+  },
+  "aktiveFilterU": "[\"ungiftig\"]",
+  "filterUngiftig": 0,
+  "filterUngiftigGesamt": 2162,
+  "aktiveFilterE": "[\"essbar\"]",
+  "filterEssbar": 0,
+  "aktiveFilterDanach": "[]",
+  "essbar": 0,
+  "regelArt": {
+   "unbekannt | Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.": 233
+  },
+  "listeZumEssen": {
+   "nicht_pruefbar/ungeprueft": 233
+  }
+ }
+}

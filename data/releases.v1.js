@@ -30,6 +30,28 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.154', date: '24.12.2026',
+      headline: 'Nach einem Scan warnt Lina auch, wenn die Antwort die Pflanze beim Namen nennt',
+      summary: 'Sicherheit: Nach dem Scan einer giftigen Herbstzeitlose konnte die KI schreiben „Bärlauch kannst du jetzt ernten und essen“, und die App sagte nichts dazu. Bei „Das kannst du essen“ warnte sie. Jetzt zählt der Name genauso: Darüber steht, dass dein Scan mit Bärlauch verwechselt werden kann und dass die Herbstzeitlose giftig ist. Das gilt in Lina und im Chat zum Scan-Ergebnis. Verlass dich beim Sammeln trotzdem nie auf eine KI: Iss nur, was du sicher kennst, und lass Pilze kontrollieren.',
+      user_summary: 'Sagt die KI nach einem Scan „Bärlauch kannst du essen“, warnt die App jetzt vor der giftigen Verwechslung.',
+      user_items: [
+        {emoji:'⚠️', bold:'Der Name zählt wie „das“:', text:' „Bärlauch kannst du ernten und essen“ warnt nach dem Scan einer Herbstzeitlose.'},
+        {emoji:'🚫', bold:'Auch bei „Das ist keine …“:', text:' „Das ist keine Herbstzeitlose, den kannst du essen“ gilt nicht mehr als Nein.'},
+        {emoji:'🔎', bold:'Wenn die KI deinem Scan widerspricht:', text:' Zeigt der Scan eine Giftpflanze und die KI sagt „Das ist keine Herbstzeitlose, es ist Bärlauch“, steht die Warnung da.'},
+        {emoji:'🔁', bold:'In beide Richtungen:', text:' Bei einer giftigen Pflanze zählen auch die Arten, die sie als Verwechslung nennen, etwa der Giersch beim Schierling.'},
+        {emoji:'🌿', bold:'Sonst bleibt es ruhig:', text:' „Bärlauch ist essbar, die Herbstzeitlose ist giftig“ und Pflegetipps bekommen keine neue Zeile.'},
+      ]
+  },
+  {
+    v: 'v33.153', date: '24.12.2026',
+      headline: 'Der Scan-Verlauf warnt so deutlich wie die Karte',
+      summary: 'Scan-Verlauf: Eine tödlich giftige Art heisst jetzt auch dort „Tödlich giftig“, in jeder Sprache mit demselben Wort wie auf der Ergebniskarte. Bisher stand im Verlauf nur „Stark giftig“. An den übrigen Stufen ändert sich nichts.',
+      user_summary: 'Tödlich giftige Arten sind im Scan-Verlauf jetzt klar als solche benannt.',
+      user_items: [
+        {emoji:'☠️', bold:'Scan-Verlauf:', text:' Tödlich giftige Arten heissen dort jetzt „Tödlich giftig“ statt „Stark giftig“.'},
+      ]
+  },
+  {
     v: 'v33.152', date: '24.12.2026',
       headline: 'Lina meldet Notfälle, die keine Liste kennt',
       summary: 'Sicherheit: Bis jetzt erkannte die App einen Notfall an festen Wörtern. „Nach dem Wespenangriff ist mein Vater ganz still geworden“ blieb deshalb ohne Nummer. Jetzt darf auch die KI melden, dass etwas passiert ist: Dann stehen die Notfallnummern über ihrer Antwort, in Lina, im Scan-Chat und im Sprachmodus „Hey GreenScan“. Bei einer blossen Frage, etwa ob eine Pflanze giftig ist, bleibt es beim Antworten; das prüft die App selbst. Die KI kann sich irren und einen Notfall übersehen: Ruf im Zweifel an.',

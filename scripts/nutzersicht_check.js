@@ -19,6 +19,8 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 const SEED = require('./_seed.js');
 
 let __seite = null;
+// Ein echtes Foto im Ausgangskorb zeigt oben rechts „⏳ 1 offen“, auch in den Fällen danach: Wer eines hineinlegt, räumt ihn wieder leer.
+const __korbLeeren = () => __seite.evaluate(() => gsQueueLeeren().then(gsBadgeRefresh));
 // v33.165 · Eine Person öffnet die App wirklich: ausgeliefert unter https://green-scan.ch, damit Speicher, Anmeldung und Standort sind wie auf dem Telefon; der Server
 // und das Wetter antworten. `geo`: 'nein' (der Browser lehnt ab) oder 'erlaubt' (die echte Erlaubnis des Browsers, Davos). `__geo.n` zählt die Fragen der App; steht in
 // `__geo.offen` eine Liste, bleibt die Frage des Browsers offen.
@@ -1302,6 +1304,88 @@ const FAELLE = [
         if (/\blokal|keine weitergabe|nur auf deinem gerät/i.test(S.text) && (konto || dritte.length)) f.push('der Satz sagt „lokal“ oder „keine Weitergabe“, der Ort geht aber ins Konto und an Dritte: „' + S.text.slice(0, 90) + '“');
         return f.length ? { ok: false, warum: f.slice(0, 8).join(' · ') } : { ok: true, info: 'Konto-Stand mit Ort · ' + [...new Set(dritte.map(d => d.h.replace(/^api\./, '').split('.')[0] + ' ' + d.l))].join(', ') + ' · KI ' + ki.lat + ' und ' + m.lat + ' · nach dem Abmelden noch da' };
       } finally { await s.ctx.close(); }
+    },
+  },
+  {
+    // Fernando, 29.12.2026 (Bildschirmfoto): Dieffenbachie und Bogenhanf standen ohne Bild da. Beide HABEN ein Foto, die Karte zeigte es nie (ein ungültiger CSS-Wert).
+    // Gemessen werden Bildpunkte: Das Prüf-Foto ist eine rosa Fläche, die auf keinem Symbol vorkommt. Ein Bild, das nicht lädt, muss dazu unsichtbar sein:
+    // Chromium zeichnet dafür nichts, Safari ein Fragezeichen (von hier nicht messbar).
+    name: 'E32 · Meine Pflanzen: jede Karte zeigt ein Bild — das Foto, auch wenn es noch auf den Upload wartet; ohne Foto oder wenn es nicht lädt das Symbol',
+    lauf: async () => {
+      const f = [], info = [];
+      const F = await __seite.evaluate(async () => {
+        document.querySelectorAll('.modal-overlay.open,.overlay-modal.open').forEach(m => { try { closeModal(m.id); } catch (_) {} });
+        const k = document.createElement('canvas'); k.width = k.height = 48; const g = k.getContext('2d'); g.fillStyle = '#ff00c8'; g.fillRect(0, 0, 48, 48); const foto = k.toDataURL('image/jpeg');
+        const wartet = await gsQueuePhoto('user-plant-photos', foto.split(',')[1], { kind: 'plant', ref: 'e32-2' });
+        window.__e32 = { alt: myPlants, wartet: wartet };
+        const F = [['Foto', foto, 1], ['Foto lädt nicht', 'https://bild.example.invalid/weg.jpg', 0], ['Foto wartet auf den Upload', wartet, 1], ['Foto nicht mehr im Ausgangskorb', 'gsphoto://987654', 0], ['ohne Foto', null, 0], ['leeres Feld', '', 0]];
+        myPlants = F.map((x, i) => ({ id: 'e32-' + i, name: x[0], emoji: '🪴', photo: x[1], tasks: {}, water: 2, sun: 2, diary: [], added: Date.now() }));
+        switchTab('favs'); gsFavsSwitchSub('indoor', document.getElementById('favs-sub-indoor')); renderMyPlants();
+        return F.map(x => [x[0], x[2]]);
+      });
+      try {
+        await __seite.waitForTimeout(1200);
+        for (let i = 0; i < F.length; i++) {
+          const h = await __seite.$('#mpcard-e32-' + i + ' .plant-card-head > :first-child'); await h.scrollIntoViewIfNeeded(); await __seite.waitForTimeout(150);
+          const r = await __seite.evaluate(async (d) => { const b = new Image(); b.src = 'data:image/png;base64,' + d; await b.decode(); const k = document.createElement('canvas'); k.width = b.width; k.height = b.height; const g = k.getContext('2d'); g.drawImage(b, 0, 0); const a = g.getImageData(0, 0, b.width, b.height).data; let rosa = 0; const s = new Set(); for (let j = 0; j < a.length; j += 4) { if (a[j] > 220 && a[j + 1] < 40 && a[j + 2] > 160) rosa++; s.add((a[j] >> 4) + '.' + (a[j + 1] >> 4) + '.' + (a[j + 2] >> 4)); } return { rosa: Math.round(100 * rosa / (a.length / 4)), farben: s.size, gross: b.width + '×' + b.height }; }, (await h.screenshot()).toString('base64'));
+          const was = r.rosa > 80 ? 'Foto' : r.rosa < 1 && r.farben > 20 ? 'Symbol' : 'nichts'; info.push(F[i][0] + ': ' + was);
+          if (was !== (F[i][1] ? 'Foto' : 'Symbol')) f.push(F[i][0] + ': zu sehen ist ' + was + ' (' + r.rosa + ' % Foto, ' + r.farben + ' Farben, ' + r.gross + ')');
+          if (await h.evaluate(e => { const b = e.querySelector('img'); return !!b && !b.naturalWidth && getComputedStyle(b).opacity !== '0' && getComputedStyle(b).display !== 'none'; })) f.push(F[i][0] + ': das kaputte Bild liegt sichtbar über dem Symbol');
+        }
+      } finally { await __seite.evaluate(() => { myPlants = __e32.alt; renderMyPlants(); switchTab('home'); }); await __korbLeeren(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: info.join(' · ') };
+    },
+  },
+  {
+    // „Bearbeiten“ zeigte das vorhandene Foto nicht, und im Abschnitt „Fotos“ führte kein Knopf dorthin. Gemessen wird das Bild im Formular (rosa = gespeichert, grün = neu gewählt).
+    name: 'E33 · Profilbild einer Pflanze: „Bearbeiten“ zeigt das gespeicherte Bild und behält es, das ✕ verwirft nur eine neue Wahl; „Fotos“ → „Profilbild“ führt direkt dorthin',
+    lauf: async () => {
+      const f = [], info = [];
+      await __seite.evaluate(async () => {
+        document.querySelectorAll('.modal-overlay.open,.overlay-modal.open').forEach(m => { try { closeModal(m.id); } catch (_) {} });
+        const flaeche = (c) => { const k = document.createElement('canvas'); k.width = k.height = 48; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 48, 48); return k; };
+        const foto = flaeche('#ff00c8').toDataURL('image/jpeg'), wartet = await gsQueuePhoto('user-plant-photos', foto.split(',')[1], { kind: 'plant', ref: 'e33-1' });
+        window.__e33 = { alt: myPlants, wartet: wartet, foto: foto, up: window.gsUploadImage, toast: window.gsToast, saetze: [], datei: await new Promise(r => flaeche('#00a000').toBlob(b => r(new File([b], 'neu.jpg', { type: 'image/jpeg' })), 'image/jpeg')) };
+        window.gsUploadImage = async () => null; window.gsToast = (m) => { __e33.saetze.push(String((m && m.body) || m)); };
+        myPlants = [['mit Foto', foto], ['Foto wartet auf den Upload', wartet], ['Foto lädt nicht', 'https://bild.example.invalid/weg.jpg'], ['ohne Foto', null], ['Foto nicht mehr im Korb', 'gsphoto://987654']].map((x, i) => ({ id: 'e33-' + i, name: x[0], emoji: '🪴', photo: x[1], tasks: {}, water: 2, sun: 2, notes: '', diary: [], added: Date.now() }));
+        switchTab('favs'); gsFavsSwitchSub('indoor', document.getElementById('favs-sub-indoor')); renderMyPlants();
+      });
+      const sicht = () => __seite.evaluate(() => {
+        const b = document.getElementById('mp-photo-img'), x = document.querySelector('#mp-photo-preview button'); if (!b.offsetWidth || !b.naturalWidth) return b.offsetWidth ? 'leerer Rahmen' + (x.offsetWidth ? ' mit ✕' : '') : 'kein Bild';
+        const k = document.createElement('canvas'); k.width = k.height = 1; const g = k.getContext('2d'); g.drawImage(b, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return (d[0] > 180 && d[1] < 80 ? 'rosa' : d[1] > 100 && d[0] < 80 ? 'grün' : 'anderes') + (x.offsetWidth ? ' mit ✕' : '');
+      });
+      const soll = async (was, erwartet) => { let s = await sicht(); for (let i = 0; i < 30 && s !== erwartet; i++) { await __seite.waitForTimeout(100); s = await sicht(); } info.push(was + ': ' + s); if (s !== erwartet) f.push(was + ': ' + s + ' statt ' + erwartet); };
+      try {
+        for (const [i, was, erwartet] of [[0, 'mit Foto', 'rosa'], [1, 'Foto wartet', 'rosa'], [2, 'Foto lädt nicht', 'kein Bild'], [3, 'ohne Foto', 'kein Bild'], [4, 'Foto nicht mehr im Korb', 'kein Bild']]) {
+          await __seite.evaluate((n) => editPlant('e33-' + n), i); await __seite.waitForTimeout(250); await soll(was, erwartet); await __seite.evaluate(() => closeModal('modal-addplant')); await __seite.waitForTimeout(220);
+        }
+        for (const id of ['e33-0', 'e33-1']) { await __seite.evaluate((x) => { editPlant(x); openAddPlant(); }, id); await __seite.waitForTimeout(250); await soll('neue Pflanze danach', 'kein Bild'); }
+        await __seite.evaluate(() => { editPlant('e33-0'); gsHandlePlantPhoto({ target: { files: [new File(['kein Bild'], 'x.heic')] } }); }); await __seite.waitForTimeout(400); await soll('unlesbare Datei gewählt (das gespeicherte Bild gilt weiter)', 'rosa');
+        if (!await __seite.evaluate(() => __e33.saetze.some(t => /liess sich nicht lesen/.test(t)))) f.push('zu einer unlesbaren Datei steht kein Satz da');
+        await __seite.evaluate(() => gsHandlePlantPhoto({ target: { files: [__e33.datei] } })); await __seite.waitForTimeout(400); await soll('neu gewählt', 'grün mit ✕');
+        await __seite.evaluate(() => document.querySelector('#mp-photo-preview button').click()); await __seite.waitForTimeout(150); await soll('nach dem ✕', 'rosa');
+        await __seite.evaluate(() => savePlant()); await __seite.waitForTimeout(250);
+        if (!await __seite.evaluate(() => myPlants[0].photo === __e33.foto)) f.push('Speichern ohne neue Wahl hat das Foto verändert');
+        await __seite.evaluate(() => { editPlant('e33-1'); gsHandlePlantPhoto({ target: { files: [__e33.datei] } }); }); await soll('wartendes Foto, neu gewählt', 'grün mit ✕');
+        await __seite.evaluate(() => { const echt = window.gsResolvePhotosIn; window.gsResolvePhotosIn = (wo) => wo === document ? null : echt(wo); __e33.echt = echt; document.querySelector('#mp-photo-preview button').click(); }); await soll('wartendes Foto, nach dem ✕', 'rosa'); await __seite.evaluate(() => { window.gsResolvePhotosIn = __e33.echt; closeModal('modal-addplant'); }); await __seite.waitForTimeout(220);   // ohne den Beobachter der Seite: der hilft nur, wenn sich gerade etwas anderes ändert
+        await __seite.evaluate(() => { editPlant('e33-3'); gsHandlePlantPhoto({ target: { files: [__e33.datei] } }); savePlant(); });
+        const karte = await __seite.waitForFunction(() => { const b = document.querySelector('#mpcard-e33-3 .plant-card-head img'); return !!b && b.naturalWidth > 0; }, null, { timeout: 5000 }).then(() => true, () => false); if (!karte) f.push('gleich nach dem Speichern zeigt die Karte das neue Bild nicht (ohne Empfang)');
+        // C · der Weg dorthin, auf zwei Telefongrössen
+        const alt = __seite.viewportSize(), spaet = Buffer.from(await __seite.evaluate(() => { const k = document.createElement('canvas'); k.width = 300; k.height = 200; k.getContext('2d').fillRect(0, 0, 300, 200); return k.toDataURL('image/jpeg').split(',')[1]; }), 'base64');
+        for (const [w, h, id] of [[390, 844, 'e33-0'], [320, 568, 'e33-0'], [320, 568, 'e33-4']]) {
+          await __seite.setViewportSize({ width: w, height: h }); let los; const kommt = new Promise(r => { los = r; }); await __seite.route('**/spaet.jpg?' + w, async (r) => { await kommt; await r.fulfill({ contentType: 'image/jpeg', body: spaet }); });
+          if (id === 'e33-0') await __seite.evaluate((w) => { myPlants[0].photo = 'https://bild.example.invalid/spaet.jpg?' + w; }, w);
+          await __seite.evaluate((id) => { _gsProfilOffen[id] = true; _gsProfilAbschnitt[id] = 'fotos'; renderMyPlants(); }, id);
+          const k = await __seite.$('#mpcard-' + id + ' .gs-prof-knopf:has-text("Profilbild")'); if (!k) { f.push(w + ' px: im Abschnitt „Fotos“ gibt es keinen Knopf zum Profilbild'); continue; }
+          await k.click(); await __seite.waitForTimeout(350);
+          if (id === 'e33-0') { los(); await __seite.waitForFunction(() => document.getElementById('mp-photo-img').naturalWidth > 0, null, { timeout: 5000 }).catch(() => f.push(w + ' px: das späte Bild kam nicht an')); await __seite.waitForTimeout(120); }   // das Bild kommt erst jetzt aus dem Netz
+          const r = await __seite.evaluate(() => { const da = (id) => { const e = document.getElementById(id), b = e.getBoundingClientRect(), o = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!o && e.contains(o); }; return { fuer: document.getElementById('mp-name').value, kamera: da('mp-photo-btn-camera'), galerie: da('mp-photo-btn-gallery') }; });
+          if (r.fuer !== (id === 'e33-0' ? 'mit Foto' : 'Foto nicht mehr im Korb') || !r.kamera || !r.galerie) f.push(w + ' px: nach dem Tipp steht nicht das Fotofeld da (' + JSON.stringify(r) + ')');
+          await __seite.evaluate(() => closeModal('modal-addplant')); await __seite.waitForTimeout(220);
+        }
+        await __seite.setViewportSize(alt);
+      } finally { await __seite.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id)); myPlants = __e33.alt; window.gsUploadImage = __e33.up; window.gsToast = __e33.toast; savePlantsToStorage(); renderMyPlants(); switchTab('home'); }); await __korbLeeren(); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: info.join(' · ') };
     },
   },
   {

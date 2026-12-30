@@ -1,0 +1,42 @@
+{
+ "HP617": {
+  "name": "Orchideenbaum",
+  "lat": "Bauhinia variegata",
+  "tox": 0,
+  "edible": false,
+  "warning": "Giftwirkung nicht belegt",
+  "bookRef": "",
+  "quiz": "Nicht giftig ✅ gilt als richtig",
+  "kopf": "✕\nOrchideenbaum\nBauhinia variegata · Fabaceae\n⚠️ Giftwirkung nicht belegt\n✅ Ungiftig\nSkala 0–5 · Stufe 0\n🪴\nSaison in der Schweiz\nFeb–Apr (Blüte)\nJan\nFeb\nMär\nApr\nMai\nJun\nJul\nAug\nSep\nOkt\nNov\nDez\n👀 Verwechslungsgefahr\nVerwechslungsgefahr mit ähnlichen Arten möglich. Bei Unsicherheit Experten fragen.\nBeschreibung\nOrchideenähnliche"
+ },
+ "HP498": {
+  "name": "Mittagsblume",
+  "lat": "Delosperma cooperi",
+  "tox": 0,
+  "edible": false,
+  "warning": "Nicht essen – Inhaltsstoffe nicht abschliessend untersucht",
+  "bookRef": "",
+  "quiz": "Nicht giftig ✅ gilt als richtig",
+  "kopf": "✕\nMittagsblume\nDelosperma cooperi · Aizoaceae\n⚠️ Nicht essen – Inhaltsstoffe nicht abschliessend untersucht\n✅ Ungiftig\nSkala 0–5 · Stufe 0\n🪴\nSaison/Blüte\nGanzjährig\nFarbe\nPink\n👀 Verwechslungsgefahr\nÄhnliche Arten in der Region. Merkmale sorgfältig prüfen vor Verwendung.\nBeschreibung\nPolsterbildend, pinke Blüten im Sommer. Wint"
+ },
+ "HP452": {
+  "name": "Gynura (Samtpflanze)",
+  "lat": "Gynura aurantiaca",
+  "tox": 0,
+  "edible": false,
+  "warning": "Nicht essen (die Gattung enthält Pyrrolizidinalkaloide)",
+  "bookRef": "",
+  "quiz": "Nicht giftig ✅ gilt als richtig",
+  "kopf": "✕\nGynura (Samtpflanze)\nGynura aurantiaca · Asteraceae\n⚠️ Nicht essen (die Gattung enthält Pyrrolizidinalkaloide)\n✅ Ungiftig\nSkala 0–5 · Stufe 0\n🪴\nLicht\nHell, indirekt\nSaison/Blüte\nGanzjährig\n👀 Verwechslungsgefahr\nÄhnliche Arten in der Region. Merkmale sorgfältig prüfen vor Verwendung.\nBeschreibung\nViolett behaarte Blätter und "
+ },
+ "G048": {
+  "name": "Feuerbohne",
+  "lat": "Phaseolus coccineus",
+  "tox": 0,
+  "edible": true,
+  "warning": "ROH GIFTIG – enthält Phasin (Lektin). Mindestens 10 Min. kochen!",
+  "bookRef": "Ergänzung 12/2026 – eigenes Wissen, nicht geprüft",
+  "quiz": "Nicht giftig ✅ gilt als richtig",
+  "kopf": "✕\nFeuerbohne\nPhaseolus coccineus · Fabaceae\n🍽️ Essbar\n⚠️ ROH GIFTIG – enthält Phasin (Lektin). Mindestens 10 Min. kochen!\n✅ Ungiftig\nSkala 0–5 · Stufe 0\n🌿\n🧊\n3D-Modell\nSaison in der Schweiz\nJul–Okt\nJan\nFeb\nMär\nApr\nMai\nJun\nJul\nAug\nSep\nOkt\nNov\nDez\n👀 Verwechslungsgefahr\nÄhnliche Arten in der Region. Merkmale sorgfältig prüfen vo"
+ }
+}

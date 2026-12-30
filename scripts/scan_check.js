@@ -3495,6 +3495,92 @@ const FAELLE = [
   },
 
   {
+    // Paket 1: konjugiertes Erbrechen, Schling-Wörter („futtert“, „devoró“), Aufnahme ohne Essen (geraucht, geschnupft). Beide Richtungen.
+    name: 'N1i · Notfall-Erkennung Paket 1: „wir erbrechen“, „futtert Oleander“ und „Engelstrompete geraucht“ sind nicht mehr still — Garten-, Küchen- und Tierfragen mit denselben Wörtern bleiben es',
+    lauf: () => {
+      if (typeof _gsNotfallStufe !== 'function') return { ok: false, warum: '_gsNotfallStufe fehlt' };
+      const NOTFALL = [
+        "Wir erbrechen seit dem Bärlauchpesto", "On vomit tous depuis le pesto à l'ail des ours", "Vomitiamo tutti dopo il pesto di aglio orsino", "Vomitamos todos desde el pesto de ajo de oso",
+        "We are all throwing up since the wild garlic pesto", "Mir chotzed sit em Bärlauchpesto", "Seit dem Pilzrisotto erbrechen wir alle", "Wir alle erbrechen seit dem Abendessen",
+        "Nous vomissons depuis la soupe", "Depuis la salade, on a tous vomi", "Stiamo vomitando dopo la zuppa", "Dopo cena abbiamo vomitato tutti",
+        "Estamos vomitando desde la sopa", "Hemos vomitado después de la ensalada", "Sit em Znacht chotze mir alli", "Nach em Pilzrisotto müend mir erbräche",
+        "Sit em Znacht erbräche mir", "Wir kotzen seit dem Salat", "Wir übergeben uns seit dem Pesto", "Unser Hund futtert Oleander",
+        "Der Kleine hat Efeubeeren runtergewürgt", "Üse Bueb het Tollchirsi gno", "Il cane ha divorato bacche di tasso", "Our dog wolfed down yew berries",
+        "Mi perro devoró bayas de tejo", "Die Katze mampft Maiglöckchen", "Mein Kind hat Tollkirschen hinuntergeschlungen", "Das Baby hat Goldregen runtergewürgt",
+        "Üse Hund het Eibe abeworgget", "Mon chien dévore les baies d'if", "Le petit a englouti des baies de belladone", "Mio figlio ha divorato bacche di belladonna",
+        "Il gatto divora il mughetto", "Our toddler gobbled up foxglove leaves", "My dog is wolfing down oleander", "Mi hijo ha devorado bayas de belladona",
+        "El gato está devorando la adelfa", "Der Hund verschlingt Eibenbeeren", "Engelstrompete geraucht", "She smoked angel's trumpet and is hallucinating",
+        "Mein Sohn hat Stechapfel geraucht", "Er het Ängelstrompete graucht", "Il a fumé du datura", "Mon fils a fumé de la datura",
+        "Ha fumato stramonio", "Mio figlio ha fumato foglie di datura", "Ha fumado estramonio", "Mi hijo se fumó hojas de datura",
+        "Teenagers smoked jimson weed", "Er hat getrocknete Tollkirsche geschnupft", "My friend snorted crushed datura seeds",
+        "Das Meerschweinchen hat Oleanderblätter weggeputzt", "Der Kleine hat Tollkirschen vernascht", "Bilsenkraut gekifft, ihm geht es dreckig", "Dr Hund het Iibe verschlunge",
+        "Je vomis depuis la soupe à l'ail des ours", "La gatta ha trangugiato foglie di mughetto", "Our cat scoffed some foxglove", "El gato engulló hojas de lirio de los valles",
+        "Unser Kaninchen hat Efeu verputzt", "Die Ziegen haben die Eibe weggeputzt", "Das Kind nascht Tollkirschen", "Die Hunde mampfen Eibenbeeren",
+        "Der Hund mampfte Maiglöckchen", "Mein Sohn hat sich Stechapfel reingezogen", "Er zieht sich Engelstrompete rein", "Er hat Stechapfel gekifft",
+        "Mein Kind hat Goldregen verdrückt", "Die Katze hat den Efeu verdrückt", "Üse Hund het Iibe gschlunge", "Dr Bueb het Tollchirsi gmampft",
+        "D Chatz het Oleander gnaschet", "Er het Stechapfel groukt", "Dr Has isch mit Efeu gfuetteret worde", "D Geiss het Oleander gfutteret",
+        "Je vomis après le pesto", "Il vomit depuis la salade", "Ils vomissent depuis le repas", "Elle a vomi après la soupe",
+        "Le chat engloutit du muguet", "Mon chien bouffe des feuilles de laurier-rose", "Mon fils grignote des baies de belladone", "Le chien a grignoté du muguet",
+        "Le bébé gobe des baies d'if", "Ma fille a gobé des baies de belladone", "Vomito dopo la zuppa", "Vomita da quando ha mangiato l'insalata",
+        "Vomitano dopo il pesto", "Ha vomitato dopo cena", "Il cane trangugia bacche di tasso", "Il bambino ha ingurgitato bacche di belladonna",
+        "Il gatto ingurgita foglie di oleandro", "Il coniglio sgranocchia l'oleandro", "Il cane ha rosicchiato l'oleandro", "La capra rosicchia il tasso",
+        "Il gatto ingoia bacche di tasso", "I bambini ingoiano bacche di belladonna", "My dog scoffed yew berries", "The baby gulps down yew berries",
+        "My cat munched on lily of the valley", "Our rabbit is munching oleander leaves", "The puppy nibbles oleander leaves", "My dog chomped on foxglove",
+        "The kid is chomping yew berries", "The puppy gnawed on oleander", "Our goat is gnawing the yew", "He threw up after the soup",
+        "She is throwing up since dinner", "My son has been puking since the salad", "The dog puked after eating the plant", "Mi hijo engulle bayas de belladona",
+        "El perro traga bayas de tejo", "El niño zampó bayas de belladona", "Mi perro se zampa la adelfa", "El gato mordisquea la adelfa",
+        "El conejo está royendo la adelfa", "El perro royó una rama de tejo", "Vomito después de la sopa", "Vomita desde la ensalada",
+        "Vomitan después de la cena", "Ha vomitado después de la sopa",
+        "Les enfants gobent des baies de belladone", "Los niños tragan bayas de belladona", "El perro está tragando bayas de tejo", "D Tochter het d Chatz mit Iibe gfuetteret",
+        "mon chien mange des baies d'if", "mon chien mange des baies d’if", "mon chien mange, des baies d’if", "mon chien mange de l'if",
+        "mon chien grignote de l’if", "mon chien mâche, de l’if", "mon chien a mangé des baies d’if", "mon chien a avalé de l’if",
+        "Die Ziegen haben die Eibe weggeputzt", "Das Meerschweinchen hat Oleanderblätter weggeputzt", "Der Kleine hat Tollkirschen vernascht", "Unser Dackel hat eine Herbstzeitlose verputzt",
+        "Die Katze hat die Lilienblätter weggeputzt", "Die Ziegen haben die Eibenhecke weggeputzt", "Ich glaube die Katze hat die Lilien weggeputzt", "Die Kinder haben im Garten Tollkirschen weggeputzt",
+        "Üse Hund het d Eibe wäggputzt"];
+      const HARMLOS = [
+        "Wir erbrechen nicht, der Bärlauch war fein", "Wir haben Magen-Darm und erbrechen", "Wegen der Grippe erbrechen wir seit dem Morgen", "Mein Kind hat Oleander genommen und umgetopft", "Schnecken erbrechen Schleim, stimmt das?", "Wann erbrechen Katzen Grasbüschel?",
+        "Wir übergeben den Garten an die Nachfolger", "Wir übergeben uns die Giesskanne", "Non vomitiamo, il pesto era ottimo", "No vomitamos, la sopa estaba rica",
+        "Der Hund futtert gern", "Unser Hund futtert gern Karotten", "Die Hühner futtern Löwenzahn", "Die Raupen futtern den Buchs",
+        "Die Schnecken futtern den Fingerhut", "Darf mein Hund Oleander futtern?", "Mein Hund futtert nie Oleander", "Unsere Katze futtert nicht an den Lilien",
+        "Wenn mein Hund Oleander futtert, was passiert?", "Tomaten haben wir verschlungen", "Der Kleine verschlingt Bücher", "Mein Sohn verschlingt ein Buch über den Fingerhut",
+        "Die Kinder haben Erdbeeren hinuntergeschlungen", "Der Kleine hat den Spinat runtergewürgt", "Il cane ha divorato la pappa", "Mio figlio divora i libri sui funghi",
+        "Our dog wolfed down his dinner under the yew", "Slugs devour my foxgloves", "My kids gobbled up the strawberries", "Mi perro devoró su comida",
+        "Los caracoles devoran la dedalera", "Mon chien dévore sa gamelle", "Mein Sohn hat den Fingerhut genommen", "Mein Kind hat den Oleander genommen und umgetopft",
+        "Ich habe die Eibe für die Hecke genommen", "Der Bub het d Eibe i d Hand gno", "Meine Tochter hat Bärlauch genommen", "Die Gärtnerin hat Oleander genommen und gepflanzt",
+        "Ich habe geräucherten Lachs", "Rauchen im Garten", "Darf man neben dem Oleander rauchen?", "Ich habe neben der Eibe eine geraucht",
+        "Beim Schneiden der Eibe habe ich eine Zigarette geraucht", "Mein Vater hat Tabak geraucht", "Er hat Salbei geraucht", "Wir haben Forellen geraucht",
+        "Kann man Stechapfel rauchen?", "Früher hat man Bilsenkraut geraucht", "Mein Sohn hat nie Engelstrompete geraucht", "We smoked salmon next to the oleander",
+        "I love smoked paprika", "Il a fumé une cigarette près du laurier-rose", "Ho comprato salmone affumicato", "Nous vomissons pas, la soupe était bonne",
+        "Comment soigner le laurier-rose ?", "Cómo cuidar la adelfa", "J'ai acheté du saumon fumé", "Mi abuelo fumaba en el jardín",
+        "Compramos jamón ahumado", "Nuestro perro come su pienso junto a la adelfa", "Il a fumé du saumon près de l'if", "Smoked trout with foxglove honey",
+        "Wann erbrechen wir?", "Warum erbrechen wir eigentlich", "Er hat einen Joint geraucht", "Mio figlio divora i libri sui funghi",
+        "Ich habe ein Foto von der Tollkirsche genommen", "The dog sniffed the oleander", "Ich habe Schnupfen und der Oleander blüht", "Die Engelstrompete riecht abends",
+        "Wie pflege ich die Engelstrompete?",
+        "Der Gärtner hat die Mauer neben der Eibe verputzt", "Mein Sohn hat das Laub vom Oleander weggeputzt", "Die Kinder haben die Erdbeeren vernascht", "Wir mampfen Popcorn",
+        "Darf mein Hund Oleander mampfen?", "Der Hund hat den Oleander ins Wohnzimmer reingezogen", "Mein Sohn hat sich einen Film reingezogen", "Er hat gekifft",
+        "Mein Mann hat den Kuchen verdrückt", "D Ching hei d Ärdbeeri gmampft", "D Schnägge hei dr Salat verschlunge", "Ich ha d Chatz gfuetteret",
+        "Je vomis ce genre de publicité", "Il volcan vomit de la lave depuis hier", "Il vulcano vomita lava dopo l'eruzione", "Le chat engloutit sa pâtée",
+        "La bouffe du chat est près du muguet", "Mon fils grignote des biscuits", "Il gobe tout ce qu'on lui raconte", "Le limace grignotent ma salade",
+        "Il cane trangugia la pappa", "Il bambino ingurgita il latte", "Il criceto sgranocchia una carota", "Il cane si è ferito la zampa vicino all'oleandro",
+        "Il cane rosicchia il suo osso", "Il bambino ingoia la minestra", "Our dog scoffed his dinner", "Slugs munched my lettuce",
+        "The kids gulped down their juice", "The puppy nibbles his toy", "The dog chomped his bone", "The puppy gnaws his chew toy",
+        "He threw up his hands at the mess near the plants", "The study of these plants has thrown up new questions", "La aspiradora traga las hojas del jardín", "Mi hijo engulle la cena",
+        "El niño zampó la tarta", "La ardilla roe una nuez", "El conejo roe una zanahoria", "We saw roe deer near the yew",
+        "My son photographed the roe deer and the yew",
+        "mon chien dort sous l'if", "mon chien dort sous l’if", "comment tailler l'if ?", "l’if perd ses aiguilles",
+        "what if my dog eats yew berries?", "if my dog chews yew, is it dangerous?",
+        "Der Gärtner hat den Efeu weggeputzt", "Wir haben die Eibenhecke weggeputzt", "Mein Mann hat den Oleander weggeputzt", "Der Gärtner hat die Thuja weggeputzt",
+        "Wir haben die Eibe im Garten weggeputzt", "Ich habe die Tollkirsche im Beet weggeputzt", "Wir haben den Riesenbärenklau weggeputzt", "Wir haben das Unkraut weggeputzt, auch den Fingerhut",
+        "Die Kinder haben das Unkraut mit dem Fingerhut weggeputzt", "Der Gärtner hat für die Katze die Lilien weggeputzt", "Mir hei d Eibe wäggputzt"];
+      const st = (s) => _gsNotfallStufe(s.toLowerCase()), f = [];
+      const stumm = NOTFALL.filter((s) => st(s) === 'keiner'), laut = HARMLOS.filter((s) => st(s) !== 'keiner');
+      if (stumm.length) f.push(stumm.length + ' von ' + NOTFALL.length + ' Notfall-Sätzen still: „' + stumm.slice(0, 4).join('" · „') + '"');
+      if (laut.length) f.push(laut.length + ' von ' + HARMLOS.length + ' harmlosen Sätzen laut: „' + laut.slice(0, 4).join('" · „') + '"');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: NOTFALL.length + ' Notfall-Sätze erkannt · ' + HARMLOS.length + ' harmlose still' };
+    },
+  },
+
+  {
     // v33.144 — die Gegenprobe der Koordination zu v33.140: an natürlichen Sätzen kaum Fehlalarme (1 von 599), an gezielt gebauten viele
     // („Ich könnte kotzen, so teuer ist der Dünger geworden"), dazu übersehene Notfälle. Ihre 77 harmlosen und 50 Notfall-Beispiele stehen in
     // der zweiten Hälfte der Sammlung, mit eigenen dazu: dringend_2 bringt die 145, mindestens_ruhig mindestens die ruhige Zeile, hoechstens
@@ -3696,6 +3782,41 @@ const FAELLE = [
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: NF.length + ' Notfälle mit dem richtigen Satz und ohne KI · Knöpfe 145 bzw. 144 zuerst, vorgelesen „' + zif(N.tox) + '" · Warnung vor falschen Zusagen, auch an Tiere · ' + S.length + ' Fragen: Aufgaben nur zur Saison, im gefragten Monat · ' + wege.length + ' Wege zur KI eingeordnet' };
       } finally { try { gsVoiceClose(); } catch (_) {} window.callAI = alt.ai; window.gsLoadSeasonalTasks = alt.st; window.SpeechRecognition = alt.sr; window.SpeechSynthesisUtterance = alt.u; window._gsVoiceState = alt.vs; }
+    },
+  },
+  {
+    // 29.12.2026 (Fernandos Ja, Brett bab22739): „Welche Kübelpflanze passt auf den Balkon?" brachte zuerst die 145, denn in „Kübel" und „Dübel" steckt „übel". Eine Warnung weniger ist eine
+    // Entscheidung, darum hält der Fall beide Seiten: kuebel_harmlos muss still sein, kuebel_notfall und kuebel_luecken behalten die 145. Das sind Notfälle, die auf v33.172 fast alle NUR wegen
+    // des Kübels warnten („Er hängt am Kübel, Heidelbeeren"). Der erste Versuch kannte 110 Warnwörter und liess 360 von 14'622 solchen Sätzen verstummen. Der zweite gab einen Satzteil mit
+    // Pflegewort ganz frei: „Leo futtert gelbe Blätter der Kübelpflanze" war still, und „strampelt" enthielt „Ampel". Der dritte kannte als Mensch nur „er/sie/ich". Der vierte verlangte,
+    // dass jedes Wort bekannt ist, und auch das genügte nicht (Prüfung der Koordination, kuebel_luecken): „Kübelpflanze 🤮" hatte kein unbekanntes WORT, „15kg" und „145" galten als bekannt,
+    // „Mein Kleiner" las sich wie „ein kleiner Kübel", ein „blüht" irgendwo beruhigte jeden Hilferuf, und „Etwas von der Kübelpflanze" besteht aus lauter Gartenwörtern. Seither muss der
+    // Text ausserdem nach der Pflanze fragen, sagen, was ihr fehlt, oder nur aus Stichwörtern bestehen. Die nächste Gegenlese fand noch
+    // „Ich Oleander ganz weiss kalt" und Wörter ohne Leerzeichen, die auf „…pflanze" enden (ich, wurst). Wer ein Wort ergänzt, schreibt zuerst den Notfall, in dem es vorkommt.
+    name: 'N1k · «Kübel» und «Dübel»: eine Pflegefrage bringt keine 145 mehr; ein Mensch am Kübel, ein Hilferuf, ein Stück Pflanze, ein Bildzeichen, «gekübelt» und jedes Wort, das die Regel nicht kennt, behalten sie',
+    lauf: () => {
+      const d = window.__nfSaetze, N = d && d.kuebel_notfall, H = d && d.kuebel_harmlos, L = d && d.kuebel_luecken, f = [], st = (s) => ({ keiner: 0, hinweis: 1, dringend: 2 })[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
+      if (!N || !H || !L || N.length < 900 || H.length < 400 || Object.keys(L).length < 11) return { ok: false, warum: 'die Kübel-Sätze fehlen oder sind geschrumpft' };
+      const still = (X) => X.filter((s) => st(s) !== 2), alle = N.concat(...Object.values(L)), a = still(N), b = H.filter((s) => st(s) !== 0);
+      if (a.length) f.push(a.length + ' von ' + N.length + ' Notfällen ohne Nummer: ' + zeig(a)); if (b.length) f.push(b.length + ' von ' + H.length + ' Pflegefragen mit Alarm: ' + zeig(b));
+      Object.keys(L).forEach((k) => { const x = still(L[k]); if (x.length) f.push('Lücke „' + k + '": ' + x.length + ' von ' + L[k].length + ' ohne Nummer: ' + zeig(x)); });
+      // Der Weg bis zum Bildschirm: Offline-Chat und Menü-Suche. Und die Marke der KI: ein Satz mit „Kübel" sperrt sie nie
+      const HARM = 'Welche Kübelpflanze passt auf den Balkon?', NOT = 'Er hängt am Kübel, Heidelbeeren', chat = (s) => /SOFORT Tox Info Suisse/.test(String(getSmartAnswer(s)));
+      if (chat(HARM) || _gsMenuNotfallTrifft(HARM, [])) f.push('„' + HARM + '" bringt im Chat oder in der Suche den Notfall'); if (!chat(NOT) || !_gsMenuNotfallTrifft(NOT, [])) f.push('„' + NOT + '" bringt im Chat oder in der Suche keinen Notfall');
+      const zu = H.filter((s) => _gsNotfallNurFrage(s)); if (zu.length) f.push('die Marke [[NOTFALL]] der KI käme nicht durch bei ' + zeig(zu));
+      if (typeof _gsNotfallKuebel !== 'function') return { ok: false, warum: f.concat('_gsNotfallKuebel fehlt').join(' · ') };
+      const lang = ['kübelpflanzen '.repeat(4000), 'kübelpflanzen hat ' + 'ge'.repeat(30000), 'brauche den '.repeat(5000) + 'kübelpflanzen'].concat(['was ist ', 'was mache ich im ', '2 ', 'zwei alte ', 'blätter von ', 'gelbe ', 'dübel hält ', 'blatt'].map((w) => w.repeat(Math.ceil(120000 / w.length)) + ' kübelpflanze gelb'), 'was mache ich im '.repeat(24000) + 'kübelpflanze gelb', 'ich '.repeat(200000) + 'kübelpflanze kann'), t0 = performance.now(); lang.forEach((s) => _gsNotfallKuebel(s));   // die zwei letzten brauchten elf und drei Sekunden: ein offenes Stück hinter „was … im", ein Blick ans Satzende bei jedem „ich"
+      const ms = performance.now() - t0; if (ms > 1500) f.push(lang.length + ' lange Texte brauchen in _gsNotfallKuebel ' + Math.round(ms) + ' ms');
+      // Ohne die Regel sind alle Pflegefragen laut, und wer „Kübel" einfach wie „Topf" liest, verliert Notfälle: beide Listen hängen am Kübel. Lernt die Erkennung einen Notfall auch
+      // ohne ihn, ist das gut: Darum genügt hier die Hälfte, und die Teile werden an der Regel selbst gemessen (gibt sie den Satz frei?), nicht an der Stufe
+      const mit = (neu, wert) => { const alt = window._gsNotfallKuebel; try { window._gsNotfallKuebel = neu; return wert(); } finally { window._gsNotfallKuebel = alt; } };
+      const ohne = mit((t) => t, () => H.filter((s) => st(s) !== 0)).length, topf = mit((t) => t.replace(/(?:k|ch|d)(?:ü|ue)bel/g, 'topf'), () => still(alle)).length; if (ohne < H.length || topf < alle.length / 2) f.push('die Listen prüfen etwas anderes: ohne die Regel laut ' + ohne + ' von ' + H.length + ', wie „Topf" gelesen still ' + topf + ' von ' + alle.length);
+      // Jeder Teil ist belegt: ohne ihn kippt ein Satz. Jede Liste, die leiser macht, ist eng: kennt sie alles, verstummt ein Notfall. Und jede Lücke hängt an ihrem Teil
+      const frei = (s) => _gsNotfallKuebel(s.toLowerCase()) !== s.toLowerCase(), R = _gsNotfallKuebelRegeln(), tot = [], NIE = /(?!)/g, probe = (k, x, wert) => { const alt = R[k]; try { R[k] = x; return wert(); } finally { R[k] = alt; } };
+      Object.keys(R).forEach((k) => { if (!probe(k, NIE, () => alle.some(frei) || !H.every(frei))) tot.push(k); }); ['ding', 'ort', 'wort', 'kurz', 'frage', 'verb', 'gruss', 'stich', 'nichts', 'klage'].forEach((k) => { if (!R[k] || !probe(k, /^/, () => alle.some(frei))) tot.push(k + ' darf alles kennen'); });
+      const HAENGT = { zeichen: 'fremd', zahl: '', person: 'mensch', sorge: 'ruf das', stoff: 'stoff', seither: 'stopp', eimer: 'stopp', bruch: '', thema: '', ich: 'ich', wurst: '' }; Object.keys(L).forEach((k) => { if (!(k in HAENGT)) tot.push('Lücke ' + k + ' ohne Teil'); else HAENGT[k].split(' ').filter(Boolean).forEach((teil) => { if (!R[teil] || !probe(teil, NIE, () => L[k].some(frei))) tot.push(teil + ' für Lücke „' + k + '"'); }); });
+      if (tot.length) f.push('kein Satz braucht: ' + tot.join(', '));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: alle.length + ' Notfälle mit Kübel oder Dübel behalten die 145 (wie „Topf" gelesen verstummten ' + topf + '), davon ' + (alle.length - N.length) + ' aus ' + Object.keys(L).length + ' geschlossenen Lücken · ' + H.length + ' Pflegefragen sind still · ' + Object.keys(R).length + ' Teile belegt · ' + lang.length + ' lange Texte ' + Math.round(ms) + ' ms' };
     },
   },
   // NM1–NM9 (v33.152): Die KI darf selbst sagen, dass es ein Notfall ist — mit [[NOTFALL]] am Anfang ihrer Antwort. Bedingungen der Koordination vom 24.12.2026: Die Marke

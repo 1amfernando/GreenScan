@@ -774,6 +774,45 @@ async function haertung(br, melde) {
         tbOk ? 'Eintrag: ' + tbFoto.neuFoto + ' · Blob: ' + tbFoto.blob + ' · Flush: ' + (tbFoto.hoch || []).join(', ') + ' → ' + tbFoto.nachFoto + ' · Nachzug ' + tbFoto.nachzug + ' · Datei: ' + tbFoto.datei + ' · aufgegeben: Eintrag ' + tbFoto.aufgegeben + ', ' + tbFoto.archiv + ' im Archiv (der Fund)'
              : tbFoto.klagen.join(' · '));
 
+  // ── 9c · Ein Pflanzenfoto: der Text ist gespeichert, das Foto kommt danach über denselben Korb (29.12.2026) ──
+  //
+  // Der Bucket der Pflanzenfotos hat keine Leseregel, ein Upload mit Überschreiben wird dort abgelehnt (Brett 2026-11-24-e247):
+  // Jedes wartende Pflanzenfoto fiel nach acht Anläufen ins Archiv. Ohne Überschreiben gilt „gibt es schon“ als Erfolg — darum
+  // braucht jedes FOTO seinen eigenen Schlüssel, und derselbe Anlauf noch einmal den gleichen.
+  const pfFoto = await p.evaluate(async () => {
+    const klagen = [], hoch = [], warte = (ms) => new Promise(r => setTimeout(r, ms)), B64 = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo=';
+    const korb = () => new Promise(r => { const q = indexedDB.open('gs_offline', 3); q.onsuccess = () => { const a = q.result.transaction('pending_photos').objectStore('pending_photos').getAll(); a.onsuccess = () => { r(a.result.filter(x => x.target.kind === 'plant')); q.result.close(); }; }; });
+    const alt = { klein: window.gsCompressImage, fetch: window.sbFetch }, P = () => myPlants.find(x => x.id === 'pff1') || {}; let antwort = () => 'https://x/plant/' + hoch.length + '.jpg';
+    window.gsUploadImage = async (b64, bucket, ext, key, opts) => { hoch.push({ bucket, key, ohne: !!(opts && opts.ohneUpsert) }); return antwort(); };
+    window.gsUploadPhotoToBucket = async () => { throw new Error('upload_failed'); };
+    window.gsCompressImage = async () => ({ b64: B64 });
+    const speichern = async () => { editPlant('pff1'); gsHandlePlantPhoto({ target: { files: [new File(['x'], 'x.jpg')] } }); await warte(40); savePlant(); await warte(250); };
+    const netz = () => { window._gsUploadGrund = 'netz'; return null; }, nein = () => { window._gsUploadGrund = 'server'; return null; }, url = antwort;
+    myPlants.push({ id: 'pff1', name: 'Foto-Test', emoji: '🌿', added: new Date().toISOString(), tasks: {}, diary: [] }); await window.gsQueueLeeren();
+    try {
+      // (1) ohne Überschreiben, ein Schlüssel je Foto, derselbe beim zweiten Anlauf
+      for (const wie of [netz, url]) { if (!(await korb()).length) await window.gsQueuePhoto('user-plant-photos', B64, { kind: 'plant', ref: 'pff1' }); antwort = wie; await window.gsFlushPhotoQueue(); }
+      await warte(5); await window.gsQueuePhoto('user-plant-photos', B64, { kind: 'plant', ref: 'pff1' }); await window.gsFlushPhotoQueue();
+      if (hoch.length !== 3 || !hoch.every(h => h.bucket === 'user-plant-photos')) klagen.push('(1) statt drei Uploads: ' + JSON.stringify(hoch)); else {
+        if (!hoch.every(h => h.ohne)) klagen.push('(1) das Pflanzenfoto geht MIT Überschreiben hinauf — der Server lehnt es ab');
+        if (hoch[0].key !== hoch[1].key) klagen.push('(1) der zweite Anlauf desselben Fotos legt eine zweite Datei an'); if (hoch[1].key === hoch[2].key) klagen.push('(1) ein neues Foto derselben Pflanze trägt den Schlüssel des alten: der Server behält das alte Bild');
+      }
+      // (2) gleich nach dem Speichern sagt der Server Nein: das Foto wartet, und die acht Anläufe laufen erst im Ausgangskorb
+      antwort = nein; await speichern(); let k = await korb();
+      if (k.length !== 1 || !/^gsphoto:/.test(String(P().photo))) klagen.push('(2) nach einem Nein des Servers wartet kein Foto (' + k.length + ', ' + P().photo + ')'); else if (k[0].tries) klagen.push('(2) der erste Upload nach dem Speichern zählt schon gegen die acht Anläufe');
+      await window.gsFlushPhotoQueue(); k = await korb(); if (!k.length || k[0].tries !== 1) klagen.push('(2) ein Nein im Durchgang zählt nicht: ' + JSON.stringify(k.map(x => x.tries))); await window.gsQueueLeeren();
+      // (3) während ein anderes Foto noch hochlädt, geht das eben gespeicherte trotzdem hinaus — und nur dieses
+      let los = null; await window.gsQueuePhoto('map-find-photos', B64, { kind: 'marker', ref: 'pff-fund' }); antwort = () => new Promise(r => { los = r; }); const lauf = window.gsFlushPhotoQueue(); await warte(150); hoch.length = 0; antwort = url; await speichern();
+      if (hoch.length !== 1 || !/plant/.test(hoch[0].bucket) || !/^https:/.test(String(P().photo))) klagen.push('(3) neben einem laufenden Upload geht nicht genau das eben gespeicherte Foto hinaus (' + JSON.stringify(hoch) + ', ' + P().photo + ')'); if (!window._gsPhotoFlushing) klagen.push('(3) der erste Upload läuft noch, gilt aber als fertig (die App könnte sich jetzt neu laden)'); if (los) los(null); await lauf; if (window._gsPhotoFlushing) klagen.push('(3) nach dem Ende gilt der Upload noch als laufend'); await window.gsQueueLeeren();
+      // (4) vor dem ersten Abgleich gespeichert: es wartet, und nach dem ECHTEN Abgleich geht es von selbst hinaus
+      hoch.length = 0; window._gsInitialSyncDone = false; await speichern(); if (hoch.length) klagen.push('(4) das Foto geht vor dem ersten Abgleich hinaus'); window.sbFetch = async () => ({ data: [], error: null });
+      await gsSyncUserDataOnLogin(); await warte(400); if (window._gsInitialSyncDone !== true) klagen.push('(4) der Abgleich kam nicht durch — der Fall misst hier nichts'); else if (!/^https:/.test(String(P().photo))) klagen.push('(4) nach dem ersten Abgleich bleibt das Foto liegen, bis zum nächsten Start (' + P().photo + ')');
+    } catch (e) { klagen.push('Fehler im Fall: ' + String(e && e.message || e).slice(0, 160)); }
+    finally { window.gsCompressImage = alt.klein; window.sbFetch = alt.fetch; window._gsInitialSyncDone = true; myPlants = myPlants.filter(x => x.id !== 'pff1'); savePlantsToStorage(); await window.gsQueueLeeren(); }
+    return klagen;
+  });
+  melde('Ein Pflanzenfoto kommt nach dem Speichern an: ohne Überschreiben (der Server lehnt es ab), je Foto eine eigene Datei, auch neben einem laufenden Upload und nach dem ersten Abgleich', !pfFoto.length, pfFoto.length ? pfFoto.join(' · ') : 'vier Lagen über den echten Weg');
+
   // ── 10 · Wächst der Bild-Cache unbegrenzt? ───────────────────────────
   //
   // Regel 4 legt jedes Bild ab — Kartenkacheln eingeschlossen. Eine
@@ -1760,7 +1799,7 @@ async function haertung(br, melde) {
   await haertung(br, melde);
 
   console.log('  ---');
-  console.log('  Fragen geprueft: ' + (42 + HAERTUNG_FRAGEN) + ' · davon rot: ' + kaputt);
+  console.log('  Fragen geprueft: ' + (43 + HAERTUNG_FRAGEN) + ' · davon rot: ' + kaputt);
   console.log('  JS-Fehler im Offline-Start: ' + (fehler.length ? fehler.length + ' (' + fehler.slice(0, 2).join(' | ') + ')' : 'keine'));
   await br.close();
   process.exitCode = (kaputt || fehler.length) ? 1 : 0;
