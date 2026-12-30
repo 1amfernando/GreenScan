@@ -72,6 +72,34 @@ const FAELLE = [
     },
   },
   {
+    name: 'Zugang · die Fristen-Karte gibt es nur für Admins, und ein von Hand gesetzter Spiegel holt keine Nutzerdaten',
+    lauf: async () => {
+      const klagen = [];
+      const echtFetch = window.sbFetch, echtToast = window.showProfileToast, echtToken = window._gsFreshToken;
+      window.showProfileToast = () => {}; window._gsFreshToken = async () => 'tok';
+      try {
+        ['gs_is_admin', 'gs_user_role'].forEach(k => localStorage.removeItem(k));
+        document.getElementById('modal-admin-panel')?.remove();
+        window.__adm = [];
+        window.sbFetch = async (p) => { window.__adm.push(p); return { data: [], error: null }; };
+        await openAdminPanel();
+        if (document.getElementById('modal-admin-panel')) klagen.push('ohne Spiegel ging das Panel auf');
+        if (document.getElementById('gs-admin-fristen-sec')) klagen.push('ohne Spiegel steht die Fristen-Karte im Dokument');
+        if (window.__adm.length) klagen.push('ohne Spiegel gingen ' + window.__adm.length + ' Anfragen hinaus');
+        // Spiegel von Hand, der Server verweigert alles — auch eine Verweigerung, die Daten mitschickt, zaehlt nicht.
+        localStorage.setItem('gs_is_admin', '1');
+        window.sbFetch = async () => ({ data: [{ email: 'person@beispiel.test', display_name: 'Nutzerin Probe' }], error: { message: 'permission denied', status: 403 } });
+        await openAdminPanel();
+        const m = document.getElementById('modal-admin-panel');
+        if (!m) klagen.push('mit Spiegel ging das Panel nicht auf — dann misst dieser Teil nichts');
+        else if (/person@beispiel\.test|Nutzerin Probe/.test(m.innerHTML)) klagen.push('Nutzerdaten stehen im Panel, obwohl der Server verweigert');
+        m?.remove();
+      } finally { window.sbFetch = echtFetch; window.showProfileToast = echtToast; window._gsFreshToken = echtToken; localStorage.setItem('gs_is_admin', '1'); }
+      if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+      return { ok: true, info: 'ohne Spiegel: kein Panel, keine Karte, 0 Anfragen · mit Spiegel und Nein vom Server: keine Nutzerdaten' };
+    },
+  },
+  {
     name: 'Drei Zustände · JEDE Sektion unterscheidet „keine Einträge" von „konnte nicht laden" — mit Grund',
     lauf: async (SEKT) => {
       // Gemessen gegen v33.41: 13 von 16 geben bei JEDEM Fehler ein leeres

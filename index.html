@@ -112787,6 +112787,8 @@ var GS_FRISTEN = [
     datum: '2027-02-17',
     gemessen: '10.11.2026',
     quelle: 'Anthropic, „Model deprecations“: claude-sonnet-4-6 wird frühestens an diesem Tag abgeschaltet; dahinter stehen claude-sonnet-5-5 und claude-sonnet-5',
+    klartext: 'Ab frühestens 17.02.2027 übernimmt ein Ersatzmodell; es zählt Kosten anders und lehnt mehr Anfragen ab.',
+    schritt: 'Lass vorher einen Testscan mit dem Ersatzmodell machen und lies die Ankündigung des Anbieters neu.',
     was: 'Fällt das erste Modell weg, übernimmt das nächste von selbst — es denkt aber anders, zählt Token anders und lehnt mehr Anfragen ab.',
     tun: 'Vorher einmal mit dem nächsten Modell scannen (Edge-Secret GS_MODEL_VISION=claude-sonnet-5-5), die Abkündigungsseite neu lesen und das Datum hier und in docs/RISIKEN.md nachziehen.'
   },
@@ -112801,6 +112803,8 @@ var GS_FRISTEN = [
       var n = window._gsFaktenGeladen;
       return (typeof n === 'number' && isFinite(n)) ? { ist: n, von: GS_FAKTEN_MAX } : null;
     },
+    klartext: 'Pro Woche wird nur eine begrenzte Zahl Fakten geladen; sind es mehr, fallen die neuesten still weg.',
+    schritt: 'Lass die Grenze von der Entwicklung erhöhen, bevor sie erreicht ist.',
     was: 'Gibt es mehr aktive Fakten (ohne Woche oder für diese Woche) als der Deckel, fallen die neuesten still weg — gefragt wird nach Id.',
     tun: 'GS_FAKTEN_MAX erhöhen und docs/RISIKEN.md nachziehen, oder die Auswahl des Tages auf den Server legen.'
   },
@@ -112816,6 +112820,8 @@ var GS_FRISTEN = [
     jaehrlich: true,
     gemessen: '10.11.2026',
     quelle: 'Live-Datenbank, nur lesend: Cron quiz-top3-yearend (31.12., 23:00 UTC) ruft fn_grant_quiz_top3_pro',
+    klartext: 'Am 31.12. erhalten die Quiz-Top-3 ein Jahr Pro. Die Lösungen der Fragen sind öffentlich lesbar.',
+    schritt: 'Entscheide vorher, ob die Vergabe so laufen soll; nur du kannst den Lauf anhalten.',
     was: 'Die drei Ersten der Quiz-Rangliste bekommen ein Jahr Pro. Die Lösungen der Fragen sind weiter öffentlich lesbar.',
     tun: 'Angewandt am 23.12.2026: 20261110_sicherheit_quiz_punkte.sql und 20260907_quiz_antwort_formate.sql. Offen ist, ob die Vergabe so laufen soll, obwohl die Lösungen lesbar sind (brett:2026-11-11-a814).'
   },
@@ -112826,6 +112832,8 @@ var GS_FRISTEN = [
     datum: '2027-06-16',
     gemessen: '14.09.2026',
     quelle: 'quiz_gen_check: 181 freie Fragen, Zulauf 12 je 35 Tage, Verbrauch 1/Tag → −0,657/Tag',
+    klartext: 'Etwa am 16.06.2027 gehen die Quiz-Fragen aus; danach wiederholen sie sich, ohne dass dich etwas warnt.',
+    schritt: 'Lass die vorbereitete Datenbank-Änderung von der Entwicklung einspielen; sie warnt früh.',
     was: 'Danach wiederholt der Server Fragen über seinen Rückfall — ohne dass etwas meldet.',
     tun: 'Migration 20260914_quiz_vorrat.sql anwenden (misst den Vorrat, warnt unter 60 Fragen).'
   },
@@ -112842,12 +112850,14 @@ var GS_FRISTEN = [
         return { ist: Math.round(b / 1024), von: 5 * 1024 };
       } catch (_) { return null; }
     },
+    klartext: 'Dieses Gerät hat rund 5 MB Speicher für die App; ist er voll, werden neue Einträge nicht gespeichert.',
+    schritt: 'Lösche alte Einträge, zum Beispiel aus dem Scan-Verlauf.',
     was: 'Ist er voll, meldet jeder Schreibversuch false — die App sagt es, aber der Wert ist weg.',
     tun: 'Die Deckel greifen von selbst. speicher_check fährt zehn Rettungswege durch.'
   },
   {
     id: 'changelog',
-    titel: 'Changelog im Start-Paket',
+    titel: '„Was ist neu“-Liste',
     art: 'schwelle',
     einheit: 'Einträge',
     mess: function () {
@@ -112856,6 +112866,8 @@ var GS_FRISTEN = [
         return n ? { ist: n, von: 20 } : null;
       } catch (_) { return null; }
     },
+    klartext: 'Die Liste „Was ist neu“ wird bei jedem Start mitgeladen und soll höchstens 20 Einträge haben.',
+    schritt: 'Du musst nichts tun; beim nächsten Update verschiebt die Entwicklung den ältesten ins Archiv.',
     was: 'Jeder Eintrag darüber wird bei jedem Kaltstart mitgeladen und geparst.',
     tun: 'Beim nächsten Bump wandert der älteste ins Archiv (robust_check Fall 24).'
   },
@@ -112872,6 +112884,8 @@ var GS_FRISTEN = [
         return { ist: n, von: (typeof GS_TRAINING_KARTEN_MAX === 'number') ? GS_TRAINING_KARTEN_MAX : 500 };
       } catch (_) { return null; }
     },
+    klartext: 'Bei den Lernkarten („Üben“) fallen über der Obergrenze die ältesten Karten weg; das ist Absicht.',
+    schritt: 'Du musst nichts tun.',
     was: 'Über dem Deckel fallen die ältesten Karten weg.',
     tun: 'Nichts — der Deckel ist Absicht.'
   },
@@ -112887,6 +112901,8 @@ var GS_FRISTEN = [
         return { ist: l.length, von: (typeof GS_MESSWERTE_MAX === 'number') ? GS_MESSWERTE_MAX : 2000 };
       } catch (_) { return null; }
     },
+    klartext: 'Über der Obergrenze werden zuerst hochgeladene Messwerte gelöscht; eine Handmessung ohne Kopie bleibt.',
+    schritt: 'Du musst nichts tun; das ist so gewollt.',
     was: 'Über dem Deckel wird zuerst weggeworfen, was schon hochgeladen ist — eine Handmessung ohne Kopie bleibt.',
     tun: 'Nichts — der Deckel ist Absicht (v32.51).'
   },
@@ -112905,6 +112921,8 @@ var GS_FRISTEN = [
         return { ist: n, von: (typeof GS_DQ_TAGE_MAX === 'number') ? GS_DQ_TAGE_MAX : 30 };
       } catch (_) { return null; }
     },
+    klartext: 'Das Gerät merkt sich jeden Quiz-Tag; alte Merker werden von selbst weggeräumt.',
+    schritt: 'Du musst nichts tun; das ist so gewollt.',
     was: 'Ohne Deckel entstünde einer je Tag, für immer.',
     tun: 'Nichts — sie werden nach dem Deckel weggeräumt (v33.27).'
   }
@@ -112916,7 +112934,7 @@ window.GS_FRISTEN = GS_FRISTEN;
 function gsFristenStand() {
   var heute = new Date();
   return GS_FRISTEN.map(function (f) {
-    var e = { id: f.id, titel: f.titel, art: f.art, was: f.was, tun: f.tun };
+    var e = { id: f.id, titel: f.titel, art: f.art, was: f.was, tun: f.tun, klartext: f.klartext, schritt: f.schritt };
     if (f.art === 'datum') {
       var d = null;
       try { d = new Date(f.datum + 'T00:00:00'); } catch (_) {}
@@ -112933,6 +112951,7 @@ function gsFristenStand() {
       e.tage = tage;
       e.wert = _gsDatumKurz(d);
       e.zustand = tage <= 0 ? 'faellig' : (tage <= 90 ? 'bald' : 'ok');
+      e.quelle = f.quelle;
       e.grund = _gsSatz('Gemessen am {1}: {2}', f.gemessen, f.quelle);
       // Ein erledigter Eintrag verlangt nichts mehr: { am: 'JJJJ-MM-TT', beleg: '…' }
       if (f.erledigt) { e.erledigt = f.erledigt; e.zustand = 'ok'; }
@@ -112994,8 +113013,11 @@ function _gsAdminFristenHtml() {
       : (e.erledigt
           ? esc(_gsSatz('Erledigt am {1}: {2}', _gsDatumKurz(new Date(e.erledigt.am + 'T00:00:00')), e.erledigt.beleg || ''))
           : (e.art === 'datum'
-              ? esc(_gsFristTage(e.tage) + ' \u00b7 ' + (e.was || ''))
-              : esc(e.was || '')));
+              ? esc(_gsFristTage(e.tage) + ' \u00b7 ' + (e.klartext || ''))
+              : esc(e.klartext || '')));
+    // Die Technik (Dateinamen, Funktionen) steht nur eingeklappt darunter.
+    var technik = [e.was, e.tun, e.art === 'datum' && e.zustand !== 'nicht_bekannt' ? e.grund : e.quelle].filter(Boolean)
+      .map(function (t) { return '<div style="margin-top:2px;">' + esc(t) + '</div>'; }).join('');
     return '<div data-frist="' + esc(e.id) + '" data-zustand="' + esc(e.zustand) + '"' +
       ' style="display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm);">' +
       '<span aria-hidden="true" style="flex-shrink:0;">' + zeichen[e.zustand] + '</span>' +
@@ -113003,7 +113025,8 @@ function _gsAdminFristenHtml() {
         '<div style="font-weight:700;color:var(--text);">' + esc(e.titel) +
           ' <span style="font-weight:600;color:' + farbe[e.zustand] + ';">' + esc(wort[e.zustand]) + '</span></div>' +
         '<div style="color:var(--muted);line-height:1.45;">' + unten + '</div>' +
-        (e.tun && e.zustand !== 'ok' ? '<div style="color:var(--text2);margin-top:2px;">\u2192 ' + esc(e.tun) + '</div>' : '') +
+        (e.schritt && e.zustand !== 'ok' ? '<div style="color:var(--text2);margin-top:2px;">\u2192 ' + esc(e.schritt) + '</div>' : '') +
+        '<details style="margin-top:2px;color:var(--text2);overflow-wrap:anywhere;"><summary style="cursor:pointer;font-size:var(--fs-xs);">\u25b8 ' + esc(_gsSatz('F\u00fcr Entwickler')) + '</summary>' + technik + '</details>' +
       '</div>' +
       '<div style="flex-shrink:0;font-variant-numeric:tabular-nums;color:var(--text2);">' + esc(e.wert || '') + '</div>' +
     '</div>';
@@ -113011,13 +113034,13 @@ function _gsAdminFristenHtml() {
   var kopf = offen
     ? esc(_gsSatz('{1} von {2} brauchen Aufmerksamkeit', offen, stand.length))
     : esc(_gsSatz('Alle {1} in Ordnung', stand.length));
-  return '<div id="gs-admin-fristen-sec" style="margin-top:10px;padding:11px 13px;background:#eceff1;border-radius:var(--r-sm);">' +
+  return '<div id="gs-admin-fristen-sec" style="margin-top:10px;padding:11px 13px;background:var(--surface-neutral);border-radius:var(--r-sm);">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
-      '<div style="font-weight:800;font-size:var(--fs-sm);color:var(--g-dark);">\u23f3 ' + esc(_gsSatz('L\u00e4uft demn\u00e4chst ab')) + '</div>' +
+      '<div style="font-weight:800;font-size:var(--fs-sm);color:var(--text);">\u23f3 ' + esc(_gsSatz('L\u00e4uft demn\u00e4chst ab')) + '</div>' +
       '<div style="font-size:var(--fs-xs);color:var(--muted);">' + kopf + '</div>' +
     '</div>' + (zeilen || '<div style="font-size:var(--fs-sm);color:var(--muted);">' + esc(_gsSatz('Keine Fristen hinterlegt.')) + '</div>') +
     '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:6px;">' +
-      esc(_gsSatz('Schwellen rechnet die App auf diesem Ger\u00e4t. Ein Datum ist GEMESSEN, nicht gerechnet \u2014 das Messdatum steht dabei. Inventar: docs/RISIKEN.md')) +
+      esc(_gsSatz('Mengen z\u00e4hlt die App auf diesem Ger\u00e4t. Die Termine wurden nachgeschaut, nicht gerechnet.')) +
     '</div></div>';
 }
 

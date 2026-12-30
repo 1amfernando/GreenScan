@@ -276,7 +276,7 @@ async function r4() {
       if (/Vorher die Migration/.test(k.alles)) uhr.push(zeit + ': die Karte verlangt die Migration noch');
     }
     const erl = await karteBei('2027-06-19T09:00:00', true);
-    if (!erl.quiz_vorrat || erl.quiz_vorrat.zustand !== 'ok' || !/Erledigt am 02\.01\.2027: Probe/.test(erl.quiz_vorrat.text) || /→/.test(erl.quiz_vorrat.text))
+    if (!erl.quiz_vorrat || erl.quiz_vorrat.zustand !== 'ok' || !/Erledigt am 02\.01\.2027: Probe/.test(erl.quiz_vorrat.text) || /→/.test(erl.quiz_vorrat.text.split("▸")[0]))
       uhr.push('ein erledigter Eintrag zeigt nicht „Erledigt am …“ ohne Auftrag: „' + ((erl.quiz_vorrat || {}).text || '').slice(0, 90) + '“');
     const klagen = uhr.slice(0, 3);
     if (!r.liste.length) return { ok: false, warum: 'GS_FRISTEN fehlt oder ist leer — dann gibt es nichts zu zeigen' };
@@ -318,6 +318,82 @@ async function r4() {
   } finally { await br.close(); }
 }
 
+// ── R4b ───────────────────────────────────────────────────────────────────
+// Der Besitzer liest die Karte, kein Entwickler: sichtbar (Details zu) kein Dateiname, keine Funktion, kein „Secret“,
+// keine „Migration“. Und jeder Text der Karte ist lesbar (4,5:1), hell und dunkel.
+const TECHNIK = [/[\w-]+\.(js|mjs|py|sql|md|json|toml|yml|html)\b/i, /docs\//i, /\b(gs[A-Z]\w+|_gs\w+|fn_\w+)/, /\bGS_[A-Z_]+/, /secret/i, /migration/i,
+  /\bclaude-/i, /\bcron\b/i, /\bedge\b/i, /\b[a-z]+_[a-z_]+\b/, /\bbrett:/i];
+const technikIn = t => TECHNIK.map(re => (re.exec(t) || [])[0]).filter(Boolean);
+async function r4b() {
+  if (technikIn('Du musst nichts tun.').length || technikIn('Die App warnt ab 80 %.').length ||
+      !['Siehe docs/RISIKEN.md', 'ruft fn_grant_quiz', 'Edge-Secret setzen', 'die Migration anwenden', 'gsFristenStand'].every(t => technikIn(t).length)) {
+    return { ok: false, warum: 'die Muster selbst taugen nicht' };
+  }
+  const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
+  const br = await chromium.launch();
+  try {
+    const p = await br.newPage({ viewport: { width: 412, height: 915 } });
+    await p.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+    await p.addInitScript(require('./_seed.js'));
+    await p.goto('file://' + path.join(WURZEL, 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
+    await p.waitForTimeout(3000);
+    const r = await p.evaluate(() => {
+      document.documentElement.classList.remove('gs-preauth');
+      const rgb = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+      const lum = c => [c.r, c.g, c.b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const mix = (o, u) => ({ r: o.r * o.a + u.r * (1 - o.a), g: o.g * o.a + u.g * (1 - o.a), b: o.b * o.a + u.b * (1 - o.a), a: 1 });
+      const grund = el => { const l = []; for (let e = el; e; e = e.parentElement) l.push(rgb(getComputedStyle(e).backgroundColor));
+        return l.reverse().reduce((u, o) => mix(o, u), { r: 255, g: 255, b: 255, a: 1 }); };
+      const echt = window.GS_FRISTEN.map(f => ({ f, datum: f.datum, mess: f.mess, jaehrlich: f.jaehrlich }));
+      const lagen = {
+        wie_heute: () => {},
+        alles_faellig: () => echt.forEach(x => { if (x.f.art === 'datum') { x.f.datum = '2020-01-01'; x.f.jaehrlich = false; } else x.f.mess = () => ({ ist: 9, von: 1 }); }),
+        nicht_messbar: () => echt.forEach(x => { if (x.f.art === 'schwelle') x.f.mess = () => null; }),
+      };
+      const out = { sichtbar: [], schwach: [], ohneKlartext: [], texte: 0 };
+      for (const [lage, stellen] of Object.entries(lagen)) {
+        stellen();
+        for (const dunkel of [false, true]) {
+          document.body.classList.toggle('dark', dunkel);
+          const d = document.createElement('div');
+          d.style.cssText = 'position:fixed;left:0;top:0;width:380px;z-index:99999;background:var(--card);';
+          d.innerHTML = _gsAdminFristenHtml();
+          document.body.appendChild(d);
+          const zu = d.cloneNode(true);
+          zu.querySelectorAll('details > :not(summary)').forEach(e => e.remove());
+          out.sichtbar.push({ lage, text: zu.textContent });
+          // Sichtbar steht der Klartext (und, wenn etwas zu tun ist, der Schritt) — nicht die Entwickler-Saetze.
+          zu.querySelectorAll('[data-frist]').forEach(z => {
+            const f = window.GS_FRISTEN.find(x => x.id === z.getAttribute('data-frist')), s = z.getAttribute('data-zustand');
+            if (s !== 'nicht_bekannt' && !(f.klartext && z.textContent.includes(f.klartext))) out.ohneKlartext.push(lage + ' ' + f.id);
+            if ((s === 'bald' || s === 'faellig') && !(f.schritt && z.textContent.includes(f.schritt))) out.ohneKlartext.push(lage + ' ' + f.id + ' (Schritt)');
+          });
+          d.querySelectorAll('details').forEach(x => { x.open = true; });
+          d.querySelectorAll('*').forEach(el => {
+            const t = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+            if (!/[A-Za-zÄÖÜäöü0-9]/.test(t)) return;
+            out.texte++;
+            const g = grund(el), v = mix(rgb(getComputedStyle(el).color), g);
+            const a = lum(v), b = lum(g), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            if (k < 4.5) out.schwach.push((dunkel ? 'dunkel' : 'hell') + ' ' + k.toFixed(2) + ' „' + t.slice(0, 30) + '“');
+          });
+          d.remove();
+        }
+        echt.forEach(x => { x.f.datum = x.datum; x.f.mess = x.mess; x.f.jaehrlich = x.jaehrlich; });
+      }
+      document.body.classList.remove('dark');
+      return out;
+    });
+    const klagen = [];
+    r.sichtbar.forEach(s => { const t = technikIn(s.text); if (t.length) klagen.push(s.lage + ': sichtbar „' + t.slice(0, 3).join('“, „') + '“'); });
+    if (r.ohneKlartext.length) klagen.push('ohne Klartext/Schritt: ' + [...new Set(r.ohneKlartext)].slice(0, 3).join(', '));
+    if (r.texte < 100) klagen.push('nur ' + r.texte + ' Texte gemessen — die Karte fehlt');
+    if (r.schwach.length) klagen.push(r.schwach.length + '× unter 4,5:1: ' + [...new Set(r.schwach)].slice(0, 3).join(' · '));
+    if (klagen.length) return { ok: false, warum: [...new Set(klagen)].slice(0, 4).join(' · ') };
+    return { ok: true, info: 'drei Lagen × hell/dunkel · ' + r.texte + ' Texte ≥ 4,5:1 · sichtbar kein Technik-Wort' };
+  } finally { await br.close(); }
+}
+
 // ── R5 ────────────────────────────────────────────────────────────────────
 // Die Karte darf nichts verlangen, was das Dokument als erledigt fuehrt: steht in einer Zeile „Angewandt am“, sagt `tun`
 // des Eintrags mit demselben Datum nichts mehr von „anwenden“.
@@ -351,6 +427,7 @@ const FAELLE = [
   { name: 'R2 · Jede Listen-Abfrage ohne limit= ist eingeordnet — Katalog, Einzelzeile oder wächst-mit-der-Person', lauf: r2 },
   { name: 'R3 · Was docs/RISIKEN.md als Zahl nennt, steht so auch im Quelltext', lauf: r3 },
   { name: 'R4 · Jede Frist steht nicht nur in der Liste, sondern auf dem Bildschirm — mit Zustand und Grund', lauf: r4 },
+  { name: 'R4b · Die Karte spricht Klartext (Technik nur eingeklappt) und ist hell wie dunkel lesbar', lauf: r4b },
   { name: 'R5 · Die Karte verlangt nichts, was docs/RISIKEN.md als angewandt führt', lauf: r5 },
 ];
 
