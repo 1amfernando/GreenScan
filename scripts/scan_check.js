@@ -8896,7 +8896,7 @@ const FAELLE = [
       vorbehaltIrgend: (k) => k.zeilen.some((z) => /führt die Art, aber nicht|gilt für die Art/.test(z.t)),
     };
   });
-  await p.evaluate(require('./_scan_weg.js').helfer); FAELLE.push(...require('./_scan_weg.js').faelle);   // GL…: „Gelöscht heisst gelöscht“ (v33.173)
+  await p.evaluate(require('./_scan_weg.js').helfer); FAELLE.push(...require('./_scan_weg.js').faelle);   // GL…: „Gelöscht heisst gelöscht“ (v33.179)
   for (const f of FAELLE) {
     let r;
     if (await p.evaluate(() => { __saat.zurueck(); return __saat.fehlt(); })) { kaputt++; console.log('  !!   Aufbau: Vor „' + f.name.slice(0, 60) + '“ fehlen die Beispieldaten'); }

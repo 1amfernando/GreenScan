@@ -1172,7 +1172,7 @@ const melde = (frage, ok, wie) => {
       !f.length, f.length ? f.join(' · ') : 'dreizehn Felder gleich auf A und in der Cloud · ueberholt: ' + h16.b_log + ' · Basis ' + h16.groesse + ' Zeichen');
   }
 
-  // ── v33.173 · H17: EINE GELERNTE ART GEHT MIT IHREM SCAN, AUCH AUF DEM ZWEITEN GERAET ──
+  // ── v33.179 · H17: EINE GELERNTE ART GEHT MIT IHREM SCAN, AUCH AUF DEM ZWEITEN GERAET ──
   // gs_confirmed_species und die Loeschmarken reisen beide im state-Blob. Wurde die Liste mit dem Loeschen LEER, hielt der Schutz „eine leere Cloud-Liste
   // ersetzt keine gefuellte" (v28.97) sie auf dem zweiten Geraet fest und schickte sie wieder hinauf: Auf dem Geraet, auf dem sie geloescht war, stand sie
   // danach wieder da, samt Karte im Verlauf. Beide Geraete sind hier dieselbe Seite mit getauschtem Speicher; geloescht wird ueber den echten Weg.

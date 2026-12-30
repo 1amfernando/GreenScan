@@ -1,4 +1,4 @@
-// _scan_weg.js — „Gelöscht heisst gelöscht“ (v33.173). Ein `_` vorn heisst: Helfer. Die Fälle GL… laufen in scan_check.
+// _scan_weg.js — „Gelöscht heisst gelöscht“ (v33.179). Ein `_` vorn heisst: Helfer. Die Fälle GL… laufen in scan_check.
 // Die nachgebaute Cloud MERKT sich, was man ihr gibt, und verhält sich wie das Original: `user_scans` versteht die Bedingungen so, wie PostgREST sie liest (or/and,
 // Anführungszeichen, context->>scan_id; was es nicht lesen kann, ist ein Fehler — die Formen sind am 25.12.2026 gegen den echten Server geprüft, nur lesend), jede
 // Person sieht und löscht nur ihre Zeilen (RLS), eine abgewiesene Zeile ist „0 Zeilen, kein Fehler“, und der Speicher gibt nur den eigenen Ordner frei (live gelesen am 25.12.2026:
@@ -66,7 +66,7 @@ exports.helfer = function () {
     satz: (re) => W.saetze.some((s) => re.test(s)),
     neustart: () => { _gsScanWegMerk = { sid: Object.create(null), zeile: Object.create(null) }; if (typeof _gsScanOben === 'object') for (const k in _gsScanOben) delete _gsScanOben[k]; },
     frisch: async () => { W.neu(W.A); await W.leeren(); W.neustart(); __ka.lege([], [], []); },
-    kopie: (z, mehr) => Object.assign({ ts: Date.parse(z.created_at), name: z.species_name, latin: z.species_latin || '', emoji: '🌿', conf: z.confidence, category: z.category || '', tox: z.toxicity, edible: !!z.edible, warning: '', photoUrl: z.thumb || '', context: z.context || {}, _cloud: true }, mehr),   // so legte die App bis v33.172 eine Zeile aus der Cloud ab
+    kopie: (z, mehr) => Object.assign({ ts: Date.parse(z.created_at), name: z.species_name, latin: z.species_latin || '', emoji: '🌿', conf: z.confidence, category: z.category || '', tox: z.toxicity, edible: !!z.edible, warning: '', photoUrl: z.thumb || '', context: z.context || {}, _cloud: true }, mehr),   // so legte die App bis v33.178 eine Zeile aus der Cloud ab
     stand: (h) => (h || W.verlauf()).map((x) => (x.id || '-') + ':' + (x._zeilen || []).map((z) => +z.slice(-3)).sort((a, b) => a - b).join('+')).join(' '),
     // den Eintrag löschen, auf den `wahl` zeigt, und zurückgeben, was gefragt und gesagt wurde
     loesch: async (wahl) => { const v = W.verlauf(), i = v.findIndex(wahl); if (i < 0) return { frage: 'NICHT DA', satz: 'NICHT DA' }; W.saetze.length = 0; W.frage = null; await gsScanHistDelete('h_' + i, _gsScanKennung(v[i])); await W.wart(50); return { frage: (W.frage || {}).message || '', satz: W.gesagt() }; },
@@ -139,7 +139,7 @@ exports.faelle = [
         n(); await lage('gleiche Minute, andere Sicherheit', [s('a', 'Eibe', 100, { conf: 71 })], () => W.zeile(A, 'Eibe', 95), '-:1 a:');
         n(); await lage('gleiche Minute, anderes Latein', [s('a', 'Eibe', 100)], () => W.zeile(A, 'Eibe', 95, { species_latin: 'Taxus baccata' }), '-:1 a:');
         n(); await lage('eine kurze Zeile mit anderer Sicherheit gehört zu einem anderen Scan', [], () => { W.zeile(A, 'Eibe', 88); Object.assign(W.kurz(A, 'Eibe', 98), { confidence: 97 }); }, '-:1 -:2');
-        n(); await lage('eine kurze Zeile neben einer mit Kennung: seit v33.173 schreibt ein Scan nur noch eine', [], () => { W.zeile(A, 'Eibe', 88, { context: { scan_id: 'dort' } }); W.kurz(A, 'Eibe', 98); }, '-:1 -:2');
+        n(); await lage('eine kurze Zeile neben einer mit Kennung: seit v33.179 schreibt ein Scan nur noch eine', [], () => { W.zeile(A, 'Eibe', 88, { context: { scan_id: 'dort' } }); W.kurz(A, 'Eibe', 98); }, '-:1 -:2');
         n(); await lage('dasselbe Foto, aber eine andere Kennung', [s('a', 'Eibe', 100, { photoUrl: uf0 })], () => W.zeile(A, 'Eibe', 95, { thumb: uf0, context: { scan_id: 'dort' } }), '-:1 a:');
         n(); await lage('dasselbe Foto, aber seine Zeile trägt seine Kennung, und diese hat keine', [s('a', 'Eibe', 100, { photoUrl: uf0, _kennung: 1 })], () => W.zeile(A, 'Eibe', 95, { thumb: uf0 }), '-:1 a:');
         n(); await lage('schon abgeglichen: Seine Kennung steht im Kontext', [s('a', 'Eibe', 100, { _cloud: true, context: { scan_id: 'a' } })], () => W.zeile(A, 'Eibe', 95), '-:1 a:');
@@ -295,7 +295,7 @@ exports.faelle = [
         W.online(false); await W.scan('w1', 'Waldkraut').los; await W.scan('w2', 'Waldkraut').los; if ((await W.lager('pending_scans')).length !== 2) return { ok: false, warum: 'die Scans warten nicht in der Warteschlange' }; W.saetze.length = 0;
         await gsScanHistDelete('h_1', 'iw1'); if (W.gesagt() !== 'Scan gelöscht') f.push('gesagt: „' + W.saetze.join(' / ') + '“'); _gsScanWegMerk = { sid: Object.create(null), zeile: Object.create(null) }; /* die App wurde neu geladen */ W.online(true); W.log.length = 0; await W.flush(); await K.warte(60);
         if (W.zeilen.map((z) => z.context.scan_id).join() !== 'w2' || W.rufe('POST').length !== 1) f.push('hinaus gingen ' + W.rufe('POST').length + ' Scans, oben steht: ' + W.zeilen.map((z) => z.context.scan_id)); if (Object.keys(W.fotos).length !== 1) f.push(Object.keys(W.fotos).length + ' Fotos oben');
-        // 2 · zwei Scans derselben Art ohne Empfang: jeder sein Foto (bis v33.172 dieselbe Datei)
+        // 2 · zwei Scans derselben Art ohne Empfang: jeder sein Foto (bis v33.178 dieselbe Datei)
         W.neu(A); K.lege([], [], []); W.online(false); await W.scan('p1', 'Moorkraut').los; await W.scan('p2', 'Moorkraut').los; W.online(true); await W.flush(); await K.warte(60); const t = W.zeilen.map((z) => z.thumb); if (t.length !== 2 || !t[0] || t[0] === t[1] || Object.keys(W.fotos).length !== 2) f.push('zwei Scans, Fotos: ' + t.map((x) => String(x).split('/').pop()));
         await gsScanHistDelete('h_1', 'ip1'); if (Object.keys(W.fotos).length !== 1 || !W.verlauf()[0] || W.BASIS + Object.keys(W.fotos)[0] !== W.verlauf()[0].photoUrl) f.push('das Löschen des einen nimmt dem anderen das Foto');
         // … und die alten, die sich eine Datei teilen: Das Foto bleibt, solange ein anderer Scan es zeigt, hier oder nur in der Cloud
@@ -596,7 +596,7 @@ exports.faelle = [
     },
   },
   {
-    name: 'GL16 · Ein alter Scan mit zwei Zeilen ist erst weg, wenn beide weg sind: ohne Empfang gelöscht und der Abgleich ist schneller, am Rand der geholten Zeilen, und aus einem Backup von vor v33.173',
+    name: 'GL16 · Ein alter Scan mit zwei Zeilen ist erst weg, wenn beide weg sind: ohne Empfang gelöscht und der Abgleich ist schneller, am Rand der geholten Zeilen, und aus einem Backup von vor v33.179',
     lauf: async () => {
       const W = __wolke, K = __ka, zurueck = W.an(), f = []; let n = 0;
       try {
@@ -634,7 +634,7 @@ exports.faelle = [
     },
   },
   {
-    name: 'GL17 · Zwei Karten desselben Scans, wie bis v33.172 oft: Wer eine löscht, behält die andere, hier und in der Cloud, samt Foto und Notiz. Wer auch sie löscht, löscht alles',
+    name: 'GL17 · Zwei Karten desselben Scans, wie bis v33.178 oft: Wer eine löscht, behält die andere, hier und in der Cloud, samt Foto und Notiz. Wer auch sie löscht, löscht alles',
     lauf: async () => {
       const W = __wolke, K = __ka, zurueck = W.an(), f = []; let n = 0;
       try {

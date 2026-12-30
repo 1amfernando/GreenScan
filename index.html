@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.173.20261225">
+<meta name="app-version" content="33.179.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -22683,7 +22683,7 @@ function gsInitSwipeClose(modalId) {
 }
 
 
-// v33.173: So viele Scans, wie „Meine Scans“ zeigt — die Kachel öffnet genau diese Liste. Vorher zählte ein sicher bestimmter Scan zweimal: als Aufnahme und als Eintrag seiner Art.
+// v33.179: So viele Scans, wie „Meine Scans“ zeigt — die Kachel öffnet genau diese Liste. Vorher zählte ein sicher bestimmter Scan zweimal: als Aufnahme und als Eintrag seiner Art.
 function _gsScanAnzahl() { try { return _gsBuildScanHistList().length; } catch (_) { return 0; } }
 function gsUpdateHomeScanStat() {
   var total = _gsScanAnzahl();
@@ -23196,7 +23196,7 @@ function gsAutoFillLookalikes() {
 function gsUpdateMoreStats() {
   // v25.35 NaN-Fix: Array.isArray-Check + Number-Coercion damit Number.NaN
   // nie in den Stats-Cells landet (Fernando: Home zeigte "NaN 📷 Scans").
-  var scansTotal = _gsScanAnzahl();   // v33.173
+  var scansTotal = _gsScanAnzahl();   // v33.179
   // Bildprüfung 22.12.2026 (5): „Favoriten 0" neben einem Rezept- und einem Heilmittel-Favoriten — gezählt wurden nur Arten.
   var favCount = (_gsListeLesen('ps_favs', true) || []).length + (_gsListeLesen('gs_recipe_favs', true) || []).length;
   var xpRaw = typeof gsGetXP === 'function' ? gsGetXP() : 0;
@@ -23257,7 +23257,7 @@ function _gsBuildScanHistList() {
     });
   });
   confirmed.forEach(function(c, idx){
-    if (!c || hist.some(function(h){ return _gsScanGehoertZu(c, h); })) return;   // v33.173: Dieser Scan steht schon da. Der Eintrag seiner Art ist keine zweite Aufnahme.
+    if (!c || hist.some(function(h){ return _gsScanGehoertZu(c, h); })) return;   // v33.179: Dieser Scan steht schon da. Der Eintrag seiner Art ist keine zweite Aufnahme.
     all.push({
       uid: 'c_'+idx, source: 'confirmed', kennung: _gsScanKennung(c),
       name: c.name || (typeof c === 'string' && c) || 'Unbekannt',
@@ -23276,7 +23276,7 @@ function _gsBuildScanHistList() {
 
 function gsScanHistSetFilter(f) { window._gsScanHistFilter = f; renderScanHistFull(); }
 function gsScanHistSetQuery(q)  { window._gsScanHistQuery = (q||'').toLowerCase().trim(); if (window._gsScanHistAnsicht === 'kartei') _gsKarteiSieben(); else renderScanHistFull(); }
-// ══ v33.173 · GELÖSCHT HEISST GELÖSCHT ════════════════════════════════════════════════════════════════════
+// ══ v33.179 · GELÖSCHT HEISST GELÖSCHT ════════════════════════════════════════════════════════════════════
 // Ein Scan liegt an bis zu fünf Orten: im Verlauf dieses Geräts, als Zeile in `user_scans`, als Foto im eigenen Speicher, in der Warteschlange (ohne
 // Empfang gemacht) und als Eintrag seiner Art. „Löschen“ räumte nur den ersten: Beim nächsten Abgleich stand der Scan wieder da, und sein Foto blieb
 // unter der Adresse abrufbar. Jetzt gehen alle Knöpfe durch EINEN Weg: zuerst die Cloud, dann das Gerät, dann der Satz. Sagt der Server Nein, bleibt
@@ -23390,12 +23390,12 @@ async function _gsScanZeilenWeg(a, uid) {
       r = await sbFetch(mein + '&or=' + encodeURIComponent('(' + oder.join(',') + ')') + '&select=' + GS_SCAN_FELDER + '&limit=50', { method: 'GET' });
       if (!r || r.error || !Array.isArray(r.data)) return fehler(r);
       var seine = r.data.filter(function (x) { return a.sid && x.context && String(x.context.scan_id || '') === a.sid; });
-      if (!seine.length && sucht) {   // ein Scan von vor v33.173: dieselbe Rechnung wie beim Abgleich, mit allen übrigen Scans daneben
+      if (!seine.length && sucht) {   // ein Scan von vor v33.179: dieselbe Rechnung wie beim Abgleich, mit allen übrigen Scans daneben
         var liste = getScanHistory(), andere = liste.filter(function (h) { return h && typeof h === 'object' && (a.sid ? _gsScanSid(h) !== a.sid : _gsScanKennungZeit(h) !== a.k); });
         var alle = r.data.map(_gsScanAusZeile);
         var paar = _gsScansPaaren(alle, [{ id: a.sid, _cloud: a.wolke, name: a.name, ki_name: a.umbenannt ? a.name : '', latin: a.latin, conf: a.conf, ts: a.ts, photoUrl: fotos[0] || '' }].concat(andere)), ihre = _gsScansPaaren(alle, andere.map(function (h) { return (a.sid || !a.wolke) && h.photoUrl && fotos.indexOf(h.photoUrl) >= 0 ? Object.assign({}, h, { photoUrl: '' }) : h; })).zu, bleibt = [].concat.apply([], ihre), lernt = false;
-        // Was sicher zu einem anderen Scan gehört, bleibt. Steht derselbe zweimal im Verlauf (bis v33.172 oft), behält die andere Karte Zeilen und Foto. Zeigen zwei Einträge dasselbe Foto, belegt es
-        // hier nichts: Der Abgleich gab es bis v33.172 manchmal auch dem Nachbarn aus derselben Minute
+        // Was sicher zu einem anderen Scan gehört, bleibt. Steht derselbe zweimal im Verlauf (bis v33.178 oft), behält die andere Karte Zeilen und Foto. Zeigen zwei Einträge dasselbe Foto, belegt es
+        // hier nichts: Der Abgleich gab es bis v33.178 manchmal auch dem Nachbarn aus derselben Minute
         seine = paar.zu[0].filter(function (c) { return bleibt.indexOf(c) < 0; }).map(function (c) { return c.roh; }); nah = paar.nah[0].length || andere.some(function (h, i) { return h._cloud && !h.id && paar.zu[i + 1].some(function (c) { return _gsScanNameGleich(c, { name: a.name }) && c.ts >= a.ts - 60000 && c.ts <= a.ts + 180000; }); }); doppelt = seine.length < paar.zu[0].length || paar.doppelt[0] !== undefined;
         // … und sie weiss danach, welche Zeilen es sind: Wer auch sie löscht, löscht alle
         andere.forEach(function (h, i) {
@@ -23413,14 +23413,14 @@ async function _gsScanZeilenWeg(a, uid) {
   }
   r = await sbFetch(mein + q + '&select=id,thumb,created_at', { method: 'DELETE', headers: { 'Prefer': 'return=representation' } });
   if (!r || r.error) return fehler(r);
-  var marken = zeilen.slice();   // die Nummern; und bei einer Zeile von vor v33.173 ihr Zeitpunkt, denn eine Kopie in einem Backup von damals kennt keine Nummer
+  var marken = zeilen.slice();   // die Nummern; und bei einer Zeile von vor v33.179 ihr Zeitpunkt, denn eine Kopie in einem Backup von damals kennt keine Nummer
   (Array.isArray(r.data) ? r.data : []).forEach(function (x) { foto(x); if (!x || !x.id) return; _gsScanWegMerk.zeile[x.id] = 1; if (!a.eigen && !a.alle) marken.push(_gsScanKopieMarke({ ts: Date.parse(x.created_at) })); });
   zeilen.forEach(function (z) { _gsScanWegMerk.zeile[z] = 1; });   // keine Zeile zurück heisst: Sie war schon weg
   return { state: 'weg', fotos: fotos, zeilen: marken };
 }
 // Die Löschmarke: an der Kennung des Scans, an seinen Zeilen und an der Art, die mit ihm geht; für „alle“ EINE. Sie trägt die Zeit des Tippens (`am`), nicht die der Antwort:
 // Was dazwischen gescannt oder von Hand zurückgeholt wurde, ist nicht gemeint.
-// Ein Eintrag, der nur eine Kopie seiner Zeile ist, hat aus der Zeit vor v33.173 keine Nummer. Sein Zeitpunkt ist auf die Tausendstelsekunde der seiner Zeile.
+// Ein Eintrag, der nur eine Kopie seiner Zeile ist, hat aus der Zeit vor v33.179 keine Nummer. Sein Zeitpunkt ist auf die Tausendstelsekunde der seiner Zeile.
 function _gsScanKopieMarke(x) { var t = _gsScanZeitOk(_gsScanZeit(x)); return t ? 'k' + t : ''; }
 function _gsScanMarkenVon(a) { return a.alle ? ['alle'] : [a.sid, a.wolke && !a.sid ? _gsScanKopieMarke(a) : ''].concat(a.zeilen || []); }
 function _gsScanMarken(a, mehr) {
@@ -23448,7 +23448,7 @@ async function _gsScanFotosWeg(urls, uid, alle) {
     var w = String(localStorage.getItem(localStorage.key(i)) || '');
     if (w.indexOf('/scan-images/') >= 0) pfade = pfade.filter(function (p) { if (w.indexOf(p) < 0) return true; aus.geteilt++; return false; });
   }
-  // Zeigt eine Zeile, die bleibt, dasselbe Foto? Bis v33.172 bekam jeder ohne Empfang gemachte Scan derselben Art denselben Dateinamen. Bei „alle“ bleibt keine, ausser ein anderes Gerät lud seither eine hinauf: gefragt wird dort nur nach gemeinsamen Dateien
+  // Zeigt eine Zeile, die bleibt, dasselbe Foto? Bis v33.178 bekam jeder ohne Empfang gemachte Scan derselben Art denselben Dateinamen. Bei „alle“ bleibt keine, ausser ein anderes Gerät lud seither eine hinauf: gefragt wird dort nur nach gemeinsamen Dateien
   var fragen = pfade.filter(function (p) { return !alle || _gsFotoGeteilt(p); }), rest = pfade.filter(function (p) { return fragen.indexOf(p) < 0; }), stapel = [];
   for (var k = 0; k < fragen.length; k += 20) stapel.push(fragen.slice(k, k + 20));
   var bis = stapel.length; for (k = 0; k < rest.length; k += 100) stapel.push(rest.slice(k, k + 100));
@@ -23490,7 +23490,7 @@ function _gsScanMitArt(e, liste) {   // Einträge in gs_confirmed_species, die m
   });
 }
 function _gsScanMitIds(z) { return z.c ? [z.e.id].filter(Boolean) : _gsScanMitArt(z.e, getScanHistory()).filter(function (x) { return x.weg; }).map(function (x) { return x.c.id; }); }
-// Die Art zeigt auf den Scan, der bleibt. Trägt er keine Kennung (von vor v33.173), erkennt man ihn an seiner Zeit.
+// Die Art zeigt auf den Scan, der bleibt. Trägt er keine Kennung (von vor v33.179), erkennt man ihn an seiner Zeit.
 function _gsScanArtAn(c, h) {
   var t = _gsScanZeitOk(_gsScanZeit(h));
   if (_gsScanSid(h)) { c.scan_id = _gsScanSid(h); return; }
@@ -23827,7 +23827,7 @@ function _gsKarteiLesen() {
       // Nach dem Abgleich steht derselbe Scan manchmal zweimal da (hier und aus der Cloud): Er zählt einmal.
       var v = g.vor, zeile = _gsScanZeilen(h).length > 0, doppelt = !!(url && g.urls[url]) || !!(v && v.ts && x.ts && v.ts - x.ts <= 120000 && (v.cloud || h._cloud) && !(v.url && url) && !(v.zeile && zeile));
       if (url) g.urls[url] = 1;
-      g.vor = { ts: x.ts, cloud: !!h._cloud, url: !!url || !!(doppelt && v && v.url), zeile: zeile };   // v33.173: zwei eigene Zeilen in der Cloud sind zwei Scans
+      g.vor = { ts: x.ts, cloud: !!h._cloud, url: !!url || !!(doppelt && v && v.url), zeile: zeile };   // v33.179: zwei eigene Zeilen in der Cloud sind zwei Scans
       if (!g.uid) { g.uid = 'h_' + x.i; g.ts = x.ts; g.zeichen = h.emoji; g.fehlt = !!h._needsPhotoSync && !url && !lokal; }
       if (!doppelt) g.n++;
       if (!g.foto && (url || lokal)) g.foto = { src: lokal || url, gesichert: !!url };   // das kleinere Bild vom Gerät braucht kein Netz
@@ -24417,7 +24417,7 @@ async function gsRetryPhotoUploads(){
       var raw=String(src).split(',').pop(); var url=null;
       // v31.06: stabiler Schluessel — ohne ihn legte JEDER Nachhol-Versuch eine
       // neue Datei an. Dieselbe Nachricht wird jetzt auf denselben Pfad geschrieben.
-      // v33.173: derselbe wie in gsScanPersistToCloud. Mit der Zeit im Namen lag ein Foto, das hier UND mit seinem wartenden Scan hinaufging, zweimal oben, und gelöscht wurde nur eines
+      // v33.179: derselbe wie in gsScanPersistToCloud. Mit der Zeit im Namen lag ein Foto, das hier UND mit seinem wartenden Scan hinaufging, zweimal oben, und gelöscht wurde nur eines
       var _k = 'scan-' + (e.id || e.ts || '') + '-' + String(e.ki_name || e.name || '').slice(0,24);
       try{ url=await gsUploadImage(raw,'scan-images','jpg',_k); }catch(_){ url=null; }
       if(_gsPersonAnders(_wer)) return 0;
@@ -24430,7 +24430,7 @@ async function gsRetryPhotoUploads(){
       _oben.forEach(function(x){
         var z=_jetzt.find(function(h){ return h && (x.id ? h.id===x.id : (h.ts===x.ts && h.name===x.name)); });
         if(z){ z.photoUrl=x.photoUrl; z._fotoSpaet=true; if(!z.thumb) z.thumb=x.photoUrl; delete z._needsPhotoSync; }
-        else _waisen.push(x.photoUrl);   // v33.173: gelöscht, während sein Foto hochlief
+        else _waisen.push(x.photoUrl);   // v33.179: gelöscht, während sein Foto hochlief
       });
       if(_waisen.length) _gsScanFotosRaeumen(_waisen,_wer);
       // Nimmt der volle Speicher die Adresse nicht an, ist nichts gesichert: Das Bild bleibt hier, der nächste Versuch schreibt auf denselben Pfad.
@@ -24447,8 +24447,8 @@ function closeScanHistoryFull() {
   if (modal) _gsAusblenden(modal);
 }
 
-// ══ v33.173 · EIN SCAN, EINE ZEILE, EIN EINTRAG ══════════════════════════════════════════════════════════════
-// Bis v33.172 schrieb ein Scan ab 95 % zwei Zeilen in die Cloud, und der Abgleich hielt zwei Einträge für denselben, wenn Name und gerundete Minute
+// ══ v33.179 · EIN SCAN, EINE ZEILE, EIN EINTRAG ══════════════════════════════════════════════════════════════
+// Bis v33.178 schrieb ein Scan ab 95 % zwei Zeilen in die Cloud, und der Abgleich hielt zwei Einträge für denselben, wenn Name und gerundete Minute
 // gleich waren. Der Eintrag entsteht aber beim Scannen und seine Zeile erst nach dem Hochladen des Fotos: Fiel die Minute dazwischen, stand der Scan
 // zweimal da. Und zwei echte Scans derselben Art in einer Minute wurden einer. Jetzt zählt, was eindeutig ist: die Nummer der Zeile (`_zeilen` am
 // Eintrag), die Kennung des Scans (`context.scan_id` in der Zeile), die Adresse des Fotos. Name und Zeit belegen nichts.
@@ -24479,12 +24479,12 @@ function _gsScanZeileMerken(r, id) {
   hist[i]._zeilen = [id];
   localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(hist));
 }
-// Bis v33.172 bekam jeder ohne Empfang gemachte Scan derselben Art denselben Dateinamen („k…_scanSteinpilz.jpg“), auf jedem Gerät dieser Person. Eine solche Adresse sagt nicht, welcher Scan es ist.
+// Bis v33.178 bekam jeder ohne Empfang gemachte Scan derselben Art denselben Dateinamen („k…_scanSteinpilz.jpg“), auf jedem Gerät dieser Person. Eine solche Adresse sagt nicht, welcher Scan es ist.
 // Nur dort folgt auf „scan“ der Name der Art; sonst steht da die Zeit oder die Kennung.
 function _gsFotoGeteilt(u) { return /\/k[0-9a-z]+_scan(?!\d{8}|scan\d{4})[^\/]*$/i.test(String(u || '')); }
-// Ein Foto, das erst später nachgeholt wurde (gsRetryPhotoUploads), belegt nichts: Die Zeile seines Scans entstand vorher und kennt es nicht. Bis v33.172 sagt es sein Name (die Zeit des Scannens), seither der Eintrag (`_fotoSpaet`).
+// Ein Foto, das erst später nachgeholt wurde (gsRetryPhotoUploads), belegt nichts: Die Zeile seines Scans entstand vorher und kennt es nicht. Bis v33.178 sagt es sein Name (die Zeit des Scannens), seither der Eintrag (`_fotoSpaet`).
 function _gsFotoBelegt(u, spaet) { return !!u && !spaet && !_gsFotoGeteilt(u) && !/\/k[0-9a-z]+_scan\d{8}[^\/]*$/i.test(String(u)); }
-// Steht die Kennung des Scans in seiner Zeile (seit v33.173)? Dann ist jede Zeile ohne Kennung eine andere Aufnahme.
+// Steht die Kennung des Scans in seiner Zeile (seit v33.179)? Dann ist jede Zeile ohne Kennung eine andere Aufnahme.
 function _gsScanKennt(e) { return !!e && (!!e._kennung || !!(e.context && e.context.scan_id)); }
 // Latein und Sicherheit zweier Einträge widersprechen sich nicht
 function _gsScanVertraegt(a, b) {
@@ -24498,7 +24498,7 @@ function _gsScanVertraegt(a, b) {
 function _gsScansPaaren(wolke, lokal) {
   var zu = lokal.map(function () { return []; }), nah = lokal.map(function () { return []; }), doppelt = {}, paare = [];
   var sid = function (c) { return String((c.context && c.context.scan_id) || ''); }, nurCloud = function (e) { return !!e._cloud && !e.id; }, gleich = _gsScanVertraegt;
-  // Ein Scan ab 95 % hatte bis v33.172 zwei Zeilen: die volle, und daneben eine kurze mit demselben Namen, Latein und derselben Sicherheit. Die beiden gehen immer zusammen.
+  // Ein Scan ab 95 % hatte bis v33.178 zwei Zeilen: die volle, und daneben eine kurze mit demselben Namen, Latein und derselben Sicherheit. Die beiden gehen immer zusammen.
   var eins = wolke.filter(function (c) { return !c._kurz; }).map(function (c) { return [c]; }), kurze = wolke.filter(function (c) { return c._kurz; });
   kurze.forEach(function (k) { eins.forEach(function (u) {
     var d = Math.abs(u[0].ts - k.ts); if (!sid(u[0]) && d <= GS_SCAN_NAH_MS && _gsScanNameGleich(k, u[0]) && gleich(k, u[0])) paare.push([d, u, k]);
@@ -24564,7 +24564,7 @@ function _gsVerlaufStelle(hist, r) {
 // v33.169: Zeigt `_gsLastScanB64` DIESEN Scan? Lehnte der Server die Zeile eines Scans ab, ging sie später noch einmal hinaus, mit dem Foto
 // des inzwischen neuesten: In der Cloud stand dann eine andere Pflanze unter seinem Namen.
 function _gsFotoVon(r) { return (r._fotoNr || '') === (window._gsLastScanFotoNr || ''); }
-// Der Schalter „Scan-Verlauf speichern · Gescannte Arten merken“ (Einstellungen). Bis v33.172 las ihn nur gsAddScanHistory: Aus hiess, der Scan stand nicht im Verlauf, aber seine Zeile,
+// Der Schalter „Scan-Verlauf speichern · Gescannte Arten merken“ (Einstellungen). Bis v33.178 las ihn nur gsAddScanHistory: Aus hiess, der Scan stand nicht im Verlauf, aber seine Zeile,
 // sein Foto und die gelernte Art gingen trotzdem in die Cloud, und der nächste Abgleich holte ihn in den Verlauf (Brett). Es gilt, was beim Scannen eingestellt ist.
 function _gsScanMerkenAus() { try { return typeof userPrefs !== 'undefined' && !!userPrefs && userPrefs.scanHistory === false; } catch (_) { return false; } }
 // v23.86: Scan zu Supabase persistieren — Bild + Metadata für DB-Wachstum
@@ -24576,10 +24576,10 @@ async function gsScanPersistToCloud(r) {
   // v30.30: gibt true zurück NUR bei erfolgreichem Cloud-Insert (oder nichts-zu-tun); false = bitte später erneut
   // versuchen. Der Offline-Flush löscht ein Queue-Item nur bei true → kein stiller Scan-Verlust bei 401/RLS/5xx.
   if (!r || !r.name) return true;
-  if (_gsScanIstWeg(r._scanId)) return true;   // v33.173: inzwischen gelöscht
+  if (_gsScanIstWeg(r._scanId)) return true;   // v33.179: inzwischen gelöscht
   // v24.35: Engagement-Tracking — Scan zählt 20 Punkte → triggert Auto-Install
   try { window.gsTrackEngagement && window.gsTrackEngagement('scan'); } catch(e){}
-  if (!r._nachgeholt && _gsScanMerkenAus()) return true;   // v33.173: kein Foto, keine Zeile, kein Art-Vorschlag, nichts in der Warteschlange
+  if (!r._nachgeholt && _gsScanMerkenAus()) return true;   // v33.179: kein Foto, keine Zeile, kein Art-Vorschlag, nichts in der Warteschlange
   // v24.35: Wenn offline → in IndexedDB-Queue statt direkt zu Supabase
   if (!navigator.onLine && typeof window.gsQueueOffline === 'function') {
     // v31.06: Das Foto reist MIT dem Warteschlangen-Eintrag. Vorher las
@@ -24610,7 +24610,7 @@ async function gsScanPersistToCloud(r) {
   // schriebe). Gemessen (71_person „Tor g", Stand davor): Wechsel waehrend des Foto-Uploads →
   // der Insert lief mit dem Token von B, RLS lehnte ab, und der Scan wurde fuer B eingereiht.
   var _weg = function(){ return _gsPersonAnders(uid); };
-  var _ergebnis = false, _fertig = null;   // v33.173: gsSaveConfirmedScan sagt „gespeichert“ erst nach dieser Antwort
+  var _ergebnis = false, _fertig = null;   // v33.179: gsSaveConfirmedScan sagt „gespeichert“ erst nach dieser Antwort
   if (r._scanId) _gsScanUnterwegs[r._scanId] = new Promise(function (gut) { _fertig = gut; });
   try {
     // Foto zu Storage hochladen (falls vorhanden)
@@ -24623,7 +24623,7 @@ async function gsScanPersistToCloud(r) {
     // auf denselben Storage-Pfad statt eine verwaiste zweite Datei anzulegen.
     var _photoKey = null;
     try {
-      // v33.173: mit der Kennung des Scans. `r.ts` und `r.id` hat ein Scan-Ergebnis nicht: Der Schlüssel hiess für jeden ohne Empfang gemachten Scan
+      // v33.179: mit der Kennung des Scans. `r.ts` und `r.id` hat ein Scan-Ergebnis nicht: Der Schlüssel hiess für jeden ohne Empfang gemachten Scan
       // derselben Art gleich, das zweite Foto überschrieb das erste, und wer einen der beiden löscht, nähme dem anderen sein Bild.
       if (r && r._photoB64) _photoKey = 'scan-' + (r._scanId || r.ts || r.id || '') + '-' + String(r.name || '').slice(0,24);
     } catch(_){}
@@ -24662,7 +24662,7 @@ async function gsScanPersistToCloud(r) {
       } catch(_){}
       try { if (typeof gsToast === 'function') gsToast('⚠️ ' + ((window.gsI18n&&gsI18n.t)?gsI18n.t('scan_photo_sync_later','Foto lokal gespeichert — Cloud-Sync folgt'):'Foto lokal gespeichert — Cloud-Sync folgt')); } catch(_){}
     }
-    if (_gsScanIstWeg(r._scanId)) { await _gsScanFotosRaeumen([photoUrl], uid); return (_ergebnis = true); }   // v33.173: gelöscht, während sein Foto hochlief
+    if (_gsScanIstWeg(r._scanId)) { await _gsScanFotosRaeumen([photoUrl], uid); return (_ergebnis = true); }   // v33.179: gelöscht, während sein Foto hochlief
     // user_scans Insert
     var conf = r.confidence != null ? r.confidence : null;
     if (typeof conf === 'number' && conf > 0 && conf <= 1) conf = Math.round(conf * 100);
@@ -24672,7 +24672,7 @@ async function gsScanPersistToCloud(r) {
       if (ul && ul.lat) { ctx.lat = ul.lat; ctx.lon = ul.lng; }
     } catch(_){}
     if (window._gsScanContext) Object.assign(ctx, window._gsScanContext);
-    if (r._scanId) ctx.scan_id = String(r._scanId);   // v33.173: daran erkennt der Abgleich den Scan wieder
+    if (r._scanId) ctx.scan_id = String(r._scanId);   // v33.179: daran erkennt der Abgleich den Scan wieder
 
     var payload = {
       user_id: uid,
@@ -24702,7 +24702,7 @@ async function gsScanPersistToCloud(r) {
       await _gsScanNachlauf({ sid: String(r._scanId), zeilen: _zeile ? [_zeile] : [], fotos: photoUrl ? [photoUrl] : [] }, uid);
       return (_ergebnis = true);
     }
-    if (_zeile) _gsScanZeileMerken(r, _zeile);   // v33.173
+    if (_zeile) _gsScanZeileMerken(r, _zeile);   // v33.179
 
     // Wenn species nicht in DB → species_proposals. v30.70: einheitlicher Matcher (Name-only-Exakt erzeugte
     // sonst Fehl-Vorschläge für längst vorhandene Arten wie Zamioculcas → „Glücksfeder / ZZ-Pflanze").
@@ -24717,7 +24717,7 @@ async function gsScanPersistToCloud(r) {
         ai_lookalike: r.lookalike || null,
         ai_habitat: r.habitat || null,
         ai_season: r.season || null,
-        photo_url: photoUrl   // v33.173: ohne den Zusammenhang des Scans (`ctx` trägt den Standort). Eine Person kann ihren Vorschlag nicht löschen
+        photo_url: photoUrl   // v33.179: ohne den Zusammenhang des Scans (`ctx` trägt den Standort). Eine Person kann ihren Vorschlag nicht löschen
       };
       await sbFetch('/rest/v1/species_proposals', {
         method: 'POST',
@@ -24810,13 +24810,13 @@ function gsAddScanHistory(item) {
   try { hist = JSON.parse(gsStore.get(SCAN_HISTORY_KEY, null) || '[]'); } catch(e){}
   // Dedup: wenn item.id bereits da → UPDATE (Field-Merge), sonst INSERT.
   var existingIdx = item.id ? hist.findIndex(function(h){ return h && h.id === item.id; }) : -1;
-  if (existingIdx === -1 && item.id && !item.name && !item.latin) return;   // v33.173: ein Nachtrag (Vorschaubild, Foto) zu einem Scan, der inzwischen gelöscht ist
+  if (existingIdx === -1 && item.id && !item.name && !item.latin) return;   // v33.179: ein Nachtrag (Vorschaubild, Foto) zu einem Scan, der inzwischen gelöscht ist
   if (existingIdx !== -1) {
     hist[existingIdx] = Object.assign({}, hist[existingIdx], item, { updatedAt: Date.now() });
   } else {
     item.id = item.id || ('scan_' + Date.now() + '_' + Math.random().toString(36).slice(2,6));
     item.createdAt = item.createdAt || Date.now();
-    item._kennung = 1;   // v33.173: Seine Zeile in der Cloud trägt `context.scan_id`. Eine Zeile ohne Kennung ist also nicht seine, auch bei gleichem Namen und gleicher Minute
+    item._kennung = 1;   // v33.179: Seine Zeile in der Cloud trägt `context.scan_id`. Eine Zeile ohne Kennung ist also nicht seine, auch bei gleichem Namen und gleicher Minute
     hist.unshift(item);
     // v26.95: Achievements-Bump nur bei echtem NEU-Scan (INC), nicht bei Field-Merge/Re-Add
     try { if (typeof gsAchBump === 'function') gsAchBump('scan_count', 1, false); } catch(_){}
@@ -40197,7 +40197,7 @@ function _gsBelegAusScan(r) {
 window._gsBelegAusScan = _gsBelegAusScan;
 async function gsAutoEnrichNewSpecies(r){
   try {
-    if (!r || !r.name || (r.confidence || 0) < 75 || _gsScanMerkenAus()) return;   // v33.173: Schalter aus
+    if (!r || !r.name || (r.confidence || 0) < 75 || _gsScanMerkenAus()) return;   // v33.179: Schalter aus
     // Bereits in der Artenliste? Lesefund F5 der dritten Linse (08.12.2026): dieselbe Regel wie der Lader (_gsArtSchonDa) — vorher
     // genau gleiche Zeichen: „Amanita muscaria (L.) Lam.“ kam an „Amanita muscaria“ vorbei, wurde gespeichert, und der Lader
     // nahm sie als Dublette nicht auf. Im Scan-Ergebnis stand trotzdem „In deiner Artenliste gespeichert“.
@@ -40323,7 +40323,7 @@ window._gsEigeneArtHinweis = _gsEigeneArtHinweis;
 
 // Bei >= 95% Konfidenz: Scan-Ergebnis als bestätigte Infokarte speichern
 function gsSaveConfirmedScan(r) {
-  if (!r || !r.name || (r.confidence || 0) < 95 || _gsScanMerkenAus()) return;   // v33.173: Schalter aus — auch die Art wird nicht gemerkt
+  if (!r || !r.name || (r.confidence || 0) < 95 || _gsScanMerkenAus()) return;   // v33.179: Schalter aus — auch die Art wird nicht gemerkt
 
   // Prüfen ob bereits in DB vorhanden
   var already = DB && DB.find(function(s) {
@@ -40376,7 +40376,7 @@ function gsSaveConfirmedScan(r) {
   if (_eigenNeu) _gsEigeneArtHinweis(_eigenNeu, _gespeichert);
   var _ungeprueft = _eigenNeu ? ' ' + _gsSatz('In deiner Artenliste steht sie als „nicht geprüft“.') : '';
 
-  // v33.173: Die Zeile in der Cloud schreibt gsScanPersistToCloud, EINE je Scan. Bis v33.172 kam hier eine zweite, kurze dazu (Name, Sicherheit, Beschreibung):
+  // v33.179: Die Zeile in der Cloud schreibt gsScanPersistToCloud, EINE je Scan. Bis v33.178 kam hier eine zweite, kurze dazu (Name, Sicherheit, Beschreibung):
   // Nach dem nächsten Abgleich stand jeder zum ersten Mal sicher bestimmte Scan doppelt im Verlauf. „Gespeichert!“ steht weiter erst nach der Antwort da
   // (v32.69, Audit B4: Der Satz stand einmal eine ganze Versionsreihe lang vor einem Aufruf, der still scheiterte).
   var uid = gsStore.get('gs_sb_uid', null), _los = uid && r._scanId ? _gsScanUnterwegs[r._scanId] : null;
@@ -45019,7 +45019,7 @@ function getScanHistory() {
 // v24.05: Cloud-Sync für Scan-History — Multi-Device-Support
 // Holt user_scans aus Supabase und merged sie in den lokalen Cache.
 // Wird gerufen: (1) beim App-Boot wenn eingeloggt, (2) nach erfolgreichem Login.
-// Welche Zeile zu welchem Eintrag gehört, sagt _gsScansPaaren (v33.173); danach sortiert nach ts, auf SCAN_HISTORY_LOCAL_CAP gekürzt.
+// Welche Zeile zu welchem Eintrag gehört, sagt _gsScansPaaren (v33.179); danach sortiert nach ts, auf SCAN_HISTORY_LOCAL_CAP gekürzt.
 async function gsLoadCloudScans(_nebenZiel) {
   try {
     if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return 0;
@@ -45038,7 +45038,7 @@ async function gsLoadCloudScans(_nebenZiel) {
       if (r && r.error) console.warn('[gsLoadCloudScans]', r.error.message);
       return 0;
     }
-    var _verborgen = await _gsScanVerborgen(), _wartet = await window.gsScansWartend();   // v33.173: eben gelöscht, oder der Auftrag dazu wartet noch · noch nicht hochgeladen
+    var _verborgen = await _gsScanVerborgen(), _wartet = await window.gsScansWartend();   // v33.179: eben gelöscht, oder der Auftrag dazu wartet noch · noch nicht hochgeladen
     if (_gsPersonAnders(uid)) return 0;
     var rand = r.data[MAX_SCAN_HISTORY] || null;   // diese eine zählt nur als kurze zweite Zeile, und allein ist sie keine Karte
     var rows = r.data.filter(function(c) { return !_verborgen(c) && (c !== rand || _gsScanKurzeZeile(c)); });
@@ -45070,7 +45070,7 @@ async function gsLoadCloudScans(_nebenZiel) {
         _kurz:    _gsScanKurzeZeile(c)
       };
     }).filter(function(e){ return e.name; });
-    // v33.173: Welche Zeile zu welchem Eintrag gehört, sagt _gsScansPaaren (vorher: gleicher Name in derselben gerundeten Minute)
+    // v33.179: Welche Zeile zu welchem Eintrag gehört, sagt _gsScansPaaren (vorher: gleicher Name in derselben gerundeten Minute)
     var local = getScanHistory();
     local = Array.isArray(local) ? local.filter(function(e) { return e && typeof e === 'object'; }) : [];
     // Was noch auf Empfang wartet, hat keine Zeile, und wenn es eine bekommt, trägt sie seine Kennung.
@@ -45087,7 +45087,7 @@ async function gsLoadCloudScans(_nebenZiel) {
       // v33.169: das Foto dieses Geräts. War sein Hochladen gescheitert, warf dieser Abgleich hier das einzige Bild weg.
       if (e.id && !ziel.id) ziel.id = e.id;
       if (e.photoUrl && !ziel.photoUrl) ziel.photoUrl = e.photoUrl;
-      // v33.173: Liegt sein Foto zweimal oben (bis v33.172 möglich), merkt er sich die zweite Datei, damit sie beim Löschen mitgeht
+      // v33.179: Liegt sein Foto zweimal oben (bis v33.178 möglich), merkt er sich die zweite Datei, damit sie beim Löschen mitgeht
       var alt = (Array.isArray(e._fotosAlt) ? e._fotosAlt : []).concat(ziel._fotosAlt || [], e.photoUrl || '').filter(function(u, i, l) { return u && u !== ziel.photoUrl && l.indexOf(u) === i; });
       if (alt.length) ziel._fotosAlt = alt;
       if (!ziel.photoUrl) { if (e.photo && !ziel.photo) ziel.photo = e.photo; if (e._needsPhotoSync) ziel._needsPhotoSync = true; }
@@ -66827,7 +66827,7 @@ var GS_STEMPEL_LISTEN = ['ps_myplants', 'gs_gardens', 'gs_plantings'];
 // Stand JE EINTRAG zusammenfuehrt, kaeme ein offline geloeschter Plan ohne Marke aus der Cloud zurueck
 // und ginge wieder hoch (sync_check H10). Schluessel bei Tracks: der Beginn `ts`.
 var GS_GELOESCHT_LISTEN = GS_STEMPEL_LISTEN.concat(['gs_garden_plans', 'gs_gpx_tracks']);
-// v33.173: Scans reisen als Zeilen (`user_scans`), nicht im Blob — darum stehen sie nicht im Register. Ihre Löschmarken reisen trotzdem mit den übrigen (_gsScanMarken).
+// v33.179: Scans reisen als Zeilen (`user_scans`), nicht im Blob — darum stehen sie nicht im Register. Ihre Löschmarken reisen trotzdem mit den übrigen (_gsScanMarken).
 var GS_GELOESCHT_MARKEN = GS_GELOESCHT_LISTEN.concat(['gs_scan_history']);
 var GS_GELOESCHT_TAGE = 90, GS_GELOESCHT_MAX = 300;
 
@@ -66958,7 +66958,7 @@ function _gsGeloeschtBereinigen(o) {
     var m = o[k]; if (!m || typeof m !== 'object' || Array.isArray(m)) return;
     var ids = Object.keys(m).filter(function (id) {
       var t = Number(m[id]); return _gsIdSicher(id) === id && isFinite(t) && t > grenze;
-    }).sort(function (a, b) { return Number(m[b]) - Number(m[a]) || (a < b ? -1 : 1); }).slice(0, GS_GELOESCHT_MAX);   // v33.173: bei gleicher Zeit nach der Kennung — sonst behielten zwei Geräte an der Grenze verschiedene und schickten sie einander endlos
+    }).sort(function (a, b) { return Number(m[b]) - Number(m[a]) || (a < b ? -1 : 1); }).slice(0, GS_GELOESCHT_MAX);   // v33.179: bei gleicher Zeit nach der Kennung — sonst behielten zwei Geräte an der Grenze verschiedene und schickten sie einander endlos
     if (ids.length) { aus[k] = {}; ids.forEach(function (id) { aus[k][id] = Number(m[id]); }); }
   });
   return aus;
@@ -66985,7 +66985,7 @@ function _gsGeloeschtEinlesen(fremd) {
 }
 // Eine Loeschmarke von Hand — fuer Listen ohne Stempel-Engpass (GS_GELOESCHT_LISTEN: Plaene, Tracks).
 // Gibt zurueck, ob sie geschrieben wurde; die Marke reist im state-Blob.
-function _gsLoeschmarke(schluessel, id, am) {   // `am`: wann die Person es tat, falls das nicht jetzt ist (v33.173); eine spätere Marke bleibt
+function _gsLoeschmarke(schluessel, id, am) {   // `am`: wann die Person es tat, falls das nicht jetzt ist (v33.179); eine spätere Marke bleibt
   if (GS_GELOESCHT_MARKEN.indexOf(schluessel) < 0 || id == null) return false;
   var k = String(id); if (_gsIdSicher(k) !== k || !k) return false;
   var g = _gsGeloeschtLesen(), tk = g[schluessel] || {};
@@ -92537,7 +92537,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.173', date: '25.12.2026',
+    v: 'v33.179', date: '30.12.2026',
       headline: 'Gelöscht heisst gelöscht',
       summary: 'Ein gelöschter Scan verschwindet jetzt hier und in der Cloud, samt Foto, und kommt beim nächsten Abgleich nicht wieder. Ohne Empfang ist er hier sofort weg, und die Cloud folgt, sobald du wieder Empfang hast. Klappt es nicht, bleibt der Scan stehen, und die App sagt dir, warum. Ein Foto, das du noch an einer eigenen Pflanze zeigst, bleibt. Ein anderes Gerät, das den Scan schon kennt, zeigt ihn weiter, bis du ihn auch dort löschst. Einen Scan aus einer älteren Version löscht die App in der Cloud nur, wenn sie ihn dort eindeutig wiedererkennt; sonst sagt sie es dir. Neue Scans stehen nicht mehr doppelt im Verlauf. Und „Scan-Verlauf speichern“ aus gilt jetzt auch für die Cloud.',
       user_summary: 'Gelöschte Scans sind jetzt wirklich weg, auch in der Cloud.',
@@ -92977,7 +92977,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.173';
+var GS_VERSION = 'v33.179';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -96245,7 +96245,7 @@ function _gsAppRuhig(){
     if (_gsSichtbar(document.getElementById('scan-result'))) g.push('scan-ergebnis');
     if (_gsEingabeOffen()) g.push('eingabe');
     if (window._gsTeilenOffen) g.push('teilen');   // v33.55: ein geteiltes Foto wartet
-    if (Object.keys(_gsScanLoescht).length) g.push('loeschen');   // v33.173: Zeile weg, Eintrag noch da — ein Neuladen dazwischen liesse ihn stehen
+    if (Object.keys(_gsScanLoescht).length) g.push('loeschen');   // v33.179: Zeile weg, Eintrag noch da — ein Neuladen dazwischen liesse ihn stehen
     if (document.getElementById('gs-atelier')) g.push('atelier');   // v33.170: mitten in einer Reise durchs Blatt wird nicht neu geladen
     if (_gsLinaFotoFrageGilt()) g.push('lina_frage');   // Foto-Brücke: die gemerkte Frage liegt nur im Arbeitsspeicher
   } catch(_){ g.push('unklar'); }
@@ -96677,7 +96677,7 @@ function gsRegisterServiceWorker() {
   }
 
   // Public API: gsQueueOffline(type, data) — z.B. type='diary', data={plant, note, ts}
-  // v33.173: dritter Parameter `uid` — wer VOR einem await gefragt hat, wem der Satz gehoert, gibt es mit (wie gsQueuePhoto). Und `onabort`: Bricht IndexedDB
+  // v33.179: dritter Parameter `uid` — wer VOR einem await gefragt hat, wem der Satz gehoert, gibt es mit (wie gsQueuePhoto). Und `onabort`: Bricht IndexedDB
   // ab (Geraet voll), feuert kein `error`; ohne den dritten Zuhoerer kehrte das Warten nie zurueck.
   window.gsQueueOffline = async function(type, data, uid){
     var storeName = type === 'scan' ? 'pending_scans' :
@@ -96696,7 +96696,7 @@ function gsRegisterServiceWorker() {
     } catch(e) { console.warn('[gsQueueOffline]', e); return false; }
   };
 
-  // v33.173: die eigenen Auftraege „diesen Scan in der Cloud loeschen“ (type 'scan_weg')
+  // v33.179: die eigenen Auftraege „diesen Scan in der Cloud loeschen“ (type 'scan_weg')
   window.gsScanWegAuftraege = async function(){
     try {
       var db = await _open(), q = db.transaction('pending_sync', 'readonly').objectStore('pending_sync').getAll();
@@ -97187,7 +97187,7 @@ function gsRegisterServiceWorker() {
             // Routing nach Typ
             if (it.type === 'scan' && typeof window.gsScanPersistToCloud === 'function') {
               // v30.30: nur aus der Queue entfernen, wenn der Cloud-Insert WIRKLICH gelang (sonst stiller Scan-Verlust bei 401/RLS/5xx)
-              if (it.data) it.data._nachgeholt = true;   // v33.173: gescannt, als „Scan-Verlauf speichern“ an war — sein Satz hiess „wird synchronisiert“
+              if (it.data) it.data._nachgeholt = true;   // v33.179: gescannt, als „Scan-Verlauf speichern“ an war — sein Satz hiess „wird synchronisiert“
               ok = (await window.gsScanPersistToCloud(it.data) === true);
             } else if (it.type === 'find') {
               // v30.30 (Bug-Fix): Funde NICHT mehr separat inserten — der LS-Marker wird vom Finds-Screen
@@ -97196,7 +97196,7 @@ function gsRegisterServiceWorker() {
               ok = true;
             } else if (it.type === 'scan_weg') {
               if (it.data && [it.data.sid].concat(it.data.sids || []).some(function (k) { return k && _gsScanUnterwegs[k]; })) continue;   // sein Hochladen läuft noch: Erst danach weiss jemand, ob es eine Zeile gibt
-              // v33.173: ein Loeschen ohne Empfang wird nachgeholt. Ist nur ein Teil getan (die Zeile weg, das Foto noch nicht), bleibt genau der Rest stehen.
+              // v33.179: ein Loeschen ohne Empfang wird nachgeholt. Ist nur ein Teil getan (die Zeile weg, das Foto noch nicht), bleibt genau der Rest stehen.
               var rest = await _gsScanAuftragTun(it.data || {}, it.uid || _gsUid());
               ok = rest === true;
               if (!ok && rest !== it.data) { var rtx = db.transaction(storeName, 'readwrite'); rtx.objectStore(storeName).put(Object.assign({}, it, { data: rest })); }
@@ -101392,7 +101392,7 @@ function gsOnLogout() {
   // die nach dem Abmelden und Wiederanmelden DESSELBEN Kontos ankam, allein im neuen Gespräch und ging als
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
-  try { _gsScanWegMerk = { sid: Object.create(null), zeile: Object.create(null) }; } catch(_){}   // v33.173: was diese Person eben geloescht hat
+  try { _gsScanWegMerk = { sid: Object.create(null), zeile: Object.create(null) }; } catch(_){}   // v33.179: was diese Person eben geloescht hat
   try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
   try { _gsLinaScanMerkEintrag = null; } catch(_){}   // v33.122: der Zwischenspeicher je Scan gehört der Person, die geht
   try { _gsLinaAnsichtenZu(); _gsLinaFotoFrage = null; } catch(_){}   // L1: „👤 Profil" (der Schlüssel geht über GS_USER_KEYS) · Foto-Brücke: die gemerkte Frage
@@ -103735,7 +103735,7 @@ window.gsSnapshotBuildState = gsSnapshotBuildState;
 window._gsRestoreStats = { written: 0, failed: 0 };
 function _gsRestoreKey(lsKey, snapVal){
   if (snapVal == null) return;
-  if (lsKey === 'gs_scan_history' || lsKey === 'gs_confirmed_species') snapVal = _gsScansAusBackup(snapVal, window._gsRestoreStill);   // v33.173: nichts, was inzwischen gelöscht ist
+  if (lsKey === 'gs_scan_history' || lsKey === 'gs_confirmed_species') snapVal = _gsScansAusBackup(snapVal, window._gsRestoreStill);   // v33.179: nichts, was inzwischen gelöscht ist
   // SPEICHER-V2 Scheibe 1: was wiederhergestellt wird, soll bleiben — eine Loeschmarke fuer denselben Plan
   // oder Track wird zurueckgenommen (sonst naehme der naechste Abgleich ihn wieder weg).
   try {
@@ -103821,7 +103821,7 @@ async function gsSnapshotRestore(opts){
     if (opts.wer && _gsPerson() !== opts.wer) return false;
     window._gsRestoreStats = { written: 0, failed: 0 };   // v30.98
     window._gsRestoreOhne = Array.isArray(opts.ohne) ? opts.ohne : [];
-    window._gsRestoreStill = opts.still === true;   // v33.173
+    window._gsRestoreStill = opts.still === true;   // v33.179
     _gsRestoreKey('ps_myplants', st.plants);
     _gsRestoreKey('gs_gartentagebuch', st.diary);
     _gsRestoreKey('gs_ernte_log', st.ernte);
