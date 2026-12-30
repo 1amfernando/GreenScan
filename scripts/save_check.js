@@ -234,7 +234,7 @@ const WEGE = [
         }
 
         for (const wie of ['ja', 'nein']) {   // zwei neue Pflanzen, beide Fotos noch unterwegs; ohne Empfang reissen beide im selben Augenblick
-          await neu(); await tipp(() => openAddPlant(), { 'mp-name': 'Eins' }, 'rosa'); await tipp(() => openAddPlant(), { 'mp-name': 'Zwei' }, 'gruen'); await antworte(wie); await warte(100); if (wie === 'nein') await flush();
+          await neu(); await tipp(() => openAddPlant(), { 'mp-name': 'Eins' }, 'rosa'); await tipp(() => openAddPlant(), { 'mp-name': 'Zwei' }, 'gruen'); await antworte(wie, 2); await warte(100); if (wie === 'nein') await flush();
           const a = N('Eins')[0] || {}, b = N('Zwei')[0] || {}, wer = a.id + ':' + await foto(a.id) + ' · ' + b.id + ':' + await foto(b.id); if (!a.id || !b.id || a.id === b.id || await foto(a.id) !== 'rosa' || await foto(b.id) !== 'gruen') f.push('zwei neue Pflanzen nacheinander (' + wie + '): ' + wer);
         }
 
@@ -275,7 +275,7 @@ const PFLANZEN_FORMULAR = async () => {
   const lade = (b64) => { const url = 'https://bild.example.invalid/' + (++nr) + '.jpg'; bytes[url] = b64; h.hoch.push(url); return art === 'ja' ? Promise.resolve(url) : art === 'nein' ? Promise.resolve(null) : new Promise(r => los.push((wie) => r(wie === 'ja' ? url : null))); };
   window.gsUploadImage = async (b64) => { const u = await lade(b64); if (!u) window._gsUploadGrund = 'netz'; return u; };
   window.gsUploadPhotoToBucket = async (eimer, b64) => { const u = await lade(b64); if (!u) throw new Error('kein Netz'); return u; };
-  h.laedt = (wie) => { art = wie; }; h.antworte = async (wie) => { for (let i = 0; i < 40 && !los.length; i++) await warte(25); const l = los; los = []; l.forEach(r => r(wie)); await warte(120); };
+  h.laedt = (wie) => { art = wie; }; h.antworte = async (wie, n = 1) => { for (let i = 0; i < 200 && los.length < n; i++) await warte(25); const l = los; los = []; l.forEach(r => r(wie)); await warte(120); };
   h.zu = () => document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id)); h.offen = () => $('modal-addplant').classList.contains('open');
   h.P = (id) => myPlants.find(x => x.id === id) || {}; h.G = (name) => JSON.parse(localStorage.getItem('ps_myplants') || '[]').find(x => x.name === name);
   h.neu = async () => { h.zu(); los.forEach(r => r('nein')); los = []; await warte(60); await gsQueueLeeren(); h.hoch.length = 0; h.saetze.length = 0; myPlants = [['pf-a', 'Dieffenbachie', 'am Fenster'], ['pf-b', 'Bogenhanf', 'im Flur']].map(x => ({ id: x[0], name: x[1], nick: '', emoji: '🪴', photo: null, tasks: {}, water: 2, sun: 2, notes: x[2], diary: [], added: Date.now() })); savePlantsToStorage(); };
