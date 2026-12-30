@@ -21,7 +21,7 @@
 **Eilig:** Der Termin im Kasten ist morgen, 31.12., 23:00 UTC. Dann vergibt der Server dreimal ein Jahr Pro an die
 Ersten der Quiz-Rangliste. Die Migration ist laut `docs/RISIKEN.md` seit dem 23.12. angewandt. Dieselbe Zeile sagt aber
 auch: „Die Lösungen sind weiter öffentlich lesbar“ (Frage `brett:2026-11-11-a814`, an Fernando, ohne Antwort). Ob die
-Vergabe so laufen soll, ist Fernandos Entscheidung (Frage 1 am Ende). Von hier nicht nachgemessen.
+Vergabe so laufen soll, war Fernandos Entscheidung: **sie läuft** (Frage 1 am Ende, beantwortet am 30.12.2026). Von hier nicht nachgemessen.
 
 ---
 
@@ -237,7 +237,7 @@ ein grösseres Modell; alle machen die App klüger, indem sie **eigene Beobachtu
 
 ## Offene Ja/Nein-Fragen an Fernando
 
-1. **Jahres-Pro morgen (31.12., 23:00 UTC):** Soll die Vergabe an die Quiz-Top-3 so laufen, obwohl die Lösungen laut `RISIKEN.md` weiter öffentlich lesbar sind (`brett:2026-11-11-a814`)? Ja = laufen lassen. Nein = du hältst den Lauf an (nur du kannst das).
+1. ~~**Jahres-Pro am 31.12., 23:00 UTC:** Soll die Vergabe an die Quiz-Top-3 laufen, obwohl die Lösungen laut `RISIKEN.md` weiter öffentlich lesbar sind (`brett:2026-11-11-a814`)?~~ **Beantwortet von Fernando am 30.12.2026: Ja, die Vergabe läuft.** Die Frage zu den öffentlich lesbaren Lösungen selbst bleibt auf dem Brett offen. Scheibe 1 zieht den Termin danach aufs nächste Jahr.
 2. **Import für alle:** Darf jede Person ihre eigene Sicherungsdatei wieder einspielen (heute nur Admins)? Empfehlung: Ja, zusammen mit Scheibe 6.
 3. **„Smart-Push“ umbenennen** in „Erinnerungen aufs Gerät“ (oder dein Wort)? Empfehlung: Ja.
 4. **Andere Sprachen kennzeichnen:** Sollen Français, Italiano, English, Español in der Sprachwahl „(in Arbeit)“ tragen, bis Deutsch fertig ist? Empfehlung: Ja.
