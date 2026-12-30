@@ -59,3 +59,12 @@ verlangt CC BY. Nebenwirkung, gewollt: wo es ein Artenfoto gibt, geht für das B
 - **Der Bucket ist seit dem 22.12.2026 angelegt, alle 1'737 Fotos liegen darin** (172'932'592 Bytes; Fernandos Ja vom selben Tag). `bestand`: 1'737 von 1'737
   byte-genau. Geladen wurde über eine Schreibfreigabe für genau diese Dateinamen (ein fremder Name: 403); sie, ihre Funktionen und ihre Tabelle sind wieder
   entfernt, nachgemessen: 38 Policies wie vorher, 178 übrige Dateien wie vorher. Schreiben kann nur noch der Betreiber (Dashboard oder Service-Schlüssel).
+
+## Nachlauf 29.12.2026
+
+- `kandidaten --tiefer` prüft bis zu 30 statt 8 Fotos je Art, für alle Arten ohne Foto; alle Schwellen sind dieselben. 761 Arten hatten freie Kandidaten
+  (18'637 Bilder), 315 bestanden die Automatik. Alle angesehen (KI-Sitzung, keine Fachperson): 61 Fotos gesperrt, 35 Nachrücker angesehen, davon 10 Arten ohne Foto gelassen.
+- **279 Artnamen kommen dazu, zusammen 2'016.** Kein vorhandener Eintrag ist verändert.
+- Lehre: „erste Stelle mit 1,00“ ist kein Beweis. Der Pillenfarn bestand so mit einem Bild, auf dem runde Wassernabel-Blätter zu sehen sind. Das Ansehen bleibt Pflicht.
+- Wikimedia Commons (Weg für Kulturpflanzen) ist nicht gemessen: die Schnittstelle antwortete aus der Cloud-Sitzung durchgehend mit 429.
+- Upload am 29.12.2026 auf Fernandos Ja: 279 Dateien, danach 2'016 von 2'016 byte-genau; die einmalige Schreibfreigabe ist wieder entfernt.
