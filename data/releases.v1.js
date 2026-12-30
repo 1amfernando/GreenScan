@@ -30,6 +30,29 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.156', date: '24.12.2026',
+    headline: 'Darf ich hier sammeln?',
+    summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
+    user_summary: 'Auf der Karte kannst du nachfragen, was an einem Punkt gilt: Schutzgebiete und Schiesstage.',
+    user_items: [
+      {emoji:'🚦', bold:'Darf ich hier sammeln?', text:' Punkt antippen und den Knopf drücken.'},
+      {emoji:'📍', bold:'Genauer Punkt:', text:' Er geht nur auf deinen Knopfdruck an swisstopo.'},
+      {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
+    ]
+  },
+  {
+    v: 'v33.155', date: '24.12.2026',
+      headline: 'Notfall: auch Bisse, Rauch und Farbe',
+      summary: 'Sicherheit: Wer nach einem Spinnenbiss Schwindel oder Atemnot beschreibt, sieht jetzt sofort die Notfallnummer. Dasselbe gilt für Skorpion und Qualle, für Rauch nach einem Brand und für getrunkene Farbe, auch auf Mundart. Bleibt ein Biss örtlich rot und dick, kommt keine Nummer; das gehört in die Arztpraxis. Und „Nach dr Pizza isch mer schlächt“ gilt nicht mehr als Pilzvergiftung.',
+      user_summary: 'Die App erkennt mehr Notfälle: Bisse, Rauch und getrunkene Farbe, auch auf Mundart.',
+      user_items: [
+        {emoji:'🕷️', bold:'Bisse:', text:' Schwindel oder Atemnot nach einem Spinnenbiss zeigt sofort die Nummer.'},
+        {emoji:'🔥', bold:'Rauch und Farbe:', text:' Auch Rauch nach einem Brand und getrunkene Farbe zählen.'},
+        {emoji:'💨', bold:'Luftnot in eigenen Worten:', text:' „Er kriegt nach den Beeren nicht richtig Luft“ zählt jetzt auch.'},
+        {emoji:'🍕', bold:'Pizza ist kein Pilz:', text:' Auf Mundart löste sie bisher einen Vergiftungs-Hinweis aus.'},
+      ]
+  },
+  {
     v: 'v33.154', date: '24.12.2026',
       headline: 'Nach einem Scan warnt Lina auch, wenn die Antwort die Pflanze beim Namen nennt',
       summary: 'Sicherheit: Nach dem Scan einer giftigen Herbstzeitlose konnte die KI schreiben „Bärlauch kannst du jetzt ernten und essen“, und die App sagte nichts dazu. Bei „Das kannst du essen“ warnte sie. Jetzt zählt der Name genauso: Darüber steht, dass dein Scan mit Bärlauch verwechselt werden kann und dass die Herbstzeitlose giftig ist. Das gilt in Lina und im Chat zum Scan-Ergebnis. Verlass dich beim Sammeln trotzdem nie auf eine KI: Iss nur, was du sicher kennst, und lass Pilze kontrollieren.',

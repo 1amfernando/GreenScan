@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-29-6f1a0b16",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "11:32:00",
+  "von": "sitzung/claude/giftstufen-belegt",
+  "stand": "v33.172",
+  "an": "koordinator",
+  "titel": "Ampfer (FD0020) und Kürbis (FD0515): belegt ist nur ein Teilaspekt — Oxalsäure bei grossen Mengen, bittere Früchte. Dort gehört ein Warnsatz hin, keine Giftstufe",
+  "beleg": [
+    "FD0020 Rumex sanguineus steht mit edible:true in der Liste. NC State Extension nennt „Poison Severity: Low“ wegen Oxalsäure, ausdrücklich für empfindliche Personen oder grosse Mengen (Fund der Codex-Sitzung, Quelle nachgelesen).",
+    "FD0515 Cucurbita pepo: die Giftzentrale Bonn führt „Bittere Zucchini“ als gering giftig, das BfR die Cucurbitacine der Früchte in Kategorie 2 — beides nur für BITTER schmeckende Früchte. Der Eintrag beschreibt den Garten-Kürbis, ein Lebensmittel.",
+    "Eine Giftstufe würde hier etwas Falsches sagen; ein Warnsatz („bitter schmeckende Früchte nicht essen“) wäre richtig. Das berührt Einträge, die Essbarkeit zusagen, und gehört in ein eigenes, gemessenes Paket."
+  ],
+  "vorschlag": "Eigenes kleines Paket: Warnsatz bei bitteren Kürbisgewächsen (Cucurbita, Cucumis, Lagenaria) und ein Hinweis zu Oxalsäure bei Rumex — ohne die Essbarkeit zurückzunehmen.",
+  "stichworte": [
+    "artenliste",
+    "gift",
+    "daten",
+    "essbar"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "id:'FD0020'"
+    },
+    {
+      "datei": "data/plants.v1.js",
+      "text": "id:'FD0515'"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-23-b520a232"
+    }
+  ]
+}
