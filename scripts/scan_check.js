@@ -3611,6 +3611,88 @@ const FAELLE = [
   },
 
   {
+    // Paket 2: je Klasse Notfälle (dringend) und harmlose Sätze mit denselben Wörtern. a Mehrzahl · b Verben · c bitter mit Beschwerden · d Umschreibungen · e Telegramm
+    name: 'N1j · Notfall-Erkennung Paket 2: Mehrzahl, „speit/mümmelt/saugt an“, bittere Zucchetti, „liegen flach“ und Telegrammstil sind nicht mehr still — Heu, Strohhalm, Training und Pflegefragen bleiben es',
+    lauf: () => {
+      if (typeof _gsNotfallStufe !== 'function') return { ok: false, warum: '_gsNotfallStufe fehlt' };
+      const KLASSEN = {
+        a: [[
+          "Il bimbo ha ingoiato una bacca di tasso",
+          "D Chind futtered Tollchirsi", "Il bimbo ingoia una bacca di belladonna", "Le petit avale des baies de belladone",
+          "Il mio nonno vomita dopo la zuppa", "Antonino vomita dopo la zuppa",
+          "Il mio bambino vomita dopo cena",
+          "Er futtert die Tollkirschen vom Strauch", "Die Hunde futtern Eibenzweige", "Er hat die Tollkirschen weggefuttert", "Il bambino ingoia le bacche di tasso",
+          "Sie futtert Maiglöckchen", "Die Kinder futtern Goldregenschoten", "Die Ziegen futtern den Kirschlorbeer", "Unsere Katzen mampfen Lilienblätter",
+          "Die Buben futtern Tollkirschen", "Sie hat die Eibenbeeren weggefuttert", "Üse Hünd futtern Eibe", "Il nonno ingoia le bacche di tasso",
+          "Il bambino divora le bacche di belladonna"], [
+          "Il bimbo guarda il tasso",
+          "Il bambino gioca in giardino", "Le petit joue près du laurier-rose", "Le petit avale sa soupe",
+          "Die Hunde futtern Karotten", "Er futtert Chips vor dem Fernseher", "Die Kinder futtern Erdbeeren", "Darf mein Hund Eibenzweige futtern?",
+          "Er hat die Kekse weggefuttert", "Il bambino ingoia la minestra", "Die Raupen futtern den Buchs", "Die Schnecken futtern den Fingerhut",
+          "Sie futtert Popcorn neben dem Oleander", "Die Hühner mampfen Körner", "Die Hunde futtern nie Eibenzweige", "Il mio vicino no ingoia niente"]],
+        b: [[
+          "Der Kleine saugt am Stängel vom Fingerhut",
+          "Die Kleine speit nach den Goldregenschoten",
+          "Meine Schwester speit seit dem Pilzeintopf", "Der Hund schlabbert das Blumenwasser der Maiglöckchen", "Die Katze mümmelt an der Lilie", "Unser Kind saugt an einer Oleanderblüte",
+          "Mein Sohn speit nach den Beeren", "Ich speie seit dem Pilzrisotto", "Die Katze schlabbert aus der Vase mit Maiglöckchen", "Das Kaninchen mümmelt Efeublätter",
+          "Mein Baby saugt an einem Fingerhut", "Die Kinder saugen an Goldregenblüten", "Üses Büsi mümmelt am Efeu", "Dr Hund schlabberet s Wasser vo de Maieriisli",
+          "Mein Hund schlabbert die Brühe vom Oleander"], [
+          "Der Brunnen speit Wasser", "Der Drache speit Feuer im Märchen",
+          "Mein Sohn speit Wasser auf die Pflanzen wie ein Brunnen seit dem Schwimmkurs",
+          "Die Kuh mümmelt Heu", "Der Hund schlabbert Wasser", "Er saugt am Strohhalm", "Der Vulkan speit seit gestern Lava",
+          "Der Drache speit Feuer nach dem Film", "Der Brunnen speit Wasser seit dem Umbau", "Die Blattläuse saugen an den Oleanderblüten", "Die Biene saugt an der Fingerhutblüte",
+          "Der Hund schlabbert Wasser, der Oleander blüht", "Mein Mann saugt die Eibennadeln vom Teppich", "Das Kaninchen mümmelt Löwenzahn", "Mein Kind saugt am Daumen neben dem Oleander"]],
+        c: [[
+          "Der selbstgezogene Kürbis war bitter, uns allen ist schlecht",
+          "Die Zucchetti waren bitter und jetzt haben wir Durchfall", "Der Kürbis war bitter, mir ist schlecht", "Die Gurke schmeckte bitter und ich habe Bauchweh", "Nach der bitteren Zucchini erbrechen wir",
+          "D Zucchetti sind bitter gsi und jetz hämmer Durchfall", "La courgette était amère et nous avons la diarrhée", "Le zucchine erano amare e ora abbiamo mal di pancia", "The zucchini tasted bitter and now we have diarrhea",
+          "El calabacín estaba amargo y ahora tenemos diarrea", "Bitterer Kürbis in der Suppe und uns ist übel"], [
+          "Meine Gurken schmecken bitter, liegt das am Giessen?",
+          "Wir haben Durchfall, aber die Zucchetti waren nicht bitter",
+          "Die Zucchetti waren bitter, ich habe sie weggeworfen", "Warum sind Zucchetti manchmal bitter?", "Die Gurke war nicht bitter, der Durchfall kommt von der Grippe", "Bitterschokolade und Kürbis passen gut",
+          "Die Zucchetti waren bitter, aber wir haben keinen Durchfall", "La courgette amère va au compost", "Le zucchine erano amare, le ho buttate", "The bitter pumpkin went in the bin",
+          "El calabacín estaba amargo y lo tiré", "Meine Gurken sind bitter, was mache ich falsch beim Giessen?"]],
+        d: [[
+          "Seit dem Pilzrisotto liegt die ganze Familie flach", "Nach den Beeren vom Strauch liegt mein Sohn flach", "Nach den Tollkirschen wurde ihr schwarz vor Augen", "Nach den Bohnen roh aus dem Garten liegen wir flach",
+          "Meiner Oma ist nach dem Giersch-Spinat schwarz vor Augen",
+          "Seit dem Bärlauchpesto liegen wir flach auf dem Sofa",
+          "Ich krümme mich nach dem Holundersaft",
+          "Wir liegen flach seit dem Bärlauchpesto", "Seit den Beeren liege ich flach", "Ich krümme mich seit dem Pilzgericht", "Mein Sohn liegt flach nach den Beeren",
+          "Nach dem Pilzrisotto liegen wir alle flach", "Sit em Pilzgricht liggä mir flach", "Er krümmt sich seit dem Bärlauchpesto", "Seit dem Bärlauchpesto krümmen wir uns",
+          "Mir wird schwarz vor Augen nach den Beeren", "Mir isch schwarz vor Auge sit de Beeri", "Ich liege flach, seit ich die Eibenbeeren probiert habe"], [
+          "Seit der Grippe liege ich flach", "Nach dem Fondue liegen wir flach", "Bei der Hitze wurde mir im Garten schwarz vor Augen", "Nach dem Giersch jäten liegen wir flach", "Nach dem Sturm liegen meine Beerensträucher flach",
+          "Nach dem Mittagessen liegen wir flach in der Hängematte", "Nach dem Essen liege ich flach", "Nach den Erdbeeren liegen wir flach", "Meine Tomaten krümmen sich", "Seit dem Znacht liege ich flach",
+          "Wir krümmen uns vor Lachen seit dem Pilzgericht",
+          "Nach dem Training liegen wir flach", "Ich krümme mich vor Lachen", "Die Tomatenpflanzen liegen flach nach dem Sturm", "Nach dem Essen liegen wir flach auf dem Sofa",
+          "Mir wird schwarz vor Augen beim Aufstehen", "Seit der Grippe liege ich flach", "Die Blätter liegen flach am Boden", "Ich liege flach unter dem Apfelbaum",
+          "Wir liegen flach nach der Gartenarbeit", "Er krümmt sich vor Lachen seit dem Film", "Nach dem Sturm liegen die Beerensträucher flach"]],
+        e: [[
+          "Mein Sohn Tollkirsche zittert", "Meine Kleine Goldregen erbricht blass", "Baby Eibe atmet komisch",
+          ,
+          "Ich Oleander ganz weiss kalt", "Kind Tollkirsche zittert", "Baby Eibe ganz blass kalt",
+          "Hund Oleander erbricht", "Kind Fingerhut ganz blass schlapp",
+          "Katze Lilie Pupillen riesig"], [
+          "Mein Kleiner Oleander ganz weiss kalt", "Kind Spinat ganz blass kalt",
+          "Ich Oleander weiss kalt Balkon",
+          "Mein kleiner Eisenhut zittert im Wind", "Baby Eibe im Topf kümmert", "Mein Sohn pflanzt Tollkirschen",
+          "Kind Spinat zittert",
+          "Kleiner Oleander ganz weiss kalt", "Der kleine Oleander ganz weiss kalt", "Mein kleiner Eisenhut blüht blass", "Kind Oleander nicht gut",
+          "Kind Spinat nicht gut",
+          "Mein kleiner Oleander hat gelbe Blätter", "Mein Oleander ist ganz weiss", "Mein kleiner Oleander ganz weiss", "Der kleine Oleander nicht gut",
+          "Kleiner Oleander ganz weiss, kalt draussen", "Mein kleiner Oleander ganz weiss kalt vom Frost", "Oleander für Kinder nicht gut?", "Der Oleander tut meinem Kind nicht gut",
+          "Ich finde Oleander nicht gut", "Kind Oleander Bild nicht gut", "Hund und Oleander im Garten, nicht gut?"]],
+      };
+      const st = (s) => _gsNotfallStufe(s.toLowerCase()), f = []; let n = 0, h = 0;
+      for (const [k, [not, harmlos]] of Object.entries(KLASSEN)) {
+        const stumm = not.filter((s) => st(s) !== 'dringend'), laut = harmlos.filter((s) => st(s) !== 'keiner'); n += not.length; h += harmlos.length;
+        if (stumm.length) f.push(k + ': ' + stumm.length + ' Notfälle nicht dringend: „' + stumm.slice(0, 4).join('" · „') + '"');
+        if (laut.length) f.push(k + ': ' + laut.length + ' harmlose laut: „' + laut.slice(0, 4).join('" · „') + '"');
+      }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: n + ' Notfall-Sätze dringend · ' + h + ' harmlose still' };
+    },
+  },
+
+  {
     // v33.144 — die Gegenprobe der Koordination zu v33.140: an natürlichen Sätzen kaum Fehlalarme (1 von 599), an gezielt gebauten viele
     // („Ich könnte kotzen, so teuer ist der Dünger geworden"), dazu übersehene Notfälle. Ihre 77 harmlosen und 50 Notfall-Beispiele stehen in
     // der zweiten Hälfte der Sammlung, mit eigenen dazu: dringend_2 bringt die 145, mindestens_ruhig mindestens die ruhige Zeile, hoechstens
