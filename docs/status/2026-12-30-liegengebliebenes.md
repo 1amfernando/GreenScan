@@ -1,6 +1,6 @@
 ### 2026-12-30 (liegengebliebenes) - Nicht gemergte Arbeit geprüft, zwei Stücke auf main neu angelegt
 
-**Gemessen gegen `main` `8e0e0c28` (v33.174):**
+**Gemessen gegen `main` `8e0e0c28` (v33.173); danach `ae2aabec` (v33.174) eingezogen, Konflikt nur in der Quiz-Antwort:**
 
 | Zweig / PR | Warum nicht gemergt | In main | Fehlt | Empfehlung |
 |---|---|---|---|---|
@@ -13,10 +13,10 @@
 | `claude/quirky-newton-nsllvb` | ist gemergt | alles (0 eigene Commits) | nichts | **verwerfen** |
 
 **Auf diesem Branch neu angelegt (ohne Versionsnummer, ohne Release-Zeile):**
-- Tagesfrage: ein Urteil, eine Quote (aus #402). `quiz_check` 30 von 30 mit Postgres, gegen main 4 rot.
+- Tagesfrage: ein Urteil, eine Quote (aus #402). `quiz_check` nach dem Einziehen 31 von 31 mit Postgres; vorher gegen main 4 rot. Die doppelte Erklärung hat v33.174 schon behoben.
 - 3D-Modell: sechs weitere Wörter gelten als Ess-Zusage (`699d084b`, Codex 28g). `modell3d_check` M4 auf main rot (Artischocke), danach grün.
 
 Beim Bump braucht es einen Eintrag in `GS_RELEASES` für beide.
 
 **Offen:** nichts
-**Nicht geprüft:** ein echtes Telefon; eine echte Antwort eines angemeldeten Kontos; die 44 Punkte von focused-volta einzeln als Fehler auf main (nur, ob ihre Änderung da ist); `offline`, `scan`, `sensor` und `apk` nicht gefahren.
+**Nicht geprüft:** ein echtes Telefon; eine echte Antwort eines angemeldeten Kontos; die 44 Punkte von focused-volta einzeln als Fehler auf main (nur, ob ihre Änderung da ist); `offline`, `scan`, `sensor` und `apk` nicht gefahren; `sicherheit` lief grün vor dem Einziehen von v33.174, nicht noch einmal danach.
