@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.177.20261230">
+<meta name="app-version" content="33.178.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -1834,7 +1834,7 @@ body.dark .mkt-chat-msg.them{background:#2a3f2a;color:var(--text);}
 /* v31.75 — Planer V3, Reiter „Jahr". Ein Balken je Kultur ueber neun Monate.
    Die Spur ist prozentual, nicht in Pixeln: dieselbe Ansicht traegt vom
    Telefon bis zum Tablet, ohne zweite Berechnung. */
-/* v33.NNN · Jahre in „Mein Naturjahr“ */
+/* v33.178 · Jahre in „Mein Naturjahr“ */
 .gs-nj-jahre{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;}
 .gs-nj-jahre button{min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .gs-nj-jahre button[aria-pressed="true"]{background:var(--fill-brand);border-color:var(--g-dark);color:#fff;}
@@ -12393,7 +12393,7 @@ function openErnteTracking() {
   
   var log = gsErnteLoad();
   var now = new Date();
-  // v33.NNN (Jahreswechsel): Die Wahl gilt nur in dem Jahr, in dem sie getroffen wurde („2026@2027“). Vorher blieb die Seite am 1. Januar auf
+  // v33.178 (Jahreswechsel): Die Wahl gilt nur in dem Jahr, in dem sie getroffen wurde („2026@2027“). Vorher blieb die Seite am 1. Januar auf
   // dem alten Jahr stehen, sobald je ein Jahr angetippt war, und dort fehlt das Eingabefeld. Ein alter Wert ohne @ zählt nur, wenn er das laufende Jahr nennt oder ein späteres.
   var _ej = /^(\d{4})(?:@(\d{4}))?$/.exec(localStorage.getItem('gs_ernte_year') || ''), _heuer = now.getFullYear();
   var selectedYear = (_ej && (_ej[2] ? +_ej[2] === _heuer : +_ej[1] >= _heuer)) ? +_ej[1] : _heuer;
@@ -12408,7 +12408,7 @@ function openErnteTracking() {
   var yearList = Object.keys(allYears).sort().reverse();
   
   // Aggregate für gewähltes Jahr
-  function yearStats(year, bis) {   // v33.NNN: `bis` („-05-14“) zählt nur bis zu diesem Tag des Jahres
+  function yearStats(year, bis) {   // v33.178: `bis` („-05-14“) zählt nur bis zu diesem Tag des Jahres
     var filtered = log.filter(function(e){ var t = e.ts ? _gsKalTag(e.ts) : null; return !!t && t.slice(0, 4) === String(year) && (!bis || t.slice(4) <= bis); });   // v33.72: lokal — und eine Zahl als ts wirft nicht mehr
     var byPlant = {};
     var byMonth = [0,0,0,0,0,0,0,0,0,0,0,0];
@@ -12461,7 +12461,7 @@ function openErnteTracking() {
   }
   
   var stats = yearStats(selectedYear);
-  // v33.NNN: Das laufende Jahr stand gegen das GANZE Vorjahr und damit bis in den Herbst auf „▼“. Verglichen wird bis zum selben Tag.
+  // v33.178: Das laufende Jahr stand gegen das GANZE Vorjahr und damit bis in den Herbst auf „▼“. Verglichen wird bis zum selben Tag.
   var _bisHeute = selectedYear === _heuer, prevStats = yearStats(selectedYear - 1, _bisHeute ? _gsKalTag(now).slice(4) : null);
   
   var monthNames = gsMonate();
@@ -12488,7 +12488,7 @@ function openErnteTracking() {
   var diffHtml = '';
   if (prevStats.total > 0) {
     var arrow = diffKg > 0 ? '▲' : (diffKg < 0 ? '▼' : '•');
-    var color = diffKg > 0 ? 'var(--c-success-d)' : (diffKg < 0 ? 'var(--c-danger-d)' : 'var(--muted)');   // v33.NNN: Tokens, im Dunkelmodus war das Rot bei 2,5:1
+    var color = diffKg > 0 ? 'var(--c-success-d)' : (diffKg < 0 ? 'var(--c-danger-d)' : 'var(--muted)');   // v33.178: Tokens, im Dunkelmodus war das Rot bei 2,5:1
     diffHtml = '<div style="font-size:var(--fs-sm);color:' + color + ';font-weight:700;margin-top:2px;">' + arrow + ' ' + Math.abs(diffKg).toFixed(1) + ' kg ' + escHtml(_bisHeute ? _gsSatz('gegenüber {1} bis zum selben Tag', selectedYear - 1) : _gsSatz('gegenüber {1}', selectedYear - 1)) + '</div>';
   }
   
@@ -24374,7 +24374,7 @@ window.gsAddScanHistory = gsAddScanHistory;
 function gsOpenNaturjahr(jahr){
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k,f){ return f; };
   var esc = (typeof escHtml==='function') ? escHtml : function(s){ return String(s==null?'':s); };
-  // v33.NNN (Jahreswechsel): Am 1. Januar war das ganze alte Jahr weg — „Noch keine Aktivität“, und kein Weg zurück. Jetzt stehen die Jahre mit
+  // v33.178 (Jahreswechsel): Am 1. Januar war das ganze alte Jahr weg — „Noch keine Aktivität“, und kein Weg zurück. Jetzt stehen die Jahre mit
   // Einträgen zur Wahl, und solange das neue leer ist, öffnet das letzte: der Rückblick.
   var HEUER = new Date().getFullYear(), _ev = {}, _zaehlt = function (e) { return e.art === 'scan' || e.art === 'fund' || e.art === 'gepflanzt' || (e.art === 'ernte' && e.quelle === 'hand'); };
   var _imJahr = function (j) { if (!_ev[j]) { try { _ev[j] = (gsKalenderEreignisse(j + '-01-01', j + '-12-31') || []).filter(_zaehlt); } catch (_) { _ev[j] = []; } } return _ev[j]; };
@@ -24423,7 +24423,7 @@ function gsOpenNaturjahr(jahr){
   // v30.35 (Bug-Fix): aus dem LIVE-DB-System lesen (window._gsAchOverview, gefüllt von openAchievementsModal),
   // nicht aus dem toten localStorage-Key gs_achievements (wird vom aktuellen Achievement-System nie geschrieben
   // → Kachel zeigte IMMER 0). Wenn die Übersicht in dieser Session noch nicht geladen wurde → 0 (statt falscher Daten).
-  var achN = YEAR === HEUER ? (window._gsAchOverview || []).filter(function(r){ return r && r.unlocked; }).length : 0;   // v33.NNN: sie tragen kein Datum — im Rückblick steht darum keine Zahl
+  var achN = YEAR === HEUER ? (window._gsAchOverview || []).filter(function(r){ return r && r.unlocked; }).length : 0;   // v33.178: sie tragen kein Datum — im Rückblick steht darum keine Zahl
 
   var totalActivity = scanYear+findYear+plantYear+ernteCount;
   var maxMonth = Math.max.apply(null, months.concat([1]));
@@ -24433,7 +24433,7 @@ function gsOpenNaturjahr(jahr){
     '<div style="font-size:var(--fs-xl);">'+icon+'</div><div style="font-size:var(--fs-xl);font-weight:900;color:#1b5e20;line-height:1.1;margin-top:2px;">'+val+'</div>'+
     '<div style="font-size:var(--fs-xs);color:#37474f;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+label+'</div></div>'; }
 
-  var bars = months.map(function(v,i){ var h=Math.round((v/maxMonth)*30)+2;   /* v33.NNN: samt Monatsname 46 px; mit 44 ragte der höchste Balken über die Überschrift */  var cur=(i===CURM);
+  var bars = months.map(function(v,i){ var h=Math.round((v/maxMonth)*30)+2;   /* v33.178: samt Monatsname 46 px; mit 44 ragte der höchste Balken über die Überschrift */  var cur=(i===CURM);
     return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">'+
       '<div style="width:100%;max-width:16px;height:'+h+'px;background:'+(v>0?'linear-gradient(180deg,#66bb6a,#1b5e20)':'var(--border)')+';border-radius:var(--r-xs);'+(cur?'outline:2px solid #43a047;outline-offset:1px;':'')+'"></div>'+
       '<div style="font-size:var(--fs-xs);color:'+(cur?'var(--g-dark)':'var(--muted)')+';font-weight:'+(cur?'800':'400')+';">'+monNames[i]+'</div></div>'; }).join('');
@@ -24460,7 +24460,7 @@ function gsOpenNaturjahr(jahr){
       )+
     '</div>';
   openModal('detail-modal');
-  if (jahr) { var _jk = document.querySelector('#modal-content .gs-nj-jahre [aria-pressed="true"]'); if (_jk) _jk.focus({ preventScroll: true }); }   // v33.NNN: der Inhalt ist neu gebaut, der Fokus bleibt auf dem gewählten Jahr
+  if (jahr) { var _jk = document.querySelector('#modal-content .gs-nj-jahre [aria-pressed="true"]'); if (_jk) _jk.focus({ preventScroll: true }); }   // v33.178: der Inhalt ist neu gebaut, der Fokus bleibt auf dem gewählten Jahr
 }
 window.gsOpenNaturjahr = gsOpenNaturjahr;
 
@@ -92227,6 +92227,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.178', date: '30.12.2026',
+      headline: 'Das alte Jahr bleibt als Rückblick, die Ernte zählt im neuen weiter',
+      summary: 'Am 1. Januar wäre „Mein Naturjahr“ leer gewesen, ohne Weg zurück. Jetzt stehen die Jahre mit Einträgen zur Wahl, und solange das neue Jahr leer ist, öffnet das alte. Quiz-Punkte bleiben bei ihrem Jahr. Auf der Ernte-Seite blieb das alte Jahr stehen, sobald man einmal ein Jahr angetippt hatte, und dort fehlt das Eingabefeld; jetzt beginnt sie im neuen Jahr von selbst neu. Der Vergleich mit dem Vorjahr geht bis zum selben Tag, statt das laufende Jahr gegen ein ganzes zu stellen.',
+      user_summary: 'Dein Naturjahr 2026 bleibt auch im neuen Jahr da.',
+      user_items: [
+        {emoji:'🗓️', bold:'Mein Naturjahr:', text:' Du wählst das Jahr. Am 1. Januar siehst du zuerst den Rückblick auf 2026.'},
+        {emoji:'🧺', bold:'Ernte:', text:' Im neuen Jahr trägst du sofort weiter ein. Verglichen wird mit dem Vorjahr bis zum selben Tag.'},
+      ]
+  },
+  {
     v: 'v33.177', date: '30.12.2026',
       headline: 'Touren messen wieder, auch im Auto',
       summary: 'Die Aufzeichnung verwarf alles über 70 km/h als GPS-Sprung; im Auto kamen 0 Meter, eine gerade Linie und eine leere 3D-Ansicht heraus. Die Grenze liegt jetzt bei 252 km/h, die Linie folgt den Kurven auch in der gespeicherten Tour, ein Signalloch wird gestrichelt gezeigt und nicht mitgezählt, und Höhe, 3D und GPX behaupten nichts, was nicht gemessen wurde.',
@@ -92452,17 +92462,6 @@ window.GS_RELEASES = [
         {emoji:'🏞️', bold:'Schönere 3D-Ansicht:', text:' Himmel und Hügel im Bild, lesbare Namen, weniger Rechenleistung bei grossen Gärten.'},
       ]
   },
-  {
-    v: 'v33.158', date: '24.12.2026',
-      headline: 'Zwei Konten auf einem Gerät bleiben getrennt',
-      summary: 'Lief eine Anmeldung ab und meldete sich danach jemand anderes am selben Gerät an, konnten Pflanzen und Ernten des vorigen Kontos im neuen landen. Jetzt räumt die App zuerst auf, bevor das neue Konto beginnt. Meldest du dich mit demselben Konto wieder an, ist alles noch da, auch was noch nicht gesendet war. Und beim Abmelden wird ein Garten-Plan, der noch auf den ersten Abgleich wartet, vorher in die Cloud gelegt, sofern du Empfang hast.',
-      user_summary: 'Teilt ihr euch ein Gerät, bleiben eure Pflanzen und Ernten getrennt.',
-      user_items: [
-        {emoji:'👥', bold:'Anderes Konto:', text:' Pflanzen, Scans und Gespräche des vorigen sind nicht zu sehen und landen nicht im neuen.'},
-        {emoji:'🔁', bold:'Dasselbe Konto:', text:' Nach dem Wiederanmelden ist alles noch da, auch Ungesendetes.'},
-        {emoji:'📐', bold:'Abmelden:', text:' Ein Garten-Plan, der noch wartet, geht mit Empfang vorher in die Cloud.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92673,7 +92672,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.177';
+var GS_VERSION = 'v33.178';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

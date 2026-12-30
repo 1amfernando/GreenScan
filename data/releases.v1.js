@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.158', date: '24.12.2026',
+      headline: 'Zwei Konten auf einem Gerät bleiben getrennt',
+      summary: 'Lief eine Anmeldung ab und meldete sich danach jemand anderes am selben Gerät an, konnten Pflanzen und Ernten des vorigen Kontos im neuen landen. Jetzt räumt die App zuerst auf, bevor das neue Konto beginnt. Meldest du dich mit demselben Konto wieder an, ist alles noch da, auch was noch nicht gesendet war. Und beim Abmelden wird ein Garten-Plan, der noch auf den ersten Abgleich wartet, vorher in die Cloud gelegt, sofern du Empfang hast.',
+      user_summary: 'Teilt ihr euch ein Gerät, bleiben eure Pflanzen und Ernten getrennt.',
+      user_items: [
+        {emoji:'👥', bold:'Anderes Konto:', text:' Pflanzen, Scans und Gespräche des vorigen sind nicht zu sehen und landen nicht im neuen.'},
+        {emoji:'🔁', bold:'Dasselbe Konto:', text:' Nach dem Wiederanmelden ist alles noch da, auch Ungesendetes.'},
+        {emoji:'📐', bold:'Abmelden:', text:' Ein Garten-Plan, der noch wartet, geht mit Empfang vorher in die Cloud.'},
+      ]
+  },
+  {
     v: 'v33.157', date: '24.12.2026',
     headline: 'Zwei Geräte, nichts geht verloren',
     summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',

@@ -1,4 +1,4 @@
-### 2026-12-30 (nj) - v33.NNN: Jahreswechsel, das alte Jahr bleibt als Rückblick und die Ernte lässt sich wieder eintragen
+### 2026-12-30 (nj) - v33.178: Jahreswechsel, das alte Jahr bleibt als Rückblick und die Ernte lässt sich wieder eintragen
 
 **Auftrag (Fernando):** „Behebe jeden Bug/ Fehler oder ähnliches wo jetzt auftaucht oder noch entsteht.“ Gefragt war: Was geht am 1. Januar 2027 kaputt? Dafür hat die Live-App alle 90 Ansichten mit gestellter Uhr geöffnet
 (1.1.2027, 09:30), verglichen mit dem 30.12.2026.

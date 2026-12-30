@@ -2760,7 +2760,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.NNN · Am 1. Januar war das alte Jahr weg: „Mein Naturjahr“ kannte nur das laufende, und die Ernte-Seite blieb auf dem alten stehen, ohne
+    // v33.178 · Am 1. Januar war das alte Jahr weg: „Mein Naturjahr“ kannte nur das laufende, und die Ernte-Seite blieb auf dem alten stehen, ohne
     // Eingabefeld. Alle Einträge liegen im Vorjahr, das laufende ist leer — wie an Neujahr. Darum läuft der Fall an jedem Tag.
     name: 'Naturjahr M3 · Jahreswechsel: ist das neue Jahr leer, öffnet das alte als Rückblick und beide stehen zur Wahl; Quiz-Punkte bleiben bei ihrem Jahr, und die Ernte-Seite zeigt wieder das Eingabefeld',
     lauf: () => {
