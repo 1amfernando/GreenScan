@@ -69308,13 +69308,35 @@ var _gsTrack = { active:false, points:[], layer:null, head:null, start:0, lastUp
                  stale:false, centred:false, resumed:false, pannedAt:0,
                  pause:0, pausMs:0, neu:false, uhr:null };   // pause: seit wann von Hand angehalten · pausMs: Summe davor
 var _GS_TRACK_LIVE_KEY   = 'gs_track_live';       // Crash-Recovery-Snapshot
-var _GS_TRACK_MAX_PTS    = 2500;                  // Deckel beim Speichern; darunter ein Punkt je 5 s (die Messung bleibt auf 1 % gleich, der Speicher reicht fuer 30 Touren)
+var _GS_TRACK_MAX_PTS    = 2500;                  // Deckel beim Speichern (_gsTrackAusduennen behaelt die Kurven)
 var _GS_TRACK_SNAP_PTS   = 2500;                  // Deckel im Crash-Snapshot
 var _GS_TRACK_PERSIST_MS = 10000;                 // so oft wird gesichert
 var _GS_TRACK_STALE_MS   = 45000;                 // ohne Fix gilt der Watch als eingeschlafen
 var _GS_TRACK_REATTACH_MS= 30000;                 // frühestens so oft neu anhängen
 var _GS_TRACK_RECOVER_MS = 24*60*60*1000;         // so alt darf ein Snapshot höchstens sein
 var _GS_TRACK_FOLLOW_MS  = 25000;                 // nach eigenem Verschieben so lange nicht nachführen
+
+// Was gespeichert wird: die Form bleibt. Ein Punkt faellt nur weg, wenn er naeher als 3 m an der Geraden zwischen den
+// behaltenen Nachbarn liegt UND die nicht laenger als 5 s auseinander sind. Ein Punkt je 5 s (bis v33.174) waren bei
+// 120 km/h 166 m Abstand: aus jeder Kurve wurde ein Strich. Erst ueber dem Deckel wird gleichmaessig ausgeduennt.
+function _gsTrackAusduennen(pts, cap) {
+  if (!Array.isArray(pts) || pts.length <= 3) return pts || [];
+  var gut = pts.filter(function (p, i) { return !(p.acc > GS_TRACK_GROB_M) || p.neu; });
+  if (gut.length < 3) return _gsTrackThin(pts, cap);
+  var k = Math.cos(gut[0].ll[0] * Math.PI / 180) * 111195, x = gut.map(function (p) { return p.ll[1] * k; }), y = gut.map(function (p) { return p.ll[0] * 111195; });
+  var out = [gut[0]], a = 0;
+  for (var i = 1; i < gut.length - 1; i++) {
+    var n = i + 1, halten = !!(gut[i].neu || gut[n].neu) || gut[n].t - gut[a].t > 5000;
+    var dx = x[n] - x[a], dy = y[n] - y[a], l = dx * dx + dy * dy;
+    for (var j = a + 1; !halten && j <= i; j++) {
+      var u = l ? Math.max(0, Math.min(1, ((x[j] - x[a]) * dx + (y[j] - y[a]) * dy) / l)) : 0;
+      if (Math.hypot(x[j] - x[a] - u * dx, y[j] - y[a] - u * dy) > 3) halten = true;
+    }
+    if (halten) { out.push(gut[i]); a = i; }
+  }
+  out.push(gut[gut.length - 1]);
+  return _gsTrackThin(out, cap);
+}
 
 // Gleichmässig ausdünnen statt hinten abschneiden. Erster und letzter Punkt
 // bleiben in jedem Fall erhalten, damit Start- und Zielzeit stimmen.
@@ -69331,18 +69353,16 @@ function _gsTrackThin(pts, cap) {
   return out;
 }
 
-// Ein erster Fix kommt oft aus der Funkzelle und liegt hunderte Meter daneben.
-// Solche Punkte werden weiterhin gespeichert (die Statistik filtert sie selbst),
-// aber nicht in die Linie gezeichnet — sonst zieht sie einen Strich quer durch
-// den Kanton. Schwelle 70 km/h wie in _gsRobustDistance, damit Linie und
-// Statistik dieselbe Wirklichkeit zeigen.
+// Fuer den Kopf der Spur auf der Karte: dieselbe Grenze wie in der Messung (_gsTrackMessen). Bis v33.174 galt alles
+// ueber 70 km/h als Sprung: im Auto blieb der Punkt stehen, und die Tour zaehlte 0 m.
+var GS_TRACK_GROB_M = 60;      // schlechter als das zaehlt nicht (Funkzelle statt GPS)
+var GS_TRACK_VMAX = 70;        // m/s (252 km/h): schneller ist ein Messfehler, nicht die Fahrt
 function _gsTrackPlausible(prev, ll, acc, now) {
-  if (acc != null && acc > 100) return false;
+  if (acc != null && acc > GS_TRACK_GROB_M) return false;
   if (!prev) return true;
   var d = _gsHaversine(prev.ll, ll);
-  if (d < 3) return true;
-  var dt = Math.max(0.5, (now - prev.t) / 1000);
-  return ((d / dt) * 3.6) <= 70;
+  if (d <= 30) return true;
+  return d / Math.max(0.5, (now - prev.t) / 1000) <= GS_TRACK_VMAX;
 }
 
 // Monotone Gesamtzahlen für die Achievements. Fehlen sie (erster Lauf nach
@@ -69390,7 +69410,7 @@ function _gsTrackSaveTrack(track) {
   var rec = {
     ts: track.ts || (pts[0] && pts[0].t) || Date.now(),
     end: track.end || (pts[pts.length-1] && pts[pts.length-1].t) || Date.now(),
-    points: _gsTrackThin(pts, Math.max(3, Math.min(_GS_TRACK_MAX_PTS, Math.ceil((pts[pts.length-1].t - pts[0].t) / 5000) || _GS_TRACK_MAX_PTS))).map(function(p){   // auf 10 cm gerundet: sonst fuellen 16 Stellen den Speicher
+    points: _gsTrackAusduennen(pts, _GS_TRACK_MAX_PTS).map(function(p){   // auf 10 cm gerundet: sonst fuellen 16 Stellen den Speicher
       var q = { ll:[Math.round(p.ll[0]*1e6)/1e6, Math.round(p.ll[1]*1e6)/1e6], alt:(p.alt != null ? Math.round(p.alt*10)/10 : null), t:p.t };
       if (p.acc != null) q.acc = Math.round(p.acc);
       if (p.neu) q.neu = 1;
@@ -69456,7 +69476,7 @@ function _gsTrackPersistLive(force) {
       start: _gsTrack.start,
       lastSave: now,
       pausMs: _gsTrack.pausMs, pause: _gsTrack.pause,
-      points: _gsTrackThin(_gsTrack.points, _GS_TRACK_SNAP_PTS)
+      points: _gsTrackAusduennen(_gsTrack.points, _GS_TRACK_SNAP_PTS)
     }));
   } catch(_){}
 }
@@ -69509,7 +69529,7 @@ function _gsTrackAttachWatch() {
       console.warn('[gsTrack] GPS error', err);
       // Bei Permission-Denied: Stop. Bei timeout: ignorieren — der Wach-Timer hängt neu an.
       if (err && err.code === 1) { showProfileToast('GPS-Berechtigung verweigert', 'error'); gsTrackStop(); }
-    }, { enableHighAccuracy:true, maximumAge:2000, timeout:15000 });
+    }, { enableHighAccuracy:true, maximumAge:0, timeout:15000 });
   } catch(e) {
     console.warn('[gsTrack] watchPosition failed', e);
   }
@@ -70048,42 +70068,75 @@ async function gsTrackDelete(idx) {
 // ── v33.171: die EINE Messung einer Aufzeichnung ──────────────────────────
 // Vorher zaehlte _gsRobustDistance je Punktepaar. Bei einem Punkt je Sekunde ist ein Schritt kuerzer als
 // die 3-m-Schwelle, und der Anker rueckte trotzdem nach: 5,0 km Gehen ergaben 3,1 km, eine Stunde Stehen 1,3 km.
-// Jetzt: grobe Punkte und Spruenge weg → ueber die Zeit geglaettet → wer sich in einer halben Minute nicht vom
-// Fleck bewegt, steht → erst dann wird die Strecke in Stuecken ab 8 m summiert.
-// Rueckgabe: distM · movingMs · maxKmh · lueckeM (Luftlinie ohne Signal) · weg [{ll,d,t,alt,neu}] (die Linie, auf der ALLES andere steht).
+// Jetzt: grobe Punkte und Spruenge weg → wo lange kein Signal kam, wird getrennt → ueber die Zeit geglaettet (schnell =
+// kurz, sonst schneidet das Mittel jede Kurve ab) → wer sich in einer halben Minute nicht vom Fleck bewegt, steht →
+// erst dann wird die Strecke in Stuecken ab 8 m summiert.
+// Nichts wird erfunden: ueber eine Luecke zaehlt nichts, und die Linie verbindet dort nicht (sie ist gestrichelt).
+// Rueckgabe: distM · movingMs · maxKmh · lueckeM/lueckeMs (ohne Signal, NICHT in distM) · weg [{ll,d,t,alt,neu,luecke}]
+// (die Linie, auf der ALLES andere steht) · roh (die angenommenen Messpunkte, fuer GPX).
+
+// Der uebliche Abstand zweier Fixes. Ueber 10 s ohne Fix (bei einem seltener liefernden Geraet das Dreifache) ist ein Loch.
+function _gsTrackUeblich(takte) {
+  if (!takte.length) return 1;
+  var s = takte.slice().sort(function (a, b) { return a - b; });
+  return s[Math.floor(s.length / 2)];
+}
 function _gsTrackMessen(pts) {
-  var r = { distM: 0, movingMs: 0, maxKmh: 0, lueckeM: 0, weg: [], jetztKmh: 0, steht: true };
-  var q = [], letzte = null, fern = [], neu = false, i, j;
+  var r = { distM: 0, movingMs: 0, maxKmh: 0, lueckeM: 0, lueckeMs: 0, weg: [], roh: [], jetztKmh: 0, steht: true };
+  var q = [], letzte = null, fern = [], takte = [], vv = null, neu = false, i, j;
+  var nimm = function (p, neuesStueck, luecke) {
+    letzte = { ll: p.ll, t: p.t, acc: (p.acc != null ? p.acc : 8), alt: (p.alt != null && isFinite(p.alt)) ? p.alt : null,
+      roh: p, neu: neuesStueck || !q.length, luecke: !!luecke && !!q.length };
+    q.push(letzte);
+  };
   for (i = 0; i < (pts || []).length; i++) {
     var p = pts[i];
     if (!p || !p.ll || p.ll[0] == null || p.ll[1] == null || p.t == null || !isFinite(p.ll[0]) || !isFinite(p.ll[1]) || !isFinite(p.t)) continue;   // isFinite(null) ist wahr
     if (p.neu) neu = true;                                    // nach einer Pause von Hand: neues Stueck
-    if (p.acc != null && p.acc > 60) continue;                // Funkzelle statt GPS
+    if (p.acc != null && p.acc > GS_TRACK_GROB_M) continue;   // Funkzelle statt GPS
     if (letzte && p.t <= letzte.t) continue;
-    if (letzte && !neu) {
-      var dt = (p.t - letzte.t) / 1000, d = _gsHaversine(letzte.ll, p.ll);
-      if (d > 30 && d / dt > 19.5) {                          // ueber 70 km/h: Sprung …
-        if (fern.length && _gsHaversine(fern[fern.length - 1].ll, p.ll) > 80) fern = [];
-        fern.push(p);
-        if (fern.length < 5) continue;
-        neu = true;                                           // … ausser er bleibt dort (Zug, Seilbahn)
-      }
+    if (!letzte || neu) { fern = []; takte = []; vv = null; nimm(p, true, false); neu = false; continue; }
+    var dt = (p.t - letzte.t) / 1000, d = _gsHaversine(letzte.ll, p.ll), v = d / dt;
+    // Loch ohne Signal (Tunnel, Bildschirm aus): weder verbinden noch zaehlen
+    var ueblich = _gsTrackUeblich(takte), loch = dt > (ueblich > 5.5 ? 3 * ueblich : 10) && d > 50;   // gespeichert sind es hoechstens 5 s: live und gespeichert messen gleich
+    // Sprung: schneller als jedes Fahrzeug, oder auf einen Schlag viel schneller als eben noch
+    var sprung = d > 30 && v > (vv == null ? GS_TRACK_VMAX : Math.min(GS_TRACK_VMAX, vv + 20 + 40 / dt));
+    if (sprung) {
+      var vor = fern[fern.length - 1];                        // … ausser er bleibt dort (Zug, Seilbahn, falscher erster Fix)
+      if (vor && !(_gsHaversine(vor.ll, p.ll) / Math.max(0.5, (p.t - vor.t) / 1000) <= GS_TRACK_VMAX)) fern = [];
+      fern.push(p);
+      if (fern.length < 5) continue;
+      r.lueckeM += _gsHaversine(letzte.ll, fern[0].ll); r.lueckeMs += fern[0].t - letzte.t;
+      var f = fern; fern = []; takte = []; vv = null;
+      f.forEach(function (x, n) { nimm(x, n === 0, n === 0); });
+      continue;
     }
     fern = [];
-    letzte = { ll: p.ll, t: p.t, acc: (p.acc != null ? p.acc : 8), alt: (p.alt != null && isFinite(p.alt)) ? p.alt : null, neu: neu || !q.length };
-    neu = false; q.push(letzte);
+    if (loch) { r.lueckeM += d; r.lueckeMs += p.t - letzte.t; takte = []; vv = null; nimm(p, true, true); continue; }
+    takte.push(dt); if (takte.length > 10) takte.shift();
+    if (dt <= 5) vv = v;
+    nimm(p, false, false);
   }
+  r.roh = q.map(function (x) { return { ll: x.ll, t: x.t, alt: x.roh.alt, neu: x.neu }; });
   if (!q.length) return r;
   var k = Math.cos(q[0].ll[0] * Math.PI / 180) * 111195, n = q.length, a = 0;
   while (a < n) {                                             // je zusammenhaengendes Stueck
     var b = a + 1;
     while (b < n && !q[b].neu) b++;
-    // Glaetten: Mittel ueber ±8 s, nie ueber eine Luecke
-    var gx = [], gy = [], lo = a, hi = a, sx = 0, sy = 0;
+    // Wie schnell wird hier gefahren (ueber ±5 s)? Danach richtet sich, wie weit geglaettet wird.
+    var px = [0], py = [0];
+    for (i = a; i < b; i++) { px.push(px[i - a] + q[i].ll[1]); py.push(py[i - a] + q[i].ll[0]); }
+    var gx = [], gy = [], u = a, w = a, lo = a, hi = a;
     for (i = a; i < b; i++) {
-      while (hi < b && q[hi].t - q[i].t <= 8000) { sx += q[hi].ll[1]; sy += q[hi].ll[0]; hi++; }
-      while (q[i].t - q[lo].t > 8000) { sx -= q[lo].ll[1]; sy -= q[lo].ll[0]; lo++; }
-      gx.push(sx / (hi - lo) * k); gy.push(sy / (hi - lo) * 111195);
+      while (q[i].t - q[u].t > 5000) u++;
+      if (w < i) w = i;
+      while (w < b - 1 && q[w + 1].t - q[i].t <= 5000) w++;
+      var tempo = w > u ? _gsHaversine(q[u].ll, q[w].ll) / Math.max(1, (q[w].t - q[u].t) / 1000) : 0;
+      // Beidseits gleich weit, sonst verschiebt das Mittel Anfang und Ende eines Stuecks nach innen
+      var h = Math.min(tempo < 2.5 ? 8000 : tempo < 6 ? 3000 : 0, q[i].t - q[a].t, q[b - 1].t - q[i].t);
+      for (lo = i; lo > a && q[i].t - q[lo - 1].t <= h; lo--);
+      for (hi = i + 1; hi < b && q[hi].t - q[i].t <= h; hi++);
+      gx.push((px[hi - a] - px[lo - a]) / (hi - lo) * k); gy.push((py[hi - a] - py[lo - a]) / (hi - lo) * 111195);
     }
     var weit = function (u, v) { var x = gx[u - a] - gx[v - a], y = gy[u - a] - gy[v - a]; return Math.sqrt(x * x + y * y); };
     // In Bewegung ist, wer 30 s vorher ODER 30 s nachher deutlich woanders war
@@ -70096,13 +70149,12 @@ function _gsTrackMessen(pts) {
       geht.push(Math.max(weg30(v0, i), weg30(i, n0)) >= Math.max(9, Math.min(22, q[i].acc * 1.4)));
     }
     var anker = a;
-    r.weg.push({ ll: [gy[0] / 111195, gx[0] / k], d: r.distM, t: q[a].t, alt: q[a].alt, neu: true });
+    r.weg.push({ ll: [gy[0] / 111195, gx[0] / k], d: r.distM, t: q[a].t, alt: q[a].alt, neu: true, luecke: q[a].luecke });
     for (i = a + 1; i < b; i++) {
-      var s = weit(anker, i), zeit = q[i].t - q[anker].t, luecke = q[i].t - q[i - 1].t > 60000;
-      if (!geht[i - a] && !luecke) { if (!geht[i - 1 - a]) anker = i; else if (s < 8) { anker = i; } if (s < 8 || anker === i) continue; }
+      var s = weit(anker, i), zeit = q[i].t - q[anker].t;
+      if (!geht[i - a]) { if (!geht[i - 1 - a]) anker = i; else if (s < 8) { anker = i; } if (s < 8 || anker === i) continue; }
       if (s < 8 && i < b - 1) continue;
       r.distM += s;
-      if (luecke) r.lueckeM += s;
       r.movingMs += Math.min(zeit, s / 0.35 * 1000);
       r.weg.push({ ll: [gy[i - a] / 111195, gx[i - a] / k], d: r.distM, t: q[i].t, alt: q[i].alt });
       anker = i;
@@ -70115,7 +70167,7 @@ function _gsTrackMessen(pts) {
     if (r.weg[i].neu) { j = i; continue; }
     while (j + 1 < i && r.weg[i].t - r.weg[j + 1].t >= 20000) j++;
     var ms = r.weg[i].t - r.weg[j].t;
-    if (ms >= 20000) { var v = (r.weg[i].d - r.weg[j].d) / ms * 3600; if (v > r.maxKmh) r.maxKmh = v; if (i === r.weg.length - 1) r.jetztKmh = v; }
+    if (ms >= 20000) { var tmp = (r.weg[i].d - r.weg[j].d) / ms * 3600; if (tmp > r.maxKmh) r.maxKmh = tmp; if (i === r.weg.length - 1) r.jetztKmh = tmp; }
   }
   if (r.steht) r.jetztKmh = 0;
   return r;
@@ -70165,18 +70217,18 @@ function gsTrackComputeStats(track) {
   var pts = (track && track.points) || [];
   var s = {
     points: pts.length, distM: 0, durMin: 0, durMs: 0, movingMin: 0, pauseMin: 0, gainM: 0, lossM: 0,
-    altMin: null, altMax: null, avgKmh: 0, maxKmh: 0, jetztKmh: 0, avgPaceMinKm: 0, lueckeM: 0,
+    altMin: null, altMax: null, avgKmh: 0, maxKmh: 0, jetztKmh: 0, avgPaceMinKm: 0, lueckeM: 0, lueckeMs: 0, roh: [],
     hasAlt: false, hoeheQuelle: null, weg: [], hoehen: [], splits: [],
     startTs: track && track.ts || 0, endTs: track && (track.end || track.ts) || 0
   };
   if (pts.length < 2) return s;
   var m = _gsTrackMessen(pts);
-  s.distM = m.distM; s.lueckeM = m.lueckeM; s.weg = m.weg; s.jetztKmh = m.jetztKmh;
+  s.distM = m.distM; s.lueckeM = m.lueckeM; s.lueckeMs = m.lueckeMs; s.weg = m.weg; s.roh = m.roh; s.jetztKmh = m.jetztKmh;
   s.maxKmh = Math.round(m.maxKmh * 10) / 10;
   s.durMs = Math.max(0, s.endTs - s.startTs - (Number(track.pausMs) || 0));
   s.durMin = s.durMs / 60000;
   s.movingMin = Math.min(m.movingMs, s.durMs || m.movingMs) / 60000;
-  s.pauseMin = Math.max(0, s.durMin - s.movingMin);
+  s.pauseMin = Math.max(0, s.durMin - s.movingMin - m.lueckeMs / 60000);   // ohne Signal ist nicht gestanden
   if (s.movingMin > 0 && s.distM > 0) {
     s.avgKmh = Math.round(s.distM / 1000 / (s.movingMin / 60) * 10) / 10;
     s.avgPaceMinKm = s.movingMin / (s.distM / 1000);
