@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.179.20261230">
+<meta name="app-version" content="33.180.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -92868,6 +92868,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.180', date: '30.12.2026',
+      headline: 'Vorsichtiger bei Gift: mehr Arten gewarnt, giftige Pflanzenteile, mehr Notfall-Sätze',
+      summary: 'Vier Dinge machen die App bei Giftpflanzen vorsichtiger. Erstens: 46 Einträge der Artenliste, die bisher als ungiftig geführt waren und die die Agroscope-Liste giftig nennt, tragen jetzt eine Giftstufe und einen Warnsatz, zum Beispiel Wasser-Hahnenfuss, Schachtelhalme, Esche und Sommerflieder; zwei Vergissmeinnicht gelten nicht mehr als essbar, und Lein, Granatapfel, Sanikel und Mahonie sagen jetzt, was an ihnen nicht in die Küche gehört. Zweitens: Eine Art, deren Angaben noch niemand geprüft hat, zeigt ihre Giftstufe jetzt trotzdem als Warnung, mit dem Zusatz „Stufe nicht geprüft“, statt neutral zu bleiben. Drittens: Nennt Lina eine essbare Pflanze, an der einzelne Teile giftig sind (Kartoffelkeime, Rhabarberblätter, Holunder roh), hängt die App den Hinweis auf diese Teile öfter an. Viertens: Die Notfall-Erkennung versteht mehr Sätze, etwa wenn Tiere etwas „futtern“, ein Kind an einem Blatt saugt, ein selbst gezogener Kürbis bitter war oder jemand nach einem Pilzgericht „flach liegt“. Nichts davon ersetzt den Anruf bei Tox Info Suisse 145: Die App erkennt nicht jeden Satz.',
+      user_summary: 'Die App warnt bei Giftpflanzen vorsichtiger: mehr Arten, giftige Pflanzenteile, mehr Notfall-Sätze.',
+      user_items: [
+        {emoji:'☠️', bold:'Mehr Arten gewarnt:', text:' 46 Einträge der Artenliste, die bisher als ungiftig geführt waren, tragen jetzt eine Giftstufe, zum Beispiel Wasser-Hahnenfuss, Schachtelhalme und Sommerflieder. Zwei Vergissmeinnicht gelten nicht mehr als essbar.'},
+        {emoji:'🍽️', bold:'Essbar mit Vorbehalt:', text:' Lein, Granatapfel, Sanikel und Mahonie sagen jetzt, was an ihnen nicht in die Küche gehört.'},
+        {emoji:'❔', bold:'Nicht geprüfte Arten:', text:' Trägt eine solche Art eine Giftstufe, zeigt die App sie als Warnung mit dem Zusatz „Stufe nicht geprüft“.'},
+        {emoji:'🥔', bold:'Giftige Teile:', text:' Bei essbaren Pflanzen mit giftigen Teilen, etwa Kartoffelkeimen oder Rhabarberblättern, hängt die App den Hinweis an Linas Antwort öfter an.'},
+        {emoji:'🚨', bold:'Notfall:', text:' Die App erkennt mehr Sätze als Notfall und zeigt dann die 145. Sie erkennt nicht jeden: Im Zweifel ruf an.'},
+      ]
+  },
+  {
     v: 'v33.179', date: '30.12.2026',
       headline: 'Gelöscht heisst gelöscht, und deine Lernkarten bleiben',
       summary: 'Ein gelöschter Scan verschwindet jetzt hier und in der Cloud, samt Foto, und kommt beim nächsten Abgleich nicht wieder. Ohne Empfang ist er hier sofort weg, und die Cloud folgt, sobald du wieder Empfang hast. Klappt es nicht, bleibt der Scan stehen, und die App sagt dir, warum. Ein Foto, das du noch an einer eigenen Pflanze zeigst, bleibt. Ein anderes Gerät, das den Scan schon kennt, zeigt ihn weiter, bis du ihn auch dort löschst. Einen Scan aus einer älteren Version löscht die App in der Cloud nur, wenn sie ihn dort eindeutig wiedererkennt; sonst sagt sie es dir. Neue Scans stehen nicht mehr doppelt im Verlauf. Und „Scan-Verlauf speichern“ aus gilt jetzt auch für die Cloud. Dazu die Lernkarten: Seit dem Update v33.176 fehlten in „Üben“ die Karten zu 143 Arten, zum Beispiel zu Saat-Mohn und Hahnenfuss. „Üben“ räumte sie weg, weil das Quiz zu diesen Arten keine neuen Fragen stellt: Bei ihnen ist nur die Giftstufe belegt. Eine Karte wird jetzt nur noch gelöscht, wenn es die Art in der Liste nicht mehr gibt. Zu Arten, deren Angaben niemand durchgesehen hat, fragt „Üben“ nur nach dem deutschen und dem lateinischen Namen; Karten zu Gruppe, Standort, Gift und Essbarkeit bleiben liegen, bis die Angaben geprüft sind. Wer „Üben“ seit dem Update v33.176 geöffnet hat, bei dem können Karten gelöscht sein.',
@@ -93095,17 +93108,6 @@ window.GS_RELEASES = [
         {emoji:'🔍', bold:'Suche:', text:' „Samen“ oder „Blüten“ findet nur noch Arten, bei denen das wirklich in der Beschreibung steht.'},
       ]
   },
-  {
-    v: 'v33.160', date: '24.12.2026',
-      headline: 'Von Lina direkt zum Foto: Scanner oder Pflanzendoktor',
-      summary: 'Neben Linas Eingabefeld steht jetzt ein 📷. Lina selbst sieht kein Foto, aber der Knopf führt dich zum richtigen Werkzeug: zum Scanner, wenn du wissen willst, was das ist, oder zum Pflanzendoktor, wenn deiner Pflanze etwas fehlt. Was du schon getippt hast, steht danach wieder im Feld. Gesendet wird erst, wenn du selbst sendest, jetzt auch nach dem Pflanzendoktor. Notfall: Hattest du „👤 Profil“ offen, war Linas Antwort samt Notfallnummer verdeckt. Jetzt schliesst sich die Ansicht, und die Nummer ist zu sehen. Tippst du einen Notfall ein und dann auf 📷, steht die richtige Nummer zuoberst: 145 bei Gift, 144 beim Stich, die Tierarztpraxis beim Tier. Und nach dem Scan eines essbaren Pilzes bekommt Lina den Hinweis mit, dass er zuerst zur Pilzkontrolle gehört.',
-      user_summary: 'Lina führt dich mit einem Tipp zum Scanner oder zum Pflanzendoktor, und deine Frage kommt mit.',
-      user_items: [
-        {emoji:'📷', bold:'Foto-Knopf bei Lina:', text:' „Was ist das?“ öffnet den Scanner, „Was fehlt meiner Pflanze?“ den Pflanzendoktor.'},
-        {emoji:'💬', bold:'Deine Frage kommt mit:', text:' Sie steht nach dem Ergebnis wieder im Feld. Senden tust immer du.'},
-        {emoji:'🆘', bold:'Notfallnummer sichtbar:', text:' Kein offenes Profil verdeckt sie mehr.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93316,7 +93318,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.179';
+var GS_VERSION = 'v33.180';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
