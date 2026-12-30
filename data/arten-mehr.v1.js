@@ -3513,7 +3513,6 @@ window.GS_ARTEN_MEHR = {
 [3027653,"Gefalteter Frauenmantel","Alchemilla plicata",6,0,0],
 [12212960,"Cetraria muricata","Cetraria muricata",100,2,0],
 [2539866,"Flockenschuppiger Zärtling","Entoloma griseocyaneum",216,4,1],
-[5334190,"Gelber Hornmohn","Glaucium flavum",73,0,1,1,3,25],
 [7843654,"Hebeloma circinans","Hebeloma circinans",96,4,1],
 [9026192,"Niedriger Weichritterling","Melanoleuca humilis",98,4,0],
 [7357900,"Acker-Quellkraut","Montia arvensis",300,0,0],

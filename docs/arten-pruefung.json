@@ -470,7 +470,6 @@
 [2928666,"Dichondra micrantha","vorsicht",0,{"kew":["EU","ME","PO"]}],
 [3152560,"Hibiscus trionum","nahrung",0,{"kew":["EU","HF","ME"]}],
 [2928576,"Ipomoea purpurea","vorsicht",0,{"kew":["AF","EU","GS","HF","IF","MA","ME","PO","SU"],"nc":{"sev":["Low"],"haut":["No"],"seite":"ipomoea-purpurea"}}],
-[5334190,"Glaucium flavum","gift",3,{"tppt":["toxic",null,"Whole plant"],"efsa":1,"kew":["EU","ME","PO"]}],
 [2882803,"Arbutus unedo","nahrung",0,{"kew":["EU","HF","IF","MA","ME"],"nc":{"sev":[],"haut":[],"seite":"arbutus-unedo"}}],
 [5243464,"Agaricus altipes","vorsicht",0,{"speise":"Agaricus altipes Sommer-Champignon RL G"}],
 [3083903,"Chenopodium opulifolium","vorsicht",0,{"kew":["AF","GS","HF","ME","SU"]}],
