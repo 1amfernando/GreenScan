@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-29-e561f282",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "19:10:52",
+  "von": "sitzung/lokal/dzf",
+  "stand": "v33.173",
+  "titel": "Nach dem Löschen des letzten Scans einer Art bleibt sie in den automatischen Sammlungen stehen („☠️ Giftige“, „Bäume“)",
+  "vorschlag": "Beim Löschen nur diese eine Art aus den automatischen Sammlungen nehmen, und nur, wenn kein anderer Scan (auch in der Cloud), keine eigene Pflanze und kein Fund sie trägt. Die Quelle einfach wegzulassen nähme auf einem neuen Gerät Arten heraus, deren Scan niemand gelöscht hat (nicht gefahren).",
+  "beleg": [
+    "Gefahren mit v33.172 und v33.173, gleich: Eibe gescannt, Sammlungen sortiert, Scan gelöscht, neu sortiert. Verlauf, Kartei und Kalender kennen sie nicht mehr, die drei automatischen Sammlungen schon. Ursache: _gsCollGatherSourceItems nimmt user_collection_items als Quelle, auch die der automatischen Sammlungen; eine Art belegt sich damit selbst."
+  ],
+  "stichworte": [
+    "scanner",
+    "sammlung",
+    "loeschen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "window._gsCollGatherSourceItems = async function(){"
+    }
+  ]
+}

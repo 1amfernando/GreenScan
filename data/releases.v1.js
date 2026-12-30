@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.159', date: '24.12.2026',
+      headline: 'Der Planer zeigt dein Beet von nah und rechnet ehrlicher',
+      summary: 'Beetplan: heranzoomen und schieben mit zwei Fingern oder den Knöpfen. Lange, schmale Beete liegen quer und lassen sich jetzt gut antippen. Ein Massstab zeigt die Grösse, ein Streifen zeigt, was auf diesem Platz vorher und nachher wächst. Andere Wege: Jeder Vorschlag steht als Bild neben deinem Plan. Wege, die kaum etwas bringen oder an anderer Stelle zu viel kosten, fallen weg, und auf Wunsch siehst du alle sechs mit dem Grund. 3D: Himmel und Hügel sind auch auf dem Handy im Bild, Namen überdecken sich nicht, und die Karte lässt die Pflanze frei. Grosse Gärten brauchen etwa halb so viel Rechenleistung. Behoben: In einem Garten im Schatten nannte der Plan zu viele mögliche Sonnenstunden, und der Überblick begann mit einem anderen Schritt als die Liste darunter.',
+      user_summary: 'Der Garten-Planer: Beetplan zum Heranzoomen, Vorschläge mit Bild und eine leichtere 3D-Ansicht.',
+      user_items: [
+        {emoji:'🔍', bold:'Beetplan von nah:', text:' Zoome ins Beet und sieh, was vorher und nachher auf dem Platz wächst.'},
+        {emoji:'🔀', bold:'Andere Wege mit Bild:', text:' Dein Plan und der Vorschlag nebeneinander, nur wenn er sich wirklich lohnt.'},
+        {emoji:'🏞️', bold:'Schönere 3D-Ansicht:', text:' Himmel und Hügel im Bild, lesbare Namen, weniger Rechenleistung bei grossen Gärten.'},
+      ]
+  },
+  {
     v: 'v33.158', date: '24.12.2026',
       headline: 'Zwei Konten auf einem Gerät bleiben getrennt',
       summary: 'Lief eine Anmeldung ab und meldete sich danach jemand anderes am selben Gerät an, konnten Pflanzen und Ernten des vorigen Kontos im neuen landen. Jetzt räumt die App zuerst auf, bevor das neue Konto beginnt. Meldest du dich mit demselben Konto wieder an, ist alles noch da, auch was noch nicht gesendet war. Und beim Abmelden wird ein Garten-Plan, der noch auf den ersten Abgleich wartet, vorher in die Cloud gelegt, sofern du Empfang hast.',

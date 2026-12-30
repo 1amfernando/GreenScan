@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-a1875458",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "21:25:58",
+  "von": "sitzung/lokal/p173",
+  "stand": "v33.173",
+  "titel": "erledigt: Schalter „Scan-Verlauf speichern“ aus: Zeile, Foto, Art-Vorschlag und gelernte Art gehen trotzdem in die Cloud",
+  "ergebnis": "erledigt",
+  "wohin": "v33.173, scan_check GL9",
+  "geschwister": "gesucht: alle Schreiber nach einem Scan (gs_scan_history, gs_confirmed_species, gs_user_species_db, user_scans, species_proposals, user_species, scan-images, pending_scans) — jeder fragt _gsScanMerkenAus; der Pilz-Scanner speichert nichts, der Pflanzendoktor führt einen eigenen Verlauf",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-25-45f91083"
+    }
+  ]
+}

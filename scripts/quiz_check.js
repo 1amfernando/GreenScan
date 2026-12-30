@@ -293,6 +293,67 @@ const K = [
     }),
   },
   {
+    // Bis v33.178 beantwortete EINE Regel zwei Fragen: Was darf „Ueben“ fragen, und was wird geloescht? v33.176 zog sie enger (143 Buch-Eintraege mit belegter Giftstufe),
+    // und die Karten dazu waren weg: beim Oeffnen, und mit der naechsten beantworteten Karte auf dem Geraet und im Konto.
+    name: 'Eine geuebte Karte wird nur geloescht, wenn ihre Art nicht mehr in der Liste steht · jede Art mal jede Frageart, beim Oeffnen und im Speicher nach der naechsten Antwort, auch mit einer Quiz-Regel, die es noch nicht gibt — was nicht gefragt werden darf, ruht',
+    lauf: async () => __seite.evaluate(async () => {
+      const K = GS_TRAINING_KEY, vorher = localStorage.getItem(K), regel = window._gsQuizArt, f = [], SPAET = '2099-01-01', karte = (tag) => ({ b: 3, faellig: tag, r: 3, f: 0 });
+      const legen = (k) => localStorage.setItem(K, JSON.stringify({ v: 1, karten: k, tag: dqDayKey(), heute: 0, xpHeute: 0 })), lies = () => JSON.parse(localStorage.getItem(K)).karten;
+      const arten = {}; DB.forEach((s) => { if (!s || s._eigen || !s.lat) return; const l = _gsNormLat(s.lat); (arten[l] = arten[l] || []).push(s); });
+      const alle = Object.keys(arten), n1 = (l) => arten[l][0].name, ohneFrage = alle.filter((l) => !arten[l].some(regel)), tier = ohneFrage.filter((l) => arten[l].every((s) => s.cat === 'tier')), roh = ohneFrage.filter((l) => !tier.includes(l));
+      const buch = roh.filter((l) => arten[l].some((s) => s._quelle_einlese && !s._unverified)), geprueft = alle.filter((l) => arten[l].some(regel));
+      if (buch.length < 50 || roh.length < 600 || !tier.length || geprueft.length < 1500) return { ok: false, warum: 'Aufbau: ' + buch.length + ' Buch-Eintraege, ' + roh.length + ' ohne neue Frage, ' + tier.length + ' Tiere, ' + geprueft.length + ' gepruefte — der Fall misst nichts' };
+      try {
+        // Zuerst je Art eine Karte: Fehlt hier schon etwas, ist der Fall fertig (mit der alten Regel brauchte das ganze Feld zwei Minuten)
+        const k1 = {}; alle.forEach((l) => { k1[l + '|3'] = karte(SPAET); }); legen(k1); const eins = gsTrainingLaden().karten, fehlt = alle.filter((l) => !eins[l + '|3']);
+        if (fehlt.length) return { ok: false, warum: fehlt.length + ' von ' + alle.length + ' Karten fehlen beim Oeffnen: ' + fehlt.slice(0, 4).map(n1).join(', ') };
+        const k = {}; alle.forEach((l) => { for (let t = 0; t < 7; t++) k[l + '|' + t] = karte(SPAET); }); DB.slice(0, 40).forEach((s) => { k['id:' + s.id + '|0'] = karte(SPAET); }); legen(k);
+        let t = gsTrainingLaden(); const weg = Object.keys(k).filter((x) => !t.karten[x]); if (weg.length) f.push(weg.length + ' von ' + Object.keys(k).length + ' Karten fehlen beim Oeffnen, zu ' + new Set(weg.map((x) => x.split('|')[0])).size + ' Arten: ' + weg.slice(0, 3).join(', '));
+        // Zu einem Eintrag, den niemand durchgesehen hat, fragt „Ueben“ nur nach dem Namen, deutsch und lateinisch. Alles andere ruht: Gift und Essbarkeit kennt dort niemand, Gruppe und Standort sind roh
+        const r = t.ruht || {}, falsch = []; roh.concat(tier).forEach((l) => { for (let typ = 0; typ < 7; typ++) if (!r[l + '|' + typ] !== ((typ === 0 || typ === 3) && !tier.includes(l))) falsch.push(l + '|' + typ); });
+        if (falsch.length) f.push(falsch.length + ' Karten werden falsch gefragt oder ruhen zu Unrecht: ' + falsch.slice(0, 3).join(', ')); const leer = (l, typ) => !String(arten[l].find(regel)[typ === '4' ? 'season' : 'habitat'] || '').replace('–', '').trim(), zuviel = Object.keys(r).filter((x) => { const [l, typ] = x.split('|'); return arten[l] && arten[l].some(regel) && !((typ === '4' || typ === '6') && leer(l, typ)); }); if (zuviel.length) f.push(zuviel.length + ' Karten zu geprueften Arten ruhen: ' + zuviel.slice(0, 3).join(', '));
+        // Verliert ein gepruefter Eintrag sein Feld, ruht die Frage danach, bis es wieder dasteht
+        const feld = arten[geprueft[2]].find(regel), hab = feld.habitat; legen({ [geprueft[2] + '|6']: karte(SPAET) }); const mit = Object.keys(gsTrainingLaden().ruht || {}).length; feld.habitat = ''; try { t = gsTrainingLaden(); if (mit || !(t.ruht || {})[geprueft[2] + '|6'] || !t.karten[geprueft[2] + '|6']) f.push('ohne Standort-Feld ruht die Frage danach nicht'); } finally { feld.habitat = hab; }
+        // Eine Karte beantworten: Die uebrigen stehen danach noch im SPEICHER, denn dort loeschte es sie wirklich
+        const anker = geprueft[0] + '|3', probe = buch.slice(0, 200).map((l) => l + '|3').concat(roh.slice(0, 60).flatMap((l) => [l + '|3', l + '|2'])), k2 = {}; probe.forEach((x) => { k2[x] = karte(SPAET); }); k2[anker] = karte('2026-01-01'); legen(k2); gsTrainingBuchen(anker, true);
+        const sp = lies(), fort = probe.filter((x) => !sp[x]); if (!sp[anker] || sp[anker].r !== 4) f.push('Aufbau: Die beantwortete Karte ist nicht gebucht'); if (fort.length) f.push(fort.length + ' von ' + probe.length + ' Karten sind nach einer Antwort geloescht: ' + fort.slice(0, 3).join(', ')); if ('ruht' in JSON.parse(localStorage.getItem(K))) f.push('„ruht“ steht im Speicher');
+        // Schon das Oeffnen speichert, wenn eine Karte still weggelegt wird (eine faellige Frage nach der Giftstufe hat keine drei falschen Antworten)
+        k2[anker.replace('|3', '|2')] = karte('2026-01-01'); delete k2[anker]; legen(k2); const mr = Math.random; Math.random = () => 0.5; try { gsOpenTraining(''); } finally { Math.random = mr; closeQuizTraining(); } const offenWeg = probe.filter((x) => !lies()[x]); if (offenWeg.length) f.push(offenWeg.length + ' von ' + probe.length + ' Karten sind nach dem blossen Oeffnen geloescht');
+        // Eine Regel, die es noch nicht gibt: Keine Art darf mehr eine neue Frage stellen. Danach gilt wieder die alte
+        const drei = geprueft.slice(0, 3).flatMap((l) => [l + '|2', l + '|5', l + '|0']), k3 = {}; drei.forEach((x) => { k3[x] = karte(SPAET); }); legen(k3); window._gsQuizArt = () => false;
+        try { t = gsTrainingLaden(); if (Object.keys(t.karten).length !== 9) f.push('mit einer engeren Quiz-Regel bleiben ' + Object.keys(t.karten).length + ' von 9 Karten'); if (Object.keys(t.ruht || {}).sort().join() !== drei.filter((x) => !/\|0$/.test(x)).sort().join()) f.push('mit einer engeren Quiz-Regel ruhen: ' + Object.keys(t.ruht || {}).join(', ')); } finally { window._gsQuizArt = regel; }
+        t = gsTrainingLaden(); if (Object.keys(t.ruht || {}).length || Object.keys(t.karten).length !== 9) f.push('danach zaehlen nicht wieder alle neun');
+        // Steht eine Art zweimal da, antwortet der gepruefte Eintrag, auch wenn der rohe zuerst kommt
+        const doppelt = geprueft.find((l) => arten[l].filter(regel).length > 1); arten[doppelt].find(regel)._quelle_einlese = true; const vorn = arten[doppelt].find((s) => s._quelle_einlese === true);
+        try { if (!regel(_gsTrainingArtZuSchluessel(doppelt + '|3'))) f.push('„' + doppelt + '“: gefragt wird der rohe Eintrag'); } finally { delete vorn._quelle_einlese; }
+        // Die Gegenrichtung: Was nicht (mehr) in der Liste steht, geht weiter mit, auch wenn jemand die Art selbst angelegt hat
+        const eigen = { id: 'fall_eigene', name: 'Eigene Probe', lat: 'Propria probata', cat: 'kraut', tox: 0, _eigen: true, _unverified: true }; DB.push(eigen);
+        try { legen({ 'fantasia nullius|0': karte(SPAET), 'propria probata|0': karte(SPAET), 'id:fall_eigene|0': karte(SPAET), 'id:gibt_es_nicht|0': karte(SPAET), [geprueft[1] + '|0']: karte(SPAET) }); const da = Object.keys(gsTrainingLaden().karten); if (da.join() !== geprueft[1] + '|0') f.push('es bleiben ' + da.join(', ')); } finally { DB.splice(DB.indexOf(eigen), 1); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: alle.length + ' Arten mal 7 Fragearten: 0 Karten weg · ' + roh.length + ' Arten ohne neue Frage (davon ' + buch.length + ' Buch-Eintraege) werden weiter nach dem Namen gefragt, deutsch und lateinisch, der Rest ruht · mit einer engeren Regel ruhen auch gepruefte, danach zaehlen sie wieder · eine Art, die nicht mehr dasteht, nimmt ihre Karte mit' };
+      } finally { window._gsQuizArt = regel; if (vorher == null) localStorage.removeItem(K); else localStorage.setItem(K, vorher); }
+    }),
+  },
+  {
+    name: 'Eine ruhende Karte zaehlt nirgends mit · nicht als Karte, nicht als faellig, nicht im naechsten Datum, nicht beim Deckel und nicht im Admin-Panel; sie belegt keinen Platz und bleibt doch liegen',
+    lauf: async () => __seite.evaluate(async () => {
+      const K = GS_TRAINING_KEY, vorher = localStorage.getItem(K), f = [], T = _gsTrainingSchluessel, karte = (b, tag) => ({ b, faellig: tag, r: 1, f: 0 }), leg = (k) => localStorage.setItem(K, JSON.stringify({ v: 1, karten: k, tag: dqDayKey(), heute: 0, xpHeute: 0 })), lies = () => Object.keys(JSON.parse(localStorage.getItem(K)).karten);
+      const eine = (l) => [...new Map(l.filter((s) => _gsNormLat(s.lat || '').indexOf(' ') > 0).map((s) => [_gsNormLat(s.lat), s])).values()], aktiv = eine(DB.filter((s) => _gsQuizArt(s) && s.name)), da = new Set(aktiv.map((s) => _gsNormLat(s.lat))), still = eine(DB.filter((s) => s && !s._eigen && s.cat !== 'tier' && !_gsQuizArt(s))).filter((s) => !da.has(_gsNormLat(s.lat))).slice(0, 10);
+      if (aktiv.length < 1000 || still.length !== 10) return { ok: false, warum: 'Aufbau: ' + aktiv.length + ' gepruefte, ' + still.length + ' ruhende' };
+      const stapel = (n, tag) => { const o = {}; aktiv.slice(0, n).forEach((s) => { o[T(s, 0)] = karte(2, tag); }); still.forEach((s) => [2, 5].forEach((t) => { o[T(s, t)] = karte(5, '2026-01-01'); })); return o; };
+      try {
+        leg(stapel(3, '2099-06-15')); const z = gsTrainingZahlen(), wort = z.gesamt + '/' + z.faellig + '/' + z.boxen.join(''); if (wort !== '3/0/003000') f.push('gezaehlt (Karten/faellig/Boxen) ' + wort + ' statt 3/0/003000');
+        const naechste = _gsTrainingNaechsteFaelligkeit(gsTrainingLaden()); if (!/2099|Juni/.test(naechste)) f.push('naechstes Datum: „' + naechste + '“');
+        const frist = (window.GS_FRISTEN || []).find((x) => x.id === 'lernkarten'), m = frist && frist.mess(); if (!m || m.ist !== 3) f.push('Admin-Panel: ' + JSON.stringify(m) + ' statt 3');
+        // 480 aktive und 20 ruhende: Es kommt trotzdem eine neue. Nach einem Abgleich mit 620 bleiben 500 aktive und alle ruhenden
+        leg(stapel(480, '2099-01-01')); const neu = gsTrainingNaechste(''); if (neu.quelle !== 'neu') f.push('480 aktive und 20 ruhende: keine neue Karte („' + neu.grund + '“)');
+        leg(stapel(600, '2099-01-01')); gsTrainingBuchen(T(aktiv[0], 0), true); const nach = lies(), ruhen = nach.filter((x) => /\|[25]$/.test(x)).length; if (nach.length !== 520 || ruhen !== 20) f.push('aus 620 Karten wurden ' + nach.length + ', davon ruhend ' + ruhen + ' statt 520 und 20');
+        // 320 Karten laden, ohne fuer jede die ganze Liste durchzugehen
+        const norm = window._gsNormLat; let rufe = 0; leg(stapel(300, '2099-01-01')); _gsLatIndex(); window._gsNormLat = function (x) { rufe++; return norm(x); }; try { gsTrainingLaden(); } finally { window._gsNormLat = norm; } if (rufe > 20000) f.push('320 Karten laden braucht ' + rufe + ' Vergleiche');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '3 aktive und 20 ruhende: gezaehlt 3, naechste am 15. Juni 2099, Admin-Panel 3 · 480 + 20: eine neue Karte · 600 + 20: 500 + 20 bleiben · 320 Karten laden: ' + rufe + ' Vergleiche' };
+      } finally { if (vorher == null) localStorage.removeItem(K); else localStorage.setItem(K, vorher); }
+    }),
+  },
+  {
     name: 'Eine Karte wird NIE auf einem fehlenden Feld gebaut · dqBuildQuestion faellt bei Saison und Standort auf einen Vorgabewert zurueck — geuebt wuerde dann, dass das Feld leer ist',
     lauf: async () => __seite.evaluate(async () => {
       let ohneS = 0, ohneH = 0;

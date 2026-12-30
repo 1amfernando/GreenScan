@@ -12,7 +12,7 @@ module.exports = function () {
   saat.zurueck = () => {
     if (!saat.fehlt()) return false;
     for (const [k, v] of Object.entries(saat.stand)) {
-      if (GS_LISTEN_EINGANG[k]) _gsListeEinspielen(k, JSON.parse(v)); else if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
+      if (GS_LISTEN_EINGANG[k]) _gsListeEinspielen(k, JSON.parse(v)); else if (localStorage.getItem(k) === null || (LISTEN.indexOf(k) >= 0 && !zahl(k))) localStorage.setItem(k, v);   // auch eine geleerte: Kommt nach dem Abmelden noch die Antwort eines Zeitgebers (gsGeraeteCloudAbgleich, 8 s nach dem Start), schreibt die App „gs_geraete: []“
     }
     saat.runden++;
     return true;

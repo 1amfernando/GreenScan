@@ -1172,6 +1172,62 @@ const melde = (frage, ok, wie) => {
       !f.length, f.length ? f.join(' · ') : 'dreizehn Felder gleich auf A und in der Cloud · ueberholt: ' + h16.b_log + ' · Basis ' + h16.groesse + ' Zeichen');
   }
 
+  // ── v33.179 · H17: EINE GELERNTE ART GEHT MIT IHREM SCAN, AUCH AUF DEM ZWEITEN GERAET ──
+  // gs_confirmed_species und die Loeschmarken reisen beide im state-Blob. Wurde die Liste mit dem Loeschen LEER, hielt der Schutz „eine leere Cloud-Liste
+  // ersetzt keine gefuellte" (v28.97) sie auf dem zweiten Geraet fest und schickte sie wieder hinauf: Auf dem Geraet, auf dem sie geloescht war, stand sie
+  // danach wieder da, samt Karte im Verlauf. Beide Geraete sind hier dieselbe Seite mit getauschtem Speicher; geloescht wird ueber den echten Weg.
+  const h17 = await page.evaluate(async () => {
+    const raus = {}, warte = (ms) => new Promise(r2 => setTimeout(r2, ms)), C = (x) => JSON.parse(JSON.stringify(x)), J = (k, v) => localStorage.setItem(k, JSON.stringify(v)), L = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (_) { return v; } };
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, raw: window.fetch, agent: window.gsAgentScheduleNotifications, frage: window.gsConfirmModal, toast: window.showProfileToast };
+    const KONTO = ['gs_sb_expires', 'gs_sb_token', 'gs_sb_uid', 'gs_last_active_uid'], GERAET = ['gs_confirmed_species', 'gs_user_species_db', 'ps_favs', 'gs_geloescht', 'gs_scan_history', 'gs_sync_dirty', 'gs_sync_dirty_at_state', 'gs_sync_synced_at_state', 'gs_sync_basis_state'];
+    const gemerkt = {}; KONTO.concat(GERAET).forEach(k => { gemerkt[k] = localStorage.getItem(k); });
+    let zeile = null, uhr = Date.now(), geraet = 'A'; const lager = { A: {}, B: {} };
+    window.sbFetch = async (pfad, o) => {
+      o = o || {}; const m = (o.method || 'GET').toUpperCase(); if (String(pfad).indexOf('/rest/v1/user_app_state') < 0) return { data: [], error: null, status: 200 };
+      if (m === 'GET') return { data: zeile ? [C(zeile)] : [], error: null, status: 200 };
+      const f = String(pfad).match(/updated_at=eq\.([^&]+)/); if (m === 'PATCH' && f && (!zeile || decodeURIComponent(f[1]) !== zeile.updated_at)) return { data: [], error: null, status: 200 };
+      zeile = { data: C(JSON.parse(o.body).data), updated_at: new Date(uhr += 1000).toISOString() }; return { data: [{ updated_at: zeile.updated_at }], error: null, status: 200 };
+    };
+    window.fetch = async function (url) { return String(url).indexOf('/rest/v1/') >= 0 || String(url).indexOf('/storage/v1/') >= 0 ? new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } }) : echt.raw.apply(this, arguments); };
+    window.sbIsLoggedIn = () => true; window.gsAgentScheduleNotifications = async () => {}; window.gsConfirmModal = async () => true; window.showProfileToast = () => {};
+    localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); if (!gemerkt.gs_sb_token) localStorage.setItem('gs_sb_token', 'x.y.z'); localStorage.setItem('gs_sb_uid', 'nutzer-H17'); localStorage.setItem('gs_last_active_uid', 'nutzer-H17');
+    const sauber = async () => { for (let i = 0; i < 160 && localStorage.getItem('gs_sync_dirty_at_state'); i++) await warte(50); await warte(60); };
+    const abgleich = async () => { window._gsInitialSyncDone = false; window._gsBlobGelesen = {}; window._gsStateKopf = null; await gsSyncUserDataOnLogin(); await sauber(); };
+    const an = async (wer) => { GERAET.forEach(k => { lager[geraet][k] = localStorage.getItem(k); }); geraet = wer; GERAET.forEach(k => { const v = lager[wer][k]; if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }); favs = L('ps_favs', []); await abgleich(); };
+    const T = Date.now() - 864e5, art = (n) => ({ id: 'SCAN_' + (T + n), scan_id: 'scan_' + (T + n) + '_abc', name: 'Probekraut ' + n, lat: 'Zzzus probus' + n, scannedAt: new Date(T + n).toISOString(), isUserScan: true, _unverified: true });
+    const scan = (n) => ({ id: 'scan_' + (T + n) + '_abc', ts: T + n, name: 'Probekraut ' + n, latin: 'Zzzus probus' + n, conf: 97, _kennung: 1 });
+    const bild = () => L('gs_confirmed_species', []).map(x => x.name.split(' ')[1]).join() + '|' + favs.length, wolke = () => (zeile.data.confirmed_species || []).map(x => x.name.split(' ')[1]).join();
+    const anfang = async (n) => {
+      zeile = { data: { confirmed_species: [], favs: [] }, updated_at: new Date(uhr += 1000).toISOString() }; lager.A = {}; lager.B = {}; GERAET.forEach(k => localStorage.removeItem(k)); favs = []; geraet = 'A'; await abgleich();
+      J('gs_confirmed_species', Array.from({ length: n }, (_, i) => art(i + 1))); J('gs_scan_history', Array.from({ length: n }, (_, i) => scan(i + 1))); favs = [art(1).id]; J('ps_favs', favs); gsCloudSync.markDirty('state'); await sauber(); await an('B'); await an('A');
+      if (lager.B.gs_confirmed_species == null || JSON.parse(lager.B.gs_confirmed_species).length !== n) throw new Error('Aufbau: Geraet B kennt die Arten nicht');
+    };
+    try {
+      for (const [was, n, weg] of [['alle', 2, () => gsScanHistDeleteAll()], ['einzige', 1, () => gsScanHistDelete('h_0', _gsScanKennung(getScanHistory()[0]))]]) {
+        await anfang(n); await weg(); await sauber(); raus[was + '_A'] = bild(); await an('B'); raus[was + '_B'] = bild(); raus[was + '_wolke'] = wolke(); await an('A'); raus[was + '_wiederA'] = bild();
+        // ein Geraet mit einer aelteren Version schickt seine Liste trotzdem noch einmal
+        zeile = { data: Object.assign(C(zeile.data), { confirmed_species: Array.from({ length: n }, (_, i) => art(i + 1)) }), updated_at: new Date(uhr += 1000).toISOString() }; await abgleich(); raus[was + '_alteApp'] = bild();
+      }
+      // was seither gelernt wurde, bleibt und kommt an — und was bleibt, reisst die Marke nicht mit
+      await anfang(2); await gsScanHistDeleteAll(); await sauber(); const neu = Object.assign(art(3), { id: 'SCAN_' + (Date.now() + 50), scan_id: 'scan_' + (Date.now() + 50) + '_abc', scannedAt: new Date(Date.now() + 50).toISOString() }); J('gs_confirmed_species', [neu]); gsCloudSync.markDirty('state'); await sauber(); await an('B'); raus.neu_B = bild(); await an('A'); raus.neu_A = bild();
+      // EINER von zwei Scans derselben Art geht: Die Art bleibt auf beiden
+      await anfang(1); J('gs_scan_history', [Object.assign(scan(1), { id: 'scan_' + (T + 9) + '_abc', ts: T + 9 }), scan(1)]); await gsScanHistDelete('h_1', _gsScanKennung(getScanHistory()[1])); await sauber(); raus.zwei_A = bild() + '|' + getScanHistory().length; await an('B'); raus.zwei_B = bild(); await an('A'); raus.zwei_wiederA = bild();
+    } catch (e) { raus.fehler = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.gsAgentScheduleNotifications = echt.agent; window.gsConfirmModal = echt.frage; window.showProfileToast = echt.toast; window._gsStateKopf = null; window._gsStateNichtAngekommen = null;
+      KONTO.concat(GERAET).forEach(k => { if (gemerkt[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, gemerkt[k]); }); favs = L('ps_favs', []); try { gsEigeneArtenLaden('pruefstand'); } catch (_) {}
+    }
+    return raus;
+  });
+  {
+    const f = h17.fehler ? ['Ausnahme: ' + h17.fehler] : [], pr = (n, ist, s) => { if (ist !== s) f.push(n + ': „' + ist + '“ statt „' + s + '“'); };
+    for (const w of ['alle', 'einzige']) { const t = w === 'alle' ? 'alle geloescht' : 'die einzige geloescht'; pr(t + ' · A', h17[w + '_A'], '|0'); pr(t + ' · B', h17[w + '_B'], '|0'); pr(t + ' · Cloud', h17[w + '_wolke'], ''); pr(t + ' · wieder A', h17[w + '_wiederA'], '|0'); pr(t + ' · alte App schickt sie noch einmal', h17[w + '_alteApp'], '|0'); }
+    pr('seither gelernt · B', h17.neu_B, '3|0'); pr('seither gelernt · A', h17.neu_A, '3|0');
+    pr('einer von zwei Scans · A', h17.zwei_A, '1|1|1'); pr('einer von zwei Scans · B', h17.zwei_B, '1|1'); pr('einer von zwei Scans · wieder A', h17.zwei_wiederA, '1|1');
+    melde('H17 · zwei Geraete: Eine gelernte Art geht mit ihrem Scan auf beiden, auch wenn die Liste damit leer wird, und kommt nicht zurueck — was seither gelernt wurde und was noch einen Scan hat, bleibt', !f.length,
+      f.length ? f.join(' · ') : 'alle und die einzige geloescht: weg auf A, B und in der Cloud, samt Favorit, auch wenn eine alte Version die Liste noch einmal schickt');
+  }
+
   // ── L1 (v33.116) · Linas Vorlieben im Abgleich ──
   // gs_lina_profil reist im state-Blob (GS_SPEICHER). Der Rueckweg siebt (_gsLinaProfilEingang): ein leeres Objekt aus der Cloud
   // (ein frisches Geraet, eine alte App) aendert ein gesetztes Profil nicht — der Schutz „leer ueberschreibt gefuellt nicht"

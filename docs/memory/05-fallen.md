@@ -726,6 +726,36 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Tiefe jeder Warnung gegen den alten Stand gemessen, bevor es jemand schoen findet.
 - **25.12.2026 (v33.169)** Fuer „Aehnliche Arten“ genuegte dieselbe Kategorie: zur Birke stand die Walderdbeere, 44 % der Vorschlaege waren nicht verwandt (jeder fuenfte Eintrag gemessen). Regel: was „aehnlich“
   heisst, wird aus der Verwandtschaft gerechnet (Gattung, dann Familie), und wo die Liste keine Verwandten kennt, steht nichts.
+- **25.12.2026 (v33.179)** Ein geloeschter Scan stand nach dem naechsten Abgleich wieder da, und sein Foto blieb abrufbar: Geraeumt wurde einer von fuenf Orten. Regel: wer loescht, zaehlt zuerst die Wege ZURUECK
+  (Abgleich, laufendes Hochladen, Warteschlange, automatisches Backup) und hat fuer jeden einen Fall.
+- **25.12.2026 (v33.179)** „Scan-Verlauf speichern“ aus galt nur fuer das Geraet: Zwei Scans ergaben trotzdem drei Zeilen, zwei Fotos und zwei Art-Vorschlaege in der Cloud, und der naechste Abgleich holte sie in den
+  Verlauf. Regel: wer einen Schalter baut, sucht ALLE Schreiber dessen, was er verspricht (hier vier), nicht den ersten; gelesen wird er an einer Stelle (`_gsScanMerkenAus`).
+- **25.12.2026 (v33.179)** Ein Scan und seine Zeile in der Cloud wurden an Name und gerundeter Minute wiedererkannt: Fiel die Minute dazwischen, stand er doppelt da, und zwei echte in einer Minute wurden einer.
+  Regel: eine Kennung reist mit, und Name und Zeit belegen nichts (`_gsScansPaaren`).
+- **29.12.2026 (v33.179)** Fuer Scans von frueher schrieb der Abgleich eine VERMUTUNG (gleicher Name, 120 Sekunden) als Nummer der Zeile an den Eintrag. Das Loeschen nahm die Nummer als Beleg: Der Scan eines
+  anderen Geraets ging mit, samt Foto. Regel: was nur vermutet ist, bekommt kein Feld, das spaeter jemand als Beweis liest; geloescht wird nur Eindeutiges, und sonst sagt der Satz, was bleibt.
+- **29.12.2026 (v33.179)** `a.filter(…).concat.apply([], b)` nimmt von `a` nur die Methode, nicht den Inhalt: Die Nummer einer aelteren Zeile ging bei jedem Abgleich verloren, ohne Fehler. Gezeigt hat es eine
+  Gegenprobe, die gruen blieb. Regel: bleibt eine Gegenprobe gruen, ist zuerst die Regel verdaechtig, nicht der Fall.
+- **29.12.2026 (v33.179)** Eine Adresse ist nur ein Beleg, wenn sie EINEM Ding gehoert. Die Datei `…_scanSteinpilz.jpg` gehoerte jedem ohne Empfang gemachten Scan dieser Art, und das Loeschen nahm den falschen.
+  Regel: vor dem Vergleichen fragen, wer diesen Wert VERGIBT und ob er ihn zweimal vergeben kann (`_gsFotoGeteilt`).
+- **29.12.2026 (v33.179)** Zwei Karten desselben Scans zusammenlegen ist auch ein Loeschweg: Die Berichtigung „Maiglöckchen“ auf der oberen Karte verschwand, und es stand wieder „Bärlauch“ da. Regel: wer zwei
+  Eintraege zu einem macht, zaehlt auf, was die Person an beiden getan hat, und nimmt es mit. Gefunden haben das eine Gegenlese und Zufallslaeufe gegen eine nachgebaute Cloud, kein geschriebener Fall.
+- **29.12.2026 (v33.179)** „Seither entstanden“ wurde an der Uhr gemessen. Ging sie beim Scannen vor, lag ein alter Scan in der Zukunft, und „Alle loeschen“ liess ihn bei jedem Versuch stehen. Regel: was da
+  ist und was dazukam, sagt ein Vergleich der KENNUNGEN vorher und nachher, nicht zwei Uhrzeiten desselben Geraets.
+- **29.12.2026 (v33.179)** Der Schutz „eine leere Liste aus der Cloud ersetzt keine gefuellte“ hielt auch ein Loeschen auf: Ging mit dem letzten Scan die letzte gelernte Art, behielt das zweite Geraet sie und
+  schickte sie zurueck. Regel: wer eine Liste leeren kann, braucht eine Marke, die sagt, dass das gewollt war (`_gsArtenOhneGeloeschte`), und prueft den Fall mit GENAU EINEM Eintrag.
+- **25.12.2026 (v33.179)** Liste und Kachel zaehlten denselben Scan doppelt, waren sich also einig. Die Liste war repariert, und die Kachel daneben haette mehr gesagt, als sie oeffnet. Regel: wer eine Zaehlung
+  berichtigt, sucht zuerst alle Anzeigen, die dasselbe zaehlen (hier drei).
+- **25.12.2026 (v33.179)** Der Fall glich zweimal ab, um „danach aendert sich nichts mehr“ zu zeigen, und mass nur am Ende: Der zweite Abgleich heilte den Fehler des ersten, und die Gegenprobe blieb gruen.
+  Regel: wer etwas zweimal laufen laesst, misst nach JEDEM Lauf.
+- **25.12.2026 (v33.179)** „Geraet voll“ war nachgestellt, indem die ANFRAGE an IndexedDB abbrach; dann feuert `error`. Wirklich bricht es beim Festschreiben ab, und es kommt nur `abort`. Regel: einen Fehler dort
+  erzeugen, wo er entsteht, sonst prueft der Fall einen anderen.
+- **25.12.2026 (v33.179)** Das automatische Backup brachte nur zurueck, was nie in der Cloud war — geraten, und ein geloeschter, nie hochgeladener Scan kam wieder. Regel: ein Loeschen sagt eine MARKE
+  (`_gsLoeschmarke`), nie eine Luecke; und sie traegt die Zeit des Tippens, nicht die der Antwort.
+- **25.12.2026 (v33.179)** Das Loeschen las die bestaetigten Arten durch ein Sieb (`_gsListeLesen`, nur Objekte) und schrieb das Ergebnis zurueck: Blosse Namen von frueher waeren mit dem ersten geloeschten Scan
+  verschwunden. Regel: wer eine Liste zurueckschreibt, liest sie roh; was ein Sieb nicht durchlaesst, ist danach weg.
+- **25.12.2026 (v33.179)** 69 Gegenproben waren rot, und die Gegenlese fand trotzdem fuenf Fehler: Eine Gegenprobe prueft die Lagen, die im Fall stehen, nicht die, die fehlen. Regel: vor einem Loeschweg laesst
+  man jemanden suchen, was zurueckkommt und was zu viel geht.
 - **25.12.2026 (v33.170)** „Folge dem Zucker“ daempfte alles andere, und man sah trotzdem keinen Zucker. Der Fall dazu war gruen: Er verglich zwei Bilder, deren Teilchen verschieden alt waren, und mass die
   Bewegung. Regel: die Wirkung eines Schalters misst man an zwei GLEICH alten Bildern, und jeden Schalter auch gegen seine Nachbarn.
 - **25.12.2026 (v33.170)** Eine Datei kam wegen eines Funklochs nicht an und galt fuer den Rest der Sitzung als „gibt es nicht“. Regel: ein Netzfehler ist nie eine Eigenschaft der Sache; gemerkt wird nur, was ankam.
@@ -794,3 +824,7 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   neuer Fall laeuft einmal im GANZEN Pruefstand, nicht nur allein.
 - **30.12.2026** `contrast_check` war rot, obwohl keine Farbe falsch war: Er liest je Funktion nur ein Stueck, und `_gsOfflineEngineInit` war laenger geworden als diese Grenze. Danach galt sie als entfernt.
   Regel: meldet ein Pruefstand einen Namen als verschwunden, zuerst die LAENGE der Funktion messen. `touch_check` und `wiring_check` lesen weiter nur 40'000 Zeichen; der laengste Oeffner hat heute 18'962.
+- **30.12.2026 (v33.179)** Eine Regel, die Fragen AUSSUCHT, loeschte auch: v33.176 machte `_gsQuizArt` strenger, und „Ueben“ warf die Karten zu 143 Arten weg (dieselbe Falle wie bei v33.142). Gruen blieb alles, weil
+  der Fall dazu EINE ungepruefte Art nahm. Drei Regeln: (1) Ein Loeschen haengt an seinem eigenen Grund (hier: Die Art steht nicht mehr in der Liste), nie an einer Regel, die etwas anderes entscheidet; was gerade nicht
+  gefragt werden darf, ruht. (2) Ein Fall zu „nichts geht verloren“ fragt JEDE Art der Liste und auch eine Regel, die es noch nicht gibt, nie ein Beispiel. (3) Bei einem rohen Eintrag ist nur der Name sicher: Auch
+  Gruppe und Standort sind Angaben, die jemand als „falsch“ wertet.
