@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.172.20261225">
+<meta name="app-version" content="33.173.20261229">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -71605,6 +71605,24 @@ function _gsNotfallRegeln() {
   r.verzweifelt = /(?<![a-zà-ÿ])(?:mich|mir) (?:[a-zà-ÿ]+ ){0,3}(?:umbringen|das leben nehmen)|nicht mehr leben|mir ist alles egal|selbstmord|suizid|aus verzweiflung|sterben will/;
   r.genommen = R(G + '(?:genommen|gnoh?|geschluckt|getrunken)' + E);
   // Ein Telegramm: „Tollkirsche!! 4 Stück, kind 5 jahre, vor zehn minuten". Steht ein Tätigkeitswort da („gefällt", „gemalt"), sagt es, was geschah
+  // Notfall Paket 1: konjugiertes Erbrechen (die Form nennt die Person), Schling-Wörter, „gno“ am Satzende, geraucht/geschnupft
+  r.wirBricht = R('(?<!(?:no|non|nicht|nie) )' + G + '(?:wir (?:alle |beide |jetzt |auch )?erbrechen|erbrechen wir|wir übergeben uns(?= (?:alle|seit|nach|dauernd|ständig)' + E + '|\\s*(?:[,.;!]|$))|nous vomissons|on (?:a )?(?:tous |toutes )?vomit?|vomitiamo|stiamo vomitando|abbiamo (?:tutti )?vomitato|vomitamos|estamos vomitando|hemos vomitado|erbräche mir|mir erbräche|erbrechen mir(?=\\s*(?:[,.;!?]|$))|je vomis|(?:il|elle) vomit|(?:ils|elles) vomissent|a vomi|ai vomi|vomito|vomita|vomitano|ha vomitato|vomitan|ha vomitado|han vomitado|(?:threw|throws|throwing|thrown) up(?=\\s*(?:[,.;!?]|$)| (?:after|since|all|twice|again|and|from))|puking|puked)' + E + '(?! (?:nicht|nie|kein|pas|jamais))');
+  r.schlingt = R('(?<!(?:nicht|nie|never|not|pas|jamais|non|no) )' + G + '(?:futtert|mampft|(?:h?in|h?r)untergewürgt|runtergewürgt|(?:h?in|h?r)untergeschlungen|runtergeschlungen|verschlingt|abeg?worgget|divora(?:to|ta|ti|te|no)?|dévor(?:e|é|ée|és|ent)|englouti[es]?|devor(?:a|ó|ado|ando|an|aron)|wolf(?:s|ed|ing)|gobbl(?:es|ed|ing)|devour(?:s|ed|ing)?|vernascht|nascht|mampfte|(?:mampfen|naschen)(?!\\s*(?:[?.!,]|$))|verschlunge|gschlunge|gfuttert|gfutteret|gmampft|gnaschet|engloutit|engloutissent|bouffent|(?<!(?:la|sa|de) )bouffe|gob(?:e|é|ée|és|ent)|trangugi(?:a|ano|ato|ata|ati|ate)|ingoi(?:a|ano)|ingurgit(?:a|ano|ato|ata|ati|ate)|sgranocchi(?:a|ano|ato|ata|ati|ate)|rosicchi(?:a|ano|ato|ata|ati|ate)|scoff(?:s|ed|ing)|gulp(?:s|ed|ing)|munch(?:es|ed|ing)|nibbl(?:es|ed|ing)|chomp(?:s|ed|ing)|gnaw(?:s|ed|ing|n)|engull(?:e|en|ó|eron|ido|endo|ída|idas|idos)|traga|tragan|tragando|zampó|zamparon|zampado|se zamp(?:a|an)|roe(?! deer)|royó|royeron|roído|royendo)' + E + '(?! (?:nicht|nie|niemals|keine?[nr]?|jamais|pas)' + E + ')');
+  r.putzArbeit = /(?<![a-zà-ÿ])(?:laub|dreck|boden|mauer|wand|fassade|gefegt)/;
+  // „weggeputzt“ ist auch Gartenarbeit: Es zählt nur, wenn ein Kind oder Tier das Subjekt ist. Hecke, Beet und Unkraut als Gegenstand heissen beim Kind Arbeit, ein Tier frisst sie
+  r.putzt = R('(?<!(?:nicht|nie) )' + G + '(?:(?:w[eä]g+|ver)(?:ge)?putzt|(?:weg|ver)putzen(?!\\s*(?:[?.!,]|$)))' + E + '(?! (?:nicht|nie|niemals|keine?[nr]?)' + E + ')');
+  r.putzGarten = /(?<!(?<![a-zà-ÿ])(?:im|in|am|ins) (?:(?:dem|der|den|das|unserem|unseren|meinem) )?)(?:hecke|beet|garten|unkraut|schnittgut|(?<![a-zà-ÿ])(?:hag|rasen)(?![a-zà-ÿ]))/;
+  r.putzGross = /^(?:ich|wir|mann|ehemann|frau|ehefrau|[a-zà-ÿ]*gärtner(?:in|n)?|hauswart|abwart|nachbar(?:in|n|s)?|vater|mutter|papa|mama|mami|opa|oma|grosi|grossvater|grossmutter|freund(?:in)?|chef(?:in)?|arbeiter|bauer|jemand)$/;
+  r.putzKind = /^(?:klein(?:e[rn]?|kind(?:er)?))$/;
+  r.putzTier = /^(?:[a-zà-ÿ]*(?:hund|katze|kater|büsi|dackel|welpe|meerschweinchen|kaninchen|hamster|ziege|geiss|schaf|pferd|pony|hase)(?:n|s|li|chen)?|hunde|hündin)$/;
+  r.fuettern = R(G + 'mit ' + N + '{0,30}' + G + '(?:gfu?ü?e?tteret|gefüttert)' + E);
+  r.reinziehen = /(?<![a-zà-ÿ])(?:sich|mir|dir)(?![a-zà-ÿ])[^,.;!?]{0,60}(?:rein(?:ge)?zogen|reinziehen)|(?<![a-zà-ÿ])(?:zieht|zog)(?![a-zà-ÿ]) (?:sich|mir) [^,.;!?]{0,60}(?<![a-zà-ÿ])rein(?![a-zà-ÿ])/;
+  r.lektuere = /b[uü]ch|book|libr[oi]|livres?|roman|comic/;
+  r.petit = R(G + '(?:le petit|la petite|conejo|coniglio|lapin|rabbit)' + E);   // wer selbst isst, auch ohne Eintrag in `wer`
+  r.gnoEnde = R('([a-zà-ÿ-]+) (?:genommen|gnoh?)(?=\\s*(?:[,.;!?]|$))');
+  r.artikelGno = R(G + '(?:der|die|das|den|dem|d|ein|eine|einen) [a-zà-ÿ-]+ (?:genommen|gnoh?)' + E);
+  r.geraucht = R(G + '(?:geraucht|graucht|geschnupft|fumée?s?|fumad[oa]|fumó|fumat[oa]|smoked|snorted|gekifft|kifft)' + E);
+  r.tabak = /zigar|cigar|sigar|tabak|tabac|tobacco|pfeife|smoked (?:salmon|trout|mackerel|fish|ham|cheese|tofu|paprika)/;
   r.zeit = R(G + 'vor (?:etwa |ca\\.? |rund |gut )?[a-z0-9äöü]+ (?:minuten?|min|stunden?|std)' + E);
   r.partizip = R(G + '(?:[a-zäöü]{0,5}ge[a-zäöü]{3,}(?:t|en)|(?:ver|be|ent|er|zer)[a-zäöü]{4,}(?:t|en))' + E);
   r.erwischt = R('(?<!(?:frost|hagel|sturm|kälte|hitze|sonne|mehltau)' + N + '{0,30})' + G + '(?:erwischt|gestopft|got into|got hold of|rangekommen)' + E);
@@ -71704,7 +71722,7 @@ function _gsNotfallRegeln() {
   r.unwohl2 = R(G + '(?:hunde?s?elend|hundeübel|hundsmiserabel|sterbenselend|sterbensübel|sauübel|sauschlecht|sauelend|kotzelend)' + E + part + '|es geht (?:jetzt |seither |heute |seit (?:gestern|heute) )?(?:mir|ihr|ihm|uns|ihnen) ' + N + '{0,25}' + G + '(?:schl[eä]cht|übel|elend|mies|miserabel|dreckig)' + E + part + '|(?:ist|isch|wird|wurde|war) (?:es )?(?:mir|ihr|ihm|uns|ihnen|em|ire|' + '(?:meine[mr]|unsere[mr]|ihre[mr]|seine[mr]|dem|der) ' + jemand + ') ' + N + '{0,25}' + '(?:übel|uebel|schlecht|komisch|elend|ganz anders|schwindlig|sturm)' + E + part + '|geht(?: es|\'s|s)? (?:mir|ihr|ihm|uns|ihnen|' + '(?:meine[mr]|unsere[mr]|ihre[mr]|seine[mr]|dem|der) ' + jemand + ') (?:gar |überhaupt |so |jetzt )*nicht (?:so |mehr |besonders )?gut|(?:mir|ihr|ihm|uns) geht(?: es|\'s|s)? (?:gar |überhaupt |jetzt )*nicht (?:so )?gut'
     + '|fühl[a-z]* (?:mich|sich|uns) (?:[a-zäöü]+ ){0,2}(?:nicht (?:gut|wohl)|unwohl|krank|elend|komisch|schlecht|schwach|benommen)|(?:me sens|se sent|nous sentons) (?:[a-zà-ÿ]+ )?(?:pas bien|mal(?! à l)|bizarre|faible|nauséeu)|ne va pas bien|non (?:mi sento|si sente|sta|sto|stiamo) (?:molto |tanto )?bene|(?:not|don\'?t|doesn\'?t|do not|does not) feel(?:ing)? (?:so |very |too )?(?:well|good|right)|feel(?:s|ing)? (?:really |very |so )?(?:weird|strange|funny|awful|terrible|nauseous)|no (?:me|se|nos) (?:siento|siente|encuentro|encuentra|sentimos) (?:muy )?bien|(?:me siento|se siente) (?:muy )?(?:rar[oa]|débil)');
   r.koeder = /köder|rattengift|rattegift|mausgift|mäusegift|muusgift|schnecken?k[oö]rn|schneggech[oö]rn|appât|mort aux rats|anti-limaces|(?<![a-zà-ÿ])esca(?![a-zà-ÿ])|bocconi?|lumachicida|bait|poison|pellets|cebo|raticida|babosicida|veneno/;
-  r.hypothese = R(G + '(?:wenn|falls|ob|sobald|if|whether|when|si|quand|est-ce que|quando|cuando|was passiert|what happens)' + E + '|^ *se (?:il|la|lo|un|una|i|le|gli) |^ *(?:frisst|isst|knabbert|leckt|kaut) (?:mein|dein|unser|euer|ihr|sein|ein|der|die|das|es)[a-z]*' + E + '(?!' + N + '*' + G + '(?:gerade|grad|jetzt|eben|soeben)' + E + ')');
+  r.hypothese = R(G + '(?:wenn|falls|ob|sobald|(?<![\'’])if|whether|when|si|quand|est-ce que|quando|cuando|was passiert|what happens)' + E + '|^ *se (?:il|la|lo|un|una|i|le|gli) |^ *(?:frisst|isst|knabbert|leckt|kaut) (?:mein|dein|unser|euer|ihr|sein|ein|der|die|das|es)[a-z]*' + E + '(?!' + N + '*' + G + '(?:gerade|grad|jetzt|eben|soeben)' + E + ')');
   r.ausloesen = R(G + '(?:far(?:lo|la|gli|le|li) vomitare|hacerl(?:o|a|e|os|es) vomitar|(?:le|la|les) faire vomir|make (?:him|her|them) (?:vomit|throw up))' + E);
   r.jaNein = R('(?:^|[.!?] *)(?:frisst|isst|knabbert|leckt|kaut) (?:mein|dein|unser|euer|ihr|sein|ein|der|die|das|es)[a-z]*' + E + '(?!' + N + '*' + G + '(?:gerade|grad|jetzt|eben|soeben)' + E + ')' + N + '*(?=\\?)', 'g');
   r.angelkoeder = /köder|baits?|appâts?|(?<![a-zà-ÿ])esc(?:a|he)(?![a-zà-ÿ])|cebos?|carnada/g;
@@ -71780,6 +71798,7 @@ function _gsNotfallRegeln() {
 }
 /** Nennt der Text eine Art, die die Liste ab Stufe 3 führt, oder einen der Namen oben? Nur gerufen, wenn schon etwas gegessen, berührt oder gefühlt wurde. */
 function _gsNotfallGiftArt(t) {
+  t = t.replace(/’/g, "'");   // Telefone schreiben „d’if“
   var r = _gsNotfallRegeln(); if (r.namen.test(t) || r.namen2.test(t)) return true;
   try { return _gsLinaGiftGenannt(t).some(function (a) { return a && a.tox >= 3; }); } catch (_) { return false; }
 }
@@ -72073,6 +72092,23 @@ function _gsNotfallMehr(t, stufe, kontextRegel, verzehr) {
   if (wer && da('appetit') && (pflanze || giftArt())) return 'dringend';
   if (!mittel && !vorFreude && da('weh') && (ass || (da('nach') && (irgendArt() || (nachEtwas() && giftArt()))))) return 'dringend';
   if (ass && ((wer && !nurErwachsen && !nurKueche && verdacht()) || (chemie && !da('ding') && (betroffen || (!da('assKueche') && !da('danach')))) || (da('gift') && (betroffen || !da('assKueche'))) || (unsicher && !nurKueche) || (pflanze && dritte && !nurKueche) || giftGegessen())) return 'dringend';
+  // Notfall Paket 1
+  if (r.wirBricht.test(tz) && !erklaert() && (da('nach') || da('essen') || da('zubereitet') || pflanze || giftArt())) return 'dringend';
+  if (r.schlingt.test(teilsaetze(t)) && !da('lektuere') && (person || weide || da('petit')) && (!da('schaedling') || da('meineHasen')) && (giftGegessen() || ((wer || da('petit')) && !nurKueche && ((fundMehr && !/ärdbee?r/.test(t)) || unsicher)))) return 'dringend';
+  if (r.putzt.test(gerade) && !da('putzArbeit') && (!da('schaedling') || da('meineHasen')) && gerade.split(/[,.;:!?\n]+| (?:und|aber) /).some(function (x) {
+    var m = x.match(r.putzt); if (!m) return false;
+    // wer putzt: das letzte Wort für einen Menschen oder ein Tier vor dem Verb, sonst das erste danach; „für die Katze“ ist nicht das Subjekt
+    var rein = function (y) { return y.replace(/(?<![a-zà-ÿ])mir (?=hei|händ|hend|hän)/g, 'wir ').replace(/(?<![a-zà-ÿ])(?:für|wegen|mit|von|vom|meiner|meines|unserer|unseres|des) (?:(?:der|dem|den|die|das|meine[mrn]?|unsere[mrn]?) )?[a-zà-ÿ]+/g, ' '); };
+    var rolle = function (w) { if (r.putzGross.test(w)) return 'gross'; if (w.search(r.weide) >= 0) return 'tier'; if (r.putzKind.test(w) || r.wer.test(w) || r.kind2.test(w)) return r.putzTier.test(w) ? 'tier' : 'kind'; return r.putzTier.test(w) ? 'tier' : ''; };
+    var rollen = function (y) { return (rein(y).match(/[a-zà-ÿ]+/g) || []).map(rolle).filter(Boolean); };
+    var wen = rollen(x.slice(0, m.index)).pop() || rollen(x.slice(m.index + m[0].length))[0];
+    if (!wen) { var alle = rollen(ohneOrt); wen = alle.indexOf('gross') < 0 ? (alle.indexOf('tier') >= 0 ? 'tier' : alle[0]) : 'gross'; }
+    if (!wen || wen === 'gross' || (wen === 'kind' && r.putzGarten.test(x))) return false;
+    return giftGegessen() || (!nurKueche && ((fundMehr && !/ärdbee?r/.test(t)) || unsicher));
+  })) return 'dringend';
+  var gno = t.match(r.gnoEnde);
+  if (gno && wer && !da('artikelGno') && _gsNotfallGiftArt(gno[1])) return 'dringend';
+  if ((da('geraucht') || da('reinziehen') || (wer && da('fuettern'))) && teilsaetze(ohneOrt).split(/[,.;:!?\n]+| (?:und|and|et|e|y) /).some(function (x) { return (r.geraucht.test(x) || r.reinziehen.test(x) || r.fuettern.test(x)) && !r.tabak.test(x) && !/(?<![a-zà-ÿ])(?:nicht|nie|niemals|kein[a-z]*|never|not|jamais|pas|non|nunca)(?![a-zà-ÿ])/.test(x) && _gsNotfallGiftArt(x); })) return 'dringend';
   if (gegessen && da('bitter')) return 'dringend';
   if (da('verwechselt') && person && (gegessen || ((da('zubereitet') || (wer && !da('harmlosVerwechselt'))) && giftArt()))) return 'dringend';
   if (da('gehalten') && person && chemie) return 'dringend';
@@ -92130,6 +92166,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.173', date: '29.12.2026',
+      headline: 'Die App erkennt einen Vergiftungs-Notfall an deutlich mehr Sätzen',
+      summary: 'Lina und der Chat ohne Internet zeigen bei einem Vergiftungs-Notfall sofort die Nummer von Tox Info Suisse (145). Bisher blieben manche Sätze ohne diese Nummer: Erbrechen in der Wir- oder Ich-Form („Wir erbrechen seit dem Bärlauchpesto“), andere Wörter für Essen und Fressen („Unser Hund futtert Oleander“, „weggeputzt“, „vernascht“) und Aufnahme ohne Essen („Engelstrompete geraucht“). Diese Sätze werden jetzt erkannt, auf Deutsch, in Mundart, auf Französisch, Italienisch, Englisch und Spanisch. Französische Sätze mit der Eibe („des baies d\'if“) blieben still, weil „if“ als englisches „falls“ gelesen wurde; das ist behoben. Die Antwort selbst und die Nummern sind unverändert. Umschreibungen wie „mir ist schwarz vor Augen“ erkennt die App noch nicht immer. Im Zweifel gilt: 145 anrufen.',
+      user_summary: 'Bei einem Vergiftungs-Notfall zeigt die App die Nummer 145 jetzt bei viel mehr Sätzen.',
+      user_items: [
+        {emoji:'🚨', bold:'Erbrechen:', text:' „Wir erbrechen seit dem Pesto“ löst jetzt den Notfall-Hinweis aus, in allen Sprachen der App.'},
+        {emoji:'🐕', bold:'Tiere und Kinder:', text:' Auch „futtert“, „verschlungen“, „weggeputzt“ oder „vernascht“ zählen, wenn eine Giftpflanze im Satz steht.'},
+        {emoji:'🚬', bold:'Geraucht:', text:' Wer eine Giftpflanze geraucht hat, bekommt ebenfalls die Nummer 145.'},
+        {emoji:'🌲', bold:'Eibe auf Französisch:', text:' „des baies d\'if“ wird jetzt als Eibe erkannt.'},
+        {emoji:'📞', bold:'Unverändert:', text:' Im Zweifel immer Tox Info Suisse anrufen: 145.'},
+      ]
+  },
+  {
     v: 'v33.172', date: '25.12.2026',
       headline: 'Scanner: eine Varietät erbt die Entwarnung ihrer Art nicht mehr',
       summary: 'Erkannte der Scanner eine Varietät, Unterart oder Form, deren Art in unserer Liste als ungiftig oder essbar steht, zeigte er diese Angabe auch für die Varietät. Bei der Bittermandel (Prunus dulcis var. amara) stand so „Ungiftig“, obwohl nur die Süssmandel gemeint ist. Jetzt steht ein Vorbehalt da: Die Liste führt nur die Art, die genannte Form ist nicht geprüft. Die Plakette „Essbar“ entfällt, im Scan-Chat und bei Lina gilt dasselbe, und im Verlauf steht kein „Essbar“ mehr. Warnungen der Art bleiben stehen. Übliche Küchenformen wie Rotkohl, Grünkohl oder Nektarine und die Grundform einer Art sind ausgenommen. Sortennamen in Anführungszeichen sind davon nicht berührt. Dazu ein zweiter Fehler: Stand hinter einem lateinischen Namen, dessen Artname auf x endet, noch ein Zusatz („Begonia rex Putz.“, „Hedera helix L.“), fand der Scanner die Art nicht mehr in der Liste, und die Giftwarnung der Liste fehlte. Das betraf 19 Arten und ist behoben. Drittens: 26 Bäume und Sträucher aus einem alten Bestimmungsbuch standen ohne Prüfung als ungiftig in der Liste, darunter Geissblatt, Liguster (Rainweide), Schneebeere und Kreuzdorn. Sie heissen jetzt „nicht geprüft“, wie die übrigen Einträge aus diesem Buch.',
@@ -92348,15 +92397,6 @@ window.GS_RELEASES = [
         {emoji:'🌿', bold:'Sonst bleibt es ruhig:', text:' „Bärlauch ist essbar, die Herbstzeitlose ist giftig“ und Pflegetipps bekommen keine neue Zeile.'},
       ]
   },
-  {
-    v: 'v33.153', date: '24.12.2026',
-      headline: 'Der Scan-Verlauf warnt so deutlich wie die Karte',
-      summary: 'Scan-Verlauf: Eine tödlich giftige Art heisst jetzt auch dort „Tödlich giftig“, in jeder Sprache mit demselben Wort wie auf der Ergebniskarte. Bisher stand im Verlauf nur „Stark giftig“. An den übrigen Stufen ändert sich nichts.',
-      user_summary: 'Tödlich giftige Arten sind im Scan-Verlauf jetzt klar als solche benannt.',
-      user_items: [
-        {emoji:'☠️', bold:'Scan-Verlauf:', text:' Tödlich giftige Arten heissen dort jetzt „Tödlich giftig“ statt „Stark giftig“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92567,7 +92607,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.172';
+var GS_VERSION = 'v33.173';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

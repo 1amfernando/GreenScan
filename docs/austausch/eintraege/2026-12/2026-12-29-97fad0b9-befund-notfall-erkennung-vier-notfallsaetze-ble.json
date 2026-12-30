@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-29-97fad0b9",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "18:21:56",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.173",
+  "titel": "Notfall-Erkennung: vier Notfallsätze bleiben still (futtern im Plural, weggefuttert, bambino) und ein neuer Fehlalarm bei „verschlingt die Arbeit“",
+  "beleg": [
+    "Gemessen von der Koordination am 29.12.2026 gegen main ed6f8410 und gegen den Stand v33.173 (Notfall-Erkennung Paket 1), beide still: 'Er futtert die Tollkirschen vom Strauch' · 'Die Hunde futtern Eibenzweige' · 'Er hat die Tollkirschen weggefuttert' · 'Il bambino ingoia le bacche di tasso'. Dazu aus Blindprobe C, ebenfalls beide still: 'Meine Schwester speit seit dem Pilzeintopf' · 'Der Hund schlabbert das Blumenwasser der Maiglöckchen'. Gedacht fürs zweite Paket, zusammen mit den Umschreibungen (liegen flach, krümme mich, schwarz vor Augen).",
+    "Neuer Fehlalarm durch v33.173, von dieser Sitzung gemessen: 'Mein Mann verschlingt die Arbeit an der Eibe' → dringend (main: keiner). Bewusst laut, weil ein Mensch sie essen kann: 'Der Gärtner hat die Eibenbeeren vernascht'."
+  ],
+  "stichworte": [
+    "notfall",
+    "lina",
+    "erkennung"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsNotfallMehr(t, stufe, kontextRegel, verzehr) {"
+    }
+  ]
+}
