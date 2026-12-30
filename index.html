@@ -69731,8 +69731,9 @@ function gsTrackUpdateStats() {
   // Die Linie auf der Karte ist dieselbe, die gemessen wird
   if (_gsTrack.layer && s.weg.length) {
     var st = _gsTrackStuecke(s.weg);
-    if (_gsTrack.lastGood && !_gsTrack.pause) st[st.length - 1].push(_gsTrack.lastGood.ll);
-    try { _gsTrack.layer.setzen(st); } catch (_) {}
+    var ende = s.weg[s.weg.length - 1];
+    if (_gsTrack.lastGood && !_gsTrack.pause && _gsTrack.lastGood.t - ende.t < 30000) st[st.length - 1].push(_gsTrack.lastGood.ll);
+    try { _gsTrack.layer.setzen(st, _gsTrackLuecken(s.weg)); } catch (_) {}
   }
 }
 function _gsTrackJetzt() { return _gsTrack.pause || Date.now(); }
@@ -69962,7 +69963,7 @@ function gsTrackShowOnMap(idx) {
       if (window._gsTrackReplay) try { gsMap.removeLayer(window._gsTrackReplay); } catch(_){}
       var weg = gsTrackComputeStats(t).weg;
       if (!weg.length) return;
-      window._gsTrackReplay = _gsTrackLinie(gsMap, _gsTrackStuecke(weg), '#1565c0');
+      window._gsTrackReplay = _gsTrackLinie(gsMap, _gsTrackStuecke(weg), '#1565c0', _gsTrackLuecken(weg));
       _gsTrackEnden(weg, window._gsTrackReplay);
       gsMap.fitBounds(window._gsTrackReplay.getBounds(), {padding:[30,30]});
       showProfileToast && showProfileToast('Tour auf der Karte');
@@ -70264,11 +70265,18 @@ function _gsTrackStuecke(weg) {
   weg.forEach(function (p) { if (p.neu || !out.length) out.push([]); out[out.length - 1].push(p.ll); });
   return out;
 }
+// Wo kein Signal kam: von wo bis wo (gestrichelt gezeichnet, nie durchgezogen)
+function _gsTrackLuecken(weg) {
+  var out = [];
+  for (var i = 1; i < weg.length; i++) if (weg[i].luecke) out.push([weg[i - 1].ll, weg[i].ll]);
+  return out;
+}
 // Weisser Rand unter der Farbe: auf der bunten Landeskarte bleibt die Linie lesbar
-function _gsTrackLinie(karte, stuecke, farbe) {
+function _gsTrackLinie(karte, stuecke, farbe, luecken) {
   var art = function (f, w) { return L.polyline(stuecke, { color: f, weight: w, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }); };
-  var unten = art('#fff', 9), oben = art(farbe, 5), g = L.featureGroup([unten, oben]).addTo(karte);
-  g.setzen = function (st) { unten.setLatLngs(st); oben.setLatLngs(st); };
+  var unten = art('#fff', 9), oben = art(farbe, 5), loch = L.polyline(luecken || [], { color: '#616161', weight: 3, opacity: .9, dashArray: '2 8', interactive: false });
+  var g = L.featureGroup([loch, unten, oben]).addTo(karte);
+  g.setzen = function (st, lk) { unten.setLatLngs(st); oben.setLatLngs(st); loch.setLatLngs(lk || []); };
   return g;
 }
 function _gsTrackEnden(weg, gruppe) {
@@ -70815,7 +70823,7 @@ function gsTrackOpenDetail(idx) {
     // Auf dem Telefon scrollt der Finger das Blatt, nicht die kleine Karte
     var k = window._gsTourKarte = karte.k = L.map(box, { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.25 });
     L.tileLayer(GS_MAP_LAYERS.swisstopo.url, GS_MAP_LAYERS.swisstopo.opts).addTo(k);
-    var g = _gsTrackLinie(k, _gsTrackStuecke(weg), '#e65100');
+    var g = _gsTrackLinie(k, _gsTrackStuecke(weg), '#e65100', _gsTrackLuecken(weg));
     _gsTrackEnden(weg, g);
     funde.forEach(function (f) { L.marker(f.ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: [26, 26], html: '<div style="width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:var(--elev-2);display:grid;place-items:center;font-size:15px;">' + f.emoji + '</div>' }) }).addTo(k); });
     k.fitBounds(g.getBounds(), { padding: [26, 26], maxZoom: 17, animate: false });
