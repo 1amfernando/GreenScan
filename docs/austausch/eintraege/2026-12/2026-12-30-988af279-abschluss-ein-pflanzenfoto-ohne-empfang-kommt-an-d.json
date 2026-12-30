@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-30-988af279",
+  "art": "abschluss",
+  "datum": "2026-12-30",
+  "zeit": "09:39:47",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.174",
+  "titel": "Ein Pflanzenfoto ohne Empfang kommt an: Der Ausgangskorb lädt ohne Überschreiben",
+  "text": "Live nachgemessen war die Ursache am 22.12.2026 (1f904818): user-plant-photos hat keine Leseregel, und ein Überschreiben verlangt sie. gsFlushPhotoQueue lädt Pflanzenfotos jetzt ohne Überschreiben, ein Schlüssel je Foto (it.key und it.queued_at). Dafür braucht es keine Migration. Offen bleibt der Beleg am echten Speicher: ein Foto im Flugmodus aufnehmen, einschalten, nachsehen.",
+  "ergebnis": "erledigt",
+  "wohin": "gsFlushPhotoQueue in index.html, offline_check 9c, docs/status/2026-12-30-pflanzen-formular.md",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-24-e247"
+    }
+  ]
+}

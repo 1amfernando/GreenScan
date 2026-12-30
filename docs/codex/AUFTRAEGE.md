@@ -387,3 +387,51 @@ Alles, was nicht 3D ist (das machen 39 und 40): Übersicht, Einpflanzen, Aufgabe
 - „Garten in Zahlen“ gegen eine zweite Rechnung prüfen, dann erweitern: Ertrag je Quadratmeter, Wasser, Vergleich mit dem Vorjahr. Fehlende Daten sind keine Null.
 - Einpflanzen in höchstens drei Schritten, auch für zehn Pflanzen auf einmal, mit Platz, Abstand und Warnung vor schlechten Nachbarn aus `gsP4Paar`.
 - Mehrere Gärten, Balkon und Zimmer: Wechsel, Umziehen, Zusammenlegen, ohne dass etwas doppelt steht oder verschwindet. Prüfe es mit 200 zufälligen Abläufen.
+
+## 53 · Werbevideo (Fernando, 29.12.2026) — drei Filme aus echten Aufnahmen
+Fernando: „Astra soll ein Werbevideo machen. Samt den besten Tools: KI-Planer und Gartenwissen, wo man sehen kann, wie ein Baum im Inneren
+funktioniert. Ebenso möchte ich, dass das, was die Sensoren dann mal machen, sobald sie verfügbar sind, auch als Video gezeigt wird.“
+Geht vor allen anderen Aufträgen ausser einer laufenden Abgabe. Branch `claude/codex-video-53`, Ordner `docs/codex/video-53/`. Keine Änderung an der App.
+
+**Die eine Regel: jedes Bild ist die echte App.** Aufgenommen wird `index.html` von `main` im Browser (Playwright `recordVideo`, Netz gesperrt
+wie in den Prüfständen, Chromium mit WebGL), gesteuert von einem Skript, das jeder noch einmal laufen lassen kann. Kein nachgebautes Bild, kein
+KI-erzeugtes Bild, keine erfundene Zahl, kein Nutzerkommentar, kein „Nr. 1“, kein Preis. Daten im Bild sind ein Beispielgarten, den das Skript
+selbst anlegt (keine echten Personen, Orte oder Konten). Schnitt, Titel und Untertitel mit `ffmpeg`.
+
+**Film A · Hauptfilm, 45 bis 60 Sekunden, Hochformat 1080×1920 und Querformat 1920×1080.** Reihenfolge:
+1. Scanner in fünf Sekunden (ein Foto, eine Bestimmung, die Warnung bleibt sichtbar, falls die Art eine trägt).
+2. **KI-Planer**: Garten anlegen, Wünsche wählen, der Plan entsteht, 3D-Ansicht dreht, die Jahres-Simulation läuft (`gsP4Plan`, `docs/PLANER-V4.md`,
+   `docs/GARTEN-3D.md`). Braucht eine Szene eine KI-Antwort, kommt sie aus einer Aufzeichnung, die im Skript liegt und im Abspann so genannt ist;
+   was die App ohne KI rechnet, wird ohne KI gezeigt.
+3. **Gartenwissen von innen**: das Atelier (`assets/atelier/1/`, `docs/ATELIER.md` §1): die Reise vom Baum über Blatt und Zelle bis zum Lichtteilchen,
+   dazu der Pilz. Die Texte im Bild sind die der App; fachlich gilt `docs/ATELIER-QUELLEN.md`.
+4. Schlussbild: Name, `green-scan.ch`, ein Satz. Vorschläge für den Satz: fünf, Fernando wählt.
+
+**Film B · Sensoren, 30 bis 45 Sekunden, dieselben zwei Formate.** Die Geräte gibt es noch nicht zu kaufen. Darum steht **während des ganzen
+Films** sichtbar „Vorschau: GreenScan-Sensoren sind noch nicht erhältlich“, und im Abspann „Messwerte im Film sind Beispielwerte“. Gezeigt wird
+nur, was die App heute schon kann, wenn Messwerte da sind, mit Beispielwerten in `gs_geraete` / `gs_messwerte` (Form: `planer_check` „VS · Herkunft“,
+`sensor_check`; Vertrag: `docs/OEKOSYSTEM-V1.md` §3, §5, §6, `docs/GERAETE-VERTRAG.md`): Gerät im Register, Messwert mit Zeit, Einheit und Qualität,
+Dashboard, die Aufgabe, die daraus entsteht, der Planer, der den Sensor vor den Wetterdienst stellt, der Film aus den Messwerten
+(`gsFilmVorschlaege`). Was erst geplant ist (`OEKOSYSTEM-V1.md` §8 Stufen, §11 Ideen), kommt höchstens als Text-Tafel „geplant“, nie als gespielte
+Funktion. Kein Bild eines Geräts, kein Liefertermin, kein Preis.
+
+**Film C · Kurzfassung, 15 Sekunden**, aus Film A geschnitten, für soziale Medien.
+
+**Sprache und Ton.** Deutsch mit eingebrannten Untertiteln; dazu `.srt` in de, fr, it, en. Kein Sprecher. Musik nur mit belegter freier Lizenz
+(CC0 oder selbst erzeugt), Datei und Lizenz im Ordner; findest du keine, bleibt der Film stumm, und du sagst es.
+
+**Abgabe in `docs/codex/video-53/`:**
+- `drehbuch.md`: je Szene Sekunden, was zu sehen ist, welcher Untertitel, welche Funktion der App.
+- `aufnehmen.mjs` (Playwright) und `schneiden.sh` (ffmpeg): ein Aufruf baut alle Filme neu. Lege sie nicht nach `scripts/`.
+- Die Filme als `.mp4` (H.264, höchstens 25 MB je Datei; sind sie grösser, nur die Hochformate einchecken und die Befehle für die anderen nennen),
+  je Film ein Standbild `.jpg`.
+- `belege.md`: je Szene der Commit von `main`, die Zeitstelle und der Satz „echt aufgenommen“ oder „Beispielwert“; jede Aussage eines Untertitels
+  mit der Stelle in der App oder der Doku, die sie trägt. Eine Aussage ohne Stelle fliegt raus.
+- `gemessen.md`: Dauer, Auflösung, Bildrate, Dateigrösse je Film (aus `ffprobe`), dazu was nicht ging und warum.
+
+**Selbstprüfung vor der Abgabe.** Sieh jeden Film Bild für Bild in Stichproben an (alle zwei Sekunden ein Standbild): kein abgeschnittener Text,
+kein leerer Bildschirm, keine Fehlermeldung, keine Ladeanzeige länger als eine Sekunde, der Vorschau-Hinweis in Film B in jedem Standbild. Wird
+im Bild eine giftige Art gezeigt, steht ihre Warnung im Bild. Findest du beim Drehen einen Fehler der App, ist das ein `befund` auf dem Brett,
+kein Grund, die Szene zu schönen.
+
+Danach meldest du es an die Sammelfrage; die Auftraggeber-Sitzung sieht die Filme an und legt sie Fernando vor. Veröffentlicht wird nichts von dir.

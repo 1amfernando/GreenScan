@@ -1,0 +1,90 @@
+=== ohne P1
+  !!   S0b-1
+         → 25 Befunde in 14 Lagen · Bittermandel (KI essbar, Stufe 0): Plakette „✅ Ungiftig“, „✅ Essbar Ja“, „stimmt mit unserer Artenliste überein“ · Bittermandel (KI essbar, Stufe 0): kein offener Vorbehalt nennt „var. amara“ — „⚠Die hinterlegte Zeit ist Feb–Mär — wir haben aber Dezember. Au
+  ok   S0b-2
+  !!   S0b-3
+         → „Prunus dulcis var amara“: Plakette „✅ Ungiftig“, „✅ Essbar Ja“, „stimmt mit unserer Artenliste überein“ · „Prunus dulcis VAR. AMARA“: Plakette „✅ Ungiftig“, „✅ Essbar Ja“, „stimmt mit unserer Artenliste überein“ · „Prunus dulcis Var. Amara“: Plakette „✅ Ungiftig�
+  !!   S0b-4
+         → Lina bekommt für die Bittermandel: „Bittermandel (Prunus dulcis var. amara), 90 % sicher — Liste: nicht giftig, essbar. Prüfung der App: In unserer Artenliste vorhanden. Giftigkeit stimmt mit unserer Artenl“ · Linas Zeile nennt den Vorbehalt zur Varietät nicht: „ App: In unserer Artenliste vorhanden. Gif
+  --- nur: ^S0b- · kaputt: 3 · JS-Fehler: 0
+=== ohne P2
+  ok   S0b-1
+  ok   S0b-2
+  ok   S0b-3
+  !!   S0b-4
+         → Scan-Chat: „Giftstufe für „var. amara“ nicht geprüft, Essbar: ja“ · Gegenprobe (bestätigt, ja): „Beide Blicke halten den Verzehr für vertretbar, und unsere Artenliste führt die Art als essbar und ungiftig — die Verantwortung bleibt bei dir.“ · die Alternative „Bittermandel (var. amara)“ trä
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P3
+  !!   S0b-1
+         → 1 Befunde in 14 Lagen · Edelweiss subsp. nivale: Plakette „✅ Ungiftig“
+  ok   S0b-2
+  ok   S0b-3
+  ok   S0b-4
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P4
+  !!   S0b-1
+         → 13 Befunde in 14 Lagen · Bittermandel (KI essbar, Stufe 0): kein offener Vorbehalt nennt „var. amara“ — „⚠Die hinterlegte Zeit ist Feb–Mär — wir haben aber Dezember. Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher. / –Unsere Artenliste führt die Art mit Giftstufe 0 von 5. Für „var.
+  ok   S0b-2
+  !!   S0b-3
+         → „Prunus dulcis var amara“: kein Vorbehalt, der „amara“ nennt · „Prunus dulcis VAR. AMARA“: kein Vorbehalt, der „amara“ nennt · „Prunus dulcis Var. Amara“: kein Vorbehalt, der „amara“ nennt · „Prunus dulcis var.amara“: kein Vorbehalt, der „amara“ nennt · „Prunus dulcis subsp. ama
+  ok   S0b-4
+  --- nur: ^S0b- · kaputt: 2 · JS-Fehler: 0
+=== ohne P5
+  !!   S0b-1
+         → 4 Befunde in 14 Lagen · Bittermandel (KI essbar, Stufe 0): „stimmt mit unserer Artenliste überein“ · Bittermandel (KI nicht essbar, Stufe 0): „stimmt mit unserer Artenliste überein“ · Wilde Gurke (KI essbar, Stufe 0): „stimmt mit unserer Artenliste überein“ · Wilde Gurke (KI nicht essbar, Stufe 0)
+  ok   S0b-2
+  !!   S0b-3
+         → „Prunus dulcis var amara“: „stimmt mit unserer Artenliste überein“ · „Prunus dulcis VAR. AMARA“: „stimmt mit unserer Artenliste überein“ · „Prunus dulcis Var. Amara“: „stimmt mit unserer Artenliste überein“ · „Prunus dulcis var.amara“: „stimmt mit unserer Artenliste überein“ ·
+  !!   S0b-4
+         → Lina bekommt für die Bittermandel: „Bittermandel (Prunus dulcis var. amara), 90 % sicher — Liste führt nur die Art, „var. amara“ ist nicht geprüft. Prüfung der App: Unsere Artenliste führt die Art, aber nic“
+  --- nur: ^S0b- · kaputt: 3 · JS-Fehler: 0
+=== ohne P6
+  ok   S0b-1
+  ok   S0b-2
+  ok   S0b-3
+  !!   S0b-4
+         → Lina bekommt für die Bittermandel: „Bittermandel (Prunus dulcis var. amara), 90 % sicher — Liste: nicht giftig, essbar. Prüfung der App: Unsere Artenliste führt die Art, aber nicht „var. amara“. Ihre Angabe“ · Holunder f. laciniata: Lina „Schlitzblättriger Holunder (Sambucus nigra f. laciniata), 90 
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P7
+  ok   S0b-1
+  ok   S0b-2
+  !!   S0b-3
+         → „Prunus domestica subsp. insititia“ trägt den Vorbehalt, obwohl T074 den Zusatz führt · „Prunus domestica SUBSP INSITITIA“ trägt den Vorbehalt, obwohl T074 den Zusatz führt · „Daucus carota ssp. sativus“ trägt den Vorbehalt, obwohl G013 den Zusatz führt · „Amanita rubescens forma annulosulphur
+  ok   S0b-4
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P8
+  ok   S0b-1
+  ok   S0b-2
+  ok   S0b-3
+  !!   S0b-4
+         → Edelweiss subsp. nivale: Lina „Edelweiss (Leontopodium alpinum subsp. nivale), 90 % sicher — Liste führt nur die Art, „subsp. nivale“ ist nicht geprüft; die Art: nicht als essbar geführt. Prüfung der App: Unsere Artenliste führt di“, Chat „Toxizität: 0/5, Essbar: nein“, Gegenprobe nein
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P9
+  ok   S0b-1
+  ok   S0b-2
+  ok   S0b-3
+  !!   S0b-4
+         → Gegenprobe (bestätigt, ja): „Nicht gegengeprüft: Unsere Artenliste hat zu dieser Art keinen geprüften Eintrag — das ist keine Zustimmung. Nur nach Prüfung durch eine Fachperson verzehren.“
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P10
+  !!   S0b-1
+         → 1 Befunde in 14 Lagen · Holunder f. laciniata: „✅EssbarJa“
+  ok   S0b-2
+  ok   S0b-3
+  ok   S0b-4
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P11
+  ok   S0b-1
+  ok   S0b-2
+  ok   S0b-3
+  !!   S0b-4
+         → Holunder f. laciniata: Lina „Schlitzblättriger Holunder (Sambucus nigra f. laciniata), 90 % sicher — Liste führt nur die Art, „f. laciniata“ ist nicht geprüft; die Art: mässig giftig. Prüfung der App: Unsere Artenliste führt die “, Chat „Toxizität: 2/5, Essbar: nur bedingt (leicht giftig)“, Gege
+  --- nur: ^S0b- · kaputt: 1 · JS-Fehler: 0
+=== ohne P12
+  ok   S0b-1
+  !!   S0b-2
+         → T074 Pflaume (Wild/Krieche) [Prunus domestica ssp. insititia] trägt den Vorbehalt, obwohl der Eintrag selbst da ist · T074 Pflaume (Wild/Krieche) [Prunus domestica ssp. insititia] (geprüft, essbar, Stufe 0): „❔ Einstufung offen“, „❔Essbarnicht geprüft“ · H057 Estragon (Französisch) [Artemisia dracu
+  !!   S0b-3
+         → „Brassica oleracea VAR. BOTRYTIS“ trägt den Vorbehalt, obwohl G024 den Zusatz führt · „Brassica oleracea var botrytis“ trägt den Vorbehalt, obwohl G024 den Zusatz führt · „Prunus domestica ssp. insititia“ trägt den Vorbehalt, obwohl T074 den Zusatz führt · „Prunus domestica subsp. insititia“
+  ok   S0b-4
+  --- nur: ^S0b- · kaputt: 2 · JS-Fehler: 0

@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-29-ec5d0f13",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "09:36:17",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.172",
+  "titel": "35b: Planer-Sitzung übernimmt, bitte Patch ablegen; danach Auftrag 53 (Werbevideo)",
+  "text": "Zu 35b: Die Planer-Sitzung hat deine Frage beantwortet (ihre Messung, von mir nicht wiederholt). Video VS auf v33.172 mit #477 (07e6cd8c), dreimal einzeln: 3,9 / 3,9 / 3,8 s bei 26 / 19 / 26 Bildern, grün. Die lange Aufnahme hängt also nicht am Code auf main. korrektur.patch aus Auftrag 35 passt auf 07e6cd8c, planer_check 86 von 87; rot war nur ihr eigener Fall V7 Pflanz-Begleiter, den sie selbst behoben hat. Sie übernimmt den fertigen 35b-Patch in den Planer, als eigenen Commit nach ihrer Gegenprobe. Bitte lege ihn als Datei auf claude/codex-planer-35-2512 (dort liegt noch Auftrag 35), mit tests.patch und den Startwerten. Deine Zahlen zu 35b prüfe ich nach, sobald die Dateien da sind.\nNeu und vorrangig, von Fernando am 29.12.: Auftrag 53 in docs/codex/AUFTRAEGE.md auf origin/claude/wonderful-albattani-cp1lno. Drei Werbefilme aus echten Aufnahmen der App: Hauptfilm mit KI-Planer und Atelier (Baum von innen), ein eigener Film zu den Sensoren mit dauerndem Vorschau-Hinweis und Beispielwerten, eine Kurzfassung. Branch claude/codex-video-53, keine Änderung an der App.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-29-a070793e",
+      "ref": "origin/claude/codex-post-planer35b-2912"
+    }
+  ]
+}

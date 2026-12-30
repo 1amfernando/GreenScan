@@ -177,7 +177,116 @@ const WEGE = [
       return (a.plan_pruef && a.plan_pruef['2']) ? { ok: true } : { ok: false, warum: 'nicht im Speicher' };
     },
   },
+  {
+    // 29.12.2026: Das Formular „Neue Pflanze / Pflanze bearbeiten“ hat vier Eingänge, nur einer räumte auf. Wer eine Pflanze bearbeitet und danach eine
+    // gescannte Art „Zu Garten/Wohnung“ genommen hat, ÜBERSCHRIEB die bearbeitete Pflanze (Name, Notiz, Symbol); ein gewähltes und abgebrochenes Foto kam auf die nächste.
+    name: 'Pflanzen-Formular: nichts vom letzten Mal — kein abgebrochenes Foto, keine überschriebene Pflanze, kein stiller Wechsel in den Garten; die letzte lesbare Wahl gilt',
+    lauf: async () => {
+      const h = await window.__pflForm(), { f, warte, P, zu, neu, waehle, bild, laedt, foto } = h, titel = () => document.getElementById('addplant-title').textContent;
+      const rad = (v) => { const e = document.querySelector('input[name="mp-location"][value="' + v + '"]'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); };
+      try {
+        laedt('ja');
+        for (const [weg, auf, klein] of [['neu', () => openAddPlant()], ['bearbeiten', () => editPlant('pf-a')], ['noch beim Verkleinern', () => editPlant('pf-a'), h.alt.klein], ['Verkleinern scheitert', () => editPlant('pf-a'), async () => { throw new Error('HEIC'); }]]) {   // 1 · gewählt und abgebrochen
+          await neu(); window.gsCompressImage = klein || h.alt.klein; auf(); if (klein) gsHandlePlantPhoto({ target: { files: [bild.rosa] } }); else await waehle('rosa'); zu(); editPlant('pf-b'); await warte(300); const da = document.getElementById('mp-photo-preview').style.display === 'block'; savePlant(); await warte(350);
+          if (P('pf-b').photo || da) f.push('Foto aus dem abgebrochenen Formular („' + weg + '“) ' + (P('pf-b').photo ? 'liegt auf Bogenhanf' : 'steht im Formular von Bogenhanf')); if (h.hoch.length) f.push('das abgebrochene Foto („' + weg + '“) wurde hochgeladen');
+        }
+        window.gsCompressImage = h.alt.klein;
+        for (const [was, datei, soll] of [['ein zweites Foto', 'gruen', 'gruen'], ['eine unlesbare Datei', null, 'rosa'], ['ein leeres Ergebnis', null, 'rosa']]) {   // 2 · zweimal gewählt
+          await neu(); editPlant('pf-b'); await waehle('rosa'); if (datei) await waehle(datei); else { if (/leer/.test(was)) window.gsCompressImage = async () => ({ b64: '' }); gsHandlePlantPhoto({ target: { files: [new File(['kein Bild'], 'x.heic')] } }); await warte(300); window.gsCompressImage = h.alt.klein; } savePlant(); await warte(250); const r = await foto('pf-b');
+          if (r !== soll) f.push('nach „rosa“ und danach ' + was + ' liegt auf der Pflanze: ' + r); if (!datei && !h.saetze.some(t => /liess sich nicht lesen/.test(t))) f.push(was + ': kein Satz');
+        }
+        for (const [weg, auf] of [['Scan', () => { window._gsLastScanForAdd = { name: 'Zitronenmelisse', latin: 'Melissa officinalis', emoji: '🌿' }; gsAddScanToGarden(); }], ['Artenseite', () => gsAddSpeciesToGarden(DB.find(s => s.name === 'Zitronenmelisse').id)]]) {   // 3 · nach „Bearbeiten“ kommt etwas Neues
+          await neu(); editPlant('pf-a'); zu(); auf(); await warte(620); const t = titel(); rad('indoor'); savePlant(); await warte(20);
+          if (P('pf-a').name !== 'Dieffenbachie' || P('pf-a').notes !== 'am Fenster') f.push(weg + ': die zuletzt bearbeitete Dieffenbachie heisst jetzt „' + P('pf-a').name + '“ (Notiz „' + P('pf-a').notes + '“)');
+          if (myPlants.filter(x => x.name === 'Zitronenmelisse' && x.id !== 'pf-a').length !== 1) f.push(weg + ': keine neue Pflanze angelegt');
+          if (t !== 'Neue Pflanze') f.push(weg + ': das Fenster heisst „' + t + '“');
+        }
+        await neu(); openAddPlant(); rad('outdoor'); zu(); editPlant('pf-a'); document.getElementById('mp-nick').value = 'Dieffi'; savePlant(); await warte(20);   // 4 · „Garten“ gewählt und abgebrochen, dann bearbeitet
+        if (P('pf-a').nick !== 'Dieffi') f.push('nach einem abgebrochenen „Garten“ geht die Bearbeitung verloren'); await warte(750);
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true };
+      } finally { await h.ende(); }
+    },
+  },
+  {
+    // Der Text ist mit dem Tipp auf „Speichern“ gesichert, das Foto kommt danach über den Ausgangskorb. Bis 29.12.2026 wartete das Speichern auf den Upload, bei schlechtem Netz bis zu einer
+    // Minute: Was in dieser Zeit getippt, geöffnet, gewählt oder abgeglichen wurde, ging verloren oder landete auf der falschen Pflanze.
+    name: 'Pflanze speichern, während das Foto noch hochlädt: Der Text ist sofort gesichert, und jedes Foto kommt an seine Pflanze (zweiter Tipp, zweite Bearbeitung, Abgleich, Funkloch, neueres Foto, gelöscht)',
+    lauf: async () => {
+      const h = await window.__pflForm(), { f, warte, P, G, zu, neu, waehle, bild, laedt, antworte, foto, offen } = h;
+      const tipp = async (auf, felder, farbe) => { auf(); Object.keys(felder).forEach(k => { document.getElementById(k).value = felder[k]; }); if (farbe) await waehle(farbe); savePlant(); await warte(80); };
+      const N = (n) => myPlants.filter(x => x.name === n), flush = async () => { laedt('ja'); await window.gsFlushPhotoQueue(); laedt('haelt'); await warte(80); };
+      try {
+        laedt('haelt');
+        await neu(); await tipp(() => openAddPlant(), { 'mp-name': 'Efeutute' }); savePlant(); await warte(20); if (N('Efeutute').length !== 1) f.push('zweimal getippt, während das Fenster zugeht: ' + N('Efeutute').length + ' Pflanzen');
+        await neu(); openAddPlant(); document.getElementById('mp-name').value = 'Efeutute'; document.getElementById('mp-notes').value = 'Küche'; await waehle('rosa'); savePlant(); savePlant(); await warte(80);
+        if (offen()) f.push('das Fenster wartet auf den Upload'); if ((G('Efeutute') || {}).notes !== 'Küche') f.push('während das Foto hochlädt, ist die neue Pflanze nirgends gespeichert');
+        await antworte('ja'); const e = N('Efeutute'); if (e.length !== 1) f.push('zweimal getippt, während das Foto hochlädt: ' + e.length + ' Pflanzen'); if (e[0] && await foto(e[0].id) !== 'rosa') f.push('die neue Pflanze hat ihr Foto nicht: ' + await foto(e[0].id));
+
+        await neu(); await tipp(() => editPlant('pf-a'), { 'mp-nick': 'alt' }, 'rosa'); await tipp(() => editPlant('pf-a'), { 'mp-nick': 'neu', 'mp-notes': 'ins Bad gestellt' }); await antworte('ja'); await warte(100);
+        if (P('pf-a').nick !== 'neu' || P('pf-a').notes !== 'ins Bad gestellt') f.push('dieselbe Pflanze noch einmal bearbeitet: der Upload setzt die älteren Angaben zurück („' + P('pf-a').nick + '“, „' + P('pf-a').notes + '“)'); if (await foto('pf-a') !== 'rosa') f.push('dieselbe Pflanze noch einmal bearbeitet: Foto ' + await foto('pf-a'));
+
+        for (const wie of ['ja', 'nein']) {   // Upload gelingt · kein Empfang: eine andere Pflanze steht inzwischen im Formular
+          await neu(); await tipp(() => editPlant('pf-a'), { 'mp-nick': 'Dieffi' }, 'rosa'); zu(); editPlant('pf-b'); document.getElementById('mp-nick').value = 'Bogi'; await antworte(wie); await warte(150);
+          if (P('pf-b').name !== 'Bogenhanf' || P('pf-b').photo || P('pf-b').notes !== 'im Flur') f.push(wie + ': die offene Pflanze wurde überschrieben (' + P('pf-b').name + ', Foto ' + String(P('pf-b').photo).slice(0, 12) + ')');
+          if (P('pf-a').nick !== 'Dieffi' || await foto('pf-a') !== (wie === 'ja' ? 'rosa' : 'wartet')) f.push(wie + ': die gespeicherte Pflanze hat ihre Änderung nicht (' + P('pf-a').nick + ', Foto ' + await foto('pf-a') + ')');
+          if (!offen() || document.getElementById('mp-nick').value !== 'Bogi') f.push(wie + ': das offene Fenster der zweiten Pflanze ist weg'); savePlant(); await warte(30); if (P('pf-b').nick !== 'Bogi') f.push(wie + ': die zweite Pflanze lässt sich nicht speichern');
+          if (wie === 'nein') { await flush(); if (await foto('pf-a') !== 'rosa') f.push('nach dem Funkloch kommt das Foto nicht nach: ' + await foto('pf-a')); }
+        }
+
+        for (const wie of ['ja', 'nein']) {   // zwei neue Pflanzen, beide Fotos noch unterwegs; ohne Empfang reissen beide im selben Augenblick
+          await neu(); await tipp(() => openAddPlant(), { 'mp-name': 'Eins' }, 'rosa'); await tipp(() => openAddPlant(), { 'mp-name': 'Zwei' }, 'gruen'); await antworte(wie); await warte(100); if (wie === 'nein') await flush();
+          const a = N('Eins')[0] || {}, b = N('Zwei')[0] || {}, wer = a.id + ':' + await foto(a.id) + ' · ' + b.id + ':' + await foto(b.id); if (!a.id || !b.id || a.id === b.id || await foto(a.id) !== 'rosa' || await foto(b.id) !== 'gruen') f.push('zwei neue Pflanzen nacheinander (' + wie + '): ' + wer);
+        }
+
+        await neu(); const reihe = window.gsQueuePhoto; window.gsQueuePhoto = async function () { const r = await reihe.apply(this, arguments); myPlants = JSON.parse(localStorage.getItem('ps_myplants') || '[]'); return r; };   // der Abgleich ersetzt die Liste
+        await tipp(() => openAddPlant(), { 'mp-name': 'Efeutute' }, 'rosa'); await antworte('nein'); await warte(150); window.gsQueuePhoto = reihe; if (N('Efeutute').length !== 1) f.push('der Abgleich ersetzt die Liste, und die neue Pflanze ist weg'); else { await flush(); if (await foto(N('Efeutute')[0].id) !== 'rosa') f.push('der Abgleich ersetzt die Liste, und das Foto ist weg'); }
+
+        let los = null; await neu(); window.gsCompressImage = async function () { await new Promise(r => { los = r; }); return h.alt.klein.apply(this, arguments); }; openAddPlant(); document.getElementById('mp-name').value = 'Efeutute'; gsHandlePlantPhoto({ target: { files: [bild.rosa] } }); savePlant(); await warte(60);   // gespeichert, bevor es verkleinert ist
+        if (!G('Efeutute')) f.push('das Speichern wartet auf das Verkleinern'); los(); await warte(250); await antworte('ja'); window.gsCompressImage = h.alt.klein; if (await foto((N('Efeutute')[0] || {}).id) !== 'rosa') f.push('vor dem Verkleinern gespeichert: das Foto fehlt');
+
+        await neu(); await tipp(() => editPlant('pf-a'), {}, 'rosa'); await antworte('nein'); await tipp(() => editPlant('pf-a'), {}, 'gruen'); await antworte('ja'); await warte(100); await flush(); if (await foto('pf-a') !== 'gruen') f.push('ein älteres Foto aus dem Korb ersetzt das neuere: ' + await foto('pf-a'));
+        await neu(); window.gsCompressImage = async function () { await new Promise(r => { los = r; }); return h.alt.klein.apply(this, arguments); }; editPlant('pf-a'); gsHandlePlantPhoto({ target: { files: [bild.rosa] } }); savePlant(); await warte(30); window.gsCompressImage = h.alt.klein; laedt('ja'); await tipp(() => editPlant('pf-a'), {}, 'gruen'); await warte(200); los(); await warte(300); laedt('haelt'); if (await foto('pf-a') !== 'gruen') f.push('das ältere Foto wird später fertig und ersetzt das neuere: ' + await foto('pf-a'));
+        await neu(); await window.gsQueuePhoto('user-plant-photos', 'QUJD', { kind: 'plant', ref: 'pf-a', seit: 1 }); const tot = P('pf-a'); myPlants = myPlants.filter(x => x !== tot); Object.assign(tot, { photo: 'neueres', fotoAm: 2 }); deadPlants.push(tot); await flush(); if (tot.photo !== 'neueres') f.push('im Pflanzenfriedhof ersetzt ein älteres Foto das neuere'); deadPlants.pop();
+        await neu(); P('pf-a').fotoAm = Date.now() + 9e9; await tipp(() => editPlant('pf-a'), {}, 'rosa'); await antworte('ja'); if (await foto('pf-a') !== 'rosa') f.push('die Uhr ging einmal vor, und seither gilt kein neues Foto mehr');
+
+        await neu(); await tipp(() => editPlant('pf-a'), {}, 'rosa'); myPlants = myPlants.filter(x => x.id !== 'pf-a'); savePlantsToStorage(); zu(); editPlant('pf-b'); await antworte('ja'); if (P('pf-a').id) f.push('die gelöschte Pflanze ist wieder da'); if (!offen()) f.push('die gespeicherte Pflanze ist weg, und das offene Fenster der zweiten geht mit zu');
+
+        await neu(); laedt('ja'); { const setz = localStorage.setItem; window.gsQueuePhoto = async function () { const r = await reihe.apply(this, arguments); localStorage.setItem = () => false; return r; }; try { await tipp(() => editPlant('pf-a'), {}, 'rosa'); await warte(150); } finally { localStorage.setItem = setz; window.gsQueuePhoto = reihe; } }   // der Speicher ist voll, das Foto liegt aber im Korb: Es kommt nach, also sagt auch niemand „nicht gespeichert“
+        if (h.saetze.some(t => /Speicher ist voll/.test(t))) f.push('das Foto wartet im Korb, und der Satz sagt „nicht gespeichert“'); await flush(); if (await foto('pf-a') !== 'rosa') f.push('voller Speicher, Foto im Korb: es kommt nicht nach (' + await foto('pf-a') + ')');
+        for (const [was, wie, soll] of [['', 'ja', 'rosa'], [' und ohne Empfang', 'nein', 'rosa'], [' und bei vollem Speicher', 'nein', 'unbekannt']]) {   // ein Browser ohne IndexedDB hat keinen Ausgangskorb: gleich hochladen, sonst bleibt das Bild an der Pflanze; passt es nicht, gilt das alte, und ein Satz sagt es
+          await neu(); P('pf-a').photo = 'https://bild.example.invalid/alt.jpg'; savePlantsToStorage(); const setz = localStorage.setItem, bucket = window.gsUploadPhotoToBucket, loese = window.gsResolvePhotosIn; laedt(wie); window.gsQueuePhoto = undefined;
+          window.gsUploadPhotoToBucket = function () { if (/voll/.test(was)) localStorage.setItem = () => false; return bucket.apply(this, arguments); };
+          try { await tipp(() => { window.gsResolvePhotosIn = undefined; try { editPlant('pf-a'); } finally { window.gsResolvePhotosIn = loese; } }, {}, 'rosa'); await warte(120); } finally { localStorage.setItem = setz; window.gsQueuePhoto = reihe; window.gsUploadPhotoToBucket = bucket; laedt('haelt'); }
+          const da = P('pf-a').photo; if (await foto('pf-a') !== soll || /^data:/.test(da) !== (wie === 'nein' && soll === 'rosa') || (soll === 'rosa' && G('Dieffenbachie').photo !== da)) f.push('ohne Ausgangskorb' + was + ': an der Pflanze steht ' + String(da).slice(0, 40)); if (/voll/.test(was) && !h.saetze.some(t => /Speicher ist voll/.test(t))) f.push('ohne Ausgangskorb' + was + ': kein Satz');
+        }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true };
+      } finally { await h.ende(); }
+    },
+  },
 ];
+
+// Der gemeinsame Rahmen der zwei Fälle zum Pflanzen-Formular: zwei Pflanzen, zwei farbige Fotos und ein Upload, der antwortet, wenn der Fall es will. Gelesen wird die FARBE des Fotos, nicht seine Adresse.
+const PFLANZEN_FORMULAR = async () => {
+  const warte = (ms) => new Promise(r => setTimeout(r, ms)), $ = (id) => document.getElementById(id), farben = {}, bytes = {};
+  const alt = { p: myPlants, bild: window.gsUploadImage, bucket: window.gsUploadPhotoToBucket, reihe: window.gsQueuePhoto, klein: window.gsCompressImage, scan: window._gsLastScanForAdd, an: window.sbIsLoggedIn, t: window.gsToast, sync: window._gsInitialSyncDone };
+  const h = { f: [], saetze: [], hoch: [], bild: {}, alt, warte }; let los = [], art = 'ja', nr = 0;
+  window.sbIsLoggedIn = () => true; window._gsInitialSyncDone = true; window.gsToast = (m) => { h.saetze.push(String((m && m.body) || m)); };
+  for (const [n, c] of [['rosa', '#ff00c8'], ['gruen', '#00a000']]) { const k = document.createElement('canvas'); k.width = k.height = 24; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 24, 24); h.bild[n] = await new Promise(r => k.toBlob(b => r(new File([b], n + '.jpg', { type: 'image/jpeg' })), 'image/jpeg')); }
+  const lade = (b64) => { const url = 'https://bild.example.invalid/' + (++nr) + '.jpg'; bytes[url] = b64; h.hoch.push(url); return art === 'ja' ? Promise.resolve(url) : art === 'nein' ? Promise.resolve(null) : new Promise(r => los.push((wie) => r(wie === 'ja' ? url : null))); };
+  window.gsUploadImage = async (b64) => { const u = await lade(b64); if (!u) window._gsUploadGrund = 'netz'; return u; };
+  window.gsUploadPhotoToBucket = async (eimer, b64) => { const u = await lade(b64); if (!u) throw new Error('kein Netz'); return u; };
+  h.laedt = (wie) => { art = wie; }; h.antworte = async (wie) => { for (let i = 0; i < 40 && !los.length; i++) await warte(25); const l = los; los = []; l.forEach(r => r(wie)); await warte(120); };
+  h.zu = () => document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id)); h.offen = () => $('modal-addplant').classList.contains('open');
+  h.P = (id) => myPlants.find(x => x.id === id) || {}; h.G = (name) => JSON.parse(localStorage.getItem('ps_myplants') || '[]').find(x => x.name === name);
+  h.neu = async () => { h.zu(); los.forEach(r => r('nein')); los = []; await warte(60); await gsQueueLeeren(); h.hoch.length = 0; h.saetze.length = 0; myPlants = [['pf-a', 'Dieffenbachie', 'am Fenster'], ['pf-b', 'Bogenhanf', 'im Flur']].map(x => ({ id: x[0], name: x[1], nick: '', emoji: '🪴', photo: null, tasks: {}, water: 2, sun: 2, notes: x[2], diary: [], added: Date.now() })); savePlantsToStorage(); };
+  h.waehle = async (n) => { const b = $('mp-photo-img'), vor = b.getAttribute('src'); gsHandlePlantPhoto({ target: { files: [h.bild[n]] } }); for (let i = 0; i < 80 && !($('mp-photo-preview').style.display === 'block' && /^data:/.test(b.getAttribute('src') || '') && b.getAttribute('src') !== vor); i++) await warte(25); };
+  h.foto = async (id) => {
+    const p = h.P(id).photo; if (!p) return 'keines'; if (/^gsphoto:/.test(p)) return 'wartet'; const d = /^data:/.test(p) ? p : bytes[p] && 'data:image/jpeg;base64,' + bytes[p]; if (!d) return 'unbekannt'; if (farben[d]) return farben[d];
+    const b = new Image(); b.src = d; await b.decode(); const k = document.createElement('canvas'); k.width = k.height = 1; const g = k.getContext('2d'); g.drawImage(b, 0, 0, 1, 1); const x = g.getImageData(0, 0, 1, 1).data; return farben[d] = x[0] > 180 && x[1] < 80 ? 'rosa' : x[1] > 100 && x[0] < 80 ? 'gruen' : 'anderes';
+  };
+  h.ende = async () => { h.zu(); los.forEach(r => r('nein')); await warte(60); await gsQueueLeeren(); myPlants = alt.p; window.gsUploadImage = alt.bild; window.gsUploadPhotoToBucket = alt.bucket; window.gsQueuePhoto = alt.reihe; window.gsCompressImage = alt.klein; window._gsLastScanForAdd = alt.scan; window.sbIsLoggedIn = alt.an; window.gsToast = alt.t; window._gsInitialSyncDone = alt.sync; savePlantsToStorage(); };
+  return h;
+};
 
 // ── v31.95: Wege, die auf den SERVER schreiben ───────────────────────────
 //
@@ -1084,6 +1193,7 @@ const SERVER_WEGE = [
     // Toasts still stellen, sie stoeren die Messung nicht, aber die Ausgabe.
     window.gsToast = function () {}; window.showProfileToast = function () {};
   });
+  await p.evaluate('window.__pflForm = ' + PFLANZEN_FORMULAR.toString());
 
   console.log('\n=== save_check — kommt an, was gespeichert wird?');
   let kaputt = 0;

@@ -1862,4 +1862,92 @@ module.exports = [
       return { ok: true, info: 'Plan gesendet, dann abgemeldet (' + gut.ms + ' ms) · unlesbar: nichts ueberschrieben (' + schlecht.ms + ' ms)' };
     },
   },
+  {
+    name: 'Tor u · Pflanze speichern (savePlant): Wechsel, waehrend das Foto verkleinert wird oder hochlaedt → weder Pflanze noch Foto von A kommt zu B; ohne Wechsel steht sie da',
+    lauf: async (seite, h) => {
+      const mess = (arg) => fall(h.seite(), h, async ({ wechsel, neu, klappt, frueh, ohneKorb }) => {
+        const T = window.__tor, saetze = []; let los = null;
+        window.gsToast = function (m) { saetze.push(String((m && m.body) || m)); };
+        const klein = window.gsCompressImage, korb = function () { return new Promise(function (r) { const q = indexedDB.open('gs_offline'); q.onsuccess = function () { const a = q.result.transaction('pending_photos').objectStore('pending_photos').getAll(); a.onsuccess = function () { r(a.result.map(function (x) { return x.uid; })); q.result.close(); }; }; }); };
+        await gsQueueLeeren(); window._gsInitialSyncDone = true; if (ohneKorb) window.gsQueuePhoto = undefined;
+        if (frueh) window.gsCompressImage = async function () { await new Promise(function (r) { los = r; }); return klein.apply(this, arguments); };
+        myPlants = neu ? [] : [{ id: 'tor-u', name: 'GEHEIM-A-Pflanze', emoji: '🪴', photo: null, tasks: {}, water: 2, sun: 2, notes: '', diary: [], added: Date.now() }];
+        if (neu) openAddPlant(); else editPlant('tor-u');
+        document.getElementById('mp-name').value = 'GEHEIM-A-Pflanze';
+        const roh = atob(T.jpeg()), u = new Uint8Array(roh.length); for (let i = 0; i < roh.length; i++) u[i] = roh.charCodeAt(i);
+        T.halten = /\/storage\/v1\/object\/(user-plant-photos|scan-images)/;   // scan-images: dorthin ging das Foto bis 29.12.2026 schon beim Waehlen
+        gsHandlePlantPhoto({ target: { files: [new File([u], 'x.jpg', { type: 'image/jpeg' })] } }); await T.warte(150);
+        savePlant(); await T.warte(150);
+        if (!frueh && !(await T.warteAuf(1))) return { fehlt: 'das Foto ging nie hinaus' };
+        saetze.length = 0;
+        const id = (myPlants.find(function (x) { return /GEHEIM-A/.test(x.name); }) || {}).id;
+        if (wechsel) { await T.wechsel(true); myPlants.push({ id: id, name: 'Pflanze von B', emoji: '🌿', photo: null, tasks: {}, diary: [], added: new Date().toISOString() }); }   // dieselbe Kennung: beide haben einmal dasselbe Backup eingespielt
+        if (los) { los(); await T.warte(300); }
+        do { if (klappt) T.frei({ Key: 'x' }); else T.reissen(); await T.warte(300); } while (T.offen.length);
+        const p = myPlants.filter(function (x) { return /GEHEIM-A/.test(x.name); });
+        return { person: _gsPerson() === T.B, pflanzen: p.length, foto: p[0] ? String(p[0].photo).slice(0, 8) : '', speicher: /GEHEIM-A/.test(localStorage.getItem('ps_myplants') || ''), alsB: T.alsB(/GEHEIM-A|user-plant-photos/).length, fremd: (await korb()).filter(function (x) { return x !== T.A; }).length, wartet: (await korb()).length, bild: document.getElementById('mp-photo-img').getAttribute('src'), aufB: String((myPlants.find(function (x) { return x.name === 'Pflanze von B'; }) || {}).photo || ''), saetze: saetze.filter(function (t) { return /Pflanze|Foto/.test(t); }) };
+      }, arg);
+      const f = [];
+      for (const neu of [true, false]) for (const [klappt, frueh, ohneKorb] of [[true, false], [false, false], [true, true], [true, true, true]]) {
+        const was = (neu ? 'neu' : 'bearbeitet') + (ohneKorb ? ', noch beim Verkleinern, Browser ohne Ausgangskorb: ' : frueh ? ', noch beim Verkleinern: ' : ', Upload ' + (klappt ? 'gelingt' : 'scheitert') + ': '), r = await mess({ wechsel: true, neu, klappt, frueh, ohneKorb });
+        if (r.fehlt || !r.person) { f.push(was + (r.fehlt || 'B ist nicht angemeldet')); continue; }
+        if (r.pflanzen || r.speicher || r.alsB) f.push(was + 'die Pflanze von A steht bei B (Liste ' + r.pflanzen + ', Geraet ' + r.speicher + ', Cloud ' + r.alsB + ')');
+        if (r.fremd) f.push(was + 'das Foto von A wartet im Korb auf den Namen von B');
+        if (r.bild) f.push(was + 'im Formular steht bei B noch das Bild von A');
+        if (r.aufB) f.push(was + 'das Foto von A liegt auf der Pflanze von B mit derselben Kennung');
+        if (r.wartet !== (ohneKorb ? 0 : 1)) f.push(was + 'das Foto wartet nicht, bis A wieder da ist (' + r.wartet + ' im Korb)');
+        if (r.saetze.length) f.push(was + 'B liest ueber die Pflanze von A: ' + r.saetze[0]);
+        const o = await mess({ wechsel: false, neu, klappt, frueh, ohneKorb });
+        if (o.fehlt || o.pflanzen !== 1 || !(klappt ? /^https:/ : /^gsphoto/).test(o.foto)) f.push(was + 'ohne Wechsel steht sie nicht da: ' + JSON.stringify(o));
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'neu und bearbeitet, beim Verkleinern, Upload gelingt und scheitert: bei B nichts, ohne Wechsel mit Foto gespeichert' };
+    },
+  },
+  {
+    name: 'Tor v · Scan zu Meine Pflanzen, Fund auf der Karte, Garten-Tagebuch: Wechsel waehrend das Foto hochlaedt → nichts von A kommt zu B; ohne Wechsel ist es gespeichert',
+    lauf: async (seite, h) => {
+      // Eigenes Merkmal TORV-A: gs_garden_twin behaelt mit Absicht ein GEHEIM-A aus einem frueheren Fall
+      const mess = (arg) => fall(h.seite(), h, async ({ weg, wechsel, klappt }) => {
+        const T = window.__tor, saetze = [], reihe = [], bild = T.jpeg();
+        window.gsToast = window.showProfileToast = window.showMarketNotif = function (m) { saetze.push(String((m && (m.title || m.body)) || m)); };
+        window.gsQueuePhoto = async function () { reihe.push(_gsPerson()); return 'gsphoto://1'; };
+        const feld = function (id, wert) { let e = document.getElementById(id); if (!e) { e = document.createElement('input'); e.id = id; document.body.appendChild(e); } e.value = wert; };
+        myPlants = [];
+        const start = {
+          scan: function () {
+            _lastScanResult = { name: 'TORV-A-Scan', latin: 'Testus geheimus', category: 'pflanze', emoji: '🌿', confidence: 90 }; _lastScanThumb = 'data:image/jpeg;base64,' + bild;
+            window.gsPickScanLocation = async function () { return 'indoor'; }; return gsAddScanToMyPlants();
+          },
+          karte: function () {
+            const nix = { addTo: function () { return nix; }, bindPopup: function () { return nix; }, on: function () { return nix; }, openPopup: function () { return nix; }, closePopup: function () {} };
+            gsMap = nix; window.L = { marker: function () { return nix; }, divIcon: function () { return {}; }, icon: function () { return {}; } };
+            feld('gs-pin-name', 'TORV-A-Fund'); window._gsPendingPinPhotoB64 = bild; return gsAddMarker(46.8123, 8.2456);
+          },
+          tagebuch: function () { feld('diary-title', 'TORV-A-Eintrag'); feld('diary-text', ''); window._gsDiaryState = { type: 'general', photoB64: 'data:image/jpeg;base64,' + bild }; return gsDiarySubmitEntry(); },
+        };
+        T.halten = /\/storage\/v1\/object\//;
+        const fertig = start[weg]();
+        if (!(await T.warteAuf(1))) return { fehlt: 'das Foto ging nie hinaus' };
+        T.halten = null; saetze.length = 0;
+        if (wechsel) await T.wechsel(true);
+        const n = saetze.length;   // was B ab jetzt liest
+        if (klappt) T.frei({ Key: 'x' }); else T.reissen();
+        await fertig; await T.warte(300);
+        const orte = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/TORV-A/.test(localStorage.getItem(k) || '')) orte.push(k); }
+        T.log.forEach(function (e) { if (/TORV-A/.test(e.body) && e.method === 'POST') orte.push((e.wer === T.B ? 'B' : 'A') + ' → ' + e.url.replace(/^.*[/]v1[/]/, '')); });
+        return { person: _gsPerson() === T.B ? 'B' : 'A', orte: orte, reihe: reihe.length, saetze: saetze.slice(n) };
+      }, arg);
+      const f = [];
+      for (const weg of ['scan', 'karte', 'tagebuch']) for (const klappt of [true, false]) {
+        const was = weg + ', Upload ' + (klappt ? 'gelingt' : 'scheitert') + ': ', r = await mess({ weg, klappt, wechsel: true }), o = await mess({ weg, klappt, wechsel: false });
+        if (r.fehlt || r.person !== 'B') { f.push(was + (r.fehlt || 'B ist nicht angemeldet')); continue; }
+        if (r.orte.length || r.reihe) f.push(was + 'bei B steht etwas von A (' + r.orte.join(', ') + (r.reihe ? ', Foto eingereiht' : '') + ')');
+        if (r.saetze.length) f.push(was + 'B liest: ' + r.saetze[0]);
+        if (o.fehlt || !o.orte.length || !o.saetze.length) f.push(was + 'ohne Wechsel ist es nicht gespeichert: ' + JSON.stringify(o));
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'drei Wege, Upload gelingt und scheitert: bei B nichts, ohne Wechsel gespeichert und gemeldet' };
+    },
+  },
 ];

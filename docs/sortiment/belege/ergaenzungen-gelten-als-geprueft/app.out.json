@@ -1,0 +1,266 @@
+{
+ "version": "v33.169",
+ "db": 4570,
+ "erg": 233,
+ "unverified": 0,
+ "unverifiedGesamt": 1383,
+ "quiz": 233,
+ "quizPoolGesamt": 3186,
+ "toxOffen": 0,
+ "toxRoh0": 131,
+ "plaketteEintrag": {
+  "Mässig giftig": 52,
+  "Ungiftig": 131,
+  "Leicht giftig": 50
+ },
+ "plaketteArt": {
+  "Mässig giftig": 52,
+  "Ungiftig": 131,
+  "Leicht giftig": 50
+ },
+ "ungiftigArt": 131,
+ "ungiftigArt_nichtEssbar": 117,
+ "ungiftigArt_essbar": 14,
+ "roh0_aber_ArtHoeher": [],
+ "essbar": 17,
+ "essbarIds": [
+  "G042",
+  "G043",
+  "G044",
+  "G045",
+  "G046",
+  "G047",
+  "G048",
+  "BA454",
+  "BA455",
+  "BA456",
+  "BA457",
+  "BA458",
+  "BA459",
+  "BA461",
+  "BA462",
+  "BA463",
+  "BA464"
+ ],
+ "edibleRoh": 17,
+ "giftig": 102,
+ "passCatQuelle": "function _gsPassCat(sp){\n  // SUCHE-1: Kategorie (currentFilter) und Eigenschaft (currentProp) gelten ZUSAMMEN.\n  var _af = _gsAktiveFilter(), t = '', kat = '';\n  _af.forEach(function (w) { if (_gsSucheIstEigenschaft(w)) t = w; else kat = w; });\n  // v33.61: die drei Sicherheits-Filter fragen die ART (_gsArtAnzeige) — wie die Karte, die\n  // sie danach zeigt. „Ungiftig\" ist eine Zusage: ein ungepruefter Community-Eintrag\n  // (tox:null, toxic:false) gehoert nicht hinein, er hat nur keine Angabe.\n  if(t==='essbar'||t==='giftig'||t==='ungiftig'){\n    var a=(typeof _gsArtAnzeige==='function')?(_gsArtAnzeige(sp)||sp):sp;\n    if(t==='essbar'   && !gsIstEssbar(sp)) return false;\n    if(t==='giftig'   && !gsIstGiftig(sp)) return false;   // dieselbe Regel wie der Zaehler im Lexikon (4d79)\n    if(t==='ungiftig' && (sp._unverified||a.toxic||a.tox>0)) return false;\n  }\n  if(t==='geschuetzt' && !sp",
+ "pruefwerkForm": [
+  "regeln",
+  "stufe",
+  "warnung",
+  "art",
+  "ok",
+  "warn",
+  "unbekannt"
+ ],
+ "regelBeispiel": "{\"id\":\"art\",\"zustand\":\"ok\",\"text\":\"In unserer Artenliste vorhanden.\",\"de\":\"In unserer Artenliste vorhanden.\"}",
+ "regelArtZustand": {
+  "ok": 233
+ },
+ "regelArtText": {
+  "In unserer Artenliste vorhanden.": 215,
+  "In unserer Artenliste vorhanden (Buch Ergänzung 12/2026 – eigenes Wissen, nicht geprüft).": 18
+ },
+ "scanArtFinden": {
+  "selbst": 233
+ },
+ "listeZumEssen": {
+  "nicht_essbar/liste": 216,
+  "essbar/liste": 14,
+  "bedingt/liste": 3
+ },
+ "lina": {
+  "HP432": "ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): Calathea Medaillon (Calathea veitchiana).\nTIERE: Die Giftstufen dieser Liste gelten für Menschen; für Tiere führt sie keine. Gilt die Frage einem Tier, leite daraus für das Tier nichts ab und sichere nichts zu.",
+  "HP437": "ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): Aluminiumpflanze (Pilea cadierei).\nTIERE: Die Giftstufen dieser Liste gelten für Menschen; für Tiere führt sie keine. Gilt die Frage einem Tier, leite daraus für das Tier nichts ab und sichere nichts zu.",
+  "HP543": "ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): Husarenknöpfchen (Sanvitalia procumbens).\nTIERE: Die Giftstufen dieser Liste gelten für Menschen; für Tiere führt sie keine. Gilt die Frage einem Tier, leite daraus für das Tier nichts ab und sichere nichts zu."
+ },
+ "artseiten": {
+  "HP432": {
+   "id": "detail-modal",
+   "name": "Calathea Medaillon",
+   "lat": "Calathea veitchiana",
+   "toxRoh": 0,
+   "edibleRoh": false,
+   "warning": "Keine bekannten Risiken",
+   "bookRef": "",
+   "ungiftig": [
+    "✅ Ungiftig"
+   ],
+   "geprueft": [],
+   "anfang": "✕\nCalathea Medaillon\nCalathea veitchiana · Marantaceae\n🪴\n✅ Ungiftig\nSkala 0–5 · Stufe 0\nLicht\nHell, indirekt\nSaison/Blüte\nGanzjährig\n👀 Verwechslungsgefahr\nÄhnliche Arten in der Region. Merkmale sorgfältig prüfen vor Verwendung.\nBeschreibung\nGemusterte Blätter, bewegen sich mit dem Licht.\nPflege & Standort\nHalbschattig, kein direktes Licht. Weiches Wasser, Erde gleichmässig feucht. Luftfeuchtigkeit hoch.\nStandort\nTropisch – Innenraum\nLichtbedarf\n100 bis 1'500 Lux, am besten 500\nSteckbrief\nKategorie\nZimmerpflanze\nFarbe\nGrün mit rosa Zeichnung\nEssbar\nNein\nVerwendung (Küche & Alltag)\nZimmerpflanze\n🌱\nZu meinem Garten hinzufügen\nFavorit\nSammlung\nZu Sammlung hinzufügen\nTeilen\nKI fragen\nKI über Calathea Medaillon befragen\nEigenes Foto\nEigenes Foto zu dieser Art beitragen\nMelden\nAngabe stimmt nicht? Melden\nÄhnliche Arten\n🪴\nCalathea Lancifolia\nCalathea lancifolia\n🪴\nCalathea Ornata\nCalathea or"
+  },
+  "HP437": {
+   "id": "detail-modal",
+   "name": "Aluminiumpflanze",
+   "lat": "Pilea cadierei",
+   "toxRoh": 0,
+   "edibleRoh": false,
+   "warning": "Keine bekannten Risiken",
+   "bookRef": "",
+   "ungiftig": [
+    "✅ Ungiftig"
+   ],
+   "geprueft": [],
+   "anfang": "✕\nAluminiumpflanze\nPilea cadierei · Urticaceae\n🪴\n✅ Ungiftig\nSkala 0–5 · Stufe 0\nLicht\nHell, indirekt\nSaison/Blüte\nGanzjährig\n👀 Verwechslungsgefahr\nPilea peperomioides\nBeschreibung\nKleine, buschige Pflanze mit silbern gefleckten Blättern.\nPflege & Standort\nHell bis halbschattig. Gleichmässig leicht feucht. Zurückschneiden hält sie buschig.\nStandort\nSüdostasiatisch – Innenraum\nLichtbedarf\n200 bis 2'000 Lux, am besten 800\nSteckbrief\nKategorie\nZimmerpflanze\nFarbe\nGrün mit silbernen Flecken\nEssbar\nNein\nVerwendung (Küche & Alltag)\nZimmerpflanze\n🌱\nZu meinem Garten hinzufügen\nFavorit\nSammlung\nZu Sammlung hinzufügen\nTeilen\nKI fragen\nKI über Aluminiumpflanze befragen\nEigenes Foto\nEigenes Foto zu dieser Art beitragen\nMelden\nAngabe stimmt nicht? Melden\nÄhnliche Arten\n🪴\nKanonierblume\nPilea microphylla\n🪴\nPilea peperomioides\nPilea peperomioides\n🌸\nBrennnessel\nUrtica dioica\n🌿\nBrennnessel (Kleine)\n"
+  },
+  "HP543": {
+   "id": "detail-modal",
+   "name": "Husarenknöpfchen",
+   "lat": "Sanvitalia procumbens",
+   "toxRoh": 0,
+   "edibleRoh": false,
+   "warning": "Keine bekannten Risiken",
+   "bookRef": "",
+   "ungiftig": [
+    "✅ Ungiftig"
+   ],
+   "geprueft": [],
+   "anfang": "✕\nHusarenknöpfchen\nSanvitalia procumbens · Asteraceae\n🪴\n🧊\n3D-Modell\n✅ Ungiftig\nSkala 0–5 · Stufe 0\nSaison in der Schweiz\nJun–Okt (Blüte)\nJan\nFeb\nMär\nApr\nMai\nJun\nJul\nAug\nSep\nOkt\nNov\nDez\n👀 Verwechslungsgefahr\nVerwechslungsgefahr mit ähnlichen Arten möglich. Bei Unsicherheit Experten fragen.\nBeschreibung\nKleine gelbe Blüten, kriechend und hängend.\nPflege & Standort\nSonnig. Regelmässig giessen.\nStandort\nBalkon / Kübel\nLichtbedarf\n200 bis 2'500 Lux (Richtwert der Gruppe, nicht dieser Art)\nSteckbrief\nKategorie\nGarten- und Balkonpflanze\nFarbe\nGelb\nEssbar\nNein\nVerwendung (Küche & Alltag)\nBalkon, Ampel\n🌱\nZu meinem Garten hinzufügen\nFavorit\nSammlung\nZu Sammlung hinzufügen\nTeilen\nKI fragen\nKI über Husarenknöpfchen befragen\nEigenes Foto\nEigenes Foto zu dieser Art beitragen\nMelden\nAngabe stimmt nicht? Melden\nÄhnliche Arten\n🪴\nStudentenblume\nTagetes erecta\n🟡 Leicht giftig\n🪴\nDahlie\nDahlia pinnata"
+  },
+  "HP430": {
+   "id": "detail-modal",
+   "name": "Zwergdattelpalme",
+   "lat": "Phoenix roebelenii",
+   "toxRoh": 0,
+   "edibleRoh": false,
+   "warning": "Spitze Dornen – Verletzungsgefahr; nicht giftig",
+   "bookRef": "",
+   "ungiftig": [
+    "✅ Ungiftig"
+   ],
+   "geprueft": [],
+   "anfang": "✕\nZwergdattelpalme\nPhoenix roebelenii · Arecaceae\n⚠️ Spitze Dornen – Verletzungsgefahr; nicht giftig\n✅ Ungiftig\nSkala 0–5 · Stufe 0\n🪴\n🧊\n3D-Modell\nLicht\nHell, indirekt\nSaison/Blüte\nGanzjährig\nFarbe\nDunkelgrün\n👀 Verwechslungsgefahr\nÄhnliche Arten in der Region. Merkmale sorgfältig prüfen vor Verwendung.\nBeschreibung\nKleine Fiederpalme mit feinen, überhängenden Wedeln. Die Blattstiele tragen scharfe Dornen.\nPflege & Standort\nHell. Gleichmässig feucht, keine Staunässe. Im Winter kühler (15°C).\nStandort\nSüdostasiatisch – Innenraum\nLichtbedarf\n500 bis 4'000 Lux, am besten 1'500\nSteckbrief\nKategorie\nZimmerpflanze\nEssbar\nNein\nVerwendung (Küche & Alltag)\nZimmerpalme\n🌱\nZu meinem Garten hinzufügen\nFavorit\nSammlung\nZu Sammlung hinzufügen\nTeilen\nKI fragen\nKI über Zwergdattelpalme befragen\nEigenes Foto\nEigenes Foto zu dieser Art beitragen\nMelden\nAngabe stimmt nicht? Melden\nÄhnliche Arten\n🪴\nArecap"
+  },
+  "BA455": {
+   "id": "detail-modal",
+   "name": "Aronia",
+   "lat": "Aronia melanocarpa",
+   "toxRoh": 0,
+   "edibleRoh": true,
+   "warning": "",
+   "bookRef": "Ergänzung 12/2026 – eigenes Wissen, nicht geprüft",
+   "ungiftig": [
+    "✅ Ungiftig"
+   ],
+   "geprueft": [
+    "Quelle",
+    "Ergänzung 12/2026 – eigenes Wissen, nicht geprüft"
+   ],
+   "anfang": "✕\nAronia\nAronia melanocarpa · Rosaceae\n🍽️ Essbar\n🌳\n✅ Ungiftig\nSkala 0–5 · Stufe 0\nSaison in der Schweiz\nAug–Sep\nJan\nFeb\nMär\nApr\nMai\nJun\nJul\nAug\nSep\nOkt\nNov\nDez\n👀 Verwechslungsgefahr\nMehrere ähnliche Baumarten. Saisonale Merkmale (Blüte, Frucht) zur Absicherung nutzen.\nBeschreibung\nRobuster Strauch mit dunklen Beeren. Roh herb.\nPflege & Standort\nAnspruchslos, sonnig bis halbschattig.\nLichtbedarf\n500 bis 40'000 Lux (Richtwert der Gruppe, nicht dieser Art)\nSteckbrief\nKategorie\nBaum/Strauch\nLebensraum\nSonnig bis halbschattig\nQuelle\nErgänzung 12/2026 – eigenes Wissen, nicht geprüft\nVerwendung (Küche & Alltag)\nSaft, Konfitüre, getrocknet\n🌱\nZu meinem Garten hinzufügen\nFavorit\nSammlung\nZu Sammlung hinzufügen\nTeilen\nKI fragen\nKI über Aronia befragen\nEigenes Foto\nEigenes Foto zu dieser Art beitragen\nMelden\nAngabe stimmt nicht? Melden\nÄhnliche Arten\n🪴\nPflaume (Topf)\nPrunus domestica\n🌳\nApfelba"
+  }
+ },
+ "scankarten": {
+  "HP432": {
+   "name": "Calathea Medaillon",
+   "bookRef": "",
+   "artenliste": [
+    {
+     "text": "In unserer Artenliste vorhanden.",
+     "offen": false
+    }
+   ],
+   "ungiftig": [
+    {
+     "text": "✅ Ungiftig",
+     "offen": true
+    }
+   ],
+   "nichtGeprueft": [],
+   "essbar": []
+  },
+  "HP437": {
+   "name": "Aluminiumpflanze",
+   "bookRef": "",
+   "artenliste": [
+    {
+     "text": "In unserer Artenliste vorhanden.",
+     "offen": false
+    }
+   ],
+   "ungiftig": [
+    {
+     "text": "✅ Ungiftig",
+     "offen": true
+    }
+   ],
+   "nichtGeprueft": [],
+   "essbar": []
+  },
+  "HP543": {
+   "name": "Husarenknöpfchen",
+   "bookRef": "",
+   "artenliste": [
+    {
+     "text": "In unserer Artenliste vorhanden.",
+     "offen": false
+    }
+   ],
+   "ungiftig": [
+    {
+     "text": "✅ Ungiftig",
+     "offen": true
+    }
+   ],
+   "nichtGeprueft": [],
+   "essbar": []
+  },
+  "BA455": {
+   "name": "Aronia",
+   "bookRef": "Ergänzung 12/2026 – eigenes Wissen, nicht geprüft",
+   "artenliste": [
+    {
+     "text": "In unserer Artenliste vorhanden (Buch Ergänzung 12/2026 – eigenes Wissen, nicht geprüft).",
+     "offen": true
+    }
+   ],
+   "ungiftig": [
+    {
+     "text": "✅ Ungiftig",
+     "offen": true
+    }
+   ],
+   "nichtGeprueft": [
+    {
+     "text": "In unserer Artenliste vorhanden (Buch Ergänzung 12/2026 – eigenes Wissen, nicht geprüft).",
+     "offen": true
+    }
+   ],
+   "essbar": [
+    {
+     "text": "Essbar",
+     "offen": true
+    }
+   ]
+  },
+  "G042": {
+   "name": "Süsskartoffel",
+   "bookRef": "Ergänzung 12/2026 – eigenes Wissen, nicht geprüft",
+   "artenliste": [
+    {
+     "text": "In unserer Artenliste vorhanden (Buch Ergänzung 12/2026 – eigenes Wissen, nicht geprüft).",
+     "offen": true
+    }
+   ],
+   "ungiftig": [
+    {
+     "text": "✅ Ungiftig",
+     "offen": true
+    }
+   ],
+   "nichtGeprueft": [
+    {
+     "text": "In unserer Artenliste vorhanden (Buch Ergänzung 12/2026 – eigenes Wissen, nicht geprüft).",
+     "offen": true
+    }
+   ],
+   "essbar": [
+    {
+     "text": "Essbar",
+     "offen": true
+    }
+   ]
+  }
+ },
+ "seitenfehler": []
+}
