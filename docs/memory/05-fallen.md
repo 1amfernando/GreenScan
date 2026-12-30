@@ -824,3 +824,7 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   neuer Fall laeuft einmal im GANZEN Pruefstand, nicht nur allein.
 - **30.12.2026** `contrast_check` war rot, obwohl keine Farbe falsch war: Er liest je Funktion nur ein Stueck, und `_gsOfflineEngineInit` war laenger geworden als diese Grenze. Danach galt sie als entfernt.
   Regel: meldet ein Pruefstand einen Namen als verschwunden, zuerst die LAENGE der Funktion messen. `touch_check` und `wiring_check` lesen weiter nur 40'000 Zeichen; der laengste Oeffner hat heute 18'962.
+- **30.12.2026 (v33.179)** Eine Regel, die Fragen AUSSUCHT, loeschte auch: v33.176 machte `_gsQuizArt` strenger, und „Ueben“ warf die Karten zu 143 Arten weg (dieselbe Falle wie bei v33.142). Gruen blieb alles, weil
+  der Fall dazu EINE ungepruefte Art nahm. Drei Regeln: (1) Ein Loeschen haengt an seinem eigenen Grund (hier: Die Art steht nicht mehr in der Liste), nie an einer Regel, die etwas anderes entscheidet; was gerade nicht
+  gefragt werden darf, ruht. (2) Ein Fall zu „nichts geht verloren“ fragt JEDE Art der Liste und auch eine Regel, die es noch nicht gibt, nie ein Beispiel. (3) Bei einem rohen Eintrag ist nur der Name sicher: Auch
+  Gruppe und Standort sind Angaben, die jemand als „falsch“ wertet.

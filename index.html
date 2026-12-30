@@ -92732,14 +92732,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 window.GS_RELEASES = [
   {
     v: 'v33.179', date: '30.12.2026',
-      headline: 'Gelöscht heisst gelöscht',
-      summary: 'Ein gelöschter Scan verschwindet jetzt hier und in der Cloud, samt Foto, und kommt beim nächsten Abgleich nicht wieder. Ohne Empfang ist er hier sofort weg, und die Cloud folgt, sobald du wieder Empfang hast. Klappt es nicht, bleibt der Scan stehen, und die App sagt dir, warum. Ein Foto, das du noch an einer eigenen Pflanze zeigst, bleibt. Ein anderes Gerät, das den Scan schon kennt, zeigt ihn weiter, bis du ihn auch dort löschst. Einen Scan aus einer älteren Version löscht die App in der Cloud nur, wenn sie ihn dort eindeutig wiedererkennt; sonst sagt sie es dir. Neue Scans stehen nicht mehr doppelt im Verlauf. Und „Scan-Verlauf speichern“ aus gilt jetzt auch für die Cloud.',
-      user_summary: 'Gelöschte Scans sind jetzt wirklich weg, auch in der Cloud.',
+      headline: 'Gelöscht heisst gelöscht, und deine Lernkarten bleiben',
+      summary: 'Ein gelöschter Scan verschwindet jetzt hier und in der Cloud, samt Foto, und kommt beim nächsten Abgleich nicht wieder. Ohne Empfang ist er hier sofort weg, und die Cloud folgt, sobald du wieder Empfang hast. Klappt es nicht, bleibt der Scan stehen, und die App sagt dir, warum. Ein Foto, das du noch an einer eigenen Pflanze zeigst, bleibt. Ein anderes Gerät, das den Scan schon kennt, zeigt ihn weiter, bis du ihn auch dort löschst. Einen Scan aus einer älteren Version löscht die App in der Cloud nur, wenn sie ihn dort eindeutig wiedererkennt; sonst sagt sie es dir. Neue Scans stehen nicht mehr doppelt im Verlauf. Und „Scan-Verlauf speichern“ aus gilt jetzt auch für die Cloud. Dazu die Lernkarten: Seit dem Update v33.176 fehlten in „Üben“ die Karten zu 143 Arten, zum Beispiel zu Saat-Mohn und Hahnenfuss. „Üben“ räumte sie weg, weil das Quiz zu diesen Arten keine neuen Fragen stellt: Bei ihnen ist nur die Giftstufe belegt. Eine Karte wird jetzt nur noch gelöscht, wenn es die Art in der Liste nicht mehr gibt. Zu Arten, deren Angaben niemand durchgesehen hat, fragt „Üben“ nur nach dem deutschen und dem lateinischen Namen; Karten zu Gruppe, Standort, Gift und Essbarkeit bleiben liegen, bis die Angaben geprüft sind. Wer „Üben“ seit dem Update v33.176 geöffnet hat, bei dem können Karten gelöscht sein.',
+      user_summary: 'Gelöschte Scans sind jetzt wirklich weg, auch in der Cloud. Und in „Üben“ gehen keine Karten mehr verloren.',
       user_items: [
         {emoji:'🗑️', bold:'Löschen:', text:' Ein Scan verschwindet hier und in der Cloud, samt Foto. Einen aus einer älteren Version löscht die App dort nur, wenn sie ihn eindeutig wiedererkennt; sonst sagt sie es dir.'},
         {emoji:'📡', bold:'Ohne Empfang:', text:' Hier ist er sofort weg, in der Cloud, sobald du wieder Empfang hast.'},
         {emoji:'🔒', bold:'Scan-Verlauf aus:', text:' Schaltest du ihn in den Einstellungen aus, bleibt auch in der Cloud nichts von neuen Scans.'},
         {emoji:'📋', bold:'Keine Doppel:', text:' Neue Scans stehen nicht mehr zweimal im Verlauf.'},
+        {emoji:'🃏', bold:'Lernkarten:', text:' Seit dem Update v33.176 fehlten in „Üben“ Karten zu 143 Arten, zum Beispiel zu Saat-Mohn und Hahnenfuss. Sie bleiben jetzt. Wer „Üben“ seither geöffnet hat, bei dem können solche Karten leider weg sein.'},
+        {emoji:'❔', bold:'Nicht geprüfte Arten:', text:' „Üben“ fragt dort nur noch nach dem Namen. Die übrigen Karten bleiben liegen, bis die Angaben geprüft sind.'},
       ]
   },
   {
