@@ -105130,6 +105130,26 @@ function _gsLinaNorm(t) {
 }
 var _gsLinaNormMemo = new Map();
 
+// Die Auffüllung nach Wörtern: Anfang von Name und Latein, letztes Wort des Namens ohne Zusatz. Jeder Treffer in _gsArtenTreffer hängt an einem
+// davon; ohne das Verzeichnis dauerte jede Prüfung eines Lina-Textes dreimal so lange. Ihre Namen ändern sich nach dem Einfügen nicht.
+var _gsMehrWortV = null;
+function _gsMehrWort() {
+  if (_gsMehrWortV && _gsMehrWortV.db === DB && _gsMehrWortV.n === DB.length) return _gsMehrWortV.m;
+  var m = new Map();
+  DB.forEach(function (sp) {
+    if (!sp || !sp._mehr) return;
+    [_gsLinaNorm(sp.name).split(' ')[0], _gsLinaNorm(sp.lat).split(' ')[0], _gsLinaNorm(String(sp.name || '').replace(/\([^)]*\)\s*$/, '')).split(' ').pop()]
+      .forEach(function (w) { if (w) { if (!m.has(w)) m.set(w, []); m.get(w).push(sp); } });
+  });
+  _gsMehrWortV = { db: DB, n: DB.length, m: m };
+  return m;
+}
+function _gsMehrKandidaten(woerter) {
+  var m = _gsMehrWort(), s = new Set();
+  woerter.forEach(function (w) { (m.get(w) || []).forEach(function (sp) { s.add(sp); }); });
+  return s;
+}
+
 /**
  * Welche Arten nennt dieser Text? Drei Zustände, und bei mehreren wird KEINE
  * ausgewählt — `[0]` zu nehmen hiesse, die Dateireihenfolge zur Wahrheit zu
@@ -105152,9 +105172,10 @@ function _gsArtenTreffer(text) {
     // Nieswurz. Die Gift-Gegenprobe kennt dafür die Hülle (kg); hier werden die ganzen Namen erst gesammelt, dann ausgeblendet.
     var kurzGift = {}, kurzKand = [], ganzeNamen = [];
     try { kurzGift = (_gsLinaGiftArten() || {}).kurz || {}; } catch (_) {}
+    var mehrK = _gsMehrKandidaten(q.split(' '));
     for (var i = 0; i < DB.length; i++) {
       var sp = DB[i];
-      if (!sp) continue;
+      if (!sp || (sp._mehr && !mehrK.has(sp))) continue;
       var n = _gsLinaNorm(sp.name), l = _gsLinaNorm(sp.lat);
       // Ganzer Name (> 3 Zeichen) oder ganzes Binomen (> 5), an Wortgrenzen.
       var ganz = n.length > 3 && q.indexOf(' ' + n + ' ') !== -1;
@@ -105210,9 +105231,10 @@ function _gsArtenTreffer(text) {
       for (var gi = 0; gi < gefunden.length; gi++) stamm[_gsLinaNorm(gefunden[gi].name)] = true;
       // „Gemeiner Beifuss“ nennt eine gepflegte Art ganz: dann zieht er keine der Auffüllung mit („Einjähriger Beifuss“). Das blosse Wort „Beifuss“ schon.
       ganzeNamen.forEach(function (gn) { if (gn.indexOf(' ') > 0) qFrei = qFrei.split(' ' + gn + ' ').join('  '); });
+      mehrK = _gsMehrKandidaten(Object.keys(stamm).map(function (st) { return st.split(' ').pop(); }));
       for (var di = 0; di < DB.length; di++) {
         var kand = DB[di];
-        if (!kand || !kand.name) continue;
+        if (!kand || !kand.name || (kand._mehr && !mehrK.has(kand))) continue;
         // Auffüllung: nur am Namensende. „Wegerich-Hahnenfuss“ ist kein Wegerich, sonst warnte der Spitzwegerich vor ihm.
         var kn = ' ' + _gsLinaNorm(kand._mehr ? String(kand.name).replace(/\([^)]*\)\s*$/, '') : kand.name) + ' ';
         for (var st in stamm) {

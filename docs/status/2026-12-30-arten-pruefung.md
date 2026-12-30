@@ -13,5 +13,7 @@ Mehltau), 44 Arten, die im Scan einen heutigen Treffer verdrängen, und den 26 a
 - **Rot in der CI, behoben:** Die Sojabohne ist wieder draussen: Agroscope nennt sie roh stark giftig, im KI-Planer ist sie eine Kultur. Ob sie giftig oder mit Vorsicht hineinkommt, entscheidet ein Mensch. Neue Arten stehen in der Suche hinter den gepflegten derselben Stufe („weisser pilz“ fand den Knollenblätterpilz nicht mehr). „Beifuss“ in einem Verwechslungstext zieht keine neue Art mit (der Estragon warnte vor dem Einjährigen Beifuss, und die Pfefferminze verlor über die Polei-Minze ihre Rezepte). Die Teil-Karten im 3D-Modell nennen auch bei einer neuen Art die Giftstufe.
 - **Bestehende Liste:** 50 Einträge auf Stufe 0, die Agroscope giftig nennt, davon 19 als essbar. Nichts daran geändert, gemeldet an Gift-Lina.
 
+**Tempo (30.12., 14:10 UTC):** Die Auffüllung machte `_gsArtenTreffer` dreimal so langsam (6 → 15 bis 25 ms je Text), `sensor_check` lief in der CI 35 bis 46 statt 9 bis 15 Minuten und einmal ins Zeitlimit (75 min). Ein Wortverzeichnis (`_gsMehrWort`) sucht die neuen Arten jetzt direkt heraus: wieder 6 ms. 6'178 Texte mit der Fassung davor verglichen, 0 Unterschiede.
+
 **Offen:** brett:2026-12-30-bec7f62c, brett:2026-12-29-61a33054 — S0, „push frei“, die Artenzahl. Fernando hat dieses Paket am 30.12.2026 freigegeben (ohne die 23 Giftpilze)
 **Nicht geprüft:** jede Art einzeln durch eine Fachperson; die 1'683 vorgeschlagenen deutschen Namen; ein echtes Telefon
