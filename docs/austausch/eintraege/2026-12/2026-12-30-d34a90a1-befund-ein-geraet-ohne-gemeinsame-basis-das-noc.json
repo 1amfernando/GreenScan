@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-30-d34a90a1",
+  "art": "befund",
+  "datum": "2026-12-30",
+  "zeit": "20:16:00",
+  "von": "sitzung/lokal/stapel_l",
+  "stand": "v33.181",
+  "titel": "Ein Gerät ohne gemeinsame Basis, das noch etwas Ungesendetes hat, überschreibt in der Cloud ungemischt, was ein anderes Gerät eintrug",
+  "vorschlag": "In gsSyncUserDataOnLogin _sBlind auch setzen, wenn _gsStandLesen() null ist: Dann mischt das Gerät zuerst (_gsStateMischen). In einer Kopie gemessen: B übernimmt alles, A behält alles, die Cloud ist vollständig. Preis: Was das andere Gerät inzwischen entfernte, kann bei diesem einen Abgleich zurückkommen, wie heute bei einem frisch angemeldeten Gerät",
+  "beleg": [
+    "gemessen am 30.12.2026 mit zwei gestellten Geräten: B war zuletzt mit einer App von vor v33.134 abgeglichen und schaltet ohne Empfang den Dunkelmodus um. A setzt danach Favorit, Rezept, Merkliste, zwei Diagnosen und eine Stimme. B startet mit der neuen App: Weder _sOver noch _sBlind noch _sDrei gilt, B spielt nichts ein und sendet seinen Stand. Sind Bs Listen leer, stellt A sie wieder her. Haben beide schon einen gemeinsamen Eintrag, verliert A den neuen Favoriten, das neue Rezept und den neuen Merkeintrag (je 2 auf 1), ohne ein Wort. Je Gerät einmal. Laut Quelltext auch, wenn der volle Speicher die Basis nicht annahm (_gsStandSchreiben). Verwandt, auch gemessen: Kommt eine Änderung an, ihre Antwort aber nicht, gilt die eigene Zeile als fremd, und ein danach wieder gesetzter Stern geht weg, wenn die Liste noch andere trägt"
+  ],
+  "stichworte": [
+    "sync",
+    "datenverlust"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "        var _sBlind = false;"
+    }
+  ]
+}
