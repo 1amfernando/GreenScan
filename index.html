@@ -25967,7 +25967,7 @@ function gsRenderRecentSearches() {
   }).join('');
   el.innerHTML = '<div style="font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:10px 16px 6px;">🕐 Zuletzt gesucht</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;">' + tags +
-    '<button onclick="_gsRecentSearches=[];try{localStorage.removeItem(\'gs_recent_searches\');}catch(e){}gsRenderRecentSearches();" style="flex-shrink:0;padding:5px 10px;border-radius:var(--r-lg);background:transparent;border:none;font-size:var(--fs-sm);color:var(--muted);cursor:pointer;font-family:inherit;">✕ Löschen</button>' +
+    '<button onclick="_gsRecentSearches=[];_gsListeLeeren(\'gs_recent_searches\');gsRenderRecentSearches();" style="flex-shrink:0;padding:5px 10px;border-radius:var(--r-lg);background:transparent;border:none;font-size:var(--fs-sm);color:var(--muted);cursor:pointer;font-family:inherit;">✕ Löschen</button>' +
     '</div>';
 }
 
@@ -67265,6 +67265,8 @@ function _gsPruefsumme(text) {   // cyrb53 — kurz und gleich verteilt; keine S
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
+// Eine reisende Liste von Hand leeren: leer schreiben, nicht entfernen, und melden. Ein fehlender Schlüssel gilt als Verlust, dann kommt nach dem Neustart alles aus der Cloud zurück.
+function _gsListeLeeren(k) { localStorage.setItem(k, '[]'); gsCloudSync.markDirty('state'); }
 // Derselbe Wert in EINER Form, gleich ob er aus dem Speicher (Text) oder aus dem Blob (Wert) kommt; leer ist null.
 function _gsStandWert(v) {
   if (typeof v === 'string') { if (v === '') return null; try { return JSON.parse(v); } catch (_) { return v; } }
@@ -67288,17 +67290,33 @@ function _gsStandForm(v, reg, ebene) {
   }
   return _gsPruefsumme(_gsKanon(v));
 }
-function _gsStandLesen() {
+function _gsStandLesen(ganz) {
   try {
     var b = JSON.parse(localStorage.getItem(GS_STAND_KEY) || 'null');
-    return (b && b.f && typeof b.f === 'object' && b.uid && b.uid === (localStorage.getItem('gs_sb_uid') || '')) ? b.f : null;
+    return (b && b.f && typeof b.f === 'object' && b.uid && b.uid === (localStorage.getItem('gs_sb_uid') || '')) ? (ganz ? b : b.f) : null;
   } catch (_) { return null; }
 }
-// `felder`: {Schluessel: Form}. Nimmt der Speicher sie nicht an, ist KEINE Basis besser als eine alte.
-function _gsStandSchreiben(felder) {
+// GELEERT IST NICHT BLOSS LEER. Eine leere Liste aus der Cloud ersetzt keine gefüllte (v28.97), ausser jemand hat sie geleert. Der state-Blob nennt solche Listen (`geleert`), und die Basis merkt sich, welche der letzte nannte (`g`).
+function _gsGeleertBekannt() { var b = _gsStandLesen(true); return b && Array.isArray(b.g) ? b.g : []; }
+// Geleert ist eine Liste, wenn die Basis dort Einträge kannte und jetzt hier keiner mehr steht. Danach bleibt sie es, bis wieder etwas dasteht: Nach dem Senden ist auch die Basis leer, und ein Gerät, das erst nächste Woche startet,
+// muss es noch erfahren. War sie hier immer leer, hat niemand etwas geleert: Nahm der volle Speicher die Einträge des anderen Geräts nicht an, hielte es unser „leer“ sonst für ein Löschen. Fehlt die Basis oder der Schlüssel, weiss es niemand.
+function _gsGeleert() {
+  var b = _gsStandLesen(true), schon = _gsGeleertBekannt();
+  return !b ? [] : Object.keys(GS_SPEICHER).filter(function (k) {
+    var f = b.f[k] || {};
+    return GS_SPEICHER[k].regel === 'drei_wege' && /^(\[\]|\{\})$/.test(localStorage.getItem(k) || '') && (schon.indexOf(k) >= 0 || Object.keys(f.a || f.o || {}).length > 0);
+  });
+}
+// Schon beim Senden gemerkt, nicht erst nach der Antwort: Geht die App dabei zu, kennt sie beim nächsten Start ihr eigenes Leeren und nimmt einen seither gesetzten Stern nicht wieder weg. Gestrichen wird erst, wenn ein Stand ankam.
+function _gsGeleertMerken(liste) {
+  var schon = _gsGeleertBekannt(), b = _gsStandLesen(true), dazu = liste.filter(function (k) { return schon.indexOf(k) < 0; });
+  if (b && dazu.length) { b.g = schon.concat(dazu); localStorage.setItem(GS_STAND_KEY, JSON.stringify(b)); }
+}
+// `felder`: {Schluessel: Form}, `geleert`: die geleerten Listen dieses Stands. Nimmt der Speicher sie nicht an, ist KEINE Basis besser als eine alte.
+function _gsStandSchreiben(felder, geleert) {
   try {
     var uid = localStorage.getItem('gs_sb_uid') || ''; if (!uid) return false;
-    if (localStorage.setItem(GS_STAND_KEY, JSON.stringify({ uid: uid, f: felder })) !== false) return true;
+    if (localStorage.setItem(GS_STAND_KEY, JSON.stringify({ uid: uid, f: felder, g: geleert || [] })) !== false) return true;
     localStorage.removeItem(GS_STAND_KEY);
   } catch (_) {}
   return false;
@@ -102938,8 +102956,8 @@ async function gsSyncUserDataOnLogin(anlass){
           window._gsSyncPullInProgress = true;
           // Die neue Basis ist der Stand der Cloud — fuer ein Feld, dessen Wert der Speicher ABLEHNTE, bleibt die alte:
           // sonst saehe der fehlende Eintrag beim naechsten Mal aus, als haette die Person ihn hier entfernt.
-          var _neuBasis = _gsStandAusBlob(sd), _abgelehnt = 0;
-          var _behalteBasis = function (kk) { _abgelehnt++; if (_sBasis && _sBasis[kk] !== undefined) _neuBasis[kk] = _sBasis[kk]; else delete _neuBasis[kk]; };
+          var _neuBasis = _gsStandAusBlob(sd), _abgelehnt = 0, _geleert = (Array.isArray(sd.geleert) ? sd.geleert : []).filter(function (x) { return GS_SPEICHER[x]; }), _geleertVorher = _gsGeleertBekannt();
+          var _behalteBasis = function (kk) { _abgelehnt++; _geleert = _geleert.filter(function (x) { return x !== kk; }); if (_sBasis && _sBasis[kk] !== undefined) _neuBasis[kk] = _sBasis[kk]; else delete _neuBasis[kk]; };
           try {
             for (var k in stateMap) {
               if (Object.prototype.hasOwnProperty.call(stateMap, k)) {
@@ -102961,6 +102979,12 @@ async function gsSyncUserDataOnLogin(anlass){
                     var _locArr = JSON.parse(localStorage.getItem(k) || 'null');
                     var _locVoll = (Array.isArray(_locArr) && _locArr.length > 0) ||
                                    (_locArr && typeof _locArr === 'object' && !Array.isArray(_locArr) && Object.keys(_locArr).length > 0);
+                    // Geleert, und dieses Gerät erfährt es eben? Dann sagt die gemeinsame Basis, was geht: was in ihr stand und hier noch gleich ist. Was seither hier dazukam, bleibt. Wusste es das schon, steht hier, was danach kam.
+                    var _gem = _locVoll && _sBasis && _sBasis[k] !== undefined && _geleert.indexOf(k) >= 0 && _geleertVorher.indexOf(k) < 0 ? _gsDreiWege(_locArr, v, _sBasis[k], GS_SPEICHER[k]) : _locArr;
+                    if (_locVoll && _gsKanon(_gem) !== _gsKanon(_locArr)) {
+                      if (_gsKanon(_gem) !== _gsKanon(v)) window._gsStateRepairNeeded = true;   // die Cloud kennt noch nicht, was hier dazukam
+                      v = _gem; _locVoll = false;
+                    }
                     if (_locVoll) {
                       window._gsStateRepairNeeded = true;
                       var _n = Array.isArray(_locArr) ? _locArr.length : Object.keys(_locArr).length;
@@ -102972,7 +102996,8 @@ async function gsSyncUserDataOnLogin(anlass){
                 if (_sBlind) { v = _gsStateMischen(k, v); if (v === undefined) continue; }
                 if (_sDrei && k !== 'gs_wissen_read') {   // der Lesefortschritt ist oben schon vereinigt
                   var _reg = GS_SPEICHER[k]; if (!_reg || _reg.hinweg === false) continue;
-                  var _hier = _gsStandWert(localStorage.getItem(k)), _gilt = _gsDreiWege(_hier, _gsStandWert(v), _sBasis[k], _reg);
+                  // Fehlt hier der Schlüssel einer Liste, ist sie verloren, nicht geleert (_gsListeLeeren): Es gilt, was die Cloud hat.
+                  var _roh = localStorage.getItem(k), _hier = _gsStandWert(_roh), _gilt = _roh === null && _reg.regel === 'drei_wege' ? _gsStandWert(v) : _gsDreiWege(_hier, _gsStandWert(v), _sBasis[k], _reg);
                   if (_gsKanon(_gilt) === _gsKanon(_hier)) continue;
                   if (_gsKanon(_gilt) !== _gsKanon(_gsStandWert(v))) v = _gilt;   // sonst der Wert der Cloud, in seiner Form
                 }
@@ -103007,10 +103032,10 @@ async function gsSyncUserDataOnLogin(anlass){
           } finally {
             window._gsSyncPullInProgress = _prevPullState; // v29.28: vorigen Wert wiederherstellen
           }
-          // Zusammengefuehrt, aber nicht alles angekommen (voller Speicher): der state-Blob geht erst hoch, wenn es gelang —
-          // er truege sonst den alten Wert ueber den, den das andere Geraet eingetragen hat (_flush fragt danach).
-          window._gsStateNichtAngekommen = (_sDrei && _abgelehnt > 0) ? uid : null;
-          _gsStandSchreiben(_neuBasis);
+          // Nicht alles angekommen (voller Speicher): der state-Blob geht erst hoch, wenn es gelang — er truege sonst den alten
+          // Wert ueber den, den das andere Geraet eingetragen hat (_flush fragt danach). Auch nach einem blossen Uebernehmen: die naechste Aenderung hier schickte ihn.
+          window._gsStateNichtAngekommen = _abgelehnt > 0 ? uid : null;
+          _gsStandSchreiben(_neuBasis, _geleert);
           if (_sBlind || _sDrei) {
             // gemischt, nicht uebernommen: der Stand bleibt ungesendet und geht nach dem Abgleich hoch
             window._gsStateRepairNeeded = false;
@@ -103564,6 +103589,7 @@ window.gsCloudSync = (function(){
     try { data.user_location = localStorage.getItem('gs_user_location') || ''; } catch(_){}
     try { data.sae_search = localStorage.getItem('gs_sae_search') || ''; } catch(_){}
     try { data.sae_cat = localStorage.getItem('gs_sae_cat') || ''; } catch(_){}
+    data.geleert = _gsGeleert();   // sonst holte ein anderes Gerät den letzten Eintrag zurück
     return data;
   }
   // v30.50: für das einheitliche Voll-Backup exponieren — der Snapshot renutzt EXAKT diesen State-Builder
@@ -103592,6 +103618,7 @@ window.gsCloudSync = (function(){
       url = '/rest/v1/' + table + '?user_id=eq.' + uid + '&updated_at=eq.' + encodeURIComponent(kopf.ts) + '&select=updated_at';
       methode = 'PATCH'; prefer = 'return=representation';
     }
+    if (table === 'user_app_state') _gsGeleertMerken(data.geleert);
     var _angenommen = function (zeilen) {
       if (table !== 'user_app_state') return true;
       if (bedingt && Array.isArray(zeilen) && !zeilen.length) { konflikt = uid; return false; }
@@ -103608,7 +103635,7 @@ window.gsCloudSync = (function(){
       // v33.104: dieses Geraet hat die Zeile selbst geschrieben — der naechste Stempel ist „anders“, aber nicht fremd
       try { if (!window._gsEigenerPush) window._gsEigenerPush = {}; window._gsEigenerPush[scope] = pushTs; } catch(_){}
       try { localStorage.setItem('gs_sync_synced_at_' + scope, pushTs); } catch(_){}
-      if (scope === 'state') try { _gsStandSchreiben(_gsStandAusBlob(data)); } catch(_){}   // Scheibe 4: ab hier gemeinsam
+      if (scope === 'state') try { _gsStandSchreiben(_gsStandAusBlob(data), data.geleert); } catch(_){}   // Scheibe 4: ab hier gemeinsam
       // v33.65: nur wegraeumen, was dieser Push wirklich gesendet hat — eine spaetere Aenderung bleibt vorgemerkt
       try { if (localStorage.getItem('gs_sync_dirty_at_' + scope) === _dirtyAtVorher) localStorage.removeItem('gs_sync_dirty_at_' + scope); } catch(_){}
     };
@@ -104460,7 +104487,7 @@ async function gsSnapshotAutoWiederherstellen(){
     if (!offen.length) return _stand([], 'hier bewusst geleert — bleibt leer');
     if (gleich && memo.versucht) return _stand([], 'für diesen Stand schon versucht');
     window._gsRestoreLaeuft = true;
-    try { await gsSnapshotRestore({ still: true, st: st, ohne: abg, wer: wer }); }
+    try { await gsSnapshotRestore({ still: true, st: st, ohne: abg.concat(_gsGeleertBekannt()), wer: wer }); }
     finally { window._gsRestoreLaeuft = false; }
     if (_weg()) return _stand([], 'andere Person angemeldet');   // nichts mehr merken, nichts mehr melden
     var rest = offen.filter(function(f){ return _gsLokalLeer(f.key); });
@@ -115900,7 +115927,7 @@ function gsOpenPlantDoctor(){
   _gsNlOpen(html);
 }
 function gsDoctorClearHistory(){
-  try { localStorage.removeItem('gs_doctor_history'); } catch(e){}
+  _gsListeLeeren('gs_doctor_history');
   gsOpenPlantDoctor();
 }
 
