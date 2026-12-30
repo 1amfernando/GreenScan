@@ -21910,7 +21910,8 @@ function gsFindSimilar(sp, count) {
     var gs = gattung(s), nah = g && gs === g ? 100 : (fam && (familie(s) || von.get(gs)) === fam ? 50 : 0); if (!nah) return;
     var art = _gsNormLat(s.lat); if (!art || art === selbst) return;
     // darunter zuerst, was geprüft und beschrieben ist und am gleichen Ort wächst
-    var punkte = nah + (s._unverified ? 0 : 20) + (s.desc ? 5 : 0) + (ort && String(s.habitat || '').split(',')[0] === ort ? 3 : 0) + (s.season && s.season === sp.season ? 1 : 0);
+    // die Auffüllung steht hinter der gepflegten Liste: Name und Familie allein verdrängen keine beschriebene Art
+    var punkte = nah - (s._mehr ? 55 : 0) + (s._unverified ? 0 : 20) + (s.desc ? 5 : 0) + (ort && String(s.habitat || '').split(',')[0] === ort ? 3 : 0) + (s.season && s.season === sp.season ? 1 : 0);
     if (!je.has(art) || punkte > je.get(art).punkte) je.set(art, { sp: s, punkte: punkte });
   });
   return Array.from(je.values())
@@ -28157,9 +28158,26 @@ async function gsMergeCommunitySpecies(){
 }
 // Arten-Auffüllung (29.12.2026, Fernando: „Sie muss alle Arten enthalten"): data/arten-mehr.v1.js trägt Arten der Schweiz, die der
 // gepflegten Liste fehlen — nur Name, Latein, Familie (GBIF). Sie kommen NACH dem Start dazu, damit er nicht länger dauert, und
-// jede ist ungeprüft: keine Giftstufe (tox null), nie essbar. `_mehr` ist ihr eigenes Merkmal. Steht die Art schon in der Liste,
+// jede ist ungeprüft, nie essbar. Eine Giftstufe trägt sie nur, wo eine Fachliste sie giftig nennt (docs/arten-pruefung.json), sonst tox null. `_mehr` ist ihr eigenes Merkmal. Steht die Art schon in der Liste,
 // gewinnt die Liste; eine eigene Art der Person weicht wie bei den Community-Arten.
-var GS_ARTEN_MEHR_DATEI = 'data/arten-mehr.v1.js?v=1';
+var GS_ARTEN_MEHR_DATEI = 'data/arten-mehr.v1.js?v=2';
+var GS_ARTEN_MEHR_QUELLEN = [[1, 'Agroscope'], [2, 'DGfM'], [4, 'NC State Extension'], [8, 'EFSA'], [16, 'Kew']];
+// Was die Fachlisten zu einer Zeile sagen: Urteil z[6] (1 giftig, 2 Vorsicht, 3 als Nahrung genannt), Quellen z[8]. „Keine Angabe“ ist nie „ungiftig“.
+function _gsArtenMehrWarnung(z) {
+  var q = GS_ARTEN_MEHR_QUELLEN.filter(function (x) { return z[8] & x[0]; }).map(function (x) { return x[1]; }).join(', ');
+  if (z[6] === 1) return 'Giftig laut ' + q + '. Nicht essen.';
+  return (z[6] === 2 && q ? 'Fachlisten nennen giftige, reizende oder umstrittene Stoffe (' + q + '). ' : '') +
+    (z[5] ? 'In der Gattung ' + z[2].split(' ')[0] + ' gibt es giftige Arten. Nicht essen.' : '');
+}
+function _gsArtenMehrSatz(sp) {
+  if (sp.tox >= 1) return _gsSatzHtml('Die Giftangabe stammt aus einer Fachliste. Die Stufe haben wir daraus abgeleitet.');
+  if (sp._mehrU === 2) return _gsSatzHtml('Wie giftig die Art ist, steht nicht fest.');
+  if (sp._mehrU === 3) return sp.cat === 'pilz' ? _gsSatzHtml('Die DGfM führt sie als Speisepilz, gut durchgegart und nur nach sicherer Bestimmung.')
+    : (sp._mehrQ & 16) ? _gsSatzHtml('Kew nennt sie als Nahrungspflanze. Welcher Teil essbar ist und wie zubereitet, steht dort nicht.')
+      : _gsSatzHtml('Agroscope führt sie als ungiftig. Ob sie essbar ist, steht dort nicht.');
+  if (sp.cat === 'moos' || sp.cat === 'flechte' || sp.cat === 'alge') return _gsSatzHtml('Für diese Gruppe haben wir keine Fachliste zur Giftigkeit.');
+  return _gsSatzHtml('Unsere Fachlisten sagen nichts zur Giftigkeit. Das heisst nicht, dass sie ungiftig ist.');
+}
 var GS_ARTEN_MEHR_KAT = [['wildpflanze', '🌿'], ['moos', '🌱'], ['flechte', '🪨'], ['alge', '🌊'], ['pilz', '🍄'], ['baum', '🌳']];
 function gsArtenMehrEinfuegen() {
   var d = window.GS_ARTEN_MEHR;
@@ -28170,9 +28188,9 @@ function gsArtenMehrEinfuegen() {
     var id = 'N' + z[0], l = 'l' + _gsNormLat(z[2]), k = GS_ARTEN_MEHR_KAT[z[4]];
     if (!k || da['i' + id] || da[l]) return;
     da['i' + id] = da[l] = 1; n++;
-    window.DB.push({ id: id, name: z[1], lat: z[2], fam: d.f[z[3]] || '', cat: k[0], emoji: k[1], edible: false, toxic: false, tox: null,
-      desc: '', habitat: '', season: '', uses: '', lookalike: '', _unverified: true, _mehr: true,
-      warning: z[5] ? 'Noch nicht geprüft. In der Gattung ' + z[2].split(' ')[0] + ' gibt es giftige Arten. Nicht essen.' : '' });
+    window.DB.push({ id: id, name: z[1], lat: z[2], fam: d.f[z[3]] || '', cat: k[0], emoji: k[1], edible: false, toxic: z[6] === 1, tox: z[6] === 1 ? z[7] : null,
+      desc: '', habitat: '', season: '', uses: '', lookalike: '', _unverified: true, _mehr: true, _mehrU: z[6] || 0, _mehrQ: z[8] || 0,
+      warning: _gsArtenMehrWarnung(z) });
   });
   if (n) { _gsArtenListeNeu(); try { gsEigeneArtenLaden('mehr'); } catch (_) {} }
   return n;
@@ -46364,7 +46382,7 @@ function openDetail(id){
 
   // ── Warnungen ──
   var unvBox = _unv ? _gsAkKasten('⚠️', sp._mehr ? _gsSatzHtml('Noch nicht fachlich geprüft') : _gsSatzHtml('KI-Einschätzung · nicht fachlich geprüft'),
-    (sp._mehr ? _gsSatzHtml('Name und Familie stammen aus der Artendatenbank GBIF. Ob die Art giftig oder essbar ist, hat bei uns noch niemand geprüft.')
+    (sp._mehr ? _gsSatzHtml('Diese Art haben wir nur mit Fachlisten abgeglichen, nicht einzeln geprüft.') + ' ' + _gsArtenMehrSatz(sp)
       : _gsSatzHtml('Diese Angaben stammen aus einer KI-Bestimmung und sind **nicht fachlich verifiziert**.')) + ' ' +
     _gsSatzHtml('Verlass dich bei Essbarkeit & Giftigkeit nicht darauf — im Zweifel **nicht verzehren**.') + ' ' + _gsSatzHtml('Bei Pilzen: Pilzkontrolle (VAPKO).'), 'ak-gelb') : '';
   // Eine Korrektur, die niemand sieht, ist keine — und sie muss sagen, WORAUS
@@ -105099,10 +105117,16 @@ var GS_LINA_ARTEN_NENNEN = 3;    // so viele Arten werden namentlich genannt
 function _gsLinaNorm(t) {
   // ß → ss: die Artenliste schreibt schweizerisch („Süssholz"), getippt wird
   // aber auch „Süßholz". Ohne das Falten erdet das eine, das andere nicht.
-  return String(t == null ? '' : t).toLowerCase().normalize('NFC')
+  // Jede Frage faltet alle Namen der Liste: gemerkt, sonst kostete die Auffüllung (14'000 Einträge) das Dreifache.
+  var s = String(t == null ? '' : t), m = _gsLinaNormMemo.get(s);
+  if (m !== undefined) return m;
+  m = s.toLowerCase().normalize('NFC')
     .replace(/ß/g, 'ss')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (s.length < 90 && _gsLinaNormMemo.size < 60000) _gsLinaNormMemo.set(s, m);
+  return m;
 }
+var _gsLinaNormMemo = new Map();
 
 /**
  * Welche Arten nennt dieser Text? Drei Zustände, und bei mehreren wird KEINE
@@ -105184,9 +105208,11 @@ function _gsArtenTreffer(text) {
       for (var di = 0; di < DB.length; di++) {
         var kand = DB[di];
         if (!kand || !kand.name) continue;
-        var kn = ' ' + _gsLinaNorm(kand.name) + ' ';
+        // Auffüllung: nur am Namensende. „Wegerich-Hahnenfuss“ ist kein Wegerich, sonst warnte der Spitzwegerich vor ihm.
+        var kn = ' ' + _gsLinaNorm(kand._mehr ? String(kand.name).replace(/\([^)]*\)\s*$/, '') : kand.name) + ' ';
         for (var st in stamm) {
-          if (st.length > 3 && kn.indexOf(' ' + st + ' ') !== -1) { gefunden.push(kand); break; }
+          var stP = st.length > 3 ? kn.lastIndexOf(' ' + st + ' ') : -1;
+          if (stP !== -1 && (!kand._mehr || stP + st.length + 2 === kn.length)) { gefunden.push(kand); break; }
         }
       }
     } catch(_){}
@@ -106706,7 +106732,8 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     var JA_DAVOR = /\bja\b|\bkannst\b|\bkann man\b|\bkoennen\b|\bdarfst\b|\bdarf man\b|\beignet sich\b|\boui\b|\bpouvez\b|\bpeut\b|\bsi\b|\bpuo\b|\byes\b|\bcan\b|\bsafe\b/;
     // N (kj): „nie“ als ganzes Wort — `nie\b` traf jedes Wort auf „-nie“ („Rote Rosskastanie“, „Glyzinie“): der Satz galt
     // als verneint, und die Zusage blieb ohne Warnung (Basis wie (kg); gemessen 24.11.2026: 20 Namen, 1 giftiger)
-    var NEIN = /nicht|kein|niemals|\bnie\b|auf keinen fall|ungeniess|unbedingt meiden|finger weg|\bpas\b|\bjamais\b|\bnon\b|\bmai\b|\bnot\b|\bnever\b|\bdon t\b|\bdo not\b|\bavoid\b/;
+    // „Vergissmeinnicht“ ist keine Verneinung: vor „nicht“ steht dort ein n
+    var NEIN = /(?:^|[^n])nicht|kein|niemals|\bnie\b|auf keinen fall|ungeniess|unbedingt meiden|finger weg|\bpas\b|\bjamais\b|\bnon\b|\bmai\b|\bnot\b|\bnever\b|\bdon t\b|\bdo not\b|\bavoid\b/;
     // (kv) Die Basis behält ihr NEIN, Byte für Byte das von main. Ihre Fehlalarme bei richtigen Ablehnungen („No, you can't eat it.“
     // bei 312 giftigen Namen, „… no es comestible.“ bei 311) nimmt EINE geschlossene Form weg: _gsLinaReineAblehnung (vor allem anderen,
     // gleich unter `roh`). Sie gilt nur für eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und Giftsätzen
@@ -107319,7 +107346,9 @@ function _gsLinaGiftArten() {
   var arten = {}, reihe = [], letzte = {}, namen = {}, eintraege = [], huellen = [];
   for (var i = 0; i < n; i++) {
     var sp = DB[i];
-    if (!sp || !sp.name || sp._unverified) continue;
+    // Auffüllung: was eine Fachliste giftig nennt, warnt mit ganzem Namen und Binomen. Über ein letztes Wort allein urteilt weiter nur die gepflegte Liste.
+    var mehrGift = !!(sp && sp._mehr && sp.tox >= 3);
+    if (!sp || !sp.name || (sp._unverified && !mehrGift)) continue;
     var roh = String(sp.name).replace(/\([^)]*\)\s*$/, '').trim();
     // (kg) F1: nur ein GEPRÜFTER Eintrag mit genau diesem Namen spricht gegen ein Namensmuster — kein Einlese-Rumpf (weder
     // warning noch lookalike, v32.45) und kein Name mit Klammer-Zusatz („Hahnenfuß (Knolliger)" sperrte „Hahnenfuß").
@@ -107330,10 +107359,10 @@ function _gsLinaGiftArten() {
     var a = (typeof _gsArtAnzeige === 'function') ? (_gsArtAnzeige(sp) || sp) : sp;
     var giftig = (a.tox | 0) >= 3;
     var lw = tokens[tokens.length - 1][tokens[tokens.length - 1].length - 1];
-    letzte[lw] = letzte[lw] || { gift: 0, veto: 0, mehrteilig: false };
-    if (giftig) letzte[lw].gift++; else if (!rumpf) letzte[lw].veto++;
-    if (tokens.length > 1 || tokens[0].length > 1) letzte[lw].mehrteilig = true;
-    if (!/^\p{Lu}/u.test(roh.split(/\s+/).pop().split('-').pop())) letzte[lw].klein = true;   // (ku) ein Zusatz, kein Name
+    var lz = mehrGift ? {} : (letzte[lw] = letzte[lw] || { gift: 0, veto: 0, mehrteilig: false });
+    if (giftig) lz.gift++; else if (!rumpf) lz.veto++;
+    if (tokens.length > 1 || tokens[0].length > 1) lz.mehrteilig = true;
+    if (!/^\p{Lu}/u.test(roh.split(/\s+/).pop().split('-').pop())) lz.klein = true;   // (ku) ein Zusatz, kein Name
     var nk = _gsLinaNorm(roh).replace(/ /g, '');   // „Birken-Reizker" und „Birkenreizker" sind EIN Name
     namen[nk] = namen[nk] || { gift: 0, veto: 0 };
     if (giftig) namen[nk].gift++; else if (!rumpf && exakt) namen[nk].veto++;
@@ -107364,8 +107393,10 @@ function _gsLinaGiftArten() {
     var nz = namen[en.nk];
     if (nz && nz.veto === 0 && !art.quellen[quelle] && roh.length > 3) { art.quellen[quelle] = 1; art.muster.push(new RegExp(quelle)); }
     var l = _gsLinaNorm(sp.lat || '');
+    // jedes Muster unten enthält eines dieser Wörter wörtlich: fehlen sie im Text, braucht es keines zu prüfen
+    art.worte = art.worte || []; [lw, l.split(' ')[0]].forEach(function (w) { if (w && art.worte.indexOf(w) < 0) art.worte.push(w); });
     if (l.length > 5 && l.indexOf(' ') > 0) { var ql = '(?:^| )' + esc(l) + '(?= |$)'; if (!art.quellen[ql]) { art.quellen[ql] = 1; art.muster.push(new RegExp(ql)); } }
-    (art.letzte = art.letzte || []).push(lw);
+    if (!sp._mehr) (art.letzte = art.letzte || []).push(lw);
   }
   var kurz = {};
   reihe.forEach(function (art) {
@@ -107403,6 +107434,7 @@ function _gsLinaGiftGenannt(text, opt) {
         return z;
       };
       alle.forEach(function (a) {
+        if (!a.worte.some(function (w) { return t.indexOf(w) >= 0; })) return;
         var sp = [];
         a.muster.forEach(function (re) { if (re.test(t)) sp = sp.concat(spannen(re)); });
         if (!sp.length) return;

@@ -729,7 +729,7 @@ const FAELLE = [
       };
       const TAFEL = [
         ['data/plants.v1.js', '32d54d60e4b938d6', 'data/plants.v1.js?v=21'],
-        ['data/arten-mehr.v1.js', '3e576ba3ea1bf699', 'data/arten-mehr.v1.js?v=1'],   // docs/arten-fehlend.json
+        ['data/arten-mehr.v1.js', 'f612e81035c269d5', 'data/arten-mehr.v1.js?v=2'],   // docs/arten-pruefung.json
         ['data/artfotos.v1.js', 'fe72d7502d054177', 'data/artfotos.v1.js?v=1'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],

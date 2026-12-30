@@ -3383,7 +3383,7 @@ const FAELLE = [
     name: 'NG1 · Nicht geprüft heisst nicht ungiftig: Trefferliste, Artkarten, Menü-Suche, Lina, Offline-Chat und Quiz sagen über ungeprüfte Buch-Einträge nichts Beruhigendes — geprüfte Angaben bleiben',
     lauf: () => {
       const f = [], txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
-      const U = DB.filter((s) => s && s._unverified && !s._eigen && !s._community && !(s.tox >= 1)), G = DB.filter((s) => s && !s._unverified && !s._eigen);
+      const U = DB.filter((s) => s && s._unverified && !s._eigen && !s._community && !s._mehr && !(s.tox >= 1)), G = DB.filter((s) => s && !s._unverified && !s._eigen);
       if (U.length < 500 || G.length < 2000) return { ok: false, warum: 'nur ' + U.length + ' ungeprüfte und ' + G.length + ' geprüfte Einträge — der Fall misst nichts' };
       const tabak = U.find((s) => s.lat === 'Nicotiana rustica') || U[0], ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
       // 1 · Zeichen und Karte: alle Einträge
@@ -8641,14 +8641,25 @@ const FAELLE = [
   // einen Rang-Zusatz (var., subsp./ssp., f., convar.), den kein Eintrag trägt, als nicht geprüft. Sorten in Anführung und „cv.“
   // bleiben, wie sie sind (Entscheidung E6, docs/BAUPLAN-SORTIMENT.md §7). Gelesen wird die Karte (__s0b, unten im Aufbau).
   {
-    name: 'AM1 · Arten-Auffüllung · jede neue Art ist ungeprüft (keine Stufe, nie essbar, nie im Quiz) und nimmt keinem Eintrag den Treffer weg, den der Scan ohne sie fand (Alpen-Greiskraut verlor so seine Warnung)',
+    name: 'AM1 · Arten-Auffüllung · jede neue Art ist ungeprüft (nie essbar, nie im Quiz), eine Stufe nur mit Fachliste und Warnung, „als Nahrung genannt“ ist keine Entwarnung, und nimmt keinem Eintrag den Treffer weg, den der Scan ohne sie fand (Alpen-Greiskraut verlor so seine Warnung)',
     lauf: async () => {
       gsArtenMehrLaden();
       for (let i = 0; i < 80 && !DB.some(s => s._mehr); i++) await new Promise(r => setTimeout(r, 100));
       const neu = DB.filter(s => s._mehr);
-      if (neu.length < 2900) return { ok: false, warum: 'nur ' + neu.length + ' Arten geladen' };
+      if (neu.length < 9600) return { ok: false, warum: 'nur ' + neu.length + ' Arten geladen' };
       const f = [];
-      const falsch = neu.filter(s => s.tox !== null || s.edible || s.toxic || !s._unverified || gsIstEssbar(s) || _gsQuizArt(s) || !_gsToxOffen(s));
+      const falsch = neu.filter(s => s.edible || !s._unverified || gsIstEssbar(s) || _gsQuizArt(s) ||
+        (s._mehrU === 1 ? !(s.tox >= 2 && s.toxic === true && gsIstGiftig(s) && /^Giftig laut [A-Z]/.test(s.warning)) : s.tox !== null || s.toxic || !_gsToxOffen(s)));
+      const giftig = neu.filter(s => s._mehrU === 1).length;
+      // Stichprobe (alle 9'600 dauerten Minuten): Trefferkarte und Lina sagen zu einer neuen Art nichts Beruhigendes
+      const probe = neu.filter((s, i) => i % 160 === 0 || (s._mehrU === 3 && i % 40 === 0));
+      const ruhig = probe.filter(s => { const a = _gsArtenTreffer('Ist ' + s.name + ' giftig?').arten.find(x => x.lat === s.lat); return /✅/.test(_gsArtKarteHtml(s)) || !a || a.essbar || a.tox === 0; });
+      if (probe.length < 60 || ruhig.length) f.push(ruhig.length + ' von ' + probe.length + ' neuen Arten klingen harmlos oder fehlen bei Lina: ' + ruhig.slice(0, 3).map(s => s.lat).join(', '));
+      if (giftig < 350) f.push('nur ' + giftig + ' Arten tragen eine belegte Giftangabe');
+      for (const [l, was] of [['Senecio inaequidens', 'gift'], ['Lepiota castanea', 'gift'], ['Epilobium hirsutum', 'offen']]) {
+        const s = neu.find(x => x.lat === l);
+        if (!s || (was === 'gift') !== (s.tox >= 3)) f.push(l + ': ' + (s ? 'Stufe ' + s.tox : 'fehlt'));
+      }
       if (falsch.length) f.push(falsch.length + ' neue Arten tragen eine Zusage, z. B. ' + falsch[0].lat);
       for (let i = DB.length - 1; i >= 0; i--) if (DB[i]._mehr) DB.splice(i, 1);
       _gsArtenListeNeu();
@@ -8658,6 +8669,8 @@ const FAELLE = [
       if (n !== neu.length || zwei !== 0) f.push('Einfügen nicht wiederholbar: ' + n + ' und ' + zwei + ' statt ' + neu.length + ' und 0');
       const m = gsMatchScanToDb('Alpen-Greiskraut', 'Jacobaea alpina');
       if (!m || !(m.tox >= 3)) f.push('Alpen-Greiskraut ohne Warnung');
+      if (_gsArtenTreffer('Wegerich').arten.some(x => x.lat === 'Ranunculus kuepferi')) f.push('„Wegerich“ zieht den Wegerich-Hahnenfuss mit');
+      if (!_gsArtenTreffer('Ist Wegerich-Hahnenfuss giftig?').arten.some(x => x.lat === 'Ranunculus kuepferi' && x.tox >= 3)) f.push('der Wegerich-Hahnenfuss wird mit ganzem Namen nicht erkannt');
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: neu.length + ' Arten' };
     },
   },
