@@ -1228,6 +1228,115 @@ const melde = (frage, ok, wie) => {
       f.length ? f.join(' · ') : 'alle und die einzige geloescht: weg auf A, B und in der Cloud, samt Favorit, auch wenn eine alte Version die Liste noch einmal schickt');
   }
 
+  // ── H18: WER EINE LISTE LEERT, BEKOMMT SIE NICHT ZURUECK — NICHT VOM ANDEREN GERAET UND NICHT NACH DEM NEUSTART ──
+  // Der Schutz „eine leere Liste aus der Cloud ersetzt keine gefuellte" (v28.97) hielt auch das gewollte Leeren fuer ein Versehen: Das zweite Geraet behielt den
+  // letzten Favoriten und schickte ihn wieder hinauf. Und zwei Loesch-Tasten (Suchverlauf, Verlauf des Pflanzendoktors) raeumten nur hier. Geleert wird deshalb
+  // ueber die echten Funktionen der App. Ein FEHLENDER Schluessel ist kein Leeren. Beide Geraete sind dieselbe Seite mit getauschtem Speicher.
+  // Und geleert ist nicht bloss LEER (Lese-Runde 30.12.): Eine Liste, in der hier nie etwas stand, darf kein anderes Geraet zum Loeschen bringen — auch nicht, wenn der volle Speicher das Neue nicht annahm.
+  const h18 = await page.evaluate(async () => {
+    const raus = {}, warte = (ms) => new Promise(r2 => setTimeout(r2, ms)), C = (x) => JSON.parse(JSON.stringify(x)), J = (k, v) => localStorage.setItem(k, JSON.stringify(v)), roh = (k) => localStorage.getItem(k);
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, raw: window.fetch, agent: window.gsAgentScheduleNotifications, doktor: window.gsOpenPlantDoctor, ideen: feedbackItems, toast: window.showProfileToast };
+    const VOLL = { gs_recent_searches: ['eibe'], gs_doctor_history: [{ id: 'd1' }], ps_favs: ['p1'], gs_recipe_favs: ['r1'], gs_sae_merkliste: ['s1'], ps_votes: { p1: 'up' } };
+    const NEU = { gs_recent_searches: ['farn'], gs_doctor_history: [{ id: 'd9' }], ps_favs: ['p9'], gs_recipe_favs: ['r9'], gs_sae_merkliste: ['s9'], ps_votes: { p9: 'up' } };
+    // so leert die Person sie wirklich
+    const TASTE = {
+      gs_recent_searches: () => { gsRenderRecentSearches(); const k = [...document.querySelectorAll('#recent-searches button')].pop(); if (!k || !/Löschen/.test(k.textContent)) throw new Error('Aufbau: keine Taste „Löschen“ im Suchverlauf'); k.click(); },
+      gs_doctor_history: () => gsDoctorClearHistory(), ps_favs: () => toggleFav('p1'), gs_recipe_favs: () => toggleRecipeFav('r1'), gs_sae_merkliste: () => gsSaeToggleMerk('s1', document.createElement('button')),
+      ps_votes: () => { feedbackItems = [{ id: 'p1', votes: { up: 1, down: 0 } }]; vote('p1', 'up'); }
+    };
+    raus.listen = VOLL; const LISTEN = Object.keys(VOLL), leer = (k) => Array.isArray(VOLL[k]) ? [] : {}, leeren = () => LISTEN.forEach(k => TASTE[k]()), feld = (k) => GS_SPEICHER[k].feld;
+    const KONTO = ['gs_sb_expires', 'gs_sb_token', 'gs_sb_uid', 'gs_last_active_uid'], GERAET = LISTEN.concat(['gs_geloescht', 'gs_confirmed_species', 'ps_feedback', 'gs_sync_dirty', 'gs_sync_dirty_at_state', 'gs_sync_synced_at_state', 'gs_sync_basis_state', 'gs_soil_profile', 'gs_snapshot_had', 'gs_restore_abgelehnt', 'gs_restore_geprueft']);
+    const gemerkt = {}; KONTO.concat(GERAET).forEach(k => { gemerkt[k] = roh(k); });
+    let zeile = null, uhr = Date.now(), geraet = 'A', netz = true, antwort = true, voll = false, sicherung = null, sendungen = 0; const lager = { A: {}, B: {} };
+    window.sbFetch = async (pfad, o) => {
+      o = o || {}; const m = (o.method || 'GET').toUpperCase(), weg = { data: null, error: { message: 'Keine Verbindung', status: 0 }, status: 0 }; if (!netz) return weg;
+      if (sicherung && /fn_user_snapshots_list$/.test(pfad)) return { data: [{ id: 's1', taken_at: '2026-12-01T00:00:00Z' }], error: null, status: 200 }; if (sicherung && /fn_user_snapshot_latest$/.test(pfad)) return { data: C(sicherung), error: null, status: 200 };
+      if (String(pfad).indexOf('/rest/v1/user_app_state') < 0) return { data: [], error: null, status: 200 };
+      if (m === 'GET') return { data: zeile ? [C(zeile)] : [], error: null, status: 200 };
+      const f = String(pfad).match(/updated_at=eq\.([^&]+)/); if (m === 'PATCH' && f && (!zeile || decodeURIComponent(f[1]) !== zeile.updated_at)) return { data: [], error: null, status: 200 };
+      zeile = { data: C(JSON.parse(o.body).data), updated_at: new Date(uhr += 1000).toISOString() }; sendungen++; return antwort ? { data: [{ updated_at: zeile.updated_at }], error: null, status: 200 } : weg;   // `antwort` aus: angekommen, aber das Geraet erfaehrt es nicht
+    };
+    // flushNow() sendet mit rohem fetch — dieselbe Cloud, sonst hiesse „[]“ fuer die App: ein anderes Geraet war schneller
+    window.fetch = async function (url, o) { const u = String(url), i = u.indexOf('/rest/v1/'); if (i < 0 && u.indexOf('/storage/v1/') < 0) return echt.raw.apply(this, arguments); const r = i < 0 ? { data: [] } : await window.sbFetch(u.slice(i), o); if (r.error) throw new TypeError('Failed to fetch'); return new Response(JSON.stringify(r.data), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
+    window.sbIsLoggedIn = () => true; window.gsAgentScheduleNotifications = async () => {}; window.gsOpenPlantDoctor = () => {}; window.showProfileToast = () => {};
+    localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); if (!gemerkt.gs_sb_token) localStorage.setItem('gs_sb_token', 'x.y.z'); localStorage.setItem('gs_sb_uid', 'nutzer-H18'); localStorage.setItem('gs_last_active_uid', 'nutzer-H18');
+    const spiegel = () => { try { favs = JSON.parse(roh('ps_favs') || '[]'); myVotes = JSON.parse(roh('ps_votes') || '{}'); _recipeFavs = JSON.parse(roh('gs_recipe_favs') || '[]'); _gsRecentSearches = JSON.parse(roh('gs_recent_searches') || '[]'); } catch (_) {} };
+    const sauber = async () => { for (let i = 0; i < 160 && roh('gs_sync_dirty_at_state'); i++) await warte(50); await warte(60); };
+    const abgleich = async () => { window._gsInitialSyncDone = false; window._gsBlobGelesen = {}; window._gsStateKopf = null; await gsSyncUserDataOnLogin(); await sauber(); };
+    const vormerken = () => { window._gsInitialSyncDone = false; window._gsBlobGelesen = {}; gsCloudSync.markDirty('state'); if (!roh('gs_sync_dirty_at_state')) throw new Error('Aufbau: Es ist nichts vorgemerkt'); };
+    const tausche = (wer) => { GERAET.forEach(k => { lager[geraet][k] = roh(k); }); geraet = wer; GERAET.forEach(k => { const v = lager[wer][k]; if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }); spiegel(); };
+    const an = async (wer) => { tausche(wer); await abgleich(); };
+    const setzEcht = localStorage.setItem; localStorage.setItem = function (k, v) { return voll && LISTEN.indexOf(k) >= 0 && String(v).length > 2 ? false : voll === 'ganz' && LISTEN.indexOf(k) >= 0 ? false : setzEcht.call(localStorage, k, v); };   // der Speicher dieses Geraets nimmt nichts mehr an
+    const setz = (k, v) => { J(k, v); spiegel(); }, genannt = () => LISTEN.filter(k => (zeile.data.geleert || []).indexOf(k) >= 0).join(), melde = async () => { gsCloudSync.markDirty('state'); await sauber(); };
+    const bild = () => LISTEN.filter(k => { let v; try { v = JSON.parse(roh(k) || 'null'); } catch (_) {} return v && (Array.isArray(v) ? v.length : Object.keys(v).length); }).map(k => k + '=' + _gsKanon(JSON.parse(roh(k)))).join(' '), wolke = () => LISTEN.filter(k => { const v = zeile.data[feld(k)]; return v && (Array.isArray(v) ? v.length : Object.keys(v).length); }).map(k => k + '=' + _gsKanon(zeile.data[feld(k)])).join(' ');
+    // beide Geraete kennen denselben Stand: je Liste genau einen Eintrag
+    const anfang = async () => {
+      zeile = null; lager.A = {}; lager.B = {}; GERAET.forEach(k => localStorage.removeItem(k)); spiegel(); geraet = 'A'; await abgleich(); LISTEN.forEach(k => setz(k, VOLL[k])); await melde(); await an('B'); await an('A');
+      if (genannt()) throw new Error('Aufbau: Eine volle Liste heisst geleert: ' + genannt());
+      if (LISTEN.some(k => _gsKanon(JSON.parse(lager.B[k] || 'null')) !== _gsKanon(VOLL[k]))) throw new Error('Aufbau: Geraet B kennt den Stand nicht: ' + JSON.stringify(lager.B)); raus.voll = bild();
+    };
+    // beide Geraete kennen denselben Stand, und jede Liste ist leer: Hier stand nie etwas
+    const leerAnfang = async () => { zeile = null; lager.A = {}; lager.B = {}; GERAET.forEach(k => localStorage.removeItem(k)); spiegel(); geraet = 'A'; LISTEN.forEach(k => setz(k, leer(k))); await abgleich(); await melde(); await an('B'); LISTEN.forEach(k => setz(k, leer(k))); await melde(); await an('A'); if (bild() || wolke() || !roh('gs_sync_basis_state')) throw new Error('Aufbau: Hier steht schon etwas: ' + bild() + wolke()); raus.nie_benannt = (raus.nie_benannt || '') + genannt(); };
+    const fuellen = async () => { LISTEN.forEach(k => setz(k, VOLL[k])); await melde(); };
+    try {
+      // A entfernt je Liste den letzten Eintrag. B ist unveraendert, oder hat anderswo etwas offen
+      await anfang(); raus.taste = []; for (const k of LISTEN) { TASTE[k](); const da = () => { const v = zeile.data[feld(k)]; return Array.isArray(v) ? v.length : Object.keys(v || {}).length; }; for (let i = 0; i < 40 && da(); i++) await warte(50); if (da()) raus.taste.push(k); }
+      await sauber(); await abgleich(); raus.neustart = bild(); raus.leer_wolke = wolke(); await melde(); await melde(); raus.leer_genannt = genannt(); await an('B'); raus.leer_B = bild(); await an('A'); raus.leer_A = bild(); raus.leer_danach = wolke();
+      await anfang(); leeren(); await sauber(); tausche('B'); vormerken(); await abgleich(); raus.offen_B = bild(); await an('A'); raus.offen_A = bild();
+      // B hat seither etwas Neues: Das bleibt und kommt auf A an, das Entfernte geht — ob B es als offen vermerkt hat oder nicht
+      for (const vermerkt of [true, false]) {
+        await anfang(); leeren(); await sauber(); tausche('B'); LISTEN.forEach(k => setz(k, Array.isArray(VOLL[k]) ? VOLL[k].concat(NEU[k]) : Object.assign({}, VOLL[k], NEU[k])));
+        if (vermerkt) vormerken();
+        await abgleich(); raus['neu_B' + vermerkt] = bild(); await an('A'); raus['neu_A' + vermerkt] = bild();
+      }
+      raus.neu = LISTEN.map(k => k + '=' + _gsKanon(NEU[k])).join(' ');
+      // Fehlt der Schluessel auf A (beschaedigt und weggeraeumt), ist das kein Leeren: B behaelt seine, und A bekommt sie zurueck
+      await anfang(); LISTEN.forEach(k => localStorage.removeItem(k)); spiegel(); await melde(); raus.fehlt_wolke = wolke(); await an('B'); raus.fehlt_B = bild(); await an('A'); raus.fehlt_A = bild();
+      // … und mit nur einem Geraet: Ist beim Start etwas ungesendet, holt A sie aus der Cloud, statt sie dort auch zu verlieren
+      await anfang(); LISTEN.forEach(k => localStorage.removeItem(k)); spiegel(); vormerken(); await abgleich(); raus.fehlt_allein = bild(); raus.fehlt_alleinW = wolke();
+      // Der Schutz bleibt: ohne gemeinsame Basis, und wenn der leere Stand von einer App kommt, die das Leeren nicht vermerkt. Die Cloud bekommt das Volle zurueck
+      await anfang(); tausche('B'); localStorage.removeItem('gs_sync_basis_state'); zeile = { data: Object.assign(C(zeile.data), Object.fromEntries(LISTEN.map(k => [feld(k), leer(k)])), { geleert: LISTEN }), updated_at: new Date(uhr += 1000).toISOString() }; await abgleich(); raus.ohneBasis_B = bild(); raus.ohneBasis_wolke = wolke();
+      await anfang(); tausche('B'); const alt = Object.assign(C(zeile.data), Object.fromEntries(LISTEN.map(k => [feld(k), leer(k)]))); delete alt.geleert; zeile = { data: alt, updated_at: new Date(uhr += 1000).toISOString() }; await abgleich(); raus.alteApp_B = bild(); raus.alteApp_wolke = wolke();
+      // Leer ist nicht geleert. A hatte dort nie etwas, B fuellt sie, und As voller Speicher nimmt das Neue nicht an: As naechste Aenderung traegt sein „leer“ nicht in die Cloud, und es fehlt niemandem etwas
+      await leerAnfang(); tausche('B'); spiegel(); await abgleich(); await fuellen(); tausche('A'); voll = true; await abgleich(); if (bild()) throw new Error('Aufbau: Der Speicher nahm es doch an'); raus.nein_sperre = window._gsStateNichtAngekommen === 'nutzer-H18'; gsCloudSync.markDirty('state'); await warte(900); raus.nein_wolke = wolke(); voll = false; await abgleich(); raus.nein_A = bild(); raus.nein_wolke2 = wolke(); await an('B'); raus.nein_B = bild();
+      // … dasselbe mit einer kuerzeren Liste statt einer leeren: As alter Stand ersetzt nicht, was B dazutat
+      await anfang(); tausche('B'); spiegel(); await abgleich(); LISTEN.forEach(k => setz(k, Array.isArray(VOLL[k]) ? VOLL[k].concat(NEU[k]) : Object.assign({}, VOLL[k], NEU[k]))); await melde(); raus.mehr = wolke(); tausche('A'); voll = true; await abgleich(); gsCloudSync.markDirty('state'); await warte(900); raus.kurz_wolke = wolke(); voll = false; await abgleich(); raus.kurz_A = bild();
+      // Ein drittes Geraet mit der alten App schreibt leere Listen in die Cloud. B, das dort nie etwas hatte, aendert etwas anderes: Es nennt sie nicht geleert, und A behaelt seine und stellt die Cloud wieder her
+      await leerAnfang(); await fuellen(); tausche('B'); const blank = Object.assign(C(zeile.data), Object.fromEntries(LISTEN.map(k => [feld(k), leer(k)]))); delete blank.geleert; zeile = { data: blank, updated_at: new Date(uhr += 1000).toISOString() }; await abgleich(); await melde(); raus.nie_genannt = genannt(); await an('A'); raus.nie_A = bild(); raus.nie_wolke = wolke();
+      // … und ein Geraet, dem die Basis fehlt, weiss es nicht
+      await leerAnfang(); await fuellen(); tausche('B'); localStorage.removeItem('gs_sync_basis_state'); vormerken(); await abgleich(); raus.ohneB_genannt = genannt(); await an('A'); raus.ohneB_A = bild();
+      // As Leeren kommt an, die Antwort geht verloren (App zu, Funkloch), und A setzt alles wieder: Das eigene Leeren nimmt es nicht wieder weg
+      await anfang(); antwort = false; const vor = sendungen; leeren(); for (let i = 0; i < 60 && (sendungen === vor || wolke()); i++) await warte(50); if (wolke()) throw new Error('Aufbau: Das Leeren kam nicht an'); netz = false; antwort = true; await warte(700); LISTEN.forEach(k => setz(k, VOLL[k])); gsCloudSync.markDirty('state'); await warte(700); netz = true; await abgleich(); raus.verloren_A = bild(); raus.verloren_wolke = wolke();
+      // B erfaehrt vom Leeren, aber sein Speicher sagt auch dazu Nein: Beim naechsten Mal versucht es das wieder, statt alles fuer neu zu halten
+      await anfang(); leeren(); await sauber(); tausche('B'); voll = 'ganz'; await abgleich(); if (!bild()) throw new Error('Aufbau: Der Speicher nahm das Leeren doch an'); voll = false; await abgleich(); raus.spaeter_B = bild(); raus.spaeter_wolke = wolke();
+      // Die stille Wiederherstellung holt, was B fehlt (ein Bodenprofil), und laesst leer, was A geleert hat
+      await anfang(); sicherung = { taken_at: '2026-12-01T00:00:00Z', soil_profile: { ph: 6.5, type: 'lehm' }, favs: VOLL.ps_favs, doctor_history: VOLL.gs_doctor_history, sae_merkliste: VOLL.gs_sae_merkliste, state: { recipe_favs: VOLL.gs_recipe_favs, recent_searches: VOLL.gs_recent_searches, votes: VOLL.ps_votes } };
+      leeren(); await sauber(); await an('B'); ['gs_soil_profile', 'gs_snapshot_had', 'gs_restore_abgelehnt', 'gs_restore_geprueft'].forEach(k => localStorage.removeItem(k)); const zustand = await gsSnapshotAutoWiederherstellen(); await sauber(); raus.still = JSON.stringify((zustand.geholt || []).map(x => x.key)) + ' ' + zustand.grund; raus.still_boden = !!roh('gs_soil_profile'); raus.still_B = bild(); raus.still_wolke = wolke(); sicherung = null;
+      // Ein Auftrag, der auf den ersten Abgleich gewartet hat (GL23), geht gleich danach — einmal. Ohne `_gsCollArtenGleich` gibt es keinen, der wartet
+      const echtLeeren = window.gsFlushOfflineQueue; let gerufen = 0; window.gsFlushOfflineQueue = async () => { gerufen++; }; try { window._gsAuftragNachAbgleich = true; await abgleich(); await abgleich(); } finally { window.gsFlushOfflineQueue = echtLeeren; } raus.auftrag = typeof _gsCollArtenGleich === 'function' ? gerufen + ' ' + !!window._gsAuftragNachAbgleich : 'ohne'; window._gsAuftragNachAbgleich = false;
+    } catch (e) { raus.fehler = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      localStorage.setItem = setzEcht; netz = antwort = true;
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.gsAgentScheduleNotifications = echt.agent; window.gsOpenPlantDoctor = echt.doktor; feedbackItems = echt.ideen; window.showProfileToast = echt.toast; window._gsStateKopf = null; window._gsStateNichtAngekommen = null;
+      KONTO.concat(GERAET).forEach(k => { if (gemerkt[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, gemerkt[k]); }); spiegel();
+    }
+    return raus;
+  });
+  {
+    const f = h18.fehler ? ['Ausnahme: ' + h18.fehler] : [], pr = (n, ist, s) => { if (ist !== s) f.push(n + ': „' + ist + '“ statt „' + s + '“'); };
+    if ((h18.taste || []).length) f.push('nach dem Loeschen steht es noch in der Cloud: ' + h18.taste.join(', ')); pr('A leert · nach dem Neustart', h18.neustart, ''); pr('A leert · Cloud', h18.leer_wolke, ''); pr('A leert, startet neu und sendet zweimal etwas anderes · noch als geleert genannt', h18.leer_genannt, Object.keys(h18.listen || {}).join()); pr('A leert · B', h18.leer_B, ''); pr('A leert · wieder A', h18.leer_A, ''); pr('A leert · Cloud danach', h18.leer_danach, ''); pr('A leert, B hat etwas offen · B', h18.offen_B, ''); pr('A leert, B hat etwas offen · A', h18.offen_A, '');
+    for (const v of [true, false]) { pr('B hat Neues (vermerkt ' + v + ') · B', h18['neu_B' + v], h18.neu); pr('B hat Neues (vermerkt ' + v + ') · A', h18['neu_A' + v], h18.neu); }
+    pr('Schluessel fehlt auf A · Cloud (Aufbau)', h18.fehlt_wolke, ''); pr('Schluessel fehlt auf A · B', h18.fehlt_B, h18.voll); pr('Schluessel fehlt auf A · wieder A', h18.fehlt_A, h18.voll); pr('Schluessel fehlt, nur ein Geraet', h18.fehlt_allein, h18.voll); pr('Schluessel fehlt, nur ein Geraet · Cloud', h18.fehlt_alleinW, h18.voll);
+    pr('ohne Basis · B', h18.ohneBasis_B, h18.voll); pr('ohne Basis · Cloud', h18.ohneBasis_wolke, h18.voll); pr('alte App · B', h18.alteApp_B, h18.voll); pr('alte App · Cloud', h18.alteApp_wolke, h18.voll);
+    pr('nie etwas gehabt · als geleert genannt', h18.nie_benannt, ''); pr('nie etwas gehabt, voller Speicher · die Sperre steht', String(h18.nein_sperre), 'true'); pr('nie etwas gehabt, voller Speicher · Cloud nach As Aenderung', h18.nein_wolke, h18.voll); pr('nie etwas gehabt, wieder Platz · A', h18.nein_A, h18.voll); pr('nie etwas gehabt, wieder Platz · Cloud', h18.nein_wolke2, h18.voll); pr('nie etwas gehabt · B', h18.nein_B, h18.voll);
+    pr('kuerzer, voller Speicher · Cloud nach As Aenderung', h18.kurz_wolke, h18.mehr); pr('kuerzer, wieder Platz · A', h18.kurz_A, h18.mehr); pr('nie etwas gehabt, alte App · B nennt', h18.nie_genannt, ''); pr('nie etwas gehabt, alte App · A', h18.nie_A, h18.voll); pr('nie etwas gehabt, alte App · Cloud', h18.nie_wolke, h18.voll); pr('B ohne Basis · nennt', h18.ohneB_genannt, ''); pr('B ohne Basis · A', h18.ohneB_A, h18.voll);
+    pr('Antwort verloren, wieder gesetzt · A', h18.verloren_A, h18.voll); pr('Antwort verloren, wieder gesetzt · Cloud', h18.verloren_wolke, h18.voll); pr('Speicher sagt Nein zum Leeren, danach · B', h18.spaeter_B, ''); pr('Speicher sagt Nein zum Leeren, danach · Cloud', h18.spaeter_wolke, '');
+    pr('stille Wiederherstellung', h18.still, '["gs_soil_profile"] aus dem Backup zurückgeholt'); pr('stille Wiederherstellung · B', h18.still_B, ''); pr('stille Wiederherstellung · Cloud', h18.still_wolke, ''); pr('Auftrag nach dem ersten Abgleich', h18.auftrag === 'ohne' ? '1 false' : h18.auftrag, '1 false');
+    melde('H18 · Wer eine Liste leert (letzter Favorit, Rezept, Stimme, Suchverlauf …), bekommt sie weder nach dem Neustart noch vom zweiten Geraet zurueck — was dort seither dazukam, bleibt. Geleert ist nicht bloss leer: Stand hier nie etwas, nahm der volle Speicher das Neue nicht an, fehlt der Schluessel oder die Basis, oder ist die App alt, geht nichts verloren', !f.length,
+      f.length ? f.join(' · ') : 'sechs Listen ueber ihre echte Taste: weg auf A, B und in der Cloud · Neues auf B kommt auf A an · fehlender Schluessel, keine Basis, alte App, nie etwas gehabt, voller Speicher: Alles bleibt und geht wieder hinauf · Antwort verloren und wieder gesetzt: bleibt · die stille Wiederherstellung laesst Geleertes leer · ein wartender Auftrag geht nach dem ersten Abgleich');
+  }
+
+
   // ── L1 (v33.116) · Linas Vorlieben im Abgleich ──
   // gs_lina_profil reist im state-Blob (GS_SPEICHER). Der Rueckweg siebt (_gsLinaProfilEingang): ein leeres Objekt aus der Cloud
   // (ein frisches Geraet, eine alte App) aendert ein gesetztes Profil nicht — der Schutz „leer ueberschreibt gefuellt nicht"

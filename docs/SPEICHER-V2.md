@@ -71,7 +71,9 @@ Eine Scheibe ist ein PR und eine Version. Reihenfolge: Datenverlust → falsche 
 **Stand Scheibe 4, erster PR (gebaut am 23.12.2026, state-Blob):** das Gerät merkt sich den Stand, den es und die Cloud zuletzt gemeinsam hatten (`gs_sync_basis_state`, nur Prüfsummen, geht beim Abmelden). Ist hier etwas ungesendet und dort etwas Neues, gilt je Feld die Seite, die seit diesem Stand etwas geändert hat; bei Regel `drei_wege` je Eintrag. Eine Löschmarke je Liste braucht es dafür nicht: „war gemeinsam, fehlt hier" heisst „hier entfernt". Der Push geht nur noch auf die Zeile, die das Gerät gelesen hat (`PATCH … updated_at=eq.<Stempel>`); hat ein anderes Gerät geschrieben, wird zuerst zusammengeführt. Prüfstand: `sync_check` H16. Grenzen:
 
 - Ändern beide denselben Einzelwert (Quiz-Statistik, Region), gewinnt das Gerät, das zuletzt abgleicht. Ohne Basis (erster Start mit dieser Fassung) gilt bis zum ersten Abgleich die alte Regel.
-- Eine Liste ganz zu leeren kommt auf dem anderen Gerät weiter nicht an („leer überschreibt gefüllt nicht").
+- ~~Eine Liste ganz zu leeren kommt auf dem anderen Gerät weiter nicht an („leer überschreibt gefüllt nicht").~~ Seit v33.181 kommt es an: Der Stand nennt in `geleert`, wo die Basis Einträge
+  kannte und jetzt keiner mehr steht, und die Basis des anderen Geräts sagt, welche gemeinsam waren. War die Liste hier immer leer, fehlt die Basis oder kennt die App `geleert` nicht, bleibt der Schutz
+  (`sync_check` H18).
 - Ein Gerät mit einer älteren App-Fassung überschreibt weiter ohne Bedingung.
 - Geht die Antwort auf einen Push verloren und wird genau der eben gesendete Eintrag danach entfernt, kommt er einmal zurück.
 - **Offen, zweiter PR:** Tagebuch, Friedhof, Saatgut, Geräte und Sensor-Regeln je Eintrag; Pflanzen- und Garten-Blob gehen weiter ohne Bedingung hoch.
