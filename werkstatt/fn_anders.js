@@ -1,0 +1,10 @@
+// fn_anders.js <alt.html> <neu.html> — welche benannten Funktionen haben einen anderen Text, welche sind neu, welche weg? (innerste benannte Funktion je Zeile)
+const fs = require('fs'), acorn = require('/opt/node-tools/node_modules/acorn');
+const lies = (p) => { const t = fs.readFileSync(p, 'utf8'), m = new Map(); const rx = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g; let r; while ((r = rx.exec(t))) { if (/type="(?!text\/javascript|module)/.test(r[1])) continue; let ast; try { ast = acorn.parse(r[2], { ecmaVersion: 'latest', sourceType: 'script' }); } catch (e) { continue; } const src = r[2];
+    const geh = (n, name) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach((x) => geh(x)); return; } let nm = null;
+      if (n.type === 'FunctionDeclaration' && n.id) nm = n.id.name; else if ((n.type === 'FunctionExpression' || n.type === 'ArrowFunctionExpression') && name) nm = name;
+      if (nm) { let k = nm, i = 2; while (m.has(k)) k = nm + '#' + i++; m.set(k, src.slice(n.start, n.end)); }
+      for (const k of Object.keys(n)) { if (k === 'type' || k === 'start' || k === 'end') continue; const v = n[k]; if (!v || typeof v !== 'object') continue; if (n.type === 'AssignmentExpression' && k === 'right') geh(v, n.left.type === 'MemberExpression' && n.left.property ? n.left.property.name || n.left.property.value : n.left.name); else if (n.type === 'VariableDeclarator' && k === 'init') geh(v, n.id.name); else if (n.type === 'Property' && k === 'value') geh(v, n.key.name || n.key.value); else geh(v); } };
+    geh(ast.body); } return m; };
+const a = lies(process.argv[2]), b = lies(process.argv[3]), neu = [], weg = [], anders = []; for (const [k, v] of b) { if (!a.has(k)) neu.push(k); else if (a.get(k) !== v) anders.push(k); } for (const k of a.keys()) if (!b.has(k)) weg.push(k);
+console.log('ANDERS ' + anders.length + ': ' + anders.join(', ')); console.log('NEU ' + neu.length + ': ' + neu.join(', ')); console.log('WEG ' + weg.length + ': ' + weg.join(', '));

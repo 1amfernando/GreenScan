@@ -1,0 +1,80 @@
+{
+ "essbar": 206,
+ "pilz": 307,
+ "giftig": 767,
+ "arten": 3160,
+ "R": {
+  "„essbar“ ist richtig, der Eintrag trägt eine Warnung": [
+   546,
+   0
+  ],
+  "„nur gekocht“ gilt bei einer essbaren Art als falsch": [
+   1075,
+   0
+  ],
+  "weniger als drei echte falsche Antworten": [
+   6320,
+   0
+  ],
+  "„nicht giftig“ ist richtig bei einem Pilz oder trotz Warnung": [
+   1684,
+   0
+  ],
+  "„nicht essbar“ gilt bei einer giftigen Art als falsch": [
+   776,
+   0
+  ],
+  "Stufe 5 heisst nicht „tödlich giftig“": [
+   82,
+   0
+  ],
+  "„essbar“ ist richtig, die Art hat Stufe 1 oder mehr": [
+   234,
+   0
+  ],
+  "„giftig“ gilt als falsch, die Art hat Stufe 1 oder mehr": [
+   234,
+   0
+  ],
+  "„essbar“ ist richtig bei einem Pilz, ohne ein Wort vom Garen": [
+   726,
+   0
+  ]
+ },
+ "tage": [
+  {
+   "tage": 372,
+   "fuell": 77,
+   "frage": {
+    "Wie giftig": 54,
+    "Was ist das für eine Art?": 1,
+    "Ist": 22
+   }
+  },
+  {
+   "tage": 372,
+   "fuell": 1,
+   "frage": {
+    "Was ist das für eine Art?": 1
+   }
+  }
+ ],
+ "fehlt": [
+  "Sumpf-Schachtelhalm (3)",
+  "Grauer Tintling (2)",
+  "Graukappe (Herbstblättl) (1)",
+  "Sumpfschachtelhalm (3)"
+ ],
+ "fe": [
+  "Stieleiche",
+  "Bärentraube",
+  "Gemeines Seifenkraut",
+  "Aloe Vera",
+  "Seifenkraut",
+  "Gewöhnliche Eiche",
+  "Wasser-Braunwurz",
+  "Rosen-Geranie",
+  "Stiel-Eiche"
+ ],
+ "speisepilze": 363
+}

@@ -1,0 +1,15 @@
+// zaus.js <neu.json…> — — <alt.json…>  Auswertung der Zufallsläufe
+const fs = require('fs'), args = process.argv.slice(2), t = args.indexOf('--'), lese = (l) => l.flatMap((f) => { const s = fs.readFileSync(f, 'utf8'); let j; try { j = JSON.parse(s); } catch (e) { console.log(f + ': ' + s.slice(0, 300)); return []; } return j.aus.map((x) => Object.assign(x, { f })); });
+const N = lese(args.slice(0, t)), A = lese(args.slice(t + 1)), MAX = Number(process.env.MAX || 4);
+const klein = (x) => String(x || '').replace(/\s+/g, ' ').trim().toLowerCase(), karte = (st, f) => { const q = ' ' + klein(f[0]) + ' ' + klein(f[1]) + ' '; const l = st.karten.filter((k) => (' ' + k.such.replace(/\s+/g, ' ') + ' ').indexOf(q.replace(/\s+/g, ' ')) >= 0); return l.sort((x, y) => y.s - x.s || y.ss - x.ss)[0] || null; };
+const zeig = (name, l) => { console.log(name + ': ' + l.length); l.slice(0, MAX).forEach((x) => console.log('   · ' + x)); };
+const kk = (k) => k ? '[' + k.name + ' / ' + k.lat + ' „' + k.marke + '“ → ' + k.ziel + ' ' + k.ss + (k.tod ? ' Tod' : '') + (k.g145 ? ' 145' : '') + (k.unw ? ' UNGIFTIG' : '') + ']' : '[keine Karte]';
+for (const [wer, l] of [['neu', N], ['alt', A]]) {
+  const v = [], off = [], nichts = [], fehler = [], tod = []; let n = 0;
+  l.forEach((s) => { if (s.fehler) fehler.push(s.i + ' ' + s.fehler); s.karten.forEach((k) => { n++; const w = s.f.replace(/.*\//, '') + '#' + s.i + ' ' + kk(k) + ' ' + JSON.stringify(s.funde); if (k.ziel === 'NICHTS') nichts.push(w); else if (k.s >= 1 && k.ss < k.s) v.push(w); else if (k.s > 0 && k.s < 1 && k.unw && !k.offen) off.push(w); }); });
+  console.log('══ ' + wer + ': ' + l.length + ' Zustände, ' + n + ' Karten'); zeig('  Fehler', fehler); zeig('  Karte führt nirgends hin', nichts); zeig('  Seite leiser als ihre Karte', v); zeig('  „nicht geprüft“, dahinter „Ungiftig“ ohne Hinweis', off);
+}
+const o = { ohne: [], karte: [], seite: [], tod: [], g145: [], unw: [], lauter: 0 }; let paare = 0; const am = new Map(A.map((s) => [s.f.replace(/.*\/[a-z]*/, '') + '#' + s.i, s]));
+N.forEach((s) => { const a = am.get(s.f.replace(/.*\/[a-z]*/, '') + '#' + s.i); if (!a) return; s.funde.forEach((f) => { const n = karte(s, f), m = karte(a, f); if (!m) return; paare++; const w = s.f.replace(/.*\//, '') + '#' + s.i + ' ' + JSON.stringify(f) + '\n        alt ' + kk(m) + '\n        neu ' + kk(n) + (s.funde.length > 1 ? '\n        alle ' + JSON.stringify(s.funde) : '');
+  if (!n) { o.ohne.push(w); return; } if (m.s >= 1 && n.s < m.s) o.karte.push(w); else if (m.ss >= 1 && n.ss < m.ss) o.seite.push(w); else if (m.tod && !n.tod) o.tod.push(w); else if (m.g145 && !n.g145) o.g145.push(w); if (n.unw && !m.unw && (m.s >= 0.4 || m.ss >= 0.4)) o.unw.push(w); if (n.s > m.s || n.ss > m.ss) o.lauter++; }); });
+console.log('══ neu gegen alt: ' + paare + ' Funde, lauter: ' + o.lauter); zeig('  ohne Karte', o.ohne); zeig('  Karte leiser', o.karte); zeig('  Seite leiser', o.seite); zeig('  Todeswort weg', o.tod); zeig('  145 weg', o.g145); zeig('  neu „Ungiftig“, vorher nicht', o.unw);

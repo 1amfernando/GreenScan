@@ -1,0 +1,4 @@
+// einfall_quiz.js <worktree> <regex> [html] — nur passende App-Fälle von quiz_check, ohne SQL-Hälfte
+const fs = require('fs'), path = require('path'); const W = process.argv[2], re = process.argv[3], html = process.argv[4]; let t = fs.readFileSync(W + '/scripts/quiz_check.js', 'utf8');
+t = t.replace(/\n  sqlHaelfte\(\);\n/, '\n'); t = t.replace('for (const f of K) {', 'for (const f of K.filter((x) => new RegExp(' + JSON.stringify(re) + ').test(x.name))) {'); if (html) t = t.split("path.resolve(__dirname, '..', 'index.html')").join(JSON.stringify(path.resolve(html))); if (process.env.MAX) t = t.replace(/([ (]f\.slice\(0, )[34](\)\.join\()/g, '$1' + process.env.MAX + '$2');
+const z = W + '/scripts/_einfall_quiz_' + process.pid + '.js'; fs.writeFileSync(z, t); process.on('exit', () => { try { fs.unlinkSync(z); } catch (_) {} }); ['SIGTERM', 'SIGINT'].forEach((s) => process.on(s, () => process.exit(1))); require(z);

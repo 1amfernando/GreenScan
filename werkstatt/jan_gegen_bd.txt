@@ -1,0 +1,14 @@
+Basis 0a2d797a [CF-Pages-Skip] Status: v33.178, die Suche zeigt zuerst, was die App kennt
+abmelden · 0 grün 1 rot ·  → nach dem Abmelden bleibt: battle,abo · das angefangene Battle
+abo · 0 grün 1 rot ·  → das Band zum Probeabo steht auch auf dem Scanner · das Band zum Probeabo liegt über Linas Fenster (11 %) · nicht eines nach dem anderen: ort,abo → ios,abo → battle,abo → abo · das Band zum Probeabo läuft ab, ohne d
+00_neu · 1 grün 0 rot ·  ok E27 · Bänder: App installieren (iPhone), Battle fortsetzen, Probeabo und Standort stehen auf der Startseite, eines nach dem anderen — nie über dem Scanner oder Linas Fenster [drei Bänder auf der Startseite frei, auf dem 
+battle · 0 grün 1 rot ·  → „Battle fortsetzen?“ steht auch auf dem Scanner · „Battle fortsetzen?“ liegt über Linas Fenster (11 %) · nicht eines nach dem anderen: ort,battle → ios,battle → battle,abo → abo · nach dem Abmelden bleibt: b
+alt · 0 grün 1 rot ·  → der iPhone-Hinweis steht auch auf dem Scanner · der iPhone-Hinweis liegt über Linas Fenster (11 %) · „Battle fortsetzen?“ steht auch auf dem Scanner · „Battle fortsetzen?“ liegt über Linas Fenster (11 %) · das B
+battlebleibt · 0 grün 1 rot ·  → nach dem Abmelden bleibt: — · das angefangene Battle
+einzeln · 0 grün 1 rot ·  → nicht eines nach dem anderen: ort,ios,battle,abo → ios,battle,abo → battle,abo → abo
+ios · 0 grün 1 rot ·  → der iPhone-Hinweis steht auch auf dem Scanner · der iPhone-Hinweis liegt über Linas Fenster (11 %) · nicht eines nach dem anderen: ort,ios → ios,battle → battle → abo
+ort · 0 grün 1 rot ·  → der iPhone-Hinweis ist nach Scanner und Lina nicht wieder da · „Battle fortsetzen?“ ist nach Scanner und Lina nicht wieder da · das Band zum Probeabo ist nach Scanner und Lina nicht wieder da · nicht eines nach dem and
+sekunden · 0 grün 1 rot ·  → das Band zum Probeabo geht nicht von selbst
+zaehlt · 0 grün 1 rot ·  → das Band zum Probeabo läuft ab, ohne dass es jemand sieht
+zuletzt · 0 grün 1 rot ·  → der iPhone-Hinweis ist nach Scanner und Lina nicht wieder da · „Battle fortsetzen?“ ist nach Scanner und Lina nicht wieder da · das Band zum Probeabo ist nach Scanner und Lina nicht wieder da · nicht eines nach dem and
+FERTIG

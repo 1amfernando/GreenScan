@@ -1,0 +1,9 @@
+Basis caa58998 [CF-Pages-Skip] Status: v33.174, Fenster passen auf schmale Telefone
+alt · 0 grün 1 rot ·  → 320 px, „Offline": Kontrast 5.62, Fläche durchsichtig · 320 px, „Offline": „Benachrichtigungen und Aufgaben" verdeckt von SPAN, „Hauptmenü" verdeckt von SPAN · 320 px, „1 offen": Kontrast 2.65, Fläche durchsich
+00_neu · 1 grün 0 rot · 
+fenster · 0 grün 1 rot ·  → im Fenster fehlt die Zahl der wartenden Einträge: „📡 Offline Eingeschränkt — Daten werden gesynct sobald online Pending Sync 3 Einträge Letzte Sync 25.12.2026, 18:20:36 Service Worker ⚠️ nicht aktiv Geschwindig"
+farbe · 0 grün 1 rot ·  → 320 px, „Offline": Kontrast 5.62, Fläche durchsichtig · 320 px, „1 offen": Kontrast 2.65, Fläche durchsichtig · 320 px, „12 offen": Kontrast 2.65, Fläche durchsichtig · 360 px, „Offline": Kontrast 5.62, Fläche 
+ort · 0 grün 1 rot ·  → 320 px, „Offline": „Benachrichtigungen und Aufgaben" verdeckt von SPAN, „Hauptmenü" verdeckt von SPAN · 320 px, „1 offen": „Benachrichtigungen und Aufgaben" verdeckt von SPAN, „Hauptmenü" verdeckt von SPAN · 3
+rest · 0 grün 1 rot ·  → das Schild geht nicht durch die Übersetzung: „⏳4 offen"
+zeile · 0 grün 1 rot ·  → angemeldet, ohne Netz: „Nicht eingeloggt — kein Cloud-Sync"
+FERTIG

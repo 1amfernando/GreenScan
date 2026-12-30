@@ -1,0 +1,13 @@
+  home      Text 74 · grösser 74 · mehr Zeilen 4 · ragt neu 0 · abgeschnitten neu 0 · Tasten 40, ragen neu 0
+  garden    Text 57 · grösser 54 · mehr Zeilen 2 · ragt neu 0 · abgeschnitten neu 0 · Tasten 28, ragen neu 0
+  wissen    Text 116 · grösser 116 · mehr Zeilen 3 · ragt neu 0 · abgeschnitten neu 0 · Tasten 65, ragen neu 0
+  favs      Text 30 · grösser 30 · mehr Zeilen 0 · ragt neu 0 · abgeschnitten neu 0 · Tasten 23, ragen neu 0
+  search    Text 198 · grösser 198 · mehr Zeilen 2 · ragt neu 0 · abgeschnitten neu 0 · Tasten 100, ragen neu 0
+  social    Text 20 · grösser 19 · mehr Zeilen 0 · ragt neu 0 · abgeschnitten neu 0 · Tasten 24, ragen neu 0
+  market    Text 22 · grösser 22 · mehr Zeilen 1 · ragt neu 0 · abgeschnitten neu 0 · Tasten 26, ragen neu 0
+  recipes   Text 254 · grösser 254 · mehr Zeilen 0 · ragt neu 0 · abgeschnitten neu 30 · Tasten 151, ragen neu 0
+  remedies  Text 217 · grösser 217 · mehr Zeilen 0 · ragt neu 0 · abgeschnitten neu 26 · Tasten 140, ragen neu 0
+  map       Text 24 · grösser 24 · mehr Zeilen 0 · ragt neu 0 · abgeschnitten neu 0 · Tasten 26, ragen neu 0
+  scanner   Text 8 · grösser 8 · mehr Zeilen 2 · ragt neu 0 · abgeschnitten neu 0 · Tasten 9, ragen neu 0
+412 px hell: Text 1020 · grösser 1016 · unter 12 px 0 · mehr Zeilen 14 · Text ragt neu 0 (ohne Modus 0) · abgeschnitten neu 56 (ohne Modus 34) · Tasten 632, ragen neu 0 (ohne Modus 0)
+   ab: recipes „200g frischer Bärlauch, 50“ 165 (vorher 91) | recipes „250g Magerquark, 4 EL Saue“ 118 (vorher 51) | recipes „300g junge Brennnesselblät“ 98 (vorher 34) | recipes „200g junge Löwenzahnblätte“ 121 (vorher 53) | recipes „300g frischer Steinpilz, 2“ 7 | recipes „1kg Hagebutten (vollreif, “ 91 (vorher 28) | recipes „300g Risotto-Reis, 2 Bund “ 7 | recipes „200g weiche Butter, 3 EL B“ 46 | recipes „3 Bund Bärlauch, 2 Kartoff“ 10 | recipes „100g Bärlauch-Knospen, 200“ 15 | recipes „200g Brennnessel-Triebe (j“ 75 (vorher 14) | recipes „2 EL getrocknete Brennness“ 276 (vorher 186) | recipes „300g Kartoffeln (mehlig), “ 55 | recipes „400 Löwenzahnblüten (nur g“ 103 (vorher 38) | recipes „200g junger Löwenzahn, 100“ 43 | recipes „2 EL getrocknete Löwenzahn“ 41

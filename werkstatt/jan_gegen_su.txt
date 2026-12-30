@@ -1,0 +1,39 @@
+Basis eb376c25 [CF-Pages-Skip] Status: v33.176, der Senioren-Modus hält sein Versprechen
+34
+02_grundwort · 4 grün 1 rot ·  → mehrzahl: nur 53/60 zuoberst, verlangt 55 — Bohnen → Bohnenkraut, Linsen → Wasserlinsen-Teich, Melonen → Kürbis, Nelken → Nelke, Butterblumen → Butterblume, Zedern → undefined · „Bohnen“ → Bohnenkraut ·
+00_neu · 5 grün 0 rot · 
+01_einzahl · 4 grün 1 rot ·  → mehrzahl: nur 42/60 zuoberst, verlangt 55 — Bohnen → Bohnenkraut, Linsen → Wasserlinsen-Teich, Möhren → Echter Mohrenkopf (Weiss), Melonen → Kürbis, Feigen → Feigenkaktus, Rosen → Rosenkohl · „Rosen“ → 
+03_ganzes_wort · 1 grün 4 rot ·  → „brennnessel": Platz 6 „Brennnessel (Kleine)" (Wort ganz im Namen) steht hinter einem Treffer „Namensanfang" · „ampfer": Platz 31 „Krause Ampfer" (Wort ganz im Namen) steht hinter einem Treffer „Namensanfang" · 
+04_mehrzahl_im_namen · 4 grün 1 rot ·  → „Zwiebel“ → Echter Zwiebel · „Erdbeere“: die Gartenerdbeere („Erdbeeren“) fehlt unter den ersten acht
+05_nur_ein_wort · 4 grün 1 rot ·  → „Grün“ führt zu „Grüne Nieswurz“
+06_nomen · 4 grün 1 rot ·  → „Gross“ führt zu „Echter Elefantenfuss Gross“ · „Riesen“ führt zu „Echter Philodendron Riesen“ · „Weiss“ führt zu „Echter Oleander weiss“
+07_kurzes_wort · 4 grün 1 rot ·  → „Alpen“ führt zu „Flechte der Alpen“
+08_baum · 4 grün 1 rot ·  → „Quitte“ → Japanische Quitte
+09_anfang_der_tafel · 4 grün 1 rot ·  → 8 Klagen · der blosse Anfang „Geiss“ sagt „gesucht als Gänseblümchen, Buschwindröschen“ · der blosse Anfang „Weis“ sagt „gesucht als Weisskohl“ · der blosse Anfang „Blau“ sagt „gesucht als Kohl“ 
+11_hasown · 4 grün 1 rot ·  → 4 Klagen · „constructor“ gilt als Schweizer Wort · „__proto__“ gilt als Schweizer Wort · „toString“ gilt als Schweizer Wort · „hasOwnProperty“ gilt als Schweizer Wort
+10_tafel · 2 grün 3 rot ·  → „Haselnüssli“ → nichts
+12_klang · 3 grün 2 rot ·  → 8 Klagen · zuoberst 88, unter den ersten drei 94 von 111 — nicht: Brönnessle, Schlüsselblüemli, Chornblueme, Herbstzytlosi, Tollchirsi, Pfaffehüetli, Goldrägen, Morchle, Flügepilz, Sunneblueme, Schneeglöggli, Chürb
+13_klang_ue · 4 grün 1 rot ·  → 1 Klagen · Klang „Flügepilz“ → nichts
+14_klang_u · 4 grün 1 rot ·  → 1 Klagen · Klang „Schlüsselblüemli“ → nichts
+15_statuszeile · 4 grün 1 rot ·  → 1 Klagen · Statuszeile zu „Kabis“: 1 Treffer · "Kabis"
+16_als · 4 grün 1 rot ·  → 88 Klagen · „zucchetti“ sagt nicht, wonach gesucht wurde · „peperoni“ sagt nicht, wonach gesucht wurde · „peperoncini“ sagt nicht, wonach gesucht wurde · „peperoncino“ sagt nicht, wonach gesucht wurde · �
+17_einzahl_ist_wort · 4 grün 1 rot ·  → „eiche": Platz 19 „Weicher Frauenmantel" (im Namen) steht hinter einem Treffer „sonst"
+18_zwei_woerter · 4 grün 1 rot ·  → 1 Klagen · „bodenkohlrabi“ sagt nicht, wonach gesucht wurde
+19_ziel_im_namen · 4 grün 1 rot ·  → 1 Klagen · „Holder“ zeigt nicht alles, was „Holunder“ zeigt: Holunderblüte, Echter Holunder-Blüten-Tee
+20_klang_filter · 4 grün 1 rot ·  → „Kirsche“ mit Filter zeigt „Giersch“ · „Sunneblueme“ mit Filter zeigt „Sonnenblume“
+21_klang_genau · 4 grün 1 rot ·  → 7 Klagen · „Sunneblueme“ gilt als genauer Treffer · „Chrützchrut“ gilt als genauer Treffer · „Flügepilz“ gilt als genauer Treffer · „Chürbis“ gilt als genauer Treffer · „Schneeglöggli“ gilt als ge
+22_klang_kurz · 4 grün 1 rot ·  → 1 Klagen · „Kueche“ klingt nach „Quecke“ — ein so kurzer Klang ist kein Treffer
+23_klammern · 3 grün 2 rot ·  → „brennnessel": Platz 7 „Grosse Brennnessel" (Wort ganz im Namen) steht hinter einem Treffer „Namensanfang" · „salbei": Platz 12 „Echter Salbei" (Wort ganz im Namen) steht hinter einem Treffer „im Namen" · „kam
+24_tafel_einzahl · 3 grün 2 rot ·  → „Haselnüssli“ → nichts
+26_verkleinerung · 4 grün 1 rot ·  → 4 Klagen · zuoberst 98, unter den ersten drei 105 von 111 — nicht: Schlüsselblüemli, Pfaffehüetli, Schneeglöggli, Chäslichrut, Zigerchrut, Haber · Klang „Schneeglöggli“ → nichts · Klang „Schlüsselblüemli�
+29_als_am_anfang · 4 grün 1 rot ·  → 5 Klagen · der blosse Anfang „Geiss“ sagt „gesucht als Gänseblümchen, Buschwindröschen“ · der blosse Anfang „Weis“ sagt „gesucht als Weisskohl“ · der blosse Anfang „Blau“ sagt „gesucht als Kohl“ 
+30_li_und_s · 4 grün 1 rot ·  → 2 Klagen · „Pfefferli“ → Echter Pfeffer · „Lorbeers“ → Lorbeer
+31_baum_nur_pflanze · 4 grün 1 rot ·  → 1 Klagen · „Friedens“ → Echter Friedensbaum (Olive)
+32_klang_ein_wort · 4 grün 1 rot ·  → 1 Klagen · „Schwefelchopf“ → Grünblättriger Schwefelkopf
+33_klang_gift_zuerst · 4 grün 1 rot ·  → 1 Klagen · Klang: „Echter Rauchblättriger Schwefelkopf“ steht vor dem giftigen
+34_vertipper_auch · 4 grün 1 rot ·  → 1 Klagen · „Goldräge“ verliert Vertipper: Goldrute
+35_klang_au_eu · 4 grün 1 rot ·  → 1 Klagen · Klang „Chrützchrut“ → nichts
+36_tz · 4 grün 1 rot ·  → 1 Klagen · Klang „Chrützchrut“ → nichts
+37_grundwort_vor_anfang · 4 grün 1 rot ·  → mehrzahl: nur 54/60 zuoberst, verlangt 55 — Bohnen → Bohnenkraut, Linsen → Wasserlinsen-Teich, Nelken → Nelke, Butterblumen → Butterblume, Zedern → undefined, Zypressen → Zypressenmoos · „Bohnen“ → Bohnen
+alt · 1 grün 4 rot ·  → „brennnessel": Platz 6 „Brennnessel (Kleine)" (Wort ganz im Namen) steht hinter einem Treffer „Namensanfang" · „ampfer": Platz 33 „Krause Ampfer" (Wort ganz im Namen) steht hinter einem Treffer „im Namen" · „s
+FERTIG

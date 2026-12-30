@@ -1,0 +1,14 @@
+Basis 5be67de5 [CF-Pages-Skip] Status: v33.177, die Suche versteht Alltagswörter und Schweizer 
+alt · 0 grün 3 rot ·  → „salbei": Platz 10 „Wald-Salbei" (Wortanfang im Namen) steht hinter einem Treffer „im Namen" · „kamille": Platz 14 „Echte Färber-Kamille" (Wortanfang im Namen) steht hinter einem Treffer „im Namen" · „eiche":
+eigen · 2 grün 1 rot ·  → 1 Klagen · die selbst bestimmte Art steht hinter einer ungeprüften aus der alten Flora
+00_neu · 3 grün 0 rot · 
+fremd · 3 grün 0 rot · 
+gift · 2 grün 1 rot ·  → 2 Klagen · die Grenze für giftige Arten wird bei 376 Eingaben nicht gefragt · nur 0 giftige Treffer geprüft
+gruppe · 2 grün 1 rot ·  → 2 Klagen · „amaryl“: „Klivie“ steht unter den Namen, nennt das Wort aber nur im Text · „ranu“: „Echter Kuhpilz“ steht unter den Namen, nennt das Wort aber nur im Text
+lesart · 2 grün 1 rot ·  → 1 Klagen · „Ringelblumen“ ganz getippt → Ringelblume (Wild)
+mitte · 1 grün 2 rot ·  → „salbei": Platz 13 „Wald-Salbei" (Wortanfang im Namen) steht hinter einem Treffer „im Namen" · „kamille": Platz 14 „Echte Färber-Kamille" (Wortanfang im Namen) steht hinter einem Treffer „im Namen" · „eiche":
+stamm · 1 grün 2 rot ·  → 1 Klagen · „Lilie“ ganz getippt → Grünlilie
+un · 1 grün 2 rot ·  → 1 Klagen · beim Tippen steht der eigene Eintrag nur bei 67.2 % unter den ersten acht
+viele · 2 grün 1 rot ·  → 13 Klagen · nur bei 85 von 102 Anfängen steht die gemeinte, geprüfte Art unter den ersten drei · „mohn“ → „Mohn“ ohne Prüfung zuerst, obwohl es geprüfte gibt · „heide“ → „Heide“ ohne Prüfung zuerst
+voll · 2 grün 1 rot ·  → 2 Klagen · „Rettich“ ganz getippt → Rettichfälbling · „Knäuel“ ganz getippt → Knäuelgras
+FERTIG
