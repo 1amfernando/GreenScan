@@ -3491,7 +3491,7 @@ const FAELLE = [
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
-      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=23'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
+      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=24'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
       roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
@@ -9204,6 +9204,37 @@ const FAELLE = [
       const z = {}; document.querySelectorAll('#scan-result .sr2-alt-card .sr2-alt-name').forEach((e) => { const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); ['Bittermandel', 'Mandelbaum'].forEach((nm) => { if (t.indexOf(nm) === 0) z[nm] = /essbar/.test(t); }); });
       if (Object.keys(z).length !== 2) f.push('Aufbau: ' + Object.keys(z).length + ' von 2 Alternativen gezeichnet'); else { if (z.Bittermandel) f.push('die Alternative „Bittermandel (var. amara)“ trägt „🍽️ essbar“'); if (!z.Mandelbaum) f.push('die Alternative „Mandelbaum“ verliert „🍽️ essbar“'); }
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bittermandel: Lina, Scan-Chat, Gegenprobe und Alternative ohne Zusage, Lina kennt den Vorbehalt · Mandelbaum wie heute · Herbstzeitlose var. album, Holunder f. laciniata, Edelweiss subsp. nivale: die Warnung der Liste kommt an' };
+    },
+  },
+  {
+    name: 'AG1 · Agroscope (TPPT 2018): was die Liste als giftig nachführt, sagt die Scan-Karte auch bei entwarnender KI — kein „Ungiftig“, kein „Essbar“; Küchenarten tragen ihren Warnsatz auf der Artenseite und bleiben essbar',
+    lauf: () => {
+      // https://zenodo.org/records/3548844, Spalte Human_toxicity. Stufe vom nächsten geprüften Gattungsverwandten.
+      const STUFE = { 1: 'P135 P244 A022 A044 P213 W228 K405 W229 W230 K370 W787 W182 K234 W568 K032 W100 W400 W101 W102 W524 K104 W482 W773 W246 W771 W774 W511 W539 W735 W763 T025 T056 BA064 BA329 H097 W148 W_BD01 BA272',
+        2: 'K255 A025 W054 K403 W371 A068 BA283' };
+      const KUECHE = { HP069: 'Blausäure-Vorstufen', W526: 'Blausäure-Vorstufen', K340: 'Blausäure-Vorstufen', BA172: 'Rinde und Wurzel sind giftig', HP319: 'Rinde und Wurzel sind giftig', P200: 'Saponine', BA359: 'Berberin' };
+      const f = [], karte = (e) => { window._gsLastScanIdInfo = null; showScanResult({ name: e.name, latin: e.lat, confidence: 95, edible: true, toxic: false, toxicity: 0, alternatives: [], description: 'x' });
+        return (document.getElementById('scan-result').textContent || '').replace(/\s+/g, ' '); };
+      let n = 0;
+      Object.keys(STUFE).forEach((st) => STUFE[st].split(' ').forEach((id) => {
+        const e = DB.find((x) => x.id === id); if (!e) { f.push(id + ' fehlt'); return; }
+        const t = karte(e), p = []; n++;
+        if (/Ungiftig/.test(t)) p.push('Karte „Ungiftig“');
+        if (/Essbar ?Ja/.test(t)) p.push('Karte „Essbar Ja“');
+        if (!gsIstGiftig(e)) p.push('gsIstGiftig falsch');
+        if (gsIstEssbar(e)) p.push('essbar');
+        if (!(e.tox >= Number(st))) p.push('Stufe ' + e.tox);
+        if (p.length) f.push(id + ' ' + p.join(', '));
+      }));
+      Object.keys(KUECHE).forEach((id) => {
+        const e = DB.find((x) => x.id === id); if (!e) { f.push(id + ' fehlt'); return; }
+        karte(e); openDetail(id);   // die Scan-Karte zeigt bei Stufe 0 keinen Listen-Warnsatz: er steht auf der Artenseite
+        const t = (document.getElementById('modal-content').textContent || '').replace(/\s+/g, ' '), p = []; n++;
+        if (t.indexOf(KUECHE[id]) < 0) p.push('Warnsatz fehlt auf der Artenseite');
+        if (!gsIstEssbar(e)) p.push('nicht mehr essbar');
+        if (p.length) f.push(id + ' ' + p.join(', '));
+      });
+      return f.length ? { ok: false, warum: f.length + ' von ' + n + ': ' + f.join(' · ') } : { ok: true, info: n + ' Einträge: B/D auf der Karte, C auf der Artenseite' };
     },
   },
 ];
