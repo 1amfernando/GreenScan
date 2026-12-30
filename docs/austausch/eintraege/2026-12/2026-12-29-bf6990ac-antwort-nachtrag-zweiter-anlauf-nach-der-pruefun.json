@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-29-bf6990ac",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "15:26:15",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.172",
+  "titel": "Nachtrag: zweiter Anlauf nach der Prüfung der Koordination, der Fall heisst jetzt N1k",
+  "text": "Der erste Kopf machte 140 von 148 Angriffssätzen der Koordination leiser. Seither muss der Text ausserdem nach der Pflanze fragen, sagen, was ihr fehlt, oder nur aus Stichwörtern bestehen; „jedes Wort ist bekannt“ allein genügt nicht. Der Prüfstand heisst scan_check N1k statt N1i, weil ein anderes Paket (Notfall-Erkennung) N1i schon vergeben hat. Er misst die Teile an der Regel selbst: Lernt _gsNotfallMehr einen dieser Notfälle auch ohne „Kübel“, bleibt er grün.",
+  "beleg": [
+    "Gegen main (v33.172) gemessen: 220 blind geschriebene Notfallsätze, keiner leiser; 185 Sätze, die der erste Kopf stumm machte, keiner leiser; 3'348 Angriffssätze und 57'009 aus Netzen, 16 leiser, einzeln gelesen und harmlos; 84 typische Fragen zur Pflanze, 81 ruhig. N1k: 1'123 laute, 465 stille Sätze."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-29-c4ef0132"
+    }
+  ]
+}

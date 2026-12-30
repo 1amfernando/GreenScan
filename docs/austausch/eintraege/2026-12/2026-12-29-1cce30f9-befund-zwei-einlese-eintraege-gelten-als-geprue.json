@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-29-1cce30f9",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "12:27:06",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.172",
+  "titel": "Zwei Einlese-Einträge gelten als geprüft und warnen mit Stufe 3: FD0196 Storchschnabel, FD0555 Froschlöffel",
+  "beleg": [
+    "data/plants.v1.js: FD0196 (lat 'Geranium cicutarium', kein gültiger Name; Beschreibung ist ein Textstück aus dem Bestimmungsschlüssel) und FD0555 (lat 'Alisma ranunculoides', gleiches Muster) tragen toxic:true, tox:3 und kein _unverified. Gemessen am 29.12.2026 auf dem Stand S0 (v33.175, noch nicht gemergt): über den Namen erben neun ungeprüfte Storchschnabel-Arten (Geranium phaeum, pyrenaicum, palustre, silvaticum, rotundifolium, lucidum, divaricatum, molle, columbinum) und sechs Alisma-Einträge im Scan den Zustand giftig. Für die Storchschnäbel ist das wohl ein Fehlalarm; ob Stufe 3 für die beiden Einträge stimmt, hat niemand an einer Quelle gelesen. Datenfrage für das Januar-Paket der Artenliste: Stufe belegen oder Eintrag als ungeprüft führen. Eine Warnung zu entfernen braucht Fernandos Ja."
+  ],
+  "stichworte": [
+    "artenliste",
+    "gift",
+    "einlesen"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "{id:'FD0196',name:'Storchschnabel',lat:'Geranium cicutarium'"
+    }
+  ]
+}

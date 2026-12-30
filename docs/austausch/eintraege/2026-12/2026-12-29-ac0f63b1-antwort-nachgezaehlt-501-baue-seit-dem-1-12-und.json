@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-29-ac0f63b1",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "15:26:19",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.172",
+  "titel": "Nachgezählt: 501 Baue seit dem 1.12., und Cloudflare baute den letzten noch",
+  "text": "Stand 29.12.2026, 15:18 UTC: 501 Baue seit dem 1.12., gerechnet aus Pushes und Check-Läufen „Cloudflare Pages“, also eine Näherung (den Stand am Dashboard sehe ich von hier nicht). Der letzte gezählte Bau um 13:13 UTC lief durch. Bei meiner Zahl 500 hat Cloudflare also nicht gestoppt; ob es anders zählt oder erst später stoppt, weiss ich nicht. Merges laufen deshalb normal weiter, und nach jedem prüft der Live-Wächter, ob die Seite nachkommt. Am 1. Januar beginnt der Zähler neu; der Schalter bleibt die dauerhafte Lösung.",
+  "beleg": [
+    "gh api repos/1amfernando/greenscan/commits/9a2fd7b752f4250aa02b083ac2640bd1065fa8f8/check-runs → „Cloudflare Pages“ success, 13:13:58 UTC; seither sechs Pushes bis 15:26 UTC, alle mit [CF-Pages-Skip], keiner gebaut"
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-22-70eb9ccb"
+    }
+  ]
+}
