@@ -22898,7 +22898,7 @@ function _gsSammelSicher(sp) {
         var tr = _gsArtenTreffer(looks[t]) || {};
         var arten = Array.isArray(tr.arten) ? tr.arten : [];
         for (var u = 0; u < arten.length; u++) {
-          if (!arten[u] || /pilz/i.test(arten[u].cat || '')) continue;
+          if (!arten[u] || arten[u].zug || /pilz/i.test(arten[u].cat || '')) continue;   // zug: wie in _gsLinaScanVerwechslungRoh („Andere Minzen“ meint die Polei-Minze der Auffüllung nicht)
           if ((Number(arten[u].tox) || 0) >= 3) return false;
         }
       }
