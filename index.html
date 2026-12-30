@@ -1833,6 +1833,10 @@ body.dark .mkt-chat-msg.them{background:#2a3f2a;color:var(--text);}
 /* v31.75 — Planer V3, Reiter „Jahr". Ein Balken je Kultur ueber neun Monate.
    Die Spur ist prozentual, nicht in Pixeln: dieselbe Ansicht traegt vom
    Telefon bis zum Tablet, ohne zweite Berechnung. */
+/* v33.NNN · Jahre in „Mein Naturjahr“ */
+.gs-nj-jahre{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;}
+.gs-nj-jahre button{min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.gs-nj-jahre button[aria-pressed="true"]{background:var(--fill-brand);border-color:var(--g-dark);color:#fff;}
 .gs-jahr-kopf{display:grid;grid-template-columns:repeat(9,1fr);margin-left:104px;font-size:var(--fs-xs);color:var(--muted);font-weight:700;letter-spacing:.3px;}
 .gs-jahr-kopf span{text-align:center;}
 .gs-jahr-band{margin-top:4px;}
@@ -12380,7 +12384,10 @@ function openErnteTracking() {
   
   var log = gsErnteLoad();
   var now = new Date();
-  var selectedYear = parseInt(localStorage.getItem('gs_ernte_year')) || now.getFullYear();
+  // v33.NNN (Jahreswechsel): Die Wahl gilt nur in dem Jahr, in dem sie getroffen wurde („2026@2027“). Vorher blieb die Seite am 1. Januar auf
+  // dem alten Jahr stehen, sobald je ein Jahr angetippt war, und dort fehlt das Eingabefeld. Ein alter Wert ohne @ zählt nur, wenn er das laufende Jahr nennt oder ein späteres.
+  var _ej = /^(\d{4})(?:@(\d{4}))?$/.exec(localStorage.getItem('gs_ernte_year') || ''), _heuer = now.getFullYear();
+  var selectedYear = (_ej && (_ej[2] ? +_ej[2] === _heuer : +_ej[1] >= _heuer)) ? +_ej[1] : _heuer;
   var view = localStorage.getItem('gs_ernte_view') || 'overview';
   
   // Verfügbare Jahre
@@ -12392,8 +12399,8 @@ function openErnteTracking() {
   var yearList = Object.keys(allYears).sort().reverse();
   
   // Aggregate für gewähltes Jahr
-  function yearStats(year) {
-    var filtered = log.filter(function(e){ var t = e.ts ? _gsKalTag(e.ts) : null; return !!t && t.slice(0, 4) === String(year); });   // v33.72: lokal — und eine Zahl als ts wirft nicht mehr
+  function yearStats(year, bis) {   // v33.NNN: `bis` („-05-14“) zählt nur bis zu diesem Tag des Jahres
+    var filtered = log.filter(function(e){ var t = e.ts ? _gsKalTag(e.ts) : null; return !!t && t.slice(0, 4) === String(year) && (!bis || t.slice(4) <= bis); });   // v33.72: lokal — und eine Zahl als ts wirft nicht mehr
     var byPlant = {};
     var byMonth = [0,0,0,0,0,0,0,0,0,0,0,0];
     var byMonthCount = [0,0,0,0,0,0,0,0,0,0,0,0];
@@ -12445,7 +12452,8 @@ function openErnteTracking() {
   }
   
   var stats = yearStats(selectedYear);
-  var prevStats = yearStats(selectedYear - 1);
+  // v33.NNN: Das laufende Jahr stand gegen das GANZE Vorjahr und damit bis in den Herbst auf „▼“. Verglichen wird bis zum selben Tag.
+  var _bisHeute = selectedYear === _heuer, prevStats = yearStats(selectedYear - 1, _bisHeute ? _gsKalTag(now).slice(4) : null);
   
   var monthNames = gsMonate();
   var monthShort = gsMonate(true);
@@ -12471,8 +12479,8 @@ function openErnteTracking() {
   var diffHtml = '';
   if (prevStats.total > 0) {
     var arrow = diffKg > 0 ? '▲' : (diffKg < 0 ? '▼' : '•');
-    var color = diffKg > 0 ? '#2e7d32' : (diffKg < 0 ? '#c62828' : 'var(--muted)');
-    diffHtml = '<div style="font-size:var(--fs-sm);color:' + color + ';font-weight:700;margin-top:2px;">' + arrow + ' ' + Math.abs(diffKg).toFixed(1) + ' kg vs ' + (selectedYear-1) + '</div>';
+    var color = diffKg > 0 ? 'var(--c-success-d)' : (diffKg < 0 ? 'var(--c-danger-d)' : 'var(--muted)');   // v33.NNN: Tokens, im Dunkelmodus war das Rot bei 2,5:1
+    diffHtml = '<div style="font-size:var(--fs-sm);color:' + color + ';font-weight:700;margin-top:2px;">' + arrow + ' ' + Math.abs(diffKg).toFixed(1) + ' kg ' + escHtml(_bisHeute ? _gsSatz('gegenüber {1} bis zum selben Tag', selectedYear - 1) : _gsSatz('gegenüber {1}', selectedYear - 1)) + '</div>';
   }
   
   // ── View-Tabs ──
@@ -12658,7 +12666,7 @@ function openErnteTracking() {
 }
 
 function gsErnteSetYear(y) {
-  try { localStorage.setItem('gs_ernte_year', y); } catch(_){}  // v28.71 HL#10: QuotaExceededError abfangen
+  try { localStorage.setItem('gs_ernte_year', y + '@' + new Date().getFullYear()); } catch(_){}  // v28.71 HL#10: QuotaExceededError abfangen
   try { if (window.gsCloudSync && typeof gsCloudSync.markDirty==='function') gsCloudSync.markDirty('state'); } catch(_){} // v30.42 FIX: HL#32
   gsHaptic('tap');
   openErnteTracking();
@@ -24351,10 +24359,19 @@ window.gsAddScanHistory = gsAddScanHistory;
 // Verbindet Mensch & Natur (Mission): aggregiert AUSSCHLIESSLICH bereits vorhandene,
 // gesyncte Daten (Scans/Funde/Garten/Ernte/Quiz/Erfolge) zu einer schönen Jahres-Story.
 // Kein neues Tracking, kein Backend, voll offline. Defensiv (alle Quellen optional).
-function gsOpenNaturjahr(){
+function gsOpenNaturjahr(jahr){
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k,f){ return f; };
   var esc = (typeof escHtml==='function') ? escHtml : function(s){ return String(s==null?'':s); };
-  var YEAR = new Date().getFullYear(), CURM = new Date().getMonth();
+  // v33.NNN (Jahreswechsel): Am 1. Januar war das ganze alte Jahr weg — „Noch keine Aktivität“, und kein Weg zurück. Jetzt stehen die Jahre mit
+  // Einträgen zur Wahl, und solange das neue leer ist, öffnet das letzte: der Rückblick.
+  var HEUER = new Date().getFullYear(), _ev = {}, _zaehlt = function (e) { return e.art === 'scan' || e.art === 'fund' || e.art === 'gepflanzt' || (e.art === 'ernte' && e.quelle === 'hand'); };
+  var _imJahr = function (j) { if (!_ev[j]) { try { _ev[j] = (gsKalenderEreignisse(j + '-01-01', j + '-12-31') || []).filter(_zaehlt); } catch (_) { _ev[j] = []; } } return _ev[j]; };
+  // Quiz-Punkte gehören zu ihrem Jahr. Bis zur ersten Frage im neuen Jahr standen die alten als neue da; danach liegen sie im Archiv.
+  var _dqs = _gsObjektLesen('gs_dq_stats') || {}, _dqa = []; try { _dqa = JSON.parse(localStorage.getItem('gs_dq_archive') || '[]'); } catch (_) {}
+  var _quiz = function (j) { return (_dqs.year ? +_dqs.year : HEUER) === j ? _dqs : ((Array.isArray(_dqa) ? _dqa : []).filter(function (a) { return a && +a.year === j; }).pop() || {}); };
+  var _belegt = function (j) { return _imJahr(j).length > 0 || _quiz(j).points > 0; };
+  var jahre = [HEUER]; for (var _j = HEUER - 1; _j > HEUER - 5; _j--) if (_belegt(_j)) jahre.push(_j);
+  var YEAR = +jahr || (!_belegt(HEUER) && jahre[1] === HEUER - 1 ? HEUER - 1 : HEUER), CURM = YEAR === HEUER ? new Date().getMonth() : -1;
   var monNames = gsMonate(true);
   var months = [0,0,0,0,0,0,0,0,0,0,0,0];
 
@@ -24364,8 +24381,7 @@ function gsOpenNaturjahr(){
   // das keine der drei Schreibstellen setzt (v33.37: es ist „date"), also stand
   // dort immer 0; und „Arten" kannte als einzige Kachel KEINEN Jahresfilter,
   // stand aber unter der Ueberschrift „Mein Naturjahr <Jahr>".
-  var ev = [];
-  try { ev = gsKalenderEreignisse(YEAR + '-01-01', YEAR + '-12-31') || []; } catch(_) { ev = []; }
+  var ev = _imJahr(YEAR);
   function njMonat(e){ var m = parseInt(String(e.datum).slice(5,7),10) - 1; if(m>=0 && m<12) months[m]++; }
 
   var scans = ev.filter(function(e){ return e.art==='scan'; });
@@ -24373,7 +24389,7 @@ function gsOpenNaturjahr(){
   var pfl   = ev.filter(function(e){ return e.art==='gepflanzt'; });
   // Die Ernte-SCHAETZUNG (quelle „regel") ist kein Ereignis dieses Jahres,
   // sondern eine Vorhersage — gezaehlt wird, was wirklich geerntet wurde.
-  var ernten = ev.filter(function(e){ return e.art==='ernte' && e.quelle==='hand'; });
+  var ernten = ev.filter(function(e){ return e.art==='ernte'; });   // nur von Hand: _zaehlt
   [scans, funde, pfl, ernten].forEach(function(l){ l.forEach(njMonat); });
 
   var scanYear = scans.length, findYear = funde.length, plantYear = pfl.length;
@@ -24391,11 +24407,11 @@ function gsOpenNaturjahr(){
   var topSpecies = Object.keys(speciesCount).sort(function(a,b){ return speciesCount[b]-speciesCount[a]; }).slice(0,5);
 
   // Quiz (gs_dq_stats) + Achievements (gs_achievements: Array ODER Object)
-  var dq={}; try { dq=JSON.parse(localStorage.getItem('gs_dq_stats')||'{}')||{}; } catch(_){}
+  var dq = _quiz(YEAR);
   // v30.35 (Bug-Fix): aus dem LIVE-DB-System lesen (window._gsAchOverview, gefüllt von openAchievementsModal),
   // nicht aus dem toten localStorage-Key gs_achievements (wird vom aktuellen Achievement-System nie geschrieben
   // → Kachel zeigte IMMER 0). Wenn die Übersicht in dieser Session noch nicht geladen wurde → 0 (statt falscher Daten).
-  var achN = (window._gsAchOverview || []).filter(function(r){ return r && r.unlocked; }).length;
+  var achN = YEAR === HEUER ? (window._gsAchOverview || []).filter(function(r){ return r && r.unlocked; }).length : 0;   // v33.NNN: sie tragen kein Datum — im Rückblick steht darum keine Zahl
 
   var totalActivity = scanYear+findYear+plantYear+ernteCount;
   var maxMonth = Math.max.apply(null, months.concat([1]));
@@ -24405,7 +24421,7 @@ function gsOpenNaturjahr(){
     '<div style="font-size:var(--fs-xl);">'+icon+'</div><div style="font-size:var(--fs-xl);font-weight:900;color:#1b5e20;line-height:1.1;margin-top:2px;">'+val+'</div>'+
     '<div style="font-size:var(--fs-xs);color:#37474f;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+label+'</div></div>'; }
 
-  var bars = months.map(function(v,i){ var h=Math.round((v/maxMonth)*44)+2; var cur=(i===CURM);
+  var bars = months.map(function(v,i){ var h=Math.round((v/maxMonth)*30)+2;   /* v33.NNN: samt Monatsname 46 px; mit 44 ragte der höchste Balken über die Überschrift */  var cur=(i===CURM);
     return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">'+
       '<div style="width:100%;max-width:16px;height:'+h+'px;background:'+(v>0?'linear-gradient(180deg,#66bb6a,#1b5e20)':'var(--border)')+';border-radius:var(--r-xs);'+(cur?'outline:2px solid #43a047;outline-offset:1px;':'')+'"></div>'+
       '<div style="font-size:var(--fs-xs);color:'+(cur?'var(--g-dark)':'var(--muted)')+';font-weight:'+(cur?'800':'400')+';">'+monNames[i]+'</div></div>'; }).join('');
@@ -24420,17 +24436,19 @@ function gsOpenNaturjahr(){
         '<div style="font-size:40px;">🗓️</div>'+
         '<div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-2xl);font-weight:900;color:var(--g-dark);">'+_t('nj_title','Mein Naturjahr')+' '+YEAR+'</div>'+
         '<div style="font-size:var(--fs-sm);color:var(--muted);">'+_t('nj_sub','Deine Reise durch die Natur')+'</div>'+
+        (jahre.length > 1 ? '<div class="gs-nj-jahre" role="group" aria-label="'+esc(_gsSatz('Jahr'))+'">' + jahre.map(function (j) { return '<button type="button" onclick="gsOpenNaturjahr(' + j + ')" aria-pressed="' + (j === YEAR) + '">' + j + '</button>'; }).join('') + '</div>' : '') +
       '</div>'+
       (empty
         ? '<div style="text-align:center;padding:24px;color:var(--muted);font-size:var(--fs-md);line-height:1.6;">🌱 '+_t('nj_empty','Noch keine Aktivität dieses Jahr. Scanne Pflanzen, lege einen Garten an oder spiele das Quiz — dein Naturjahr füllt sich von selbst.')+'</div>'
         : ('<div style="display:flex;gap:7px;margin-bottom:7px;">'+tile('🔍',scanYear,_t('nj_scans','Scans'),'#e8f5e9')+tile('🌿',uniqueSpecies,_t('nj_species','Arten'),'#f1f8e9')+tile('📍',findYear,_t('nj_finds','Funde'),'#e3f2fd')+tile('🌱',plantYear,_t('nj_plantings','Gepflanzt'),'#f9fbe7')+'</div>'+
-           '<div style="display:flex;gap:7px;margin-bottom:14px;">'+tile('🧺',(ernteKg>0?(Math.round(ernteKg*10)/10)+'kg':ernteCount),_t('nj_harvest','Ernte'),'#fff8e1')+tile('🏆',achN,_t('nj_achievements','Erfolge'),'#fff3e0')+tile('🧩',(dq.bestStreak||0),_t('nj_streak','Streak'),'#ede7f6')+tile('⭐',(dq.points||0),_t('nj_points','Quiz-Pkt'),'#e0f7fa')+'</div>'+
+           '<div style="display:flex;gap:7px;margin-bottom:14px;">'+tile('🧺',(ernteKg>0?(Math.round(ernteKg*10)/10)+'kg':ernteCount),_t('nj_harvest','Ernte'),'#fff8e1')+(YEAR === HEUER ? tile('🏆',achN,_t('nj_achievements','Erfolge'),'#fff3e0') : '')+tile('🧩',(dq.bestStreak||0),_t('nj_streak','Streak'),'#ede7f6')+tile('⭐',(dq.points||0),_t('nj_points','Quiz-Pkt'),'#e0f7fa')+'</div>'+
            '<div style="font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px;">'+_t('nj_activity','📈 Aktivität pro Monat')+'</div>'+
            '<div style="display:flex;align-items:flex-end;gap:3px;height:62px;background:var(--surface2);border-radius:var(--r-md);padding:8px 6px;">'+bars+'</div>'+
            topHtml)
       )+
     '</div>';
   openModal('detail-modal');
+  if (jahr) { var _jk = document.querySelector('#modal-content .gs-nj-jahre [aria-pressed="true"]'); if (_jk) _jk.focus({ preventScroll: true }); }   // v33.NNN: der Inhalt ist neu gebaut, der Fokus bleibt auf dem gewählten Jahr
 }
 window.gsOpenNaturjahr = gsOpenNaturjahr;
 
