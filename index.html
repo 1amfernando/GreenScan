@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.174.20261230">
+<meta name="app-version" content="33.175.20261230">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -24734,7 +24734,7 @@ var _spImgCache = {};
 // data/artfotos.v1.js ist das Verzeichnis: Binomen → [Prüfsumme, Lizenz, Urheber, Beobachtung]. Es wird erst geladen, wenn
 // jemand ein Artenbild braucht. Der Schlüssel ist die ART: alle Einträge desselben Binomens zeigen dasselbe Foto. Ein
 // Lesefehler wird nicht gemerkt. Welches Bild gewinnt, steht in `_gsCommunityBilderHolen`: Community-Foto → Artenfoto → Wikipedia.
-var GS_ARTFOTO_DATEI = 'data/artfotos.v1.js?v=1';
+var GS_ARTFOTO_DATEI = 'data/artfotos.v1.js?v=2';
 var GS_ARTFOTO_ORT = '/storage/v1/object/public/art-fotos/v1/';
 var GS_ARTFOTO_LIZENZ = {
   'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/',
@@ -92128,6 +92128,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.175', date: '30.12.2026',
+      headline: '279 weitere Arten haben jetzt ein eigenes Foto',
+      summary: 'Zu 279 weiteren Pflanzen, Pilzen, Moosen, Flechten und Algen zeigt die App jetzt ein echtes Foto der Art. Damit haben 2016 Arten ein eigenes Foto. Es sind echte Aufnahmen aus iNaturalist mit freier Lizenz, keine erzeugten Bilder. Darunter stehen Urheber, Lizenz und der Link zur Beobachtung. Die Fotos sind von der iNaturalist-Gemeinschaft bestimmt und kein Beleg für den eigenen Fund.',
+      user_summary: '279 weitere Arten haben jetzt ein echtes Foto.',
+      user_items: [
+        {emoji:'📷', bold:'Mehr Fotos:', text:' Zum Beispiel bei Zwiebel, Süsskartoffel, Okra, Avocado, Koriander und 40 Pilzen.'},
+        {emoji:'✍️', bold:'Mit Nachweis:', text:' Unter jedem Foto stehen Urheber, Lizenz und die Beobachtung, aus der es stammt.'},
+        {emoji:'🍄', bold:'Wichtig bei Pilzen:', text:' Ein ähnliches Foto ist keine Bestimmung. Lass Speisepilze immer von einer Pilzkontrolle prüfen.'},
+      ]
+  },
+  {
     v: 'v33.174', date: '30.12.2026',
       headline: 'Meine Pflanzen: Nichts wird mehr überschrieben, und die Fotos sind wieder da',
       summary: 'Wer eine Pflanze bearbeitet hatte und danach eine gescannte Art oder eine Art aus der Suche zu „Wohnung“ hinzufügte, überschrieb die bearbeitete Pflanze. Das ist behoben. Gespeichert wird jetzt sofort, das Foto lädt danach hoch und wartet, wenn kein Empfang da ist. Vorher wartete das Speichern auf das Foto, und in dieser Zeit konnte die falsche Pflanze überschrieben werden oder eine zweite entstehen. Ein Foto aus einem abgebrochenen Formular kommt nicht mehr auf die nächste Pflanze. In der Liste steht wieder das Foto der Pflanze, ohne Foto ihr Symbol. Das Profilbild wählst du im Abschnitt „Fotos“ einer Pflanze. Im Quiz des Tages steht die Erklärung nur noch einmal. Und wer Lina nach einer Kübelpflanze oder einem Dübel fragt, bekommt nicht mehr zuerst den Notruf 145. Im Zweifel zeigt sie ihn weiter.',
@@ -92348,18 +92359,6 @@ window.GS_RELEASES = [
       {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
     ]
   },
-  {
-    v: 'v33.155', date: '24.12.2026',
-      headline: 'Notfall: auch Bisse, Rauch und Farbe',
-      summary: 'Sicherheit: Wer nach einem Spinnenbiss Schwindel oder Atemnot beschreibt, sieht jetzt sofort die Notfallnummer. Dasselbe gilt für Skorpion und Qualle, für Rauch nach einem Brand und für getrunkene Farbe, auch auf Mundart. Bleibt ein Biss örtlich rot und dick, kommt keine Nummer; das gehört in die Arztpraxis. Und „Nach dr Pizza isch mer schlächt“ gilt nicht mehr als Pilzvergiftung.',
-      user_summary: 'Die App erkennt mehr Notfälle: Bisse, Rauch und getrunkene Farbe, auch auf Mundart.',
-      user_items: [
-        {emoji:'🕷️', bold:'Bisse:', text:' Schwindel oder Atemnot nach einem Spinnenbiss zeigt sofort die Nummer.'},
-        {emoji:'🔥', bold:'Rauch und Farbe:', text:' Auch Rauch nach einem Brand und getrunkene Farbe zählen.'},
-        {emoji:'💨', bold:'Luftnot in eigenen Worten:', text:' „Er kriegt nach den Beeren nicht richtig Luft“ zählt jetzt auch.'},
-        {emoji:'🍕', bold:'Pizza ist kein Pilz:', text:' Auf Mundart löste sie bisher einen Vergiftungs-Hinweis aus.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -92570,7 +92569,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.174';
+var GS_VERSION = 'v33.175';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

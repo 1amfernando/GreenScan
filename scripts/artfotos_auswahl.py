@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """artfotos_auswahl.py — wählt je Art EIN belegtes, freies Foto (docs/ARTENFOTOS-V1.md). Werkzeug, kein Prüfstand.
 
-  python3 scripts/artfotos_auswahl.py kandidaten <arbeitsordner> [--alle]   # GBIF/iNaturalist: nur CC0 und CC BY 4.0 am Bild
+  python3 scripts/artfotos_auswahl.py kandidaten <arbeitsordner> [--alle|--tiefer]   # GBIF/iNaturalist: nur CC0 und CC BY 4.0 am Bild; --tiefer: 30 statt 8 je Art
   python3 scripts/artfotos_auswahl.py werten     <arbeitsordner>            # zweite Meinung (BioCLIP) und Bildinhalt (CLIP)
   python3 scripts/artfotos_auswahl.py waehlen    <arbeitsordner>            # bestes Foto, ohne Gesichter, verkleinert → aus/*.webp
   python3 scripts/artfotos_auswahl.py verzeichnis <arbeitsordner>           # → data/artfotos.v1.js (ergänzt, ändert keine vorhandene Art)
@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arten_gbif_abgleich as G
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIEL = os.path.join(WURZEL, 'data', 'artfotos.v1.js')
+TIEF = '--tiefer' in sys.argv; JE = 30 if TIEF else 8
 SPEICHER = 'https://vowbiueikwrauuceilhc.supabase.co/storage/v1/object/public/art-fotos/v1/'
 SPERRE = {   # iNaturalist-Foto-Nummern als Text, mit Grund (von Hand angesehen, 22.12.2026)
     '125424627',   # Hyoscyamus niger: dürr
@@ -34,6 +35,19 @@ SPERRE = {   # iNaturalist-Foto-Nummern als Text, mit Grund (von Hand angesehen,
     '712613051',   # Euphorbia cyparissias: untypisch rot
     '570418711',   # Rhamnus cathartica: zweifelhaft
 }
+# 29.12.2026 angesehen: verdorrt, nicht erkennbar oder zweifelhaft. Foto-Nummer:Art.
+SPERRE |= {x.split(':')[0] for x in '''
+15919062:Potamogeton crispus|609292310:Pyracantha coccinea|608709128:Carica papaya|605157321:Platanus occidentalis|630373938:Prunus persica|754686540:Rosa gallica
+654229433:Physalis peruviana|612311505:Ipomoea batatas|602006799:Chrysanthemum indicum|585421233:Heliotropium arborescens|605174434:Panicum virgatum|692780368:Buddleja davidii
+735135299:Pennisetum alopecuroides|669861337:Schlumbergera truncata|576491859:Angelica sylvestris|491221280:Anthriscus cerefolium|359443421:Cichorium endivia|664349459:Echinacea pallida
+608695997:Fucus vesiculosus|686605889:Inula helenium|607696784:Laurus nobilis|474323648:Lavandula latifolia|588808689:Lepidium sativum|557643200:Melilotus officinalis
+80953716:Pimpinella major|685984963:Thymus serpyllum|348337087:Vanilla planifolia|622836100:Brachythecium rivulare|763904070:Hapalopilus nidulans|405386884:Lactarius piperatus
+731389309:Lactarius torminosus|670408720:Phallus impudicus|693043065:Russula vesca|41932817:Andromeda polifolia|361057292:Ranunculus sardous|686923271:Alopecurus arundinaceus
+684738004:Alopecurus geniculatus|711500590:Ammi majus|684243432:Bromus commutatus|197793968:Cardamine parviflora|659468321:Carduus crispus|80690323:Cerastium silvaticum
+517651631:Crepis setosa|674536841:Deschampsia cespitosa|518228838:Deutzia crenata|711372275:Festuca pratensis|612491476:Helosciadium nodiflorum|223431106:Helosciadium repens
+72142731:Hieracium murorum|297328439:Juncus atratus|648605286:Juncus maritimus|713410930:Lemna gibba|461840336:Lotus uliginosus|610440886:Luzula campestris
+114007291:Matthiola pumila|484928649:Medicago aschersoniana|4806137:Phalaris arundinacea|701826083:Pilularia globulifera|589803703:Plantago argentea|219484616:Poa cenisia
+632306181:Urtica pilulifera'''.replace('\n', '|').split('|')}
 # Ein alter Name kann heute eine ANDERE Art meinen („Agaricus silvaticus“ ergab einen roten Täubling, „Allium porrum“ einen sibirischen Lauch).
 # Regel: führt GBIF den Namen als Synonym und lassen sich seine Einträge auf mehrere Arten lesen, gibt es kein Foto — ausser die Zuordnung
 # wurde von Hand geprüft (NAME_OK). NAME_NEIN: eindeutig in GBIF, aber eine andere Art, Sorte oder Farbe als in unserer Liste gemeint.
@@ -49,7 +63,8 @@ Solanum rostratum|Tilia cordifolia|Inocybe lilacina|Lonicera nitida|Tagetes patu
 # Alle Fotos wurden am 22.12.2026 angesehen. Bei diesen Arten passte das beste nicht zuverlässig oder zeigte die Art kaum: kein Foto.
 VERWORFEN = set('''Brassica napus|Calocedrus decurrens|Cornus florida|Cercidiphyllum japonicum|Mimosa pudica|Metasequoia glyptostroboides|Festuca glauca|Luzula sylvatica|Luzula silvatica
 Luzula maxima|Populus alba|Populus balsamifera|Onopordum acanthium|Rhipsalis baccifera|Rhodobryum roseum|Salvia splendens|Thuja occidentalis|Rebutia minuscula|Vanda coerulea
-Symphoricarpos albus|Quercus cerris|Tropaeolum majus|Allium sativum|Prunus cerasus|Ledum palustre|Rhododendron tomentosum'''.replace('\n', '|').split('|'))
+Symphoricarpos albus|Quercus cerris|Tropaeolum majus|Allium sativum|Prunus cerasus|Ledum palustre|Rhododendron tomentosum
+Potamogeton crispus|Carica papaya|Platanus occidentalis|Pimpinella major|Lactarius piperatus|Russula vesca|Ammi majus|Bromus commutatus|Plantago argentea|Poa cenisia'''.replace('\n', '|').split('|'))
 
 def lesarten(b):   # auf wie viele heutige Arten lässt sich dieser Name im GBIF-Rückgrat lesen?
     r = [y for y in G.hol('species', name=b, datasetKey=G.RUECKGRAT, limit=50)['results'] if y.get('canonicalName') == b and y.get('kingdom') != 'Animalia']
@@ -79,7 +94,7 @@ def kandidaten():
             k=x and (x[0].get('acceptedKey') or x[0]['key'])
         out=[]   # Arten mit Foto bleiben als NAME dabei: BioCLIP vergleicht mit der ganzen Liste, nicht nur mit den neuen
         for land in () if b in da else ('CH','EU',None):
-            q=dict(taxonKey=k,mediaType='StillImage',datasetKey=G.INAT,license=['CC0_1_0','CC_BY_4_0'],limit=40)
+            q=dict(taxonKey=k,mediaType='StillImage',datasetKey=G.INAT,license=['CC0_1_0','CC_BY_4_0'],limit=300 if TIEF else 40)
             if land=='CH': q['country']='CH'
             elif land=='EU': q['continent']='EUROPE'
             for o in G.hol('occurrence/search',**q)['results']:
@@ -88,11 +103,11 @@ def kandidaten():
                     f=re.search(r'inaturalist-open-data\.s3\.amazonaws\.com/photos/(\d+)/original\.(jpe?g|png)',m.get('identifier') or '',re.I)
                     if l in LIZ and f and all(f[1]!=z['pid'] for z in out):
                         out.append(dict(pid=f[1],ext=f[2],liz=LIZ[l],von=m.get('creator') or m.get('rightsHolder') or '',beleg=o.get('occurrenceID') or o.get('references') or '',taxon=o.get('species') or o.get('scientificName'),land=o.get('countryCode'),art=o.get('acceptedScientificName')))
-            if len(out)>=8: break
+            if len(out)>=JE: break
         # verschiedene Beobachtungen zuerst
         seen=set();a=[];c=[]
         for z in out: (c if z['beleg'] in seen else a).append(z); seen.add(z['beleg'])
-        return dict(b=b,key=k,rank=r.get('rank'),reich=r.get('kingdom'),ordnung=r.get('order'),fam=r.get('family'),klasse=r.get('class'),phy=r.get('phylum'),lesarten=lesarten(b) if out else [],syn=r.get('status'),akz=r.get('species'),k=(a+c)[:8])
+        return dict(b=b,key=k,rank=r.get('rank'),reich=r.get('kingdom'),ordnung=r.get('order'),fam=r.get('family'),klasse=r.get('class'),phy=r.get('phylum'),lesarten=lesarten(b) if out else [],syn=r.get('status'),akz=r.get('species'),k=(a+c)[:JE])
     with ThreadPoolExecutor(8) as ex: K = [x for x in ex.map(kand, E) if x]
     json.dump(K, open('kand.json', 'w'))
     os.makedirs('m', exist_ok=True)
@@ -140,8 +155,8 @@ def werten():
     if os.path.exists('wert.jsonl'):
         for l in open('wert.jsonl'):
             d=json.loads(l)
-            if d['rang']==1 and d['p']>=.35: TR[d['b']]=TR.get(d['b'],0)+1
-    for von,bis,ziel in ((0,3,9),(3,5,2),(5,8,1)):
+            if d['rang']==1 and d['p']>=.35 and not TIEF: TR[d['b']]=TR.get(d['b'],0)+1
+    for von,bis,ziel in (((0,10,99),(10,20,2),(20,30,1)) if TIEF else ((0,3,9),(3,5,2),(5,8,1))):
         J=[(xi,z['pid']) for xi,x in enumerate(K) for z in x['k'][von:bis] if (z['pid'],x['b']) not in fertig and TR.get(x['b'],0)<ziel]
         print('runde',von,len(J),flush=True)
         for i in range(0,len(J),64):
@@ -152,7 +167,7 @@ def werten():
                 Q=(n(cl.encode_image(torch.stack([l[1] for _,l in ok])))@C.T*100).softmax(1)
             for a,(j,l) in enumerate(ok):
                 x=K[j[0]]; p=P[a]; t=p.topk(3); gat=sum(float(p[y]) for y in range(len(G)) if G[y]==G[j[0]]) 
-                TR[x['b']]=TR.get(x['b'],0)+(j[0]==int(t.indices[0]) and float(p[j[0]])>=.35); f.write(json.dumps(dict(pid=j[1],b=x['b'],p=sum(float(p[y]) for y in GL[KEY[j[0]]]),rang=1+sum(1 for y in (p>p[GL[KEY[j[0]]]].max()).nonzero()[:,0].tolist() if KEY[y]!=KEY[j[0]]),gat=gat,top=[(K[int(y)]['b'],round(float(v),3)) for v,y in zip(t.values,t.indices)],q=[round(float(v),3) for v in Q[a]],wh=l[2],lap=l[3],hell=l[4]))+'\n')
+                TR[x['b']]=TR.get(x['b'],0)+(j[0]==int(t.indices[0]) and float(p[j[0]])>=(.6 if TIEF else .35)); f.write(json.dumps(dict(pid=j[1],b=x['b'],p=sum(float(p[y]) for y in GL[KEY[j[0]]]),rang=1+sum(1 for y in (p>p[GL[KEY[j[0]]]].max()).nonzero()[:,0].tolist() if KEY[y]!=KEY[j[0]]),gat=gat,top=[(K[int(y)]['b'],round(float(v),3)) for v,y in zip(t.values,t.indices)],q=[round(float(v),3) for v in Q[a]],wh=l[2],lap=l[3],hell=l[4]))+'\n')
             f.flush()
     print('fertig')
 
@@ -174,7 +189,7 @@ def waehlen():
         return d['p']+.5*(q[0]+q[2])-.6*q[6]-.5*q[8]-.4*q[10]+(.1 if w>=h else 0)+(.05 if ch else 0)+min(d['lap'],800)/4000
     def eine(b):
         if not name_sicher(K[b]): return None
-        c=sorted([d for d in W[b] if d['pid'] not in SPERRE and tauglich(d)],key=note,reverse=True)
+        c=sorted([d for d in W[b] if d['pid'] not in SPERRE and (b,d['pid']) in meta and tauglich(d)],key=note,reverse=True)
         fd=cv2.FaceDetectorYN.create('yunet.onnx','',(320,320),.75)
         for d in c[:4]:
             z=meta[b,d['pid']]
