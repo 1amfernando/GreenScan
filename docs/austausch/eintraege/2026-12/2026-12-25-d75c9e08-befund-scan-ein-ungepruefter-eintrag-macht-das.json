@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-25-d75c9e08",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "12:47:49",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.169",
+  "titel": "Scan: ein ungeprüfter Eintrag macht das Ergebnis milder als gar keiner („Nichts spricht dagegen“ statt „Ein Vorbehalt“)",
+  "text": "In der Regel „art“ der Scan-Vorbehalte bekommt ein Eintrag, der nur ungeprüft vorliegt, den Zustand „unbekannt“, und der zählt nicht als Vorbehalt. Eine Art ganz ohne Eintrag bekommt einen. Die vorsichtigere Lage ist also die mit WENIGER Wissen in der Liste.",
+  "vorschlag": "Eine Zeile: der Zustand für nurUngeprueft wird ein Vorbehalt („warn“) wie bei einer Art ohne Eintrag. Fall in scan_check mit Stufe 4, 1 und 0, damit ein ungeprüfter Eintrag nie besser gestellt ist als keiner (docs/BAUPLAN-SORTIMENT.md S0, Punkt L1).",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "docs/sortiment/belege/ungeprueft-macht-milder/scan.js und alle.js mit Ausgaben (Chromium, main v33.169): dieselbe KI-Antwort zeigt mit einem ungeprüften Einlese-Eintrag „Nichts spricht dagegen“, ohne Eintrag „Ein Vorbehalt“. Am Bildschirm für Tabak, Kaiserkrone und Gelbe Narzisse; gerechnet für 1'378 von 1'383 Einträgen mit _unverified. fix.js zeigt: mit dem Zustand „warn“ steht der Vorbehalt."
+  ],
+  "stichworte": [
+    "scanner",
+    "giftlinie",
+    "ungeprueft"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var db = nurUngeprueft ? null : art;"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "gehoert_zu",
+      "id": "2026-11-11-e196"
+    }
+  ]
+}

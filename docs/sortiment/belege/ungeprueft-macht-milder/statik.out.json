@@ -1,0 +1,451 @@
+{
+ "version": "v33.169",
+ "db": 4570,
+ "unverified": 1383,
+ "quelle_einlese": 1383,
+ "idPraefix": {
+  "FD": 1383
+ },
+ "tox": {
+  "0/number": 1383
+ },
+ "toxicFlag": 0,
+ "mitWarning": 0,
+ "mitLookalike": 1383,
+ "edibleTrue": 68,
+ "anzeigeKorr": [
+  [
+   "FD0557",
+   "Froschlöffel",
+   "Alisma plantago",
+   0,
+   1,
+   "Roh giftig!"
+  ],
+  [
+   "FD1029",
+   "Bärentraube",
+   "Arctostaphylos uva ursi",
+   0,
+   1,
+   "Leber-schädigend in grossen Mengen. Nur kurzfristig anwenden."
+  ]
+ ],
+ "genannt": [
+  {
+   "id": "FD0204",
+   "name": "Roßkastanie",
+   "lat": "Aesculus flava",
+   "tox": 0,
+   "toxic": false,
+   "edible": false,
+   "unv": true,
+   "warning": "",
+   "lookalike": "Giftige Doppelgänger möglich. Vor dem Verzehr immer alle Merkmale bestätigen.",
+   "uses": "Zur Verwendung liegt keine geprüfte Angabe vor.",
+   "desc": "Bltn weiß, rot- und gelbgefleckt. 5. 6. Angepflanzt A. hippocástanum L. Pávia rubra Lmk. mit purpurnen Bltn findet sich zuweilen angepflanzt, ebenso P. flava DC. mit gelben Blüten.",
+   "cat": "wildpflanze",
+   "fam": "Hippocastanaceae"
+  },
+  {
+   "id": "FD0964",
+   "name": "Kronwicke",
+   "lat": "Coronilla varia",
+   "tox": 0,
+   "toxic": false,
+   "edible": false,
+   "unv": true,
+   "warning": "",
+   "lookalike": "Ähnliche Arten können giftig sein. Bestimmung durch mehrere Merkmale absichern.",
+   "uses": "Zur Verwendung liegt keine geprüfte Angabe vor.",
+   "desc": "",
+   "cat": "wildpflanze",
+   "fam": "Papilionaceae"
+  },
+  {
+   "id": "FD0991",
+   "name": "Platterbse",
+   "lat": "Lathyrus latifolius",
+   "tox": 0,
+   "toxic": false,
+   "edible": false,
+   "unv": true,
+   "warning": "",
+   "lookalike": "Ähnliche Arten können giftig sein. Bestimmung durch mehrere Merkmale absichern.",
+   "uses": "Zur Verwendung liegt keine geprüfte Angabe vor.",
+   "desc": "",
+   "cat": "wildpflanze",
+   "fam": "Papilionaceae"
+  },
+  {
+   "id": "FD1076",
+   "name": "Tabak",
+   "lat": "Nicotiana tabacum",
+   "tox": 0,
+   "toxic": false,
+   "edible": false,
+   "unv": true,
+   "warning": "",
+   "lookalike": "Giftige Doppelgänger möglich. Vor dem Verzehr immer alle Merkmale bestätigen.",
+   "uses": "Zur Verwendung liegt keine geprüfte Angabe vor.",
+   "desc": "",
+   "cat": "wildpflanze",
+   "fam": "Solanaceae"
+  }
+ ],
+ "verdacht": [
+  [
+   "FD0029",
+   "Ampfer",
+   "Rumex viviparum",
+   0,
+   true,
+   ", am Grunde abgestutzt od. herzf., mit geflügeltem Stiel; Bltn rötlich-weiß. 5–7. Feuchte "
+  ],
+  [
+   "FD0142",
+   "Mohn",
+   "Papaver dubium",
+   0,
+   false,
+   "erundet ( ); Narbenstrahlen sich mit ihren Rändern deckend; Bltn scharlachrot. 5–7 und Her"
+  ],
+  [
+   "FD0143",
+   "Mohn",
+   "Papaver flavum",
+   0,
+   false,
+   "rz. 5–7. Äcker, gemein. Sandmohn, P. argemóne L. — Kapsel rundl. od. elliptisch ( ), mit a"
+  ],
+  [
+   "FD0144",
+   "Mohn",
+   "Papaver corniculatum",
+   0,
+   false,
+   "ýbridum L. 2. Glāūcium L., Hornmohn. XIII. Bltn gelb; Stengel fast kahl. 6. 7. Sandige Ste"
+  ],
+  [
+   "FD0208",
+   "Raute",
+   "Ruta albus",
+   0,
+   false,
+   "Blblätt. am Rande fransig-ausgefressen, fast schuhf. ( ), gelb. 6–7. Weinberge, sehr selte"
+  ],
+  [
+   "FD0260",
+   "Gaspeldorn",
+   "Ulex laburnum",
+   0,
+   false,
+   "en, Geißklee. XVII. 1. Bltn in endst., kopff. Dolden oder zu 1–4 (meist 2)blattachselst. ("
+  ],
+  [
+   "FD0362",
+   "Porst",
+   "Ledum palustre",
+   0,
+   false,
+   "Bltn in endst. Dolden, weiß od. rosenrot. Pfl. stark gewürzhaft riechend. 5–7. Torfmoore, "
+  ],
+  [
+   "FD0561",
+   "Aronstab",
+   "Arum palustris",
+   0,
+   false,
+   "Bltnscheide etwa doppelt so lang als der Kolben ( ); Beeren rot. H. bis 60 cm. 5. 6. Laubw"
+  ],
+  [
+   "FD0562",
+   "Aronstab",
+   "Arum calamus",
+   0,
+   false,
+   "Bltnscheide etwa doppelt so lang als der Kolben ( ); Beeren rot. H. bis 60 cm. 5. 6. Laubw"
+  ],
+  [
+   "FD0599",
+   "Schneeglöckchen",
+   "Galanthus nivalis",
+   0,
+   false,
+   "Stengel 1blütig; Blätt. linealisch. 2. 3. Gebüsche, Wiesen, sehr zerstreut. Häufig angepfl"
+  ],
+  [
+   "FD0600",
+   "Schneeglöckchen",
+   "Galanthus vernum",
+   0,
+   false,
+   "Stengel 1blütig; Blätt. linealisch. 2. 3. Gebüsche, Wiesen, sehr zerstreut. Häufig angepfl"
+  ],
+  [
+   "FD0601",
+   "Schneeglöckchen",
+   "Galanthus aestivum",
+   0,
+   false,
+   "pfl. G. nivális L. 2. Leucóium L., Knotenblume. VI. Stengel 1-, selten 2blütig, zusammenge"
+  ],
+  [
+   "FD0602",
+   "Schneeglöckchen",
+   "Galanthus pseudonarcissus",
+   0,
+   false,
+   "nst zerstr. Oft in Gärten Frühlings-K., Sommertürchen, L. vernum L. Stengel 3–6blütig; Gri"
+  ],
+  [
+   "FD0603",
+   "Schmeerwurz",
+   "Tamus communis",
+   0,
+   false,
+   "Blätt. herz-eif. ( ); Beere rot; unterird. Stengel dick, fleischig. 5. 6. Gebüsche, Hecken"
+  ],
+  [
+   "FD0732",
+   "Kuhschelle",
+   "Pulsatilla vernalis",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0733",
+   "Kuhschelle",
+   "Pulsatilla patens",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0735",
+   "Hahnenfuß",
+   "Batrachium hederaceum",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0843",
+   "Zwergmispel",
+   "Cotoneaster tomentosa",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0844",
+   "Zwergmispel",
+   "Cotoneaster vulgaris",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0845",
+   "Zwergmispel",
+   "Cotoneaster nigra",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0942",
+   "Ginster",
+   "Genista Cytisus sagittalis",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0946",
+   "Lupine",
+   "Lupinus luteus",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0947",
+   "Lupine",
+   "Lupinus albus",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0957",
+   "Robinie",
+   "Robinia pseudacacia",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD0958",
+   "Robinie",
+   "Robinia viscosa",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1012",
+   "Kümmel",
+   "Carum bulbocastanum",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1013",
+   "Kümmel",
+   "Carum verticillatum",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1074",
+   "Giftbeere",
+   "Nicandra physaloides",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1075",
+   "Tabak",
+   "Nicotiana rustica",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1076",
+   "Tabak",
+   "Nicotiana tabacum",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1077",
+   "Tabak",
+   "Nicotiana latissima",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1116",
+   "Gnadenkraut",
+   "Gratiola officinalis",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1367",
+   "Schlangenkraut",
+   "Calla palustris",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1380",
+   "Kaiserkrone",
+   "Fritillaria imperialis",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1381",
+   "Tulpe",
+   "Tulipa gesneriana",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1397",
+   "Narzisse",
+   "Narcissus pseudonarcissus",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1401",
+   "Schwertlilie",
+   "Iris graminea",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1402",
+   "Schwertlilie",
+   "Iris spuria",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1403",
+   "Schwertlilie",
+   "Iris pumila",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1404",
+   "Schwertlilie",
+   "Iris pallida",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1405",
+   "Schwertlilie",
+   "Iris variegata",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1406",
+   "Schwertlilie",
+   "Iris sambucina",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1407",
+   "Schwertlilie",
+   "Iris squalens",
+   0,
+   false,
+   ""
+  ],
+  [
+   "FD1408",
+   "Schwertlilie",
+   "Iris Sisyrinchium anceps",
+   0,
+   false,
+   ""
+  ]
+ ],
+ "descGift": []
+}

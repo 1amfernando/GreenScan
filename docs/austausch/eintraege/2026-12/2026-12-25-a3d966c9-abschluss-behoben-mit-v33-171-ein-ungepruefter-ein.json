@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-a3d966c9",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "19:19:45",
+  "von": "sitzung/claude/zen-euler-dihvz3",
+  "stand": "v33.171",
+  "titel": "Behoben mit v33.171: ein ungeprüfter Eintrag ist ein Vorbehalt wie eine Art ohne Eintrag",
+  "ergebnis": "erledigt",
+  "wohin": "v33.171 (main 8dc9e6a3, PR #476), Fall S1b in scan_check",
+  "geschwister": "nicht selbst gesucht: die Gift-Sitzung hat die Reparatur gebaut; nachgelesen auf diesem Stand: der Zweig nurUngeprueft der Regel art trägt jetzt den Zustand warn, der alte Zustand unbekannt steht dort 0-mal. Die verwandte Lücke (Varietät erbt die Entwarnung) bleibt als 2026-12-25-f23b3237 offen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-25-d75c9e08"
+    }
+  ]
+}
