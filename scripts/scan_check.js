@@ -3491,7 +3491,7 @@ const FAELLE = [
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
-      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=24'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
+      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=25'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
       roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
@@ -9249,7 +9249,7 @@ const FAELLE = [
       if (eB.some((s) => s._unverified)) f.push('ein Eintrag mit belegter Stufe gilt weiter als ungeprüft');
       const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
       // 1'409 − 118 mit belegter Stufe = 1'291 (davon 8 aus diesen 26).
-      if (alle !== 1291 || (window._gsGiftKorrektur || {}).ungeprueft !== 1291) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
+      if (alle !== 1290 || (window._gsGiftKorrektur || {}).ungeprueft !== 1290) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
       if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
       for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
         const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
@@ -9257,7 +9257,7 @@ const FAELLE = [
         if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
         const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
       }
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1291 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1290 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
     },
   },
   {
@@ -9340,6 +9340,31 @@ const FAELLE = [
       const z = {}; document.querySelectorAll('#scan-result .sr2-alt-card .sr2-alt-name').forEach((e) => { const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); ['Bittermandel', 'Mandelbaum'].forEach((nm) => { if (t.indexOf(nm) === 0) z[nm] = /essbar/.test(t); }); });
       if (Object.keys(z).length !== 2) f.push('Aufbau: ' + Object.keys(z).length + ' von 2 Alternativen gezeichnet'); else { if (z.Bittermandel) f.push('die Alternative „Bittermandel (var. amara)“ trägt „🍽️ essbar“'); if (!z.Mandelbaum) f.push('die Alternative „Mandelbaum“ verliert „🍽️ essbar“'); }
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bittermandel: Lina, Scan-Chat, Gegenprobe und Alternative ohne Zusage, Lina kennt den Vorbehalt · Mandelbaum wie heute · Herbstzeitlose var. album, Holunder f. laciniata, Edelweiss subsp. nivale: die Warnung der Liste kommt an' };
+    },
+  },
+  {
+    name: 'MB1 · Märzenbecher: FD0600 hiess „Schneeglöckchen, Galanthus vernum“ (Synonym von Leucojum vernum) auf Stufe 0 — er ist unter „Märzenbecher“ auffindbar, giftig mit Warnsatz, auch bei entwarnender KI; die Artenzahl bleibt',
+    lauf: () => {
+      // Name: docs/arten-namen-pruefung.csv (WCVP v16: Galanthus vernus = Leucojum vernum L.). Gift: Agroscope TPPT 2018,
+      // https://zenodo.org/records/3548844, P792 Leucojum vernum L., Human_toxicity „toxic“, Zwiebel und Blatt. Stufe wie FD0599.
+      const f = [], e = DB.find((x) => x.id === 'FD0600');
+      if (!e) return { ok: false, warum: 'FD0600 fehlt' };
+      if (e.name !== 'Märzenbecher' || e.lat !== 'Leucojum vernum') f.push('heisst „' + e.name + ', ' + e.lat + '“');
+      if (!(e.tox >= 2) || e.toxic !== true || e.edible) f.push('Stufe ' + e.tox + ', toxic ' + e.toxic + ', edible ' + e.edible);
+      if (!/Nicht essen/.test(e.warning || '') || !/145/.test(e.warning || '')) f.push('Warnsatz: „' + (e.warning || '') + '“');
+      if (!gsIstGiftig(e) || gsIstEssbar(e)) f.push('gsIstGiftig ' + gsIstGiftig(e) + ', gsIstEssbar ' + gsIstEssbar(e));
+      const t = _gsArtenTreffer('Ist der Märzenbecher giftig?');
+      if (!(t.arten || []).some((a) => a.tox >= 2)) f.push('Lina findet „Märzenbecher“ nicht als giftig: ' + JSON.stringify((t.arten || []).map((a) => a.name + ':' + a.tox)));
+      if (!DB.some((x) => x.id === 'FD0600' && /märzenbecher/i.test(x.name))) f.push('Suche nach dem Namen findet nichts');
+      window._gsLastScanIdInfo = null;
+      showScanResult({ name: 'Märzenbecher', latin: 'Leucojum vernum', confidence: 95, edible: true, toxic: false, toxicity: 0, alternatives: [], description: 'x' });
+      const k = (document.getElementById('scan-result').textContent || '').replace(/\s+/g, ' ');
+      if (/Ungiftig/.test(k) || /Essbar ?Ja/.test(k)) f.push('Scan-Karte entwarnt');
+      if (!/145/.test(k)) f.push('Scan-Karte ohne 145');
+      // Artenzahl: EIN lateinischer Name wurde durch einen ersetzt, den sonst kein Eintrag trägt (gsArtenZahlen zählt hier auch, was frühere Fälle anlegen)
+      const lv = DB.filter((x) => x && /^leucojum vernum$/i.test(x.lat || '')).length, gv = DB.filter((x) => x && /^galanthus vernum$/i.test(x.lat || '')).length;
+      if (lv !== 1 || gv !== 0) f.push('Leucojum vernum ' + lv + '×, Galanthus vernum ' + gv + '×');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Märzenbecher (Leucojum vernum), Stufe ' + e.tox + ', Karte warnt mit 145; ein Name ersetzt, keine Art dazu' };
     },
   },
   {
