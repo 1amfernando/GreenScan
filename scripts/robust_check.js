@@ -732,11 +732,11 @@ const FAELLE = [
         'FD0944', 'FD0981', 'FD0990', 'FD0991', 'FD1011', 'FD1014', 'FD1032', 'FD1054', 'FD1055', 'FD1056', 'FD1057', 'FD1058',
         'FD1059', 'FD1060', 'FD1061', 'FD1062', 'FD1068', 'FD1069', 'FD1074', 'FD1099', 'FD1100', 'FD1101', 'FD1102', 'FD1103',
         'FD1104', 'FD1105', 'FD1185', 'FD1187', 'FD1189', 'FD1232', 'FD1233', 'FD1234', 'FD1367', 'FD1381', 'FD1386', 'FD1398',
-        'FD1400', 'FD1401', 'FD1402', 'FD1403', 'FD1404', 'FD1405', 'FD1406', 'FD1407', 'FD1369',
+        'FD1400', 'FD1401', 'FD1402', 'FD1403', 'FD1404', 'FD1405', 'FD1406', 'FD1407', 'FD1369', 'FD1370',
       ],
       3: [
         'FD0143', 'FD0204', 'FD0210', 'FD0211', 'FD0362', 'FD0391', 'FD0603', 'FD0673', 'FD0732', 'FD0733', 'FD0817', 'FD0945',
-        'FD0957', 'FD0958', 'FD0964', 'FD0989', 'FD1231', 'FD1379', 'FD1380', 'FD1397', 'FD1428',
+        'FD0957', 'FD0958', 'FD0964', 'FD0989', 'FD1231', 'FD1379', 'FD1380', 'FD1397', 'FD1428', 'FD1429', 'FD1430',
       ],
       4: [
         'FD0748', 'FD0946', 'FD1116', 'FD1202', 'FD1203', 'FD1204', 'FD1266',
@@ -855,7 +855,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', 'cd4766ece03c4c73', 'data/plants.v1.js?v=25'],
+        ['data/plants.v1.js', '070afb0ba66261a0', 'data/plants.v1.js?v=25'],
         ['data/artfotos.v1.js', 'c8499b7b4172308d', 'data/artfotos.v1.js?v=2'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
