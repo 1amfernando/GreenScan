@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.181.20261230">
+<meta name="app-version" content="33.182.20261231">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -93052,6 +93052,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.182', date: '31.12.2026',
+      headline: 'Quiz: vorsichtiger bei „essbar?“ und „giftig?“',
+      summary: 'Bei Speisepilzen lautet die richtige Antwort im Quiz jetzt „Nur gut durchgegart, nach Pilzkontrolle“. Als richtige Antwort steht „Essbar“ ohne Zusatz nur noch bei Pflanzen ohne Warnung und ohne gefährlichen Doppelgänger. Bei „Wie giftig ist …?“ heisst jetzt überall „Tödlich giftig“, was tödlich giftig ist. Ist eine Frage nicht eindeutig, stellt das Quiz eine andere.',
+      user_summary: 'Das Quiz ist bei Pilzen und Giftpflanzen vorsichtiger.',
+      user_items: [
+        {emoji:'🍄', bold:'Speisepilze:', text:' Richtig ist jetzt „Nur gut durchgegart, nach Pilzkontrolle“.'},
+        {emoji:'☠️', bold:'Giftpflanzen:', text:' Bei „Wie giftig ist …?“ heisst jetzt überall „Tödlich giftig“, was tödlich giftig ist.'},
+        {emoji:'🎯', bold:'Eindeutig:', text:' Ist „essbar?“ nicht klar zu beantworten, fragt das Quiz etwas anderes.'},
+        {emoji:'📚', bold:'Üben:', text:' „Heute geübt“ zählt nur noch, was du beantwortet hast.'},
+      ]
+  },
+  {
     v: 'v33.181', date: '30.12.2026',
       headline: 'Was du entfernst, bleibt weg',
       summary: 'Entfernst du den letzten Favoriten, kommt er nicht mehr vom zweiten Gerät zurück. Auch der Verlauf des Pflanzendoktors und alte Suchwörter bleiben nach dem Löschen weg; bisher standen sie nach dem nächsten Start wieder da. Löschst du den letzten Scan einer Art, verlässt sie auch die automatischen Sammlungen wie „Giftige“ und „Bäume“, ausser du hast sie als eigene Pflanze, als Fund auf der Karte oder in einer eigenen Sammlung. Und im Scan-Verlauf gehören Notiz und „Falsch erkannt“ immer zu dem Scan, den du gerade siehst, auch wenn inzwischen ein neuer dazugekommen ist. Lädt die Artenliste beim Start einmal nicht, sagt die Scan-Karte jetzt immer „Nicht gegengeprüft“, und deine Sammlungen bleiben, wie sie sind.',
@@ -93285,16 +93297,6 @@ window.GS_RELEASES = [
         {emoji:'↩️', bold:'Ein Weg zurück:', text:' Oben links schliesst du den Scanner, auch wenn die Kamera nicht läuft.'},
       ]
   },
-  {
-    v: 'v33.162', date: '24.12.2026',
-      headline: 'Im Notfall die richtige Nummer zuerst',
-      summary: 'Sicherheit: Wer in der Menü-Suche „Wespenstich, der Hals schwillt zu“ eintippte, bekam ein Fenster für Vergiftungen, mit der 145 zuoberst. Jetzt steht bei einem Stich oder Biss der Notruf 144 oben, bei einem gestochenen Tier die Tierarztpraxis. Bei einer Vergiftung bleibt es bei der 145. Auch die Arten-Suche kennt den Notfall jetzt: Bei „Tollkirsche gegessen“ stand dort „Keine Einträge gefunden“, jetzt steht zuerst die Nummer da.',
-      user_summary: 'Die Suche zeigt im Notfall die richtige Nummer zuerst: 145 bei Vergiftungen, 144 bei Stichen und Bissen.',
-      user_items: [
-        {emoji:'🔍', bold:'Auch in der Arten-Suche:', text:' „Tollkirsche gegessen“ zeigt die Notfallnummer statt „Keine Einträge gefunden“.'},
-        {emoji:'🐝', bold:'Stich oder Biss:', text:' Der Notruf 144 steht zuoberst, bei einem Tier die Tierarztpraxis.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93505,7 +93507,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.181';
+var GS_VERSION = 'v33.182';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

@@ -843,3 +843,13 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **30.12.2026 (v33.181)** Lud die Artenliste nicht, legte die App 3,5 s nach dem Start die EINE freigegebene Art aus der Cloud hinein. Rund vierzig Stellen fragen nur nach der Laenge und hielten die Liste fuer da: Die Scan-Karte
   nannte den Knollenblaetterpilz „gegengeprueft“, und das Sortieren loeschte „Giftige“ und „Bäume“ in der Cloud. Regel: „Ist etwas da?“ und „Ist ALLES da?“ sind zwei Fragen; wer eine Laenge als Antwort auf die zweite nimmt, laesst
   niemanden einen einzelnen Eintrag dazulegen, bevor der Rest da ist. Und: Was ohne Daten leer aussieht, ist nicht leer. Vor jedem Loeschen fragen, woher die Leere kommt.
+- **31.12.2026 (v33.182)** Ein Quiz ist eine Auskunft: Auch die FALSCHEN Antworten lehren. „Nur gekocht" galt bei allen 362 Speisepilzen als falsch, „Essbar" war richtig, auch bei der roh
+  giftigen Morchel und beim Baerlauch mit seiner Warnung „LEBENSGEFAHR". Zwei Faelle waren gruen: Sie massen nur, ob die richtige Antwort zur ART passt. Wer etwas wertet, misst jede
+  Antwort gegen den Eintrag. Ist keine sicher, wird nicht gefragt.
+- **31.12.2026 (v33.182)** Die erste Fassung dieser Rechnung las EINEN Eintrag der Art. Vor grossen Mengen Ackersenf warnt aber nur einer von vieren. Regel: Eine ZUSAGE braucht jeden Eintrag, eine Warnung
+  nur einen.
+- **31.12.2026 (v33.182)** `(seed >> 3) % 7` ist fuer eine Zahl ueber 2^31 negativ. Die Tageszahl des Quiz ist ab dem 1.1.2028 jeden Tag so gross, und die Ersatzfrage waere an 342 von 366 Tagen leer geblieben. Regel: Was
+  aus einem Datum rechnet, laeuft einmal mit einem Datum in zwei Jahren.
+- **31.12.2026 (v33.182)** Alle Vorraete des Quiz sperrten ungepruefte Eintraege, die Rechnung selbst nicht: Wer ihr einen gab, bekam „Nicht giftig" als richtige Antwort (1'475 von 9'863 Fragen, gemessen auf v33.175; auf v33.176 1'357 von 9'037). Regel: Die
+  Sperre steht in der Rechnung, nicht nur an den Wegen, die heute zu ihr fuehren.
+- **31.12.2026 (v33.182)** „Ueben" legte Karten an, die es nie zeigte, und buchte sie als „heute geuebt". Regel: Ein Zaehler haengt an der Antwort der Person, nicht an der Funktion, die bucht.
