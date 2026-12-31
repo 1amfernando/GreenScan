@@ -9249,7 +9249,7 @@ const FAELLE = [
       if (eB.some((s) => s._unverified)) f.push('ein Eintrag mit belegter Stufe gilt weiter als ungeprüft');
       const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
       // 1'409 − 118 mit belegter Stufe = 1'291 (davon 8 aus diesen 26).
-      if (alle !== 1290 || (window._gsGiftKorrektur || {}).ungeprueft !== 1290) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
+      if (alle !== 1289 || (window._gsGiftKorrektur || {}).ungeprueft !== 1289) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
       if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
       for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
         const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
@@ -9257,7 +9257,7 @@ const FAELLE = [
         if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
         const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
       }
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1290 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1289 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
     },
   },
   {
@@ -9361,6 +9361,27 @@ const FAELLE = [
       } finally { if (alt === null) localStorage.removeItem('gs_scan_history'); else localStorage.setItem('gs_scan_history', alt); }
       if (n < 60) f.push('Aufbau: nur ' + n + ' warnende Einträge');
       return f.length ? { ok: false, warum: f.length + ' von ' + n + ' ohne Etikett: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: n + ' ungeprüfte Einträge, bei denen die Karte warnt: alle mit Etikett im gespeicherten Scan' };
+    },
+  },
+  {
+    name: 'AG2 · Agroscope (TPPT 2018), vier Nachzügler: Dorniger Wurmfarn „strong toxic“, Gelbe Taglilie „toxic“, Kaukasus-Fetthenne „weak toxic“ sind giftig geführt und entwarnen auf der Scan-Karte nicht; der Rote Gänsefuss trägt seinen Warnsatz',
+    lauf: () => {
+      // https://zenodo.org/records/3548844: P17 Dryopteris carthusiana, P771 Hemerocallis lilio-asphodelus (= H. flava), P160 Sedum spurium, P407 Chenopodium rubrum
+      const f = [], MIN = { FD1428: 3, FD1369: 2, W639: 1 };
+      Object.keys(MIN).forEach((id) => {
+        const e = DB.find((x) => x.id === id); if (!e) { f.push(id + ' fehlt'); return; }
+        window._gsLastScanIdInfo = null;
+        showScanResult({ name: e.name, latin: e.lat, confidence: 95, edible: true, toxic: false, toxicity: 0, alternatives: [], description: 'x' });
+        const t = (document.getElementById('scan-result').textContent || '').replace(/\s+/g, ' '), p = [];
+        if (!(e.tox >= MIN[id]) || e.toxic !== true) p.push('Stufe ' + e.tox + ', toxic ' + e.toxic);
+        if (!gsIstGiftig(e) || gsIstEssbar(e)) p.push('gsIstGiftig ' + gsIstGiftig(e));
+        if (!/Nicht essen/.test(e.warning || '') || !/145/.test(e.warning || '')) p.push('Warnsatz „' + (e.warning || '') + '“');
+        if (/Ungiftig/.test(t) || /Essbar ?Ja/.test(t)) p.push('Karte entwarnt');
+        if (p.length) f.push(id + ' ' + p.join(', '));
+      });
+      const g = DB.find((x) => x.id === 'W550');
+      if (!g || !/giftig geführt/.test(g.warning || '') || !/nie roh/.test(g.warning || '')) f.push('W550 Warnsatz „' + ((g || {}).warning || '') + '“');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'FD1428 Stufe 3, FD1369 Stufe 2, W639 Stufe 1, W550 mit Warnsatz' };
     },
   },
   {
