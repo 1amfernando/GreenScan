@@ -163,6 +163,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 24. ✅ v33.181 (`scan_check` GL22, GL23; `sync_check` H18) — **Nachlese zu „Gelöscht heisst gelöscht“ (dazu `offline_check` 24b, 24c):** Notiz und „Falsch erkannt“ treffen immer den Scan, der dasteht, auch die Galerie öffnet den richtigen. Mit dem
     letzten Scan geht die Art auch aus den automatischen Sammlungen. Und eine geleerte Liste bleibt leer: der letzte Favorit, der Suchverlauf, der Verlauf des Pflanzendoktors.
     Dazu ein Fund vom Prüfen: Fehlt die Artenliste, sagt die Scan-Karte „Nicht gegengeprüft“, und die automatischen Sammlungen bleiben.
+25. ✅ v33.182 (`quiz_check`) — **Quiz: „essbar?“ und „giftig?“ aus einer Rechnung.** `_gsQuizFrage` für das Schnell-Quiz und die Ersatzfrage des Tagesquiz: Ein Speisepilz heisst „Nur gut
+    durchgegart, nach Pilzkontrolle“, „Essbar“ steht nur, wo kein Eintrag der Art warnt, und kein Wort ist leiser als vorher. Folgt im Januar: Standort, Saison und Kategorie, „Üben“ und Battle.
 
 ## Offen — Lina
 

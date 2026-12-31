@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.181.20261230">
+<meta name="app-version" content="33.182.20261231">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -14778,6 +14778,72 @@ function dqHabitatBucket(h) {
 // eigene Art verschob den Pool, aus dem das Tagesquiz seine Art zieht (eine Art mehr → eine andere Tagesfrage).
 function _gsQuizArt(sp) { return !!sp && sp.cat !== 'tier' && !sp._eigen && !sp._unverified && !sp._quelle_einlese && typeof sp.tox === 'number' && isFinite(sp.tox); }   // v33.142: ein ungepruefter Eintrag ist keine richtige Antwort („Tabak: Nicht giftig ✅")
 window._gsQuizArt = _gsQuizArt;
+// ══ „Essbar?“ und „giftig?“ im Quiz ══ (v33.182)
+// Das Quiz wertete „Nur gekocht“ bei jedem Speisepilz als falsch und „Essbar“ als richtig, auch bei der roh giftigen Morchel. Jetzt sagt EINE Rechnung, was bei dieser ART richtig ist
+// (`a`) und welche drei Antworten sicher falsch sind (`f`). Gibt die Liste keine eindeutige Antwort her, kommt `null`, und das Quiz fragt etwas anderes.
+// Keine Antwort klingt harmloser als vorher: Das Schnell-Quiz sagte bei Stufe 2 „Mässig giftig“, die Ersatzfrage bei Stufe 3 „Stark giftig“. Es gilt je das stärkere Wort.
+var GS_QUIZ_VORBEHALT = /(?:^|[^a-zäöü])roh|gekocht|gegart|durchgar|erhitz|abkoch|gift|toxisch|blausäure|solanin|oxals|alkaloid|cumarin|glykosid|schädig|unverträglich|in (?:kleinen|geringen|grossen|grösseren) mengen|schwanger|nur (?:die |reife|junge|gewürz|dekor)/i;
+var GS_QUIZ_TEE = /(?:^|[^a-zäöü])tee|aufguss|absud/i, GS_QUIZ_TIERE = /futter|tiere|vieh|pferd|rinder|schafe|ziegen|hunde(?!rt)|katzen|kaninchen|geflügel|schweine/i;
+var GS_QUIZ_KOST = /(?:^|[^a-zäöü])tee|tee(?![a-zäöü])|aufguss|essbar|geniessbar|speise|gekocht|gegart|gemüse|würz|küche|kulinar|futter/i;
+// Eine Speise, die der Eintrag nennt. Tee, Öl oder „Zimmerpflanze“ allein machen keine Antwort „Essbar“
+var GS_QUIZ_SPEISE = /essbar|geniessbar|speise|salat|gemüse|würz|marmelade|konfitüre|gelee|kompott|sirup|küche|kulinar|mehl|kaffee|suppe|pesto|spinat|dessert|likör|schnaps|smoothie|rohkost|kuchen|gebäck|püree|sauce|limonade|früchte|beeren|saft|oliven/i;
+// Hier ist nur ein Teil essbar oder ein Teil giftig, auch wenn der Eintrag es nicht sagt: Blausäure in den Kernen von Steinobst (Prunus), die Samen des Ahorns, die Beeren des Spargels, Samen und
+// Schale der Indianerbanane, beim Bocksdorn alles ausser den reifen Beeren, von der Waldkiefer nimmt man nur die Triebe. Hahnenfuss, Mohn und Schachtelhalm haben giftige Verwandte, Blaualgen bilden Gifte.
+var GS_QUIZ_TEIL_LAT = /^(?:prunus|acer|asparagus|asimina|lycium|ranunculus|batrachium|papaver|equisetum|nostoc|oscillatoria|rivularia)\b|^pinus sylvestris\b/i;
+// Hat die Art einen gefährlichen Doppelgänger? Gefragt sind alle ihre Einträge: Vor dem Schierling warnt nur einer der Fenchel. Es zählen nur Einträge der Liste und keine Vorlage (sie kommt
+// erst zwei Sekunden nach dem Start dazu), sonst wäre die Frage des Tages auf zwei Geräten oder zweimal am selben Tag eine andere.
+function _gsQuizDoppel(sp) {
+  // Eine Varietät sieht aus wie ihre Art: Vor der Herbstzeitlose warnt der Eintrag zu Allium ampeloprasum, nicht der zum Porree (var. porrum)
+  return _gsGiftNennt(sp, true) || _gsArtGruppe(sp, sp.lat).concat(_gsArtGruppe(sp, _gsNormLat(sp.lat))).some(function (e) {
+    if (e._eigen || e._lookalike_tpl || !_gsWarnungEcht(e.lookalike)) return false;
+    return GS_SAMMEL_GEFAHR.test(e.lookalike) || String(e.lookalike).replace(/\([^)]*\)/g, ' ').split(/[,;\/]|\bund\b|\boder\b/i).some(function (w) {
+      var x = w.trim().length > 2 ? gsMatchScanToDb(w.trim(), '') : null;
+      return !!x && !_gsIstPilz(x) && (Number((_gsArtAnzeige(x) || x).tox) || 0) >= 3;
+    });
+  });
+}
+// So heisst auch eine giftige Art: Roter und Blutroter Hartriegel haben giftige Beeren, die Gewöhnliche Fetthenne hat Stufe 2, Berg-Wohlverleih ist die Arnika.
+// Die Frage nennt nur den deutschen Namen, „Nicht giftig“ wäre darum keine sichere Antwort
+var GS_QUIZ_ZWEI_NAMEN = /hartriegel|wohlverleih|^fetthenne/i;
+function _gsQuizFrage(sp, typ) {   // typ 2: „Wie giftig ist …?“ · typ 5: „Ist … essbar?“
+  // Was niemand geprüft hat, beantwortet auch das Quiz nicht: Aus der Stufe 0 einer ungeprüften Rotbuche würde sonst „Nicht giftig ✅“, gleich von welchem Weg die Art kommt
+  if (!_gsQuizArt(sp) || !sp.name) return null;
+  // Der Graue Tintling steht in der Liste noch einmal unter seinem heutigen lateinischen Namen, dort als „nie essen“: zwei Antworten auf dieselbe Frage
+  if (/^coprinellus atramentarius\b/i.test(sp.lat || '')) return null;
+  // Eine Zusage gilt nur, wenn sie jeder Eintrag der Art trägt: Vor grossen Mengen Ackersenf warnt nur einer von vieren
+  var art = _gsArtAnzeige(sp) || sp, alle = [art].concat(_gsArtGruppe(sp, sp.lat).filter(function (e) { return e !== sp; })), stufe = Math.max(0, Math.min(5, Math.round(Number(art.tox) || 0))), pilz = sp.cat === 'pilz';
+  // „Nicht essbar“ und „ungiftig“ sind klare Antworten, kein Vorbehalt
+  var klar = function (s) { return String(s || '').replace(/(?:nicht|kein\S*|kaum|un)\s*-?\s*(?:für\s+)?(?:essbar|g?eniessbar|giftig|speise\S*|bekannte\s+(?:kulinarische\s+)?(?:verwendung|nutzung))/gi, ' ').trim(); }, text = klar(alle.map(function (e) { return [e.desc, e.uses, e.warning].join(' · '); }).join(' · ')), name = _gsLinaNorm(sp.name);
+  // Sagt der Eintrag gar nichts zu Risiken, ist Stufe 0 nur ein Platzhalter: „Rainweide“ ist Liguster und trug sie aus einem Bestimmungsbuch.
+  // Bei Rhabarber, Kartoffel, Bohne, Holunder, Tomate und Aprikose ist ein Teil giftig oder die rohe Frucht (GS_LINA_TEILE)
+  var vorbehalt = alle.some(function (e) { return !!e.toxic || _gsWarnungEcht(klar(e.warning)); }) || !String(art.warning || '').trim() || GS_QUIZ_VORBEHALT.test(text) || GS_QUIZ_TEIL_LAT.test(sp.lat || '') || GS_LINA_TEILE.some(function (T) { return T.wer.test(name); });
+  // Was die Liste selbst sagt, ist keine falsche Antwort: Tee und Heilanwendung („Nur als Tee“), Tiere („Nur als Tierfutter“, „Nur für Tiere giftig“)
+  var tee = GS_QUIZ_TEE.test(text) || alle.some(function (e) { var h = String(e.medicinalUse || '').trim(); return !!h && !/^(?:kein|nicht|–|-)/i.test(h); }), tiere = GS_QUIZ_TIERE.test(text);
+  var falsch = function (l) { l = l.filter(Boolean).slice(0, 3); return l.length === 3 ? l : null; },
+    // Garen macht einen Giftpilz nicht essbar: Die bedingte Zusage steht darum auch als falsche Antwort da, ausser sein Text oder ein zweiter Eintrag spricht vom Kochen
+    f = falsch(['Essbar ✅', pilz && stufe && !/koch|gegart|durchgar/i.test(text) && !alle.some(function (e) { return e.edible; }) ? 'Nur gut durchgegart, nach Pilzkontrolle ⚠️' : '', tee ? '' : 'Nur als Tee 🍵', tiere ? '' : 'Nur als Tierfutter 🐄', 'Auch roh essbar ✅']);
+  if (typ === 2) {
+    if (!stufe) return vorbehalt || pilz || GS_QUIZ_ZWEI_NAMEN.test(sp.name) ? null : { a: 'Nicht giftig ✅', f: ['Leicht giftig ⚠️', 'Stark giftig ☠️', 'Tödlich giftig ☠️'] };
+    if (stufe <= 2) return { a: stufe === 2 ? 'Mässig giftig ⚠️' : 'Leicht giftig ⚠️', f: ['Nicht giftig ✅', 'Stark giftig ☠️', 'Tödlich giftig ☠️'] };
+    if (/weidevieh|weidetier/i.test(text) && !/leber/i.test(text)) return null;   // „Giftig für Weidevieh“ steht beim Sumpf-Schachtelhalm, von Menschen steht dort nichts. Beim Jakobskreuzkraut schon: Es schädigt die Leber
+    return { a: stufe === 5 ? 'Tödlich giftig ☠️' : 'Stark giftig ☠️', f: ['Nicht giftig ✅', 'Leicht giftig ⚠️', tiere ? 'Mässig giftig ⚠️' : 'Nur für Tiere giftig 🐄'] };
+  }
+  if (typ !== 5) return null;
+  if (art.edible) {
+    if (stufe >= 3) return null;   // „essbar“ und „giftig“ im selben Eintrag
+    // Tintlinge, Hexen-Röhrlinge und Morcheln vertragen keinen Alkohol (dieselbe Regel wie bei den Rezepten): Der Antwort fehlte die Hälfte, dagegen hilft kein Garen.
+    // Und sagt nur einer der Einträge „Nicht essbar“ wie beim Schwefelporling auf Nadelholz, ist die Antwort nicht eindeutig
+    if (pilz && (_gsPilzOhneAlkohol({ plant: sp.name, plantLat: sp.lat }) || alle.some(function (e) { return (!e.edible && !e._unverified) || /nicht essbar/i.test(e.uses || ''); }))) return null;
+    // „Pilze nie roh essen“ sagt die App bei jedem Speisepilz (pilz_garen). Einige wenige isst man trotzdem oft roh: Dort wäre „Auch roh essbar“ keine klar falsche Antwort
+    if (pilz) return !/trüffel/i.test(sp.name) && !/^(?:agaricus bisporus|amanita caesarea|fistulina|pseudohydnum)\b/i.test(sp.lat || '') ? { a: 'Nur gut durchgegart, nach Pilzkontrolle ⚠️', f: ['Auch roh essbar ✅', 'Nur als Tee 🍵', 'Nicht essbar ❌'] } : null;
+    // „Essbar“ ohne Zusatz gilt nur ohne gefährlichen Doppelgänger. Algen sammelt niemand vom Teich für die Küche, eine Salbe isst niemand
+    return stufe || vorbehalt || sp.cat === 'alge' || GS_QUIZ_ZWEI_NAMEN.test(sp.name) || GS_SAISON_PRODUKT.test(sp.name) || !GS_QUIZ_SPEISE.test(klar(art.uses)) || _gsQuizDoppel(sp) ? null : { a: 'Essbar ✅', f: ['Giftig ☠️', 'Nicht essbar ❌', 'Nur als Tierfutter 🐄'] };
+  }
+  if (stufe) return f && { a: 'Giftig ☠️', f: f };   // „Nicht essbar“ stimmt hier auch und steht darum nicht als falsch da
+  // „Nicht als essbar geführt“ heisst nicht „ungeniessbar“: Die Hagebutten der Kartoffelrose isst man. Gefragt wird das nur bei Pilzen und Moosen
+  return (pilz || sp.cat === 'moos') && !GS_QUIZ_KOST.test(text) && f ? { a: 'Nicht essbar ❌', f: f } : null;
+}
+window._gsQuizFrage = _gsQuizFrage;
 function dqBuildQuestion(sp, typeIdx, others) {
   // v33.27: das Quiz WERTET — Giftstufe (Typ 2) und Essbarkeit (Typ 5) kommen
   // deshalb von der ART, nicht vom angetippten Eintrag. v32.93 hat das fuer
@@ -14786,6 +14852,9 @@ function dqBuildQuestion(sp, typeIdx, others) {
   // Die Zeile steht ganz oben, damit kein Zweig darunter den rohen Eintrag
   // sieht — und sie deckt jeden kuenftigen Aufrufer mit ab. Name, lat, cat,
   // season und habitat bleiben die des Eintrags; _gsArtAnzeige ruehrt sie nicht an.
+  // v33.182: „giftig?“ (2) und „essbar?“ (5) kommen aus _gsQuizFrage. Ohne eindeutige Antwort fragt das Quiz nach dem lateinischen Namen.
+  var fr = typeIdx === 2 || typeIdx === 5 ? _gsQuizFrage(sp, typeIdx) : null;
+  if (!fr && (typeIdx === 2 || typeIdx === 5)) typeIdx = 3;
   if (typeof _gsArtAnzeige === 'function') sp = _gsArtAnzeige(sp);
   var types = [
     // 0: Name erraten
@@ -14811,14 +14880,12 @@ function dqBuildQuestion(sp, typeIdx, others) {
     },
     // 2: Giftig oder nicht
     function() {
-      var tox = sp.tox || 0;
-      var ans = tox === 0 ? 'Nicht giftig ✅' : tox <= 2 ? 'Leicht giftig ⚠️' : 'Stark giftig ☠️';
       return {
-        icon: tox >= 3 ? '☠️' : tox >= 1 ? '⚠️' : '✅',
+        icon: '❓',   // v33.182: Totenkopf, Teller oder Haken über der Frage verrieten die Antwort
         q: 'Wie giftig ist ' + sp.name + '?',
         hint: '',
-        a: ans,
-        wrong: ['Nicht giftig ✅','Leicht giftig ⚠️','Stark giftig ☠️'].filter(function(x){ return x !== ans; })
+        a: fr.a,
+        wrong: fr.f
       };
     },
     // 3: Lateinischer Name
@@ -14845,13 +14912,12 @@ function dqBuildQuestion(sp, typeIdx, others) {
     },
     // 5: Essbar?
     function() {
-      var ans = sp.edible ? 'Essbar ✅' : (sp.tox > 0 ? 'Giftig ☠️' : 'Nicht essbar ❌');
       return {
-        icon: sp.edible ? '🍽️' : '🚫',
+        icon: '❓',
         q: 'Ist ' + sp.name + ' essbar?',
         hint: '',
-        a: ans,
-        wrong: ['Essbar ✅','Giftig ☠️','Nicht essbar ❌'].filter(function(x){ return x !== ans; })
+        a: fr.a,
+        wrong: fr.f
       };
     },
     // 6: Habitat (kanonische Buckets)
@@ -15009,7 +15075,7 @@ function _openDailyQuizLocal() {
   if (pool.length < 10) pool = DB.filter(function(sp){ return _gsQuizArt(sp) && sp.name && sp.id; });
   
   _dqSpecies = pool[seed % pool.length];
-  var typeIdx = (seed >> 3) % 7; // Fragetyp rotiert separat
+  var typeIdx = (seed >>> 3) % 7; // Fragetyp rotiert separat. „>>>“ (v33.182): Ab 2028 ist die Tageszahl grösser als 2^31, mit „>>“ wurde der Fragetyp an den meisten Tagen negativ und die Frage brach ab
 
   // 3 falsche Antworten: deterministisch gewählt
   var others = [];
@@ -15328,14 +15394,14 @@ function _gsTrainingDeckeln(t) {
 // Vier Optionen heissen 25 % Raten; eine Karte, die man raet, faellt damit
 // wieder ganz nach unten und ueberlebt die Leiter nicht. Eine Daempfung, keine
 // Garantie — und so steht es auch in der Anzeige.
-function gsTrainingBuchen(schluessel, richtig) {
+function gsTrainingBuchen(schluessel, richtig, still) {   // still (v33.182): weggelegt, ohne dass sie jemand gesehen hat
   var t = gsTrainingLaden();
   var k = t.karten[schluessel] || { b: 1, faellig: '', r: 0, f: 0 };
-  if (richtig) { k.b = Math.min(GS_TRAINING_INTERVALLE.length - 1, (k.b | 0) + 1); k.r = (k.r | 0) + 1; }
+  if (richtig) { k.b = Math.min(GS_TRAINING_INTERVALLE.length - 1, (k.b | 0) + 1); if (!still) k.r = (k.r | 0) + 1; }
   else { k.b = 1; k.f = (k.f | 0) + 1; }
   k.faellig = _gsTrainingTagPlus(GS_TRAINING_INTERVALLE[k.b] || 1);
   t.karten[schluessel] = k;
-  t.heute = (t.heute | 0) + 1;
+  if (!still) t.heute = (t.heute | 0) + 1;
   _gsTrainingDeckeln(t);
   _gsTrainingSpeichern(t);
   return k;
@@ -15369,7 +15435,7 @@ function gsTrainingNaechste(kat) {
   for (var v = 0; v < 60; v++) {
     var sp = pool[(Math.random() * pool.length) | 0];
     var typ = (Math.random() * GS_TRAINING_TYPEN) | 0;
-    if (!_gsTrainingTypOk(sp, typ)) continue;
+    if (typ === 2 || typ === 5 || !_gsTrainingTypOk(sp, typ)) continue;   // v33.182: nach Gift und Essbarkeit fragt „Üben“ nicht, also auch keine neue Karte dazu
     var s = _gsTrainingSchluessel(sp, typ);
     if (!t.karten[s]) return { karte: s, sp: sp, typ: typ, quelle: 'neu', box: 0, offen: 0, grund: _gsSatz('Neue Karte') };
   }
@@ -15468,8 +15534,8 @@ function _gsTrainingRender() {
     return;
   }
   var falsch = Array.from(new Set((qd.wrong || []).filter(Boolean))).filter(function (w) { return w !== qd.a; }).slice(0, 3);
-  if (falsch.length < 3) {   // eine Frage ohne drei echte Ablenker ist keine Frage
-    gsTrainingBuchen(n.karte, true);   // still wegsortieren, nicht dem Spieler vorlegen
+  if (falsch.length < 3 || n.typ === 2 || n.typ === 5) {   // eine Frage ohne drei echte Ablenker ist keine Frage; nach Gift und Essbarkeit fragt „Üben“ wie bisher nicht
+    gsTrainingBuchen(n.karte, true, true);   // still wegsortieren, nicht dem Spieler vorlegen
     return _gsTrainingRender();
   }
   var alle = [String(qd.a)].concat(falsch);
@@ -23061,23 +23127,25 @@ function _gsSaisonKost(sp) {
 // Verglichen wird das Hauptwort des Namens ohne Endung („Glockenblumen" trifft auch die Rapunzel-Glockenblume) oder das ganze Binomen.
 // Einmal je Artenliste gerechnet: Der Merker gehört zum Stand von _gsFundArtStand.
 var _gsGiftNenntMerker = null;
-function _gsGiftNennt(sp) {
+function _gsGiftNennt(sp, liste) {   // liste (v33.182): ohne die eigenen Arten dieses Geräts, die Frage des Tages ist überall dieselbe
   var stand = _gsFundArtStand(), m = _gsGiftNenntMerker, stamm = function (w) { var s = w.replace(/(?:er|es|en|em|e|n|s)$/, ''); return s.length >= 3 ? s : w; };
   if (!m || m.stand !== stand) {
-    m = _gsGiftNenntMerker = { stand: stand, da: Object.create(null) };
+    m = _gsGiftNenntMerker = { stand: stand, da: Object.create(null), eigen: Object.create(null) };
     _gsDbList().forEach(function (e) {
       if (!e || _gsIstPilz(e)) return;   // ein Pilz ist kein Doppelgänger einer Pflanze
-      if (!(stand.binom[_gsBinom(e.lat || '')] || [e]).some(function (x) { return (Number(x.tox) || 0) >= 3; })) return;
+      var stark = (stand.binom[_gsBinom(e.lat || '')] || [e]).filter(function (x) { return (Number(x.tox) || 0) >= 3; }), da = !e._eigen && stark.some(function (x) { return !x._eigen; }) ? m.da : m.eigen;
+      if (!stark.length) return;
       var saetze = String(e.warning || '').split(/[.!?;]/).filter(function (x) { return /verwechs/i.test(x); });
       if (e.lookalike && !e._lookalike_tpl) saetze.push(e.lookalike);
       saetze.forEach(function (x) {
-        _gsRezWoerterF(x).forEach(function (w, i, l) { m.da[stamm(w)] = true; if (i) m.da[l[i - 1] + ' ' + w] = true; });
+        _gsRezWoerterF(x).forEach(function (w, i, l) { da[stamm(w)] = true; if (i) da[l[i - 1] + ' ' + w] = true; });
       });
     });
   }
-  var b = _gsBinom((sp && sp.lat) || '');
-  return !!m.da[_gsRezFalten(b)] || (stand.binom[b] || [sp]).some(function (e) {
-    return String((e && e.name) || '').replace(/\([^)]*\)/g, ' ').split('/').some(function (x) { var w = _gsRezWoerterF(x); return !!w.length && !!m.da[stamm(w[w.length - 1])]; });
+  var b = _gsBinom((sp && sp.lat) || ''), nennt = function (w) { return !!m.da[w] || (!liste && !!m.eigen[w]); };
+  return nennt(_gsRezFalten(b)) || (stand.binom[b] || [sp]).some(function (e) {
+    if (liste && e && e._eigen) return false;
+    return String((e && e.name) || '').replace(/\([^)]*\)/g, ' ').split('/').some(function (x) { var w = _gsRezWoerterF(x); return !!w.length && nennt(stamm(w[w.length - 1])); });
   });
 }
 // „Thymian-Honig" und „Löwenzahn-Tinktur" sammelt niemand. Fast jede dieser Arten steht unter ihrem eigenen Namen noch einmal in der Liste.
@@ -27989,6 +28057,7 @@ function initQuiz() {
   if (!qPool.length) return;
 
   let correct = qPool[seed % qPool.length];
+  const essbar = _gsQuizFrage(correct, 5), giftig = _gsQuizFrage(correct, 2);   // v33.182: dieselbe Rechnung wie die Ersatzfrage des Tagesquiz
   if (typeof _gsArtAnzeige === 'function') correct = _gsArtAnzeige(correct);   // v32.93: das Quiz wertet — die ART entscheidet
 
   // 6 question types – pick by seed
@@ -28001,16 +28070,8 @@ function initQuiz() {
       answer: (correct.habitat || 'Wälder').split(',')[0].trim(),
       wrong: (arr) => arr.map(s => (s.habitat||'Wälder').split(',')[0].trim()).filter(h => h !== (correct.habitat||'').split(',')[0].trim())
     },
-    { q: 'Ist ' + correct.name + ' essbar?',
-      answer: correct.edible ? '✅ Ja, essbar' : '❌ Nicht essbar',
-      wrong: () => correct.edible
-        ? ['❌ Nicht essbar', '⚠️ Nur gekocht', '☠️ Giftig']
-        : ['✅ Ja, essbar', '⚠️ Nur gekocht', '🍵 Als Tee']
-    },
-    { q: 'Wie giftig ist ' + correct.name + '?',
-      answer: 'Stufe ' + (correct.tox||0) + ' – ' + toxInfo(correct.tox||0).label,
-      wrong: () => [0,1,2,3,4,5].filter(n=>n!==(correct.tox||0)).slice(0,3).map(n=>'Stufe '+n+' – '+toxInfo(n).label)
-    },
+    essbar && { q: 'Ist ' + correct.name + ' essbar?', answer: essbar.a, wrong: () => essbar.f },
+    giftig && { q: 'Wie giftig ist ' + correct.name + '?', answer: giftig.a, wrong: () => giftig.f },
     { q: 'In welcher Kategorie ist ' + correct.name + '?',
       answer: getCatLabel(correct.cat),
       wrong: () => ['Wildpflanzen','Pilze','Kräuter','Bäume','Moose','Hauspflanzen'].filter(c=>c!==getCatLabel(correct.cat)).slice(0,3)
@@ -28022,7 +28083,7 @@ function initQuiz() {
   ];
 
   const qIdx = (seed + 3) % qTypes.length;
-  const qData = qTypes[qIdx];
+  const qData = qTypes[qIdx] || qTypes[0];   // keine eindeutige Antwort: dann die Familie
   const others = shuffleArray(DB.filter(s => _gsQuizArt(s) && s.id !== correct.id && s.fam)).slice(0, 5);   // S2: auch keine eigene Art als falsche Antwort
 
   let wrongArr = typeof qData.wrong === 'function' ? qData.wrong(others) : [];
@@ -53210,6 +53271,7 @@ function gsBattleBuildQuestions(n){
       var o = pool[(Math.random() * pool.length) | 0];
       if (o && o.id !== sp.id) others.push(o);
     }
+    if (typeIdx === 2 || typeIdx === 5) continue;   // wie bisher: Battle fragt nicht nach Gift und Essbarkeit
     var qd;
     try { qd = dqBuildQuestion(sp, typeIdx, others); } catch(_) { continue; }
     if (!qd || !qd.a) continue;
@@ -92990,6 +93052,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.182', date: '31.12.2026',
+      headline: 'Quiz: vorsichtiger bei „essbar?“ und „giftig?“',
+      summary: 'Bei Speisepilzen lautet die richtige Antwort im Quiz jetzt „Nur gut durchgegart, nach Pilzkontrolle“. Als richtige Antwort steht „Essbar“ ohne Zusatz nur noch bei Pflanzen ohne Warnung und ohne gefährlichen Doppelgänger. Bei „Wie giftig ist …?“ heisst jetzt überall „Tödlich giftig“, was tödlich giftig ist. Ist eine Frage nicht eindeutig, stellt das Quiz eine andere.',
+      user_summary: 'Das Quiz ist bei Pilzen und Giftpflanzen vorsichtiger.',
+      user_items: [
+        {emoji:'🍄', bold:'Speisepilze:', text:' Richtig ist jetzt „Nur gut durchgegart, nach Pilzkontrolle“.'},
+        {emoji:'☠️', bold:'Giftpflanzen:', text:' Bei „Wie giftig ist …?“ heisst jetzt überall „Tödlich giftig“, was tödlich giftig ist.'},
+        {emoji:'🎯', bold:'Eindeutig:', text:' Ist „essbar?“ nicht klar zu beantworten, fragt das Quiz etwas anderes.'},
+        {emoji:'📚', bold:'Üben:', text:' „Heute geübt“ zählt nur noch, was du beantwortet hast.'},
+      ]
+  },
+  {
     v: 'v33.181', date: '30.12.2026',
       headline: 'Was du entfernst, bleibt weg',
       summary: 'Entfernst du den letzten Favoriten, kommt er nicht mehr vom zweiten Gerät zurück. Auch der Verlauf des Pflanzendoktors und alte Suchwörter bleiben nach dem Löschen weg; bisher standen sie nach dem nächsten Start wieder da. Löschst du den letzten Scan einer Art, verlässt sie auch die automatischen Sammlungen wie „Giftige“ und „Bäume“, ausser du hast sie als eigene Pflanze, als Fund auf der Karte oder in einer eigenen Sammlung. Und im Scan-Verlauf gehören Notiz und „Falsch erkannt“ immer zu dem Scan, den du gerade siehst, auch wenn inzwischen ein neuer dazugekommen ist. Lädt die Artenliste beim Start einmal nicht, sagt die Scan-Karte jetzt immer „Nicht gegengeprüft“, und deine Sammlungen bleiben, wie sie sind.',
@@ -93223,16 +93297,6 @@ window.GS_RELEASES = [
         {emoji:'↩️', bold:'Ein Weg zurück:', text:' Oben links schliesst du den Scanner, auch wenn die Kamera nicht läuft.'},
       ]
   },
-  {
-    v: 'v33.162', date: '24.12.2026',
-      headline: 'Im Notfall die richtige Nummer zuerst',
-      summary: 'Sicherheit: Wer in der Menü-Suche „Wespenstich, der Hals schwillt zu“ eintippte, bekam ein Fenster für Vergiftungen, mit der 145 zuoberst. Jetzt steht bei einem Stich oder Biss der Notruf 144 oben, bei einem gestochenen Tier die Tierarztpraxis. Bei einer Vergiftung bleibt es bei der 145. Auch die Arten-Suche kennt den Notfall jetzt: Bei „Tollkirsche gegessen“ stand dort „Keine Einträge gefunden“, jetzt steht zuerst die Nummer da.',
-      user_summary: 'Die Suche zeigt im Notfall die richtige Nummer zuerst: 145 bei Vergiftungen, 144 bei Stichen und Bissen.',
-      user_items: [
-        {emoji:'🔍', bold:'Auch in der Arten-Suche:', text:' „Tollkirsche gegessen“ zeigt die Notfallnummer statt „Keine Einträge gefunden“.'},
-        {emoji:'🐝', bold:'Stich oder Biss:', text:' Der Notruf 144 steht zuoberst, bei einem Tier die Tierarztpraxis.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93443,7 +93507,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.181';
+var GS_VERSION = 'v33.182';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

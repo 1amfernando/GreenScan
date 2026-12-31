@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.162', date: '24.12.2026',
+      headline: 'Im Notfall die richtige Nummer zuerst',
+      summary: 'Sicherheit: Wer in der Menü-Suche „Wespenstich, der Hals schwillt zu“ eintippte, bekam ein Fenster für Vergiftungen, mit der 145 zuoberst. Jetzt steht bei einem Stich oder Biss der Notruf 144 oben, bei einem gestochenen Tier die Tierarztpraxis. Bei einer Vergiftung bleibt es bei der 145. Auch die Arten-Suche kennt den Notfall jetzt: Bei „Tollkirsche gegessen“ stand dort „Keine Einträge gefunden“, jetzt steht zuerst die Nummer da.',
+      user_summary: 'Die Suche zeigt im Notfall die richtige Nummer zuerst: 145 bei Vergiftungen, 144 bei Stichen und Bissen.',
+      user_items: [
+        {emoji:'🔍', bold:'Auch in der Arten-Suche:', text:' „Tollkirsche gegessen“ zeigt die Notfallnummer statt „Keine Einträge gefunden“.'},
+        {emoji:'🐝', bold:'Stich oder Biss:', text:' Der Notruf 144 steht zuoberst, bei einem Tier die Tierarztpraxis.'},
+      ]
+  },
+  {
     v: 'v33.161', date: '24.12.2026',
       headline: 'Was niemand geprüft hat, wird nicht zum Essen empfohlen',
       summary: 'Sicherheit: Bei mehr als 1300 Arten, die aus einem Buch eingelesen und nie geprüft wurden, stand unter „Verwendung“ derselbe Satz: „Junge Blätter, Blüten oder Samen je nach Art verwendbar“. Er stand auch beim Tabak und bei der Gelben Narzisse. Jetzt steht dort: „Zur Verwendung liegt keine geprüfte Angabe vor.“ Arten mit einer eigenen Angabe bleiben, wie sie waren.',

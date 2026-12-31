@@ -56,6 +56,7 @@
 | Lernkarten („Üben") | `localStorage.gs_dq_training` über `gsTrainingLaden()` / `gsTrainingBuchen(schluessel, richtig)`; Schlüssel = normiertes Binomen + Fragetyp (die ART, nicht der Eintrag) | nie direkt schreiben — Deckel, Karteileichen-Räumung und `markDirty('state')` hängen daran; und nie `gs_dq_stats` mitzählen: Üben ist vom Tagesquiz getrennt. Drei Fragen, drei Regeln (seit v33.179): Welche Art NEU gefragt wird, sagt `_gsQuizArt`; ob eine GEÜBTE Karte gerade gefragt wird, `_gsTrainingArtZuSchluessel`; gelöscht wird sie nur, wenn `_gsTrainingEintraege` nichts mehr findet, die Art also nicht mehr in der Liste steht. Alles andere ruht (`t.ruht`: nicht gefragt, nicht gezählt, kein Platz unter dem Deckel). Nie wieder ein Löschen an eine Quiz-Regel hängen |
 | Arten in einem FREITEXT (Lina, Chat) | `_gsArtenTreffer(text)` — ganzer Name oder ganzes Binomen an Wortgrenzen, plus das letzte Wort eines mehrteiligen Namens (≥ 10 Zeichen, gegen die deutsche Deklination); der Umgangsname zieht seine FAMILIE mit; je Art durch `_gsArtAnzeige` | nie den Vergleich aus `getSmartAnswer` nachbauen (er nimmt IRGENDEIN Wort — „braune Blätter" ergibt die Braune Krustenflechte), nie bei mehreren Arten eine auswählen (`[0]` ist die Dateireihenfolge), und nie eine Zusage geben, wenn der volle Name gar nicht in der Frage stand |
 | Quiz-Kategorie | `supabase/functions/_shared/quiz_gen_regeln.mjs` (`QUIZ_KATEGORIEN` + `QUIZ_KAT_ALIAS`), in der App gespiegelt als `GS_QUIZ_KATEGORIEN` / `GS_QUIZ_KAT_ALIAS`; angezeigt **nur** über `_gsQuizKatLabel(slug)` | nie `quiz.category` roh anzeigen (es gab 35 Schreibweisen aus drei Quellen), nie eine Kategorie erfinden — was das Vokabular nicht kennt, wird verworfen bzw. bleibt leer |
+| Quiz-Antwort zu „essbar?“ und „giftig?“ (seit v33.182) | `_gsQuizFrage(sp, typ)`: was bei dieser ART richtig ist (`a`) und drei Antworten, die sicher falsch sind (`f`); `null` heisst nicht fragen, bei einem ungeprüften Eintrag immer. Gelesen werden alle Einträge der Art; Doppelgänger über `_gsQuizDoppel` (ohne eigene Arten und ohne Vorlagen, die Frage des Tages ist auf jedem Gerät dieselbe) | eine eigene Liste falscher Antworten; „Essbar“ ohne Zusatz bei einem Pilz oder bei einer Art, von der EIN Eintrag warnt; ein leiseres Wort als bisher; `_gsSammelSicher` im Quiz (es kennt die eigenen Arten) |
 | Quiz-Serie und -Statistik | `gs_dq_stats` über `dqStatsBuchen(correct)` (bucht Serie, Versuch, Jahreswechsel) und `dqSerie()` (die LEBENDE Serie) | nie `stats.streak++` und nie `stats.streak` in einer Anzeige — eine gerissene Serie steht sonst weiter da |
 | „Heute schon gespielt" | `localStorage.gs_dq_tag_<datum>` über `dqTodayKey()` / `dqGetToday()`; Deckel `GS_DQ_TAGE_MAX` | kein eigener Tagesschlüssel daneben — er müsste in `GS_USER_PREFIXES` und in den Deckel |
 | Abhaken („erledigt") | `p.tasks[key].lastDone` UND ein Eintrag in `p.diary` mit `source` — geschrieben von `gsQuickDone(id, key, wann?)` (dorthin gehen auch `doneTask`, die Fällig-Karte und der Kalender; seit v33.168 trägt `wann` einen früheren Tag nach: ein späteres Erledigt bleibt, der Server bekommt kein „jetzt“) und von `gsDoneAllDue()`; gelesen über `_gsTbAbgehakt(e)` (beide Merker) und `_gsTbTitel(e)` | nie `lastDone` setzen ohne Verlaufseintrag (der Knopf auf der Pflanzenkarte tat das bis v33.59), nie `e.source === 'quick_done'` an einer neuen Stelle, nie `e.title` roh anzeigen |
@@ -5383,6 +5384,39 @@ Zwei Dinge aus dem Bau, die allgemein gelten:
   dazu, den Fix zurueckzunehmen — der Pruefstand meldete ihn danach sofort
   wieder. Wer widersprechende Messungen hat, misst beide Staende mit
   **demselben** Werkzeug.
+
+> **Ein Quiz ist eine Auskunft, und auch die falschen Antworten lehren** (v33.182). Das Schnell-Quiz der Startseite wertete „Nur gekocht“ bei allen 362 Speisepilzen als falsch und „Ja, essbar“
+> als richtig, auch bei der roh giftigen Morchel. Beim Bärlauch stand „Ja, essbar“, und seine Warnung „LEBENSGEFAHR: Verwechslung mit Herbstzeitlose“ kam nicht vor. Bei 802 giftigen Arten galt
+> „Nicht essbar“ als falsch, weil „Giftig“ richtig war. Zwei Fälle waren grün: Sie prüften, ob die richtige Antwort zur Art passt, nie die falschen. Jetzt sagt `_gsQuizFrage`, was richtig und was
+> sicher falsch ist, für das Schnell-Quiz und die Ersatzfrage des Tagesquiz. „Essbar“ ohne Zusatz gilt nur bei Stufe 0, ohne Warnung, ohne gefährlichen Doppelgänger und mit einer Speise im
+> Eintrag (188 von 3'135). Ein Speisepilz heisst immer „Nur gut durchgegart, nach Pilzkontrolle“. Gibt der Eintrag keine sichere Antwort her, fragt das Quiz etwas anderes.
+>
+> **Eine Zusage braucht jeden Eintrag der Art, eine Warnung nur einen.** Die erste Fassung las den einen Eintrag, nach dem gefragt wird. Eine Gegenlese fand den Rest: Vor grossen Mengen Ackersenf warnt nur
+> einer von vier Einträgen, „Nur als Tee“ galt bei Arten als falsch, deren zweiter Eintrag einen Tee nennt, und „Nur für Tiere giftig“ stand als falsche Antwort neben einem Text über Weidevieh.
+>
+> **Die Frage des Tages ist auf jedem Gerät dieselbe.** Die Antwort hing an `_gsSammelSicher`, und das kennt die eigenen, vom Scanner gelernten Arten und die Vorlagen, die zwei Sekunden nach dem Start dazukommen. Zwei
+> Leute hätten am selben Tag Verschiedenes gelesen. Jetzt zählen nur Einträge der Liste.
+>
+> **Stufe 0 ist nur eine Angabe, wenn der Eintrag etwas zu Risiken sagt.** 38 Einträge trugen sie ohne ein Wort dazu, darunter „Rainweide“ (Liguster) und Geissblatt; 26 davon gelten seit v33.172 als
+> ungeprüft, zwölf bleiben (Artischocke, Weissfichte). Gefunden hat es das Lesen der fertigen Antwortliste gegen bekannte Giftgattungen, kein Fall.
+>
+> **Die Sperre gehört in die Rechnung.** Alle Vorräte des Quiz liessen ungeprüfte Einträge weg. `dqBuildQuestion` selbst entwarnte, sobald man ihm einen gab: 1'475 von 9'863 erzwungenen Fragen hatten
+> „Nicht giftig“ oder „Essbar“ als richtige Antwort (gemessen auf v33.175 von einer anderen Sitzung; auf v33.176 sind es 1'357 von 9'037). „Üben“ wäre der Weg dorthin gewesen; nachgestellt fragte es solche Karten schon bisher nicht.
+> Jetzt fragt die Rechnung selbst zuerst `_gsQuizArt`.
+>
+> **Eine Antwort, der eine Bedingung fehlt, ist eine falsche Antwort.** „Nur gut durchgegart, nach Pilzkontrolle“ stimmt beim Steinpilz. Beim Grauen Tintling fehlt „kein Alkohol“, und dagegen hilft kein Garen. Die
+> Regel dafür gab es schon bei den Rezepten (`_gsPilzOhneAlkohol`); das Quiz ruft sie jetzt, statt eine eigene Liste zu führen. Und derselbe Pilz stand unter zwei lateinischen Namen einmal essbar und einmal
+> giftig in der Liste: Wer eine Art fragt, sucht sie auch unter ihrem anderen Namen.
+>
+> **Was niemand gesehen hat, ist nicht geübt.** „Üben“ legte Karten zu Gift und Essbarkeit an, zeigte sie nie und buchte sie als richtig: Nach blossem Öffnen stand „1 heute geübt“ da (12 von 40 Versuchen). Ein Zähler
+> hängt an der Antwort der Person, nicht an der Funktion, die bucht.
+>
+> **„Nie leiser“ gilt gegen JEDE Stelle, die etwas sagte.** Zwei Fragen nannten dieselbe Stufe verschieden: Stufe 2 hiess im Schnell-Quiz „Mässig giftig“ und in der Ersatzfrage „Leicht giftig“,
+> Stufe 3 „Giftig“ und „Stark giftig“. Wer zwei Fassungen zusammenlegt, nimmt je das stärkere Wort. Gemessen wurde mit einer Matrix: jede Art, vier Fragen, vorher und nachher, mit dem Code der
+> Seite.
+>
+> **Ein `>>` rechnet mit 32 Bit und Vorzeichen.** Die Tageszahl der Ersatzfrage ist ab dem 1. Januar 2028 jeden Tag grösser als 2^31. Der Fragetyp wurde an 342 von 366 Tagen negativ, und die Frage brach ab. Der Fall stellt jetzt auch
+> 60 Tage von 2028. (60 Gegenproben.)
 
 **`touch_check` misst seit v32.25 ZWEI Breiten** — 412 px und 320 px (iPhone SE,
 aeltere Android-Geraete). Eine Antippflaeche, die bei 412 passt und bei 320 aus
