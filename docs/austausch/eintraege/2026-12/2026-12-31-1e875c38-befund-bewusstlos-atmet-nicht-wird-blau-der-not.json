@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-31-1e875c38",
+  "art": "befund",
+  "datum": "2026-12-31",
+  "zeit": "14:13:20",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "Bewusstlos, atmet nicht, wird blau: Der Notfallsatz nennt zuerst die 145, die 144 steht nur darunter",
+  "vorschlag": "Bei Bewusstlosigkeit, Atemnot und blauer Haut zuerst die 144 (beim Tier die Tierarztpraxis), die 145 darunter; beide Nummern bleiben. Vorher bei Tox Info Suisse (Erste Hilfe) nachlesen, dass die 144 vorgeht: Hier nicht geprüft.",
+  "beleg": [
+    "Gemessen auf v33.183: „Mein Kind ist bewusstlos“, „Mein Kind atmet nicht“, „Mein Kind bekommt keine Luft“ und „Mein Hund ist bewusstlos“ zeigen alle „SOFORT Tox Info Suisse: 145 anrufen!“, darunter kleiner „Notruf: 144“, und der Satz fragt nach der Pflanze. Mit scan_check N1o (Brett 0c6051e7) gilt das auch für „wacht nicht auf“ und „wird blau“. Beim Wespenstich steht die 144 schon oben."
+  ],
+  "stichworte": [
+    "notfall",
+    "145",
+    "144",
+    "lina"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsNotfallWen(frage, vonKi) {"
+    }
+  ]
+}

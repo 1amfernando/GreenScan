@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-31-24462319",
+  "art": "abschluss",
+  "datum": "2026-12-31",
+  "zeit": "13:40:58",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "Notruf auch bei „spuckt Blut“, „wird blau“, „wacht nicht auf“ und nach Beeren oder Pilzen",
+  "ergebnis": "erledigt",
+  "wohin": "scan_check N1o; docs/status/2026-12-31-notruf-zeichen.md",
+  "geschwister": "gesucht: 15 Wer × 41 Zeichen und 28 Alltagszeichen „seit den Beeren“ in sechs Stellungen, alle in N1o. Bewusst still, ohne etwas Gegessenes: „verdreht die Augen“, „liegt auf der Seite“, „zieht die Hinterbeine nach“, „hat Bauchkrämpfe“, „klagt über Übelkeit“; dazu „Meine Mutter antwortet nicht“ (ohne „mehr“ oder „liegt“), „Lena wird blau“, „Mein Kleiner Oleander ganz blass“, „Vomito da ieri“",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-31-0c6051e7"
+    }
+  ]
+}
