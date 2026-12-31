@@ -9343,6 +9343,27 @@ const FAELLE = [
     },
   },
   {
+    name: 'VL9 · Gespeicherter Scan ist nie leiser als die Ergebniskarte: warnt die Karte bei einem ungeprüften Eintrag mit „Stufe nicht geprüft“ (auch über einen verdeckten geprüften Eintrag), steht das Etikett auch im gespeicherten Scan',
+    lauf: () => {
+      const alt = localStorage.getItem('gs_scan_history'), f = []; let n = 0;
+      try {
+        DB.filter((s) => s && s._unverified && s._quelle_einlese && !s._eigen && !s._community).forEach((s) => {
+          const w = _gsScanGift({ name: s.name, latin: s.lat });
+          if (!w) return;
+          n++;
+          localStorage.setItem('gs_scan_history', JSON.stringify([{ name: s.name, latin: s.lat, confidence: 97, tox: 0, edible: true, date: new Date().toISOString(), ts: Date.now() }]));
+          openScanHistoryDetail(0);
+          const m = document.getElementById('scan-detail-modal'), t = m ? (m.textContent || '') : '';
+          if (!/Stufe nicht geprüft/.test(t)) f.push(s.id + ' ' + s.name + ' (' + s.lat + ')');
+          if (/Ungiftig|🥗/.test(t)) f.push(s.id + ' entwarnt');
+          if (m) m.remove();
+        });
+      } finally { if (alt === null) localStorage.removeItem('gs_scan_history'); else localStorage.setItem('gs_scan_history', alt); }
+      if (n < 60) f.push('Aufbau: nur ' + n + ' warnende Einträge');
+      return f.length ? { ok: false, warum: f.length + ' von ' + n + ' ohne Etikett: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: n + ' ungeprüfte Einträge, bei denen die Karte warnt: alle mit Etikett im gespeicherten Scan' };
+    },
+  },
+  {
     name: 'MB1 · Märzenbecher: FD0600 hiess „Schneeglöckchen, Galanthus vernum“ (Synonym von Leucojum vernum) auf Stufe 0 — er ist unter „Märzenbecher“ auffindbar, giftig mit Warnsatz, auch bei entwarnender KI; die Artenzahl bleibt',
     lauf: () => {
       // Name: docs/arten-namen-pruefung.csv (WCVP v16: Galanthus vernus = Leucojum vernum L.). Gift: Agroscope TPPT 2018,

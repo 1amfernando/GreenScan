@@ -45511,7 +45511,14 @@ function openScanHistoryDetail(idx) {
   // Stufe 5 heisst wie auf der Karte; 2 und 3 bleiben beim stärkeren Wort des Verlaufs (Angleichen wäre ein Abschwächen).
   var toxLabel = _tox>=5 ? '☠️ ' + _gsToxWort(toxInfo(5)) : _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var _uwV = sp ? _gsUngeprueftEtikett(sp) : null;   // S0
-  if (_uwV && !(_tox >= 3 && _tox > (_gsUngeprueftWarnt(sp).tox || 0))) toxLabel = _uwV.sym + ' ' + _uwV.label;
+  var _uwW = _uwV ? _gsUngeprueftWarnt(sp) : null;
+  // Nie leiser als die Ergebniskarte: sie warnt auch über den geprüften Eintrag, den ein ungeprüfter verdeckt (_gsScanGift).
+  // Eine eigene oder Community-Art mit eigener Stufe behält ihren Wortlaut, wie in _gsUngeprueftEtikett.
+  if (!_uwV && !(sp && (sp._eigen || sp._community) && _gsEintragStufe(sp))) {
+    _uwW = _gsScanGift({ name: e.name, latin: e.latin || '' });
+    if (_uwW) _uwV = _gsUngeprueftMarke(_uwW);
+  }
+  if (_uwV && !(_tox >= 3 && _tox > ((_uwW || {}).tox || 0))) toxLabel = _uwV.sym + ' ' + _uwV.label;
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
   var loc = (ctx.lat && ctx.lon && isFinite(_lat) && isFinite(_lon)) ? (_lat.toFixed(4) + ', ' + _lon.toFixed(4)) : '';
