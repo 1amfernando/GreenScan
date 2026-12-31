@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.183.20261231">
+<meta name="app-version" content="33.184.20261231">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -2973,7 +2973,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=24&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=25&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2991,7 +2991,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=24" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=25" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -45511,7 +45511,14 @@ function openScanHistoryDetail(idx) {
   // Stufe 5 heisst wie auf der Karte; 2 und 3 bleiben beim stärkeren Wort des Verlaufs (Angleichen wäre ein Abschwächen).
   var toxLabel = _tox>=5 ? '☠️ ' + _gsToxWort(toxInfo(5)) : _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var _uwV = sp ? _gsUngeprueftEtikett(sp) : null;   // S0
-  if (_uwV && !(_tox >= 3 && _tox > (_gsUngeprueftWarnt(sp).tox || 0))) toxLabel = _uwV.sym + ' ' + _uwV.label;
+  var _uwW = _uwV ? _gsUngeprueftWarnt(sp) : null;
+  // Nie leiser als die Ergebniskarte: sie warnt auch über den geprüften Eintrag, den ein ungeprüfter verdeckt (_gsScanGift).
+  // Eine eigene oder Community-Art mit eigener Stufe behält ihren Wortlaut, wie in _gsUngeprueftEtikett.
+  if (!_uwV && !(sp && (sp._eigen || sp._community) && _gsEintragStufe(sp))) {
+    _uwW = _gsScanGift({ name: e.name, latin: e.latin || '' });
+    if (_uwW) _uwV = _gsUngeprueftMarke(_uwW);
+  }
+  if (_uwV && !(_tox >= 3 && _tox > ((_uwW || {}).tox || 0))) toxLabel = _uwV.sym + ' ' + _uwV.label;
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
   var loc = (ctx.lat && ctx.lon && isFinite(_lat) && isFinite(_lon)) ? (_lat.toFixed(4) + ', ' + _lon.toFixed(4)) : '';
@@ -93113,6 +93120,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.184', date: '31.12.2026',
+      headline: 'Märzenbecher, Wurmfarn, Taglilie: vorsichtiger bei Gift',
+      summary: 'Der Märzenbecher stand in der Artenliste unter einem falschen Namen und ohne Warnung. Er ist jetzt unter „Märzenbecher“ zu finden und als giftig geführt. Zwölf weitere Einträge sind nach der Giftpflanzen-Liste von Agroscope strenger eingestuft: die Wurmfarne als stark giftig, zwei Taglilien als giftig, zwei Fetthennen als schwach giftig, und der Rote Gänsefuss trägt einen deutlicheren Hinweis. Dazu zeigt ein gespeicherter Scan dieselbe Warnung „Stufe nicht geprüft“ wie die Ergebniskarte. Nichts wird milder.',
+      user_summary: 'Mehr Arten tragen eine Giftwarnung, keine wird milder.',
+      user_items: [
+        {emoji:'🌼', bold:'Märzenbecher:', text:' jetzt unter seinem Namen zu finden und als giftig geführt.'},
+        {emoji:'🌿', bold:'Wurmfarne:', text:' als stark giftig eingestuft; Taglilien und zwei Fetthennen mit Warnung.'},
+        {emoji:'🗂️', bold:'Gespeicherter Scan:', text:' zeigt dieselbe Warnung wie die Ergebniskarte.'},
+      ]
+  },
+  {
     v: 'v33.183', date: '31.12.2026',
       headline: 'Notruf 145 auch, wenn es mehrere trifft',
       summary: 'Schreibst du Lina „Meine Kinder erbrechen“, „Mein Mann und ich müssen uns übergeben“ oder „Die Hunde fressen Eibe“, steht jetzt sofort die 145 da, wie schon bei einer einzelnen Person. Bisher blieb der Hinweis bei mehreren Betroffenen oft aus. Dasselbe gilt für den Chat zum Scan, die Menü-Suche, die Sprachsteuerung und ohne Internet, auch auf Mundart. Dazu erkennt Lina mehr Wendungen, zum Beispiel „weil er sich übergibt“ und „mein Kind hat Erbrechen“.',
@@ -93350,15 +93368,6 @@ window.GS_RELEASES = [
         {emoji:'📷', bold:'Freie Sicht:', text:' Auslöser, Galerie und Linas Eingabefeld sind nicht mehr verdeckt.'},
       ]
   },
-  {
-    v: 'v33.164', date: '24.12.2026',
-      headline: 'Keine falsche Warnung mehr auf der Startseite',
-      summary: 'Auf der Startseite stand „Änderungen sind seit über 24 Stunden nicht gesichert“, obwohl alles gesichert war: bei jedem neuen Konto kurz nach dem ersten Start und bei allen, die nach mehr als einem Tag wiederkamen. Jetzt steht die Warnung nur noch da, wenn eine Änderung wirklich so lange wartet und der Server sie nicht annimmt. Sobald alles gesichert ist, verschwindet sie von selbst.',
-      user_summary: 'Die Warnung „nicht gesichert“ erscheint nur noch, wenn wirklich etwas nicht gesichert ist.',
-      user_items: [
-        {emoji:'☁️', bold:'Sicherung:', text:' Kein Fehlalarm mehr nach dem ersten Start oder nach ein paar Tagen Pause.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93569,7 +93578,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.183';
+var GS_VERSION = 'v33.184';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
