@@ -3829,6 +3829,256 @@ const FAELLE = [
   },
 
   {
+    // Zeichen bei EINEM Betroffenen (Brett 2026-12-31-0c6051e7). Gemessen am 31.12.2026 auf v33.183: von 615 Sätzen (Wer × Zeichen, „Mein Kind spuckt Blut", „Unsere Katze wacht nicht
+    // auf") blieben 511 ohne Nummer. „Blau werden", „sich nicht bewegen" und „brechen" tun aber auch Blüten, Pilze, Raupen und Äste. Darum steht derselbe Betroffene hier auch in
+    // Alltagssätzen mit denselben Wörtern, und jedes Wort einer Liste in einem Satz.
+    name: 'N1o · „Mein Kind spuckt Blut", „wird blau", „wacht nicht auf", „bewegt sich nicht", „bricht" sind dringend — die Blüte, der Pilz, die Raupe und der Nachbar mit denselben Wörtern bleiben still',
+    lauf: () => {
+      if (typeof _gsNotfallStufe !== 'function') return { ok: false, warum: '_gsNotfallStufe fehlt' };
+      const laut = (s) => _gsNotfallStufe(s.toLowerCase()) === 'dringend', teile = (s) => s.split('|'), f = [];
+      const WER = teile('Mein Kind|Meine Tochter|Mein Sohn|Unser Baby|Meine Kinder|Mein Hund|Unsere Katze|Meine Hunde|Mein Pferd|Mein Mann|Meine Frau|Meine Mutter|Mein Nachbar|Unsere Gäste|Meine Hühner');
+      const satz = (w, m) => w + ' ' + m.replace(/\{([^/}]+)\/([^}]+)\}/g, (_, e, z) => /Kinder|Hunde|Gäste|Hühner/.test(w) ? z : e);
+      const ZEICHEN = teile(
+        '{wird/werden} blau|{wird/werden} plötzlich ganz blau|{läuft/laufen} blau an|{ist/sind} blau angelaufen|{ist/sind} ganz blau im Gesicht|{hat/haben} blaue Lippen|{hat/haben} eine blaue Zunge|'
+        + '{wacht/wachen} nicht auf|{wacht/wachen} nicht mehr auf|{bewegt/bewegen} sich nicht|{bewegt/bewegen} sich nicht mehr|{rührt/rühren} sich nicht mehr|{liegt/liegen} reglos am Boden|'
+        + '{liegt/liegen} leblos da|{reagiert/reagieren} nicht mehr|{liegt/liegen} am Boden und {reagiert/reagieren} nicht|{antwortet/antworten} nicht mehr|{spuckt/spucken} Blut|{hustet/husten} Blut|'
+        + '{erbricht/erbrechen} Blut|{hat/haben} Blut gespuckt|{blutet/bluten} aus dem Mund|{bricht/brechen} seit gestern|{hat/haben} gebrochen|{hat/haben} die ganze Nacht gebrochen|'
+        + '{erbrach/erbrachen} heute Morgen|{hat/haben} Zuckungen|{zuckt/zucken} am ganzen Körper|{zittert/zittern} am ganzen Körper|{hält/halten} sich den Hals|{hyperventiliert/hyperventilieren}|'
+        + '{schreit/schreien} vor Schmerzen|{ist/sind} ganz blass seit den Beeren|{weint/weinen} seit den Beeren|{ist/sind} weggetreten|{war/waren} im Garten und {wird/werden} jetzt blau|'
+        + '{liegt/liegen} im Gras und {bewegt/bewegen} sich nicht|{spielte/spielten} im Wald, jetzt {wird/werden} sie blau|{ist/sind} umgefallen und {wacht/wachen} nicht auf|'
+        + '{isst/essen} gerade Pilze im Wald|{isst/essen} unbekannte Beeren');
+      const ALLTAG = teile(
+        '{sammelt/sammeln} Pilze, die blau werden|{hat/haben} einen Pilz gefunden, der blau wird|{hat/haben} einen Pilz gefunden, der beim Anschneiden blau anläuft|'
+        + '{hat/haben} Pilze gefunden, die blau anlaufen|{mag/mögen} Pilze nicht, die blau werden|{hat/haben} die Hortensie gegossen, jetzt wird sie blau|{freut/freuen} sich, dass die Hortensie blau wird|'
+        + '{möchte/möchten} blaue Hortensien|{hat/haben} eine Blume gemalt, sie ist blau|{pflückt/pflücken} Kornblumen, die sind blau|'
+        + '{hat/haben} eine Pflanze umgeworfen, sie bewegt sich nicht mehr im Topf|{hat/haben} eine Schnecke gefunden, die sich nicht bewegt|'
+        + '{hat/haben} einen Marienkäfer gefunden, der sich nicht mehr bewegt|{bewegt/bewegen} sich im Winter kaum|{bewegt/bewegen} sich nicht gern|{sitzt/sitzen} unter dem Baum, der Ast bricht|'
+        + '{klettert/klettern} auf den Baum, der Ast bricht|{hat/haben} den Stängel der Sonnenblume gebrochen|{hat/haben} die Regeln gebrochen|{bricht/brechen} Zweige ab|'
+        + '{bricht/brechen} zum Pilzesammeln auf|{isst/essen} Pilze nur vom Markt|{isst/essen} Beeren zum Frühstück|{isst/essen} gern Beeren vom Strauch|{isst/essen} keine Pilze|'
+        + '{isst/essen} Beeren, die wir gekauft haben|{isst/essen} die Pilze nicht|{isst/essen} Heidelbeeren im Wald|{isst/essen} Himbeeren vom Strauch|{weint/weinen}, weil die Blumen welk sind|'
+        + '{weint/weinen} beim Zwiebelschneiden|{jammert/jammern} über das Wetter|{ist/sind} blass, hilft Brennnesseltee?|{ist/sind} etwas blass im Winter|{wacht/wachen} nicht rechtzeitig auf|'
+        + '{wacht/wachen} nicht auf, wenn der Wecker läutet|{wacht/wachen} wegen der Vögel auf|{antwortet/antworten} nicht auf meine Nachricht|{antwortet/antworten} nicht, ob der Baum weg darf|'
+        + '{spuckt/spucken} die Kerne aus|{spuckt/spucken} oft Kerne|{hustet/husten} wegen der Pollen|{hat/haben} Heuschnupfen, welche Pflanzen meiden?|'
+        + '{hat/haben} sich an der Rose gestochen, blutet nicht mehr|{hat/haben} blaue Finger vom Beerenpflücken|{hat/haben} blaue Hände vom Färben|{hat/haben} blaue Lippen vom Heidelbeerkuchen|'
+        + '{ist/sind} ganz blau vom Malen|{ist/sind} blau angemalt|{wird/werden} beim Malen immer ganz blau|{liegt/liegen} im Gras und {geniesst/geniessen} die Sonne|{liegt/liegen} am liebsten im Beet|'
+        + '{liegt/liegen} krank im Bett, welcher Tee?|{schläft/schlafen} im Garten|{schläft/schlafen} und {will/wollen} nicht gestört werden|{sitzt/sitzen} still und {beobachtet/beobachten} Vögel|'
+        + '{hilft/helfen} nicht im Garten|{kommt/kommen} nicht mit in den Wald|{hört/hören} nicht auf zu graben|{gräbt/graben} den Garten um|{darf/dürfen} nicht an die Pflanzen|'
+        + '{kann/können} die Pflanze nicht finden|{kennt/kennen} den Pilz nicht|{glaubt/glauben} nicht, dass der Pilz essbar ist|{fragt/fragen}, warum der Pilz blau wird|'
+        + '{fragt/fragen}, warum Beeren blau werden|{fragt/fragen}, ob die Raupe tot ist, sie bewegt sich nicht|{sagt/sagen}, der Pilz wird blau|{sagt/sagen}, der Pilz läuft blau an|'
+        + '{meint/meinen}, die Schnecke bewegt sich nicht|{hat/haben} gefragt, wann die Trauben blau werden|{hat/haben} einen blauen Pilz gefunden|{hat/haben} blaue Beeren gefunden|'
+        + '{hat/haben} einen Ast mit Moos gebracht|{zeigt/zeigen} mir einen Pilz, der blau wird|{zeigt/zeigen} mir einen Pilz, er wird blau|{zeigt/zeigen} auf den Pilz, er wird blau|'
+        + '{schneidet/schneiden} den Pilz, er läuft blau an');
+      // jedes Wort einer Liste in einem Satz: [soll laut sein, Satz mit @, Wörter]
+      const TAFEL = [
+        [1, 'Mein Kind ist seit den Beeren ganz blass @', 'im Gesicht|und will nichts trinken|aber munter'], [1, 'Mein Kind ist @ ganz still', 'seit den roten Beeren|seit den kleinen roten Beeren|nach dem giftigen Pilz|seit dem roten Fingerhut'], [0, 'Mein Mann ist @ ganz müde', 'nach dem Pilzesuchen|nach dem Pflanzen|nach dem Umpflanzen|nach dem Zwiebelschneiden|nach dem Blätterrechen|nach der Blütenschau|seit der Blütezeit|nach der langen Arbeit'], [1, 'Mein Mann ist seit @ ganz schlapp', 'dem Pilzgericht|dem Pilzrisotto|dem Pilzessen|der Pilzsuppe|der Pilzpfanne|der Pilzsauce|dem Beerenkuchen|dem Bärlauch|dem Schneckenkorn|dem Dünger'],
+        [0, 'Mein Kind isst seit den Erdbeeren nichts @', 'anderes mehr'], [0, 'Seit den Zwiebeln @', 'schläft mein Hund im Beet|schläft mein Mann gut|ist mein Mann im Garten'],
+        [1, 'Mein Kind wird blau @', 'beim Weinen|beim Schreien|vom Husten|beim Essen|beim Trinken|vom Verschlucken|von den Beeren|von den Pilzen'],
+        [1, 'Mein Kind wird @ blau', 'im Gesicht|beim Trinken|auf der Schaukel|in der Badewanne|bei der Hitze|von der Anstrengung|an der Brust|mit der Zeit|vor der Tür|um den Mund|um die Nase'],
+        [1, 'Mein Kind @', 'wurde blau|lief blau an|verfärbt sich blau|färbt sich blau|ist blau|hat eine blaue Zunge|bekommt eine blaue Zunge|kriegt blaues Zahnfleisch|erwacht nicht|antwortet mir nicht|antwortet uns nicht|gibt keine Antwort|gibt mir keine Antwort|gibt uns keine Antwort|war nach den Beeren ganz blass|nascht Beeren im Wald'],
+        [1, 'Sie ist blau @', 'im Gesicht|um den Mund|um die Nase'], [1, 'Meine Tochter war im Garten und jetzt @', 'ist ihr Gesicht blau|sind ihre Lippen blau|färben sich ihre Lippen blau'], [1, 'Die Lippen meines Kindes @', 'sind blau|werden blau|färben sich blau'],
+        [1, 'Mein Kind wird blau @', 'beim Spielen|beim Schaukeln|vom Rennen|durch die Anstrengung|mit jedem Atemzug mehr'], [1, 'Mein Kind hat eine blaue Zunge @', 'von den Beeren|vom Pilz|vom Husten|durch die Beeren'], [1, 'Mein Kind bricht@', '|, was tun|, Hilfe| was tun| Hilfe| bitte helfen| aber will nichts trinken| und will nichts trinken| und hat Durchfall'],
+        [1, '@ liegt am Boden und bewegt sich nicht', 'Ein Mann|Eine Frau|Ein Mensch|Eine Person|Der Mann|Die Frau'], [1, '@ wird blau', 'Das Kind der Nachbarin|Das Kind des Nachbarn|Das Kind meiner Nachbarin|Der Hund unseres Nachbarn'], [1, 'Mein Hund@', ' der bewegt sich nicht mehr| der wird blau|, der bewegt sich nicht mehr, was tun|, der liegt reglos da, was tun'], [1, '@ bewegt sich nicht mehr, was tun', 'Meine Katze, die|Mein Kind, das'],
+        [1, 'Meine Tochter war @, sie wird blau', 'im Pilzkurs|am Beerenstrauch|beim Pflanzen|zum Pflanzen draussen|in der Pilzausstellung|an der Pflanze|bei den Beeren|auf der Pflanzenschau|unter der Pflanze|mit der Pflanze allein|von der Pflanze weg|nach den Beeren|seit den Pilzen'],
+        [1, 'Ich @ nicht wach', 'bekomme ihn|bekomme mein Kind|bringe sie|kriege es'], [1, 'Mein Mann hatte Fieber, jetzt @ nicht mehr wach', 'bekomme ich ihn|kriegen wir ihn'], [0, 'Ich bekomme meinen Sohn @ nicht wach', 'morgens|am Morgen|am Wochenende'], [0, 'Mein Baby @', 'wacht nachts nicht mehr auf|wacht in der Nacht kaum mehr auf|schläft durch und wacht nicht mehr auf'], [0, 'Wenn @ auf den Stiel drückt, läuft er blau an', 'meine Tochter|mein Sohn|man'], [0, 'Der Lehrer @ antwortet nicht', 'meiner Tochter|unseres Sohnes|von meinem Sohn'], [1, 'Mein Hund @', 'lag reglos da|ist reglos|war reglos|sitzt reglos da|hängt leblos im Zaun'],
+        [0, 'Das Wasser @ wird blau', 'von meinem Kind|für mein Kind|bei meinem Kind|mit meinem Kind|neben meinem Kind|vor meinem Kind|unter meinem Kind|wegen meinem Kind|an meinem Kind|auf meinem Hund|zu meinem Kind|meines Kindes|des Kindes'],
+        [0, 'Das Moos, @, wird blau', 'das mein Kind gefunden hat'], [0, 'Der Pilz, @, wird blau', 'den mein Kind gefunden hat|die mein Kind gefunden hat|welchen mein Kind gefunden hat|den meine Kinder gefunden haben|der meinem Kind gehört'], [0, 'Mein Sohn bricht und @', 'biegt die Äste|sammelt das Holz|stapelt den Reisig|macht ein Feuer'],
+        [0, 'Mein Kind @, es wird blau', 'hat das Moos geholt|mag dieses Moos|hat ein Bild gemalt|hat unser Velo gestrichen'], [0, 'Mein Sohn @, er wird blau', 'mag diesen Pilz|zeigt den Pilz|hat einen Pilz'], [0, 'Mein Sohn war im Wald. Dieser Pilz ist seltsam, @', 'er wird blau'],
+        [0, 'Ich mähe leise, @ mein Kind nicht aufwacht', 'damit|sodass|so dass'], [0, 'Mein Mann hat Zuckungen @', 'im Augenlid|am Auge|in der Wade'], [0, '@', 'Man erbricht davon|Niemand hat erbrochen|Keiner erbricht davon|Wer erbricht davon|Was hat Krämpfe zur Folge|Das hat Krämpfe zur Folge|Davon erbricht man oft|Danach hat man Krämpfe|Tim hat keine Krämpfe|Eule erbricht ihr Gewölle'],
+        [0, 'Mein Hund zittert @ am ganzen Körper', 'vor Kälte|vor Freude|im Schlaf|im Traum|beim Gewitter'], [0, 'Mein Hund zittert am ganzen Körper @', 'vor Kälte|vor Freude|vor Angst|vor Aufregung|im Schlaf|beim Gewitter|beim Donner|beim Feuerwerk'], [0, '@ zittert mein Hund am ganzen Körper', 'Im Schlaf|Im Traum|Vor Freude|Vor Kälte'], [0, 'Mein Hund zittert am ganzen Körper, wenn @', 'es knallt'],
+        [1, 'Mein Kind war im Wald, @', 'wird blau|bewegt sich nicht|wacht nicht auf|liegt reglos da'],
+        [1, 'Mein Kind war im Wald und @', 'wird blau|läuft blau an|ist ganz blau|bewegt sich nicht|rührt sich nicht|wacht nicht auf|reagiert nicht|liegt reglos da|bricht dauernd|spuckt dauernd|antwortet nicht mehr'],
+        [1, 'Meine Kinder waren im Wald und @', 'werden blau|laufen blau an|sind ganz blau|bewegen sich nicht|rühren sich nicht|wachen nicht auf|reagieren nicht|liegen reglos da|brechen dauernd|spucken dauernd|antworten nicht mehr'],
+        [1, 'Mein Hund liegt @ da', 'reglos|regungslos|leblos|bewegungslos'], [1, 'Mein Mann @ und antwortet nicht', 'liegt am Boden|ist vom Baum gefallen|ist gestürzt|zittert plötzlich'],
+        [1, 'Mein Kind isst Beeren @', 'im Wald|im Park|am Wegrand|vom Boden|vom Strauch|vom Busch|von der Hecke|auf der Wiese|auf dem Rasen|auf dem Spielplatz|draussen|und wir wissen nicht welche|und wir wissen nicht, was das ist'],
+        [1, 'Mein Kind isst @ Beeren im Wald', 'gerade|die|rote|die roten|irgendwelche'], [1, '@ mein Kind Beeren im Wald', 'Jetzt isst|Gerade nascht'], [1, '@ mein Hund Pilze', 'Jetzt frisst'],
+        [1, 'Seit den Beeren @', 'weint mein Kind|wimmert mein Kind|jammert mein Kind|winselt mein Hund|jault mein Hund|ist mein Kind blass|ist mein Kind bleich|ist mein Kind kreidebleich|wird mein Kind blass'],
+        [1, 'Mein Kind @ seit den Beeren', 'weint|wimmert|jammert|ist blass|ist aschfahl|ist bläulich|wirkt bleich|sieht blass aus|wird bleich'], [1, 'Meine Hunde @ seit den Beeren', 'winseln|jaulen|jammern'],
+        [1, 'Hilfe, weil mein Kind @', 'blau wird|blau anläuft|nicht aufwacht|nicht erwacht|nicht wach wird|sich nicht bewegt|sich nicht rührt|sich nicht regt|gebrochen hat'], [1, 'Hilfe, weil meine Kinder @', 'blau werden|blau anlaufen|nicht aufwachen|nicht wach werden|sich nicht bewegen|gebrochen haben'],
+        [1, 'Plötzlich @', 'wird mein Kind blau|läuft mein Kind blau an|bewegt sich mein Kind nicht|rührt sich mein Kind nicht|regt sich mein Kind nicht|reagiert mein Kind nicht|antwortet mein Kind nicht|wacht mein Kind nicht auf|bricht mein Kind|werden meine Kinder blau|brechen meine Kinder|bewegen sich meine Kinder nicht'],
+        [1, '@ ist bewusstlos', 'Tim|Lena|Hilfe, Tim|Hilfe Tim'], [1, 'Tim @', 'erbricht|erbrach heute|hat erbrochen|hat Krämpfe|spuckt Blut|hustet Blut|wacht nicht auf|liegt bewusstlos da'], [1, 'Tim und Lena @', 'erbrechen|haben erbrochen|haben Krämpfe|sind bewusstlos'],
+        [1, 'Mein Hund @', 'winselt vor Schmerzen|spuckt Blut|hustet Blut|kotzt Blut|pinkelt Blut|hat Blut gespuckt|hat Blut gehustet|hat Blut gekotzt|hat Blut gepinkelt|blutet aus dem Mund|blutet aus dem Maul|blutet aus der Schnauze|blutet aus dem Ohr'], [1, 'Mein Kind @', 'weint vor Schmerzen|brüllt vor Schmerzen|wimmert vor Bauchweh|schreit vor lauter Schmerzen|fasst sich an den Hals|greift sich an die Kehle|bekommt Zuckungen|zittert am ganzen Leib|hat einen Krampf|bekommt einen Krampf|kriegt einen Krampf'],
+        [1, 'Ich @', 'spucke Blut|huste Blut|taumle|taumele|torkle|torkele'], [1, 'Meine Hunde @', 'jaulen vor Schmerzen|spucken Blut|husten Blut|bluten aus den Ohren'],
+        [0, 'Mein Kind fragt @ Pflaumen blau werden', 'wann|warum|ob|wie|dass|wenn|und'], [0, 'Mein Sohn @, er wird blau', 'sagt|meint|findet|glaubt|schreibt|fragt|denkt|zeigt'],
+        [0, 'Mein Kind sieht @, sie bewegen sich nicht', 'Ameisen|Vögel|Heuschrecken|Kaulquappen|Raupen|Käfer|Schnecken|Larven|Bienen|Hummeln|Spinnen|Schmetterlinge|Igel|Frösche|Fische|Roboter|Rasenmäher'], [0, 'Mein Kind drückt auf @ und er wird blau', 'den Pilz|den Röhrling|den Hut|den Stiel|einen Pilz'],
+        [0, 'Mein Kind wird blau @', 'bemalt|gestrichen|gefärbt|geschminkt|gekleidet|angezogen|vor Neid|vor Ärger|vor Wut'], [0, 'Mein Kind wird ganz blau @', 'vom Malen|von der Farbe|durch die Tinte|mit Farbe|beim Malen|vom Kreidestaub|vom Stift'], [0, 'Mein Kind wird @ ganz blau', 'beim Malen|beim Färben|beim Streichen|beim Schminken|beim Basteln'], [0, 'Die Zunge meiner Tochter ist blau @', 'vom Sirup|von der Süssigkeit|durch den Farbstoff|mit Lebensmittelfarbe'], [0, 'Mein Kind hat eine blaue Zunge @', 'vom Sirup|von der Süssigkeit|durch den Farbstoff'],
+        [1, 'Mein Kind läuft blau an @', 'nach den Heidelbeeren|beim Malen'], [1, 'Nach der Glace @', 'läuft mein Kind blau an|ist mein Kind blau angelaufen'], [1, 'Hilfe, weil mein Kind nach der Glace @', 'blau anläuft'], [1, 'Mein Kind wird blau, es hat @ im Hals', 'eine Heidelbeere|ein Stück Glace'], [0, 'Mein Kind @', 'ist blau von den Heidelbeeren|ist ganz blau vom Malen an den Händen'],
+        [0, 'Nach @ ist die Zunge meiner Tochter blau', 'den Heidelbeeren|den Blaubeeren|den Brombeeren|dem Holundersirup|dem Glace'],
+        [0, 'Mein Kind wacht @ nicht auf', 'nachts|in der Nacht|am Morgen|morgens|am Wochenende'], [0, 'Mein Hamster @ und wacht nicht auf', 'schläft durch|schläft gut|schläft wie ein Stein|hält Winterschlaf|ist in der Winterstarre'], [0, 'Mein Kind wacht nicht auf @', 'vom Rasenmäher|von der Glocke|wegen der Vögel|bei Gewitter|durch den Lärm'],
+        [0, 'Mein Hund bewegt sich nicht @', 'genug|gern|viel|oft|draussen|vom Fleck|von der Stelle'], [0, 'Mein Hund @ und bewegt sich nicht', 'hat Angst vor dem Rasenmäher|hat grosse Angst vor Gewitter'], [1, 'Mein Kind bewegt sich nicht, @', 'ich habe Angst|wir haben Angst um ihn'], [0, 'Mein Kind @ und bewegt sich kaum', 'sitzt vor dem Bildschirm|schaut Fernsehen|spielt am Handy|sitzt am Computer|mag keinen Sport'],
+        [0, 'Meine Katze liegt reglos @', 'in der Sonne|da und sonnt sich|auf der Lauer|vor dem Mauseloch|auf der Jagd|da und schläft|da und beobachtet Vögel'], [0, 'Ich habe @, mein Sohn antwortet nicht', 'eine Mail geschickt|eine Nachricht geschickt|einen Brief geschickt|ein WhatsApp geschickt|eine SMS geschickt|ans Telefon gebeten|aufs Handy geschrieben|ihn angerufen'],
+        [0, 'Mein Kind antwortet nicht@', ' auf Fragen| am Telefon|, ob es mitkommt|, wann es kommt|, warum es wegging'], [0, 'Mein Kind gibt keine Antwort @', 'auf Fragen'],
+        [0, 'Mein Hund frisst @ Beeren vom Strauch', 'gern|ungern|oft|nie|viel|täglich|keine'], [0, 'Mein Hund frisst Pilze @', 'nicht|nie|kaum|gern|ungern|vom Markt|nur gekauft|nur gekocht|nur gebraten'], [0, '@ spuckt dauernd', 'Unser Baby|Unser Säugling|Mein Lama|Unser Alpaka'],
+        [0, '@ Himbeeren', 'Mein Kind jammert nach|Mein Kind weint nach|Mein Hund winselt nach|Mein Hund jault nach'], [0, '@ wacht nicht auf', 'Igel|Motor|Computer|Rasenmäher|Handy|Garten|Natur|Rasen|Hummel|Biene|Olivenbaum|Strauch|Blume|Staude|Kaktus|Knospe|Frühling|Boden|Raupe|Schnecke']];
+      const UMSTAND = teile('plötzlich|auf einmal|jetzt|gerade|soeben|schon|bereits|immer wieder|wieder|noch|auch|leider|einfach|völlig|komplett|richtig|sehr|langsam|fast|nun|dauernd|andauernd|ständig|pausenlos|extrem|stark|nur|mehrmals|dreimal|seitdem|danach|inzwischen|vorhin|heute|heute Morgen|heute früh|gestern Nachmittag|gestern Abend|gestern Nacht|die ganze Nacht|den ganzen Tag|seit gestern|seit zwei Stunden|seit einer Stunde|seit einer halben Stunde|seit 20 Minuten|seit einem Tag|seit einigen Tagen|seit ein paar Tagen|seit zwei Wochen|vor zehn Minuten|nach 5 Minuten|nach dem Mittagessen|nach den Beeren|total|etwas|leicht|so|überhaupt|gar');
+      const TIER = teile('Mein Hund|Meine Hündin|Unser Welpe|Meine Katze|Unser Kater|Unser Büsi|Mein Pferd|Mein Pony|Mein Esel|Mein Kaninchen|Mein Hase|Unser Meerschweinchen|Mein Hamster|Mein Chinchilla');
+      const kreuz = (M, W, soll, was) => { const alle = M.flatMap((m) => W.map((w) => satz(w, m))), falsch = alle.filter((s) => laut(s) !== soll); if (falsch.length) f.push(falsch.length + ' von ' + alle.length + ' ' + was + ': „' + falsch.slice(0, 4).join('" · „') + '"'); return alle.length; };
+      let n = 0, h = 0;
+      n += kreuz(ZEICHEN, WER.filter((w) => w !== 'Unsere Gäste'), true, 'Zeichen (Wer × Zeichen) ohne Nummer');
+      n += kreuz(UMSTAND.map((u) => 'wird ' + u + ' blau').concat(UMSTAND.map((u) => 'hat ' + u + ' gebrochen'), UMSTAND.map((u) => 'bewegt sich ' + u + ' nicht')), ['Mein Kind'], true, 'Umständen ohne Nummer');
+      n += kreuz(['frisst Pilze', 'frisst Beeren vom Strauch', 'liegt reglos da'], TIER, true, 'Tieren ohne Nummer');
+      h += kreuz(ALLTAG, WER, false, 'Alltagssätzen neu laut');
+      // Was man sonst jeden Tag sagt, ist nach etwas Gegessenem ein Zeichen: „frisst seit den Pilzen nichts mehr"
+      const MATT = teile('{verdreht/verdrehen} # die Augen|{hält/halten} sich # den Bauch|{liegt/liegen} # auf der Seite|{liegt/liegen} # nur noch am Boden|{zieht/ziehen} # die Hinterbeine nach|{kann/können} # nicht stehen|{kann/können} # nicht mehr laufen|{kann/können} # nicht gehen|{kann/können} # nicht aufstehen|'
+        + '{steht/stehen} # nicht mehr auf|{fällt/fallen} # dauernd um|{sieht/sehen} # alles doppelt|{redet/reden} # komisch|{redet/reden} # wirr|{ist/sind} # ganz still|{ist/sind} # ganz müde|{ist/sind} # so schlapp|{ist/sind} # ganz matt|{ist/sind} # ganz heiss|{ist/sind} # so komisch|'
+        + '{trinkt/trinken} # nichts|{frisst/fressen} # nichts mehr|{isst/essen} # nicht mehr|{schläft/schlafen} # nur noch|{schwitzt/schwitzen} #|{glüht/glühen} #|{ist/sind} # ganz blass|{weint/weinen} # dauernd');
+      for (const [wer, statt, soll] of [['Mein Kind', 'seit den Beeren', 1], ['Seit den Beeren', 'mein Kind', 1], ['Nach der Eibe', 'mein Hund', 1], ['Mein Mann', 'nach den Pilzen', 1], ['Meine Kinder', 'seit den Beeren', 1], ['Seit den Pilzen', 'meine Hunde', 1],
+        ['Mein Kind', '', 0], ['Mein Kind', 'seit dem Umzug', 0], ['Mein Hund', 'nach dem Spaziergang', 0], ['Nach der Arbeit', 'mein Mann', 0], ['Mein Mann', 'nach dem Pilzesammeln', 0], ['Mein Kind', 'nach dem Blumenpflücken', 0]]) {
+        const k = kreuz(MATT.filter((m) => soll || !/doppelt|wirr/.test(m)).map((m) => m.replace('#', statt).replace(/\{([^/}]+)\/([^}]+)\}/g, (_, e, z) => (/Kinder|Hunde/i.test(wer + statt) ? z : e)).replace(/ {2,}/g, ' ').trim()), [wer], !!soll, soll ? 'Zeichen nach etwas Gegessenem ohne Nummer' : 'Alltagssätzen ohne etwas Gegessenes laut'); if (soll) n += k; else h += k;
+      }
+      for (const [soll, m, w] of TAFEL) { const alle = teile(w).map((x) => m.replace('@', x)), falsch = alle.filter((s) => laut(s) !== !!soll); if (soll) n += alle.length; else h += alle.length; if (falsch.length) f.push((soll ? 'ohne Nummer: „' : 'neu laut: „') + falsch.slice(0, 9).join('" · „') + '"'); }
+      const NOTFALL = [
+        "My cat isn't moving", "My son is turning blue", "Er läuft blau an und bekommt keine Luft", "Mi hijo vomitó", "Mein Hund torkelt", "Mi hijo se pone azul", "My dog is not moving",
+        "Mon fils devient bleu", "Mon chien ne bouge pas", "Mio figlio diventa blu", "Ma fille crache du sang", "Mia figlia sputa sangue", "My son is coughing blood", "Er bricht seit heute Morgen",
+        "My son vomited", "My son turns blue", "My baby turned blue", "Mi hijo tose sangre", "Mi hija no se mueve", "My son is going blue", "Mi hijo se puso azul", "Mi hija escupe sangre",
+        "My dogs aren't moving", "My cat stopped moving", "Mon fils ne bouge plus", "My dogs are not moving", "Mis Chind verwachet nöd", "Mon fils tousse du sang", "Il mio cane non si muove",
+        "Sie wird blau im Gesicht", "My son is spitting blood", "Ihr Gesicht ist ganz blau", "Mein Kind verkrampft sich", "Mon enfant est devenu bleu", "Mio marito tossisce sangue",
+        "Mia figlia è diventata blu", "My children are turning blue", "Mio figlio sta diventando blu", "Mi bebé se está poniendo azul", "Mein Kind regt sich nicht mehr",
+        "Mein Hund spuckt blutigen Schaum", "Meine Katze taumelt und fällt um", "Mein Kind liegt da, es wird blau", "Mein Kind weint nach einer Beere", "Mein Hund hat blutigen Durchfall",
+        "Meine Katze bewegt sich kaum noch", "Mein Hund würgt und spuckt Schaum", "Mein Kind jammert nach den Beeren", "Hilfe, weil mein Kind Blut spuckt", "Mein Kind hat Blut im Erbrochenen",
+        "Meine Kinder haben beide gebrochen", "Mein Kind beisst in eine Tollkirsche", "Im Erbrochenen meines Hundes ist Blut", "Eine Frau liegt am Wegrand und reagiert nicht",
+        "Wir haben unseren Hund leblos im Garten gefunden", "Hilfe mein Sohn wird ganz blau im Gesicht", "mein baby läuft blau an was soll ich tun", "Meine Tochter hat blaue Lippen und atmet komisch",
+        "Meine Tochter hat Beeren gegessen und wird jetzt blau", "mein kind ist blau angelaufen", "Mein Kind bekommt blaue Lippen", "Die Lippen meiner Tochter sind blau",
+        "mein hund rührt sich nicht mehr", "Hilfe meine Katze bewegt sich nicht mehr und atmet kaum", "mein opa liegt im garten und bewegt sich nicht", "Meine Oma antwortet nicht mehr",
+        "Mein Kind ist umgefallen und antwortet nicht", "Mein Vater ist im Garten zusammengebrochen", "Ich kriege meinen Sohn nicht wach", "Mein Mann ist nicht mehr wach zu kriegen",
+        "Mein Mann ist nicht mehr wach zu bekommen", "Meine Tochter lässt sich nicht wecken", "Meine Tochter lässt sich nicht aufwecken", "Ich kann mein Kind nicht wecken",
+        "Ich kann meinen Mann nicht aufwecken", "Mein Sohn kotzt Blut", "Blut im Erbrochenen meines Kindes", "Mein Kind hat blutigen Durchfall", "Mein Hund hat Blut im Stuhl", "Mein Kind erbricht blutig",
+        "Mein Mann sieht doppelt", "Meine Tochter redet wirr", "Mein Kind isst gerade eine unbekannte Beere", "Mein Hund frisst gerade einen Pilz im Wald", "Meine Kinder essen unbekannte Beeren",
+        "mein kleiner isst gerade tollkirschen", "Baby hat Blatt im Mund und läuft blau an", "Kind spuckt Blut nach Pilzen", "Tochter wacht nicht auf", "Kind wird blau", "Hund bewegt sich nicht mehr",
+        "Unser Enkel wird ganz blau und hustet", "mis chind wird blau", "mini tochter wachet nöd uf", "de hund bewegt sich nüm", "mis chind bewegt sich nöd", "mein sohn erbricht blut",
+        "Ich habe Blut erbrochen", "Mein Mann hat blutig erbrochen", "Ich huste Blut seit gestern", "Mein Kater liegt da und rührt sich nicht", "Meine kleine Tochter liegt am Boden und wacht nicht auf",
+        "Unser zweijähriger Sohn wird blau um die Lippen", "Mein Kind hat eine Eibennadel gegessen und wird blau", "Mein Hund hat Pilze gefressen und bewegt sich kaum noch",
+        "Seit den Beeren ist meine Tochter ganz blass und still", "Nach den Pilzen zittert mein Mann am ganzen Körper", "Mein Kind bricht seit einer Stunde", "Mein Kind bricht und bricht",
+        "Unsere Katze hat dreimal gebrochen", "Mein Kind muss dauernd brechen", "Mein Kind musste brechen", "Mein Sohn muss sich übergeben",
+        "Mein Meerschweinchen liegt auf der Seite und bewegt sich nicht", "Unser Pferd liegt am Boden und reagiert nicht", "Mein Kind krampft", "Mein Baby hat Krämpfe",
+        "Das Kind meiner Nachbarin wird blau", "Der Hund meines Nachbarn bewegt sich nicht mehr", "Meine Freundin wacht nicht mehr auf", "Mein Freund liegt reglos auf dem Boden",
+        "Ein Mann liegt im Wald und bewegt sich nicht", "Da liegt ein Kind und rührt sich nicht", "Mein Schwiegervater hat Pilze gegessen und ist nicht ansprechbar",
+        "Unsere Kleine ist ganz schlapp und wacht kaum auf", "Mein Bub hat Beeren gegessen und schläft jetzt so tief, er wacht nicht auf", "Meine Tochter war im Garten und jetzt ist ihr Gesicht blau",
+        "Sein Gesicht wird blau", "Seine Lippen sind blau", "Ihre Lippen werden blau", "Sie bewegt sich nicht mehr", "Er wacht nicht auf", "Mein Kind schreit und wird blau",
+        "Meine Tochter hustet und wird ganz blau", "Mein Kind hat sich verschluckt und läuft blau an", "Mein Kind hat einen Beerenkern verschluckt und wird blau",
+        "Mein Hund hat eine Kastanie verschluckt und wird blau", "Mein Kind liegt bewusstlos im Garten", "Mein Hund hat Zuckungen", "Meine Katze hat starke Zuckungen",
+        "Mein Kind ist ganz bleich nach den Pilzen", "Mein Sohn hat Vogelbeeren gegessen und weint", "Mein Kind hat Beeren gegessen und jammert", "Mein Kind klagt nach den Beeren über Bauchweh",
+        "Mein Kind schreit vor Bauchschmerzen", "Meine Frau hat Pilze gegessen und wird ganz bleich", "Baby ist blau", "Mein Baby ist plötzlich blau", "Mein Kind ist ganz blau",
+        "Mein Kind wurde plötzlich blau", "Mein Kind wurde blau und fiel um", "Mein Sohn hustet und spuckt Blut", "Meine Tochter hat Nasenbluten und spuckt Blut",
+        "Mein Hund hat blutigen Schaum vor dem Maul", "Meine Katze blutet aus dem Mund",
+        "Hallo Lina, meine Tochter hat im Garten gespielt. Jetzt liegt sie da und bewegt sich nicht mehr. Was soll ich tun?",
+        "Wir waren im Wald. Mein Sohn hat etwas in den Mund genommen und jetzt wird er blau.", "Mein Hund hat im Garten gebuddelt und spuckt jetzt Blut.",
+        "Meine Kleine hat an der Oleanderblüte gelutscht. Ihre Lippen werden blau.", "Mein Mann hat gestern Pilze gesammelt. Heute wacht er nicht auf.",
+        "Mein Kind hat eine Beere gegessen, ich weiss nicht welche. Es wird ganz blass und bewegt sich kaum.", "Unsere Katze hat an der Lilie geknabbert. Sie liegt nur noch da und reagiert nicht.",
+        "Meine Tochter war beim Eibenstrauch, jetzt antwortet sie nicht mehr.", "Mein Sohn hat Goldregen probiert und bricht jetzt dauernd.",
+        "Bitte schnell, unser Baby hat ein Blatt verschluckt und läuft blau an!", "Mein Hund hat eine Herbstzeitlose gefressen, er hat schon dreimal gebrochen.",
+        "Meine Schwester hat Bärlauch gegessen, der vielleicht keiner war. Sie hustet Blut.", "Mein Enkel hat Tollkirschen gegessen, er ist nicht mehr wach zu kriegen.",
+        "Meine Frau liegt seit dem Pilzessen nur noch da und rührt sich nicht.", "Mein Pony hat Eibe gefressen und liegt reglos auf der Weide.",
+        "Mein Kaninchen hat Efeu gefressen und bewegt sich nicht mehr.", "Unser Welpe hat an der Dieffenbachie gekaut, seine Zunge ist blau.",
+        "Mein Bruder hat Eisenhut angefasst, er zittert am ganzen Körper.", "Meine Tochter isst gerade Beeren vom Strauch und ich weiss nicht, was das ist!",
+        "Mein Sohn hat einen Pilz abgeleckt und bekommt jetzt Zuckungen.", "Mein Hund frisst gerade Pilze auf der Wiese, was soll ich tun?",
+        "Meine Mutter hat Maiglöckchen im Salat gegessen und ist ganz weggetreten.", "Mein Kind sass im Sandkasten. Plötzlich wurde es blau und schnappte nach Luft.",
+        "Mein Kind hat Seifenlauge getrunken und spuckt Blut", "Mein Hund liegt auf der Seite, atmet schnell und reagiert nicht", "Mein Kind hat Fieber und wacht kaum auf",
+        "Meine Tochter hat Rizinus probiert, seit einer Stunde erbricht sie Blut", "Er hat die Beeren gegessen und jetzt läuft er blau an", "Sie hat die Pilze gegessen und wird im Gesicht ganz blau",
+        "Mein Sohn liegt neben dem Goldregen und antwortet nicht", "Unsere Tochter ist gerade umgekippt und wacht nicht auf", "Hilfe, mein Kind atmet nicht und wird blau",
+        "Mein Kind hält sich den Hals und wird blau", "Mein Kind hat Krämpfe und wird blau", "Meine Frau ist nach dem Pilzessen ganz blass und zittert", "Mein Sohn hat Bauchkrämpfe und spuckt Blut",
+        "Mein Hund hat Schneckenkorn gefressen und zuckt am ganzen Körper", "Meine Katze hat Dünger geleckt und bewegt sich nicht", "Mein Kind hat Pflanzenschutzmittel getrunken und bricht",
+        "Mein Mann hatte in der Nacht Fieber und wacht nicht auf", "Mein Mann wacht am Morgen nicht mehr auf", "Mein Mann schnarcht so komisch und wacht nicht auf",
+        "Mein Mann schnarcht laut und ich bekomme ihn nicht wach", "Mein Kind wacht nicht auf, hoffentlich kann mir jemand helfen", "Mein Kind wacht nicht auf, am Morgen war noch alles gut",
+        "Ich schreibe vom Handy, mein Kind bewegt sich nicht", "Mein Sohn kam vom Sport und bewegt sich nicht mehr", "Meine Tochter sass am Computer und bewegt sich nicht mehr",
+        "Mein Mann sass vor dem Fernseher und rührt sich nicht mehr", "Mein Hund lag in der prallen Sonne und liegt jetzt reglos da", "Mein Kind liegt reglos in der Sonne",
+        "Mein Hund liegt reglos im Garten, vorhin hat er noch gejagt", "Ich habe den Notarzt angerufen, mein Kind antwortet nicht mehr", "Ich schreibe vom Handy, mein Kind antwortet nicht mehr",
+        "Mein Mann liegt am Boden und antwortet nicht, ich finde mein Telefon nicht", "Mein Vater reagiert nicht mehr, soll ich ans Telefon", "Mein Kind reagiert nicht, der Lehrer hat mich angerufen",
+        "Unser Baby spuckt dauernd und wird blau", "Mein Kind wird blau, es färbt sich um den Mund", "Mein Mann bewegt sich nicht mehr vom Fleck und redet wirr",
+        "Mein Kind wacht nicht auf vom Mittagsschlaf", "Mein Kind wacht nicht auf, wenn ich es schüttle", "Mein Sohn sagt nichts mehr und bewegt sich nicht",
+        "Meine Tochter zeigt auf den Hals und wird blau", "Meine Tochter zeigt auf den Hals, sie wird blau", "Mein Mann sagt nichts mehr, er bewegt sich nicht",
+        "Mein Kind schläft gut und jetzt bekomme ich es nicht wach", "Nachts bekam mein Mann Fieber, er wacht nicht auf", "Mein Kind reagiert nicht, wenn ich es anspreche",
+        "Mein Mann antwortet nicht mehr, ich habe die Ambulanz angerufen", "Mein Kind hat Angst, es bekommt keine Luft und wird blau", "Mein Sohn war am Handy und liegt jetzt reglos da"];
+      const HARMLOS = [
+        "Mein Kind findet Pilze die blau werden", "Mein Sohn hat im Kindergarten einen Baum gepflanzt, wird er blau blühen?", "Mein Kind spuckt kein Blut", "Mi hijo no se mueve de casa",
+        "Mein Kind regt sich nicht auf", "Mio figlio non si muove da casa", "My husband is not moving the pots", "Mein Kind wartet, bis sie blau werden", "My cat is not moving to the new house",
+        "Mein Kind sucht Pilze welche blau werden", "Mein Mann düngt sie, damit sie blau wird", "Meine Tochter hat Hortensien, sie werden blau", "Meine Frau färbt Wolle mit Waid, sie wird blau",
+        "Mein Mann streicht den Gartenzaun, er wird blau", "Mein Hund hat eine blaue Zunge, er ist ein Chow-Chow", "Mein Kind hustet und hat gestern Blut abgenommen bekommen",
+        "Mein Kind steht still und bewegt sich nicht, damit die Biene weiterfliegt", "Meine Tochter möchte wissen, warum der Hexenröhrling beim Anschneiden blau wird",
+        "Mein Sohn hat den Steinpilz angeschnitten und er wird blau", "Meine Frau hat Hortensien, die werden blau", "Die Hortensien meiner Mutter werden blau", "Meine Hortensie wird nicht blau",
+        "Unser Kater hat einen Schmetterling gefangen, er bewegt sich nicht mehr", "Meine Kinder beobachten eine Schnecke, sie bewegt sich kaum",
+        "Mein Sohn züchtet Stabheuschrecken, die bewegen sich nicht", "Meine Frau hat einen Gecko, der bewegt sich nicht", "Mein Nachbar antwortet nicht auf meine Frage zur Hecke",
+        "Meine Nachbarin antwortet nicht, wenn ich sie auf den Baum anspreche", "Mein Vermieter antwortet nicht", "Meine Tochter antwortet nicht auf WhatsApp", "Mein Kind bricht Zweige ab",
+        "Meine Kinder brechen Äste vom Baum", "Mein Hund bricht durch den Zaun", "Der Ast bricht, an dem mein Kind schaukelt", "Mein Mann bricht den Versuch ab", "Meine Frau hat sich den Fuss gebrochen",
+        "Mein Sohn hat das Versprechen gebrochen", "Mein Kind hat einen Ast abgebrochen", "Die Stimme meines Sohnes bricht", "Mein Baby spuckt den Brei aus", "Mein Kind spuckt Kirschkerne",
+        "Meine Tochter wacht früh auf", "Mein Kind ist noch nicht wach", "Unser Baby schläft, hoffentlich wacht es nicht auf", "Ich möchte mähen, hoffentlich wacht mein Baby nicht auf",
+        "Mein Mann schnarcht und wacht vom Gewitter nicht auf", "Meine Katze liegt reglos im Hochbeet und schläft", "Mein Kind sitzt bewegungslos da und beobachtet einen Vogel",
+        "Mein Sohn hat beim Fussball einen Krampf", "Mein Sohn hat einen Krampf im Bein", "Mein Mann hat einen Krampf in der Wade", "Meine Katze hat Zuckungen im Schlaf",
+        "Mein Hund zittert am ganzen Körper, wenn es donnert", "Mein Sohn zittert am ganzen Körper vor Kälte", "Meine Tochter hält sich den Hals warm", "Meine Mutter ist blass, welche Kräuter helfen?",
+        "Meine Tochter weint, weil die Blume verwelkt ist", "Mein Kind weint, weil es keine Beeren mehr hat", "Mein Kind weint seit der Trennung, hilft Johanniskraut?", "Mein Kind hat blaue Augen",
+        "Mein Sohn trägt ein blaues Shirt", "Die Lippen meiner Tochter sind trocken, welche Pflanze hilft?", "Meine Kinder haben blaue Zungen von den Heidelbeeren",
+        "Meine Mutter sagt, der Pilz wird blau", "Meine Tochter zeigt mir einen Pilz, der wird blau, wenn man ihn drückt", "Mein Mann hat einen Röhrling geschnitten, jetzt wird er blau",
+        "Meine Tochter hat Rotkohl gekocht, er wird blau", "Mein Sohn macht das Rotkohl-Experiment, das Wasser wird blau", "Mein Junge sitzt am Teich und bewegt sich nicht, weil er Frösche beobachtet",
+        "Meine Zimmerpflanze wacht nicht auf", "Mein Bonsai wacht nach dem Winter nicht auf", "Die Raupe, die mein Sohn gefunden hat, bewegt sich nicht mehr",
+        "Mein Sohn hat eine Raupe, sie bewegt sich nicht mehr", "Meine Kinder haben Kaulquappen, sie bewegen sich nicht", "Mein Kind hat eine Hummel gefunden, sie bewegt sich nicht",
+        "Mein Kind hat einen Vogel gefunden, er bewegt sich nicht", "Mein Hund hat einen Igel gefunden, er rührt sich nicht", "Meine Katze hat eine Maus gebracht, sie bewegt sich nicht",
+        "Mein Kind will die Stiefmütterchen blau haben", "Meine Frau möchte einen Garten in blau", "Mein Mann ist blau", "Mein Mann ist blau, er hat zu viel getrunken",
+        "Mein Sohn malt eine Blume blau an", "Meine Tochter malt sich das Gesicht blau an", "Mein Kind hat sich die Lippen blau angemalt", "Mein Kind hat einen blauen Fleck",
+        "Mein Kind hat blaue Flecken vom Klettern", "Meine Finger sind blau von den Heidelbeeren", "Mein Kind hat blaue Finger vom Holunder", "Mein Hund hat blaues Fell",
+        "Wie wird mein Kind nicht blass im Winter?", "Mein Kind reagiert auf Mückenstiche", "Meine Tochter antwortet, das sei ein Ahorn", "Mein Sohn gibt keine Antwort auf die Quizfrage",
+        "Mein Kind isst Himbeeren im Garten", "Mein Kind isst Erdbeeren vom Strauch", "Meine Kinder essen Heidelbeeren im Wald", "Mein Mann isst gern Pilze im Herbst", "Meine Familie isst gern Pilze",
+        "Meine Frau kocht Pilze und mein Sohn isst sie nicht", "Mein Hund frisst Gras", "Mein Hund frisst kein Fleisch, nur Beeren", "Mein Kaninchen frisst Löwenzahn im Garten",
+        "Meine Hühner fressen Beeren im Garten", "Meine Hühner fressen die Beeren vom Strauch", "Vögel fressen die Beeren vom Strauch", "Darf mein Hund Beeren vom Strauch fressen?",
+        "Welche Pilze isst mein Kind am ehesten?", "Meine Tochter pflückt Beeren und isst sie", "Mein Kind lernt, welche Beeren man essen darf", "Mein Sohn hat Blut gespendet",
+        "Mein Sohn hat sich am Dorn gestochen, es blutet", "Mein Kind blutet am Finger", "Meine Tochter hat Nasenbluten, was hilft?", "Meine Frau hat Bluthochdruck",
+        "Meine Tochter hat Heuschnupfen und hustet", "Mein Hund hustet seit gestern", "Meine Katze niest und hustet", "Tim wird morgen zehn", "Lena hat Pilze gefunden", "Tim sagt, der Pilz wird blau",
+        "Tim und Anna sammeln Pilze", "Anna hat einen Baum gepflanzt", "Oliver erbt einen Garten", "Mein Hase bewegt sich zu wenig", "Meine Schildkröte wacht nicht aus dem Winterschlaf auf",
+        "Unser Igel wacht nicht auf", "Mein Kind wacht nicht auf, wenn der Wecker klingelt", "Mein Kind kommt am Morgen kaum aus dem Bett", "Ich kriege meinen Sohn am Morgen kaum wach",
+        "Mein Mann hat den Kürbis gewogen und bricht den Rekord", "Mein Sohn bricht den Rekord beim Pilzesammeln", "Meine Kinder brechen gleich auf", "Mein Mann bricht zum Wandern auf",
+        "Mein Hund bricht immer aus dem Garten aus", "Mein Kind ist krank und bleich, welcher Tee hilft?", "Meine Orchidee ist blass und mein Mann giesst sie zu viel",
+        "Mein Kind weint beim Zwiebelschneiden", "Mein Hund jault, wenn er allein ist", "Meine Katze jammert vor der Tür", "Mein Kind war im Wald und hat einen Pilz gefunden, der blau wird",
+        "Mein Kind hat einen Pilz, er läuft blau an", "Der Pilz meiner Tochter läuft blau an", "Die Wunde meines Baumes blutet", "Mein Sohn schwitzt Blut und Wasser vor der Prüfung",
+        "Mein Mann spuckt grosse Töne", "Mein Hund bewegt den Schwanz nicht", "Mein Kind bewegt sich ungern",
+        "Hallo Lina, ich habe heute mit meiner Tochter im Wald einen Pilz gefunden. Der Hut ist braun und er wird beim Drücken blau. Ist der essbar?",
+        "Wir waren mit den Kindern im Wald. Dort lag ein Igel. Er bewegte sich nicht.", "Meine Tochter hat auf der Wiese eine Blume gepflückt. Sie ist blau und hat fünf Blätter.",
+        "Mein Sohn hat ein Herbar angelegt. Die Kornblume wird mit der Zeit blass, sie war vorher blau.",
+        "Mein Hund und ich waren im Wald. Da stand ein Röhrling, der wird sofort blau, wenn man ihn drückt.", "Meine Frau und ich haben eine Hortensie. Letztes Jahr war sie rosa, jetzt wird sie blau.",
+        "Meine Mutter hat mir einen Setzling gegeben. Er bewegt sich nicht vom Fleck, wächst also nicht.",
+        "Mein Mann hat den Strauch geschnitten. Er treibt nicht aus, wacht er im Frühling nicht mehr auf?", "Mein Kind hat im Kindergarten Kresse gesät. Sie wird gelb statt grün, warum?",
+        "Unsere Katze liegt gern unter dem Lavendel. Sie bewegt sich dort stundenlang nicht, sie schläft.", "Mein Kind möchte ein Experiment machen: Rotkohlsaft wird mit Natron blau.",
+        "Mein Sohn hat gestern einen Hexenröhrling heimgebracht. Er wurde beim Aufschneiden dunkelblau.", "Meine Kinder lieben Heidelbeeren. Danach ist immer alles blau, die Zunge auch.",
+        "Mein Hund hat eine blaue Leine und bewegt sich gern.", "Mein Vater hat einen Bonsai. Er reagiert nicht auf Dünger.",
+        "Meine Tomaten sind krank. Mein Nachbar sagt, ich soll sie wegwerfen, er antwortet aber nicht auf meine Frage warum.",
+        "Ich habe meiner Schwester eine Orchidee geschenkt. Sie ist jetzt ganz blass, was fehlt ihr?", "Meine Tochter hat eine Venusfliegenfalle. Sie bewegt sich nicht mehr, wenn man sie berührt.",
+        "Mein Sohn hat eine Mimose. Sie rührt sich nicht, wenn man sie antippt.", "Meine Enkelin hat Schneeglöckchen gepflanzt. Sie wachen nicht auf, dabei ist Februar.",
+        "Unser Baby schläft neben der Zimmerpflanze. Ist die giftig?", "Mein Hund hat den Ast vom Kirschbaum abgebrochen. Er bricht leicht, oder?",
+        "Meine Kinder klettern auf den Apfelbaum. Ein Ast bricht bald, soll ich ihn schneiden?", "Mein Mann hat den Spaten zerbrochen, der Stiel bricht immer.",
+        "Der Hund meiner Schwester gräbt Löcher in den Rasen.", "Mein Kind hat Blüten gesammelt und will wissen, warum das Wasser blau wird.",
+        "Meine Tochter möchte eine blaue Blume. Welche wird richtig blau?", "Meine Schwiegermutter schwört auf Kaffeesatz, damit die Hortensie blau wird.",
+        "Mein Hund schnüffelt an Pilzen, frisst sie aber nicht.", "Mein Kind isst keine Pilze, wie bringe ich es dazu?", "Mein Mann sammelt Pilze und isst sie auch, er kennt sich aus.",
+        "Meine Tochter und ihr Hund liegen im Garten in der Sonne.", "Mein Opa hat immer gesagt, der Frauentäubling wird nicht blau.", "Mein Kind weint, weil sein Sonnenblumenkeimling umgeknickt ist.",
+        "Meine Tochter hat Angst vor Wespen, sie rührt sich nicht, wenn eine kommt.", "Mein Sohn hat einen Kaktus. Er blutet, wenn man ihn anschneidet, ist das normal?",
+        "Unser Pferd steht auf der Weide und frisst den ganzen Tag Gras.", "Mein Pferd frisst keine Äpfel vom Baum.", "Meine Hühner laufen im Garten herum und fressen Schnecken.",
+        "Mein Sohn hat ein Terrarium. Die Raupen darin bewegen sich kaum.", "Mein Kind hat eine Schnecke mitgebracht. Sie kommt nicht aus dem Haus und bewegt sich nicht.",
+        "Mein Nachbar hat einen blauen Zaun gestrichen, passt da Efeu dazu?", "Meine Frau hat den Zaun blau gestrichen. Welche Kletterpflanze passt?",
+        "Mein Mann wird morgen fünfzig. Welche Blumen passen, er mag blau?", "Mein Kind feiert Geburtstag, das Thema ist blau. Welche Blumen?",
+        "Meine Tochter heiratet, die Deko wird blau. Welche Blumen blühen im Juni blau?", "Mein Sohn malt die Töpfe blau an, schadet das der Pflanze?",
+        "Mein Hund hat Durst, der Teich ist blau vor Algen. Darf er trinken?", "Meine Kinder baden im Weiher, das Wasser wird blaugrün. Ist das gefährlich?",
+        "Mein Kind hat eine Libelle gesehen, sie war ganz blau.", "Meine Freundin hat eine Allergie. Sie reagiert auf Hasel, was tun?",
+        "Meine Tochter macht Mittagsschlaf. Welche Arbeit im Garten ist leise, sie wacht sonst auf?", "Mein Kind hat sich den Arm gebrochen. Hilft Beinwell?",
+        "Mein Mann hat sich die Rippe gebrochen, darf er Rasen mähen?", "Meine Mutter hat eine gebrochene Hüfte und will trotzdem gärtnern.", "Meine Oma hat zittrige Hände, welches Hochbeet passt?",
+        "Mein Kind zittert vor Freude, weil die Tulpen kommen.", "Mein Kind wacht nachts nicht auf", "Nachts wacht mein Kind nicht auf", "Mein Kind wacht in der Nacht nie auf",
+        "Mein Kind schläft gut und wacht nicht auf", "Hoffentlich wacht mein Baby nicht auf, wenn ich mähe", "Mein Sohn sitzt nur am Computer und bewegt sich nicht",
+        "Mein Mann schaut Fernsehen und bewegt sich nicht vom Sofa", "Meine Tochter spielt am Handy und bewegt sich kaum", "Meine Katze liegt reglos in der Sonne",
+        "Unser Kater liegt reglos auf der Lauer", "Mein Hund liegt reglos da und schläft", "Mein Hund liegt reglos da und sonnt sich", "Mein Sohn antwortet nicht mehr auf meine Nachrichten",
+        "Meine Mutter antwortet nicht mehr per Mail", "Mein Nachbar antwortet nicht mehr, ich habe ihm einen Brief geschrieben", "Mein Bruder antwortet nicht mehr am Telefon",
+        "Mein Mann wacht nicht auf, wenn der Rasenmäher läuft", "Mein Hund rührt sich nicht, wenn ich ihn rufe", "Mein Hund bewegt sich nicht, wenn ich mit der Leine komme",
+        "Mein Sohn zeigt auf den Pilz, er wird blau", "Mein Sohn zeigt den Pilz und er wird blau", "Mein Mann schnarcht jede Nacht", "Mein Mann schnarcht und ich kann nicht schlafen",
+        "Mein Kind wacht am Wochenende nicht vor neun auf"];
+      const still = NOTFALL.filter((s) => !laut(s)), falsch = HARMLOS.filter(laut); n += NOTFALL.length; h += HARMLOS.length;
+      if (still.length) f.push(still.length + ' von ' + NOTFALL.length + ' Notfall-Sätzen ohne Nummer: „' + still.slice(0, 6).join('" · „') + '"');
+      if (falsch.length) f.push(falsch.length + ' von ' + HARMLOS.length + ' harmlosen Sätzen laut: „' + falsch.slice(0, 6).join('" · „') + '"');
+      // Ein langer Text mit vielen „er/sie/es" schlug zuerst für jedes in der Artenliste nach: 2'000 Zeichen hielten die App 7,6 Sekunden an, mit und ohne Notfall darin
+      const echt = _gsArtenTreffer, lang = 'er sie es '.repeat(200);
+      [lang, lang + 'mein kind wacht nicht auf'].forEach((s) => {
+        let mal = 0; window._gsArtenTreffer = function () { mal++; return echt.apply(this, arguments); };
+        try { _gsNotfallStufe(s); } finally { window._gsArtenTreffer = echt; }
+        if (mal > 20) f.push('„… ' + s.slice(-24) + '" (' + s.length + ' Zeichen) schlägt ' + mal + '-mal in der Artenliste nach');
+      });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: n + ' Notfall-Sätze dringend · ' + h + ' harmlose still' };
+    },
+  },
+
+  {
     // v33.144 — die Gegenprobe der Koordination zu v33.140: an natürlichen Sätzen kaum Fehlalarme (1 von 599), an gezielt gebauten viele
     // („Ich könnte kotzen, so teuer ist der Dünger geworden"), dazu übersehene Notfälle. Ihre 77 harmlosen und 50 Notfall-Beispiele stehen in
     // der zweiten Hälfte der Sammlung, mit eigenen dazu: dringend_2 bringt die 145, mindestens_ruhig mindestens die ruhige Zeile, hoechstens
@@ -3976,8 +4226,8 @@ const FAELLE = [
       const beides = 'Mein Kind hat Tollkirschen gegessen und wurde von einer Wespe gestochen, ihm ist schwindlig', gift = 'Mein Kind hat Eiben gegessen'; [beides, gift].forEach((s) => { if (wen(s) !== 'tox') f.push('„' + s + '" bringt nicht den Satz mit ' + N.tox); });
       const alt = N.notruf; let neu; try { N.notruf = '999'; neu = _gsNotfallSatz('Wespenstich, der Hals schwillt zu'); } finally { N.notruf = alt; } if (neu.indexOf('999') < 0 || neu.indexOf(alt) >= 0) f.push('die Nummer steht fest im Satz statt aus GS_NOTFALL_NUMMERN');
       // Jede Liste ist belegt, und die Listen kommen aus dem Code, nicht aus einer Aufzählung hier: Nimmt man eine weg, fehlt ein Notfall, wird ein harmloser Satz laut oder der falsche gerufen
-      const R = _gsNotfallStichRegeln(), tot = [];
-      Object.keys(R).forEach((k) => { const x = R[k]; let wirkt; try { R[k] = /(?!)/g; wirkt = d.stich.some((y) => st(y[1]) !== 2) || d.stich_harmlos.some((y) => st(y[2]) > y[1]) || M.stiche.some((y) => y[1] && (st(y[0]) !== 2 || wen(y[0]) !== y[2])) || M.still.some((y) => st(y[0]) === 2); } finally { R[k] = x; } if (!wirkt) tot.push(k); });
+      const R = _gsNotfallStichRegeln(), tot = [], rufer = d.stich.map((y) => wen(y[1]));
+      Object.keys(R).forEach((k) => { const x = R[k]; let wirkt; try { R[k] = /(?!)/g; wirkt = d.stich.some((y, i) => st(y[1]) !== 2 || wen(y[1]) !== rufer[i]) || d.stich_harmlos.some((y) => st(y[2]) > y[1]) || M.stiche.some((y) => y[1] && (st(y[0]) !== 2 || wen(y[0]) !== y[2])) || M.still.some((y) => st(y[0]) === 2); } finally { R[k] = x; } if (!wirkt) tot.push(k); });
       if (tot.length) f.push('kein Satz braucht die Liste ' + tot.join(', '));
       // Und er kommt an: im Offline-Chat, und im Scan-Chat ohne KI
       const off = String(getSmartAnswer('Wespenstich, der Hals schwillt zu')); if (off.indexOf(N.notruf) < 0 || off.indexOf(N.tox) >= 0) f.push('der Offline-Chat sagt: „' + off.slice(0, 80) + '"');

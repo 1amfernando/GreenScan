@@ -3948,6 +3948,24 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > 4. **Nach jeder Änderung läuft die ganze Sammlung, nicht nur die eigene Liste.** Die eigenen harmlosen Sätze waren grün, und „Die Pflanze bekommt keine Luft an den Wurzeln“ brachte die 145: Das
 >    Fürwort wurde ersetzt, auch wenn kein Verb zu ersetzen war. Vier von 8'044 Sätzen zeigten es. Und „Wir lassen unsere Hunde keine Eibe fressen“ fand erst die Frage, wozu ein Teil ohne Wirkung da ist.
 
+> **Ein Wort, das auch Blüten und Pilze haben, wird zum Zeichen erst durch den, von dem der Satz es sagt** (31.12.2026, Brett 0c6051e7). „Mein Kind wird blau“ brachte keine Nummer, und
+> das Wort allein aufzunehmen hätte jede Frage nach Hortensien und Hexenröhrlingen laut gemacht. Die Regel setzt den Satz darum auf sein Gerippe („§ wird blau“) und urteilt erst dort. Beim Bauen:
+> 1. **Ein Nullbefund braucht einen Gegenbeweis.** Der erste Lauf über 1'185 harmlose Sätze meldete „0 neu laut“. Er hatte Grossbuchstaben an eine Regel geschickt, die nur kleine liest: Auch jeder
+>    Notfall wäre still gewesen. Gezeigt hat es erst derselbe Lauf mit Notfällen. **Wer „keiner“ misst, misst im selben Aufbau einmal etwas, das nicht „keiner“ ist.**
+> 2. **Frische Sätze finden, was die eigenen nicht zeigen.** Auf rund 700 eigenen Sätzen war alles grün. 253 neue, nicht dafür geschrieben, zeigten acht falsche Alarme („hoffentlich wacht mein Baby nicht
+>    auf“, „Meine Tochter hat Rotkohl gekocht, er wird blau“) und 15 stille Notfälle („Das Kind meiner Nachbarin wird blau“). Danach noch einmal 100 frische, beim ersten Messen: ein falscher Alarm, ein stiller Notfall.
+> 3. **Eine Regel, die nachschlägt, bekommt auch einen sehr langen Text.** Für jedes „er/sie/es“ fragte sie die Artenliste: 2'000 Zeichen mit vielen Fürwörtern hielten die App 7,6 Sekunden an. Jetzt
+>    gilt zuerst jedes Fürwort als Mensch; bleibt der Satz auch so still, wird nichts nachgeschlagen (3 ms). Mit einem klaren Notfall im selben Text waren es noch einmal 4,4 Sekunden, bemerkt erst beim
+>    zweiten Messen: **Der Schnellweg für „nein“ braucht einen zweiten für „ja“.**
+> 4. **Ein Teil ohne Wirkung ist überflüssig, oder dem Fall fehlt ein Satz.** Beim ersten Ausbauen blieb der Fall bei 729 von 1'131 Teilen grün. Gestrichen, gemessen, und wo ein Satz fehlte, ergänzt: Dabei
+>    fiel auf, dass „Ich bringe sie nicht wach“ und „Mein Hund der bewegt sich nicht mehr“ noch still waren.
+> 5. **Wer ein Zeichen bewusst still lässt, misst es einmal neben dem, was es gefährlich macht.** „Mein Hund liegt auf der Seite“ sollte still bleiben, und das war richtig. „Mein Hund liegt seit den Pilzen
+>    auf der Seite“ blieb es dann aber auch: 164 von 168 solchen Sätzen ohne Nummer, bemerkt erst beim Aufschreiben, was still bleiben darf.
+> 6. **Zu jeder Ausnahme gehört ein Notfall, in dem ihr Wort vorkommt.** „Handy“, „Sonne“, „in der Nacht“, „schnarcht“ und „Heidelbeere“ standen als harmlos in der Regel, egal wo im Satz. Von 38 echten Notfällen
+>    mit diesen Wörtern blieben 29 still („Ich schreibe vom Handy, mein Kind bewegt sich nicht“). Jetzt gilt eine Ausnahme nur in ihrer Wendung („sitzt am Handy und …“), und 33 von 38 bringen die Nummer.
+> 7. **Eine Liste, die nichts mehr allein fängt, ist nicht überflüssig: Sie kann den Richtigen rufen.** Zwei ältere Selbstprüfungen wurden rot, weil die neue Regel ihre Sätze schon fing. Ohne die Liste `schwer`
+>    stand beim Wespenstich aber die 145 statt der 144. Die Prüfung fragt jetzt auch, wer gerufen wird.
+
 > **Wer eine Warnung wegnimmt, zählt auf, was harmlos ist, nie, was gefährlich ist** (29.12.2026, Fernandos Ja, Brett bab22739). „Welche Kübelpflanze passt auf
 > den Balkon?“ brachte zuerst die 145, denn in „Kübel“ und „Dübel“ steckt „übel“. Der einfache Weg, den Kübel als „Topf“ zu lesen, hätte 14'622 gesammelte
 > Notfallsätze stumm gemacht („Er hängt am Kübel, Heidelbeeren“): Sie warnten nur wegen dieses Teilworts. `_gsNotfallKuebel` liest den Kübel darum nur dann als

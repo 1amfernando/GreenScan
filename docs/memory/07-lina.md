@@ -569,6 +569,15 @@ Prüfstand: `sensor_check` „Lina 36“.
    Einzahl dazu, nie doppelt. **Auf Deutsch sieht die Mehrzahl aus wie die Grundform** („Tee gegen Erbrechen“, „Können meine Kinder davon erbrechen?“): Ein Verb zählt nur mit einem Subjekt im selben
    Teilsatz, nicht nach „können/sollen/würden“ und nicht als Hauptwort; „übergeben“ nur ohne eine Sache dabei („einen Strauss“; „eine Stunde nach dem Essen“ ist keine). Ein neues Zeichen kommt als Paar in
    N1n („schwankt/schwanken“), ein neues Subjekt in die Reihe `je(…)`. Was in der Einzahl still ist, ist es auch in der Mehrzahl (brett 2026-12-31-0c6051e7).
+   **3a · Zeichen, die auch Blüten, Pilze und Raupen haben** („N1o", seit 31.12.2026): „wird blau", „bewegt sich nicht", „wacht nicht auf", „liegt reglos", „antwortet nicht", „bricht". Auf v33.183 blieben
+   511 von 615 Sätzen still, schon bei einem Betroffenen („Mein Kind wird blau"). `_gsNotfallAmLeib(t, arten)` fragt nicht, ob das Wort vorkommt, sondern von wem der Satz es sagt: Wer gemeint
+   ist, wird zu `§`, Umstände („plötzlich", „seit gestern") zu `~`, der Nebensatz fällt weg, und übrig bleiben muss „§ wird blau". „er/sie/es" meint das letzte Hauptwort davor, dessen Artikel passt
+   („Mein Sohn hat einen Pilz gefunden, er wird blau": der Pilz). **Ein neues Zeichen dieser Art** kommt in das Muster seiner Gruppe (`blau`, `wach`, `still` …), dazu in N1o eine Zeile Wer × Zeichen und
+   eine Zeile Wer × Alltag. Ein Wort, das nur Kranke betrifft („spuckt Blut"), gehört in `r.stark`. Vornamen („Tim erbricht") zählen nur vor einem Zeichen, das nur Lebende haben (`r.vorname`).
+   **Was man sonst jeden Tag sagt** („liegt auf der Seite", „ist ganz müde", „frisst nichts mehr"; Liste `matt`), zählt nur neben „seit/nach den Beeren, der Eibe, dem Pilzgericht" — nicht „nach dem
+   Spaziergang", „nach dem Pilzesammeln". Vorher blieben 164 von 168 solchen Sätzen still. **Eine Ausnahme** (`schlaeft`, `faul`, `lauert`, `post`, `gefaerbt`) steht als ganze Wendung, nie als Wort
+   irgendwo im Satz: „sitzt am Handy und bewegt sich nicht" ist harmlos, „Ich schreibe vom Handy, mein Kind bewegt sich nicht" nicht. Bewusst still: dieselben Zeichen, Bauchkrämpfe und Übelkeit ohne etwas
+   Gegessenes; Erwachsene, die „nicht antworten", ohne „mehr" oder „liegt"; „Lena wird blau" (Lena kann eine Pflanze sein).
    **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich
    allein ist nie dringend; dazu gehoert ein Zeichen fern vom Stich (Hals, Gesicht, Zunge, Luft, Kreislauf, Quaddeln), ein Stich IM Mund oder
    viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. Seit v33.155 zaehlt **ein Biss wie ein Stich**
