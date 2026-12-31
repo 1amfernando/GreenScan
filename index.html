@@ -63716,6 +63716,7 @@ function openRecipeDetail(id) {
         '</div></div>' +
       '</div>' +
       _photoHtml +
+      '<div id="recipe-own-photos" data-rid="' + escHtml(r.id) + '"></div>' +
       _gsRecipePlantLinksHtml(r) + // GS_RECIPE_LINKS v1
       // Heilwirkung (nur für Heilmittel)
       (isRemedy && r.wirkung ? '<div style="background:var(--bg-info-soft);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;"><div style="font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;color:var(--c-info);margin-bottom:4px;">' + _t('remedy_effect_heading','💊 Wirkung & Anwendung') + '</div><div style="font-size:var(--fs-md);color:var(--c-info);line-height:1.55;">' + escHtml(r.wirkung) + '</div></div>' : '') +
@@ -63747,8 +63748,8 @@ function openRecipeDetail(id) {
       (gsIsAdmin() ? '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
         '<button onclick="editRecipe(\'' + _gsOcStr(r.id) + '\')" style="flex:1;padding:10px;background:var(--surface2);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--g-dark);font-family:inherit;">' + _t('btn_edit','✏️ Bearbeiten') + '</button>' +
         '<button onclick="deleteRecipe(\'' + _gsOcStr(r.id) + '\')" style="flex:1;padding:10px;background:var(--bg-danger-soft);border:1.5px solid #ffcdd2;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--c-danger);font-family:inherit;">' + _t('btn_delete','🗑️ Löschen') + '</button>' +
-      '</div>' +
-      '<button onclick="gsRecipePhotoUpload(\'' + _gsOcStr(r.id) + '\')" style="width:100%;padding:10px;background:var(--bg-indigo-soft);border:1.5px solid #c5cae9;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--c-indigo);font-family:inherit;margin-bottom:10px;">' + _t('btn_add_photo','📷 Foto hinzufügen') + '</button>' : '') +
+      '</div>' : '') +
+      '<button onclick="gsRecipePhotoUpload(\'' + _gsOcStr(r.id) + '\')" style="width:100%;padding:10px;background:var(--bg-indigo-soft);border:1.5px solid #c5cae9;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--c-indigo);font-family:inherit;margin-bottom:10px;">' + _t('btn_add_photo','📷 Foto hinzufügen') + '</button>' +
     '</div>';
 
   var isFav = typeof isRecipeFav==='function' && isRecipeFav(r.id);
@@ -63764,14 +63765,90 @@ function openRecipeDetail(id) {
   // zuletzt geoeffneten Fensters („🛡️ Admin-Panel" ueber einem Pesto).
   gsSetModalTitel('modal-recipe-detail', '');
   openModal('modal-recipe-detail');
+  gsRezeptFotosZeigen(r.id);
+}
+
+// Eigene Rezeptfotos: bei JEDEM Rezept, auf dem Geraet (IndexedDB gs_rezeptfotos), ohne Metadaten. Jedes Foto traegt das Konto,
+// das es gemacht hat (ohne Anmeldung ''); gezeigt wird es nur diesem Konto — ein Foto ohne Konto jedem. Nur ein Admin bei einem
+// Cloud-Eintrag laedt wie bisher in den oeffentlichen Speicher hoch. Max. 5 Fotos je Rezept und Konto.
+function _gsRezeptFotoDb() {
+  return new Promise(function (ok, nein) {
+    var q = indexedDB.open('gs_rezeptfotos', 1);
+    q.onupgradeneeded = function () { q.result.createObjectStore('f', { keyPath: 'id', autoIncrement: true }); };
+    q.onsuccess = function () { ok(q.result); };
+    q.onerror = function () { nein(q.error); };
+  });
+}
+function _gsRezeptFotoTun(modus, tun) {
+  return _gsRezeptFotoDb().then(function (db) {
+    return new Promise(function (ok, nein) {
+      var tx = db.transaction('f', modus), r = tun(tx.objectStore('f'));
+      tx.oncomplete = function () { db.close(); ok(r && r.result); };
+      tx.onerror = tx.onabort = function () { db.close(); nein(tx.error || new Error('abort')); };
+    });
+  });
+}
+function gsRezeptFotos(rid) {
+  var wer = _gsPerson() || '';
+  return _gsRezeptFotoTun('readonly', function (st) { return st.getAll(); }).then(function (alle) {
+    return (alle || []).filter(function (x) { return x && x.rid === rid && (!x.uid || x.uid === wer); });
+  });
+}
+function gsRezeptFotosLeeren() { return _gsRezeptFotoTun('readwrite', function (st) { return st.clear(); }).catch(function () {}); }
+window.gsRezeptFotosLeeren = gsRezeptFotosLeeren;
+async function gsRezeptFotosZeigen(rid) {
+  var feld = document.getElementById('recipe-own-photos');
+  if (!feld || feld.getAttribute('data-rid') !== rid) return;
+  var liste;
+  try { liste = await gsRezeptFotos(rid); } catch (_) { return; }
+  feld = document.getElementById('recipe-own-photos');
+  if (!feld || feld.getAttribute('data-rid') !== rid) return;
+  var nm = escHtml(_gsSatz('Foto vergrössern'));
+  feld.innerHTML = !liste.length ? '' :
+    '<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch;">' +
+    liste.map(function (x) {
+      var su = _gsSafeUrl(x.bild);
+      return !su ? '' : '<span style="position:relative;flex:0 0 auto;"><img src="' + su + '" onclick="gsFotoAnsicht(this.src)" style="height:130px;border-radius:var(--r-md);object-fit:cover;cursor:zoom-in;box-shadow:var(--shadow-sm);" alt="' + nm + '" aria-label="' + nm + '">' +
+        '<button onclick="gsRezeptFotoEntfernen(' + Number(x.id) + ',\'' + _gsOcStr(rid) + '\')" aria-label="' + escHtml(_gsSatz('Foto entfernen')) + '" style="position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:var(--fs-lg);cursor:pointer;">×</button></span>';
+    }).join('') +
+    '</div><div style="font-size:var(--fs-xs);color:var(--muted);padding:0 0 10px;">' + escHtml(_gsSatz('Nur auf diesem Gerät gespeichert.')) + '</div>';
+}
+async function gsRezeptFotoEntfernen(id, rid) {
+  if (!(await gsConfirmModal('Dieses Foto entfernen?', { ok: 'Entfernen', kind: 'danger' }))) return;
+  try { await _gsRezeptFotoTun('readwrite', function (st) { return st.delete(id); }); }
+  catch (_) { gsToast(_gsSatz('Das Foto liess sich nicht entfernen.'), 'error'); }
+  gsRezeptFotosZeigen(rid);
+}
+window.gsRezeptFotoEntfernen = gsRezeptFotoEntfernen;
+async function _gsRezeptFotoAufGeraet(rid, file) {
+  var wer = _gsPerson() || '';
+  // Zuerst verkleinern, dann durch dasselbe Tor wie jedes Foto (ohne EXIF/GPS); laesst es sich nicht lesen, wird nichts gespeichert.
+  var klein = null;
+  try { klein = await gsCompressImage(file, { maxDim: 1280, quality: 0.82 }); } catch (_) {}
+  var rein = await _gsBildOhneMeta((klein && klein.b64) || file, { maxDim: 1280, quality: 0.82 });
+  if (!rein) { gsToast(_gsSatz('Dieses Foto liess sich nicht lesen. Bitte ein anderes (JPEG oder PNG) wählen.'), 'warning'); return; }
+  if ((_gsPerson() || '') !== wer) return;
+  try {
+    var schon = (await gsRezeptFotos(rid)).length;
+    if (schon >= 5) { gsToast(_gsSatz('Max. 5 Fotos pro Eintrag.'), 'warning'); return; }
+    await _gsRezeptFotoTun('readwrite', function (st) { return st.add({ rid: rid, uid: wer, bild: 'data:' + rein.mt + ';base64,' + rein.b64, ts: Date.now() }); });
+  } catch (_) { gsToast(_gsSatz('Das Foto liess sich nicht speichern — vermutlich ist der Speicher voll.'), 'error'); return; }
+  gsHaptic && gsHaptic('success');
+  gsRezeptFotosZeigen(rid);
 }
 
 // v28.10 B-009: Admin-Foto-Upload für Rezepte/Heilmittel (Storage 'recipe-photos' + PATCH photo_urls).
 // Nur Admin (RLS: recipes/remedies admin_write, Storage admin-write via is_admin_user). Max 5 Fotos.
 async function gsRecipePhotoUpload(localId){
-  if (typeof gsIsAdmin !== 'function' || !gsIsAdmin()) { if(typeof gsToast==='function') gsToast('Nur für Admin.','warning'); return; }
   var r = (recipesData.find(function(x){return x.id===localId;})) || (remediesData.find(function(x){return x.id===localId;}));
-  if (!r || !r._cloud_id) { if(typeof gsToast==='function') gsToast('Nur Cloud-Einträge können Fotos erhalten.','warning'); return; }
+  if (!r) return;
+  if (!(r._cloud_id && typeof gsIsAdmin === 'function' && gsIsAdmin())) {
+    var wahl = document.createElement('input');
+    wahl.type = 'file'; wahl.accept = 'image/jpeg,image/png,image/webp';
+    wahl.onchange = function(){ var f = wahl.files && wahl.files[0]; if (f) _gsRezeptFotoAufGeraet(r.id, f); };
+    wahl.click();
+    return;
+  }
   if (Array.isArray(r.photo_urls) && r.photo_urls.length >= 5) { if(typeof gsToast==='function') gsToast('Max. 5 Fotos pro Eintrag.','warning'); return; }
   var tbl = r._table || 'recipes';
   var input = document.createElement('input');
@@ -63894,6 +63971,7 @@ async function deleteRecipe(id) {
   recipesData  = recipesData.filter(r => r.id !== id);
   remediesData = remediesData.filter(r => r.id !== id);
   saveRecipesData();
+  _gsRezeptFotoTun('readwrite', function (st) { var q = st.getAll(); q.onsuccess = function () { (q.result || []).forEach(function (x) { if (x.rid === id) st.delete(x.id); }); }; return q; }).catch(function () {});
   closeModal('modal-recipe-detail');
   renderRecipes();
   renderRemedies();
@@ -97818,6 +97896,7 @@ function gsRegisterServiceWorker() {
   // sind ebenfalls Nutzerdaten. Und sie fragt NICHT nach dem Eigentümer —
   // wer diesen Knopf drückt, will das Gerät leer haben, nicht nur sein Konto.
   window.gsQueueLeeren = async function(){
+    try { if (typeof gsRezeptFotosLeeren === 'function') await gsRezeptFotosLeeren(); } catch(_){}
     try {
       var db = await _open();
       for (var i = 0; i < STORES.length; i++) {

@@ -1443,6 +1443,44 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.slice(0, 9).join(' · ') } : { ok: true, info: 'Anteil des Gesprächs: ' + info.join(' · ') + ' · jeder Knopf frei und gross genug · 145 vor und nach der Antwort zu sehen' };
     },
   },
+  {
+    // Aufgabe 9: „Foto hinzufügen" antwortete bei eingebauten Rezepten (Bärlauch-Pesto) nur „Nur Cloud-Einträge können Fotos erhalten".
+    name: 'E34 · Rezeptfoto: bei jedem Rezept, ohne Konto-Zwang auf dem Gerät — ohne Metadaten, nach dem Schliessen noch da, fremdes Konto sieht es nicht, ✕ entfernt es',
+    lauf: async () => {
+      const f = [];
+      const jpeg = Buffer.from(await __seite.evaluate(() => { const k = document.createElement('canvas'); k.width = k.height = 64; const g = k.getContext('2d'); g.fillStyle = '#00a000'; g.fillRect(0, 0, 64, 64); return k.toDataURL('image/jpeg').split(',')[1]; }), 'base64');
+      const exif = Buffer.concat([Buffer.from([0xff, 0xe1, 0x00, 0x1a]), Buffer.from('Exif\0\0GPSLat47.3769X'), Buffer.from([0, 0, 0, 0])]);
+      const mitExif = Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)]);
+      const id = await __seite.evaluate(() => { window.__e34 = { admin: window.gsIsAdmin, toast: window.gsToast, saetze: [] }; __e34.person = window._gsPerson; window._gsPerson = () => null; window.gsIsAdmin = () => false; window.gsToast = (m) => { __e34.saetze.push(String((m && m.body) || m)); };
+        const r = recipesData.find((x) => /b(ä|ae)rlauch/i.test(x.title) && !x._cloud_id); if (!r) return null; openRecipeDetail(r.id); return r.id; });
+      if (!id) return { ok: false, warum: 'kein eingebautes Bärlauch-Rezept in den Daten' };
+      const bilder = () => __seite.evaluate(() => [...document.querySelectorAll('#recipe-own-photos img')].map((i) => i.src));
+      const warten = async (n) => { for (let i = 0; i < 40; i++) { const b = await bilder(); if (b.length === n) return b; await __seite.waitForTimeout(100); } return bilder(); };
+      try {
+        const knopf = await __seite.$('#recipe-detail-body button:has-text("Foto hinzufügen")');
+        if (!knopf || !await knopf.isVisible()) return { ok: false, warum: 'ohne Admin-Rolle gibt es beim Bärlauch-Rezept keinen Knopf „Foto hinzufügen"' };
+        const [wahl] = await Promise.all([__seite.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null), knopf.click()]);
+        if (!wahl) return { ok: false, warum: 'der Knopf öffnet keine Dateiwahl: ' + await __seite.evaluate(() => __e34.saetze.join(' | ')) };
+        await wahl.setFiles({ name: 'pesto.jpg', mimeType: 'image/jpeg', buffer: mitExif });
+        let b = await warten(1);
+        if (b.length !== 1) return { ok: false, warum: 'nach der Wahl steht kein Foto beim Rezept: ' + await __seite.evaluate(() => __e34.saetze.join(' | ')) };
+        const roh = Buffer.from(b[0].split(',')[1] || '', 'base64').toString('latin1');
+        if (!/^data:image\/jpeg;base64,/.test(b[0]) || /Exif|GPSLat/.test(roh)) f.push('das gespeicherte Foto trägt noch Metadaten');
+        if (!await __seite.evaluate(() => /Nur auf diesem Gerät/.test(document.getElementById('recipe-own-photos').textContent))) f.push('nirgends steht, dass das Foto nur auf dem Gerät liegt');
+        await __seite.evaluate((i) => { closeModal('modal-recipe-detail'); openRecipeDetail(i); }, id); if ((await warten(1)).length !== 1) f.push('nach Schliessen und Öffnen ist das Foto weg');
+        await __seite.evaluate((i) => { window._gsPerson = () => 'konto-a'; openRecipeDetail(i); }, id); await __seite.waitForTimeout(400);
+        if ((await bilder()).length !== 1) f.push('ein Foto ohne Konto (ohne Anmeldung gemacht) verschwindet beim Anmelden');
+        const [w2] = await Promise.all([__seite.waitForEvent('filechooser', { timeout: 3000 }), __seite.click('#recipe-detail-body button:has-text("Foto hinzufügen")')]); await w2.setFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: mitExif }); if ((await warten(2)).length !== 2) f.push('angemeldet lässt sich kein Foto dazulegen');
+        await __seite.evaluate((i) => { window._gsPerson = () => 'konto-b'; openRecipeDetail(i); }, id); await __seite.waitForTimeout(400); if ((await warten(1)).length !== 1) f.push('Konto B sieht das Foto von Konto A');
+        await __seite.evaluate((i) => { window._gsPerson = () => null; openRecipeDetail(i); }, id); await warten(1);
+        await __seite.click('#recipe-own-photos button[aria-label="Foto entfernen"]'); await __seite.waitForTimeout(150);
+        const ja = await __seite.$('#gs-confirm-ok'); if (ja) await ja.click();
+        if ((await warten(0)).length !== 0) f.push('✕ entfernt das Foto nicht');
+        await __seite.evaluate((i) => { closeModal('modal-recipe-detail'); openRecipeDetail(i); }, id); await __seite.waitForTimeout(400); if ((await bilder()).length) f.push('das entfernte Foto ist nach dem Öffnen wieder da');
+      } finally { await __seite.evaluate(async () => { window.gsIsAdmin = __e34.admin; window.gsToast = __e34.toast; if (__e34.person) window._gsPerson = __e34.person; closeModal('modal-recipe-detail'); if (window.gsRezeptFotosLeeren) await gsRezeptFotosLeeren(); }); }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true };
+    },
+  },
 ];
 
 (async () => {
