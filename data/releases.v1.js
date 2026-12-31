@@ -30,6 +30,15 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.164', date: '24.12.2026',
+      headline: 'Keine falsche Warnung mehr auf der Startseite',
+      summary: 'Auf der Startseite stand „Änderungen sind seit über 24 Stunden nicht gesichert“, obwohl alles gesichert war: bei jedem neuen Konto kurz nach dem ersten Start und bei allen, die nach mehr als einem Tag wiederkamen. Jetzt steht die Warnung nur noch da, wenn eine Änderung wirklich so lange wartet und der Server sie nicht annimmt. Sobald alles gesichert ist, verschwindet sie von selbst.',
+      user_summary: 'Die Warnung „nicht gesichert“ erscheint nur noch, wenn wirklich etwas nicht gesichert ist.',
+      user_items: [
+        {emoji:'☁️', bold:'Sicherung:', text:' Kein Fehlalarm mehr nach dem ersten Start oder nach ein paar Tagen Pause.'},
+      ]
+  },
+  {
     v: 'v33.163', date: '24.12.2026',
       headline: 'Der Scanner erklärt, wenn die Kamera nicht will',
       summary: 'Scanner: Wer die Kamera beim ersten Mal nicht erlaubte, sah nur „Kamera wird gestartet…“, ohne Ende. Dasselbe geschah, wenn keine Kamera da war oder eine andere App sie gerade benutzte. Jetzt steht der Grund da, mit einem Rat, „Foto hochladen“ und einem Knopf für den nächsten Versuch. Oben links führt ein ✕ zurück zur Startseite, und im Dunkelmodus ist der Text gut lesbar. Pflanzendoktor, Garten-Scan und Lichtmessung nennen denselben Grund statt eines englischen Satzes des Browsers.',
