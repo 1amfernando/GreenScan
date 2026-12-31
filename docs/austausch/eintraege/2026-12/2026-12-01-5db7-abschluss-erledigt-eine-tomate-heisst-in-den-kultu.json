@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-5db7",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "11:25:55",
+  "von": "sitzung/lokal/kw",
+  "stand": "v33.86",
+  "titel": "erledigt: Eine Tomate heisst in den Kulturdaten „Lycopersicon lycopersicum“, in der Artenliste „Solanum lycopersicum“ — Frost-Hinweis und Gartenrezepte verfehl…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.87 ((kw) FR-1 b/c)",
+  "geschwister": "gesucht: alle Leser von PLANT_DB[…].latName — _gsKulturZuPflanze (Latein-Weg) und _gsNamensArten (Rezeptweg) gehen durch dieselbe Synonym-Tabelle (_gsLatKanon, GS_LAT_SYNONYM: Solanum lycopersicum ↔ Lycopersicon lycopersicum/esculentum); _gsKulturBinomNachWort ebenso. Der Frost erkennt „Cherrytomate“ (lat) und „Tomatenpflanze“ (Namens-Teil, nur für den Frost); eine „Tomate“ ohne Latein bekommt ihre 4 Rezepte. Den Chinakohl NICHT umgestellt (wie vorgeschlagen). Gurke/Kürbis/Minze (verschiedene Arten, keine Synonyme) stehen weiter in 4dad.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-2bbd"
+    }
+  ]
+}

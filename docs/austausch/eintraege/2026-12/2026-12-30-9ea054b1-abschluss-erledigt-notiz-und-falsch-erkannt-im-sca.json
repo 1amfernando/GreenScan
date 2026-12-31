@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-30-9ea054b1",
+  "art": "abschluss",
+  "datum": "2026-12-30",
+  "zeit": "20:15:41",
+  "von": "sitzung/lokal/stapel_l",
+  "stand": "v33.181",
+  "titel": "erledigt: Notiz und „Falsch erkannt“ im Scan-Verlauf gehen über die Stelle in der Liste: Kommt ein Scan dazu, trifft es den Nachbarn",
+  "ergebnis": "erledigt",
+  "wohin": "v33.181: _gsScanZiel, gsScanHistorySaveNote, gsScanHistoryReportWrong in index.html; scan_check GL22",
+  "geschwister": "gesucht: jeder Knopf, der mit einer Nummer aus getScanHistory() öffnet oder schreibt. Dazu kamen das Raster der Galerie, ihre Ansicht je Art und die Zeile der Liste; das Löschen nennt die Kennung schon seit v33.180, die Kartei sucht den Scan erst beim Antippen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-29-b4f13c70"
+    }
+  ]
+}

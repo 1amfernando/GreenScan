@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-bbc0b385",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:00:05",
+  "von": "sitzung/hilfe/texte",
+  "stand": "v33.133",
+  "titel": "erledigt: _gsFriendlyApiError gibt bei Status 400 und bei unbekanntem Status den englischen Anbietertext auf den Bildschirm — auch für callAI (Lina, Planer, Do…",
+  "text": "_gsFriendlyApiError gibt nur noch eigene Sätze; der Text des Anbieters hängt als err.roh am Fehler, steht im Protokoll und in der Admin-Zeile der Fehlerkarte (_gsAiFehler). Der Status liegt NICHT als err.status am Fehler: _gsFehlerText läse 401 dort als abgelaufene Sitzung. Der Wortlaut, an dem _gsScanFehlerArt einordnet, bleibt und wird jetzt gemessen (robust_check B8c).",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/texte",
+  "geschwister": "gesucht: alle throw in callAI/callVisionAI → 4 Stellen, alle umgestellt (auch „Kein KI-Modell erfolgreich. Bitte API-Key prüfen“); „Failed to fetch“ ohne Netz ist eine andere Ursache und steht als eigener Befund 2026-12-23-837e5ec2",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-16-cd07"
+    }
+  ]
+}

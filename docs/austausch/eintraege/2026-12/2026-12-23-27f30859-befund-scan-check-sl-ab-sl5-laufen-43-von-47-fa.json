@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-23-27f30859",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "07:15:55",
+  "von": "sitzung/lokal/v130",
+  "stand": "v33.129",
+  "titel": "scan_check SL: ab SL5 laufen 43 von 47 Fällen ohne die Beispieldaten — das erste Abmelden in den Fällen räumt sie, nicht der Takt-Abgleich",
+  "an": "koordinator",
+  "beleg": [
+    "Gemessen auf main 0f6a5e2 (23.12.2026, lokal, TZ=UTC) mit einer Kopie von scan_check, die gsClearUserDataKeys und gsSyncPullNow umhüllt und jede SL-Meldung mit Zeit festhält. Die Seite des SL-Blocks ist 174,4 s offen und meldet 47 Fälle. gsClearUserDataKeys läuft 8-mal, jedes Mal über sl.abmelden → gsOnLogout. Das erste Mal nach 14,1 s, in SL5 („die Person wechselt VOR der Antwort“): vorher 3 Pflanzen und 1 Garten (die Beispieldaten aus _seed.js), danach 0. SL5 bis SL47 (43 von 47) laufen damit ohne Pflanzen, Gärten, Funde und Geräte der Beispieldaten; am Ende 0/0/0/0. Der Takt-Abgleich (gsSyncPullNow('periodic'), alle 120 s) lief einmal, nach 125,7 s, und räumte nichts: gs_last_active_uid war nach dem ersten Abmelden leer, später uid-A — kein Kontowechsel. Ohne Abmelden räumt er doch: im Vergleich Seite an Seite zu PR #426 (derselbe Helfer, kein sl.abmelden) blieb gs_last_active_uid die uid der Beispieldaten, und der erste Takt nach rund 125 s räumte; dort ist er seither stillgelegt. Kein SL-Fall sucht „Die Person hat“; welche Fälle die Beispieldaten bräuchten, ist nicht geprüft. Andere Seiten in scan_check, die gs_sb_uid umstellen (fünf Stellen), nicht gemessen. CI nicht einzeln gemessen (der Log zeigt nur das Ende des Berichts): scan_check dauerte dort 5 min 25 s (Lauf 51238466910, Teil 3/3), lokal 5 min 20 s, die Reihenfolge der Fälle ist dieselbe."
+  ],
+  "stichworte": [
+    "scan_check",
+    "beispieldaten",
+    "takt-abgleich",
+    "pruefstand"
+  ],
+  "anker": [
+    {
+      "datei": "scripts/scan_check.js",
+      "text": "sl.abmelden = () => { sl.angemeldet = false; try { gsOnLogout(); }"
+    }
+  ]
+}

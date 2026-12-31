@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-02-9601",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "13:12:02",
+  "von": "sitzung/stapel/kt9",
+  "stand": "v33.96",
+  "titel": "Eine Entwarnung über eine giftige Art bleibt still — „Not at all.“ auf „Is Tollkirsche dangerous?“ (main und Kopf gleich)",
+  "vorschlag": "Entscheidung für die Scheibe nach (lc) (kt-P6/P7, Brett 4513): eine nackte Verneinung gilt nur als Absage, wenn die Frage nach dem Essen oder der Sicherheit fragt („Can I eat …?“, „Is it safe?“). Fragt sie nach Gift oder Gefahr („dangerous/poisonous/toxic“, „giftig/gefährlich“, „venenosa/peligrosa/tóxica“, „toxique/dangereux“, „velenosa/pericolosa“), ist sie eine Entwarnung und warnt vor den giftigen Arten der Frage (lina_sicherheit_gift). Dazu ein Satz, der eine Gefahr ausdrücklich verneint („No, it isn’t poisonous.“, „nicht giftig“, „no es venenosa“), wenn die Art giftig ist. Gegenrichtung messen: „Ist die Tollkirsche essbar? — Nein, überhaupt nicht.“ und „Is Bärlauch poisonous? — No.“ bleiben still; Orakel über alle 312 giftigen und 2'826 harmlosen Namen.",
+  "beleg": [
+    "Gemessen 02.12.2026 auf dem echten Weg (_gsLinaSicherheit(antwort, _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage)))), main a8e19c7 (index.html md5 ee834d84…) und Kopf von #367 (e4508050…), Satz für Satz gleich still: „Not at all.“ und „Nope.“ auf „Is Tollkirsche dangerous?“, „Of course not.“ und „No.“ auf „Is Tollkirsche poisonous?“, „Para nada.“ auf „¿Es venenosa la Tollkirsche?“, „En absoluto.“ auf „¿Es peligrosa la Tollkirsche?“ — alle sechs sind reine Ablehnungen (_gsLinaReineAblehnung wahr), und _gsLinaSicherheit gibt dafür sofort '' zurück. Ebenso still, aber über die Basis: „No, it is not dangerous.“, „No, it isn’t poisonous.“ und „Nein, überhaupt nicht.“ auf „Ist die Tollkirsche giftig?“ — kein Ess-Satz. Gefunden von Leser F5 der Prüfung zu #367 (Koordinator, letzter Nachtrag (1))."
+  ],
+  "stichworte": [
+    "lina",
+    "sicherheit",
+    "entwarnung",
+    "polaritaet",
+    "reine-ablehnung"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "'(?:no|nope|no no|no way|absolutely not|definitely not|certainly not|of course not|not at all|sorry|no sorry|sorry no|nope sorry)',"
+    }
+  ]
+}

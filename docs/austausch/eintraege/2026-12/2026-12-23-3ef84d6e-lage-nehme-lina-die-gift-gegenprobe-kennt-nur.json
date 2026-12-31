@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-3ef84d6e",
+  "art": "lage",
+  "datum": "2026-12-23",
+  "zeit": "21:36:14",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.141",
+  "titel": "Nehme: Lina: die Gift-Gegenprobe kennt nur Essens-Zusagen — „jetzt sammeln“, „pflücken“, „ernten“ und cueillir/raccogliere/pick/recolectar bleiben…",
+  "phase": "laeuft",
+  "bis": "2026-12-24T03:36:13Z",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-01-36ab"
+    }
+  ]
+}

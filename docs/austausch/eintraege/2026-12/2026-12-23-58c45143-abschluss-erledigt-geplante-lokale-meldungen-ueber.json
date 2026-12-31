@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-58c45143",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:15:38",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "erledigt: Geplante lokale Meldungen ueberleben das Abmelden: eine fuer Konto A geplante Aufgaben-Meldung kann im Konto B erscheinen",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/konto (naechste Version)",
+  "geschwister": "gesucht: jeder Aufruf von gsNotif.show/showKategorie und new Notification samt Timer — _gsFrostTimer rechnet beim Ausloesen neu aus dem dann geltenden Stand, gsAgentCheckQueue liest gs_agent_queue (GS_USER_KEYS), Gebote lesen myBids (geleert); keine weitere vorab gebaute Meldung",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-927eeb38"
+    }
+  ]
+}

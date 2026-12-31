@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-0e957394",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:12:29",
+  "von": "sitzung/hilfe/android",
+  "stand": "v33.133",
+  "titel": "erledigt: Android-Hülle: „Kamera\" in Pflanzendoktor, Pilz-Check, Tagebuch und Schädlings-Check öffnet die Dateiauswahl — ein Unterschied, der in GS_HUELLE_ANDE…",
+  "ergebnis": "erledigt",
+  "wohin": "apk_check R25 und R8, GS_HUELLE_ANDERS kamerafeld, Hinweis in onShowFileChooser: der Unterschied wird gesagt, eine echte Aufnahme ist nicht gebaut (braucht Anbieter oder Recht im Manifest)",
+  "geschwister": "gesucht: grep -c nach capture=environment und .capture — 13 Stellen im Code, alle gehen durch das eine Tor onShowFileChooser",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-2129"
+    }
+  ]
+}

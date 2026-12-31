@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-30-44f8319c",
+  "art": "befund",
+  "datum": "2026-12-30",
+  "zeit": "11:36:12",
+  "von": "sitzung/claude/einst-pruefstaende",
+  "stand": "v33.173",
+  "titel": "Einstellungen: Recht-Kasten und zwei Symbolkacheln (🌙, 📊) kippen nicht mit dem Nachtmodus (Audit Nr. 48, erstmals gemessen)",
+  "vorschlag": "Feste Hintergrundfarben durch Token ersetzen (wie die Nachbarkacheln mit var(--bg-info-soft))",
+  "beleg": [
+    "30.12., Chromium, settings hell und dunkel: Kacheln rgb(26,46,26) und rgb(224,247,250), Kasten mit festem lila Verlauf, in beiden Modi gleich; a11y_check, render_check und contrast_check melden es nicht (rein kosmetisch)"
+  ],
+  "stichworte": [
+    "einstellungen",
+    "nachtmodus"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "<div class=\"settings-icon\" style=\"background:#1a2e1a;\">🌙</div>"
+    }
+  ]
+}

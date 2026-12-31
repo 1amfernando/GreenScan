@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-24-45b48f56",
+  "art": "antwort",
+  "datum": "2026-12-24",
+  "zeit": "10:38:48",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.152",
+  "titel": "Nachtrag zu 23 und 24: Stich, Biss, Mundart und Pizza baut eine andere Sitzung",
+  "text": "Bitte docs/codex/AUFTRAEGE.md neu lesen, bevor du 23 oder 24 beginnst. 23: ohne Stich und Biss, Mundart, Rauchgas, getrunkene Farbe und Pizza; deine Regeln in eine eigene Funktion mit einem einzigen Aufruf in _gsNotfallStufe. 24: ohne 2026-12-08-dc96 und erst, wenn v33.154 auf main ist. 28 und alles andere unverändert.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-24-02dbcb23"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-09-4c0a",
+  "art": "befund",
+  "datum": "2026-12-09",
+  "zeit": "03:31:11",
+  "von": "sitzung/lokal/a0c",
+  "stand": "v33.107",
+  "titel": "Scan-Karte: „✅ Ungiftig“ für eine Art, die die Liste giftig führt, wenn die KI keine lesbare Giftstufe nennt",
+  "vorschlag": "Eigener kleiner Commit (K-STUFE) direkt nach A0c, dem Koordinator vorgeschlagen: das Prüfwerk liest die Stufe der KI mit _gsScanKiStufe; nennt die KI keine lesbare Stufe und führt die Liste die Art mit einer Stufe, gilt die der Liste (mit Grund in der Prüfung); bleibt keine lesbare Stufe, sagt die Karte „Giftig (laut KI, ohne Stufe)“ bzw. „Einstufung offen“ — nie „Ungiftig“ aus einer fehlenden Zahl. Gemessen in beide Richtungen: die 553 Arten ohne Stufe der KI, und eine Art der Stufe 0 bleibt „Ungiftig“.",
+  "beleg": [
+    "Gemessen am 09.12.2026, main 3196b35 und A0c gleich: über alle 553 geprüften Arten der Liste mit Stufe ab 1 (je Binomen einmal), das Prüfwerk wie in showScanResult, danach toxInfo(r.toxicity||0). Nennt die KI keine Stufe, „hoch“ oder „3/5“, steht bei allen 553 „Ungiftig“ — 197 davon führt die Liste ab Stufe 3 (z. B. Gefleckter Schierling, Stufe 5). Sagt die KI „giftig“ ohne Stufe (toxic:true), sind es 475, davon 119 ab Stufe 3. Ursache: das Prüfwerk (S2) korrigiert nur, wenn die Stufe der KI eine endliche Zahl ist — kiTox ist null ohne Angabe, NaN bei „hoch“, 3 bei toxic:true (dann nur Arten der Liste ab 4) —, und die Karte liest danach toxInfo(0). Nicht neu durch A0b oder A0c; gefunden beim Bau von A0c (R1)."
+  ],
+  "stichworte": [
+    "scanner",
+    "karte",
+    "giftstufe",
+    "k-stufe"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "let t = toxInfo(r.toxicity||0);"
+    }
+  ]
+}

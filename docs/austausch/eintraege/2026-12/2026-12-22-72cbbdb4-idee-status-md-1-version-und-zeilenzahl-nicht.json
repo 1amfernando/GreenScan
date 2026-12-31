@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-22-72cbbdb4",
+  "art": "idee",
+  "datum": "2026-12-22",
+  "zeit": "06:07:05",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.115",
+  "titel": "STATUS.md §1: Version und Zeilenzahl nicht mehr von Hand — jeder Bump ändert dieselben zwei Zeilen",
+  "text": "Eigener, kleiner Schritt nach den Einträgen als Datei (docs/status/). Laufende Branches, die die zwei Zeilen noch ändern, bekommen dabei einmal einen Konflikt — darum in einem ruhigen Moment der Merge-Reihe. Mitzuziehen: CLAUDE.md §5 Punkt 1 und docs/memory/08 §8 („Stand-Zeile in §1“).",
+  "nutzen": "10 der 37 STATUS-Konflikte seit dem 16.11.2026 lagen in §1. Die Version steht schon in sw.js, die Zeilenzahl sagt wc -l index.html; beide Zeilen („Version“, „Frontend“) schreibt jeder Bump neu. Die vier Zahlen der Suite, die B1 nachmisst, bleiben.",
+  "pruefbar": "austausch_check C41 um ein Paar erweitern: zwei Branches mit je einem Bump gehen in STATUS.md ohne Konflikt zusammen; B1 bleibt grün",
+  "stichworte": [
+    "STATUS.md",
+    "uebergabe",
+    "merge-konflikt"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-5e9e"
+    }
+  ]
+}

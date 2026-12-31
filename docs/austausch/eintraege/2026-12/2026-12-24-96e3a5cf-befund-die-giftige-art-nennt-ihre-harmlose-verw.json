@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-24-96e3a5cf",
+  "art": "befund",
+  "datum": "2026-12-24",
+  "zeit": "12:08:16",
+  "von": "sitzung/lokal/dc2",
+  "stand": "v33.154",
+  "titel": "Die giftige Art nennt ihre harmlose Verwechslung meist nicht: 249 von 307 Paaren stehen in der Artenliste nur bei der harmlosen",
+  "vorschlag": "Auf der Artenseite einer giftigen Art eine Zeile „Wird verwechselt mit: …“ aus derselben Umkehrung rechnen, statt 249 Texte zu schreiben. Verwandt: 2026-12-22-6f1a0b07 (essbare Einträge, die den Doppelgänger nicht nennen).",
+  "beleg": [
+    "Gezählt am 24.12.2026 auf v33.152 mit _gsLinaScanVerwechslung je Art (lookalike und warning ohne Vorlagen): 307 Paare aus einer giftigen (tox ab 3) und einer harmlosen Art. 58 stehen auf beiden Seiten, 249 nur bei der harmlosen, 191 davon essbar; betroffen sind 83 von 209 giftigen Arten. Beispiel: Giersch, Dill, Kümmel, Pastinake und Schafgarbe nennen den Schierling, der Gefleckte Schierling (P006) nennt keine davon; Heidelbeere nennt die Tollkirsche, die Tollkirsche die Heidelbeere nicht. Wer die Seite der giftigen Art öffnet, sieht also nicht, womit sie verwechselt wird. In der Gift-Gegenprobe nach einem Scan rechnet v33.154 die Umkehrung mit (_gsLinaVerwUmkehr, rund 9 ms)."
+  ],
+  "stichworte": [
+    "artenliste",
+    "lookalike",
+    "verwechslung",
+    "artenseite"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsLinaVerwUmkehr(r, verw) {"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-02-f537",
+  "art": "idee",
+  "datum": "2026-12-02",
+  "zeit": "14:12:39",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Ein eigener Push, dessen Stempel genau der eigene ist, braucht kein Nachlesen der drei Blobs",
+  "nutzen": "Nach jedem eigenen Speichern liest der nächste Takt heute die drei Blobs einmal (der eigene Push hebt updated_at). Erkennt die App ihren eigenen Stempel (_gsEigenerPush) für ALLE geänderten Zeilen, bliebe der Takt ruhig — bei aktiver Nutzung spart das je Speichern drei ganze Blobs (KI2-C1).",
+  "pruefbar": "sync_check H15 (7): nach einem eigenen Push mit gleichem Stempel 0 Blob-Lesungen; Gegenprobe: ein fremder Push dazwischen liest weiter alles (H15 (3)). Ein Server mit eigener Uhr (H15 (14)) darf nie als eigen gelten.",
+  "stichworte": [
+    "abgleich",
+    "speicher"
+  ]
+}

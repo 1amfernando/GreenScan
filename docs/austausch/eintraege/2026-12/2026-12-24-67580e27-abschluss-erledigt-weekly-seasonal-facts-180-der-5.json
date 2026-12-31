@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-24-67580e27",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "01:49:24",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.146",
+  "titel": "erledigt: WEEKLY_SEASONAL_FACTS: 180 der 521 Einträge sind wörtliche Kopien der Vorwoche — 18 Kalenderwochen zeigen dieselben zehn Fakten wie die Woche davor",
+  "text": "Die 180 Kopien sind weg, 341 Texte bleiben; eine Woche ohne eigene Einträge zeigt die letzte davor.",
+  "ergebnis": "erledigt",
+  "wohin": "index.html _gsWochenFakten, risiko_check R1b",
+  "geschwister": "gesucht: gleiche Titel und Texte in der ganzen Liste → 0 Treffer nach der Änderung",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-bf2f"
+    }
+  ]
+}

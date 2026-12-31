@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-29-6bdae529",
+  "art": "frage",
+  "datum": "2026-12-29",
+  "zeit": "13:01:58",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.172",
+  "titel": "Darf die 145 auch bei „übelriechend“, „Grundübel“, „Übeltäter“ und „nimm es mir nicht übel“ wegfallen, wenn sonst nichts auf einen Notfall deutet?",
+  "an": "fernando",
+  "haengt_daran": "„Welche Pflanze hat übelriechende Blüten?“ und „Das Grundübel der Pflanze ist Staunässe“ zeigen heute zuerst den Notruf, ebenso „Slugs ate my lilies this season“ (in „season“ steckt „son“) und „Ich bin total vergiftet vom Gartenfieber“. Für „Kübel“ und „Dübel“ hast du am 29.12.2026 ja gesagt, das ist gebaut. Der Rest nimmt wieder eine Warnung weg und braucht darum ein eigenes Ja. Gebaut würde es gleich streng: nur wenn jedes Wort im Satz bekannt und harmlos ist.",
+  "stichworte": [
+    "notfall",
+    "lina",
+    "fehlalarm"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-23-d7b0b6c7"
+    }
+  ]
+}

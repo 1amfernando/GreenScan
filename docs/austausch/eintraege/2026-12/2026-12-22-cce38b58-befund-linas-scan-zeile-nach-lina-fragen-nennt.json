@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-cce38b58",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "22:27:41",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.125",
+  "titel": "Linas SCAN-Zeile nach „Lina fragen“ nennt „Liste: nicht giftig, essbar“ auch bei einer Frage zu einem Tier",
+  "beleg": [
+    "Gemessen 22.12.2026 auf main b558277 (v33.125), echter Weg: Bärlauch scannen, „🌿 Lina fragen“, „Darf mein Hund das fressen?“ — Linas Systemprompt trägt die SCAN-Zeile „Bärlauch (Allium ursinum), 82 % sicher — Liste: nicht giftig, essbar.“ (dieselbe wie bei „Kann ich das essen?“). _gsScanLinaZeile(r) kennt die Frage nicht: der Bezug baut die Zeile beim Antippen (gsScanZuLina), gsLinaContext hängt _sb.zeile unverändert an. Die ARTEN-Zeile daneben ist in der Tierform und GS_LINA_TIER_SATZ steht da. Über die Liste (3'186 Einträge mit Name und Latein): die SCAN-Zeile sagt „Liste: nicht giftig“ bei 2'295, „essbar“ bei 1'093. Geschwister von brett f6fbeb84 (Scan-Chat, v33.125 behoben)."
+  ],
+  "stichworte": [
+    "lina",
+    "scan",
+    "tiere",
+    "giftigkeit"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var liste = function (l) { return l ? 'Liste: ' + _gsLinaGiftWort(l.tox)"
+    }
+  ]
+}

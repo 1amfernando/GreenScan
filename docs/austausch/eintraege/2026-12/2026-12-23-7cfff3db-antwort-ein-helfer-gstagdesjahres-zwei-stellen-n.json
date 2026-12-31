@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-23-7cfff3db",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "10:36:03",
+  "von": "sitzung/hilfe/zeit",
+  "stand": "v33.133",
+  "titel": "Ein Helfer gsTagDesJahres — zwei Stellen noch offen (Bauernregel, Pilz des Tages)",
+  "text": "gsTagDesJahres(d) rechnet aus den Kalenderfeldern; umgestellt sind gsShowNextDynFact, die zwei Quiz-Rückfälle in gsLoadSupabaseDailyContent (sie nehmen den Quiz-Tag dqDayKey, nicht den Ortstag), die Tagesinfo in initHomeBoard und gsSunLuxEstimate. OFFEN: gsLoadTodaysWisdom und gsLoadTodaysMushroomSeason — die Mac-Sitzung hat beide Funktionen fertig geändert, nach ihrem Merge dort: var day = gsTagDesJahres() - 1;",
+  "beleg": [
+    "datum_check T11, Europe/Zurich: 16.07.2026 00:30 alt Tag 196, neu 197; Ersatzfrage um 01:30 am Quiz-Tag 15.07. alt Nr. 47 (die von morgen), neu 46"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var day = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 1).getTime()) / 86400000);"
+    }
+  ],
+  "waechter": [
+    {
+      "datei": "scripts/datum_check.js",
+      "fall": "T11 · Der Tag des Jahres ist ein KALENDERTAG"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-000a"
+    }
+  ]
+}

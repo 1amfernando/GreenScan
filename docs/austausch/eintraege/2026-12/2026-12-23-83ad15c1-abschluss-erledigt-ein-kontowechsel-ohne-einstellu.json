@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-83ad15c1",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:21:53",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "erledigt: Ein Kontowechsel ohne Einstellungs-Zeile beim neuen Konto bleibt in der Sprache des vorigen Kontos",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/sync, der Abgleich gleicht die Sprache auch ohne Einstellungs-Zeile an (sync_check LF5). Ein Konto ganz ohne gespeicherte Sprache behaelt die des Geraets: gs_lang gehoert dem Geraet",
+  "geschwister": "gesucht: applyAllPrefs-Aufrufer; nur die Sprache haengt an gsPrefsPull und liegt zugleich im state-Blob",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-02-e86c"
+    }
+  ]
+}

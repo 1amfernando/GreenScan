@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-103c1c07",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "19:18:29",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.125",
+  "titel": "Scanner: die Kamera kann im Hintergrund öffnen (Rückkehr plant initScanner nach 180 ms, fragt document.hidden nicht)",
+  "vorschlag": "Im Zeitgeber bzw. in tryStartCamera bei document.hidden nicht anfragen und nach der Antwort von getUserMedia noch einmal fragen; Fall in kamera_check Teil 1b.",
+  "beleg": [
+    "Dritte Gegenprüfung der Kette, 22.12.2026, Node-Zustandsmaschine am herausgeschnittenen Code, auf dem Stand vor und nach dem Umbau der Objektive gleich: wird die App binnen 180 ms nach der Rückkehr wieder verborgen, feuert der Zeitgeber trotzdem und die Kamera wird angefragt (36 von 800 Zufallsläufen alt, 35 von 800 neu; ohne erteilte Berechtigung 0 von 240). Nicht im Browser und nicht auf einem Telefon gemessen."
+  ],
+  "stichworte": [
+    "scanner",
+    "kamera",
+    "hintergrund"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "setTimeout(initScanner, 180);"
+    }
+  ]
+}

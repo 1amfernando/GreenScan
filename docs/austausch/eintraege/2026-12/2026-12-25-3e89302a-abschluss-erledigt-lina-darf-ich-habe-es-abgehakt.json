@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-3e89302a",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "01:57:54",
+  "von": "sitzung/lokal/r168",
+  "stand": "v33.168",
+  "titel": "erledigt: Lina darf „ich habe es abgehakt“ schreiben — die Regel „schreib nie, etwas SEI eingetragen“ steht nur im Prompt",
+  "ergebnis": "erledigt",
+  "wohin": "v33.168",
+  "geschwister": "gesucht: Wege, auf denen eine KI-Antwort eine Tat behaupten kann → Lina (geprüft) und ihre Karten (sagen es selbst); Scan-Chat und Sprachmodus haben keine schreibenden Aktionen und sagen es nicht (neue Idee auf dem Brett)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-d726"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-b9a354b9",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Ja, das ist so gemeint: Die Einträge derselben Art widersprechen sich, und die vorsichtigere Angabe gewinnt — zu ändern nur an den Daten",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. Alle elf Arten haben mehrere Einträge, die sich bei „essbar“ widersprechen (Lavendel: zwei ja, drei nein); Wermut fällt über die Giftstufe 2 heraus, auch das ist gewollt. Eine Ausnahme im Rezept-Code wäre eine zweite Regel für dieselbe Frage. Für den Bereich Arten-Daten: die zwölf Binome in docs/arten-widersprueche.csv zuerst durchgehen; ein Teil der Nein-Einträge meint ein Produkt oder eine Zuchtform, nicht die Art (H038 „Lavendel-Öl“, H042 „Kamille-Tinktur“, BA308 „Picea abies pendula“).",
+  "beleg": [
+    "_gsArtAnzeige für P115, H007, T014, HP091, P057, HP051, P194, T001, T007, P215, P004: essbar=false, giftig=false; P100: Stufe 2, giftig=true. index.html:84338, 18283, 18319. docs/arten-widersprueche.csv: je eine Zeile für alle zwölf."
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-11-25-5769"
+    }
+  ]
+}

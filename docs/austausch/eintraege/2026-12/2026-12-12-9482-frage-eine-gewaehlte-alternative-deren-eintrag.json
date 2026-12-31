@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-12-9482",
+  "art": "frage",
+  "datum": "2026-12-12",
+  "zeit": "19:03:16",
+  "von": "sitzung/lokal/kstufe2",
+  "stand": "v33.108",
+  "titel": "Eine gewählte Alternative, deren Eintrag in der Liste eine Stufe trägt: gilt diese Stufe auch dann, wenn die KI die Art giftiger nennt?",
+  "an": "alle",
+  "haengt_daran": "ob die Wahl einer Alternative dasselbe zeigt wie die Marke im Streifen und ein direkter Scan mit denselben Angaben. Heute (auch nach K-STUFE 2): die Marke nimmt die höhere Stufe von KI und Liste (_gsAltTox), ein direkter Scan behält eine höhere Stufe oder ein „giftig“ der KI (Prüfwerk S2) — die Wahl einer Art, deren Eintrag eine Stufe trägt, nimmt allein die Stufe der Liste (_gsScanNeueArt; eine Community-Art ohne Stufe nimmt seit K-STUFE 2 die Angabe der KI). Gemessen 12.12.2026 auf K-STUFE 2 (lokal, über die echten Wege): Bärlauch (Liste 0) als Alternative — mit „giftig“ der KI ohne Stufe: Marke „⚠️ giftig“, nach der Wahl „✅ Ungiftig“, direkt gescannt „Giftig laut KI“; mit Stufe 4 der KI: Marke „☠️ stark giftig“, nach der Wahl „✅ Ungiftig“, direkt „Stark giftig“. Wie ein direkter Scan zu rechnen hiesse: die Angabe der KI an das Prüfwerk geben (es sagt dann auch, woher die Stufe kommt), und eine Essbarkeit der Liste nicht neben ein „giftig“ der KI stellen.",
+  "stichworte": [
+    "scanner",
+    "giftstufe",
+    "k-stufe",
+    "alternative",
+    "_gsScanNeueArt"
+  ]
+}

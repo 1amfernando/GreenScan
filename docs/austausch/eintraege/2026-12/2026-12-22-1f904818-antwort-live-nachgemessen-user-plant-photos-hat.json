@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-1f904818",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "14:11:27",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.120",
+  "titel": "Live nachgemessen: user-plant-photos hat keine Leseregel, map-find-photos hat eine",
+  "text": "Am 22.12.2026 nur lesend an der Live-Datenbank abgefragt. Damit trifft der Nachbau zu: das Überschreiben eines Pflanzenfotos aus dem Ausgangskorb wird abgelehnt. Nötig ist eine SELECT-Regel für den eigenen Ordner wie „map-find-photos owner list“; anwenden kann sie nur der Betreiber.",
+  "beleg": [
+    "pg_policies (storage.objects): user-plant-photos → INSERT, UPDATE, DELETE, kein SELECT; map-find-photos → dazu „map-find-photos owner list“ SELECT für authenticated auf den eigenen Ordner"
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-11-24-e247"
+    }
+  ]
+}

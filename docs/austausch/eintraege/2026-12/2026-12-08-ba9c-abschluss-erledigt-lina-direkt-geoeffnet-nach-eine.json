@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-ba9c",
+  "art": "abschluss",
+  "datum": "2026-12-08",
+  "zeit": "19:10:10",
+  "von": "sitzung/lokal/a1b",
+  "stand": "v33.100",
+  "titel": "erledigt: Lina direkt geöffnet nach einem giftigen Scan: der Kontext nennt den „Letzten Scan“, die Gift-Gegenprobe kennt ihn nicht",
+  "ergebnis": "erledigt",
+  "wohin": "A1b (vorgesehen v33.106): zweiter Durchgang mit dem Scan von eben, scan_check SL8–SL14",
+  "geschwister": "gesucht: jede Lina-Antwort mit Gift-Gegenprobe — gsLinaSend (eigener Knopf, Home, Menü, Vorschläge: alle hinter dem zweiten Durchgang), der Scan-Chat (kennt den Scan selbst über _gsScanChatText), die Aktionskarten (_gsLinaKarteGiftPruefen: prüfen die Art der Karte, nicht einen Verweis), der Offline-Chat (getSmartAnswer: sagt ohne Art nichts zu)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-5b25"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-c4d5",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:38:53",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "„Meine Funde“: der Block „Jetzt bei dir in Saison“ hat keinen Deckel — 100 Funde ergeben 2'289 px",
+  "vorschlag": "Deckel wie in Linas Zeile, mit Giftigem vorn und „+N weitere (davon …)“. (lb).",
+  "beleg": [
+    "Der Block listet jede Art mit Saison, Linas Zeile deckelt bei 4. Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "meine-funde",
+    "saison",
+    "anzeige"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsMyFindsSaisonHtml(liste) {"
+    }
+  ]
+}

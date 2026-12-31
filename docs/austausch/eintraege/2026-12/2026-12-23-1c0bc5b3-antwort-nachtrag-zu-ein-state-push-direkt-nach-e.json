@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-23-1c0bc5b3",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "11:33:17",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "Nachtrag zu: Ein state-Push direkt nach einem Lesen mit abweichendem Stempel kann den neueren Stand eines anderen Geräts ersetzen (zwei Geräte, Favorit weg)",
+  "text": "Nachtrag, weiter offen: die Stelle ist umgezogen. applyAllPrefs ruft jetzt _gsSpracheAngleichen; dort steht der setLang-Aufruf, der state als ungesendet vormerkt (nur bei wirklich anderer Sprache).",
+  "beleg": [
+    "grep gsI18n.setLang( index.html"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "gsI18n.getLang() === lang || !gsI18n.setLang(lang)"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-02-2c1e"
+    }
+  ]
+}

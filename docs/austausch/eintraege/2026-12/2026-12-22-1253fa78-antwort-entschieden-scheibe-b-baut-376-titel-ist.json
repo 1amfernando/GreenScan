@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-22-1253fa78",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "14:11:19",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.120",
+  "titel": "Entschieden: Scheibe B baut #376; Titel ist der Satz der Pflanze, darunter Name und Messwert",
+  "text": "Entschieden von der koordinierenden Sitzung am 22.12.2026 im Auftrag des Betreibers (er ist unterwegs und hat Fragen und Änderungen zum Entscheiden übergeben); umkehrbar, er kann es ändern. Bei mehreren betroffenen Pflanzen bleibt es bei EINER gebündelten, sachlichen Meldung je Tag. Scheibe C ist noch nicht gebaut.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-08-cdcb",
+      "ref": "origin/ccr-ec8bbd66-mc9h8r"
+    }
+  ]
+}

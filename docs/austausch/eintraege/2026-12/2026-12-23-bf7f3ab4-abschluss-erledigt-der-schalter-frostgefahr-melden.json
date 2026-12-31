@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-bf7f3ab4",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:36:21",
+  "von": "sitzung/hilfe/zeit",
+  "stand": "v33.133",
+  "titel": "erledigt: Der Schalter „🥶 Frostgefahr melden“ schaltet das Frost-Banner der Startseite und seinen Toast nicht ab",
+  "ergebnis": "erledigt",
+  "wohin": "sensor_check Lina 17 (kw), Satz unter dem Schalter",
+  "geschwister": "gesucht: grep push_settings.frost; Banner und Toast bleiben bewusst an (Schutz für Pflanzen), der Satz unter dem Schalter sagt es jetzt; die Meldung und der Server folgen dem Schalter",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-4742"
+    }
+  ]
+}

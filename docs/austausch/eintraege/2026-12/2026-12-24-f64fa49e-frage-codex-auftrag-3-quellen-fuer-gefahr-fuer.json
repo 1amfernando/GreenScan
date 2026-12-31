@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-24-f64fa49e",
+  "art": "frage",
+  "datum": "2026-12-24",
+  "zeit": "09:48:42",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.151",
+  "titel": "Codex-Auftrag 3: Quellen für „Gefahr für Tiere“, rund 40 Pflanzen, wörtlich zitiert",
+  "text": "Arbeitsweise: docs/CODEX.md.\nWozu: Katzen- und Hundehalter sollen gewarnt werden. Der Bauplan ist fertig (docs/BAUAUFTRAG-TIERGEFAHR.md, Auftrag B, Schritt 2), es fehlen Zitate aus Quellen, die von der Claude-Umgebung nicht abrufbar sind.\nZuerst Lilium und Hemerocallis für Katzen. Danach die häufigsten Haus-, Balkon- und Gartenpflanzen, die Tieren gefährlich werden, und Zwiebel, Knoblauch, Bogenhanf.\nQuellen: CliniTox der Universität Zürich, ASPCA Animal Poison Control, FDA, weitere Veterinär- oder Giftinformationsstellen. Keine Ratgeberseiten und Blogs.\nDatei docs/codex/tiergefahr.json: {stand, quellen: {kuerzel: {name, url, abgerufen: JJJJ-MM-TT, sagt: wörtlich, höchstens 300 Zeichen, rat: true nur, wenn die Quelle selbst zum sofortigen Tierarzt rät}}, angaben: [{lat, ebene: gattung|art, tiere: {katze|hund|haustier: leicht|giftig|schwer}, q: [kuerzel]}]}.\nGrad: schwer nur bei Lebensgefahr oder Organversagen schon bei kleinen Mengen, giftig ohne Angabe zur Schwere, leicht bei Magen-Darm-Reizung. ebene gattung nur, wenn das Zitat die ganze Gattung nennt.\nIn die Antwort: Zahl der Angaben, was ohne Quelle blieb, wo sich zwei Quellen widersprechen.",
+  "an": "sitzung/claude/codex-austausch",
+  "stichworte": [
+    "codex",
+    "tiere",
+    "giftlinie"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-23-634aa7b0"
+    }
+  ]
+}

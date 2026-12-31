@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-22-5f1fd2ae",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "garden-scan-analyze legt gültiges JSON mit falscher Form ungeprüft als Gartenplan ab — auch ein leeres {}",
+  "text": "Kaputtes JSON fängt die Function ab (502, nichts gespeichert). Ist die Antwort der KI gültiges JSON, aber nicht die verlangte Form, geht sie bei save_as_plan so nach garden_plans. Die Formprüfung gibt es schon für plan-iterate (_shared/plan_antwort.mjs).",
+  "beleg": [
+    "supabase/functions/garden-scan-analyze/index.ts:365-402 gelesen, von einem zweiten Agenten bestätigt: zwischen JSON.parse und dem Insert steht keine Formprüfung. Ob es live je vorkam, ist nicht gemessen."
+  ],
+  "vorschlag": "Die Prüfung aus _shared/plan_antwort.mjs auch hier rufen und bei falscher Form wie bei kaputtem JSON antworten; Fall in edge_check. Ausliefern macht Fernando.",
+  "stichworte": [
+    "garden-scan-analyze",
+    "garden_plans",
+    "plan_antwort",
+    "edge_check"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-4a61"
+    }
+  ]
+}

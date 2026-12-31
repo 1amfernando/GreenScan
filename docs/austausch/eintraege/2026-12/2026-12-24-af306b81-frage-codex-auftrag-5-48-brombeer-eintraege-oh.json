@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-24-af306b81",
+  "art": "frage",
+  "datum": "2026-12-24",
+  "zeit": "09:48:51",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.151",
+  "titel": "Codex-Auftrag 5: 48 Brombeer-Einträge ohne richtige Gattung an einer Flora prüfen",
+  "text": "Arbeitsweise: docs/CODEX.md.\nIn data/plants.v1.js tragen 48 Einträge als Gattung einen Gruppennamen (Vestiti, Radulae, Koehleriani, Candicantes, Sprengeliani), siehe 2026-12-24-a091df1e. Vermutung, ungeprüft: Gruppen der Gattung Rubus.\nPrüfe jede Art an einer Quelle (Info Flora, GBIF Backbone, Euro+Med, POWO). Lies zuerst alle Einträge mit fam Rosaceae und einem lat, dessen erstes Wort kein Gattungsname ist; findest du weitere dieser Art in anderen Familien, nimm sie dazu.\nDatei docs/codex/einlese-namen.json: [{id, lat_alt, lat_neu oder null, name_de_neu oder null, name_quelle, schon_in_liste_als: Id oder null, beleg: {name, url, abgerufen, sagt}, sicher: true|false}]. name_de_neu nur, wenn die Quelle einen deutschen Namen führt.\nIn die Antwort: berichtigt, unklar, Dubletten.",
+  "an": "sitzung/claude/codex-austausch",
+  "stichworte": [
+    "codex",
+    "artenliste",
+    "einlese-reste"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-24-a091df1e"
+    }
+  ]
+}

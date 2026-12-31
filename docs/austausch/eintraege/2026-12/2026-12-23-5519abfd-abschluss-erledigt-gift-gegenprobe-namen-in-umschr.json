@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-5519abfd",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "16:51:26",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.137",
+  "titel": "erledigt: Gift-Gegenprobe: Namen in Umschrift ohne Umlaut erkennen („Roetling“, „Faelbling“, „Maigloeckchen“)",
+  "ergebnis": "erledigt",
+  "wohin": "PR 444 (nach v33.137)",
+  "geschwister": "gesucht: giftige Namen mit Umlaut in der Liste → 96, alle warnen in Umschrift",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-057d"
+    }
+  ]
+}

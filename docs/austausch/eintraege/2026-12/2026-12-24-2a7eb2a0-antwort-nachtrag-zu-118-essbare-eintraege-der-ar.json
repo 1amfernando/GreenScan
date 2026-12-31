@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-24-2a7eb2a0",
+  "art": "antwort",
+  "datum": "2026-12-24",
+  "zeit": "23:43:24",
+  "von": "sitzung/lokal/q167",
+  "stand": "v33.167",
+  "titel": "Nachtrag zu: 118 essbare Einträge der Artenliste nennen den tödlichen Doppelgänger ihrer Gattung nicht — im Verwechslungs-Text oder in der Warnung",
+  "text": "Ein Fall mehr aus derselben Reihe: K204 Dreieckiger Lauch („Wie Bärlauch verwendbar“) nennt als Verwechslung nur Bärlauch und Wunderlauch, in der Warnung „Invasiv in warmen Lagen“. Maiglöckchen und Herbstzeitlose fehlen. Er stand im März an 4 Tagen unter „Jetzt sammeln“ (gezählt am 24.12.2026 auf v33.155). Seit v33.167 nennt der Saison-Tipp keine Wildart mehr, die mit Bärlauch verwechselt wird (K204, K202). Artenseite, Suche und „Saison bei dir“ zeigen den Eintrag weiter ohne diese Warnung: Das löst erst die Regel nach Gattung oder der Text.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-22-6f1a0b07"
+    }
+  ]
+}

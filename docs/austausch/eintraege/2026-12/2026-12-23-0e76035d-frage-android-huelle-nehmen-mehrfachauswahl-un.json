@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-23-0e76035d",
+  "art": "frage",
+  "datum": "2026-12-23",
+  "zeit": "10:12:43",
+  "von": "sitzung/hilfe/android",
+  "stand": "v33.133",
+  "titel": "Android-Hülle: Nehmen Mehrfachauswahl und der Backup-Import (accept .json) auf einem echten Telefon alle Dateien an?",
+  "an": "alle",
+  "haengt_daran": "ob onShowFileChooser die Absicht selbst bauen muss (Typen, EXTRA_ALLOW_MULTIPLE) statt createIntent() der WebView zu nehmen; hängt von der WebView-Fassung ab, hier läuft kein Android. Rest aus 2026-11-11-2129"
+}

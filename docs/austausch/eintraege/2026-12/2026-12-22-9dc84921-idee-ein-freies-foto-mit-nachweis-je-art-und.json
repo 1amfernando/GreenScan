@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-9dc84921",
+  "art": "idee",
+  "datum": "2026-12-22",
+  "zeit": "12:15:12",
+  "von": "sitzung/claude/brave-einstein-7sjkr4",
+  "stand": "v33.121",
+  "titel": "Ein freies Foto mit Nachweis je Art und ein Namensabgleich gegen GBIF, gebaut als Lauf statt zur Laufzeit",
+  "nutzen": "Jede Art bekommt ein echtes Bild statt eines erzeugten, und Schreibfehler, Synonyme und Nicht-Pflanzen in der Liste fallen auf",
+  "pruefbar": "je Bild Urheber, Lizenz und Dateiseite vorhanden; Binomen des Bildes gleich dem der Art; Treffer, Synonym und kein Treffer gezählt",
+  "stichworte": [
+    "artenliste",
+    "bilder",
+    "3d-modell"
+  ]
+}

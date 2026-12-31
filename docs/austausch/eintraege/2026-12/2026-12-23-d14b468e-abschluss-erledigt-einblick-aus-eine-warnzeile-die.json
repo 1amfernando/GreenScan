@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-d14b468e",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "09:31:00",
+  "von": "sitzung/lokal/v130",
+  "stand": "v33.133",
+  "titel": "erledigt: Einblick aus: eine Warnzeile, die den Scan nennt („Dein Scan (Bärlauch) kann mit … verwechselt werden:“), geht mit dem Verlauf bei der nächsten Frage…",
+  "text": "Gilt an Stelle des Abschlusses 2026-12-23-2423b1f3: der nannte v33.130, und diese Nummer entfällt (Reihenfolge des Koordinators, 23.12.2026: #423 und #422 kommen davor).",
+  "ergebnis": "erledigt",
+  "wohin": "v33.134",
+  "geschwister": "gesucht: jede Zeile, die gsLinaSend über die Antwort setzt → 7 (Gegenprobe, Scheibe A, Anfang, A1b, vierter Durchgang, Tier-Zeile, Notfall-Zeile); die vier, die den Scan nennen (Scheibe A, A1b, vierter Durchgang, Tier-Zeile mit Scan), stehen ohne Einblick nur im Vorsatz. Der Scan-Chat hat keinen Einblick-Schalter, sein Systemprompt nennt den Scan ohnehin.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-6fc5cd2e"
+    }
+  ]
+}

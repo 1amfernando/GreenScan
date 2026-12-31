@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-22-1a18c4f7",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "14:11:24",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.120",
+  "titel": "Entschieden: Huflattich und Natternkopf überall nicht essbar; Borretsch bleibt, bis die Quelle gelesen ist",
+  "text": "Entschieden von der koordinierenden Sitzung am 22.12.2026 im Auftrag des Betreibers (er ist unterwegs und hat Fragen und Änderungen zum Entscheiden übergeben); umkehrbar, er kann es ändern. Huflattich und Natternkopf folgen der bestehenden Regel (essbar nur, wenn JEDER Eintrag der Art es sagt). Borretsch bleibt unverändert, bis die Angabe des BfR an der Quelle gelesen ist — bisher liegt nur ein Suchauszug vor. Noch nicht gebaut.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-11-11-3ba5",
+      "ref": "origin/claude/zahlungsweg-nachgemessen-011L7G"
+    }
+  ]
+}

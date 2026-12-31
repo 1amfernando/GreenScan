@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-22-6f1a0b06",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "15:05:10",
+  "von": "sitzung/claude/navigation-und-texte",
+  "stand": "v33.126",
+  "titel": "Wochenfakten eilen dem Jahr voraus: Mitte März blüht der Holunder, Ende April ist „Pilzsaison-Höhepunkt“",
+  "beleg": [
+    "Gelesen am 22.12.2026: WEEKLY_SEASONAL_FACTS hat 52 Wochen zu je zehn Einträgen. Die Blöcke der Wochen 11 bis 17 laufen von Mai bis September durch (11: Waldmeister, Tomaten nach den Eisheiligen · 12: Holunderblüte naht · 14: Lindenblüte, Pfifferlinge · 15: Arnika, Hitzewellen · 16: Hochsaison Steinpilz · 17: Pilzsaison-Höhepunkt, Walnüsse ernten). Woche 22 ist die Sommersonnenwende. 28 Einträge nennen selbst einen Monat, der drei oder mehr Monate neben ihrer Woche liegt.",
+    "Dafür stehen anderswo gleiche Blöcke mehrfach: 19 = 20 = 21, 23 = 24 = 25, 27 = 28 = 29, 31 bis 34. Sichtbar wird der Fehler ab dem 8. März 2027 (Woche 10/11) auf der Startseite."
+  ],
+  "vorschlag": "Nur die Wochennummern umstellen, keinen Text: 8 → 8, 9 · 9 → 10 bis 13 · 10 → 14 bis 17 · 18 bleibt · 11 → 19 · 19 → 20 · 12 → 21 · 13 → 22 · 23 bleibt · 14 → 24 · 22 → 25 · 26, 27 bleiben · 15 → 28 · 29 bis 31 bleiben · 16 → 32 · 33 bis 35 bleiben · 17 ersetzt eine der gleichen Wochen ab 36. Dazu ein Fall in datum_check: Kein Eintrag nennt einen Monat, der drei oder mehr Monate neben seiner Woche liegt.",
+  "stichworte": [
+    "WEEKLY_SEASONAL_FACTS",
+    "wochenfakten",
+    "_gsWochenFakten",
+    "kalenderwoche"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "{kw:17,emoji:'🍄',title:'Pilzsaison-Höhepunkt'"
+    }
+  ]
+}

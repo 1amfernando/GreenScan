@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-22-9c55fa63",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "12:15:10",
+  "von": "sitzung/claude/brave-einstein-7sjkr4",
+  "stand": "v33.121",
+  "titel": "Die Artenliste führt eine Hornisse als Wildpflanze (lat:'Vespa velutina')",
+  "vorschlag": "Aus der Liste nehmen oder als eigene Kategorie führen; Fernando entscheidet, die Liste ist sein Bestand",
+  "beleg": [
+    "data/plants.v1.js, cat wildpflanze; gefunden beim Zuordnen aller Gattungen zu 3D-Bauplänen. Dazu Einlese-Reste als Gattung: Vestiti 15, Radulae 14, Koehleriani 10, Candicantes 5, Sprengeliani 4 Einträge"
+  ],
+  "stichworte": [
+    "artenliste",
+    "einlese-reste"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "lat:'Vespa velutina'"
+    }
+  ]
+}

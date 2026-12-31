@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-ac7ea347",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "02:13:42",
+  "von": "sitzung/lokal/gift115",
+  "stand": "v33.115",
+  "titel": "erledigt: Direkter Scan: „✅ Essbar Ja“ neben „Stark giftig“, wenn die KI eine Stufe ab 1 UND „essbar“ nennt und die Liste die Art essbar führt",
+  "ergebnis": "erledigt",
+  "wohin": "v33.115 (Gift-Fix, scan_check SL42)",
+  "geschwister": "gesucht: grep -n 'r.edible|res.edible|result.edible' index.html → 17 Treffer, jeder bis zur Anzeige verfolgt. Wahl, Weg zurück, Verlauf und Korrektur folgen derselben Regel (die Essbarkeit bleibt offen, null); Scan-Chat und Lina geben die Warnung der KI ohne ein „nicht essbar“ weiter, das sie nicht sagte (die erste Fassung mit false tat es auf dem Wahl-Weg). 1 Geschwister ausserhalb der Liste: Befund 2026-12-22-53ff7620.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-fcff957a"
+    }
+  ]
+}

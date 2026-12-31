@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-630e3330",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:56:13",
+  "von": "sitzung/hilfe/werkzeug",
+  "stand": "v33.133",
+  "titel": "verworfen: austausch_check (oder robust_check „Memory“) sucht Prüfstand-Zahlen ausserhalb von STATUS §1 in Gegenwartsform",
+  "text": "Nachgezaehlt am 23.12.2026: das Muster (N Pruefstaende bzw. faehrt N) hat ausserhalb von STATUS keinen Treffer in Gegenwartsform in CLAUDE.md, AGENTS.md, ROADMAP.md, docs/memory, GS_RELEASES (index.html), .claude und pruefstaende.sh; die fuenf Treffer in README des Bretts, CI-Datei und zwei Skripten sind datierte Messungen von damals. Im hier vorhandenen Verlauf seit dem 16.11. kam in CLAUDE.md, AGENTS.md, docs/memory und index.html kein neuer Fall dazu (einziger Treffer: der Satz ueber 29 der 31 Pruefstaende, ebenfalls Vergangenheit). In STATUS sind fast alle Treffer Laufprotokolle, die eine Regel als falsch melden wuerde. Der Fall haette also nichts gefunden und nur Ausnahmen gebraucht; B1 in austausch_check haelt die Zahl in §1 weiter gegen die Messung.",
+  "ergebnis": "verworfen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-8cfe"
+    }
+  ]
+}

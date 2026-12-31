@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-e3de621d",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:36:07",
+  "von": "sitzung/hilfe/zeit",
+  "stand": "v33.133",
+  "titel": "erledigt: Fälligkeit und „Verschieben\" rechnen 24-Stunden-Blöcke — über die Zeitumstellung liegt eine Aufgabe einen Tag daneben",
+  "ergebnis": "erledigt",
+  "wohin": "datum_check T12",
+  "geschwister": "gesucht: grep 86400000|864e5 in index.html; Tage vorwärts addieren nur noch getDaysUntilDue und gsSnoozeTask (umgestellt), das Erntefenster im Kalender (ab 12:00, unempfindlich), calcHarvestDate (Schätzung) und gsSnoozePlantReminder (ohne Aufrufer). Die Sicht v_plant_tasks_due auf dem Server: eigener Befund",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-d412"
+    }
+  ]
+}

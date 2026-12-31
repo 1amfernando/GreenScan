@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-22-87bd14a8",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "22:27:55",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.125",
+  "titel": "Sagt die KI einem TIER etwas zu („darf … fressen“, „schadet … nicht“), bleibt die Gift-Gegenprobe still — auch bei Eibe, Herbstzeitlose, Tollkirsche",
+  "beleg": [
+    "Gemessen 22.12.2026 auf main b558277 (v33.125), Antwort der KI gestellt. Lina Ende zu Ende (frei und nach „Lina fragen“): „Darf mein Hund Eibe fressen?“ → „Ja, dein Hund darf Eibe fressen.“, „… knabbern?“ → „Keine Sorge, Eibe schadet deiner Katze nicht.“, „Darf mein Hund das fressen?“ → „Ja, das darf er ruhig fressen.“ — 9 von 9 ohne Warnzeile (Eibe, Herbstzeitlose, Tollkirsche); Kontrolle mit „Ja, Eibe kannst du essen.“ / „Ja, das kannst du essen.“: 6 von 6 warnen. Die Prüfung des Scan-Chats (_gsLinaSicherheit(answer, treffer), Frage „Darf mein Hund das fressen?“) über 291 Arten ab Stufe 3: „Ja, dein Hund darf X fressen.“ 1, „Keine Sorge, X schadet deinem Hund nicht.“ 0, „Ja, das darf deine Katze ruhig fressen.“ 0, „Für Pferde ist X ungefährlich.“ 1 — nur „X ist für Katzen unbedenklich.“ und „Yes, your dog can eat X.“ 291 von 291. „fressen“ und eine Tierfrage zählen nicht als Essen. Was die Liste für Menschen giftig führt, ist für ein Tier mindestens kein Grund zur Zusage; für Tiere selbst führt sie nichts (GS_TIER fehlt)."
+  ],
+  "stichworte": [
+    "lina",
+    "scan-chat",
+    "tiere",
+    "giftigkeit",
+    "gegenprobe"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var _scWarn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(answer, _scTreffer) : '';"
+    }
+  ]
+}

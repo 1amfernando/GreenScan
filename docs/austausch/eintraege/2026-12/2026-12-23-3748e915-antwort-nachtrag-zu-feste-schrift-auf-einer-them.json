@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-3748e915",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "11:57:33",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "Nachtrag zu: Feste Schrift auf einer Themenfläche (--bg-*-soft): 28 Stellen in Fenstern, die contrast_check nicht mit Daten öffnet — gerechnet unter AA, nicht gem…",
+  "text": "Gemessen statt gerechnet: contrast_check oeffnet die Fenster jetzt mit Daten (dossier-voll-*, ergebnis-*). 139 Zeilen stehen jetzt auf Merkmalen, die mitkippen (--c-warn-d, --c-brown, --c-info-d, --c-purple). Schwerster Fund: alle Listen der Wissens-Dossiers waren im Dunkelmodus 1,01 bis 1,23:1, auch „NICHT kombinieren mit“; Heilpflanzen-Profil und Waldgarten ebenso. Offen in gesperrten Funktionen, je eine Stelle: gsOpenSaisonPilze, gsRenderFertilizerPlan, gsDiaryRenderConditional, gsMushroomRecipeOpen, gsBalconyWizardSearch, tpRenderPlan; dazu die Verwechslungs-Box in _gsMushroomLoadDetailExtras (2,46:1 dunkel), gsInsightsOpen/gsBuildInsightsModal (1,0 bis 3,41:1) und gsLoadCompanionsForPlanPlant.",
+  "beleg": [
+    "contrast_check ganz: 0 unter AA in beiden Modi, bekannte offene Stellen namentlich; FESTE SCHRIFT AUF --bg-*-soft 6 bekannt offen, KIPPENDE SCHRIFT AUF FEST HELLER FLAECHE 2 bekannt offen"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-d233"
+    }
+  ]
+}

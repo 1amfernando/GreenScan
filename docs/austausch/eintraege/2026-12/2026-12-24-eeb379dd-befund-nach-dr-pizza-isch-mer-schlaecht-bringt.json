@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-24-eeb379dd",
+  "art": "befund",
+  "datum": "2026-12-24",
+  "zeit": "06:46:38",
+  "von": "sitzung/lokal/md3",
+  "stand": "v33.151",
+  "titel": "„Nach dr Pizza isch mer schlächt“ bringt SOFORT 145: „Pizza“ gilt auf Mundart als Pilz",
+  "vorschlag": "Der Wortteil gilt nicht vor einem zweiten z: /piu?z(?!z)/, und „chrut“ nur am Wortanfang oder nach einem Pflanzennamen. Damit wird ein Satz leiser als auf main, darum nicht in v33.151: Entscheidung der Koordination. scan_check N1f hält mit der Liste „alltag“ schon jedes Alltagswort gegen den Lautschlüssel; die Wortteil-Liste könnte denselben Fall bekommen.",
+  "beleg": [
+    "Gemessen am 24.12.2026 auf main (v33.150) und auf v33.151: Der Mundart-Satz ist dringend, „Nach der Pizza ist mir schlecht“ auf Hochdeutsch bleibt still. _gsMundart macht aus „pizza“ „pilzze“ (Wortteil-Liste, /piu?z/ wird pilz), seit v33.147. Von fünf Satzpaaren weicht nur dieses ab: „Ich habe zu viel Pizza gegessen und habe Bauchweh“ ist auch auf Hochdeutsch dringend. Dieselbe Liste macht aus „hochrot“ „hokraut“ und aus „scharlachrot“ „scharlakraut“, bisher ohne gemessene Wirkung."
+  ],
+  "stichworte": [
+    "notfall",
+    "mundart",
+    "fehlalarm"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "[/piu?z/g, 'pilz']"
+    }
+  ]
+}

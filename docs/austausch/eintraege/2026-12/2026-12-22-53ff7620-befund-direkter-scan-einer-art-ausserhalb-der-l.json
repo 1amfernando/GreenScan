@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-22-53ff7620",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "02:13:32",
+  "von": "sitzung/lokal/gift115",
+  "stand": "v33.115",
+  "titel": "Direkter Scan einer Art ausserhalb der Liste: „❔ Essbar · nicht geprüft“ neben „Stark giftig“, wenn die KI eine Stufe ab 1 und „essbar“ nennt",
+  "vorschlag": "Dieselbe Regel ohne db: eine Stufe ab 1 oder „giftig“ der KI, die keine Stufe der Liste deckt, lässt die Essbarkeit offen (null); dann steht „☠️ Giftig n/5“. Fall: SL42 um eine Art ausserhalb der Liste erweitern, Gegenprobe mit der Bedingung db.",
+  "beleg": [
+    "Gemessen am 22.12.2026 auf lokal/gift115 (v33.115, mit der Regel aus Brett 2026-12-22-fcff957a): showScanResult mit einer Art, die nicht in der Liste steht (Zzz Fantasiekraut), toxicity 1, 3 und 4 und edible true der KI zeigt die Plakette „🟡 Leicht giftig“, „⚠️ Giftig“ bzw. „🔴 Stark giftig“ und daneben den Chip „❔ Essbar · nicht geprüft“. Die Regel aus fcff957a gilt nur mit einem Eintrag der Liste (db): sie hält die Essbarkeit gegen die höhere Stufe der KI, wie die Wahl (_gsScanNeueArt, Zweig mit Eintrag). Ausserhalb der Liste ist der Chip neutral und sagt „nicht geprüft“, steht aber neben einer Giftstufe derselben Antwort. Nicht behoben: ausserhalb des Auftrags (die Regel ist für Arten der Liste); die Erweiterung wäre derselbe Ausdruck ohne die Bedingung db."
+  ],
+  "stichworte": [
+    "scanner",
+    "giftstufe",
+    "essbar",
+    "pruefwerk"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "else if (r.edible === true && _ungeprueft) facts.push("
+    }
+  ]
+}

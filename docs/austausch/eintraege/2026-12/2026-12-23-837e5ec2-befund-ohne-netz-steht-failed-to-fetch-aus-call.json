@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-837e5ec2",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "10:40:16",
+  "von": "sitzung/hilfe/texte",
+  "stand": "v33.133",
+  "titel": "Ohne Netz steht „Failed to fetch“ aus callAI auf dem Bildschirm — bei Diagnose, Analyse und drei weiteren Karten",
+  "vorschlag": "An den fünf Stellen _gsFehlerText(e) zeigen; vorher prüfen, dass die eigenen Sätze aus callAI über 120 Zeichen (🔑 KI temporär nicht verfügbar …) dabei nicht abgeschnitten werden.",
+  "beleg": [
+    "Gemessen 23.12.2026 (Chromium, fetch wirft TypeError): callAI mit eigenem Schlüssel wirft „Failed to fetch“, über den Proxy „Der KI-Server antwortet nicht (Failed to fetch). …“. Scanner (_gsScanFehlerArt) und _gsFehlerText machen daraus einen eigenen Satz; gelesen, nicht ausgelöst: fünf Stellen zeigen e.message direkt („Diagnose fehlgeschlagen: “, „Analyse fehlgeschlagen: “, dreimal „Fehler: “)."
+  ],
+  "stichworte": [
+    "fehlertext",
+    "ki",
+    "callai"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "escHtml(err.message) + '</div>'"
+    }
+  ]
+}

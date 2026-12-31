@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-3034",
+  "art": "abschluss",
+  "datum": "2026-12-08",
+  "zeit": "23:10:47",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "erledigt: Die Einheit „Tasse“ aus dem Pflanzen-Ernteformular wird zu „kg“: 2 Tassen stehen als 2 kg in Liste, Jahresauswertung und Cloud",
+  "ergebnis": "erledigt",
+  "wohin": "(kia), wird v33.107",
+  "geschwister": "gesucht: jede Option der zwei Einheiten-Waehler (#harvest-unit, UNITS des Ernte-Trackers) gegen gsErnteUnitDb — 10 Optionen, nur „tasse“ fiel auf kg; robust_check „Ernte-Einheit“ haelt es (drei Gegenproben rot). Nicht repariert: Cloud-Zeilen, die frueher als kg hinausgingen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-3b9c"
+    }
+  ]
+}

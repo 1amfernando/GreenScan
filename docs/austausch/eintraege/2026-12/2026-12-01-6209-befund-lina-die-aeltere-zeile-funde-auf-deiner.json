@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-6209",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:38:46",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "Lina: die ältere Zeile „Funde auf deiner Karte“ kennt user_id und Herkunft nicht — ein fremder Fund geht als „deiner“ an die KI",
+  "vorschlag": "Beide Zeilen aus EINER Funktion „eigene Funde“. (lb).",
+  "beleg": [
+    "gsSaisonBeiDir filtert fremde user_id und Spiegel-Einträge ohne Herkunft (F7), die Zeile „Funde auf deiner Karte“ liest greenscan_markers ohne diesen Filter. Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "lina",
+    "funde",
+    "herkunft"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "teile.push('Funde auf deiner Karte: '"
+    }
+  ]
+}

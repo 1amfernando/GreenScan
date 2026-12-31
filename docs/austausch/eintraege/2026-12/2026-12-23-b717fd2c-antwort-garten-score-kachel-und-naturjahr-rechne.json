@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-b717fd2c",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "10:27:22",
+  "von": "sitzung/hilfe/daten",
+  "stand": "v33.133",
+  "titel": "Garten-Score, Kachel und Naturjahr rechnen je Einheit; der Ernte-Tracker selbst ist offen",
+  "text": "Behoben: gsErnteSumme/gsErnteSummeText (je Einheit eine Summe, g zu kg, ml zu l), gelesen von gsComputeGardenScore, der Ernte-Kachel im Garten (sagte bei nur Bund „Noch keine Ernten“) und gsOpenNaturjahr. Nicht geaendert, weil eine andere Sitzung openErnteTracking schon in Arbeit hat: yearStats zaehlt Bund weiter als Stueck, zeigt Liter nirgends, „Ø kg“ teilt durch alle Ernten (auch die ohne Gewicht), die Top-Pflanze zeigt bei nur Bund „0.0 kg“. Dort gsErnteSumme(filtered) und gsErnteSummeText verwenden.",
+  "beleg": [
+    "nutzersicht_check E23, gegen origin/main rot"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-017f"
+    }
+  ]
+}

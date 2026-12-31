@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-1130b450",
+  "art": "lage",
+  "datum": "2026-12-23",
+  "zeit": "16:36:16",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.137",
+  "titel": "Nehme: Foto-Brücke: 📷 neben Linas Eingabefeld führt zu Scanner oder Pflanzendoktor, die Frage reist mit, der Rückweg sendet nicht von selbst",
+  "phase": "laeuft",
+  "bis": "2026-12-23T22:36:15Z",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-23-714a2120"
+    }
+  ]
+}

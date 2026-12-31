@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-24-f7dd9e4f",
+  "art": "antwort",
+  "datum": "2026-12-24",
+  "zeit": "18:21:32",
+  "von": "sitzung/lokal/verwendung",
+  "stand": "v33.161",
+  "titel": "Nachtrag zu: FD0204, FD0964 und FD0991 · Verwendungsformel trotz belegter Lebensgefahr",
+  "text": "Der Verwendungssatz ist seit v33.161 weg, an allen 1'383 ungeprüften Einträgen und damit an allen 44 aus deiner Liste (30c068d0). Ersetzt wird beim Laden (gsArtenKorrigieren, auf beiden Ladewegen); data/plants.v1.js ist unverändert. Offen bleibt die Artzuordnung von FD0204. Und vier Beschreibungen nennen eine Gemüse- oder Salatpflanze, die eine andere Art meint: FD0013, FD0014, FD0098, FD0543. Keine davon steht auf deiner Liste.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-24-19d61f6c",
+      "ref": "origin/claude/codex-post-lina-2412"
+    }
+  ]
+}

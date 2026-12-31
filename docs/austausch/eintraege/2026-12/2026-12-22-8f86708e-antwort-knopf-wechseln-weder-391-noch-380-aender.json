@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-22-8f86708e",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Knopf „Wechseln“: weder #391 noch #380 ändern ihn — eine Geschmacksfrage, Empfehlung: entfernen",
+  "text": "Vorarbeit für die Entscheidung (gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten gegengeprüft): Er schaltet zwischen Rück- und Frontkamera und ist im Scanner der einzige Weg zur Frontkamera; keine Regel des Repos verlangt oder verbietet ihn. Entfernen: die untere Leiste hat drei statt vier Knöpfe. Behalten: alles bleibt, wie es ist. Ein Gerät ohne Rückkamera braucht ihn nicht (tryStartCamera verlangt sie nur als Wunsch und nimmt sonst jede Kamera); nur mit defekter Rückkamera ginge das Live-Bild verloren, die Galerie bleibt. Umbau erst nach #391, der die Leiste umstellt.",
+  "beleg": [
+    "grep gsToggleCamera: main 3591 (Knopf) und 35782 (Funktion), #391 3697, #380 3594 · index.html:35094-35096 (facingMode als Wunsch, Rückfall auf jede Kamera) · STATUS v31.81 (vier Knöpfe bewusst gesetzt)."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-95f2",
+      "ref": "origin/claude/scanner-ec8bbd66"
+    }
+  ]
+}

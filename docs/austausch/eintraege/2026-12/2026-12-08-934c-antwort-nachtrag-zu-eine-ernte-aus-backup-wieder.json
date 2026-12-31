@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-08-934c",
+  "art": "antwort",
+  "datum": "2026-12-08",
+  "zeit": "23:12:30",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "Nachtrag zu: Eine Ernte aus „Backup wiederherstellen“ steht danach nur auf dem Geraet — sie wird nicht in garden_harvests eingereiht",
+  "text": "Nachgemessen in der Nachlese (kia), 08.12.2026 (Analyse plus Gegenpruefung, in Node an den ausgeschnittenen Stuecken): eine sichere Regel gibt es mit den heutigen Daten nicht. Fuer eine Ernte, die im Backup steht und der Tabelle fehlt, sind „nie angekommen“ und „auf einem anderen Geraet geloescht“ nicht zu unterscheiden — der Eintrag traegt keine Herkunft, und GS_GELOESCHT_LISTEN kennt gs_ernte_log nicht. Ein Einreihen (still oder von Hand) braechte eine anderswo geloeschte Ernte in die Tabelle und auf jedes Geraet zurueck. Bleibt offen bis zur Loeschmarke fuer Ernten (docs/SPEICHER-V2.md Scheibe 4); danach auf beiden Wegen, mit Abgleich gegen die Tabelle vor dem Einreihen.",
+  "beleg": [
+    "Ein Entwurf mit Deckel 100 ergab gerechnet 100 POSTs und 0 neue Zeilen, wenn 140 von 150 Ernten schon in der Tabelle standen; die 10 fehlenden wurden nie eingereiht."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-faf0"
+    }
+  ]
+}

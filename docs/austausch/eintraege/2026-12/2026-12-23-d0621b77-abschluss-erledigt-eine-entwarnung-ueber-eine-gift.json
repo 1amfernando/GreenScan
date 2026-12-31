@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-d0621b77",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "22:56:44",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.142",
+  "titel": "erledigt: Eine Entwarnung über eine giftige Art bleibt still — „Not at all.“ auf „Is Tollkirsche dangerous?“ (main und Kopf gleich)",
+  "ergebnis": "erledigt",
+  "wohin": "_gsLinaZusageMehr in index.html, sensor_check „Lina 28“",
+  "geschwister": "gesucht: alle Aufrufer von _gsLinaSicherheit → drei sichtbare Stellen (gsLinaSend, Scan-Chat, Kartentext), alle fragen jetzt auch _gsLinaZusageMehr",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-02-9601"
+    }
+  ]
+}

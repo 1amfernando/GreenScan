@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-23-6f1a0b08",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "01:20:00",
+  "von": "sitzung/claude/pilze-rezepte-quiz",
+  "stand": "v33.139",
+  "titel": "Fünf Pilz-Einträge tragen den Namen einer anderen Art, gleiche Arten haben verschiedene Giftstufen, und der gesetzliche Schutz des Kaiserlings ist nicht belegt",
+  "beleg": [
+    "Beim Gegenlesen der Pilze am 23.12.2026 mit der VAPKO-Empfehlungsliste (Stand September 2023) verglichen, Name gegen lateinischen Namen.",
+    "PI231 heisst „Netzsporiger Häubling“ und trägt Hypholoma capnoides: das ist der Rauchblättrige Schwefelkopf, die Lamellen sind rauchgrau, nicht schwarz.",
+    "F126 heisst „Mönchskopf“ und trägt Clitopilus prunulus: das ist der Mehlräsling. Mönchskopf ist ein Trichterling (Clitocybe geotropa).",
+    "PI488 heisst „Wiesenellerling“ und trägt Melanoleuca cognata: das ist ein Weichritterling. Wiesenellerling ist Cuphophyllus pratensis.",
+    "F149 heisst „Echter Safranschirmling“ und trägt Macrolepiota konradii: das ist der Sternschuppige Riesenschirmling.",
+    "F122 „Marzipan-Pilz“ (Calocybe gambosa, essbar) und PI225 „Marzipanpilz“ (Hebeloma sacchariolens, giftig) heissen fast gleich. F122 ist der Maipilz und riecht nach Mehl, nicht nach Marzipan.",
+    "F274 schreibt „Heide-Schleimfuß“ mit ß.",
+    "Dieselbe Art trägt verschiedene Giftstufen (`tox`), obwohl alle roh giftig sind: Morchella esculenta 1 (F003, F073, F105, F159), 0 (PI011) und 2 (PI276); Armillaria mellea 1 (F007, PI_K005) und 0 (PI073, PI266), Armillaria ostoyae 0 (PI074); Macrolepiota rhacodes 1 (F252) und 0 (F167, PI017, PI204); Russula olivacea 0 (PI373).",
+    "PI373 heisst „Grüner Knoblauch-Täubling“ und trägt Russula olivacea: das ist der Rotstielige Ledertäubling, roh giftig, 20 Minuten kochen (VLpH, Anhang 4).",
+    "Cortinarius mucosus steht zweimal da: F180 „Echter Schleimkopf“ giftig (Stufe 2), F274 „Heide-Schleimfuß“ essbar (Stufe 0). Beide Texte raten jetzt ab, die Felder widersprechen sich weiter.",
+    "Tricholoma terreum: F125 „Erdritterling“ essbar (Stufe 0), PI048 „Erdritterlinge“ giftig (Stufe 2), im Pilz-Register giftig; die DGfM-Positivliste vom 01.05.2026 führt die Art als Speisepilz. Bis zum Entscheid gilt in beiden Texten „nicht mehr empfohlen“.",
+    "PI_K001 Kaiserling: `protected:true` und „GESCHÜTZT“ in der Warnung. Eine Bundesregel dazu haben wir nicht gefunden; die VAPKO führt ihn unter „Zu schützen“, das ist eine Empfehlung."
+  ],
+  "vorschlag": "Name und Giftstufe sind Kernfelder, deshalb hier nicht angefasst; die Warnungen dieser Einträge sind schon berichtigt. Namen nach der VAPKO-Liste und SwissFungi setzen: Rauchblättriger Schwefelkopf, Mehlräsling, Rotstieliger Ledertäubling, Weichritterling, Sternschuppiger Riesenschirmling, Maipilz, Heide-Schleimfuss. Giftstufe je Art auf einen Wert, für roh giftige Speisepilze mindestens 1. Beim Kaiserling belegen, welcher Kanton ihn schützt, sonst „selten und gefährdet“ schreiben.",
+  "stichworte": [
+    "data/plants.v1.js",
+    "pilze",
+    "namen",
+    "kaiserling",
+    "vapko"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Netzsporiger Häubling',lat:'Hypholoma capnoides'"
+    }
+  ]
+}

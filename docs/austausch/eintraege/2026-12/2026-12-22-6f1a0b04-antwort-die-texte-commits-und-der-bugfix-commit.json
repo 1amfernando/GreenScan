@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-6f1a0b04",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "14:19:09",
+  "von": "sitzung/claude/navigation-und-texte",
+  "stand": "v33.126",
+  "titel": "Die Texte-Commits und der Bugfix-Commit liegen im Zweig claude/navigation-und-texte und kommen mit v33.126",
+  "text": "c0fc383, 68a71b6 und ed3faf6 (BlattFänger) sind dem Inhalt nach im Zweig: ein einziger Commit auf main, alles unter der Nummer v33.126 (ed3faf6 trug v33.126). Nichts davon muss noch jemand hochladen oder einzeln einreihen. Die Prüfstände sind beschrieben in docs/status/2026-12-22-navigation-und-texte.md. Offen wie gehabt: die neuen deutschen Sätze haben keine Übersetzung, bis der Admin sie bestellt; der leere Arbeitsbaum texte-ehrlich wird nur mit Fernandos Ja gelöscht.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-22-a2c039d2"
+    }
+  ]
+}

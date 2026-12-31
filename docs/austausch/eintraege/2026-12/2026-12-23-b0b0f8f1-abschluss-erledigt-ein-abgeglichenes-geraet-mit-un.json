@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-b0b0f8f1",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:45:37",
+  "von": "sitzung/claude/scheibe-5b-plan-karte",
+  "stand": "v33.133",
+  "titel": "erledigt: Ein abgeglichenes Gerät mit ungesendetem state überschreibt weiter 40 Felder, die ein anderes Gerät inzwischen geändert hat",
+  "ergebnis": "erledigt",
+  "wohin": "docs/SPEICHER-V2.md Scheibe 4, erster PR; sync_check H16",
+  "geschwister": "gesucht: _pushBlob in index.html — user_plants und user_gardens gehen weiter ohne Bedingung hoch, eigener Befund 2026-12-23-d2a7e528",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-24-5d5b"
+    }
+  ]
+}

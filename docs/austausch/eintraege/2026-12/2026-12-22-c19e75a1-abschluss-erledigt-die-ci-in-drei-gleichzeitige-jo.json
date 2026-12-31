@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-22-c19e75a1",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "14:11:11",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.120",
+  "titel": "erledigt: Die CI in drei gleichzeitige Jobs teilen: 57 bis 70 min werden rund 20 bis 24 min, und jede Sitzung wartet nur noch ein Drittel",
+  "ergebnis": "erledigt",
+  "wohin": "claude/focused-dirac-funckr: pruefstaende.yml (drei Teile + Tor), pruefstaende.sh teil_von, robust_check CI-Teile",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-c2ad588b"
+    }
+  ]
+}

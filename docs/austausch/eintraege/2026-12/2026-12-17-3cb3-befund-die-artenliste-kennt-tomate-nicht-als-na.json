@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-17-3cb3",
+  "art": "befund",
+  "datum": "2026-12-17",
+  "zeit": "09:05:34",
+  "von": "sitzung/lokal/k1rest",
+  "stand": "v33.111",
+  "titel": "Die Artenliste kennt „Tomate“ nicht als Namen — „Kann ich die Tomaten essen?“ nennt für _gsArtenTreffer keine Art",
+  "vorschlag": "Einen Namen „Tomate“ (Solanum lycopersicum) in der Liste führen oder die Mehrzahl eines einwortigen Namens erkennen — eine Entscheidung für die Datenpflege; vorher messen, was sich an Lina-Warnungen, A2a-Karten und der ARTEN-Zeile ändert.",
+  "beleg": [
+    "In data/plants.v1.js heissen die Tomaten „Tomatenpflanze“ (HP247), „Fleischtomate“ und „Echter Miniaturtomaten“; _gsArtenTreffer('Kann ich die Tomaten essen?') gibt 0 Arten (gemessen 17.12.2026, K1-Rest). Folgen: (1) nach einem giftigen Scan warnt die Gegenprobe über den Knopf auf „Ja, das geht.“, wenn die Person keine eigene Pflanze „Tomate“ hat — der B5-Wächter sieht keine andere Art (wie auf main für einen Scan mit Namen); mit eigener Tomate still (_gsLinaTrefferMitPflanzen). (2) Nennt Lina „Tomaten“, gibt es keine A2a-Karte. Vorsicht statt Stille, aber ein Fehlalarm bei einer der häufigsten Gartenfragen. Gefunden, weil scan_check SL39 (d) im vollen Lauf rot war: SL37 (j) meldet vorher ab, und die Beispielpflanze „Tomate“ ist weg."
+  ],
+  "stichworte": [
+    "lina",
+    "artenliste",
+    "b5",
+    "a2a",
+    "tomate"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Tomatenpflanze'"
+    }
+  ]
+}

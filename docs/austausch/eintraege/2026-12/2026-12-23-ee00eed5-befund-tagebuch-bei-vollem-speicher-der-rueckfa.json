@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-ee00eed5",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "10:48:24",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "Tagebuch bei vollem Speicher: der Rueckfall auf 300 wirft Eintraege ohne Archiv weg, und scheitert auch er, ist die Liste im Arbeitsspeicher trotzdem gekuerzt",
+  "vorschlag": "Zweiter Versuch ueber gsCapWithArchive mit 300 aus einer Variablen, _gsTagebuch nur nach Erfolg kuerzen",
+  "beleg": [
+    "Gelesen, nicht gemessen: gsTagebuchSave setzt _gsTagebuch = slice(0,300) vor dem zweiten Schreibversuch und ohne gsCapWithArchive; der naechste gelungene Eintrag schreibt dann die kurze Liste. Beide Versuche (500, dann 300) belegt speicher_check. Nicht behoben: die Funktion war gerade in anderen Haenden (23.12.2026). Verwandt mit 2026-11-24-0ca8: gs_gartentagebuch und gs_garden_plans archivieren weiter sofort."
+  ],
+  "stichworte": [
+    "speicher-voll",
+    "archiv",
+    "tagebuch"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "_gsTagebuch = _gsTagebuch.slice(0, 300);"
+    }
+  ]
+}

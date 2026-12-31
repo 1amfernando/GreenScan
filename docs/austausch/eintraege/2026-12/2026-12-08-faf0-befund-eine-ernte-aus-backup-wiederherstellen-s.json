@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-faf0",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "17:25:17",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "Eine Ernte aus „Backup wiederherstellen“ steht danach nur auf dem Geraet — sie wird nicht in garden_harvests eingereiht",
+  "vorschlag": "Mit docs/SPEICHER-V2.md entscheiden: nach dem Wiederherstellen die Eintraege mit uuid als harvest_add einreihen (seit Scheibe 5 ein Upsert auf die id, also wiederholbar) — mit der Frage, wie eine auf einem anderen Geraet GELOESCHTE Ernte dabei nicht wiederkommt.",
+  "beleg": [
+    "Gelesen in der gegnerischen Runde zu Scheibe 5 (08.12.2026), nicht im Browser gemessen: gsSnapshotRestore spielt gs_ernte_log ueber _gsRestoreKey zurueck und reiht keinen harvest_add ein; der Anmelde-Abgleich behaelt lokal bekannte Ernten nur lokal. Bis Scheibe 5 schickte der Haken des zweiten Ernte-Wegs wenigstens den obersten Eintrag (als „?“). Selten: setzt eine Ernte voraus, die im Snapshot steht und der Tabelle fehlt."
+  ],
+  "stichworte": [
+    "ernte",
+    "backup",
+    "speicher-v2"
+  ]
+}

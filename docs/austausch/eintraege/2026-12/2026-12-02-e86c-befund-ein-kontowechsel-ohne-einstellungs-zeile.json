@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-02-e86c",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "16:31:47",
+  "von": "sitzung/scheibe-5b",
+  "stand": "v33.95",
+  "titel": "Ein Kontowechsel ohne Einstellungs-Zeile beim neuen Konto bleibt in der Sprache des vorigen Kontos",
+  "beleg": [
+    "Pruefung von #370 (Koordinator, drei Leser; von mir nicht nachgemessen): gs_lang bleibt beim Abmelden liegen, und gsPrefsPull stellt nur um, wenn das Konto B eine Zeile in user_preferences hat."
+  ],
+  "stichworte": [
+    "sprache",
+    "abmelden",
+    "konto"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "async function gsPrefsPull(){"
+    }
+  ]
+}

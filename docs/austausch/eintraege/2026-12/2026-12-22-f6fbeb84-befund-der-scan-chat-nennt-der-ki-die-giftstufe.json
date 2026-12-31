@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-22-f6fbeb84",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "13:58:41",
+  "von": "sitzung/lokal/v122",
+  "stand": "v33.122",
+  "titel": "Der Scan-Chat nennt der KI die Giftstufe der Liste ohne „für Menschen“ — auch bei einer Frage zu einem Tier",
+  "vorschlag": "Dieselbe Regel im Scan-Chat: fragt die Nachricht nach einem Tier (_gsLinaTierFrage), nennt _gsScanChatGift die Stufe als Angabe für Menschen und ohne „Essbar: ja“, und GS_LINA_TIER_SATZ steht im Prompt. Zusammen mit GS_TIER und der Mehrzahl (später, Koordinator) entscheiden.",
+  "beleg": [
+    "index.html _gsScanChatGift (gemessen 22.12.2026 auf lokal/v122): Bärlauch → „Toxizität: 0/5, Essbar: ja“, Eibe → „Toxizität: 5/5, Essbar: nein“; sendScanChat setzt das in den Systemprompt, gleich welche Frage („Darf mein Hund das fressen?“). Lauch ist für Hunde giftig. Fund 2 (v33.122) entschärft nur Linas ARTEN-Zeile (_gsLinaTierFrage, GS_LINA_TIER_SATZ), auf Ansage des Koordinators als kleine Sofort-Entschärfung."
+  ],
+  "stichworte": [
+    "lina",
+    "scan-chat",
+    "tiere",
+    "giftigkeit"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';"
+    }
+  ]
+}

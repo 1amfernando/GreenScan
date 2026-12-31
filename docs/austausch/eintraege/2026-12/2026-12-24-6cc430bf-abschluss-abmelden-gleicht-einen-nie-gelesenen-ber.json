@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-24-6cc430bf",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "11:50:02",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.153",
+  "titel": "Abmelden gleicht einen nie gelesenen Bereich vorher ab",
+  "text": "Umgebaut in sbSaveSession, sbClearSession und sbLogout. Geräumt wird, wenn sich ein anderes Konto anmeldet, nicht schon beim Token-Ablauf: dasselbe Konto verliert nichts.",
+  "ergebnis": "erledigt",
+  "wohin": "v33.158",
+  "geschwister": "gesucht: alle Aufrufer von sbSaveSession und sbClearSession; dazu gsFeedbackFlushOutbox, das über den Kontowechsel weiterlief",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-19-3dee"
+    }
+  ]
+}

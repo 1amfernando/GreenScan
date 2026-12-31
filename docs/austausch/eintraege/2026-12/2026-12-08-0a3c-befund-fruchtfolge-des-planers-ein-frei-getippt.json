@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-08-0a3c",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "23:12:01",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "Fruchtfolge des Planers: ein frei getippter Name findet ueber gsFindSpeciesByName die falsche Familie, und eine umgesetzte Pflanzung klagt den eigenen Plan an",
+  "vorschlag": "Fuer die Fruchtfolge nur einen exakten Namen oder eine Agronomie-Zeile gelten lassen; fromPlan-Pflanzungen des Planjahrs auslassen; nur Eintraege MIT Familie zaehlen. Je ein Fall in planer_check, gut und schlecht.",
+  "beleg": [
+    "Gegenpruefung zu (kia) 6818, 08.12.2026, mit der ausgeschnittenen Funktion in Node gegen data/plants.v1.js gerechnet (nicht im Browser): _gsFamilieVon faellt ohne Agronomie-Zeile auf gsFindSpeciesByName zurueck (Namensanfang, dann „enthaelt“): „Salat“ → Salatgurke → Cucurbitaceae, „Bohne“ → Bohnenkraut → Lamiaceae. Eine Pflanzung aus „Umsetzen“ (fromPlan, Datum im Planjahr) plus derselbe Plan ergibt Konflikt mit Pause 0. Und gefunden++ zaehlt Eintraege ohne erkennbare Familie mit: „geprueft gegen 1 Eintraege“, obwohl nichts verglichen wurde. Seit (kia) liest die Regel auch Ernten von Hand — dort zaehlt nur ein Jahr VOR dem Planjahr; fuer Pflanzungen gilt das nicht."
+  ],
+  "stichworte": [
+    "planer",
+    "fruchtfolge",
+    "erfundene-zuordnung"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "hit = DB.find(function(s){ return (s.name||'').toLowerCase().indexOf(q) !== -1; });"
+    }
+  ]
+}

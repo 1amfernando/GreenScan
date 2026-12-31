@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-cb9573b9",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:59:15",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "erledigt: Der Kontrast-Pruefstand sieht getippten Text und Platzhalter von Eingabefeldern nur im Anmeldebildschirm; der Start-Bildschirm (Splash) und select#tr…",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/anzeige: contrast_check STELLEN misst Wert und Platzhalter jedes Felds in Tabs und Fenstern; Fenster startbild, startbild-fertig",
+  "geschwister": "gesucht: jedes input, textarea und select der App. Gefunden und behoben: Suchfeld auf der Artensuche (getippt 2,94:1, Platzhalter 1,39:1), Platzhalter hell 4,48:1 und dunkel 4,27:1 (eine Regel fuer alle), Startbild 2,92:1 und 4,15:1. select#tr-kat ist seit v33.126 behoben (index.html, Regel #tr-kat)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-f21c"
+    }
+  ]
+}

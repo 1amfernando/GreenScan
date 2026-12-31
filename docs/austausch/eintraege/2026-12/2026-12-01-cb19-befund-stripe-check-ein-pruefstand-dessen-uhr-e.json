@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-01-cb19",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "12:40:44",
+  "von": "sitzung/lokal/kw-stripe",
+  "stand": "v33.87",
+  "titel": "stripe_check: ein Prüfstand, dessen Uhr einmal gestellt wird, vergleicht gegen eine laufende — CI zu #361 rot im Fall „Zahlungsausfall“",
+  "vorschlag": "Klasse: ein Prüfstand, dessen Uhr EINMAL gestellt wird, vergleicht gegen eine LAUFENDE. Regel: eine Zeit, die der Prüfstand dem Code als „jetzt“ übergibt, kommt aus derselben Uhr, die der Code liest — oder beide sind gestellt. Suchmuster: eine Weltzeit aus Date.now(), einmal je Fall gesetzt und in Ereignisse oder Zeilen gestempelt (created: W.jetzt), während der Code new Date() liest. Abhilfe hier: created = die echte Sekunde, nie vor der Weltzeit (Math.max(W.jetzt, …)); W.jetzt bleibt die Zeit der Perioden; Wächter: stripe_check „Zahlungsausfall · langsam“ (1,5 s Pause, mit dem alten Stempel rot).",
+  "beleg": [
+    "CI-Lauf 46638825488 (01.12.2026, Kopf ce59055): 47 von 48 Prüfständen grün, rot nur stripe_check, Fall „Zahlungsausfall“ — „Stripe beendet das Abo: status 200 · past_due · pro“. Lokal auf ce59055 und auf main 5250eb0 grün. Nachgestellt (Hauptfunktionen und Koordinator unabhängig): 1,3 bzw. 1,5 s Pause vor invoice.payment_failed → genau diese Meldung; eine Pause vor dem Kündigungs-Ereignis allein nicht.",
+    "Ursache: ereignis() gab jedem gestellten Ereignis created: W.jetzt — die Weltzeit, EINMAL bei neueWelt() aus Date.now() gesetzt. Der Webhook merkt sich als Stand die ECHTE Uhrzeit vor dem Abruf bei Stripe (gs_stripe_stand) und verwirft ein Ereignis, das älter ist (ereignisIstNeuer: created·1000 + 999 ≥ Stand). Lag zwischen neueWelt() und dem vorletzten Ereignis mehr als etwa eine Sekunde, galt customer.subscription.deleted als älter und wurde still verworfen. Der Webhook ist richtig — bei Stripe entsteht ein Ereignis nach dem letzten Abruf; die Testwelt war es nicht."
+  ],
+  "stichworte": [
+    "pruefstand",
+    "uhr",
+    "stripe",
+    "ci",
+    "flake"
+  ],
+  "anker": [
+    {
+      "datei": "scripts/stripe_check.js",
+      "text": "created: Math.max(W.jetzt, Math.floor(Date.now() / 1000)), livemode: false"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-c161a293",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:48:12",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "erledigt: Das Sieb für zurückgespielte Listen löscht einen TEXT im Feld sun eines Gartens — das Feld steht in der Zahlenliste",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/konto (naechste Version), sicherheit_check 98_schluss_e",
+  "geschwister": "gesucht: alle Listen-Eingaenge mit GS_SIEB_ZAHL (GS_LISTEN_EINGANG) → nur gardens.sun ist ein Text; bei Pflanzen bleibt es eine Zahl",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-10a1"
+    }
+  ]
+}

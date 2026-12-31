@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-29-fec77bcb",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "09:46:01",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.172",
+  "titel": "Nachtrag zu: Pilze: die Artenliste zeigt 10 Arten milder als das Pilz-Register (VAPKO) — Birken-Dachpilz „Ungiftig“, Grünling „Mässig giftig“ — und 34 giftige Reg…",
+  "text": "Teil 2 vorbereitet, nicht eingespielt: docs/giftpilze-paket.json. Sechs Einträge sind fertig (Pholiotina rugosa, Conocybe filaris, Cortinarius splendens, Lepiota helveola je Stufe 5, Amanita proxima 4, Tricholoma ustale 3), je mit Beleg. In Chromium auf ed6f8410 gemessen: 4570 auf 4576 Einträge, 3369 auf 3375 Arten, kein bestehender Eintrag zeigt etwas anderes, gsMatchScanToDb findet alle sechs. Vier der 34 nicht aufnehmen (drei stehen unter einem Synonym da, ein Name ist nicht bestätigt). Für 24 fehlt die zweite Quelle: dgfm-ev.de und vapko.ch sind aus dieser Umgebung gesperrt. Dabei gefunden: F266 Hypholoma sublateritium steht mit edible:true und Stufe 1, das Register führt den Ziegelroten Schwefelkopf als giftig.",
+  "beleg": [
+    "docs/giftpilze-paket.json",
+    "https://doi.org/10.1016/s0168-8278(05)80175-8"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-19-a24a"
+    }
+  ]
+}

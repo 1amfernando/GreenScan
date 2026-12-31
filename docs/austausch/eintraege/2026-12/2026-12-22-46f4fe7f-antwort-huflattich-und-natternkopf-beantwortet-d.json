@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-22-46f4fe7f",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Huflattich und Natternkopf beantwortet die Regel (nicht essbar); für Fernando bleibt nur Borretsch",
+  "text": "Vorarbeit für die Entscheidung (gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten gegengeprüft): „Essbar“ gilt nur, wenn JEDER Eintrag der Art es sagt. Bei Huflattich sagen K222 und W472 nein, bei Natternkopf W089 und K066 — je mit eigener Warnung. Angewandt ist die Regel dort noch nicht überall: P016, H033 und P118 erscheinen heute zugleich unter „essbar“ und „giftig“. Bei Borretsch sagen alle vier Einträge (X302, HP134, K129, K201) essbar, Stufe 0 oder 1, jeder mit Warnung: das ist die offene Frage. Wird er „nicht essbar“, müssen auch die Verwendungstexte mit („Blüten im Salat“, „Tee“). Zum Sammeln schlägt die App keine der drei Arten vor, kein Rezept verweist auf sie.",
+  "beleg": [
+    "Chromium auf v33.112: _gsArtAnzeige und _gsSaisonMarke für alle drei Arten; plantIds in den Rezepten: 0 Treffer · Regel: CLAUDE.md (Gegenprüfung von (kx)), docs/memory/07-lina.md.",
+    "Das deutsche BfR nennt Borretsch und Huflattich als Pflanzen, die man wegen Pyrrolizidinalkaloiden meiden soll — gelesen nur als Suchauszug (die Seite ist von hier gesperrt), vor dem Ändern an der Quelle prüfen."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-3ba5",
+      "ref": "origin/claude/zahlungsweg-nachgemessen-011L7G"
+    }
+  ]
+}

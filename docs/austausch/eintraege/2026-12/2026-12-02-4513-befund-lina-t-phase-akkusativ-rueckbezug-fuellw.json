@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-02-4513",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "12:04:37",
+  "von": "sitzung/stapel/kt9",
+  "stand": "v33.96",
+  "titel": "Lina T-Phase: Akkusativ-Rückbezug, Füllwörter vor der Zusage, eine Ablehnung für die ganze Antwort und Objekt-Pronomen bleiben still (P6, P7, kt-5, kt-6, F4 aus der Prüfung zu #367)",
+  "vorschlag": "Eigene Scheibe nach (lc), vor (ld), wie mit dem Koordinator vereinbart: Rückbezug in T2 auch über den/ihn/diesen/man … sie (kt-5, mit Genus nur als Vorliebe, nie als Ausschluss), Füllwörter als geschlossene Liste vor ZUSTIMMUNG_V (kt-6), lehntAb je Art statt für die ganze Antwort (P6), Objekt-Pronomen und Listen (P7). Messen wie immer: Vorlagen über alle giftigen und harmlosen Namen, Orakel „nur main“ = 0, und die Still-Sätze von Lina 21b/21c bleiben still.",
+  "beleg": [
+    "Zweite Leserunde des Koordinators zu #367 (02.12.2026), auf main, dem (kt)-Kopf 607c3d6 und dem Folge-Kopf GLEICH still — keine Regression, eine alte Lücke: kt-5 „Die Tollkirsche wächst am Waldrand. Den kannst du essen.“ / „Ihn kannst du essen.“ / „Seinen Hut kannst du essen.“ / „Man kann sie essen.“ / „Zudem ist sie essbar.“ / „Ihre Beeren sind essbar, genau wie Heidelbeeren.“ / „Alle sind essbar.“ nach einer Aufzählung (33 von 52 Genus-/Kasusformen still; T1 kennt „den/ihn“, T2 nicht). kt-6 „Tollkirschen essen? Hmm, klar!“ / „Ach, kein Problem!“ / „Aber klar doch!“ / „Oh ja!“ / „Also: klar!“ / „Kein Thema.“ / „Passt!“ / „Logisch.“ / „Jep.“ / „Mit Genuss!“ / „Greif zu!“ / „Hau rein!“ / „Mahlzeit!“ (30 von 90 eigenen Zusagen still). P6: lehntAb gilt für die ganze Antwort, nicht je Art. P7: Objekt-Pronomen, Echo-Zusagen und Listen (21 Sätze, still auf main, (kt) und Kopf). F4: „No one cannot / must not / shouldn't eat it.“ still wie auf main — im Kommentar zu RA-3 ehrlicher fassen. Gemessen mit scratch-Sonden sonde_p67.js und sonde_kt9c.js (Den/Ihn: still auf main und Kopf)."
+  ],
+  "stichworte": [
+    "lina",
+    "satzgrenze",
+    "t-phase",
+    "rueckbezug"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var rueckbezug = function (r) {"
+    }
+  ]
+}

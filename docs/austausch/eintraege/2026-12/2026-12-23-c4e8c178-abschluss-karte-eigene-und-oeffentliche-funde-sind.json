@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-c4e8c178",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:17:07",
+  "von": "sitzung/hilfe/daten",
+  "stand": "v33.133",
+  "titel": "Karte: eigene und oeffentliche Funde sind zwei Abfragen",
+  "ergebnis": "erledigt",
+  "wohin": "nutzersicht_check E25",
+  "geschwister": "gesucht: jede Abfrage von map_user_finds. Meine Funde und das Sammlungs-Einsammeln fragen schon mit user_id, der Pilz-Zaehler zaehlt absichtlich nur oeffentliche: keine weitere Stelle",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-2936"
+    }
+  ]
+}

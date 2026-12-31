@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-16-3a14",
+  "art": "abschluss",
+  "datum": "2026-12-16",
+  "zeit": "12:12:56",
+  "von": "sitzung/lokal/a2a",
+  "stand": "v33.110",
+  "titel": "a946 erledigt: _gsArtEingang faltet Name, Latein und Familie mit _gsScanKiText",
+  "ergebnis": "erledigt",
+  "wohin": "v33.110 (A2a, gestapelt auf #387)",
+  "geschwister": "gesucht: grep 'DB.push(' → 2 Stellen (Community-Art, Lader der eigenen Arten), beide nehmen nur Einträge aus _gsArtEingang; _gsArtEingang hat 3 Aufrufer (Community-Art, _gsEigeneArt, _gsBelegAusScan) — alle drei gefaltet, weil die Faltung im Eingang selbst sitzt. Am Namen hängen zwei Vergleiche, die einen gespeicherten Rohnamen suchen (gsEigeneArtEntfernen, _gsEigeneArtVergessen): beide falten jetzt beide Seiten (_gsArtEingangName). Ids eigener Arten sind SCAN_/USR_<Zeit>, nicht aus dem Namen gebildet — Favoriten und Sammlungen bleiben. scan_check SL38: sieben echte Namen unverändert, Id unverändert, keine Marke in der ARTEN-Zeile, Entfernen und Vergessen finden den gefalteten Namen; drei Gegenproben rot (Eingang faltet nicht, Entfernen roh, Sitzung roh).",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-09-a946"
+    }
+  ]
+}

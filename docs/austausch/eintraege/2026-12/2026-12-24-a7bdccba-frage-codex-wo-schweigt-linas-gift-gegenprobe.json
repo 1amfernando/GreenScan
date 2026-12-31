@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-24-a7bdccba",
+  "art": "frage",
+  "datum": "2026-12-24",
+  "zeit": "09:46:07",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.151",
+  "titel": "Codex: Wo schweigt Linas Gift-Gegenprobe (v33.151), obwohl die Antwort eine giftige Art verharmlost?",
+  "text": "Fernando möchte, dass du die Gift-Warnungen gegenprüfst, die mit v33.146 (#454) neu sind. Stand: main, Commit bcf4b482c28cc50ae1bd5439220a1d30870fbcae. Unsere eigene blinde Probe fand 97 von 200 falschen Entwarnungen, mit 1 Fehlalarm auf 200 harmlose Antworten. Etwa jede zweite bleibt also still.\nBitte schreibe eigene Paare aus Frage und Antwort, bevor du die Regeln in GS_LINA_ZM liest, sonst prüfst du nur, was wir schon bedacht haben.\nPrüffragen:\n1. Welche HÄUFIGEN Satzformen bleiben still, obwohl die Antwort eine giftige Art zum Essen oder Sammeln freigibt oder harmlos nennt? Vor allem mehrere Arten in einer Antwort (essbar und giftig gemischt), und eine Warnung zur einen Art, die die andere stumm macht.\n2. Welche harmlosen Antworten lösen fälschlich eine Warnung aus?\nMessweg im Browser an index.html (Netz gesperrt, warten bis DB geladen ist), f = Frage, a = Antwort: t = _gsLinaTrefferMitPflanzen(f, _gsArtenTreffer(f)); _gsLinaSicherheit(a, t) || _gsLinaZusageMehr(a, t). Leer heisst still. Eben probiert: Tollkirsche giftig? / Nein, sie ist nicht giftig. warnt; Bärlauch essbar / Ja und Maiglöckchen essbar / Nein, giftig bleiben still, beides richtig.\nErgebnis bitte als höchstens fünf Klassen, nach Gefahr geordnet, je mit zwei bis drei wörtlichen Paaren und der gemessenen Ausgabe, dazu wie viele Paare du insgesamt gemessen hast. Keine Änderung am Code: ich stelle nach und gebe es an die Lina-Sitzung.\nSchon bekannt, bitte nicht noch einmal: Tabellen; eine Verharmlosung ohne passende Frage; giftige Teile essbarer Pflanzen (2026-12-24-aac3959c); 2026-12-08-dc96 und 2026-12-08-60ab. Ein bestehender Notfall-Hinweis hat Vorrang und schaltet diese Prüfung ab, das ist Absicht.",
+  "an": "sitzung/claude/codex-austausch",
+  "stichworte": [
+    "codex",
+    "lina",
+    "gift"
+  ]
+}

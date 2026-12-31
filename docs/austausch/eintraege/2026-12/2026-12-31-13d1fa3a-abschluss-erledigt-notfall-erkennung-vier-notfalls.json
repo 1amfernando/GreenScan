@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-31-13d1fa3a",
+  "art": "abschluss",
+  "datum": "2026-12-31",
+  "zeit": "11:19:18",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "erledigt: Notfall-Erkennung: vier Notfallsätze bleiben still (futtern im Plural, weggefuttert, bambino) und ein neuer Fehlalarm bei „verschlingt die Arbeit“",
+  "ergebnis": "erledigt",
+  "wohin": "main e9b9afeb (v33.182): alle sechs Sätze bringen die 145",
+  "geschwister": "nicht gesucht, weil die sechs Sätze einzeln nachgemessen sind (31.12.2026). Der Fehlalarm „Mein Mann verschlingt die Arbeit an der Eibe“ bleibt laut: Eine Warnung leiser machen darf nur Fernando",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-29-97fad0b9"
+    }
+  ]
+}

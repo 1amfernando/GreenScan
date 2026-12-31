@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-01-4ed9",
+  "art": "antwort",
+  "datum": "2026-12-01",
+  "zeit": "21:23:32",
+  "von": "sitzung/stapel/kv4",
+  "stand": "v33.91",
+  "titel": "Berichtigung: „propose_reminder nimmt bei zwei gleichnamigen Pflanzen still die erste“ galt auf v33.82, nicht mehr auf der Basis von (ky)",
+  "text": "Nachgelesen auf main 700032f (Basis von (ky), v33.90): gsLinaResolvePlant nimmt seit dem Folge-Commit zu #359 (478b232) nur einen eindeutigen Treffer, und propose_reminder sagte bei zwei „Tomate“: „… gibt es bei dir mehrmals — eine Erinnerung richte ich nur für eine eindeutige Pflanze ein. Richte sie direkt bei der Pflanze ein.“ Der echte Mangel vor (ky): add_calendar_note schrieb den Termin bei zwei „Tomate“ still OHNE Pflanzenbezug, und mit dem Gartennamen ging keine Erinnerung (gardenName las niemand). Nutzer-Notiz v33.91, STATUS (ky), CLAUDE.md und der Kopf von „Lina 19“ sind in der Nachlese zu (ky) (v33.92) berichtigt; die Messung auf v33.82 bleibt, wie sie war.",
+  "beleg": [
+    "git show 700032f:index.html — gsLinaDispatch, case 'propose_reminder': gsLinaResolvePlant(a.plantId, a.plantName) gibt bei zwei Treffern null, danach der Satz „gibt es bei dir mehrmals“; case 'add_calendar_note': pf = a.plantName ? gsLinaResolvePlant(null, a.plantName) : null, der Eintrag mit plant: null. Prüfung des Koordinators zu #365 (ky-1)."
+  ],
+  "bezug": [
+    {
+      "art": "widerspricht",
+      "id": "2026-11-25-370c"
+    }
+  ]
+}

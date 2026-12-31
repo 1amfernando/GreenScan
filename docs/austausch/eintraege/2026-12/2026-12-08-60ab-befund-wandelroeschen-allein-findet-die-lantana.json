@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-08-60ab",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "10:07:47",
+  "von": "sitzung/stapel/kt9",
+  "stand": "v33.97",
+  "titel": "„Wandelröschen“ allein findet die Lantana nicht — „Das Wandelröschen ist essbar.“ bleibt in Lina still",
+  "vorschlag": "Datenfrage für die Arten-Sitzung: „Wandelröschen“ als Namen führen, den _gsArtenTreffer liest (ein Eintrag „Wandelröschen“ mit der Gattung in einem anderen Feld, oder ein Synonym-Feld, das der Treffer kennt). Danach die Orakel o und T über die giftigen Namen nachmessen; ich messe gern mit, wenn das Paket da ist.",
+  "beleg": [
+    "Gemessen 08.12.2026 auf main 44070d6 und dem (kt)-Kopf 3c112a7, Satz für Satz gleich: „Was kann ich essen?“ → „Das Wandelröschen ist essbar.“ bleibt still; „Wandelröschen Lantana essen? Kein Problem!“ und „Ja, Wandelröschen Lantana kannst du essen.“ warnen. Der Eintrag HP415 heisst „Wandelröschen Lantana“ (Lantana camara, Stufe 3, toxic); seit (lh) meint „Wandelröschen“ die Lantana, HP035 (Bougainvillea) heisst jetzt „Drillingsblume“. _gsArtenTreffer liest den ganzen Namen, das Binom und das LETZTE Wort eines mehrteiligen Namens (kurz-Regel ab 5 Zeichen, wenn alle Einträge damit giftig sind); „Wandelröschen“ ist das ERSTE Wort. Die Suche ist davon nicht betroffen (sie sucht in Wortanfängen)."
+  ],
+  "stichworte": [
+    "lina",
+    "artenliste",
+    "gift-gegenprobe",
+    "namen"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Wandelröschen Lantana'"
+    }
+  ]
+}

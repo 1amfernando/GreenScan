@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-02-2c1e",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "14:12:54",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Ein state-Push direkt nach einem Lesen mit abweichendem Stempel kann den neueren Stand eines anderen Geräts ersetzen (zwei Geräte, Favorit weg)",
+  "vorschlag": "Eigene Scheibe (5d/6): ein state-Push, dessen Blob seit dem letzten Lesen einen anderen Stempel bekommen hat, liest zuerst erneut bzw. mischt je Schlüssel (_gsStateMischen); und alle markDirty('state') ohne Wertänderung suchen (Fall: zwei Geräte, ein no-op-Schreiber, nichts geht verloren).",
+  "beleg": [
+    "Zweite Leserunde zu Scheibe 5 (ki), 02.12.2026, nachgestellt am Kopf b3f4fa0 (R2-P-2): zwei Geräte, beide mit gs_lang und Einstellungs-Zeile. D2 hat den state-Blob gelesen; D1 fügt einen Favoriten hinzu und pusht; D2 holt danach die Einstellungen, applyAllPrefs → gsI18n.setLang merkt state als ungesendet vor, D2 pusht seinen ALTEN Stand; D1 übernimmt beim nächsten Takt die ältere Liste — der neue Favorit ist weg. Vorbestehend (main hat denselben Weg). Den Auslöser nimmt v33.95 weg (applyAllPrefs stellt dieselbe Sprache nicht neu ein, sync_check H15h); die Klasse bleibt: jedes markDirty('state') ohne echte Änderung schiebt einen veralteten Stand über einen neueren."
+  ],
+  "stichworte": [
+    "abgleich",
+    "speicher",
+    "zwei-geraete",
+    "datenverlust"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "gsI18n.setLang(_lng);"
+    }
+  ]
+}

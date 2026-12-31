@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-23-0afbc6d8",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "00:23:19",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.125",
+  "titel": "Der Scan-Chat kennt den vierten Durchgang nicht: nach einem Scan mit giftigen Verwechslungen bleibt „Ja, das kannst du essen.“ ohne Zeile",
+  "vorschlag": "Im Scan-Chat nach der Gegenprobe denselben vierten Durchgang wie bei Lina (_gsLinaScanZusatzWarnung(msg, answer, r, false, '', _scTreffer)) für einen echten Scan (r._scanId, nicht quelle 'artenliste'); gemessen wie SL43–SL46 (Zusagen, Ablehnungen, Kosten, Pilz kein Doppelgänger).",
+  "beleg": [
+    "Gemessen auf main b558277 und unverändert mit dem Tier-Durchgang (brett 87bd14a8): Bärlauch gescannt (sl.R.baer aus scan_check: Verwechslung laut KI Maiglöckchen und Herbstzeitlose, beide in der Liste TÖDLICH giftig). Über „🌿 Lina fragen“ und „Kann ich das essen?“ mit der Antwort „Ja, das kannst du essen.“ steht darüber „Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden: ⚠️ Achtung: In unserer Artenliste steht Maiglöckchen, Herbstzeitlose als giftig. …“ (der vierte Durchgang, Fund 1, v33.122). Derselbe Scan im Scan-Chat mit derselben Frage und Antwort: nur „Ja, das kannst du essen.“ — sendScanChat ruft nur _gsLinaSicherheit(answer, _scTreffer), nicht _gsLinaScanZusatzWarnung. Der Tier-Durchgang nennt die Verwechslungen im Scan-Chat seit diesem Stand schon (nur zu einem echten Scan mit _scanId); für eine Zusage an einen Menschen fehlt die Zeile weiter."
+  ],
+  "stichworte": [
+    "scan-chat",
+    "vierter-durchgang",
+    "verwechslung",
+    "gift-gegenprobe"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (_scWarn) answer = _scWarn + '\\n\\n' + answer;"
+    }
+  ]
+}

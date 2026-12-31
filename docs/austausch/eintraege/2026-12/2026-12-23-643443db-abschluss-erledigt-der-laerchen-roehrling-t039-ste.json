@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-643443db",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "16:46:09",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.137",
+  "titel": "erledigt: Der Lärchen-Röhrling (T039) steht in der Artenliste unter „baum“, nicht unter „pilz“",
+  "ergebnis": "erledigt",
+  "wohin": "PR Gift-Daten der Artenliste (nach v33.137)",
+  "geschwister": "gesucht: Pilz-Gattung mit cat ungleich pilz → 0 Treffer nach der Änderung",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-e6f8d174"
+    }
+  ]
+}

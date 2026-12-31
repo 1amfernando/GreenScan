@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-562be0b1",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "22:28:06",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.125",
+  "titel": "erledigt: Der Scan-Chat nennt der KI die Giftstufe der Liste ohne „für Menschen“ — auch bei einer Frage zu einem Tier",
+  "ergebnis": "erledigt",
+  "wohin": "#417 (v33.125)",
+  "geschwister": "gesucht: jede Stelle, an der eine Stufe der Liste in einen KI-Prompt geht (grep Toxizität · /5 · _gsLinaGiftWort · toxInfo in index.html, 30 Treffer, je bis zur Senke verfolgt) → 1 Geschwister: Linas SCAN-Zeile nach „Lina fragen“ (_gsScanLinaZeile) sagt bei einer Tierfrage weiter „Liste: nicht giftig, essbar“ → brett cce38b58. Nicht betroffen: die Quiz-Erklärung (dqAskKIExplain, keine freie Frage), „Letzter Scan“ und „Frühere Scans“ (keine Stufe), die ARTEN-Zeile (Fund 2). Dazu gemessen, aber eine andere Klasse: die Gegenprobe nach der Antwort liest eine Zusage an ein Tier nicht → brett 87bd14a8.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-f6fbeb84"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "2026-12-22-aa722c92",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "01:11:01",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Der Mondkalender widerspricht der Jahreszeit und sich selbst: „✅ Heute idealer Tag für Tomate!“ am 14. Dezember, „Ruhephase“ neben „Günstig für: Karotten“ an 97 von 365 Tagen",
+  "text": "Fund einer geplanten Sitzung ohne Repo-Zugang (21.12.2026: „Texte zum Mondkalender auf Wirkungsversprechen prüfen“), hier nachgemessen. Die Zeile im Pflanzungs-Detail vergleicht nur den Mondtyp der Kultur mit dem des Tages; weder Monat noch Frost zählen, obwohl die App beides kennt (Monate im Aussaatkalender, frost −1 in den Kulturdaten). Das ist ein Fehler für sich, unabhängig davon, ob jemand nach dem Mond gärtnert.",
+  "beleg": [
+    "App geladen auf v33.112 (Playwright, Europe/Zurich, Uhr gestellt), openPlantingDetail: am 14.12.2026 steht bei Tomate, Gurke und Zucchini je „✅ Heute idealer Tag für …!“, am 22.05.2027 bei der Tomate „Heute nicht optimal – besser an 🍎 Fruchttag pflanzen“.",
+    "getMoonPhase für jeden Tag 2027 um 12 Uhr: an 97 von 365 Tagen sagt der Mondkalender „Ruhephase“ und direkt darunter „Günstig für: Karotten, Kartoffeln, Zwiebeln …“, an 25 davon „nicht pflanzen“. Am 09.12.2026 steht dazu bei der Karotte „✅ Heute idealer Tag“. Zunehmend und abnehmend stimmen (gegen eine eigene Rechnung der Mondlänge 0 falsche Tage, die Tage um den Wechsel ausgenommen).",
+    "„Fruchttag“ heisst in den üblichen Aussaatkalendern (Maria Thun) die Stellung des Mondes im Tierkreis, nicht die Phase (Suchtreffer; die Seiten selbst sind von hier nicht lesbar). Mit der üblichen Zuordnung (Feuer Frucht, Erde Wurzel, Luft Blüte, Wasser Blatt; nicht nachgeschlagen) stimmt der Tagestyp der App an 95 von 365 Tagen, also so oft wie geraten.",
+    "Wirkung wird zugesagt: Planer-Reiter „Mondphasen“ mit „fördert die Wurzelbildung“, „kräftiges Blattwachstum“, „beste Ernte“. Eine Übersichtsarbeit findet dafür keinen verlässlichen Beleg (Mayoral et al. 2020, Agronomy 10(7) 955, doi 10.3390/agronomy10070955; gelesen als Suchtreffer, nicht im Volltext)."
+  ],
+  "vorschlag": "(1) Die Zeile im Pflanzungs-Detail nur zeigen, wenn die Kultur jetzt gesät oder gepflanzt werden kann; sonst weglassen. (2) „Ruhephase“ und „Günstig für“ nie nebeneinander. (3) Den Mondkalender als Tradition benennen und keine Wirkung zusagen, etwa „Traditioneller Mondkalender: Ob du danach gärtnerst, entscheidest du“ — den Wortlaut entscheidet Fernando. (4) Im Prompt von garden-scan-analyze „Aussaat NUR an passenden Tagen“ streichen; das wirkt erst mit einer Auslieferung.",
+  "stichworte": [
+    "von-aussen",
+    "mondkalender",
+    "werbung",
+    "saison",
+    "pflanzungs-detail",
+    "quelle"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "const isMoonGoodToday = info.mondtyp === moon.type;"
+    },
+    {
+      "datei": "index.html",
+      "text": "gardenTip='Ruhephase – nicht pflanzen, ernten oder düngen'"
+    },
+    {
+      "datei": "index.html",
+      "text": "an Fruchttagen — beste Ernte."
+    },
+    {
+      "datei": "supabase/functions/garden-scan-analyze/index.ts",
+      "text": "Empfehle dem User die Aussaat NUR an passenden Tagen."
+    }
+  ]
+}

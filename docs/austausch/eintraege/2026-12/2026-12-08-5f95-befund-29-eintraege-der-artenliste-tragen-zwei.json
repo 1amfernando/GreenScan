@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-5f95",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "17:33:09",
+  "von": "sitzung/lokal/nachlese-s3",
+  "stand": "v33.100",
+  "titel": "29 Einträge der Artenliste tragen zwei Gattungsnamen im Latein („Nasturtium Cardamine amara“), 25 nur „Gattung sp.“, einer nur die Gattung",
+  "vorschlag": "Die 29 in docs/ARTEN-DATEN.md als Datenfehler führen: der zweite Name ist meist die heutige Gattung (Cardamine amara) — umschreiben braucht eine Flora, keinen Code",
+  "beleg": [
+    "gemessen 08.12.2026 über data/plants.v1.js (Nachlese S1, G3): 29 Einträge mit gross geschriebenem zweitem Wort (Nasturtium Cardamine amara, Aesculus Pavia rubra, Matricaria Chrysanthemum inodorum, drei Aspidium Phegopteris …), keiner giftig; 25 „Gattung sp.“ (davon 5 mit Stufe: Narcissus 3, Hippeastrum 2, Anabaena 2, Oscillatoria 1, Tulipa 1); „Thesium“ (Leinblatt) als einziges Wort. Die Gattungszählung der Belege überspringt die 29 seit der Nachlese und zählt „sp.“ nicht als Art (scan_check S1-4); jede andere Stelle, die das Binomen aus dem Latein liest (_gsNormLat, _gsBinom), nimmt die ersten zwei Wörter"
+  ],
+  "stichworte": [
+    "arten-daten",
+    "latein",
+    "gattung"
+  ]
+}

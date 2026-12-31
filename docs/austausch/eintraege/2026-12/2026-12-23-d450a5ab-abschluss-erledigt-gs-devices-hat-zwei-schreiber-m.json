@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-d450a5ab",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:21:36",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "erledigt: gs_devices hat zwei Schreiber mit zwei Formen: der Alt-Sensor-Abruf im Abgleich legt die Server-Zeilen über das Bluetooth-Register",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/sync, gsSensorSync entfernt — gs_devices schreibt nur noch das Bluetooth-Register (sync_check LF3)",
+  "geschwister": "gesucht: grep sensor_devices index.html scripts → uebrig sind Liste und Loeschen der Alt-Geraete in den Einstellungen, beide ohne gs_devices",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-9294"
+    }
+  ]
+}

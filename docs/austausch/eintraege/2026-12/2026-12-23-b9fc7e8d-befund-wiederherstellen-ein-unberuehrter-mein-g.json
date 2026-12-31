@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-b9fc7e8d",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "11:21:27",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "Wiederherstellen: ein unberuehrter „Mein Garten“ gewinnt gegen den gleichnamigen Garten aus dem Backup",
+  "text": "_gsRestoreKey fuehrt gs_gardens je id zusammen, lokal gewinnt. Hat initDefaultGarden vorher die Vorlage gard_default angelegt, kommt der eingerichtete Garten derselben id aus dem Backup nicht zurueck (Name, Groesse, Ort). Das Backup selbst bleibt unversehrt. Der Abgleich hat dafuer seit Brett 4b64 _gsGartenVorlageWeg; hier fehlt der Aufruf.",
+  "beleg": [
+    "Chromium: initDefaultGarden, dann _gsRestoreKey('gs_gardens',[{id:'gard_default',name:'Schrebergarten',size:'large'}]) → gespeichert bleibt „Mein Garten“/medium"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "_gsRestoreKey('gs_gardens', st.gardens);"
+    }
+  ]
+}

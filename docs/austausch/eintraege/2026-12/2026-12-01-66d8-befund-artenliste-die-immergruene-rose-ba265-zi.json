@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-01-66d8",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "21:24:11",
+  "von": "sitzung/stapel/kv4",
+  "stand": "v33.91",
+  "titel": "Artenliste: die Immergrüne Rose (BA265, Zierpflanze) steht als essbar und ohne Frucht-Wort — „Jetzt sammeln“ nennt sie am 21.5. in der Blüte",
+  "vorschlag": "Redaktion: „essbar“ meint hier die Hagebutten — ein Frucht-Wort mit Erntezeit in desc oder uses (dann erst im Herbst sammelbar), oder edible:false für die Zierform.",
+  "beleg": [
+    "BA265 Rosa sempervirens: edible:true, uses „Zierpflanze“, desc „Halbimmergrün, weisse Blüten.“, Saison Mai–Jun; nur medicinalUse nennt „Hagebutten: Vitamin C“ — die Frucht-Erkennung liest medicinalUse nicht, also gilt die Saison (Blüte) als Sammelzeit. Gemessen mit der Nachlese zu (lb2): am 21.5. nennt die Startseite sie (statt des Weissdorns). Prüfung des Koordinators zu #365 (N2)."
+  ],
+  "stichworte": [
+    "artenliste",
+    "saison",
+    "sammeln",
+    "frucht",
+    "datenpflege"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "{id:'BA265',name:'Immergrüne Rose',lat:'Rosa sempervirens'"
+    }
+  ]
+}

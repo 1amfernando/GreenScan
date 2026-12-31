@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-83e438e2",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:17:03",
+  "von": "sitzung/hilfe/daten",
+  "stand": "v33.133",
+  "titel": "Karte: die Kategorie reist als Vermerk in species_id mit, die Tabelle bleibt",
+  "ergebnis": "erledigt",
+  "wohin": "nutzersicht_check E24",
+  "geschwister": "gesucht: jede Stelle, die map_user_finds.category schreibt oder liest. Zwei Emoji-Tabellen in Meine Funde kannten Gefahr, Wasser, Aussicht, Rast nicht: jetzt GS_MARKER_CATS. gsAddMarker (andere Sitzung) schreibt online weiter ohne Vermerk; das Geraet traegt ihn beim naechsten Laden der Karte nach (hoechstens 100 je Kategorie und Laden)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-3658"
+    }
+  ]
+}

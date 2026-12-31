@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-27fe1743",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:59:29",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "erledigt: Drei Selektoren stehen doppelt mit widersprüchlichen Werten wenige Zeilen auseinander — die jeweils erste Fassung ist tot",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/anzeige: statik_check S10",
+  "geschwister": "gesucht: S10 ueber alle style-Bloecke → fuenf Selektoren (dazu body.dark .modal und body.dark .ig-photo-zone), die wirkungslose Fassung ueberall entfernt",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-002d"
+    }
+  ]
+}

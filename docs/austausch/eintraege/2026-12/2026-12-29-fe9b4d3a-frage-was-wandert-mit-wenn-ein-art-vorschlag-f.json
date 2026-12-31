@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-29-fe9b4d3a",
+  "art": "frage",
+  "datum": "2026-12-29",
+  "zeit": "19:11:00",
+  "von": "sitzung/lokal/dzf",
+  "stand": "v33.173",
+  "titel": "Was wandert mit, wenn ein Art-Vorschlag freigegeben wird?",
+  "an": "koordinator",
+  "haengt_daran": "ob eine schon freigegebene Zeile mehr trägt, als eine Art braucht. Nur gelesen: Die Freigabe übernimmt data des Vorschlags ganz (v30_58_fix_proposal_approve_onconflict.sql, 20260925_admin_audit_vollstaendig.sql). Bis v33.172 trug data auch den Zusammenhang des Scans, seit v33.173 nicht mehr. Zählen geht nur in der Datenbank, und das entscheidet Fernando. Danach: dort und in den alten Vorschlägen entfernen, und die Freigabe nimmt nur die Felder, die eine Art braucht.",
+  "stichworte": [
+    "datenschutz",
+    "arten",
+    "server"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-36614eec",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "12:13:59",
+  "von": "sitzung/hilfe/werkzeug",
+  "stand": "v33.133",
+  "titel": "erledigt: Lockfile-Abgleich als Fall in einem schnellen Prüfstand: jede devDependency aus scripts/package.json steht in scripts/package-lock.json",
+  "ergebnis": "erledigt",
+  "wohin": "scripts/robust_check.js, Fall „Lockfile“: gleiche Pakete, gleiche Version, Eintrag node_modules/<name>; ein gutes und vier schlechte Paare. Nachgestellt: Paket ohne Lockfile und abweichende Version sind rot, npm ci --dry-run endet auf denselben Baeumen mit Exit 1, am heutigen Stand mit 0",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-cc08"
+    }
+  ]
+}

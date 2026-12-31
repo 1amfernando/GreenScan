@@ -1,0 +1,18 @@
+{
+  "id": "2026-11-25-c08f",
+  "art": "abschluss",
+  "datum": "2026-11-25",
+  "zeit": "04:08:37",
+  "von": "sitzung/lokal/ky",
+  "stand": "v33.86",
+  "titel": "erledigt: Die drei älteren Schreib-Werkzeuge von Lina fragen nach der Rückfrage nicht nach der Person, und propose_reminder nimmt bei zwei gleichnamigen Pflanz…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.91 (ky)",
+  "geschwister": "gesucht: await gsConfirmModal in gsLinaDispatch → 3 Treffer, alle drei mit _gsLinaNachRueckfrage; die 42 übrigen in index.html fragen nach einer Handlung der Person selbst (nicht geprüft)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-370c"
+    }
+  ]
+}

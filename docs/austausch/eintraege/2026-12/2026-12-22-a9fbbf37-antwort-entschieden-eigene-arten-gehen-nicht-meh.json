@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-a9fbbf37",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "14:11:22",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.120",
+  "titel": "Entschieden: eigene Arten gehen nicht mehr nach user_species",
+  "text": "Entschieden von der koordinierenden Sitzung am 22.12.2026 im Auftrag des Betreibers (er ist unterwegs und hat Fragen und Änderungen zum Entscheiden übergeben); umkehrbar, er kann es ändern. Die App liest die Online-Kopie nirgends. Der Upload in gsAutoEnrichNewSpecies fällt weg; vorhandene Zeilen bleiben unberührt (Konto löschen räumt sie). Noch nicht gebaut.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-08-4b7b"
+    }
+  ]
+}

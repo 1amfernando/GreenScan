@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-4c296266",
+  "art": "lage",
+  "datum": "2026-12-23",
+  "zeit": "16:36:15",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.137",
+  "titel": "Nehme: Der Lärchen-Röhrling (T039) steht in der Artenliste unter „baum“, nicht unter „pilz“",
+  "phase": "laeuft",
+  "bis": "2026-12-23T22:36:14Z",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-22-e6f8d174"
+    }
+  ]
+}

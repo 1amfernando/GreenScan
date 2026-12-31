@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-24-ba647d3e",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "03:02:35",
+  "von": "sitzung/lokal/n2",
+  "stand": "v33.150",
+  "titel": "erledigt: Lina: Termintext (add_calendar_note) und Notiz einer neuen Pflanze (propose_add_plant) laufen nicht durch die Gift-Gegenprobe — „Eibenbeeren essbar, …",
+  "ergebnis": "erledigt",
+  "wohin": "v33.150",
+  "geschwister": "gesucht: gsConfirmModal in gsLinaDispatch → 3 Rueckfragen; zwei tragen Freitext der KI (Termintext, Notiz einer neuen Pflanze), beide laufen durch die Gift-Gegenprobe; die Erinnerung traegt nur eine Aufgabe aus TASK_DEFS und den Namen der eigenen Pflanze. Fall: sensor_check „Lina 29“.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-3a7d"
+    }
+  ]
+}

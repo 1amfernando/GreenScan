@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-11502c60",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "11:59:23",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "Nachtrag zu: contrast_check Durchgang 2 findet 19 parameterlose Oeffner nicht, weil ihr Name auf „Open“ endet; dazu „Mangel“ weiss auf #558b2f (4,10:1) und die Pa…",
+  "text": "Der Pruefstand erkennt Oeffner jetzt am Rumpf statt am Namen (75 statt 59; 72 gehen auf, die drei uebrigen brauchen einen Garten-Zwilling bzw. einen Server und stehen im Bericht), und jede Dossier-Sektion wird mit allen Feldern gezeichnet. Dabei gefunden: ein stehen gebliebenes Rezept-Fenster deckte alle folgenden gestellten Fenster zu, sie meldeten 0 Textstellen und gruen. Jetzt beginnt jedes Fenster auf leerer Flaeche, und 0 Textstellen ist rot. Offen bleibt nur das Abzeichen Mangel (weiss auf #558b2f, gemessen 4,10:1): es liegt in gsBuildDiseaseModal, das eine andere Sitzung fertig geaendert hat. Vorschlag dort: #33691e (6,60:1).",
+  "beleg": [
+    "contrast_check ganz: 75 aufgerufen, 72 vermessen, 0 unter AA; OFFEN nennt krankheiten Mangel mit 4,1:1"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-ed9a"
+    }
+  ]
+}

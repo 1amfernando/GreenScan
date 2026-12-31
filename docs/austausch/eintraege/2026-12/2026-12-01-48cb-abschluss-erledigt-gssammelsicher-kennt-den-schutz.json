@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-48cb",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "15:21:33",
+  "von": "sitzung/fix/lb2",
+  "stand": "v33.88",
+  "titel": "erledigt: _gsSammelSicher kennt den Schutz nicht — „Jetzt sammeln“ und die Gartenrezepte können eine geschützte Art (Schlüsselblume, Elsbeere, Wildapfel …) als…",
+  "ergebnis": "erledigt",
+  "wohin": "(lb), v33.89: EINE Regel für „geschützt“ (_gsArtGeschuetzt — ein Eintrag mit dem Binom oder Namen der Art trägt protected oder eine Schutz-Warnung; je Eintrag _gsEintragGeschuetzt), gelesen vom Saison-Tipp der Startseite und von „Saison bei dir“. Über 372 Tage stand an 2 Tagen eine geschützte Art unter „Jetzt sammeln“ (20.4. Wildapfel, 7.7. Kornblume), jetzt an 0. NICHT in _gsSammelSicher: die Gartenrezepte lesen sie für EIGENE Pflanzen, und dort ist der Schutz kein Grund gegen ein Rezept (die Rezepte sagen bei der Schlüsselblume selbst „Nur aus Garten oder Kauf“) — mit dem Schutz dort hätte eine Schlüsselblume mit eigenem Namen und Latein ihre Rezepte verloren. scan_check HS5 (Jahreslauf, Draht, Regel gegen eigenen Massstab, Gartenrezepte).",
+  "geschwister": "gesucht: alle drei Leser von _gsSammelSicher — Saison-Tipp (fragt jetzt _gsArtGeschuetzt davor), _gsFundArtRechnen (fragte den Schutz seit #362 selbst, jetzt dieselbe Regel je Eintrag), _gsVerwechslungsArt der Gartenrezepte (bewusst ohne Schutz, siehe oben). Mein Titel nannte die Gartenrezepte als betroffen — nachgemessen sind sie es nicht.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-0e1d"
+    }
+  ]
+}

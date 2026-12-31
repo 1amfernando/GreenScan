@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-25-45f91083",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "21:25:54",
+  "von": "sitzung/lokal/p173",
+  "stand": "v33.173",
+  "titel": "Schalter „Scan-Verlauf speichern“ aus: Zeile, Foto, Art-Vorschlag und gelernte Art gehen trotzdem in die Cloud",
+  "vorschlag": "Ein Leser für den Schalter, den jeder Schreiber fragt; Schalter an bleibt unverändert.",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "Gemessen auf main 7ad55bc5 (v33.169) mit gestelltem Server, zwei Scans (97 % und 80 %), Schalter aus: 3 POST an user_scans, 2 Fotos, 2 an species_proposals (mit dem Ort), 1 an user_species; hier 1 bestätigte und 1 gelernte Art. Nach gsLoadCloudScans stehen beide Scans im Verlauf. Nur gsAddScanHistory fragte userPrefs.scanHistory."
+  ],
+  "stichworte": [
+    "scanner",
+    "verlauf",
+    "datenschutz"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsScanMerkenAus() {"
+    }
+  ]
+}

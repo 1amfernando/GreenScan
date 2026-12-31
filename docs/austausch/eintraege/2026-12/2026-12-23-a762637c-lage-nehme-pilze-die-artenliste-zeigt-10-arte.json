@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-a762637c",
+  "art": "lage",
+  "datum": "2026-12-23",
+  "zeit": "16:36:01",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.137",
+  "titel": "Nehme: Pilze: die Artenliste zeigt 10 Arten milder als das Pilz-Register (VAPKO) — Birken-Dachpilz „Ungiftig“, Grünling „Mässig giftig“ — und 34 g…",
+  "phase": "laeuft",
+  "bis": "2026-12-23T22:35:59Z",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-19-a24a"
+    }
+  ]
+}

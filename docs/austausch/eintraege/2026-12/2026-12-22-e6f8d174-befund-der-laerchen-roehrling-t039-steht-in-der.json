@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-e6f8d174",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "12:56:25",
+  "von": "sitzung/lokal/v122",
+  "stand": "v33.120",
+  "titel": "Der Lärchen-Röhrling (T039) steht in der Artenliste unter „baum“, nicht unter „pilz“",
+  "vorschlag": "In den Arten-Daten cat:'pilz' setzen. scan_check SL43 bleibt dabei grün, weil die Karte die Gattung schon liest.",
+  "beleg": [
+    "data/plants.v1.js: T039 Suillus grevillei trägt cat:'baum'; die übrigen Suillus-Einträge stehen unter „pilz“ (F151, PI044). Gezählt am 22.12.2026: genau ein Eintrag, den _gsIstPilz als Pilz erkennt und der nicht cat:'pilz' trägt. Bis v33.122 las die Scan-Karte (_gsListeZumEssen) nur cat und zeigte ohne die Kategorie der KI „essbar“ ohne Pilzkontrolle; seit v33.122 liest sie die Gattung (_gsIstPilz)."
+  ],
+  "stichworte": [
+    "arten-daten",
+    "pilz",
+    "kategorie"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "{id:'T039',name:'Lärchen-Röhrling',lat:'Suillus grevillei',fam:'Suillaceae',cat:'baum'"
+    }
+  ]
+}

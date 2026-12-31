@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-c578b284",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:09:01",
+  "von": "sitzung/hilfe/android",
+  "stand": "v33.133",
+  "titel": "erledigt: Android-Hülle: eine zweite Berechtigungsfrage überschreibt die offene, und ein leeres Ergebnis zählt als „Nein\" — ein erreichbarer Weg ist nicht gefu…",
+  "ergebnis": "erledigt",
+  "wohin": "apk_check Q1 und R23, Rechte.java: eine Reihe fuer Kamera- und Standortfragen, das Ergebnis liest checkSelfPermission",
+  "geschwister": "gesucht: grep -n 'requestPermissions(' android/src — eine Stelle; die Standortfrage ueberschrieb sich genauso und geht jetzt durch dieselbe Reihe, auch gemischt mit der Kamera",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-e919"
+    }
+  ]
+}

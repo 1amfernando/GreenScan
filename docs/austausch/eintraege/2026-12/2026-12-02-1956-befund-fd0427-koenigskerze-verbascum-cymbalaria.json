@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-02-1956",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "15:35:27",
+  "von": "sitzung/claude/arten-daten-bestand",
+  "stand": "v33.94",
+  "titel": "FD0427 „Königskerze | Verbascum cymbalaria“ sieht nach Einlese-Rest aus (fam Scrophulariaceae, alle Textfelder leer)",
+  "vorschlag": "Eintrag prüfen: streichen nur mit Fernando (Id könnte in Favoriten stehen); sonst lat/Name korrigieren lassen",
+  "beleg": [
+    "data/plants.v1.js: {id:'FD0427',name:'Königskerze',lat:'Verbascum cymbalaria',...,season:'',habitat:... — das Binomen Verbascum cymbalaria ist kein anerkannter Artname (Cymbalaria muralis = Zimbelkraut, ehemals Linaria cymbalaria, steht in FD1106); gefunden beim Abgleich von Paket 4 mit dem Bestand, 02.12.2026"
+  ],
+  "stichworte": [
+    "arten-daten",
+    "einlese-rest",
+    "dublette"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "{id:'FD0427',name:'Königskerze',lat:'Verbascum cymbalaria'"
+    }
+  ]
+}

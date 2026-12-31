@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-29-6f1a0b14",
+  "art": "abschluss",
+  "datum": "2026-12-29",
+  "zeit": "11:30:00",
+  "von": "sitzung/claude/giftstufen-belegt",
+  "stand": "v33.176",
+  "titel": "erledigt: 119 bekannte Giftpflanzen aus der Buch-Einlese tragen eine belegte Giftstufe und einen Warnsatz",
+  "ergebnis": "erledigt",
+  "wohin": "v33.176, Zweig claude/giftstufen-belegt",
+  "geschwister": "gesucht: alle 1'409 Einlese-Einträge in vier Gruppen durchsucht (Zwiebel-/Knollenpflanzen, Gehölze, Schmetterlingsblütler, Kräuter) → 126 Kennungen mit Verdacht, davon 119 belegt, 8 ohne tragfähige Quelle (bleiben ungeprüft: FD0956, FD0965, FD0966, FD0992, FD0994, FD0998, FD1106, FD1186). Nicht gebaut, weil die Identität des Eintrags unsicher ist: FD0260, FD0261 (Buchtext = Goldregen), FD0600–FD0602 (Märzenbecher, Sommer-Knotenblume, Osterglocke) — siehe 2026-12-29-6f1a0b15",
+  "bewacht": "robust_check „Giftlinie · Daten · jede Art mit belegter Giftstufe traegt sie auch“ (Tafel mit 119 Mindeststufen, Warnsatz-Wortregeln, keine Verwendungszusage nach dem Laden) und scan_check NG26 (18 der 26 ungeprüft, 8 belegt)",
+  "beleg": [
+    "Je Gruppe ein Rechercheur und danach ein unabhängiger Gegenprüfer, der jede Quelle selbst geöffnet und zu widerlegen versucht hat. Urteile: 110 hält, 8 hält mit Änderung, 0 widerlegt. Fünf Stufen wurden angehoben (FD0210, FD0212, FD0660, FD0661 je +1; FD1231 von 2 auf 3), keine gesenkt.",
+    "Stufen: 31 auf 1, 57 auf 2, 20 auf 3, 7 auf 4, 4 auf 5. Vorher alle auf 0, ohne Warnung, ohne eigene Verwendungsangabe.",
+    "Gemessen auf ed6f8410 (v33.172): der neue Prüffall ist dort rot mit 123 Verstössen und auf der Änderung grün. Der bestehende Fall „kein Eintrag ab Stufe 3 nennt in uses eine Zubereitung“ bleibt grün (310 → 341 Einträge ab Stufe 3, 0 Verstösse).",
+    "Quelle je Aussage in docs/GIFTSTUFEN-BUCH.md, mit EINER Tabelle, die aus dem Wortlaut der Quelle die Stufe ableitet."
+  ],
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-b520a232"
+    }
+  ]
+}

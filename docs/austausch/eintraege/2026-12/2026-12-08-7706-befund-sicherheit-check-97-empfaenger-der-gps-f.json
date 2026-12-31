@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-08-7706",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "20:25:45",
+  "von": "sitzung/lokal/wetterfall",
+  "stand": "v33.103",
+  "titel": "sicherheit_check 97_empfaenger: der GPS-Fall von loadHomeWeather wartet im Geolocation-Stub per setTimeout — dort kann nach dem Ab-Punkt noch ein Zeitgeber der App dazwischen",
+  "vorschlag": "Den Stub ohne Zeitgeber antworten lassen (Promise.resolve().then(() => ok(…))) und messen, ob loadHomeWeather bis zur Anfrage dann ohne Zeitgeber auskommt; sonst die eigene Anfrage am Aufrufer erkennen (Stapel im gestellten _gsFetch, wie in der Nachstellung) statt an der Reihenfolge.",
+  "beleg": [
+    "Gemessen am 08.12.2026 auf 6f8dbbe (Nachstellung mit dem Ladeweg von sicherheit_check): die App stellt beim Start elf Wetter-Anfragen zwischen 1,1 und 4,0 s nach dem Laden und wiederholt die im abgebrochenen Netz gescheiterten (loadHomeWeather nach 0,7/1,4 s, loadGardenWeather im catch nach 2 s). Der Fall „Wetter · loadGardenWeather“ zählte sie mit, wenn sie zwischen fang() und den Fall fielen (CI-Lauf 1 von #382: n1 = 2; nachgestellt mit 1,5 s Lücke: n1 = 3, Aufrufer laut Stapel loadHomeWeather und loadGardenWeather). Die Reparatur zählt in allen fünf Fällen ab dem eigenen Aufruf; im Fall „Wetter · loadGardenWeather“ ist der Weg bis zur Zählung nur Mikroaufgaben, also dicht. Der GPS-Fall („Ortsname · loadHomeWeather ueber GPS“) ruft getCurrentPosition über einen Stub mit setTimeout(…, 10): nach dem Ab-Punkt liegt dort eine Zeitgeber-Grenze, und eine Wiederholung der App kann vor der eigenen Anfrage in W.urls landen; find() nähme dann die fremde Adresse. Rot gesehen: nie."
+  ],
+  "stichworte": [
+    "pruefstand",
+    "sicherheit-check",
+    "wetter",
+    "flake",
+    "ci-382"
+  ],
+  "anker": [
+    {
+      "datei": "scripts/sicherheit/97_empfaenger.js",
+      "text": "getCurrentPosition: (ok) => setTimeout(() => ok({ coords: { latitude: G.lat, longitude: G.lon, accuracy: 10 } }), 10)"
+    }
+  ]
+}

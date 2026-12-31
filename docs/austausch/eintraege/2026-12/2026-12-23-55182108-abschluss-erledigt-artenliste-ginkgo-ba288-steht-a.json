@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-55182108",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "16:45:59",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.137",
+  "titel": "erledigt: Artenliste: Ginkgo (BA288) steht als essbar und ohne Giftstufe — die Samen sind roh giftig",
+  "ergebnis": "erledigt",
+  "wohin": "PR Gift-Daten der Artenliste (nach v33.137)",
+  "geschwister": "gesucht: lat:'Ginkgo in data/plants.v1.js → 1 Eintrag (BA288); die Sperre GS_SAISON_NIE_GATTUNG bleibt absichtlich",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-a3c5"
+    }
+  ]
+}

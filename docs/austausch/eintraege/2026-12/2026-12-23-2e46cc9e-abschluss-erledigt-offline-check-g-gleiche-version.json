@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-2e46cc9e",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "12:14:07",
+  "von": "sitzung/hilfe/werkzeug",
+  "stand": "v33.133",
+  "titel": "erledigt: offline_check (g) „Gleiche Version, neuer Worker\" war in CI wieder einmal rot — 20 s Wartefrist reichten unter Last nicht (dritter bekannter Fall)",
+  "ergebnis": "erledigt",
+  "wohin": "scripts/offline_check.js Fall (g): wartet auf das SKIP_WAITING der App und auf den Wechsel; bleibt der Worker stehen, navigiert ein dritter Tab. Ursache: ein laufender Abruf durch den alten Worker im Moment von SKIP_WAITING. Gemessen mit laufenden Abrufen: 25 von 25 angewandt, 15 davon mit dem dritten Tab",
+  "geschwister": "gesucht: grep -n SKIP_WAITING scripts/offline_check.js: Fall 35 gibt die Seite schon frei (954f), (f) laedt neu und war nie rot. Dazu eine zweite Uhr in derselben Datei: die Faelle 6 bis 9b liefen in den Start-Flush der App (3,5 bis 4,8 s), jetzt warten sie ihn ab",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-16-bb6f"
+    }
+  ]
+}

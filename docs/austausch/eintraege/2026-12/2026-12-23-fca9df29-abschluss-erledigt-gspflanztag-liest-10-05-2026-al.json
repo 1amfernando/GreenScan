@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-fca9df29",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:36:14",
+  "von": "sitzung/hilfe/zeit",
+  "stand": "v33.133",
+  "titel": "erledigt: _gsPflanzTag liest „10.05.2026“ als 5. Oktober, und ein date mit Uhrzeit fällt auf added zurück",
+  "ergebnis": "erledigt",
+  "wohin": "datum_check T14",
+  "geschwister": "gesucht: grep new Date(p.date) und _gsKalTag(p.date; das Pflanz-Ereignis im Kalender las 10.05.2026 als 5. Oktober und nimmt jetzt _gsPflanzTag; calcHarvestDate, die Anzeige „Gepflanzt“ und der Planer lesen das Feld weiter roh — geschrieben wird es aus input type=date",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-bd2d"
+    }
+  ]
+}

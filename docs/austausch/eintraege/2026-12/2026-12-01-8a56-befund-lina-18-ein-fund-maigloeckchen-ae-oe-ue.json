@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-8a56",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "17:47:30",
+  "von": "sitzung/fix/lb363",
+  "stand": "v33.89",
+  "titel": "Lina 18: ein Fund „Maigloeckchen“ (ae/oe/ue getippt) hat keine Art und keinen Gift-Hinweis",
+  "vorschlag": "Den Namen-Index mit der gefalteten Vergleichsform aus (kw) F1 bauen (beide Seiten), und ein Fall mit Maigloeckchen, Knollenblaetterpilz und Fingerhuete.",
+  "beleg": [
+    "Gemessen 01.12.2026: _gsFundArt({name:'Maigloeckchen'}) → keine Art, giftigerName false; 'Knollenblaetterpilz' ebenso. Mit Umlaut: 'Maiglöckchen' → Convallaria majalis, giftig; 'Knollenblätterpilz' → giftigerName. Der Namen-Index von _gsFundArtStand nimmt _gsRezNameNorm (ohne Faltung), und die Gift-Gegenprobe (_gsLinaGiftGenannt) faltet die Umschrift auch nicht. Der Fund steht dann nur als „ohne eindeutige Art“ da. Prüfung zu #363 (7)."
+  ],
+  "stichworte": [
+    "lina",
+    "saison",
+    "umschrift",
+    "funde"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsFundArtStand() {"
+    }
+  ]
+}

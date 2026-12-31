@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-44fefc94",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "14:11:14",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.120",
+  "titel": "Entschieden: Begriffsklärung ohne Bild, anderer Titel mit Artikeltitel und Nachweis, Pilze nur mit Link",
+  "text": "Entschieden von der koordinierenden Sitzung am 22.12.2026 im Auftrag des Betreibers (er ist unterwegs und hat Fragen und Änderungen zum Entscheiden übergeben); umkehrbar, er kann es ändern. (1) Begriffsklärung: kein Bild. Anderer Titel: das Bild mit dem Titel des Artikels und dem Bildnachweis daneben. (2) Pilze: kein Kurztext, nur der Link. (3) war beantwortet. Noch nicht gebaut.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-08-9fc3"
+    }
+  ]
+}

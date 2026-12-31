@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-fdac06ed",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:16:48",
+  "von": "sitzung/hilfe/texte",
+  "stand": "v33.133",
+  "titel": "erledigt: Neun Meldungen mit 120 Zeichen oder mehr werden nie übersetzt — und i18n_check prüft die Grenze nicht",
+  "text": "Nicht gekürzt, sondern die Grenze an der Quelle: Sammler UND Lader (loadFromDb) hatten je ein festes 120, jetzt eine Konstante GS_I18N_SATZ_MAX = 300. Heute waren es 29 Sätze, längster 234 Zeichen. Bestellt werden die Übersetzungen weiter vom Admin-Knopf; ob die Datenbank sie schon hat, ist nicht gemessen.",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/texte",
+  "geschwister": "gesucht: unabhängige Zählung in i18n_check über alle 1840 Literale der fünf Meldungswege → 67 kamen nie an (29 lang; Knöpfe unter ok/cancel, Feld text, letztes Feld, Objekt als zweites Argument, \\u-Escapes, zwei Einzelwörter); alle behoben, jeder Teil mit Gegenprobe",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-19-b7d9"
+    }
+  ]
+}

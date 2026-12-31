@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-4a106516",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:21:49",
+  "von": "sitzung/hilfe/sync",
+  "stand": "v33.133",
+  "titel": "erledigt: setLang wechselt auch in eine Sprache, deren Sprachpaket nicht geladen ist",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/sync, _gsSpracheAngleichen laedt das fehlende Paket nach (sync_check LF5)",
+  "geschwister": "gesucht: grep gsI18n.setLang( → der Handwechsel laedt schon selbst nach und nutzt jetzt dieselbe Frage _gsSprachpaketFehlt",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-02-0cfc"
+    }
+  ]
+}

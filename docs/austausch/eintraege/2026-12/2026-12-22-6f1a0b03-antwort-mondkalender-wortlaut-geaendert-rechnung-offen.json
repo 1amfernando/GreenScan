@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-22-6f1a0b03",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "12:55:16",
+  "von": "sitzung/claude/navigation-und-texte",
+  "stand": "v33.126",
+  "titel": "Nachtrag: der Mondkalender nennt sich jetzt überall Tradition; die Rechnung und der Prompt sind offen",
+  "text": "Punkt 3 des Vorschlags ist in index.html erledigt: jeder Satz sagt „nach der Mondtradition“, keiner verspricht eine Wirkung. Offen bleiben Punkt 1 (die Jahreszeit im Pflanzungs-Detail), Punkt 2 („Ruhephase“ neben den Kulturen des Tages) und Punkt 4 (der Prompt von garden-scan-analyze, wirkt erst mit einer Auslieferung). PR #404 baut die Mondrechnung neu und ändert dieselben Zeilen; dieser Zweig hat sie deshalb nicht angefasst.",
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "const isMoonGoodToday = info.mondtyp === moon.type;"
+    },
+    {
+      "datei": "index.html",
+      "text": "gardenTip='Nach der Mondtradition: Ruhephase – nicht pflanzen, ernten oder düngen'"
+    },
+    {
+      "datei": "supabase/functions/garden-scan-analyze/index.ts",
+      "text": "Empfehle dem User die Aussaat NUR an passenden Tagen."
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-22-aa722c92"
+    }
+  ]
+}

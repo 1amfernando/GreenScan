@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-22-7af3d84d",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "11:14:08",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.122",
+  "titel": "Sechs Arten aus der Bruecke push_send_log → notifications haben in der Glocke kein Ziel (seasonal, quiz_streak, trial_end_72h/24h/1h, push)",
+  "beleg": [
+    "Gezaehlt am 22.12.2026 (prep/383-fix2): GS_NOTIF_ZIELE hat fuer seasonal, quiz_streak, trial_end_72h, trial_end_24h, trial_end_1h, test, broadcast und push keinen Eintrag (je 0 Zeilen), fuer frost, plant_tasks, weekly_summary je einen. Die Bruecke 20260826_push_to_inbox_bridge.sql schreibt die Kategorie des Pushs als kind (Rueckfall push); daily-push-checker protokolliert seasonal, quiz_streak und die drei trial_end-Stufen. Mit leerem Link sagt die Glocke dort: Fuer diese Mitteilung ist noch kein Ziel hinterlegt. Der Server nennt je Art selbst eine Adresse (garden, wissen, ?open=abo). test und broadcast sind in der Bruecke nicht belegt, nur im Bauauftrag genannt. Ob live solche Zeilen in notifications stehen, ist nicht gemessen."
+  ],
+  "stichworte": [
+    "glocke",
+    "benachrichtigung",
+    "ziel"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "plant_tasks:        { fn: 'gsErinnerungZuHeute' }"
+    }
+  ]
+}

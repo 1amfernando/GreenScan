@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-24-27e74d2b",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "03:08:37",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.148",
+  "titel": "erledigt: Der Verlauf nennt eine Giftstufe mit drei Wörtern, die Scan-Karte mit sechs: Stufe 3 heisst dort „Stark giftig“, auf der Karte „Giftig“",
+  "text": "Nur Stufe 5: Der Verlauf nennt sie jetzt „Tödlich giftig“ wie die Karte. Stufe 2 bis 4 bleiben absichtlich: bei 2 und 3 nennt der Verlauf das stärkere Wort als die Karte, Angleichen wäre ein Abschwächen (AGENTEN-NETZ §4, Fernando). Die sechs TOX-Wörter der Karte gehen nicht durch _t; ohne Übersetzung zeigt der Verlauf in fr/it/en/es weiter das übersetzte „Stark giftig“.",
+  "ergebnis": "erledigt",
+  "wohin": "index.html openScanHistoryDetail, scan_check SL35",
+  "geschwister": "gesucht: 'Stark giftig' als Text in index.html und scripts → 3 Treffer in index.html (Tabelle, TOX, Verlauf), 1 Anzeige betroffen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-12-852d"
+    }
+  ]
+}

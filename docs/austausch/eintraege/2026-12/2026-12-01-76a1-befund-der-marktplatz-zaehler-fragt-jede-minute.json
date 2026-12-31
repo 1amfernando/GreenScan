@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-76a1",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "23:24:00",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Der Marktplatz-Zähler fragt jede Minute weiter, auch wenn der Tab längst verlassen ist",
+  "vorschlag": "Gehört zu SPEICHER-V2 Scheibe 7 (ein Taktgeber, der die Dauer-Zeitgeber im verborgenen Tab pausiert); kleinste Fassung: nur zeichnen und fragen, wenn der Marktplatz-Tab aktiv und die Seite sichtbar ist.",
+  "beleg": [
+    "Gelesen (Widerleger der Karte zu Scheibe 5, 24.11.2026): initMarket setzt window._marketTimer = setInterval(renderMarket, 60000) beim ersten Öffnen des Marktplatz-Tabs; der Name kommt nur an dieser Stelle vor, es gibt kein clearInterval. renderMarket ruft als Erstes gsMktRefreshUnreadBadge, das angemeldet v_marketplace_conversations?select=unread_count abfragt — jede Minute bis zum Neuladen, ohne Sichtbarkeits-Prüfung. Nicht ausgeführt."
+  ],
+  "stichworte": [
+    "start",
+    "zeitgeber",
+    "marktplatz"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "window._marketTimer = setInterval(renderMarket, 60000)"
+    }
+  ]
+}

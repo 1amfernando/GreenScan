@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-1c8262e8",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "01:58:06",
+  "von": "sitzung/lokal/r168",
+  "stand": "v33.168",
+  "titel": "erledigt: Lina-Karten mit Datum: „Habe gestern gegossen“ trägt gestern ein, nicht heute",
+  "ergebnis": "erledigt",
+  "wohin": "v33.168",
+  "geschwister": "gesucht: Lina-Karten, die heute schreiben → vier nehmen jetzt den genannten Tag (abhaken, Notiz, Schädling, Krankheit); entfernen und umziehen gelten weiter für heute",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-08fc"
+    }
+  ]
+}

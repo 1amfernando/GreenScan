@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-67fc",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "11:22:34",
+  "von": "sitzung/lokal/kw",
+  "stand": "v33.86",
+  "titel": "Gartenrezepte: ein kurzer giftiger Name (unter 7 Zeichen) in einem Kompositum bekommt mit dem Latein einer Art ohne Verwechsler Rezepte („Garteneibe“, „Eibebeet“ + Salbei-Latein)",
+  "vorschlag": "Für Namen unter 7 Zeichen nur das GRUNDWORT prüfen: das Wort endet auf den Namen (Vorsilbe ab 3 Zeichen), und kein längerer harmloser Name der Liste endet dort (die Hülle aus (kg): „Gartenlattich“ endet auf „lattich“ und bleibt frei); dazu Name + Zusatz (beet, hecke, busch, strauch, baum, pflanze) wie beim Frost-Teil (_gsKulturNachTeil). Messen mit demselben Orakel und der Liste harmloser Namen.",
+  "beleg": [
+    "Orakel (kw), 1'102 giftige und Pilz-Namen der Liste × 7 Schreibweisen = 7'174 Fälle (roh, ASCII, ohne Umlaut, Mehrzahl, „Mein …“, „… (Topf)“, Garten…/…beet): mit dem Latein des Salbeis bleiben 26 durch (37d4bcf: 1'978) — alle Garten+Name oder Name+beet mit einem Namen unter 7 Zeichen (arnika, wermut, eibe, attich, efeu, agave, mistel, reishi, chaga, klivie, tulpe, pothos, nameko). Mit dem Latein einer Art MIT Verwechsler (Bärlauch) 0 — dort greift der Grundsatz (nur_latein). Ein Teilwort ab 4 statt 7 Zeichen sperrte „Lattich“, „Hasenlattich“, „Milchlattich“ (attich), „Tulpenbaum“ und „Scheiberich“ — darum 7, wie vorgeschlagen."
+  ],
+  "stichworte": [
+    "gartenrezepte",
+    "namens-sperre",
+    "gift"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_REZ_TEILWORT_MIN = 7;"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-fcff957a",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "01:18:07",
+  "von": "sitzung/lokal/gift",
+  "stand": "v33.115",
+  "titel": "Direkter Scan: „✅ Essbar Ja“ neben „Stark giftig“, wenn die KI eine Stufe ab 1 UND „essbar“ nennt und die Liste die Art essbar führt",
+  "beleg": [
+    "Gemessen am 22.12.2026 auf lokal/gift (v33.115, Gift-Fix): showScanResult mit Bärlauch (Allium ursinum, Liste 0, essbar), toxicity 4 und edible true der KI zeigt die Plakette „🔴 Stark giftig“ und daneben den Chip „✅ Essbar Ja“; ebenso KI 3 („⚠️ Giftig“) und KI 1 („🟡 Leicht giftig“). Das Prüfwerk S2 behält bei kiTox > dbTox die höhere Stufe der KI, hält aber die Essbarkeit nicht dagegen: der Chip zeigt „Essbar Ja“, sobald r.edible true ist und die Liste die Art essbar oder bedingt führt (_listeEssbar). Bei einer gewählten Alternative verhindert das seit v33.115 _gsScanNeueArt (_kiWarnt), beim direkten Scan nicht. Eine Antwort, die zugleich giftig und essbar sagt, ist selten, liegt aber auf der Giftlinie; dort gälte wie bei _gsArtAnzeige edible als UND. Nicht behoben: der Auftrag des Gift-Fixes umfasst nur die Wahl, die Entscheidung liegt beim Koordinator."
+  ],
+  "stichworte": [
+    "scanner",
+    "giftstufe",
+    "essbar",
+    "pruefwerk"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "} else if (_toxVergleich && kiTox > dbTox) {"
+    }
+  ]
+}

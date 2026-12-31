@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-25-9eeda49a",
+  "art": "befund",
+  "datum": "2026-12-25",
+  "zeit": "21:26:05",
+  "von": "sitzung/lokal/p173",
+  "stand": "v33.173",
+  "titel": "Backup zurückholen: Einträge ohne Kennung gehen verloren, wenn der erste der Liste eine hat",
+  "vorschlag": "Einträge ohne id unverändert übernehmen und nur die mit id zusammenführen.",
+  "beleg": [
+    "Gelesen in _gsRestoreKey: Trägt der erste lokale Eintrag eine id, wird die Liste über byId neu aufgebaut. Einträge ohne id stehen in keiner der beiden Schleifen und fehlen danach. Im Scan-Verlauf haben Einträge aus der Cloud keine id; die jüngsten fünfzig holt der nächste Abgleich wieder, ältere und Notizen daran nicht."
+  ],
+  "stichworte": [
+    "backup",
+    "verlauf",
+    "datenverlust"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "      if (Array.isArray(c) && Array.isArray(snapVal) && c.length && c[0] && c[0].id != null) {"
+    }
+  ]
+}

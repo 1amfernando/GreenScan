@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-22-0933f476",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Linsen: v33.102 auf main ist etwas anderes — die Reparatur liegt nur in PR #380; am Telefon klären zwei Handgriffe, welche der drei Ursachen es war",
+  "text": "Vorarbeit für die Entscheidung (gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten gegengeprüft): v33.102 auf main ist die Bereinigung der Artendaten (#381). Die Scanner-Reparatur steht in #380, nicht gemergt und mit Konflikten zu main. Drei Ursachen sind möglich: kein Zoom gemeldet, Zoom zu spät gemeldet, oder der Sprung am Zoom-Ende auf ein Objektiv ohne Zoom. Am Telefon: (1) Steht beim Öffnen „Linse 1, 2, 3 …“ da, und ändert jede das Bild? (2) Steht nur eine Zoom-Zahl da: „+“ bis zum Ende tippen — erscheinen dann die Linsen? #380 behandelt alle drei Ursachen; es lohnt sich weiter und muss nach #391 auf main nachgezogen und neu nummeriert werden.",
+  "beleg": [
+    "git merge-base --is-ancestor origin/claude/scanner-ec8bbd66 f200327 → nein; git merge-tree → Konflikt in index.html, sw.js, STATUS.md, data/releases.v1.js; index.html:21001-21027, 21099, 35116; #391 ändert keine Zeile mit gsKam. Nicht gemessen: ein echtes Telefon."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-1f4c",
+      "ref": "origin/claude/scanner-ec8bbd66"
+    }
+  ]
+}

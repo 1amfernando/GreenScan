@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-22-7a8e558d",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Fünf Sätze in der App versprechen mehr, als belegt ist: „Die #1 Natur-App“, „100% offline-fähig“ und drei Nährwert-Vergleiche",
+  "text": "Zwei der fünf stammen aus Funden einer geplanten Sitzung ohne Repo-Zugang (14. und 21.12.2026), die übrigen fielen beim Nachmessen auf. „100% offline-fähig“ steht im Über-Fenster; der KI-Scanner braucht Netz, und install.html sagt es richtig („Offline: Artenliste ohne Netz“). Zur Hagebutte nennt die App zwei Zahlen, die sich ausschliessen: 20x mehr Vitamin C als Zitronen und 50x mehr als Orangen — beide Früchte haben rund 50 mg je 100 g.",
+  "beleg": [
+    "index.html auf v33.112: about_tagline („Die #1 Natur-App der Schweiz … 100% offline-fähig“) · Rezept r_hagebutte_tee_2 („Enthält 20x mehr Vitamin C als Zitronen!“) · Wochenfakt KW 3 („Hagebutten enthalten 50x mehr Vitamin C als Orangen“) · Wochenfakt KW 8 („Brennnessel enthält 3x mehr Protein als Hühnchenfleisch pro 100g“).",
+    "Brennnessel blanchiert rund 2,7 g Protein je 100 g (https://happyforks.com/food/stinging-nettles/7728), Hühnerbrust roh rund 22,5 g (USDA FoodData Central, FDC 171077): der Satz stimmt für frische Ware nicht. Wilde Hagebutte 426 mg Vitamin C je 100 g (USDA SR28, zitiert in https://en.wikipedia.org/wiki/Rose_hip): rund 8x, nicht 50x. Für die übrigen Wochenfakten ist nichts gemessen."
+  ],
+  "vorschlag": "„Die #1 …“ und „100%“ streichen (eine belegbare Zeile wäre: Artenliste ohne Netz, Bestimmung mit Netz) und die drei Vergleiche streichen oder mit einer Quelle belegen. Die Übersetzungen hängen am deutschen Satz und ziehen mit.",
+  "stichworte": [
+    "von-aussen",
+    "werbung",
+    "about_tagline",
+    "wochenfakten",
+    "rezepte",
+    "quelle"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "Die #1 Natur-App der Schweiz. Pflanzen, Pilze, Bäume, Kräuter, Moose, Flechten &amp; Algen."
+    },
+    {
+      "datei": "index.html",
+      "text": "Hagebutten enthalten 50x mehr Vitamin C als Orangen"
+    },
+    {
+      "datei": "index.html",
+      "text": "Brennnessel enthält 3x mehr Protein als Hühnchenfleisch pro 100g"
+    }
+  ]
+}

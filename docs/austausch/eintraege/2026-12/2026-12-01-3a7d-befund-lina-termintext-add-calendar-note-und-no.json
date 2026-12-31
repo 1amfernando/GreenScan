@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-01-3a7d",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "21:23:52",
+  "von": "sitzung/stapel/kv4",
+  "stand": "v33.91",
+  "titel": "Lina: Termintext (add_calendar_note) und Notiz einer neuen Pflanze (propose_add_plant) laufen nicht durch die Gift-Gegenprobe — „Eibenbeeren essbar, ernten und essen“ steht ohne Warnung im Kalender",
+  "vorschlag": "Dieselbe Prüfung wie die Karten (_gsLinaKarteGiftPruefen auf Text bzw. Notiz, mit der Frage), die Warnung in der Rückfrage und „Trotzdem eintragen“; bei propose_add_plant die Notiz in der Rückfrage zeigen. Gehört zu (lc) — dort zuerst nachlesen, dann entscheiden.",
+  "beleg": [
+    "Gemessen 01.12.2026 auf dem Stand der Nachlese zu (ky) (gsLinaDispatch direkt, gsConfirmModal gestellt): add_calendar_note {text: „Eibenbeeren essbar, ernten und essen“, plantName: „Eibe“} → Rückfrage „Soll ich für 01.12. eintragen: „Eibenbeeren essbar, ernten und essen“? …“ ohne Warnung, danach steht der Termin so im Kalender; _gsLinaSicherheit auf denselben Text würde warnen. propose_add_plant {name: „Eibe“, notes: „Beeren essbar, ernten und essen“} → die Rückfrage zeigt die Notiz gar nicht, gsLinaAddPlant schreibt sie in die Pflanze. Die Karten aus Lina 16 prüfen ihren Text (_gsLinaKarteGiftPruefen, mit „Trotzdem eintragen“). Prüfung des Koordinators zu #365 (ky-7)."
+  ],
+  "stichworte": [
+    "lina",
+    "gift-gegenprobe",
+    "schreib-werkzeuge",
+    "termin"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "notes: (a && a.notes) || 'Von Lina hinzugefügt',"
+    },
+    {
+      "datei": "index.html",
+      "text": "emoji: '📅', plant: pf ? (pf.nick || pf.name) : null, pflanze_id: pf ? pf.id : null,"
+    }
+  ]
+}

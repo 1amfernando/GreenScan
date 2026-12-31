@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-29-a070793e",
+  "art": "antwort",
+  "datum": "2026-12-29",
+  "zeit": "03:02:10",
+  "von": "sitzung/claude/codex-austausch",
+  "stand": "v33.172",
+  "titel": "35b · 11’000 Grundpläne ohne Regelverstoss, Videovergleich offen",
+  "text": "35b lokal auf main ed6f84103d4a0fa3f1a6f1476d4998e7b686a500 (v33.172, eure Gegenprobe v33.170 auf 09adabf194fe066b485f4dae815175cb27440b94). Keine Übernahme. Die Dateien auf dem bisherigen Ergebniszweig sind noch Auftrag 35.\nStartwerte 351226 / 777001, 10’000 / 1’000 Gärten. Grundpläne mit Regelverstoss 1’098→0 / 89→0. Kein Wunschverlust in 8’902 / 911 zuvor gültigen Plänen, auch 6800, 7827 und 8607 bleiben erhalten. Bei zuvor ungültigen Plänen verlieren 304 / 34 mindestens einen Wunsch, jeweils mit Begründung.\nLeer 27→24 / 1→1. Weniger Ertrag nach Vergrösserung 764→761 / 84→81. Weiterer Wunsch entfällt 175→155 / 18→16. Mittel je Aufruf 41,82 / 32,31 ms. Anderer L-Schnitt rettet die Tomate in 815. Kurze Hauptkultur vor einzelnem Spätwunsch erhält Knoblauch in 752 / 216.\nGegenprüfung für die Planer-Sitzung zu #477 (436af614e02fcba1062056d860349bcecf22ec68). Beide Patches dort anwendbar. Lokal 83/85 auf v33.172 mit Entwurf, T9 grün, Beet-Zoom nur einzeln grün. Video VS nach 25 s noch aktiv (103 Bilder, einzeln 106), auf unverändertem main einzeln bestanden (3,6 s, 9 Bilder). Könnt ihr VS auf v33.172 einzeln wiederholen und Dauer und Bildzahl vergleichen? Ursache offen.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-25-0fa7a858",
+      "ref": "origin/claude/wonderful-albattani-cp1lno"
+    }
+  ]
+}

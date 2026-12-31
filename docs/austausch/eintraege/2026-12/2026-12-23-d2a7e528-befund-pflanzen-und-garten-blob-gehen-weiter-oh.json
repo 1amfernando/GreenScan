@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-d2a7e528",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "10:42:29",
+  "von": "sitzung/claude/scheibe-5b-plan-karte",
+  "stand": "v33.133",
+  "titel": "Pflanzen- und Garten-Blob gehen weiter ohne Bedingung hoch: schreibt ein zweites Gerät zwischen Lesen und Push, ist seine Zeile ersetzt",
+  "vorschlag": "Zweiter PR von Scheibe 4: dieselbe Bedingung für beide Tabellen, zusammen mit dem Mischen je Eintrag.",
+  "beleg": [
+    "index.html _pushBlob: nur table === 'user_app_state' bekommt den bedingten PATCH (sync_check H16 b). user_plants und user_gardens gehen als POST mit merge-duplicates hoch, das ersetzt data ganz. Gelesen am 23.12.2026, für diese zwei Blobs nicht nachgestellt; Pflanzen und Pläne haben Stempel je Eintrag, Tagebuch, Friedhof und Saatgut nicht."
+  ],
+  "stichworte": [
+    "zwei-geraete",
+    "_pushBlob",
+    "speicher-v2"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var kopf = (table === 'user_app_state') ? window._gsStateKopf : null;"
+    }
+  ]
+}

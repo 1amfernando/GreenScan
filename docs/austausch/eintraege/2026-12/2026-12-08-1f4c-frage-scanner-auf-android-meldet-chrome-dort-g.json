@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-08-1f4c",
+  "art": "frage",
+  "datum": "2026-12-08",
+  "zeit": "17:16:55",
+  "von": "sitzung/claude/scanner-ec8bbd66",
+  "stand": "v33.102",
+  "titel": "Scanner auf Android: meldet Chrome dort getCapabilities().zoom, und öffnet jedes Objektiv der Leiste ein anderes Bild?",
+  "an": "fernando",
+  "haengt_daran": "ob die Ursache von „Linse 4 wirkt nicht wie eine andere Brennweite“ (Screenshot 08.12.2026, 17:50) belegt oder nur am Code plausibel ist. v33.102 behebt zwei Ursachen, die am Code nachweisbar sind (Linsenwechsel öffnete die neue Kamera, während die alte lief; die Zoom-Fähigkeit wurde einmal 500 ms nach dem Start abgefragt und am Zoom-Ende auf ein Hilfsobjektiv gesprungen). Gemessen ist das nur in Chromium mit gefälschten Kameras (kamera_check WIRKUNG). Zu prüfen auf dem Telefon: zeigt der Scanner nach v33.102 die Zoom-Pille ODER die Leiste? Bei Leiste: ändert jedes Objektiv das Bild?"
+}

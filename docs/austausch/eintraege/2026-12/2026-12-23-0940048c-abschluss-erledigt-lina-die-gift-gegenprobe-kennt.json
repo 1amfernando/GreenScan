@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-0940048c",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "22:56:39",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.142",
+  "titel": "erledigt: Lina: die Gift-Gegenprobe kennt nur Essens-Zusagen — „jetzt sammeln“, „pflücken“, „ernten“ und cueillir/raccogliere/pick/recolectar bleiben still",
+  "ergebnis": "erledigt",
+  "wohin": "_gsLinaZusageMehr in index.html, sensor_check „Lina 28“",
+  "geschwister": "gesucht: alle Aufrufer von _gsLinaSicherheit → drei sichtbare Stellen (gsLinaSend, Scan-Chat, Kartentext), alle fragen jetzt auch _gsLinaZusageMehr",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-36ab"
+    }
+  ]
+}

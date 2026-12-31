@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-22-70eb9ccb",
+  "art": "frage",
+  "datum": "2026-12-22",
+  "zeit": "13:41:19",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.120",
+  "titel": "Cloudflare: Vorschau-Zweige abschalten? Sonst kommt in diesem Monat womöglich keine neue Version mehr live",
+  "an": "fernando",
+  "haengt_daran": "Cloudflare baut jeden Push jedes Branches, im Gratis-Tarif höchstens 500-mal im Monat. Gezählt am 22.12.2026 um 13:34 UTC: 341 Pushes seit dem 1.12. (davon 34 Merges auf main), 106 allein an diesem Tag. Bei diesem Tempo ist die Grenze am 23. oder 24.12. erreicht; danach käme voraussichtlich auch ein Merge auf main nicht mehr live (was genau geschieht, sagt die Cloudflare-Doku nicht; die letzte Version bleibt stehen). Der Schalter: Cloudflare, Workers & Pages, greenscan-app, Settings, Build, Branch control, Preview branch auf None. main baut weiter wie bisher, und eine Vorschau je PR macht Netlify ohnehin.",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "gh api \"repos/1amfernando/greenscan/activity?per_page=100&time_period=month\", alle Seiten → im Dezember 271 push, 34 pr_merge, 32 branch_creation, 4 force_push; Stichprobe von 45 davon: jeder hat einen Lauf „Cloudflare Pages“",
+    "Check-Läufe „Cloudflare Pages“ am 22.12.: fertig 12:52:14 → 12:52:26 → 12:52:37 und 13:06:30 → 13:06:42 → 13:06:56, nie zwei zugleich — so beschreibt die Cloudflare-Doku den Gratis-Tarif („1 build at a time“, 500 im Monat)",
+    "git diff --name-only je Push: 186 von 341 änderten nur Doku oder Werkzeug auf einem Branch; auf dem Commit 6b288ba mit [CF-Pages-Skip] vorn: 0 Läufe"
+  ],
+  "stichworte": [
+    "cloudflare",
+    "auslieferung",
+    "grenze"
+  ]
+}

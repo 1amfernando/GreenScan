@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-23-d7b0b6c7",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "19:41:44",
+  "von": "sitzung/lokal/erkennung",
+  "stand": "v33.139",
+  "titel": "Harmlose Sätze lösen die 145 aus: „season“ und „person“ enthalten „son“, „vergiftet vom Gartenfieber“ ist eine Redensart",
+  "an": "koordinator",
+  "beleg": [
+    "Gemessen am 23.12.2026 an _gsNotfallStufe (v33.139, auf dem Zweig der zweiten Stufe unverändert): „Slugs ate my lilies this season.“, „The reason my roses died is that slugs ate the roots.“ und „Every person who ate at the party loved the salad.“ sind dringend, weil BETROFFEN „son“ als Teilwort findet. Mit „summer“ statt „season“ kommt nur die ruhige Zeile. Dazu „Ich bin total vergiftet vom Gartenfieber.“, „Cette limace m'empoisonne la vie.“ und „Las babosas me están envenenando la vida.“ Eine Warnung wegzunehmen, auch eine falsche, entscheidet Fernando: zusammen mit „Kübel“ (Frage 2026-12-23-bab22739 auf dem Zweig der Foto-Brücke). Die Sätze stehen in scripts/_notfall_saetze.json unter harmlos mit ihrer heutigen Stufe; wer sie leiser macht, senkt dort die erste Zahl."
+  ],
+  "stichworte": [
+    "notfall",
+    "lina",
+    "suche",
+    "fehlalarm"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "gatto|child|daughter|son|dog|"
+    }
+  ]
+}

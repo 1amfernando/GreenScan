@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-24-4f00f5e8",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "12:08:24",
+  "von": "sitzung/lokal/dc2",
+  "stand": "v33.154",
+  "titel": "erledigt: scan_check SL: ab SL5 laufen 43 von 47 Fällen ohne die Beispieldaten — das erste Abmelden in den Fällen räumt sie, nicht der Takt-Abgleich",
+  "ergebnis": "erledigt",
+  "wohin": "v33.154, nur Prüfstände",
+  "geschwister": "gesucht: gsClearUserDataKeys während eines Laufs, in allen Prüfständen mit _seed.js → scan_check und sensor_check behoben; planer_check (27 von 80) mit den Daten gemessen, grün; quiz_check (16 von 22), speicher_check (7 von 32), backup_check (4 von 6) offen und im Status genannt; storage_check 1 gewollt",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-27f30859"
+    }
+  ]
+}

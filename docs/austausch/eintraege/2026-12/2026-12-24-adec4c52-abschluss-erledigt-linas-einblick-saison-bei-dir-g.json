@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-24-adec4c52",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "03:02:27",
+  "von": "sitzung/lokal/n2",
+  "stand": "v33.150",
+  "titel": "erledigt: Linas Einblick „Saison bei dir“ gibt einer Tierfrage „sammelbar“ und „Pilz — nur nach Pilzkontrolle“ mit — ohne den Satz, dass die Liste für Menschen…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.150",
+  "geschwister": "gesucht: jede Zeile in gsLinaContext, die eine Sammel- oder Essangabe fuer Menschen traegt (sammelbar, nur nach Pilzkontrolle, essbar) → 1 Stelle (Saison bei dir), umgestellt; bei einer Tierfrage nennt sie nur noch, was warnt. Fall: sensor_check „Lina 31“.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-97d98e4e"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-08-6818",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "14:16:07",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "Die Fruchtfolge-Regel des Planers liest das Ernte-Log unter name / crop / plant — kein Schreiber von Hand schreibt eines davon",
+  "vorschlag": "pflanze zuerst lesen (ein Leser fuer den Namen einer Ernte), mit einem Fall in planer_check: gute und schlechte Folge aus einer Ernte in der Form von gsErnteAdd.",
+  "beleg": [
+    "Gegenpruefung zu Scheibe 5 (08.12.2026), ausgefuehrt in Node mit der aus index.html geschnittenen Funktion _gsPlanFolge und gestelltem Speicher: woertlich var n = x && (x.name || x.crop || x.plant). Eine Tomaten-Ernte des Vorjahrs in der Form von gsErnteAdd bzw. des Abgleichs der Anmeldung (pflanze:'Tomate') und ein Plan mit Kartoffel: kein Konflikt. Derselbe Eintrag mit plant:'Tomate' (so schrieb ihn nur gsGardenSync.pullAll): Konflikt Kartoffel nach Tomate, Quelle Ernte. Die Regel sieht also nur Ernten, die ueber pullAll auf das Geraet kamen."
+  ],
+  "stichworte": [
+    "planer",
+    "fruchtfolge",
+    "ernte",
+    "leser-ist-die-regel"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var n = x && (x.name || x.crop || x.plant);"
+    }
+  ]
+}

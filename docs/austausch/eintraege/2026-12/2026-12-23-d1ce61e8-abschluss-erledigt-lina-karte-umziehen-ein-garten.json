@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-d1ce61e8",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:48:21",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "erledigt: Lina-Karte „Umziehen“: ein Garten, den ein anderes Gerät inzwischen gelöscht hat, hinterlässt nach dem Abgleich eine Pflanzung ohne Garten",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/konto (naechste Version), sync_check H10b",
+  "geschwister": "gesucht: gardenId beim Zusammenfuehren → gsSyncUserDataOnLogin; pullAll fuehrt garden_id und kennt keine Loeschmarken, unveraendert",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-2f05"
+    }
+  ]
+}

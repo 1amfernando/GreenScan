@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-83e4fc46",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "10:46:50",
+  "von": "sitzung/hilfe/ablauf",
+  "stand": "v33.133",
+  "titel": "Wissens-Suche mit Zähler behoben; Community- und Freunde-Suche liegen bei der Mac-Sitzung",
+  "text": "gsKnowledgeGlobalSearch, gsKnRenderDiscover und gsKnShowBookmarks teilen sich ein Ergebnisfeld und jetzt eine Nummer (_gsKnNr); der Zeitgeber der Suche wird beim Antippen von „Heute neu“ und „Gespeichert“ gelöscht. gsCommunitySearch und gsFriendsSearchTrigger sind hier nicht angefasst (Überschneidung). Für dort, gelesen: gsOpenCommunity löscht _gsCommSearchTimer nicht — wer tippt und binnen 350 ms auf Feed wechselt, bekommt die Suche in den Feed gezeichnet.",
+  "beleg": [
+    "robust_check „Wissens-Suche“, elf Lagen: alt neun falsch, neu keine"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-5e72"
+    }
+  ]
+}

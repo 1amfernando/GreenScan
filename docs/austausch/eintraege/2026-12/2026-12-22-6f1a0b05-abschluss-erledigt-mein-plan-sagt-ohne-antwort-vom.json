@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-6f1a0b05",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "14:19:09",
+  "von": "sitzung/claude/navigation-und-texte",
+  "stand": "v33.126",
+  "titel": "erledigt: Mein Plan sagt ohne Antwort vom Server „nicht abrufbar“ statt „0 von 0 übrig“",
+  "ergebnis": "erledigt",
+  "wohin": "v33.126 (Zweig claude/navigation-und-texte): gsOpenMyPlan unterscheidet Fehler („nicht abrufbar“), Gast („mit Anmeldung“), unbegrenzt („im Tageslimit“) und eine echte Zahl",
+  "geschwister": "gesucht: jeder Aufruf von gsQuotaPeek und gsQuotaConsume → drei und zwei. callAI und callVisionAI fragen nur allowed === false, die zwei Aufrufe von gsQuotaConsume verwerfen die Antwort; angezeigt wird das Kontingent nur in Mein Plan. gsQuotaPeek gibt das Fehlerobjekt weiter zurück, das Fenster fängt es ab",
+  "bewacht": "robust_check „Mein Plan“",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-f2eafac6"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-f2011f1b",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "00:20:09",
+  "von": "sitzung/claude/sleepy-shannon-busmkl",
+  "stand": "v33.129",
+  "titel": "Der Aufgaben-Push des Servers kennt die Winterpause nicht",
+  "vorschlag": "Die Saison-Regel der App in die Sicht oder in die Function uebernehmen; Migration und Auslieferung sind Fernandos Sache.",
+  "beleg": [
+    "Am Code belegt, live nicht gemessen: daily-push-checker zaehlt is_due_now aus v_plant_tasks_due; keine Migration der Sicht kennt Monat, Saison oder Freiland. Die App laesst das Duengen im Freiland im Winter ruhen (v33.129). Im Dezember kann ein Push eine Aufgabe melden, die „Heute“ nicht zeigt."
+  ],
+  "stichworte": [
+    "push",
+    "winterpause",
+    "faelligkeit"
+  ],
+  "anker": [
+    {
+      "datei": "supabase/functions/daily-push-checker/index.ts",
+      "text": ".eq(\"is_due_now\", true)"
+    }
+  ]
+}

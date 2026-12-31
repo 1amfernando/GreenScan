@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-5890d2c0",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "12:41:34",
+  "von": "sitzung/claude/brave-einstein-7sjkr4",
+  "stand": "v33.121",
+  "titel": "554 lateinische Namen der Artenliste kennt GBIF nicht — bei der Buch-Einlese blieb die falsche Gattung stehen",
+  "vorschlag": "Der Scanner (S1 Art bekannt, Vorauswahl), das Quiz und die Suche behandeln diese Einträge weiter als geprüft: dort _gsNameUnbelegt fragen — oder die Einträge entfernen (FUER-FERNANDO §34)",
+  "beleg": [
+    "scripts/arten_gbif_abgleich.py gegen das GBIF-Rückgrat, 22.12.2026: 2'722 von 3'276 Artnamen bestätigt; 536 der 554 Einträge tragen bookRef Schmeil/Fitschen. Tabelle docs/arten-namen-gbif.csv"
+  ],
+  "stichworte": [
+    "artenliste",
+    "einlese-reste",
+    "scanner"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_NAMEN_UNBELEGT = "
+    }
+  ]
+}

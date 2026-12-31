@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-22-1b9fe208",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Probezeit ohne Enddatum: Der Befund stimmt, eine Frist wäre aber erst richtig, wenn der Webhook nachweislich läuft — Entscheidung über Geld",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. Die Sicht v_user_entitlements wertet trialing ohne Datumsgrenze: Eine Probe, deren Ende nie gemeldet wurde, bleibt Pro. Eine Frist von sieben Tagen (die kennt das Repo nur für past_due) träfe bei einem ausgefallenen Webhook aber auch jemanden, der gerade von der Probe zum bezahlten Abo gewechselt hat (CLAUDE.md §3.4). Empfehlung: Frist erst, wenn der Webhook nachweislich läuft; bis dahin die eine Alt-Zeile (ein Admin-Konto, Stand 11.11.2026) von Hand klären. Nicht eilig.",
+  "beleg": [
+    "supabase/migrations/v29_16_comp_entitlements.sql, CTE active_sub; 20260504_user_entitlements_past_due.sql. Im Live-Modus gab es am 19.11.2026 keinen Webhook (brett:2026-11-19-0df5). Ob es die Alt-Zeile noch gibt, ist nicht gemessen."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-7f36",
+      "ref": "origin/claude/zahlungsweg-nachgemessen-011L7G"
+    }
+  ]
+}

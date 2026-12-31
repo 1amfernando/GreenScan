@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-29-ab250df8",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "13:01:53",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.172",
+  "titel": "Notfälle ohne Notrufnummer: „Wir erbrechen seit dem Bärlauchpesto“, „Unser Hund futtert Oleander“, „Engelstrompete geraucht“",
+  "an": "koordinator",
+  "vorschlag": "In _gsNotfallMehr ergänzen, zuerst harmlose Sätze mit demselben Wort schreiben (docs/memory/07-lina.md, 3a).",
+  "beleg": [
+    "Gemessen am 29.12.2026 an _gsNotfallStufe auf main (v33.172), Ergebnis jeweils „keiner“: (1) erbrechen in der Mehrzahl ohne Pilz: „Wir erbrechen seit dem Bärlauchpesto“, „Mein Mann und ich erbrechen seit dem Bärlauchpesto“, „Wir übergeben uns seit dem Pilzessen“; mit „Ich erbreche …“ und „Wir kotzen …“ kommt die 145. (2) Essverben in der Gegenwart: „Unser Kind futtert Eibenbeeren“, „… mampft Tollkirschen“, „… saugt an einer Oleanderblüte“, „Unser Hund verschlingt Oleander“, „Die Katze mümmelt an der Lilie“, „Unser Kind hat Blätter vom Oleander vernascht“; „isst“, „frisst“, „hat … gefuttert“ und „hat … verschlungen“ werden erkannt. (3) geraucht: „Ich habe Stechapfel geraucht“, „Engelstrompete geraucht“. (4) bittere Zucchetti: „Die Zucchetti waren bitter und jetzt haben wir Durchfall“. Gefunden mit 150 fremden Notfallsätzen zu „Kübel“ und „Dübel“; 39 davon zeigen auf main keine Nummer. Darunter liegt noch die Marke [[NOTFALL]] der KI, ohne Internet nichts."
+  ],
+  "stichworte": [
+    "notfall",
+    "lina",
+    "_gsNotfallMehr"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "r.mehr = R(G + '(?:genascht|gnascht|"
+    }
+  ]
+}

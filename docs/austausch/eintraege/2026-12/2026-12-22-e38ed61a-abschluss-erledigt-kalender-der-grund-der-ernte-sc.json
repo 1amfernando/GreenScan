@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-e38ed61a",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "14:38:04",
+  "von": "sitzung/lokal/v122",
+  "stand": "v33.122",
+  "titel": "erledigt: Kalender: der Grund der Ernte-Schätzung trägt einen doppelten Punkt — „gepflanzt am 05.08.. Eine Schätzung“",
+  "ergebnis": "erledigt",
+  "wohin": "#407, v33.120",
+  "geschwister": "gesucht: jede Vorlage, in der _gsKalDatumKurz den Satz beendet — 7 Stellen (1 im Kalender, 6 in „Mir fällt auf“), alle über _gsDatumSatzende",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-ae52f7ce"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-22-a2c039d2",
+  "art": "frage",
+  "datum": "2026-12-22",
+  "zeit": "12:05:39",
+  "von": "sitzung/claude/wonderful-knuth-rc79yt",
+  "stand": "v33.119",
+  "titel": "Übergabe der Texte-Sitzung: zwei fertige Commits liegen nur auf dem Rechner des Betreibers — wer pusht sie und reiht sie ein?",
+  "text": "Von Fernando am 22.12.2026 weitergereicht. Zweig claude/texte-66d08b80, Commits c0fc383 und 68a71b6, nicht auf origin (nachgesehen mit ls-remote). Laut der Sitzung ist ihr Auftrag samt sechs Ergänzungen fertig. Offen laut ihr: die neuen deutschen Sätze haben keine Übersetzung; kein Playwright-Prüfstand lief (kein Node auf dem Rechner); der leere Arbeitsbaum texte-ehrlich kann weg. Fotos unter öffentlichen Adressen stehen schon in docs/FUER-FERNANDO.md, Heilmittel und Mein Plan als eigene Befunde vom selben Tag. Beim Einreihen mit 2026-12-22-7a8e558d vergleichen: er nennt fünf Werbesätze derselben Art. Ebenfalls nur lokal: ed3faf6 der Bugfix-Sitzung auf demselben Rechner.",
+  "an": "koordinator",
+  "haengt_daran": "ob die Textkorrekturen je auf main kommen; bis dahin darf die Texte-Sitzung nicht gelöscht werden",
+  "stichworte": [
+    "texte-66d08b80",
+    "uebergabe",
+    "einreihen"
+  ]
+}

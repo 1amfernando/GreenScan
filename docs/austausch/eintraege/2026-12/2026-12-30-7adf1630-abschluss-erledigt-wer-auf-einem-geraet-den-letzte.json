@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-30-7adf1630",
+  "art": "abschluss",
+  "datum": "2026-12-30",
+  "zeit": "20:15:46",
+  "von": "sitzung/lokal/stapel_l",
+  "stand": "v33.181",
+  "titel": "erledigt: Wer auf einem Gerät den letzten Favoriten entfernt, bekommt ihn vom anderen Gerät zurück",
+  "ergebnis": "erledigt",
+  "wohin": "v33.181: der state-Blob nennt in geleert, wo die gemeinsame Basis Einträge kannte und jetzt keiner mehr steht (_gsGeleert), und beim Abgleich entscheidet die Basis des anderen Geräts; sync_check H18",
+  "geschwister": "gesucht: jede Liste mit der Regel drei_wege in GS_SPEICHER und jede Taste, die eine leert. Zwei räumten nur auf dem Gerät und kamen nach dem Neustart zurück: Löschen im Suchverlauf und Verlauf löschen im Pflanzendoktor; beide gehen jetzt durch _gsListeLeeren. Dazu die Gegenrichtung: War die Liste hier nie gefüllt oder nahm der volle Speicher das Neue nicht an, löscht sie beim anderen Gerät nichts",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-29-d88e49c5"
+    }
+  ]
+}

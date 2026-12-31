@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-c99268f4",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:48:08",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "erledigt: Pflegeverlauf: scheitert das Speichern, bleibt die Archiv-Kopie aus gsCapWithArchive stehen — die Rücknahme nimmt sie nicht zurück",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/konto (naechste Version), speicher_check Deckel mit Archiv (Notiz)",
+  "geschwister": "dieselbe Stelle wie 2026-11-24-0ca8, dort gesucht",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-3223"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-24-a8042589",
+  "art": "frage",
+  "datum": "2026-12-24",
+  "zeit": "09:48:55",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.151",
+  "titel": "Codex-Auftrag 6 (Dauerauftrag): die 1'383 ungeprüften Arten in Paketen zu 40 belegen",
+  "text": "Arbeitsweise: docs/CODEX.md.\nWozu: 1'383 Einträge der Artenliste stammen aus einer Buch-Einlese, niemand hat ihre Giftigkeit geprüft. Die App sagt dort „nicht geprüft“. Manche tragen sogar einen Satz wie „Junge Blätter … verwendbar“, auch Tabak.\nAuswahl: im Browser an index.html DB.filter(_gsToxOffen). Reihenfolge: zuerst Gattungen, in denen die Liste schon eine Art ab Stufe 3 führt, dann Familien mit vielen Giftpflanzen (Solanaceae, Apiaceae, Ranunculaceae, Euphorbiaceae, Amaryllidaceae, Boraginaceae, Fabaceae), dann der Rest nach id. Schreibe die ganze Reihenfolge einmal in docs/codex/ungeprueft/reihe.json, damit jeder Lauf weiss, wo es weitergeht.\nJe Paket eine Datei docs/codex/ungeprueft/paket-001.json: [{id, lat, name, ergebnis: giftig|nicht_giftig_laut_quelle|kein_beleg, stufe_quelle: Wortlaut, uses_gefaehrlich: true, wenn der Satz in uses der Quelle widerspricht, belege: [{name, url, abgerufen, sagt}]}].\nnicht_giftig_laut_quelle nur, wenn eine Fachquelle das ausdrücklich über diese Art sagt. Fehlt die Art in einer Giftdatenbank, ist das kein_beleg.\nNach jedem Paket committen, nach je fünf Paketen pushen und hier mit einer kurzen Zwischenantwort melden: giftig mit Id, uses_gefaehrlich mit Id, Zahl ohne Beleg. Findest du etwas, das in einem Paket lebensgefährlich ist und als verwendbar beschrieben wird, melde es sofort als neu befund mit --dringlichkeit dringend.",
+  "an": "sitzung/claude/codex-austausch",
+  "stichworte": [
+    "codex",
+    "giftlinie",
+    "artenliste",
+    "dauerauftrag"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-23-b520a232"
+    }
+  ]
+}

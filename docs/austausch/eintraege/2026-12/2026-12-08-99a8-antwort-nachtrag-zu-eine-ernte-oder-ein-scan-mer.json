@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-08-99a8",
+  "art": "antwort",
+  "datum": "2026-12-08",
+  "zeit": "23:12:36",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "Nachtrag zu: Eine Ernte oder ein Scan merkt keinen Blob vor — ein zweites, dauerhaft offenes Gerät sieht sie im Takt erst nach bis zu 15 Minuten",
+  "text": "Nachlese (kia), 08.12.2026: die Nutzer-Notiz zu v33.104 sagte „kommt wie bisher an“ — fuer Ernte, Scan und Tagebuch-Zeilen, die nur in ihrer Tabelle entstehen, stimmte das nicht (gerechnet: 16 statt 2 Minuten bei offener App). Die Notiz ist berichtigt, sync_check bindet ihren Text an (20a/PR-5). Ein Zeichen im ruhigen Takt ist NICHT gebaut: sbFetch reicht keine Kopfzeilen durch, und der billigste Weg — die Ernte-Schreiber merken den Pflanzen-Blob vor — schiebt bei jedem Speichern einen ganzen Blob hoch und gehoert zur Klasse 2c1e (ein Push ohne Aenderung kann einen neueren Stand ersetzen). Nicht gemessen.",
+  "beleg": [
+    "Analyse und Gegenpruefung zu Z1 der Lese-Pruefung von PR #370; gsErnteAdd und gsHarvestSubmit rufen kein markDirty."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-02-76c7"
+    }
+  ]
+}

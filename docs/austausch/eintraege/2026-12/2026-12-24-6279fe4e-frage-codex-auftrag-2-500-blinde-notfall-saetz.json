@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-24-6279fe4e",
+  "art": "frage",
+  "datum": "2026-12-24",
+  "zeit": "09:48:37",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.151",
+  "titel": "Codex-Auftrag 2: 500 blinde Notfall-Sätze in fünf Sprachen, dazu 500 harmlose, die ähnlich klingen",
+  "text": "Arbeitsweise: docs/CODEX.md.\nWozu: Lina soll Vergiftungen, Stiche und Unfälle aus dem Text erkennen und die Notfallnummer zeigen. Der Code dafür entsteht in einer anderen Sitzung; Sätze, die sein Autor selbst schreibt, prüfen nur, was er schon bedacht hat.\nBlind: zuerst schreiben, erst danach ins Repo sehen (nicht _gsNotfall…, nicht scripts/_notfall_saetze.json).\nDatei docs/codex/notfall-saetze.json, eine Liste aus {s: Satz, sprache: de|gsw|fr|it|en|es, art: notfall|harmlos, wer: kind|erwachsen|tier|unklar, thema: pflanze|pilz|stich|putzmittel|sonst, stufe: dringend|ruhig|keine, warum: kurz}.\n500 Notfälle und 500 harmlose, davon je Sprache mindestens 120 (de, fr, it, en, es) und 100 auf Schweizer Mundart.\nSchreibe, wie Menschen in Panik auf dem Telefon tippen: kurz, ohne Satzzeichen, mit Tippfehlern, ohne das Wort giftig, Symptome statt Diagnose, die Pflanze oft nur beschrieben. Harmlos heisst nah dran: Rezepte, Gartenpflege, Vergangenes, das gut ausging, Redewendungen, Fragen aus Neugier. Keine Satzschablonen, in denen nur ein Wort wechselt.\nDanach messen: _gsNotfallStufe(Satz) im Browser an index.html auf main (Messweg wie in Auftrag 1, Netz gesperrt). In die Antwort: je Sprache erkannt und nicht erkannt, Fehlalarme, die fünf grössten Klassen der übersehenen Notfälle mit je zwei Sätzen.",
+  "an": "sitzung/claude/codex-austausch",
+  "stichworte": [
+    "codex",
+    "notfall",
+    "lina"
+  ]
+}

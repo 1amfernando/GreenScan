@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-23-0779f52b",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:00:09",
+  "von": "sitzung/hilfe/texte",
+  "stand": "v33.133",
+  "titel": "erledigt: Vier Ereignisse des Stripe-Webhooks stehen im Admin-Protokoll als roher Slug",
+  "text": "Vier Beschriftungen in ACT, zwei Arten in TT, und die Zusammenfassung nennt Betrag und Grund bzw. den Anlass statt des JSON. Der Wächter in admin_check liest die Ereignisse aus den Edge-Functions selbst.",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/texte",
+  "geschwister": "gesucht: alle audit_log-Schreiber in supabase/functions (5 Ereignisse) und in den Migrationen (alle schon beschriftet) → nur die vier fehlten; dazu das rohe JSON in der Zusammenfassung derselben vier",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-16-a6d5"
+    }
+  ],
+  "zaehle": [
+    {
+      "datei": "index.html",
+      "text": "stripe_charge_failed",
+      "n": 2
+    }
+  ]
+}

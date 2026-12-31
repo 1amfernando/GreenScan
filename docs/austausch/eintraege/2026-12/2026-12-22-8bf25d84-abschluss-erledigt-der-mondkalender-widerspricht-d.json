@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-8bf25d84",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "12:36:12",
+  "von": "sitzung/claude/aufgaben-saison-mond",
+  "stand": "v33.120",
+  "titel": "erledigt: Der Mondkalender widerspricht der Jahreszeit und sich selbst: „✅ Heute idealer Tag für Tomate!“ am 14. Dezember, „Ruhephase“ neben „Günstig für: Karo…",
+  "ergebnis": "erledigt",
+  "wohin": "PR #404 (Vorschläge 1 bis 3); Vorschlag 4 ist ein eigener Befund",
+  "geschwister": "gesucht: getMoonPhase, gsPPmoonPhase und mondtyp in index.html → eine Rechnung, beide Anzeigen umgestellt; der Prompt in garden-scan-analyze bleibt offen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-aa722c92"
+    }
+  ]
+}

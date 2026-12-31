@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-02-f159",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "14:12:29",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Der Abgleich zeichnet nach JEDEM Durchgang neu — auch nach einem ruhigen, der nichts geändert hat",
+  "vorschlag": "Eine Bedingung wie in gsSyncPullNow (_gsDataSig vorher/nachher, nicht während jemand tippt) auch dort; Fall: ein ruhiger Takt ruft kein render*.",
+  "beleg": [
+    "Zweite Leserunde zu SPEICHER-V2 Scheibe 5 (ki), 02.12.2026, gelesen am Kopf b3f4fa0: am Ende von gsSyncUserDataOnLogin laufen renderFavs, gsUpdateGartenWidgets, renderGarden und updateScanHistoryBadge ohne Bedingung; gsSyncPullNow prüft für renderMyPlants/renderGarden dagegen _gsDataSig vorher/nachher und ob jemand tippt. Mit dem ruhigen Takt (alle 2 min, 4–5 Anfragen) ist das Neuzeichnen jetzt der grösste Teil der Arbeit eines Takts, und es kann Scroll und offene Karten stören. Nicht gemessen: die Zeit je Neuzeichnen auf einem Telefon."
+  ],
+  "stichworte": [
+    "abgleich",
+    "rendern",
+    "speicher"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;"
+    }
+  ]
+}

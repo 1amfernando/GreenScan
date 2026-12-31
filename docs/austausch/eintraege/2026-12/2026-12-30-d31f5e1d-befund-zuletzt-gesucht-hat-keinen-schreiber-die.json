@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-30-d31f5e1d",
+  "art": "befund",
+  "datum": "2026-12-30",
+  "zeit": "20:15:56",
+  "von": "sitzung/lokal/stapel_l",
+  "stand": "v33.181",
+  "titel": "„Zuletzt gesucht“ hat keinen Schreiber: Die Zeile zeigt nur noch alte Suchwörter, neue kommen nie dazu",
+  "vorschlag": "Entweder beim Öffnen eines Treffers eintragen (wenige, das neueste vorn) oder die Zeile samt Schlüssel entfernen. Suchwörter zu merken und abzugleichen ist für die Person neu; das braucht einen Satz und eine Entscheidung",
+  "beleg": [
+    "grep -n _gsRecentSearches index.html: beim Start gelesen, gezeichnet, geleert, nach dem Abgleich neu gelesen; nirgends kommt ein Wort dazu, und gs_recent_searches wird nur beim Leeren geschrieben"
+  ],
+  "stichworte": [
+    "suche",
+    "toter-weg"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function gsRenderRecentSearches() {"
+    }
+  ]
+}

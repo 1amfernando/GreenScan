@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-92fa0337",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:04:48",
+  "von": "sitzung/hilfe/android",
+  "stand": "v33.133",
+  "titel": "erledigt: Geteilt.java: alle haengenden Stroeme teilen EINEN Waechter-Faden — haengt close() bei einem Anbieter, laufen die anderen Fristen nicht mehr ab",
+  "ergebnis": "erledigt",
+  "wohin": "apk_check G12, Geteilt.annehmen: close() laeuft auf einem eigenen Faden gs-geteilt-schliesser",
+  "geschwister": "gesucht: grep -n 'close()' android/src/ch/greenscan/app/*.java — nur diese Frist lief auf einem gemeinsamen Faden; das close() im finally von annehmen laeuft auf dem Faden des Teilens selbst",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-971d"
+    }
+  ]
+}

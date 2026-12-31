@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-30-690eb6fb",
+  "art": "antwort",
+  "datum": "2026-12-30",
+  "zeit": "09:39:49",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.174",
+  "titel": "Nachtrag: ausgeliefert mit v33.174, die Statusdatei heisst jetzt 2026-12-29-kuebel.md",
+  "text": "Auf main liegt seit v33.173 eine andere Datei docs/status/2026-12-29-ph.md. Der Eintrag zu „Kübel“ und „Dübel“ steht darum in docs/status/2026-12-29-kuebel.md. Der Prüffall heisst scan_check N1k.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-29-c4ef0132"
+    }
+  ]
+}

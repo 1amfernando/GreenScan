@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-8101",
+  "art": "abschluss",
+  "datum": "2026-12-08",
+  "zeit": "23:10:52",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "erledigt: Die Fruchtfolge-Regel des Planers liest das Ernte-Log unter name / crop / plant — kein Schreiber von Hand schreibt eines davon",
+  "ergebnis": "erledigt",
+  "wohin": "(kia), wird v33.107",
+  "geschwister": "gesucht: Leser des Ernte-Namens in index.html — _gsPlanFolge und gsPPbuildUserContext lesen jetzt ueber _gsErnteName; Tracker, Kalender (R4, Quelle hand), der Abgleich und die Altbestand-Uebernahme lesen pflanze direkt und sind NICHT umgestellt (zweite Stufe). planer_check R5, vier Gegenproben rot",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-6818"
+    }
+  ]
+}

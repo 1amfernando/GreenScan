@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-887c9731",
+  "art": "frage",
+  "datum": "2026-12-22",
+  "zeit": "15:00:18",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.117",
+  "titel": "Pflanzen-Stimme: bei einem Urteil von heute nennt die Antwort auf „Brauchst du Wasser?“ den alten Wert eines zweiten Geräts derselben Grösse nicht mit — soll er dastehen?",
+  "text": "Gemessen am 22.12.2026 (Stand prep/376-fix3, echte Rechnung, zwei Handgeraete mit Bodenfeuchte an einer Pflanze, Regel unter 20 %): T1 hat 50 % von heute 11:30, T2 hat 10 % von gestern 11:00. Die Antwort auf „Brauchst du Wasser?“ lautet „Nach deiner Regel nicht: der Feuchtewert von heute liegt nicht unter deiner Untergrenze.“ und nennt nur die Zeile von T1 — der Wert von T2 steht nicht da. Der Stand („Wie geht es dir?“) nennt beide (den alten ohne Urteil, zuerst). Nichts Falsches wird gesagt, aber in der Schnellfrage fehlt eine Messung; dasselbe gilt der Bauform nach fuer „Hast du genug Licht?“ (nicht eigens gemessen). Zwei Wege: (a) so lassen — kurz, das Urteil steht auf dem Wert von heute, der Stand zeigt alles; (b) in der Schnellfrage den alten Wert als datierte Zeile ohne Urteil darunter nennen — vollstaendiger, laenger.",
+  "an": "fernando",
+  "haengt_daran": "ob die Schnellfragen bei zwei Geraeten derselben Groesse vollstaendig sind oder kurz; gebaut ist (a)",
+  "stichworte": [
+    "pflanzen-stimme",
+    "gsPflanzenStimmeAntwort"
+  ]
+}

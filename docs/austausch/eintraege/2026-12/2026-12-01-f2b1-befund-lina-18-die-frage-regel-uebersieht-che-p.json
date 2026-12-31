@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-f2b1",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "17:47:26",
+  "von": "sitzung/fix/lb363",
+  "stand": "v33.89",
+  "titel": "Lina 18: die Frage-Regel übersieht „Che piante crescono ora?“ und trifft drei Pflegefragen",
+  "vorschlag": "Die Regel je Sprache als Frage nach dem, WAS wächst (das Fragewort ist Subjekt), nicht als Wortnähe — und ein Fall mit den 51 Sätzen des Koordinators in beiden Richtungen.",
+  "beleg": [
+    "Gemessen 01.12.2026 am Stand der Nachbesserung zu #363 (GS_LINA_SAISON_FRAGE): „Che piante crescono ora?“ und „Que pousse-t-il en forêt en ce moment ?“ → false (die Zeile „Saison bei dir“ steht dann hinten im Einblick); „What can I do so my basil grows better?“, „¿Qué hago si mi tomate no crece?“, „Cosa devo fare se il mio pomodoro non cresce?“ → true. Der Koordinator zählte 14 von 51 Pflegefragen (main: 33). Prüfung zu #363 (7)."
+  ],
+  "stichworte": [
+    "lina",
+    "saison",
+    "frage-regel",
+    "i18n"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_LINA_SAISON_FRAGE = "
+    }
+  ]
+}

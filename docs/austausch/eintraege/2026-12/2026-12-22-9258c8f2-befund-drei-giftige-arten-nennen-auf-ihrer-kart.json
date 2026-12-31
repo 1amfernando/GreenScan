@@ -1,0 +1,33 @@
+{
+  "id": "2026-12-22-9258c8f2",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Drei giftige Arten nennen auf ihrer Karte eine Küchenverwendung: Gemeine Eibe (Stufe 5), Gemeiner Schneeball und Trauben-Holunder (Stufe 3)",
+  "dringlichkeit": "dringend",
+  "text": "Fund einer geplanten Sitzung ohne Repo-Zugang vom 14.12.2026 (die Eibe), hier nachgemessen und auf alle Arten ab Stufe 3 ausgeweitet. Die Eibe steht mit „☠️ Tödlich giftig, Stufe 5“ da und darunter unter „🍽️ Verwendung (Küche & Alltag)“ mit „Rotes Fruchtfleisch (ohne Samen)“; die Beschreibung sagt „Rotes Fruchtfleisch essbar, Samen TÖDLICH!“. Vier andere Einträge derselben Art (T017, T088, BA040, BA166) nennen keine Küchenverwendung.",
+  "beleg": [
+    "App geladen auf v33.112 (Playwright, 412 px), openDetail(\"T118\"): beide Texte stehen auf der Karte. Gezählt nach dem Laden über alle Einträge mit tox >= 3 und einem Küchenwort in uses, ohne Verneinung: genau 3 — T118 (5) „Rotes Fruchtfleisch (ohne Samen)“, T095 (3) „Beeren nach intensivem Kochen (theoretisch)“, BA339 (3) „Rote Beeren gekocht essbar (Gelee)“. Die Korrektur beim Laden (Konsole: „25 als giftig eingestufte Arten …“) trifft nur den Standardsatz „… je nach Art verwendbar“."
+  ],
+  "vorschlag": "Arten-Daten: uses der drei auf „Keine Verwendung“ setzen und in der Beschreibung der Eibe „essbar“ streichen (nur zur vorsichtigen Seite). Dazu ein Fall: kein Eintrag ab Stufe 3 nennt in uses eine Zubereitung.",
+  "stichworte": [
+    "von-aussen",
+    "eibe",
+    "giftstufe",
+    "uses",
+    "arten-daten",
+    "data/plants.v1.js"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "uses:'Rotes Fruchtfleisch (ohne Samen)'"
+    },
+    {
+      "datei": "data/plants.v1.js",
+      "text": "uses:'Rote Beeren gekocht essbar (Gelee)'"
+    }
+  ]
+}

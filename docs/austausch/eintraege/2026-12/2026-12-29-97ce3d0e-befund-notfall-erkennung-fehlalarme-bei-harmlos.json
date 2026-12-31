@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-29-97ce3d0e",
+  "art": "befund",
+  "datum": "2026-12-29",
+  "zeit": "13:59:39",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.172",
+  "titel": "Notfall-Erkennung: Fehlalarme bei harmlosen Fress- und Esssätzen (Katzenminze, Futter, pommes)",
+  "beleg": [
+    "Gemessen am 29.12.2026 auf main ed6f8410 mit _gsNotfallStufe (Sätze klein geschrieben): 'Der Kater hat die Katzenminze zerkaut' → dringend · 'De Hund het sis Fuetter gfrässe' → dringend · 'Les enfants ont croqué des pommes' → dringend · 'El cachorro se tragó la galleta' → hinweis · 'Die Raupen haben den Buchs kahl gefressen' → hinweis · 'Die Wühlmaus hat die Tulpenzwiebeln gefressen' → hinweis · 'Ich habe Erdbeeren gegessen, lecker' → nicht 'keiner'. Sieben von 148 harmlosen Sätzen aus drei Blindproben. Das Paket Notfall 1 (lokal, noch nicht gemergt) ändert daran nichts, weder besser noch schlechter. Richtung: zu viel Alarm, nicht zu wenig; eine Verengung darf keinen echten Notfall still machen und braucht darum eine Messung in beide Richtungen."
+  ],
+  "stichworte": [
+    "notfall",
+    "fehlalarm",
+    "lina"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsNotfallStufe(t, nurErste, hochdeutsch) {"
+    }
+  ]
+}

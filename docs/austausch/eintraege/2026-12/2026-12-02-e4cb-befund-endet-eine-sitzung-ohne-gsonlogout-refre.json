@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-02-e4cb",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "14:12:13",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Endet eine Sitzung ohne gsOnLogout (Refresh-Token abgewiesen), erbt das nächste Konto Warteschlange, Erst-Abgleich-Marke und Arbeitsspeicher des vorigen",
+  "vorschlag": "Scheibe 5d: das Aufräumen aus gsOnLogout in EINE Funktion ziehen, die auch sbClearSession bzw. seine zwei Aufrufer nutzen; gs_sync_queue im Kontowechsel-Zweig entfernen; am Ende des Kontowechsel-Zweigs gsRefreshAdminFlag() (PS-3). Fall: sbClearSession + Anmeldung B, Flush im Fenster, nichts von A in B's Zeilen.",
+  "beleg": [
+    "Zweite Leserunde zu SPEICHER-V2 Scheibe 5 (ki), 02.12.2026, am Kopf b3f4fa0 gelesen und nachgestellt: sbRefreshToken (hardFail) und sbInit rufen nur sbClearSession, nicht gsOnLogout. Meldet sich danach Konto B an, stehen bis zum Kontowechsel-Zweig in gsSyncUserDataOnLogin (rund 100 ms) bzw. darüber hinaus: gs_sync_queue von A (geht beim nächsten Speichern von B mit dessen uid hinaus), _gsInitialSyncDone (ein Flush in diesem Fenster kann A's Pflanzen in B's Zeile schieben — gemessen), im Arbeitsspeicher A's Lina-Verlauf, letztes Scan-Foto, Scan-Chat, XP-Puffer und A's Admin-Schlüssel in _gsGlobalKeyMem. Vorbestehend, nicht durch (ki) eingeführt."
+  ],
+  "stichworte": [
+    "speicher",
+    "abmelden",
+    "kontowechsel",
+    "sicherheit"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function sbClearSession() {"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-12-852d",
+  "art": "befund",
+  "datum": "2026-12-12",
+  "zeit": "19:03:35",
+  "von": "sitzung/lokal/kstufe2",
+  "stand": "v33.108",
+  "titel": "Der Verlauf nennt eine Giftstufe mit drei Wörtern, die Scan-Karte mit sechs: Stufe 3 heisst dort „Stark giftig“, auf der Karte „Giftig“",
+  "vorschlag": "Der Verlauf zeigt toxInfo(n) wie die Karte (Symbol und Wort); vorher prüfen, wie die sechs TOX-Wörter in die vier Sprachen kommen — sonst tauscht die Reparatur drei übersetzte Wörter gegen sechs deutsche. Eigene kleine Scheibe, mit einem Fall über alle Stufen für Arten der Liste und ausserhalb.",
+  "beleg": [
+    "Gemessen 12.12.2026 auf K-STUFE 2 (lokal auf 9e2a2d4), eine Art ausserhalb der Liste, je über den echten Weg (scan_check SL34): Stufe 2 → Karte „🟠 Mässig giftig“, Verlauf „⚠️ Giftig“; Stufe 3 → „⚠️ Giftig“ / „☠️ Stark giftig“; Stufe 4 → „🔴 Stark giftig“ / „☠️ Stark giftig“; Stufe 5 → „☠️ Tödlich giftig“ / „☠️ Stark giftig“. openScanHistoryDetail nimmt für jede Stufe ab 3 denselben Schlüssel (tox_strong_short), für Arten der Liste ebenso; die Karte nimmt die sechs Wörter aus TOX. Ob die TOX-Wörter in fr/it/en/es übersetzt ankommen, ist nicht gemessen."
+  ],
+  "stichworte": [
+    "scanner",
+    "giftstufe",
+    "verlauf",
+    "openScanHistoryDetail"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var toxLabel = _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig')"
+    }
+  ]
+}

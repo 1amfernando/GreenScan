@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-e1a5c9a8",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "17:09:00",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.137",
+  "titel": "erledigt: Foto-Brücke: 📷 neben Linas Eingabefeld führt zu Scanner oder Pflanzendoktor, die Frage reist mit, der Rückweg sendet nicht von selbst",
+  "ergebnis": "erledigt",
+  "wohin": "Zweig ccr-5e705a36-jveaak, scan_check SL50–SL53, docs/status/2026-12-23-mf.md",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-714a2120"
+    }
+  ]
+}

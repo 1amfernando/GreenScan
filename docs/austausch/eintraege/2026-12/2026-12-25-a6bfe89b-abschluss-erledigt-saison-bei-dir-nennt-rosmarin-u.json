@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-a6bfe89b",
+  "art": "abschluss",
+  "datum": "2026-12-25",
+  "zeit": "01:57:58",
+  "von": "sitzung/lokal/r168",
+  "stand": "v33.168",
+  "titel": "erledigt: „Saison bei dir“ nennt Rosmarin und zwei Glockenblumen „sammelbar“, obwohl eine Giftpflanze sie als Doppelgänger nennt",
+  "ergebnis": "erledigt",
+  "wohin": "v33.168",
+  "geschwister": "gesucht: Stellen, die „sammelbar“ oder „jetzt sammeln“ sagen → Saison-Tipp und wöchentliche Mitteilung (seit v33.167), _gsSaisonMarke mit ihren zwei Lesern, dem Block in „Meine Funde“ und Linas Zeile (jetzt); _gsSammelSicher bleibt bewusst, wie sie ist (Gartenrezepte)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-25-4eb24dcb"
+    }
+  ]
+}

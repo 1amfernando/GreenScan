@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-02-8a44",
+  "art": "antwort",
+  "datum": "2026-12-02",
+  "zeit": "14:12:56",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Nachtrag zu: Eine Ernte oder ein Scan merkt keinen Blob vor — ein zweites, dauerhaft offenes Gerät sieht sie im Takt erst nach bis zu 15 Minuten",
+  "text": "Für v33.95 bewusst nicht gebaut: eigene Scheibe 5c (zwei schmale Stempel-Fragen für garden_harvests und user_scans im Takt, oder die Regel je Eintrag aus Scheibe 4). Der Prüfstand misst den heutigen Rand: sync_check H15j (23) — eine Änderung ohne neuen Stempel kommt nach 15 min plus höchstens einen Takt, solange die App sichtbar ist.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-02-76c7"
+    }
+  ]
+}

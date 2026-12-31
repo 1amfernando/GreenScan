@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-24-5a3845fb",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "10:31:25",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.152",
+  "titel": "erledigt: Codex: Wo schweigt Linas Gift-Gegenprobe (v33.151), obwohl die Antwort eine giftige Art verharmlost?",
+  "ergebnis": "erledigt",
+  "wohin": "Branch claude/codex-daten-2412, docs/codex/lina-gegenprobe.json; Beheben ist Codex-Auftrag 24",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-24-a7bdccba"
+    }
+  ]
+}
