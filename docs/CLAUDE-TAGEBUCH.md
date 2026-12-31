@@ -3937,6 +3937,17 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > 3. **Vor dem Ausnehmen eines Worts zählen, wer es im Notfall braucht.** „Schnurre“ ist die Katze und das Maul: „sini Schnurre isch mega gschwulle“ schrieb ein fremder
 >    Schreiber über einen Wespenstich. Ausgenommen ist darum nur „am schnurre“.
 >
+> **Wer eine Regel in EINER Form schreibt, misst sie in allen, in denen jemand es sagt** (31.12.2026, v33.183, Brett ab250df8). 8'044 gesammelte Sätze waren grün, und „Meine Kinder erbrechen“ brachte keine
+> Nummer: Die Regeln kannten „erbricht“, die Sammlung fast nur einen Betroffenen. Gezeigt hat es eine Ungleichung (derselbe Satz mit mehreren ist nie leiser), kein weiterer Beispielsatz. Beim Bauen:
+> 1. **Eine Ausnahme für Harmloses zählt ganze Wörter.** „Unsere Kinder beobachten die Schnecken, sie fressen den Rittersporn“ soll still bleiben. Mit `schneck` blieb auch „Die Hunde sind im Garten, sie
+>    fressen Schneckenkorn“ still, ebenso „Mäusegift“ und, wegen „laus“, jeder Satz mit „Lausanne“.
+> 2. **Was im Zwischenspeicher liegt, darf nichts vom ersten Aufruf behalten.** Eine Funktion im gemerkten Objekt las den Text des ERSTEN Satzes; derselbe Satz klang danach anders, je nachdem, was vorher
+>    gefragt worden war. Gemerkt werden nur feste Muster.
+> 3. **Ein Teil ohne Wirkung ist überflüssig, oder dem Fall fehlt ein Satz.** Von 693 Teilen der ersten Fassung liessen sich rund 230 ausbauen, ohne dass etwas rot wurde. Gestrichen und nachgemessen war
+>    „nie/kein“ nach dem Verb: „Meine Kinder essen keine Tollkirschen“ wurde laut. Erst der Satz, dann das Streichen.
+> 4. **Nach jeder Änderung läuft die ganze Sammlung, nicht nur die eigene Liste.** Die eigenen harmlosen Sätze waren grün, und „Die Pflanze bekommt keine Luft an den Wurzeln“ brachte die 145: Das
+>    Fürwort wurde ersetzt, auch wenn kein Verb zu ersetzen war. Vier von 8'044 Sätzen zeigten es. Und „Wir lassen unsere Hunde keine Eibe fressen“ fand erst die Frage, wozu ein Teil ohne Wirkung da ist.
+
 > **Wer eine Warnung wegnimmt, zählt auf, was harmlos ist, nie, was gefährlich ist** (29.12.2026, Fernandos Ja, Brett bab22739). „Welche Kübelpflanze passt auf
 > den Balkon?“ brachte zuerst die 145, denn in „Kübel“ und „Dübel“ steckt „übel“. Der einfache Weg, den Kübel als „Topf“ zu lesen, hätte 14'622 gesammelte
 > Notfallsätze stumm gemacht („Er hängt am Kübel, Heidelbeeren“): Sie warnten nur wegen dieses Teilworts. `_gsNotfallKuebel` liest den Kübel darum nur dann als

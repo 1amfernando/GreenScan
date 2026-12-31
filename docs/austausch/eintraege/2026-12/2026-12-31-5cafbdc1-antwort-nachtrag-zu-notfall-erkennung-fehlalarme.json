@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-31-5cafbdc1",
+  "art": "antwort",
+  "datum": "2026-12-31",
+  "zeit": "11:33:16",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "Nachtrag zu: Notfall-Erkennung: Fehlalarme bei harmlosen Fress- und Esssätzen (Katzenminze, Futter, pommes)",
+  "text": "Nur verschoben: v33.183 gibt _gsNotfallStufe einen vierten Parameter (Mehrzahl in der Er-Form). An den Fehlalarmen hier ändert das nichts; 20 harmlose Esssätze in Ein- und Mehrzahl (Katzenminze, Pommes, Futter, Pilzrisotto, Holundersirup) bleiben still, gemessen am 31.12.2026.",
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsNotfallStufe(t, nurErste, hochdeutsch, erForm) {"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-29-97ce3d0e"
+    }
+  ]
+}
