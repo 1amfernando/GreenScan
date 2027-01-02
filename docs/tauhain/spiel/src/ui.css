@@ -49,3 +49,5 @@ input{width:0;min-width:0;flex:1;border:1px solid #ccd8af;border-radius:12px;pad
 /* Abnahme: Touchziele ab 44×44, auch auf kleinen Bildschirmen. */
 .close,.round,.zoom button,.maptools .round{width:44px;height:44px}.pin,.pin.gold{width:44px;height:44px;left:-22px}.pin.clock{width:64px;height:44px;left:-32px}.tabs button,.primary,.soft{min-height:44px}.switch{min-height:44px;background-clip:content-box;padding:7px 0;height:44px}.switch:after{top:10px}
 @media(max-width:735px) and (orientation:portrait){.month{top:auto;bottom:calc(var(--bot) + 96px);right:auto;left:var(--edge)}}
+.travel{position:absolute;right:var(--edge);bottom:calc(var(--bot) + 118px)}
+@media(max-width:735px) and (orientation:portrait){.travel{bottom:calc(var(--bot) + 214px)}}

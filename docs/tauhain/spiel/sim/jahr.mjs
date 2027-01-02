@@ -13,10 +13,12 @@ export const profile=[
  {name:'Schaltjahr 2028 (5×10)',tage:5,min:10,start:[2028,0,1],korridor:KORRIDOR},
  {name:'Uhr wird zurückgestellt (5×10)',tage:5,min:10,rueck:true}
 ]
+const PLAN={wiese:['W022','P015','P069','P156'],wald:['M038','F012','F040','F002']}
 const zufall=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 export function jahr(p,variante){
  const R=zufall(1000+variante),[J,M,T]=p.start||[2027,0,1],uhr=(d,sek)=>new Date(J,M,T+d,8+variante%12,0,sek).getTime()
- let s=r.fresh(uhr(0,0)),leer=0,schritte=0,offen=0
+ let s=r.fresh(uhr(0,0)),leer=0,schritte=0
+ const offen={}
  const verstoesse=[],stufe={},wochen=[],truhen=new Set(),abgeholt=new Set()
  const tun=(art,arg,n)=>{const e=r.act(s,art,arg,n);if(e.ok){
    if(art==='chest'){if(truhen.has(s.day))verstoesse.push('Truhe doppelt '+s.day);truhen.add(s.day)}
@@ -42,27 +44,30 @@ export function jahr(p,variante){
     for(const k of ['coins','water','wood','xp'])if(!Number.isInteger(s[k])||s[k]<0)verstoesse.push('Bestand '+k+'='+s[k])
    }
    const n=uhr(d,p.min*60)
-   if(!s.meadow.open&&r.chapter1(s).ready)tun('path',null,n)
-   if(s.meadow.open){
-    for(const a of ['hecke','sand'])if(!s.meadow.nest.includes(a))tun('nest',a,n)
-    const wahl=['W022','P015','P069','P156'];wahl.forEach((id,i)=>{if(s.meadow.fields[i]!==id)tun('wild',{i,id},n)})
+   for(const g of r.gebiete){
+    if(!s.gebiete[g.id].open&&r.opening(s,g.id).ready)tun('open',g.id,n)
+    if(!s.gebiete[g.id].open||s.gebiete[g.id].done)continue
+    tun('ort',g.id,n)
+    for(const k of Object.keys(g.bauten))if(!s.gebiete[g.id].bauten.includes(k))tun('build',k,n)
+    PLAN[g.id].forEach((id,i)=>{if(s.gebiete[g.id].fields[i]!==id)tun('sow',{i,id},n)})
+    tun('ort','garten',n)
    }
    if(!s.trip)tun('explore',r.level(s)>=2?'forest':'creek',n)
   }
   if([29,89,179,269,364].includes(d))stufe[d+1]=r.level(s)
-  if(d%7===6)wochen.push({woche:(d+1)/7,stufe:r.level(s),muenzen:s.coins,holz:s.wood,arten:s.collection.length,gaeste:s.found.length+s.meadow.guests.length})
-  if(!offen&&s.meadow.open)offen=d+1
+  if(d%7===6)wochen.push({woche:(d+1)/7,stufe:r.level(s),muenzen:s.coins,holz:s.wood,arten:s.collection.length,gaeste:s.found.length+Object.values(s.gebiete).reduce((a,z)=>a+z.guests.length,0)})
+  for(const g of r.gebiete)if(!offen[g.id]&&s.gebiete[g.id].done)offen[g.id]=d+1
  }
- // Pflichtziele: Wer ein Jahr spielt, darf weder an Kapitel 1 noch an der Wiese hängen bleiben.
- if(!p.nur){if(!offen)verstoesse.push('Wiese nie offen');else if(r.meadowTask(s).id!=='fertig')verstoesse.push('Wiese hängt bei '+r.meadowTask(s).id)}
- return {verstoesse,stufe,wochen,wieseAbTag:offen,leerlauf:leer/schritte,xp:s.xp}
+ // Pflichtziele: Wer ein Jahr spielt, darf an keinem Kapitel hängen bleiben.
+ if(!p.nur)for(const g of r.gebiete)if(!offen[g.id])verstoesse.push(g.name+' nicht abgeschlossen: '+(s.gebiete[g.id].open?r.task(s,g.id).id:'zu'))
+ return {verstoesse,stufe,wochen,fertigAbTag:offen,leerlauf:leer/schritte,xp:s.xp}
 }
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]}
 if(import.meta.url===`file://${process.argv[1]}`){
  const tage=[30,90,180,270,365],zeilen=[],woechentlich=[]
  for(const p of profile){
   const l=Array.from({length:20},(_,v)=>jahr(p,v)),v=[...new Set(l.flatMap(e=>e.verstoesse))]
-  zeilen.push(`| ${p.name} | ${tage.map(t=>median(l.map(e=>e.stufe[t]))).join(' | ')} | ${median(l.map(e=>e.wieseAbTag))||'nie'} | ${Math.round(median(l.map(e=>e.leerlauf))*100)} % | ${v.join('; ')||'keine'} |`)
+  zeilen.push(`| ${p.name} | ${tage.map(t=>median(l.map(e=>e.stufe[t]))).join(' | ')} | ${r.gebiete.map(g=>median(l.map(e=>e.fertigAbTag[g.id]??999))).map(t=>t===999?'nie':t).join(' / ')} | ${Math.round(median(l.map(e=>e.leerlauf))*100)} % | ${v.join('; ')||'keine'} |`)
   woechentlich.push(`\n### ${p.name} (Variante 0)\n\n| Woche | Stufe | Münzen | Holz | Arten | Gäste |\n|---|---|---|---|---|---|\n`+l[0].wochen.filter(w=>w.woche%4===0).map(w=>`| ${w.woche} | ${w.stufe} | ${w.muenzen} | ${w.holz} | ${w.arten} | ${w.gaeste} |`).join('\n'))
  }
  await writeFile(new URL('../../MESSUNG-JAHR.md',import.meta.url),`# Tauhain · Jahreslauf (erzeugt von spiel/sim/jahr.mjs, TZ=${Intl.DateTimeFormat().resolvedOptions().timeZone})
@@ -70,7 +75,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
 Median der Stufe aus 20 reproduzierbaren Varianten je Profil. Ein Rechentest der Regeln, keine Aussage über Spielfreude.
 Zielkorridor (5×10): Tag 30 8–15 · Tag 90 28–40 · Tag 180 63–80 · Tag 270 100–120 · Tag 365 145–150.
 
-| Profil | Tag 30 | Tag 90 | Tag 180 | Tag 270 | Tag 365 | Wiese ab Tag | Leerlauf | Verstösse |
+| Profil | Tag 30 | Tag 90 | Tag 180 | Tag 270 | Tag 365 | Wiese / Wald fertig ab Tag | Leerlauf | Verstösse |
 |---|---|---|---|---|---|---|---|---|
 ${zeilen.join('\n')}
 

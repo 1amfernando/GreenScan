@@ -1,8 +1,7 @@
 import {Camera,Volume2,VolumeX,Settings,Pencil,Plus,Minus,X,Crosshair,Box,Grid2X2,Check,Lock,Sun,Wind,CloudRain,Download,Upload,CircleHelp,House,Droplets,Fence,Leaf,Waves,Trees,Mountain,Flower2,ChevronRight,Maximize,Minimize} from 'lucide'
-import {XP,harvestXp,crops,animals,routes,fresh,restore,tick,level,progress,capacity,stage,missions,weather,upgrade,yieldOf,act,growTime,visitors,chapter1,meadowTask,blooming,bloomGaps,wild,wildArten,guest} from './rules.js'
+import {XP,harvestXp,crops,animals,routes,fresh,restore,tick,level,progress,capacity,stage,missions,weather,upgrade,yieldOf,act,growTime,visitors,opening,task,gaps,wild,wildArten,guest,gebiet,gebiete} from './rules.js'
 import {laden,KEYS} from './speicher.js'
-import {wiese,gaeste} from './inhalt/jahr1.js'
-import {felder,nistplatz,gastplatz,farbe} from './meadow.js'
+import {felder,bauplatz,gastplatz,farbe} from './landschaft.js'
 import {garden} from './view.js'
 import {plots} from './world.js'
 import {clamp} from './art.js'
@@ -10,9 +9,10 @@ const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],no
 const hud=$('#hud'),sheet=$('#sheet'),veil=$('#veil'),tip=$('#tip'),pins=$('#pins'),notice=$('#notice')
 const STORE=KEYS.v2,OPTIONS=KEYS.options,SCAN=KEYS.scan
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const emoji={poppy:'🌺',pumpkin:'🎃',mushroom:'🍄‍🟫',blueberry:'🫐',edelweiss:'🌼',butterfly:'🦋',bee:'🐝',bumblebee:'🐝',wildbee:'🐝',ladybug:'🐞',hedgehog:'🦔',bird:'🐦',snail:'🐌'}
+const emoji={poppy:'🌺',pumpkin:'🎃',mushroom:'🍄‍🟫',blueberry:'🫐',edelweiss:'🌼',butterfly:'🦋',bee:'🐝',bumblebee:'🐝',wildbee:'🐝',beetle:'🪲',ladybug:'🐞',hedgehog:'🦔',bird:'🐦',snail:'🐌'}
 function svg(icon,n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon.map(([tag,attrs])=>`<${tag} ${Object.entries(attrs).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`}
-const art=i=>typeof i==='number'?`<i class="art" style="--x:${i%4};--y:${Math.floor(i/4)}"></i>`:`<span class="emoji">${emoji[i]}</span>`
+const assel=`<svg class="emoji" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="17" rx="13" ry="9" fill="#9a9ea8" stroke="#3a3d45" stroke-width="1.5"/><path d="M9 9.5v15M13 8.2v17.6M17 8v18M21 8.6v16.8M25 11v12M4 14l-3-4M4 20l-3 4" fill="none" stroke="#3a3d45" stroke-width="1.3"/></svg>`
+const art=i=>i==='assel'?assel:typeof i==='number'?`<i class="art" style="--x:${i%4};--y:${Math.floor(i/4)}"></i>`:`<span class="emoji">${emoji[i]}</span>`
 const qty=(i,n)=>`<span class="qty">${art(i)}${n}</span>`
 const dur=t=>{let n=Math.ceil(t/1000);return n>=3600&&n%3600===0?n/3600+' Std.':n>=60?Math.floor(n/60)+' Min. '+(n%60?n%60+' Sek.':''):n+' Sek.'}
 const countdown=end=>{let t=Math.max(0,Math.ceil((end-now())/1000));return !t?'Bereit':(t>=3600?Math.floor(t/3600)+':':'')+String(Math.floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
@@ -24,8 +24,11 @@ const card=(t,b='')=>`<div class="card discovered">${t}<small>${b}</small></div>
 const row=(ic,t,b,k,end=svg(ChevronRight,18),c='')=>button(k,ic+line(t,b)+end,'row '+c)
 const shop={bed:['Sechstes Beet',Fence],well:['Brunnen',Droplets],hive:['Bienenstand',Flower2],house:['Gartenhaus',House]}
 const MONATE=['Jan','Feb','März','April','Mai','Juni','Juli','Aug','Sept','Okt','Nov','Dez']
-const blume=(id,n=34)=>`<svg width="${n}" height="${n}" viewBox="-12 -12 24 24" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<circle cx="${(6*Math.cos(i*1.047)).toFixed(1)}" cy="${(6*Math.sin(i*1.047)).toFixed(1)}" r="4.6" fill="${farbe(id)}" stroke="#315233" stroke-width=".8"/>`).join('')}<circle r="3.6" fill="#f3a712"/></svg>`
-const spanne=a=>a.months.length>1?MONATE[a.months[0]-1]+' bis '+MONATE[a.months.at(-1)-1]:MONATE[a.months[0]-1]
+// Eigene Symbole je Lebensform: Blüte, Pilz, Moos.
+const blume=(id,n=34)=>{const c=farbe(id),r='stroke="#315233" stroke-width=".8"',cat=wild(id).cat
+ const form=cat==='pilz'?`<path d="M-3 1h6l1 9h-8z" fill="#f4ead2" ${r}/><path d="M-11 1Q-10-10 0-10T11 1Z" fill="${c}" ${r}/>`:cat==='moos'?[[-5,4,5],[5,4,5],[0,-1,6.5],[0,6,5]].map(([x,y,k])=>`<circle cx="${x}" cy="${y}" r="${k}" fill="${c}" ${r}/>`).join(''):[0,1,2,3,4,5].map(i=>`<circle cx="${(6*Math.cos(i*1.047)).toFixed(1)}" cy="${(6*Math.sin(i*1.047)).toFixed(1)}" r="4.6" fill="${c}" ${r}/>`).join('')+'<circle r="3.6" fill="#f3a712"/>'
+ return `<svg width="${n}" height="${n}" viewBox="-12 -12 24 24" aria-hidden="true">${form}</svg>`}
+const spanne=a=>a.months.length===12?'ganzes Jahr':a.months.length>1?MONATE[a.months[0]-1]+' bis '+MONATE[a.months.at(-1)-1]:MONATE[a.months[0]-1]
 const names={coins:'Münzen',wood:'Holz',water:'Wasser'}
 let s=fresh(),prefs={motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:'auto',sound:true},g,modal=null,pending=null,saved=true,broken=false,status='neu',timeout,plan=false,context,selected='',lastPhase='',newTrip=false
 function load(){
@@ -44,22 +47,24 @@ function fx(type){
 }
 function renderHud(){
  let ready=missions(s).filter(m=>m.value>=m.goal&&!m.claimed).length
- const meadow=s.ort==='wiese',tools=meadow?[['ort/garten',2,'Garten'],['meadow',0,'Blumen'],['nest',6,'Nisthilfe'],['album',3,'Artenbuch']]:[['plant',0,'Pflanzen'],['water',1,'Giessen'],['build',2,'Bauen'],['album',3,'Artenbuch'],['explore',4,'Erkunden']]
- const goal=meadow?meadowTask(s):null,c=chapter1(s),goalText=meadow?(goal.id==='fertig'?'Blütenpfad steht':'Ziel'):c.done?'Zur Wiese':'Kapitel 1 · '+c.tasks.filter(t=>t.done).length+'/'+c.tasks.length
+ const land=gebiet(s.ort),z=land&&s.gebiete[land.id],tools=land?[['ort/garten',2,'Garten'],['land',0,'Felder'],['bau',6,land.bautenName],['album',3,'Artenbuch']]:[['plant',0,'Pflanzen'],['water',1,'Giessen'],['build',2,'Bauen'],['album',3,'Artenbuch'],['explore',4,'Erkunden']]
+ const ziel=nextChapter(),goalKey=land?(z.done?'map':'land'):ziel?'chapter/'+ziel.g.id:'map'
+ const goalText=land?(z.done?land.ziel.kurz:'Ziel'):ziel?(ziel.c.ready?'Neu: '+ziel.g.name:'Kapitel '+ziel.kapitel+' · '+ziel.c.tasks.filter(t=>t.done).length+'/'+ziel.c.tasks.length):'Orte'
  hud.innerHTML=button('profile',`<span class="star">${art(11)}<b>${level(s)}</b></span><span class="player">${esc(s.name)} ${svg(Pencil,14)}${bar(progress(s).ratio)}</span>`,'profile glass')+
  `<div class="resources">${[['coins',8],['water',9],['wood',10]].map(([k,i])=>button('resource/'+k,art(i)+(s[k]>9999?Math.floor(s[k]/1000)+'k':s[k])+(k==='water'?'<small>/'+capacity(s)+'</small>':''),'resource glass',false,names[k]+' · '+s[k])).join('')}</div>
  <div class="system">${button('sound',svg(prefs.sound?Volume2:VolumeX),'round',false,prefs.sound?'Ton ausschalten':'Ton einschalten')}${button('settings',svg(Settings),'round',false,'Einstellungen')}</div>
- ${button(meadow?'meadow':c.done?'ort/wiese':'chapter',svg(meadow?Flower2:c.done?Flower2:Leaf,18)+goalText,'goal glass')}
- ${meadow?`<div class="month glass" role="group" aria-label="Monat der Wiese">${button('month/'+(s.meadow.month-1),'‹','',s.meadow.month<=wiese.monate[0],'Früherer Monat')}<b aria-live="polite">${MONATE[s.meadow.month-1]}</b>${button('month/'+(s.meadow.month+1),'›','',s.meadow.month>=wiese.monate.at(-1),'Späterer Monat')}</div>`:''}
- ${meadow?'':button('quests',art(missions(s).every(m=>m.claimed)&&!s.daily.chest?6:5)+'Aufträge'+(ready?'<span class="badge">'+ready+'</span>':''),'quest')}
+ ${button(goalKey,svg(land||!ziel?Flower2:Leaf,18)+goalText,'goal glass')}
+ ${s.gebiete.wiese.open?button('map',svg(Trees,20),'round travel',false,'Orte wechseln'):''}
+ ${land?`<div class="month glass" role="group" aria-label="Monat in dieser Landschaft">${button('month/'+(z.month-1),'‹','',z.month<=land.monate[0],'Früherer Monat')}<b aria-live="polite">${MONATE[z.month-1]}</b>${button('month/'+(z.month+1),'›','',z.month>=land.monate.at(-1),'Späterer Monat')}</div>`:''}
+ ${land?'':button('quests',art(missions(s).every(m=>m.claimed)&&!s.daily.chest?6:5)+'Aufträge'+(ready?'<span class="badge">'+ready+'</span>':''),'quest')}
  <div class="maptools">${button('plan',svg(plan?Box:Grid2X2,20)+(plan?'3D':'2D'),'round mode')+button('center',svg(Crosshair),'round',false,'Garten zentrieren')}<div class="zoom glass">${button('in',svg(Plus),'',false,'Vergrössern')+button('out',svg(Minus),'',false,'Verkleinern')}</div></div>
  <nav class="tools glass">${tools.map(([a,i,t])=>button(a,art(i)+t+(a==='explore'&&s.trip&&s.trip.end<=now()?'<span class="badge">!</span>':''),'tool '+(a===selected?'on':''))).join('')}</nav>`
  $('#game').classList.toggle('off',!prefs.motion)
  const marker=([x,y,z],html,i='')=>`<div class="marker" data-i="${i}" data-x="${x}" data-y="${y}" data-z="${z}">${html}</div>`
- if(meadow){const m=s.meadow
-  pins.innerHTML=felder.map(([x,z],i)=>{const a=m.fields[i]&&wild(m.fields[i]);return marker([x,.9,z],button('field/'+i,a?blume(a.id,28):svg(Plus),'pin',false,a?'Feld '+(i+1)+': '+a.name:'Feld '+(i+1)+' besäen'),i)}).join('')+
-  marker([nistplatz[0],1,nistplatz[1]],button('nest',svg(m.nest.length?Check:House),'pin '+(m.nest.length?'':'gold'),false,'Nisthilfe'))+
-  m.guests.map(id=>{const [x,y,z]=gastplatz[id];return marker([x,y+.35,z],button('guest/'+id,art(id),'pin guest',false,guest(id).name+' besucht die Wiese'))}).join('')
+ if(land){
+  pins.innerHTML=felder.map(([x,y],i)=>{const a=z.fields[i]&&wild(z.fields[i]);return marker([x,.9,y],button('field/'+i,a?blume(a.id,28):svg(Plus),'pin',false,a?'Feld '+(i+1)+': '+a.name:'Feld '+(i+1)+' besiedeln'),i)}).join('')+
+  marker([bauplatz[0],1,bauplatz[1]],button('bau',svg(z.bauten.length?Check:House),'pin '+(z.bauten.length?'':'gold'),false,land.bautenName))+
+  z.guests.map(id=>{const [x,y,w]=gastplatz[id];return marker([x,y+.35,w],button('guest/'+id,art(id),'pin guest',false,guest(id).name+' ist zu Besuch'))}).join('')
   g?.markers();return}
  pins.innerHTML=s.beds.map((b,i)=>{
  let free=!b,lock=i>=s.open,ripe=b&&stage(b)===3,clock=b&&!ripe&&b.watered
@@ -95,7 +100,7 @@ function perform(type,arg){
  else say((before<level(s)?'Stufe '+level(s)+' erreicht! ':'')+r.message)
  return true
 }
-function arrivals(born){const neu=s.meadow.guests.slice(born);if(neu.length)say(neu.map(id=>guest(id).name).join(' und ')+' ist zu Besuch. Tippe auf den Gast.',5000)}
+function arrivals(born){const neu=s.gebiete[s.ort].guests.slice(born);if(neu.length)say(neu.map(id=>guest(id).name).join(' und ')+' ist zu Besuch. Tippe auf den Gast.',5000)}
 const stack=t=>'<div class="stack">'+t+'</div>'
 const rows=mode=>stack(s.beds.map((b,i)=>i>=s.open?row(svg(Fence),'Sechstes Beet','Freischalten','upgrade/bed',qty(8,20)):!b?row(art(0),'Beet '+(i+1),'Frei zum Bepflanzen','bed/'+i):row(art(crops[b.id].icon),crops[b.id].name,'Beet '+(i+1)+' · '+timer(b.end),(stage(b)===3?'harvest/':mode==='water'&&!b.watered?'waterOne/':'crop/')+i,stage(b)===3?art(7):b.watered?svg(Check):qty(9,1))).join(''))
 const wide=(k,t)=>button(k,t,'primary wide')
@@ -132,18 +137,21 @@ function panel(type,arg){
 function meadowPanel(type,arg){
  const m=s.meadow,i=+arg
  switch(type){
- case 'chapter':{const c=chapter1(s),genug=s.coins>=c.cost.coins&&s.wood>=c.cost.wood
-  return ['Kapitel 1',0,'<p>Lege einen Blumenweg an. Er öffnet die Wildblumenwiese mit Blühfolgen und Bestäubern.</p>'+stack(c.tasks.map(t=>`<div class="row ${t.done?'discovered':''}">${svg(t.done?Check:Lock)}${line(t.label,t.nutzen)}<b>${t.value}/${t.goal}</b></div>`).join(''))+`<div class="spread">Blumenweg ${qty(8,c.cost.coins)} ${qty(10,c.cost.wood)}</div>`+button(c.done?'ort/wiese':'path',c.done?'Wiese besuchen':!c.ready?'Noch nicht bereit':genug?'Blumenweg anlegen':'Münzen oder Holz fehlen','primary wide',!c.done&&(!c.ready||!genug))]}
- case 'meadow':{const t=meadowTask(s),gaps=bloomGaps(s)
-  return ['Wildblumenwiese',0,card('Nächstes Ziel',t.text+(t.id==='pfad'?' Noch ohne Blüte: '+gaps.map(n=>MONATE[n-1]).join(', ')+'.':''))+stack(m.fields.map((id,j)=>{const a=id&&wild(id);return row(a?blume(id):svg(Plus),a?a.name:'Feld '+(j+1),a?'Blüht '+spanne(a):'Frei zum Besäen','field/'+j)}).join(''))+`<p>Gäste auf der Wiese: ${m.guests.length}/${gaeste.length}</p>`]}
- case 'field':return ['Feld '+(i+1),0,'<p>Wähle eine Blume. Die Blühzeit stammt aus dem GreenScan-Katalog.</p>'+stack(wildArten.map(a=>row(blume(a.id),a.name,`<i>${a.latin}</i> · blüht ${spanne(a)}`,'wild/'+i+'/'+a.id,m.fields[i]===a.id?svg(Check):wiese.saatgut[a.id]?qty(8,wiese.saatgut[a.id]):'Gratis')).join(''))]
- case 'nest':return ['Nisthilfe',2,'<p>'+(m.nest.length?'Die zweite Nisthilfe kannst du jederzeit dazubauen.':'Womit beginnst du? Deine Wahl verändert die Wiese und das nächste Ziel. Die andere bleibt später möglich.')+'</p>'+stack([['hecke','Wildhecke','Für die Hummel, mit Blüten im April'],['sand','Sandfläche','Für die Wildbiene, mit Blüten im Mai']].map(([k,n,t])=>row(svg(k==='hecke'?Trees:Sun),n,t,m.nest.includes(k)?'meadow':'nestBuild/'+k,m.nest.includes(k)?svg(Check):qty(10,wiese.nest.wood))).join(''))+`<div class="spread">Vorrat ${qty(10,s.wood)}</div>`+(s.wood<wiese.nest.wood?'<p>Holz sammelst du im Garten unter «Erkunden».</p>':'')]
- case 'guest':{const g=guest(arg);return [g.name,0,`<div class="hero">${art(g.id)}<strong>${g.name}</strong></div>`+card('Was sie angelockt hat',g.warum)+'<p>Das ist eine Spielregel und keine Naturkunde.</p>'+button('close','Zurück zur Wiese','primary wide')]}
+ case 'chapter':{const g=gebiet(arg),c=opening(s,arg),genug=s.coins>=c.cost.coins&&s.wood>=c.cost.wood,kap=g.kapitel-1
+  return ['Kapitel '+kap,0,`<p>${g.oeffnen.text}</p>`+stack(c.tasks.map(t=>`<div class="row ${t.done?'discovered':''}">${svg(t.done?Check:Lock)}${line(t.label,t.nutzen)}<b>${t.value}/${t.goal}</b></div>`).join(''))+`<div class="spread">${g.oeffnen.knopf} ${qty(8,c.cost.coins)} ${qty(10,c.cost.wood)}</div>`+button(c.done?'ort/'+g.id:'open/'+g.id,c.done?g.name+' besuchen':!c.ready?'Noch nicht bereit':genug?g.oeffnen.knopf:'Münzen oder Holz fehlen','primary wide',!c.done&&(!c.ready||!genug))]}
+ case 'map':return ['Orte',4,stack([row(svg(House),'Garteninsel','Kapitel 1',s.ort==='garten'?'close':'ort/garten'),...gebiete.map(g=>{const z=s.gebiete[g.id];return row(svg(g.id==='wald'?Trees:Flower2),g.name,'Kapitel '+g.kapitel+(z.done?' · '+g.ziel.kurz:z.open?' · offen':''),z.open?(s.ort===g.id?'close':'ort/'+g.id):'chapter/'+g.id,z.open?(z.done?svg(Check):svg(ChevronRight,18)):svg(Lock))})].join(''))]
+ case 'land':{const g=gebiet(s.ort),z=s.gebiete[s.ort],t=task(s,g.id),offen=t.offen||[]
+  return [g.name,0,card('Nächstes Ziel',t.text+(offen.length?' '+g.ziel.lueckeText+': '+offen.map(n=>MONATE[n-1]).join(', ')+'.':''))+stack(z.fields.map((id,j)=>{const a=id&&wild(id);return row(a?blume(id):svg(Plus),a?a.name:'Feld '+(j+1),a?g.feld.zeit+': '+spanne(a):g.feld.frei,'field/'+j)}).join(''))+`<p>Gäste: ${z.guests.length}/${g.gaeste.length}</p>`]}
+ case 'field':{const g=gebiet(s.ort),z=s.gebiete[s.ort]
+  return ['Feld '+(i+1),0,`<p>${g.feld.frage}</p>`+stack(Object.entries(g.arten).map(([id,price])=>{const a=wild(id);return row(blume(id),a.name,`<i>${a.latin}</i> · ${g.feld.zeit}: ${spanne(a)}`,'wild/'+i+'/'+id,z.fields[i]===id?svg(Check):price?qty(8,price):'Gratis')}).join(''))]}
+ case 'bau':{const g=gebiet(s.ort),z=s.gebiete[s.ort],fehlt=Object.entries(g.bauten).some(([k,b])=>!z.bauten.includes(k)&&s.wood<b.wood)
+  return [g.bautenName,2,'<p>'+(z.bauten.length?'Das andere kannst du jederzeit dazubauen.':g.frage)+'</p>'+stack(Object.entries(g.bauten).map(([k,b])=>row(svg(k==='hecke'||k==='totholz'?Trees:Leaf),b.name,b.text,z.bauten.includes(k)?'land':'nestBuild/'+k,z.bauten.includes(k)?svg(Check):qty(10,b.wood))).join(''))+`<div class="spread">Vorrat ${qty(10,s.wood)}</div>`+(fehlt?'<p>Holz sammelst du im Garten unter «Erkunden».</p>':'')]}
+ case 'guest':{const g=guest(arg);return [g.name,0,`<div class="hero">${art(g.id)}<strong>${g.name}</strong></div>`+card('Was den Besuch angelockt hat',g.warum)+'<p>Das ist eine Spielregel und keine Naturkunde.</p>'+button('close','Zurück','primary wide')]}
  }
 }
 function extraPanel(type,arg){
   const cropCount=Object.keys(crops).length
-  const albumTabs=`<div class="tabs">${button('album','Flora '+s.collection.length+'/'+cropCount,type==='album'?'active':'')}${button('visitors','Tiere '+(s.found.length+s.meadow.guests.filter(id=>!animals.some(a=>a.id===id)).length)+'/'+(animals.length+(s.meadow.open?gaeste.filter(g=>!animals.some(a=>a.id===g.id)).length:0)),type==='visitors'?'active':'')}</div>`
+  const albumTabs=`<div class="tabs">${button('album','Flora '+s.collection.length+'/'+cropCount,type==='album'?'active':'')}${button('visitors','Tiere '+(s.found.length+landGuests().filter(([g,o])=>o.guests.includes(g.id)&&!s.found.includes(g.id)).length)+'/'+(animals.length+landGuests().length),type==='visitors'?'active':'')}</div>`
   switch(type){
     case 'album':
       return ['Artenbuch',3,albumTabs+`<p>Die erste Ernte jeder Art färbt ihren Eintrag ein.</p><div class="albumgrid">${Object.entries(crops).map(([id,c])=>{
@@ -153,7 +161,7 @@ function extraPanel(type,arg){
     case 'visitors':return ['Artenbuch',3,albumTabs+`<p>Pflanze die beiden Arten direkt nebeneinander oder hintereinander. Beim ersten Besuch gibt es Münzen.</p><div class="stack">${animals.map(a=>{
       const has=s.found.includes(a.id)
       return `<div class="row ${has?'discovered':''}">${art(a.id)}${line(a.name,a.needs.map(k=>crops[k].name).join(' + '))}${has?svg(Check):qty(8,a.reward)}</div>`
-    }).join('')+(s.meadow.open?gaeste.filter(g=>!animals.some(a=>a.id===g.id)).map(g=>{const has=s.meadow.guests.includes(g.id);return `<div class="row ${has?'discovered':''}">${art(g.id)}${line(g.name,'Wildblumenwiese')}${has?svg(Check):qty(8,g.reward)}</div>`}).join(''):'')}</div>`]
+    }).join('')+landGuests().map(([g,o])=>{const has=o.guests.includes(g.id);return `<div class="row ${has?'discovered':''}">${art(g.id)}${line(g.name,o.name)}${has?svg(Check):qty(8,g.reward)}</div>`}).join('')}</div>`]
     case 'species':{
       const c=crops[arg],friends=animals.filter(a=>a.needs.includes(arg)),has=s.collection.includes(arg)
       return [c.name,c.icon,`<div class="hero">${art(c.icon)}<b><i>${c.latin}</i></b><small>${has?'Geerntet und im Artenbuch erfasst':level(s)<c.level?'Saatgut ab Stufe '+c.level:'Noch nicht geerntet'}</small></div>
@@ -173,12 +181,15 @@ function extraPanel(type,arg){
       ${hasOld()?row(svg(Download),'Alten Garten sichern','Unveränderter Stand vor dem Umzug','exportOld'):''}
       ${document.fullscreenEnabled?row(svg(document.fullscreenElement?Minimize:Maximize),'Vollbild',document.fullscreenElement?'Vollbild verlassen':'Bildschirm ausfüllen','full'):''}
       ${returnToApp()?row(svg(Leaf),'Zu GreenScan','Garten speichern und zurückkehren','backApp'):''}</div>
-      <div class="center" style="margin-top:15px"><small>GreenScan · Tauhain 1.1</small></div>`]
+      <div class="center" style="margin-top:15px"><small>GreenScan · Tauhain 1.2</small></div>`]
     }
     case 'importConfirm':return ['Garten übernehmen?',Upload,`<p>Die Sicherung ersetzt den Garten auf diesem Gerät. Sichere ihn bei Bedarf zuerst.</p>${card(esc(pending.name)+' · Stufe '+level(pending),pending.stats.harvested+' Ernten · '+pending.found.length+' Gäste')}<div class="stack">${button('confirm','Spielstand übernehmen','primary wide')}${button('export','Aktuellen Garten sichern','soft wide')}${button('close','Abbrechen','soft wide')}</div>`]
     case 'help':return ['Spielhilfe',CircleHelp,`<h3>Deine erste Ernte</h3><p>Tippe auf den Korb über den Rüebli. Wähle dann das leere Beet und pflanze Erdbeeren neben die Sonnenblumen. So lockst du eine Biene an.</p><h3>Deine Kamera</h3><p>Ziehe zum Drehen und Neigen. Mit zwei Fingern verschiebst und zoomst du. Am PC funktionieren Mausrad, rechte Maustaste zum Verschieben sowie die Pfeiltasten für die Drehung. Die Zielscheibe setzt die Ansicht zurück.</p><h3>Garten ausbauen</h3><p>Tippe auf ein Gebäude oder auf «Bauen». Aufträge und Erkundungen bringen Holz und Münzen. Das Wetter im Spiel wechselt täglich.</p><h3>Wachstum und Speichern</h3><p>Deine Pflanzen wachsen nach der Gerätezeit. Ohne Wasser brauchen sie länger. Dein Garten bleibt in diesem Browser gespeichert. Für ein anderes Gerät kannst du ihn als Datei mitnehmen.</p>${button('settings','Zu den Einstellungen','soft wide')}`]
   }
 }
+// Gäste der offenen Landschaften, die es nicht schon im Garten gibt.
+const landGuests=()=>gebiete.filter(g=>s.gebiete[g.id].open).flatMap(g=>g.gaeste.filter(x=>!animals.some(a=>a.id===x.id)).map(x=>[x,{name:g.name,guests:s.gebiete[g.id].guests}]))
+function nextChapter(){const g=gebiete.find(g=>!s.gebiete[g.id].open);return g&&{g,c:opening(s,g.id),kapitel:g.kapitel-1}}
 const hasOld=()=>{try{return localStorage.getItem(KEYS.v1)!==null}catch{return false}}
 function returnToApp(){return location.pathname.startsWith('/assets/tauhain/')}
 function exportGame(text=JSON.stringify(s,null,2),name='Tauhain-'+s.day+'.json'){
@@ -235,11 +246,11 @@ function dispatch(key){
     case 'photo':close();g.photo();return
     case 'export':exportGame();return
     case 'exportOld':exportGame(localStorage.getItem(KEYS.v1),'Tauhain-vor-dem-Umzug.json');return
-    case 'path':if(perform('path'))show('chapter');return
+    case 'open':if(perform('open',arg))show('chapter',arg);return
     case 'ort':perform('ort',arg);return
     case 'field':show('field',i);return
-    case 'wild':{const born=s.meadow.guests.length;if(perform('wild',{i,id}))arrivals(born);return}
-    case 'nestBuild':{const born=s.meadow.guests.length;if(perform('nest',arg))arrivals(born);return}
+    case 'wild':{const born=s.gebiete[s.ort].guests.length;if(perform('sow',{i,id}))arrivals(born);return}
+    case 'nestBuild':{const born=s.gebiete[s.ort].guests.length;if(perform('build',arg))arrivals(born);return}
     case 'month':if(act(s,'month',i).ok){save();g.refresh();renderHud()}return
     case 'import':$('#file').click();return
     case 'confirm':if(pending){s=pending;pending=null;broken=false;save();close();g.refresh();setTool();say('Garten übernommen.')}return
@@ -267,7 +278,7 @@ document.addEventListener('keydown',e=>{
   if(!g)return
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){g.turn(e.key==='ArrowLeft'?-.17:.17);e.preventDefault()}
   if(['+','=','-','0'].includes(e.key))dispatch(e.key==='0'?'center':e.key==='-'?'out':'in')
-  if(s.ort==='wiese'){if(/^[1-4]$/.test(e.key))show('field',+e.key-1)}
+  if(s.ort!=='garten'){if(/^[1-4]$/.test(e.key))show('field',+e.key-1)}
   else if(/^[1-6]$/.test(e.key))requestBed(+e.key-1)
 })
 function heartbeat(){
@@ -279,7 +290,7 @@ function heartbeat(){
     if(old!==s.day||s.water!==water)save()
     if(over&&!newTrip)say('Dein Gartenteam ist zurück.')
     lastPhase=phase;newTrip=over;renderHud();g.refresh()
-    if(modal&&['explore','crop','plant','water','quests','profile','seeds'].includes(modal.type))show(modal.type,modal.arg,true)
+    if(modal&&['explore','crop','plant','water','quests','profile','seeds','chapter'].includes(modal.type))show(modal.type,modal.arg,true)
   }
   for(const el of all('[data-time]'))el.textContent=countdown(+el.dataset.time)
   const prog=$('[data-grow]')

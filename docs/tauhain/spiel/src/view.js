@@ -3,7 +3,7 @@ import {bed} from './beds.js'
 import {buildings} from './houses.js'
 import {chunk} from './art.js'
 import {stage,wild} from './rules.js'
-import {meadowLand,meadowFields,flowerPath,felder,nistplatz,ausgang} from './meadow.js'
+import {gebietLand,gebietFelder,flowerPath,felder,bauplatz,ausgang} from './landschaft.js'
 const {cos,sin,abs,hypot}=Math,clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
 // Shared depth buffer for sunlight and CPU fallback.
 function triangles(a,w,h,Z,proj,paint){
@@ -80,16 +80,16 @@ export function garden(root,state,prefs,pick,markers){
  const ctx=gl?null:canvas.getContext('2d'),sky=root.querySelector('#life'),fx=sky.getContext('2d')
  // Jede Landschaft wird erst beim ersten Besuch gebaut; ihr fester Schattenwurf bleibt im Speicher.
  const lands={},shadow=new Float32Array(1280**2)
- function landFor(ort){if(!lands[ort]){const mesh=(ort==='wiese'?meadowLand():landscape()).geometry,base=new Float32Array(1280**2).fill(-30);light(mesh,base);lands[ort]={mesh,base}}return lands[ort]}
+ function landFor(ort){if(!lands[ort]){const mesh=(ort==='garten'?landscape():gebietLand(ort)).geometry,base=new Float32Array(1280**2).fill(-30);light(mesh,base);lands[ort]={mesh,base}}return lands[ort]}
  let meshes,ort,signature='',w,h,sz,flat=false,dirty=true
  let a=0,e=0,x=0,z=0,zoom=1,T={},drag,pts=new Map()
  function center(){T={a:a-Math.atan2(sin(a),cos(a)),e:flat?Math.PI/2:h>w?.856:.675,x:0,z:0,zoom:1};dirty=true}
  function size(){w=root.clientWidth;h=root.clientHeight;sky.width=w*2;sky.height=h*2;fx.setTransform(2,0,0,2,0,0);center();e=T.e}
  size();new ResizeObserver(size).observe(root)
  function refresh(){
-  let b=state(),m=b.meadow,key=JSON.stringify(b.ort==='wiese'?[b.ort,m.fields,m.nest,m.month,m.guests]:[b.ort,b.beds.map(q=>q&&[q.id,stage(q)]),b.open,b.levels,b.found,b.stats.days,m.open])
+  let b=state(),m=b.gebiete[b.ort],weg=b.gebiete.wiese.open,key=JSON.stringify(m?[b.ort,m]:[b.ort,b.beds.map(q=>q&&[q.id,stage(q)]),b.open,b.levels,b.found,b.stats.days,weg])
   if(ort&&ort!==b.ort)center();ort=b.ort
-  if(signature!==key){signature=key;const land=landFor(ort);meshes=ort==='wiese'?[land.mesh,meadowFields(m)]:[land.mesh,buildings(b.levels).geometry,...b.beds.map((q,i)=>bed(i,q?.id||null,q?stage(q):0,i<b.open).geometry),decorations(b),...(m.open?[flowerPath()]:[])]
+  if(signature!==key){signature=key;const land=landFor(ort);meshes=m?[land.mesh,gebietFelder(ort,m,m.done)]:[land.mesh,buildings(b.levels).geometry,...b.beds.map((q,i)=>bed(i,q?.id||null,q?stage(q):0,i<b.open).geometry),decorations(b),...(weg?[flowerPath()]:[])]
    shadow.set(land.base);for(let m of meshes.slice(1))light(m,shadow)
    gl?.update(meshes,shadow)}
   dirty=true
@@ -122,8 +122,8 @@ export function garden(root,state,prefs,pick,markers){
  function hit(px,py){
   function at(y){let U=(px-w/2)/sz,V=((py-h/2)/sz+y*cos(e))/sin(e);return [x+cos(a)*U+sin(a)*V,z+cos(a)*V-sin(a)*U]}
   let [X,Z]=at(.44)
-  if(ort==='wiese'){for(let [i,[A,B]] of felder.entries())if(hypot(X-A,Z-B)<1.6)return pick('field',i)
-   for(let [key,[A,B]] of [['nest',nistplatz],['exit',ausgang]])if(hypot((X-A)/(key==='nest'?2.2:1),Z-B)<1.4)return pick(key)
+  if(ort!=='garten'){for(let [i,[A,B]] of felder.entries())if(hypot(X-A,Z-B)<1.6)return pick('field',i)
+   for(let [key,[A,B]] of [['bau',bauplatz],['exit',ausgang]])if(hypot((X-A)/(key==='bau'?2.2:1),Z-B)<1.4)return pick(key)
    return pick('clear')}
   for(let [i,[A,B]] of plots.entries())if(abs((X-A)*cos(plotAngle)-(Z-B)*sin(plotAngle))<1.45&&abs((X-A)*sin(plotAngle)+(Z-B)*cos(plotAngle))<1.34)return pick('bed',i)
   for(let [key,[A,B]] of Object.entries({house,hive,well,tree,explore:[-6,5]})){
@@ -159,10 +159,10 @@ export function garden(root,state,prefs,pick,markers){
    let [p,q]=point(7*cos(i*3.12+.11*t),1+sin(i+t*.4),6*sin(i*7.43+t*.09))
    dot(p,q,.021,.021,'#fffcbeae')}
   // Auf der Wiese pendeln Bienen zwischen den Feldern, die im gezeigten Monat gleichzeitig blühen.
-  const m=state().meadow,open=ort==='wiese'&&m.guests.includes('bee')?felder.filter((_,i)=>m.fields[i]&&wild(m.fields[i]).months.includes(m.month)):[]
+  const m=state().gebiete[ort],open=m?.guests.includes('bee')?felder.filter((_,i)=>m.fields[i]&&wild(m.fields[i]).months.includes(m.month)):[]
   if(open.length>1)for(let i=0;i<6;i++){let u=(t*.22+i/6)%open.length,n=u|0,f=u-n,[A,B]=open[n],[C,D]=open[(n+1)%open.length],[p,q]=point(A+(C-A)*f,.75+sin(f*Math.PI)*.8+.08*sin(t*9+i),B+(D-B)*f)
    for(let j of [-1,1])dot(p+j*.05*sz,q-.07*sz,.06,.035,'#ffffffd0',.5*j);dot(p,q,.1,.07,'#ffc416');dot(p,q,.028,.068,'#3a2a20')}
-  if(ort!=='wiese')for(let i=0;i<5;i++){
+  if(ort==='garten')for(let i=0;i<5;i++){
    let [p,q]=point((i%2?3:-2)+cos(i+t*.62)*1.45,1.5+.21*sin(t*2+i),1.8*sin(i*8+t*.7))
    dot(p,q,.108,.056,'#532f1b');for(let j of [-1,1])dot(p+j*.067*sz,q-.04*sz,.055,.04+.073*abs(sin(t*11+i)),i%2?'#fffde4':i===2?'#69dafa':'#ffb31c',.46*j)
   }

@@ -4,11 +4,14 @@
 
 - 02.01.2027 · **M2**: Tempo begrenzt (Ernte-XP je Art 10 und je Tag 32, Aufträge 5, Truhe 10), Uhr-Rückstellung gibt keinen zweiten Tag; Jahreslauf mit 8 Profilen × 20 Varianten (`MESSUNG-JAHR.md`): alle Korridore getroffen, keine Doppelbelohnung, Wiese nie blockiert. 20 Tests und Browser-Durchgang grün.
 
+- 02.01.2027 · **M3**: Landschaften sind jetzt Daten (`spiel/src/inhalt/gebiete.js`); Kapitel 3 «Wald» mit 8 Pilz- und Moosarten aus dem Katalog, Totholz oder Laubhaufen, 4 Gästen, Pilzpfad; Ortswechsel zwischen Garten, Wiese und Wald. 22 Tests, Browser-Durchgang und Jahreslauf grün (Wiese fertig ab Tag 22, Wald ab Tag 53 bei 5×10).
+
 ## Offen
 
-- Nächster Schritt **M3**: Kapitel 3 (Wald, Totholz und Myzel) als Inhaltsdaten über dasselbe Landschafts-Gerüst wie die Wiese.
+- Nächster Schritt **M4**: Kapitel 4 (Gewächshaus, Licht und Belüftung) und 5 (Obstgarten, Veredelung). Beide brauchen je eine eigene Mechanik, nicht nur einen neuen Dateneintrag.
+- Tiergäste tragen nur Gruppennamen (Biene, Assel …): für Tierarten gibt es im Repo keine Quelle. Für die 60 Tiere braucht es eine oder Gruppennamen.
 - Beim Gelegenheitsspieler liegt Stufe 90 nach einem Jahr; alles bleibt erreichbar, dauert aber gut anderthalb Jahre.
 - Leerlauf rund 35 % der 30-Sekunden-Schritte: der Aufgabenpool und die Wochenprojekte fehlen noch.
-- Danach: Kapitel 3 bis 12, Katalog (150 Freischaltungen, 250 Arten, 60 Tiere …) mit maschinellem Katalogbericht, Aufgabenpool, Wochenprojekt, Offline/Einbau.
+- Danach: Kapitel 4 bis 12, die zwei Ereignisse je Landschaft, Katalog (150 Freischaltungen, 250 Arten, 60 Tiere …) mit maschinellem Katalogbericht, Aufgabenpool, Wochenprojekt, Offline/Einbau.
 - Nicht geprüft: echte Geräte, iOS Safari, Bildrate, Speicher, Flugmodus, CSP von GreenScan.
 - Risiko: Herkunft `icons.webp` unbelegt. Neue Grafik ist eigener Code, Blumensymbole SVG; Gäste-Marker sind System-Emoji.

@@ -19,27 +19,37 @@ const html=fs.readFileSync(__dirname+'/../dist/index.html','utf8'),bilder=proces
  const start=async()=>{await page.goto('https://tauhain.test/');await page.waitForSelector('#loading',{state:'hidden'})}
  await start()
  let s=await stand();assert.equal(s.v1,raw,'V1 verändert');assert.equal(s.sicherung,raw,'Sicherung');assert.equal(s.v2.version,2);assert.equal(s.v2.name,'Mein Hof');assert.equal(s.v2.coins,99)
- assert.match(await page.textContent('.goal'),/Kapitel 1 · 4\/4/);await bild('1-garten');await gross('.goal')
- await klick('chapter');await bild('2-kapitel');await klick('path')
- assert.match(await page.textContent('#sheet'),/Wiese besuchen/);await klick('ort/wiese');await page.waitForSelector('.month')
+ assert.match(await page.textContent('.goal'),/Neu: Wildblumenwiese/);await bild('1-garten');await gross('.goal')
+ await klick('chapter/wiese');await bild('2-kapitel');await klick('open/wiese')
+ assert.match(await page.textContent('#sheet'),/Wildblumenwiese besuchen/);await klick('ort/wiese');await page.waitForSelector('.month')
  await bild('3-wiese-leer');await gross('.goal');await gross('.month button');await gross('#pins button')
  for(const [feld,id] of [[0,'W022'],[1,'P069'],[2,'P156']]){await klick('field/'+feld);if(!feld)await bild('4-saat');await klick(`wild/${feld}/${id}`)}
- await klick('nest');await bild('5-nisthilfe');await klick('nestBuild/hecke')
+ await klick('bau');await bild('5-nisthilfe');await klick('nestBuild/hecke')
  await klick('month/4');await klick('month/3');assert.equal((await page.textContent('.month b')).trim(),'März');await klick('month/4')
  await klick('field/3');await klick('wild/3/P015');await klick('month/5');await klick('month/6')
- s=await stand();assert.deepEqual(s.v2.meadow.fields,['W022','P069','P156','P015']);assert.deepEqual(s.v2.meadow.nest,['hecke']);assert.deepEqual([...s.v2.meadow.guests].sort(),['bee','bumblebee','butterfly']);assert.equal(s.v2.meadow.month,6)
+ s=await stand();assert.deepEqual(s.v2.gebiete.wiese.fields,['W022','P069','P156','P015']);assert.deepEqual(s.v2.gebiete.wiese.bauten,['hecke']);assert.deepEqual([...s.v2.gebiete.wiese.guests].sort(),['bee','bumblebee','butterfly']);assert.equal(s.v2.gebiete.wiese.month,6)
  await page.waitForTimeout(3500);await bild('6-wiese-bluht');await gross('#pins button')
  await klick('guest/bumblebee');assert.match(await page.textContent('#sheet'),/Wildhecke/);await klick('close')
  const vorher=s.v2
  await page.reload();await page.waitForSelector('#loading',{state:'hidden'})
- s=await stand();assert.deepEqual(s.v2.meadow,vorher.meadow);assert.equal(s.v2.ort,'wiese');assert.equal(s.v2.coins,vorher.coins,'doppelt belohnt');assert.equal(s.v1,raw)
+ s=await stand();assert.deepEqual(s.v2.gebiete.wiese,vorher.gebiete.wiese);assert.equal(s.v2.ort,'wiese');assert.equal(s.v2.coins,vorher.coins,'doppelt belohnt');assert.equal(s.v1,raw)
  assert.equal(await page.locator('.pin.guest').count(),3);assert.equal((await page.textContent('.month b')).trim(),'Juni')
- await klick('meadow');await bild('7-ziel');assert.match(await page.textContent('#sheet'),/Blütenpfad steht|Bienen verbinden/);await klick('close')
+ await klick('land');await bild('7-ziel');assert.match(await page.textContent('#sheet'),/Blütenpfad steht|Bienen verbinden/);await klick('close')
  await klick('album');await klick('visitors');assert.match(await page.textContent('#sheet'),/Hummel/);await klick('close')
  await klick('ort/garten');await page.waitForSelector('.quest');await bild('8-garten-mit-weg')
  assert.equal((await stand()).v2.ort,'garten')
+ // Kapitel 3: Stufe 23 erreicht (Testvorgabe), Wald öffnen, ansiedeln, neu öffnen.
+ await page.evaluate(()=>{const v=JSON.parse(localStorage.getItem('greenscan.tauhain.v2'));v.xp=2300;v.coins=300;v.wood=30;localStorage.setItem('greenscan.tauhain.v2',JSON.stringify(v))})
+ await start();assert.match(await page.textContent('.goal'),/Neu: Wald/);await klick('chapter/wald');await klick('open/wald');await klick('ort/wald');await page.waitForSelector('.month')
+ await gross('.travel');await klick('bau');await klick('nestBuild/totholz')
+ for(const [feld,id] of [[0,'M038'],[1,'F012'],[2,'F040'],[3,'F002']]){await klick('field/'+feld);if(!feld)await bild('a-wald-saat');await klick(`wild/${feld}/${id}`)}
+ await page.waitForTimeout(3500);await bild('b-wald-pilzpfad');await gross('#pins button')
+ s=await stand();assert.equal(s.v2.gebiete.wald.done,true);assert.deepEqual([...s.v2.gebiete.wald.guests].sort(),['assel','beetle','snail'])
+ await klick('month/8');await klick('month/7');await klick('month/6');await klick('month/5');await bild('c-wald-geflecht')
+ await page.reload();await page.waitForSelector('#loading',{state:'hidden'});assert.equal((await stand()).v2.ort,'wald');assert.equal(await page.locator('.pin.guest').count(),3)
+ await klick('map');await bild('d-orte');await klick('ort/garten');await page.waitForSelector('.quest')
  // schmal und quer
- for(const v of [{width:320,height:568},{width:844,height:390},{width:1280,height:800}]){await page.setViewportSize(v);await klick('ort/wiese');await page.waitForSelector('.month');await page.waitForTimeout(500);await gross('.goal');await gross('.month button');await bild('9-wiese-'+v.width);await klick('ort/garten');await page.waitForSelector('.quest')}
+ for(const v of [{width:320,height:568},{width:844,height:390},{width:1280,height:800}]){await page.setViewportSize(v);await klick('map');await klick('ort/wiese');await page.waitForSelector('.month');await page.waitForTimeout(500);await gross('.goal');await gross('.month button');await bild('9-wiese-'+v.width);await klick('ort/garten');await page.waitForSelector('.quest')}
  assert.deepEqual(fehler,[]);assert.deepEqual(fremd,[])
  await browser.close();console.log('Durchgang in Ordnung')
 })().catch(e=>{console.error(e);process.exit(1)})
