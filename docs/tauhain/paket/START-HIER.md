@@ -1,0 +1,12 @@
+# Auftrag an Claude Code · GreenScan / Tauhain
+
+Übernimm die technische Leitung und implementiere die Jahresversion des beiliegenden Gartenspiels auf Deutsch für die Schweiz. Arbeite direkt am Code. Lies zuerst JAHR-1.md, ABNAHME.md und CLAUDE-Integration.md. Das ZIP enthält den eigenständigen Spielcode und eine spielbare Referenz. Die GreenScan-Hauptapp liegt separat im Repository 1amfernando/GreenScan. Beachte die lokalen Projektregeln und prüfe den aktuellen Branch sowie ungesicherte Änderungen. Falls der App-Zugriff fehlt, arbeite am eigenständigen Spiel weiter und liefere den Einbau separat. Falls bereits eine neuere Spielversion vorliegt, vergleiche beide und übernimm die Verbesserungen ohne fremde Änderungen zu überschreiben.
+
+## Arbeitsweise
+
+1. Sichere die Ausgangslage, erstelle einen eigenen Arbeitsbranch und führe die vorhandenen Tests und die Referenzmessung aus. Behalte die bisherige HTML-Datei als Vergleich. Entpacke das ZIP ausserhalb des öffentlichen Webverzeichnisses. Arbeite in quellcode und baue die HTML neu. Vermeide manuelle Änderungen am minifizierten Ergebnis.
+2. Implementiere zuerst einen durchgängig spielbaren Abschnitt. Migriere einen alten Garten, zeige den neuen Fortschritt und schalte die Wildblumenwiese über das erste Kapitel frei. Mache einen Besuch dort interaktiv, speichere und teste das erneute Öffnen. Dann erweitere die übrigen Kapitel und Systeme bis zur Abnahme. Ersetze funktionierende Teile nur bei belegtem Vorteil.
+3. Pflege STATUS.md mit abgeschlossenen Funktionen, Tests, offenen Risiken und dem nächsten konkreten Schritt. Arbeite nach jedem Meilenstein selbständig weiter. Falls eine Sitzung endet, hinterlasse einen lauffähigen Zwischenstand. Dokumentiere offene Teile ehrlich. Schätze Kosten vor externen Diensten ab und verwende ohne Freigabe keine kostenpflichtigen Dienste. Verteile unabhängige Aufgaben bei Bedarf sparsam, prüfe die Ergebnisse zentral.
+4. Liefere eine private Testfassung oder eine lokal startbare Version, den vollständigen Quellcode mit Lockfile und Lizenzen, Tests, Messwerte, Änderungen, Einbau- und Rückrollanleitung in einem sauberen ZIP. Integriere in GreenScan auf einem Arbeitsbranch, soweit Zugriff besteht. Kein produktives Deployment, kein Merge in den Hauptbranch und kein Versand von Nutzerdaten ohne Freigabe.
+
+Bei Zielkonflikten haben Spielstandschutz, spielbare Funktionen, Bedienbarkeit und stabile Bildrate Vorrang. Erfinde keine Testergebnisse. Markiere nicht geprüfte Geräte. Liefere funktionierende Änderungen bereits in der ersten Sitzung.

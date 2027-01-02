@@ -1,0 +1,3 @@
+{"profil":"Gelegentlich","sessions":157,"tagStufe5":8,"tagTruhe14":30,"endstufe":144,"truhen":157}
+{"profil":"Regelmässig","sessions":261,"tagStufe5":3,"tagTruhe14":18,"endstufe":421,"truhen":261}
+{"profil":"Intensiv","sessions":365,"tagStufe5":2,"tagTruhe14":14,"endstufe":862,"truhen":365}
