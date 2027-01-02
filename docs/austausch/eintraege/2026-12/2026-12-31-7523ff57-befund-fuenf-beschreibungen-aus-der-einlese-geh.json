@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-31-7523ff57",
+  "art": "befund",
+  "datum": "2026-12-31",
+  "zeit": "11:18:58",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "Fünf Beschreibungen aus der Einlese gehören zum Teil zu einer Nachbarart: FD0204, FD0013, FD0014, FD0098, FD0543",
+  "vorschlag": "Beschreibung leeren oder auf die eigene Art kürzen; der Eintrag selbst (Name, Stufe, Warnung) bleibt. Gehört zur Arten-Sitzung (#488).",
+  "beleg": [
+    "Gemessen am 31.12.2026 in data/plants.v1.js (main e9b9afeb): FD0204 Aesculus flava beschreibt A. hippocastanum und Pavia rubra mit; FD0013 Portulaca sativa und FD0014 Portulaca minor tragen denselben Text über P. oleracea und den Garten-Portulak; FD0098 Matthiola rapa (Levkoje) beschreibt Kohl (B. oleracea); FD0543 Valeriana carinata nennt „Auch als Salatpfl.“ und V. olitoria. Rest aus 2026-12-24-19d61f6c, dort nur für FD0204 genannt."
+  ],
+  "stichworte": [
+    "artenliste",
+    "einlese",
+    "beschreibung"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "{id:'FD0204',name:'Roßkastanie',lat:'Aesculus flava'"
+    }
+  ]
+}

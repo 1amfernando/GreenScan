@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-31-95c9f9b8",
+  "art": "abschluss",
+  "datum": "2026-12-31",
+  "zeit": "11:19:22",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "erledigt: FD0204, FD0964 und FD0991 · Verwendungsformel trotz belegter Lebensgefahr",
+  "ergebnis": "erledigt",
+  "wohin": "main e9b9afeb: FD0204, FD0964, FD0991 und FD1076 tragen in data/plants.v1.js „Keine Verwendung — dieser Eintrag ist als giftig eingestuft.“, toxic:true und eine Warnung mit 145",
+  "geschwister": "gesucht: 25 weitere giftige Zeilen der Datei tragen den Sammelsatz noch, die App ersetzt ihn beim Laden (scan_check NG2, seit v31.89 und v33.161). Rest: die Beschreibung von FD0204 steht in 2026-12-31-7523ff57",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-24-19d61f6c",
+      "ref": "origin/claude/codex-post-lina-2412"
+    }
+  ]
+}

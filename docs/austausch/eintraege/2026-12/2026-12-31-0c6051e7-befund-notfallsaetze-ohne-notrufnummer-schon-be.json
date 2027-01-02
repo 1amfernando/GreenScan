@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-31-0c6051e7",
+  "art": "befund",
+  "datum": "2026-12-31",
+  "zeit": "11:18:54",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "Notfallsätze ohne Notrufnummer, schon bei EINEM Betroffenen: „Mein Kind spuckt Blut“, „wird blau“, „wacht nicht auf“, „isst Vogelbeeren“",
+  "an": "koordinator",
+  "vorschlag": "Nächste Scheibe an derselben Stelle, nur strenger: zuerst Blut, blau, reglos, „reagiert/antwortet/wacht nicht“, dann die Essverben. Je Wort zuerst harmlose Sätze damit schreiben („Die Blüten werden blau“, „Der Samen wacht nicht auf“), Matrix N1n mitziehen.",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "Gemessen am 31.12.2026 an _gsNotfallStufe auf v33.182 und v33.183, beide Male „keiner“. Zeichen: „Mein Kind spuckt Blut“, „hustet Blut“, „wird blau“, „wacht nicht auf“, „bewegt sich nicht“, „antwortet nicht“, „liegt reglos am Boden“, „liegt am Boden und reagiert nicht“ (mit „nicht mehr“ kommt die 145), „hyperventiliert“, „zuckt am ganzen Körper“, „hält sich den Hals“, „bricht dauernd“, „spuckt seit heute Nacht“, „weint seit den Beeren“, „weint vor Schmerzen“, „schreit vor Bauchweh“, „ist ganz blass seit den Beeren“, „hat Bauchkrämpfe“, „klagt über Übelkeit“, „Der Hund liegt auf der Seite“, „zieht die Hinterbeine nach“, „winselt seit den Beeren“. Essen: „isst Vogelbeeren“, „beisst in eine Tollkirsche“, „isst Beeren vom Strauch und wir wissen nicht welche“. Vergangenheit und Ich: „Mein Kind erbrach nach den Beeren“, „Ich taumle“, „Mon fils a vomi“, „My son vomited“, „Mi hijo vomitó“, „Je vomis“, „Vomito da ieri“. Namen: „Tim und Anna erbrechen“. Mundart: „Mir taumele“. Telegrammstil ohne Verb: „Mein Kleiner Oleander ganz blass“ (Nachtrag 2026-12-29-6ebc8a31). Was in der Einzahl still ist, bleibt es auch in der Mehrzahl (_gsNotfallErForm liest dieselben Regeln)."
+  ],
+  "stichworte": [
+    "notfall",
+    "lina",
+    "_gsNotfallMehr"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsNotfallMehr(t, stufe, kontextRegel, verzehr) {"
+    }
+  ]
+}

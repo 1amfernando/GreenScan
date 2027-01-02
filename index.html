@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.182.20261231">
+<meta name="app-version" content="33.184.20261231">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -2973,7 +2973,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=24&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=25&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2991,7 +2991,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=24" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=25" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -45511,7 +45511,14 @@ function openScanHistoryDetail(idx) {
   // Stufe 5 heisst wie auf der Karte; 2 und 3 bleiben beim stärkeren Wort des Verlaufs (Angleichen wäre ein Abschwächen).
   var toxLabel = _tox>=5 ? '☠️ ' + _gsToxWort(toxInfo(5)) : _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var _uwV = sp ? _gsUngeprueftEtikett(sp) : null;   // S0
-  if (_uwV && !(_tox >= 3 && _tox > (_gsUngeprueftWarnt(sp).tox || 0))) toxLabel = _uwV.sym + ' ' + _uwV.label;
+  var _uwW = _uwV ? _gsUngeprueftWarnt(sp) : null;
+  // Nie leiser als die Ergebniskarte: sie warnt auch über den geprüften Eintrag, den ein ungeprüfter verdeckt (_gsScanGift).
+  // Eine eigene oder Community-Art mit eigener Stufe behält ihren Wortlaut, wie in _gsUngeprueftEtikett.
+  if (!_uwV && !(sp && (sp._eigen || sp._community) && _gsEintragStufe(sp))) {
+    _uwW = _gsScanGift({ name: e.name, latin: e.latin || '' });
+    if (_uwW) _uwV = _gsUngeprueftMarke(_uwW);
+  }
+  if (_uwV && !(_tox >= 3 && _tox > ((_uwW || {}).tox || 0))) toxLabel = _uwV.sym + ' ' + _uwV.label;
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
   var loc = (ctx.lat && ctx.lon && isFinite(_lat) && isFinite(_lon)) ? (_lat.toFixed(4) + ', ' + _lon.toFixed(4)) : '';
@@ -71945,7 +71952,7 @@ function _gsNotfallKuebel(t) {
 // `gsLinaSend` stand kein einziger Notfall-Treffer. Wer hier etwas aendert,
 // aendert sie fuer BEIDE Wege, und `scan_check` N1 misst weiterhin dieselben
 // 36 Saetze in drei Klassen.
-function _gsNotfallStufe(t, nurErste, hochdeutsch) {
+function _gsNotfallStufe(t, nurErste, hochdeutsch, erForm) {
 
     // v32.99: vier Sprachen. Der Offline-Chat ist der Rueckfall fuer JEDEN ohne
     // KI-Schluessel (seit v32.68 bekommt den globalen nur der Admin) — und er
@@ -71978,6 +71985,8 @@ function _gsNotfallStufe(t, nurErste, hochdeutsch) {
     var erste = VERZEHR.test(t) ? 'hinweis' : 'keiner';
     if (nurErste) return erste;
     var stufe = erste; try { stufe = _gsNotfallMehr(t, erste, KONTEXT, VERZEHR); } catch (_) {}
+    // Mehrere statt einem („meine Kinder erbrechen“): derselbe Satz in der Er-Form, die alle Regeln kennen. Auch hier macht das zweite Lesen nie leiser.
+    if (stufe !== 'dringend' && !erForm) { try { var z = _gsNotfallErForm(t, hochdeutsch); if (z !== t && _gsNotfallStufe(z, false, true, true) === 'dringend') return 'dringend'; } catch (_) {} }
     // v33.147: Mundart — derselbe Satz ein zweites Mal, auf Hochdeutsch gelesen. Es gilt die höhere Stufe, nie die tiefere.
     if (stufe !== 'dringend' && !hochdeutsch) {
       try { var h = _gsMundart(t), m = h === t ? 'keiner' : _gsNotfallStufe(h, false, true); if (m === 'dringend' || (m === 'hinweis' && stufe === 'keiner' && !_gsNotfallRegeln().schaedling.test(h) && (KONTEXT.test(h) || _gsNotfallRegeln().chemie.test(h) || _gsNotfallRegeln().chemie2.test(h) || _gsNotfallGiftArt(h)))) return m; } catch (_) {}
@@ -72125,7 +72134,7 @@ function _gsMundartWoerter() {
       + '|muul muu mul schnure=mund|oug ouge äugli=auge|huut=haut|buuch=bauch|gsicht=gesicht|bluet=blut'
       + '|beeri beereli=beeren|pilzli schwümm piuze=pilze|piuz=pilz|blettli blättli=blätter|blueme blüemli=blumen|chnolle=knolle|wurzle=wurzel|schötli=schoten|chörner chörnli=körner|chrut chruut=kraut|chrütli=kräuter|strüüch=sträucher|struuch=strauch|pflänzli=pflanze'
       + '|pflanzeschutzmittel=pflanzenschutzmittel|schneggechörner schneggechörnli schneggechorn schnäggechörner schnäggechorn=schneckenkorn|rattegift=rattengift|muusgift müüsgift=mäusegift|unchrutvertilger unkrutvertilger unchruutvertilger=unkrautvertilger'
-      + '|nöd nüd=nicht|nümm nümme nüme=nicht mehr|öppis öpis=etwas|öpper=jemand|jetz etz jitz itz itze=jetzt|fascht=fast|schnäu=schnell|nüt nünt nüüt=nichts|nume=nur|müed=müde|scho=schon|versehe=versehen|üse üsi üses üsere öise öisi=unser|üs=uns|chömed chömid chömmed=kommen|verbii verby verbi=vorbei|dä=der|minere=meiner|söll söu=soll|versuecht=versucht|bim=beim|nachem noochem nochem=nach dem|nachere noochere=nach einer|usem=aus dem|vomene=von einem|imene=in einem|ufem=auf dem|underem=unter dem|bitzeli bitzli bizzeli=bisschen|zvill zviel zvil=zu viele|tüend tüe tüent=tun|uus uuse=heraus|schlaftablette schmärztablette=schlaftabletten|tablettli=tabletten|ching=kind|är=er|frow=frau|nachper noochber noochbere nochbur=nachbar|chatza chatzu=katze|chuum chüm kuum=kaum|aasprächbar ansprächbar aaspräächbar=ansprechbar|schlöfrig schlööfrig schleefrig schläfrigs schloofrig=schläfrig|übergit übergitt ubergit=übergibt|übergä übergäh übergää ubergä=übergeben|überchume überchumme überchumm ubrchumu überchumu=bekomme|ubrchunt=bekommt|griegg griegge=kriege|griegt griegsch=kriegt|gsee gsehn=sehe|aues=alles|gitrunku trunku trungge drungge drunggen=getrunken|gigässu gässu=gegessen|gfrässu=gefressen|gschluggt gschlickt=geschluckt|knabberet gchnabbrut=geknabbert|verwitscht=erwischt|brännt=brennt|bloodere blaatre=blasen|trimmlig trimmligs drümmlig drümmelig=schwindlig|müül=mund|büchweh büüchweh buuchwee buchwee=bauchweh|butzmittel putzmittil=putzmittel|waud=wald|normau=normal|werum=warum|viellech vilicht villicht vilich=vielleicht|hiuf=hilfe|angscht=angst|mieds=müde|läär läärs=leer|geschter geschtert gescht=gestern|hitu=heute|steit staht stoht=steht|gstange gstande gstannu=gestanden|dernäbe dernäbed drnäbe drnääbe drnäbu=daneben|nonem=nach dem|nonere=nach einer|usum=aus dem|schich=sich|numu=nur|chönnt chönnti chennti=könnte|worde=geworden|gibissu bissu=gebissen|zittre=zittere|pflanza=pflanze|eiba=eibe|blüema=blumen|beera=beere|wurzla=wurzel|knolla chnolla=knolle|bohna=bohne|gchnagt=genagt|ünschi ünsche ünsch=unser|müeter=mutter|meitji=mädchen|dochter döchterli=tochter|sötzlig plötzli plötzlig blötzlig=plötzlich|bärlouch=bärlauch|peterli=petersilie|müüs=mäuse|muus=maus'
+      + '|nöd nüd=nicht|nümm nümme nüme=nicht mehr|öppis öpis=etwas|öpper=jemand|jetz etz jitz itz itze=jetzt|fascht=fast|schnäu=schnell|nüt nünt nüüt=nichts|nume=nur|müed=müde|scho=schon|versehe=versehen|üse üsi üses üsere öise öisi=unser|üs=uns|chömed chömid chömmed=kommen|verbii verby verbi=vorbei|dä=der|minere=meiner|söll söu=soll|versuecht=versucht|bim=beim|nachem noochem nochem=nach dem|nachere noochere=nach einer|usem=aus dem|vomene=von einem|imene=in einem|ufem=auf dem|underem=unter dem|bitzeli bitzli bizzeli=bisschen|zvill zviel zvil=zu viele|tüend tüe tüent=tun|uus uuse=heraus|schlaftablette schmärztablette=schlaftabletten|tablettli=tabletten|ching=kind|är=er|frow=frau|nachper noochber noochbere nochbur=nachbar|chatza chatzu=katze|chuum chüm kuum=kaum|aasprächbar ansprächbar aaspräächbar=ansprechbar|schlöfrig schlööfrig schleefrig schläfrigs schloofrig=schläfrig|übergit übergitt ubergit=übergibt|übergä übergäh übergää ubergä übergäbed übergänd übergäbid=übergeben|erbräched erbrächid erbreched=erbricht|essed ässed=isst|fressed frässed=frisst|frässe=fressen|reagiered=reagiert|reded=redet|hünd=hunde|eltere=eltern|fründe=freunde|gäscht=gäste|gäge=gegen|dörf dörfed dörfe=darf|überchume überchumme überchumm ubrchumu überchumu=bekomme|ubrchunt=bekommt|griegg griegge=kriege|griegt griegsch=kriegt|gsee gsehn=sehe|aues=alles|gitrunku trunku trungge drungge drunggen=getrunken|gigässu gässu=gegessen|gfrässu=gefressen|gschluggt gschlickt=geschluckt|knabberet gchnabbrut=geknabbert|verwitscht=erwischt|brännt=brennt|bloodere blaatre=blasen|trimmlig trimmligs drümmlig drümmelig=schwindlig|müül=mund|büchweh büüchweh buuchwee buchwee=bauchweh|butzmittel putzmittil=putzmittel|waud=wald|normau=normal|werum=warum|viellech vilicht villicht vilich=vielleicht|hiuf=hilfe|angscht=angst|mieds=müde|läär läärs=leer|geschter geschtert gescht=gestern|hitu=heute|steit staht stoht=steht|gstange gstande gstannu=gestanden|dernäbe dernäbed drnäbe drnääbe drnäbu=daneben|nonem=nach dem|nonere=nach einer|usum=aus dem|schich=sich|numu=nur|chönnt chönnti chennti=könnte|worde=geworden|gibissu bissu=gebissen|zittre=zittere|pflanza=pflanze|eiba=eibe|blüema=blumen|beera=beere|wurzla=wurzel|knolla chnolla=knolle|bohna=bohne|gchnagt=genagt|ünschi ünsche ünsch=unser|müeter=mutter|meitji=mädchen|dochter döchterli=tochter|sötzlig plötzli plötzlig blötzlig=plötzlich|bärlouch=bärlauch|peterli=petersilie|müüs=mäuse|muus=maus'
       // v33.151 · aus der Gegenprobe mit 18 fremden Schreibern: Wörter, die anders heissen, nicht nur anders klingen
       + '|grossmuetter grosmuetter grossmüetti=grossmutter|muetter=mutter|schwoscht schwöster=schwester|fraa=frau|söili söi=schwein|güggel=hahn|hüehndli=huhn|sött söttid=sollte|geit=geht|wägem=wegen dem|näbem näbedem=neben dem|näbet näbe=neben|hinderem hindrem=hinter dem|überem übrem=über dem|wäge=wegen|grüen=grün|grüeni=grüne|gärn=gern|äbe=eben|hälfed helfed=helft|bleech=bleich|raach=rauch|raset=rast|ootmet=atmet|übergäbe=übergeben|agknabberet agnabberet aagnabberet aagchnabberet aknabberet=angeknabbert|abgnagt abgnagget=abgenagt|entkalcher entchalcher=entkalker'
       // v33.155 · Spinne, Zecke, Bremse, Hornisse und die Zeichen danach; im Wallis enden sie auf „-a". Zwei Wörter machten einen Satz LEISER als vorher: „Mugga" fehlt darum hier (die Mücke
@@ -72219,6 +72228,65 @@ function _gsMundart(t) {
   }).replace(/(?<=[a-zà-ÿ])'das(?![a-zà-ÿ])/g, ' es').replace(/(?<![a-zà-ÿ])vor (?:der |die |den )?auge(?![a-zà-ÿ])/g, 'vor den augen').replace(/(?<![a-zà-ÿ])die auge(?![a-zà-ÿ])/g, 'die augen').replace(/(?<![a-zà-ÿ])bricht blut(?![a-zà-ÿ])/g, 'erbricht blut').replace(/(?<![a-zà-ÿ])mir (haben|sind)(?![a-zà-ÿ])/g, 'wir $1').replace(/(?<![a-zà-ÿ])(hat|ist|wird|geht) mer(?![a-zà-ÿ])/g, '$1 mir').replace(/(?<![a-zà-ÿ])kein luft(?![a-zà-ÿ])/g, 'keine luft').replace(/(?<![a-zà-ÿ])sich der (?=(?:bauch|hals|kopf|mund)(?![a-zà-ÿ]))/g, 'sich den ').replace(/(?<![a-zà-ÿ])in (?:das )?(mund|maul)(?![a-zà-ÿ])/g, 'in den $1').replace(/(?<![a-zà-ÿ])mein (?=(?:übergeben|verbrannt|verätzt|vergiftet|erbrochen|schlecht|elend|krank|komisch)(?![a-zà-ÿ]))/g, 'mich ').replace(/(?<![a-zà-ÿ])nicht mehr rede(?![a-zà-ÿ])/g, 'nicht mehr reden').replace(/(?<![a-zà-ÿ])geht dem (?=(?:sehr |gar |ganz |richtig |hundsmiserabel )?(?:schlecht|elend|mies|nicht gut))/g, 'geht ihm ');
 }
 window._gsMundart = _gsMundart;
+/** Derselbe Satz in der Er-Form: „meine Kinder erbrechen“ → „meine kinder erbricht“. Die Regeln kennen ihre Verben so, wie man sie von EINEM sagt; waren es mehrere, blieb es still.
+    Auf Deutsch sieht die Mehrzahl aus wie die Grundform („gegen Erbrechen“, „Können meine Kinder davon erbrechen?“). Ein Verb zählt darum nur mit einem Subjekt im selben Teilsatz, nicht
+    nach „können/sollen/würden“ und nicht als Hauptwort; „übergeben“ nur ohne eine Sache dabei. Das Ergebnis lesen nur die Regeln, niemand sieht es. */
+var _gsErFormCache = null;
+function _gsNotfallErForm(t, mundart) {
+  var G = '(?<![a-zà-ÿ])', E = '(?![a-zà-ÿ])', R = function (s, f) { return new RegExp(G + '(?:' + s + ')' + E, f || ''); };
+  var c = _gsErFormCache || (_gsErFormCache = (function () {
+    var zahl = 'zwei|drei|vier|fünf|sechs', modal = '(?:(?:könn|soll|dürf|woll|möch|müss|werd|würd)t?en|kann|soll|darf|will)', hauptwort = '(?<!' + G + '(?:gegen|bei|vor|über|zum?|dem|das|nicht|nie|kein) )';
+    var klar = 'erbrechen|taumeln|torkeln|krampfen|röcheln|lallen', essen = 'essen|probieren|kauen|lutschen|schlucken|trinken|fressen|knabbern|nagen|lecken|saufen';
+    return {
+      wer: R('(?:(?<=^ ?)|(?:die|(?:dies|mein|unser|dein|eur|ihr|sein|mehrer|einig|viel)e|' + zahl + ') (?:[a-z0-9äöüß-]+en ){0,2})'
+        + '(?:((?:gross|schwieger)?eltern|nachbarn|freunde|kollegen|(?:nachbar|freund|kolleg|schüler)innen|leute|männer|frauen|verwandten?|bekannten?|geschwister|brüder|schwestern|kleinen|ponys)|[a-zäöü]*kinder|kids|buben|jungs|mädchen|söhne|töchter|enkel|babys|zwillinge'
+        + '|schüler|gäste|hunde|welpen|katzen|kätzchen|büsi|kaninchen|hasen|meerschweinchen|hamster|pferde|esel|ziegen|geissen|schafe|kühe|kälber|rinder|hühner|schweine)'),
+      paar: R('[a-zäöüß]+ und (?:(?:(?:mein|dein|sein|ihr|unser)e?|der|die|das) )?[a-zäöüß]+', 'g'), wir: R('wir'),
+      sie: R('sie|alle|beide|die (?:beiden|' + zahl + ')|(?:die )?[a-zäöü]+ von (?:uns|ihnen)|(?<=^ ?)die'),
+      klar: R(klar), essen: R(essen), wild: /(?:raupe|zünsler|schnecke|käfer|läuse|mäuse|vögel|amsel|rehe|hirsche)n?(?![a-zà-ÿ])/,
+      // „erbrechen nicht“ ist keine Gefahr, „atmen nicht“ schon
+      verb: new RegExp(hauptwort + G + '(?:(?:' + klar + '|würgen|verkrampfen|speicheln|sabbern|' + essen + ')' + E + '(?! (?:nicht|nie|kein[a-z]*)' + E + '(?! mehr))|(?:zucken|wanken|schwanken|japsen|hecheln|krümmen(?! sich vor (?:lachen|freude))|schreien'
+        + '|spucken|ringen|schnappen|starren|winden|schäumen|(?:ph|f)antasieren|schwitzen|kollabieren|kippen|sacken|brechen|atmen|reagieren|bekommen|kriegen|sehen|sprechen|reden|können|haben)' + E + ')', 'g'),
+      frage: new RegExp(G + '(?:' + modal + '|lass(?:en?|t)?)(?: [a-zäöüß]+){0,2} $'), modal: R(modal + '|lassen'), trennt: R('nichts?|kein[a-z]*|lassen'), amTun: new RegExp('(?<!was ist )' + G + '(?:am|(?:tun|tuet)(?: [a-zäöüß]+){0,2}) $'),
+      sache: /^ (?:gegenseitig|(?:die|den|das|ein|[a-z]*(?:ein|ihr|unser)en?) (?!ganz|halb|letzt|erst|zweit|dritt|viert|stunde|tag|nacht|woche|weile|minute))/,
+      mundart: [['$1e', '(mein|dein|unser)'], ['kinder', 'kind'], ['katzen', 'katze']],   // „mini Chind“, „üsi Chatze“ liest die Mundart als Einzahl
+      wort: [['wir', 'mir'], ['padre', 'parents|genitori|padres|friends|amis|amici|amigos'], ['child', 'sons|daughters|toddlers|kittens'], ['dog', 'dogs'], ['cane', 'cani'], ['gatto', 'gatti'], ['bambini', 'figli'],
+        ['je vomit', "(?:j['’]ai vomi|nous (?:vomissons|avons vomi))(?! pas)"], ['vomit', '(?:vomiss(?:ent|ons)|(?:ont|avons) vomi)(?! (?:pas|plus))'], ['vomita', 'vomitiamo'], ['mio figlio vomita', 'stiamo vomitando|io vomito'], ['mi hijo vomita', '(?:estoy|estamos) vomitando'],
+        ['krämpfe', 'krampfanf[aä]lle?n?'], ['übergebe mich', 'übergebe ich mich'], ['$1erbricht', '(?<=[a-zäöü] )m[uü]ss(?:en)? ((?:(?!nicht |nie |fast |ich |man )[a-zäöü]+ ){1,4})erbrechen'], ['erbricht', '(?<!(?:nicht|nie|fast) )erbrechen m[uü]ss(?:en)?'], ['$1erbricht', '(?:hat|habe) ((?:[a-zäöü]+ ){0,6})' + hauptwort + 'erbrechen(?! zur)']],
+      tun: [['bave', 'bavent'], ['respire', 'respirent'], ['respira', 'respirano'], ["n'arrive", "n['’]arrivent"], ['puede', 'pueden'], ['è incosciente', 'sono incoscienti'], ['throwing up', 'throws? up(?=$|[,.;!?]| (?:after|since|all|and))']]
+    };
+  })());
+  var eigen = { erbrechen: 'erbricht', brechen: 'bricht', sehen: 'sieht', sprechen: 'spricht', atmen: 'atmet', essen: 'isst', probieren: 'isst', fressen: 'frisst', saufen: 'säuft', haben: 'hat', 'können': 'kann' };
+  var erForm = function (w) { return eigen[w] || w.replace(/(?<=e[lr])n$|en$/, '') + (/[dt]en$/.test(w) ? 'et' : 't'); }, ersetze = function (liste) { liste.forEach(function (p) { t = t.replace(R(p[1], 'g'), p[0]); }); };
+  var r = _gsNotfallRegeln(), jemand = function (x) { return r.wer.test(x) || r.kind2.test(x) || r.jemand.test(x); }, wen;
+  if (mundart) ersetze(c.mundart);
+  ersetze(c.wort); wen = jemand(t); if (wen) ersetze(c.tun);
+  if (wen || !/topf|töpf|kübel|beet|erde|wurzel|pflanz|blätt|blüt/.test(t)) t = t.replace(/kaum noch /g, 'kaum ');
+  return t.split(/([.,;:!?\n]+)/).map(function (x, i) {
+    if (i % 2) return x;
+    var nomen = c.wer.exec(x), paar = (x.match(c.paar) || []).find(function (p) { return /^ich | ich$/.test(p) || jemand(p); }), sie = null;
+    var m = nomen || (paar ? { 0: paar, index: x.indexOf(paar) } : c.wir.exec(x) || (sie = c.sie.exec(x)) || { 0: '', index: -1 }), s = m[0], von = m.index;
+    var wir = /^wir$|^ich | ich$/.test(s), fremd = nomen && nomen[1], allgemein = nomen && /^(?:(?:viele|einige|mehrere) )?[a-zäöüß]+$/.test(s);
+    var y = x.replace(c.verb, function (w, p) {
+      var mitte = p < von ? '' : x.slice(von + s.length, p), nach = x.slice(p + w.length), iss = c.essen.test(w), klar = c.klar.test(w);
+      if (c.amTun.test(x.slice(0, p))) return erForm(w);   // „ist am Erbrechen“, „tüend erbräche“
+      if (von < 0 || c.frage.test(x.slice(0, von)) || (wir && p < von && w === 'erbrechen')) return w;   // „erbrechen wir“ bleibt bei r.wirBricht
+      if (sie && ((w === 'fressen' && c.wild.test(t)) || (s === 'die' ? !wen || nach.trim() : !wen && !klar))) return w;   // „Vögel, sie fressen Eibe“, „Die Tomaten stehen eng, sie bekommen kaum Luft“
+      if (fremd && (iss ? /^(?:leute|männer|frauen)$/.test(fremd) : w === 'reagieren' && /^(?:nachbar|freund|kolleg|leute)/.test(fremd) && !/^ (?:nicht mehr|kaum)(?! auf)/.test(nach))) return w;   // „Die Nachbarn reagieren nicht, ihr Efeu …“
+      if (iss && / (?:und|aber) /.test(x.slice(p + w.length, von))) return w;   // „Die Vögel fressen die Beeren und die Kinder schauen zu“
+      if (allgemein && !(klar && /^(?: (?:alle|beide|jetzt|plötzlich|dauernd|ständig|und|seit|nach)(?![a-zà-ÿ])|\s*$)/.test(nach))) return w;   // „Hunde speicheln bei Stress“
+      if (c.modal.test(mitte) && !(/ (?:und|oder|aber) /.test(mitte) && c.trennt.test(mitte))) return w;   // „können davon erbrechen“, aber: „können nicht schlafen und erbrechen“, „lassen den Kopf hängen und erbrechen“
+      return c.modal.test(nach.split(/ (?:und|oder|aber) /)[0]) ? w : erForm(w);
+    });
+    var frei = function (z) { return !c.sache.test(' ' + z.replace(s, '').trim() + ' '); };
+    y = y.replace(/übergeben ((?:wir |alle |beide )*)(sich|uns)(?![a-zà-ÿ])/, function (z, a, f, p) { return (f === 'sich' || wir) && frei(y.slice(p + z.length)) ? a + 'übergibt sich' : z; });
+    y = y.replace(/(sich|uns)((?: (?!und |oder |zu |lassen )[a-zäöüß0-9]+)*) (übergeben|übergibt)(?![a-zà-ÿ]| lassen)/, function (z, f, a, v) { return (f === 'sich' || wir) && frei(a) ? 'sich' + a + ' ' + v + (v === 'übergibt' ? ' sich' : '') : z; });
+    y = y.replace(/übergibt ((?:[a-zäöüß]+ ){1,3})sich(?![a-zà-ÿ])/, '$1übergibt sich');
+    if (wir) y = y.replace(/(krümm|wind)(e?t) uns(?= vor schmerz)/, '$1$2 sich');
+    if (sie && y !== x) y = y.replace(s, 'er');
+    return fremd ? y.replace(fremd, 'gäste') : y;   // „eltern“, „nachbarn“, „die kleinen“ kennen die Regeln nicht als Betroffene
+  }).join('');
+}
 // ── Die zweite Stufe der Notfall-Erkennung (v33.140) ───────────────────────────────────────────────────────────────────────────────
 // Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand (der Schreiber kannte die Regel nicht): 98 dringend, 68 mit der ruhigen Zeile,
 // 224 ganz ohne Nummer — ein Kind erbricht nach Beeren, ist bewusstlos, hat eine Beere im Mund; Saft im Auge, Dünger getrunken, Mundart.
@@ -92999,6 +93067,28 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.184', date: '31.12.2026',
+      headline: 'Märzenbecher, Wurmfarn, Taglilie: vorsichtiger bei Gift',
+      summary: 'Der Märzenbecher stand in der Artenliste unter einem falschen Namen und ohne Warnung. Er ist jetzt unter „Märzenbecher“ zu finden und als giftig geführt. Zwölf weitere Einträge sind nach der Giftpflanzen-Liste von Agroscope strenger eingestuft: die Wurmfarne als stark giftig, zwei Taglilien als giftig, zwei Fetthennen als schwach giftig, und der Rote Gänsefuss trägt einen deutlicheren Hinweis. Dazu zeigt ein gespeicherter Scan dieselbe Warnung „Stufe nicht geprüft“ wie die Ergebniskarte. Nichts wird milder.',
+      user_summary: 'Mehr Arten tragen eine Giftwarnung, keine wird milder.',
+      user_items: [
+        {emoji:'🌼', bold:'Märzenbecher:', text:' jetzt unter seinem Namen zu finden und als giftig geführt.'},
+        {emoji:'🌿', bold:'Wurmfarne:', text:' als stark giftig eingestuft; Taglilien und zwei Fetthennen mit Warnung.'},
+        {emoji:'🗂️', bold:'Gespeicherter Scan:', text:' zeigt dieselbe Warnung wie die Ergebniskarte.'},
+      ]
+  },
+  {
+    v: 'v33.183', date: '31.12.2026',
+      headline: 'Notruf 145 auch, wenn es mehrere trifft',
+      summary: 'Schreibst du Lina „Meine Kinder erbrechen“, „Mein Mann und ich müssen uns übergeben“ oder „Die Hunde fressen Eibe“, steht jetzt sofort die 145 da, wie schon bei einer einzelnen Person. Bisher blieb der Hinweis bei mehreren Betroffenen oft aus. Dasselbe gilt für den Chat zum Scan, die Menü-Suche, die Sprachsteuerung und ohne Internet, auch auf Mundart. Dazu erkennt Lina mehr Wendungen, zum Beispiel „weil er sich übergibt“ und „mein Kind hat Erbrechen“.',
+      user_summary: 'Lina zeigt den Notruf jetzt auch, wenn es mehrere trifft.',
+      user_items: [
+        {emoji:'🆘', bold:'Mehrere Betroffene:', text:' „Meine Kinder erbrechen“ oder „Mein Mann und ich müssen uns übergeben“ bringt sofort die 145.'},
+        {emoji:'🐕', bold:'Tiere:', text:' Auch „Die Hunde fressen Eibe“ oder „Unsere Katzen taumeln“.'},
+        {emoji:'💬', bold:'Mehr Wendungen:', text:' „Weil er sich übergibt“, „mein Kind hat Erbrechen“, „mir alli müend üs übergä“.'},
+      ]
+  },
+  {
     v: 'v33.182', date: '31.12.2026',
       headline: 'Quiz: vorsichtiger bei „essbar?“ und „giftig?“',
       summary: 'Bei Speisepilzen lautet die richtige Antwort im Quiz jetzt „Nur gut durchgegart, nach Pilzkontrolle“. Als richtige Antwort steht „Essbar“ ohne Zusatz nur noch bei Pflanzen ohne Warnung und ohne gefährlichen Doppelgänger. Bei „Wie giftig ist …?“ heisst jetzt überall „Tödlich giftig“, was tödlich giftig ist. Ist eine Frage nicht eindeutig, stellt das Quiz eine andere.',
@@ -93225,25 +93315,6 @@ window.GS_RELEASES = [
         {emoji:'📷', bold:'Freie Sicht:', text:' Auslöser, Galerie und Linas Eingabefeld sind nicht mehr verdeckt.'},
       ]
   },
-  {
-    v: 'v33.164', date: '24.12.2026',
-      headline: 'Keine falsche Warnung mehr auf der Startseite',
-      summary: 'Auf der Startseite stand „Änderungen sind seit über 24 Stunden nicht gesichert“, obwohl alles gesichert war: bei jedem neuen Konto kurz nach dem ersten Start und bei allen, die nach mehr als einem Tag wiederkamen. Jetzt steht die Warnung nur noch da, wenn eine Änderung wirklich so lange wartet und der Server sie nicht annimmt. Sobald alles gesichert ist, verschwindet sie von selbst.',
-      user_summary: 'Die Warnung „nicht gesichert“ erscheint nur noch, wenn wirklich etwas nicht gesichert ist.',
-      user_items: [
-        {emoji:'☁️', bold:'Sicherung:', text:' Kein Fehlalarm mehr nach dem ersten Start oder nach ein paar Tagen Pause.'},
-      ]
-  },
-  {
-    v: 'v33.163', date: '24.12.2026',
-      headline: 'Der Scanner erklärt, wenn die Kamera nicht will',
-      summary: 'Scanner: Wer die Kamera beim ersten Mal nicht erlaubte, sah nur „Kamera wird gestartet…“, ohne Ende. Dasselbe geschah, wenn keine Kamera da war oder eine andere App sie gerade benutzte. Jetzt steht der Grund da, mit einem Rat, „Foto hochladen“ und einem Knopf für den nächsten Versuch. Oben links führt ein ✕ zurück zur Startseite, und im Dunkelmodus ist der Text gut lesbar. Pflanzendoktor, Garten-Scan und Lichtmessung nennen denselben Grund statt eines englischen Satzes des Browsers.',
-      user_summary: 'Wenn die Kamera nicht startet, sagt dir der Scanner jetzt, warum, und was du tun kannst.',
-      user_items: [
-        {emoji:'📷', bold:'Kamera blockiert oder belegt?', text:' Der Scanner nennt den Grund und bietet dir an, ein Foto hochzuladen oder es noch einmal zu versuchen.'},
-        {emoji:'↩️', bold:'Ein Weg zurück:', text:' Oben links schliesst du den Scanner, auch wenn die Kamera nicht läuft.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93454,7 +93525,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.182';
+var GS_VERSION = 'v33.184';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

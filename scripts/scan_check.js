@@ -3491,7 +3491,7 @@ const FAELLE = [
     name: 'NG2 · Was niemand geprüft hat, wird nicht zum Essen empfohlen: Der Sammelsatz „… je nach Art verwendbar" steht nirgends mehr, jede eigene Angabe bleibt',
     lauf: async () => {
       const f = [], ALT = 'je nach Art verwendbar', NEU = 'Zur Verwendung liegt keine geprüfte Angabe vor.', GIFT = 'Keine Verwendung — dieser Eintrag ist als giftig eingestuft.', eng = (t) => String(t).replace(/\s+/g, ' ');
-      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=24'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
+      const roh = await new Promise((ja, nein) => { const da = window.DB, s = document.createElement('script'); s.src = 'data/plants.v1.js?v=25'; s.onload = () => { const r = window.DB; window.DB = da; s.remove(); ja(r); }; s.onerror = () => nein(new Error('die rohe Artenliste kam nicht')); document.head.appendChild(s); });
       const da = new Map(DB.filter((s) => s && !s._eigen && !s._community).map((s) => [s.id, s])), falsch = []; let neutral = 0, gift = 0, eigen = 0;
       roh.forEach((r) => { const s = da.get(r.id); if (!s || s.name !== r.name) return; const satz = String(r.uses || '').includes(ALT) || String(r.uses || '').includes('Früchte, Rinde oder Blüten je nach Art nutz- und essbar'), g = r.toxic === true || r.tox >= 2, soll = satz ? (g ? GIFT : NEU) : r.uses; if (satz) g ? gift++ : neutral++; else eigen++; if (s.uses !== soll || (satz && !g && !s._quelle_einlese)) falsch.push(s.id + ' ' + s.name + ': „' + String(s.uses).slice(0, 70) + '"'); });
       if (roh === DB || neutral < 1000 || gift < 20 || eigen < 2500) return { ok: false, warum: 'Aufbau: ' + neutral + ' ungeprüfte, ' + gift + ' giftige, ' + eigen + ' eigene Angaben — der Fall misst nichts' };
@@ -3689,6 +3689,142 @@ const FAELLE = [
         if (laut.length) f.push(k + ': ' + laut.length + ' harmlose laut: „' + laut.slice(0, 4).join('" · „') + '"');
       }
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: n + ' Notfall-Sätze dringend · ' + h + ' harmlose still' };
+    },
+  },
+
+  {
+    // Die Regeln kennen ihre Verben in der Einzahl („erbricht", „taumelt", „frisst"). Gemessen am 31.12.2026 auf v33.182: 1'578 von 1'944 Sätzen waren in der Mehrzahl leiser als
+    // derselbe Satz in der Einzahl, meist ganz still. Das Mass ist darum eine Ungleichung (Wer × Zeichen × Umstand, Mehrzahl mindestens so laut wie Einzahl), daneben Sätze, wie
+    // sie jemand schreibt, und harmlose mit denselben Wörtern: Grundform und Mehrzahl sehen auf Deutsch gleich aus („gegen Erbrechen", „Können meine Kinder davon erbrechen?").
+    name: 'N1n · Notfall in der Mehrzahl: „Meine Kinder erbrechen", „Mein Mann und ich müssen uns übergeben", „Die Hunde taumeln", „Die Kinder essen Tollkirschen" sind so laut wie in der Einzahl — Übergaben, Fragen und Gartensätze mit denselben Wörtern bleiben still',
+    lauf: () => {
+      if (typeof _gsNotfallStufe !== 'function') return { ok: false, warum: '_gsNotfallStufe fehlt' };
+      const st = (s) => _gsNotfallStufe(s.toLowerCase()), RANG = { keiner: 0, hinweis: 1, dringend: 2 }, f = [];
+      const WER = [['mein kind', 'meine kinder'], ['der hund', 'die hunde'], ['meine katze', 'unsere beiden katzen'], ['meine mutter', 'meine eltern'], ['unser gast', 'unsere gäste'],
+        ['meine tochter', 'meine tochter und mein sohn'], ['mein mann', 'mein mann und ich'], ['mein kind liegt da, es', 'meine kinder liegen da, sie']];
+      const ZEICHEN = [['erbricht', 'erbrechen'], ['übergibt sich', 'übergeben sich'], ['muss sich übergeben', 'müssen sich übergeben'], ['bekommt kaum luft', 'bekommen kaum luft'], ['atmet schwer', 'atmen schwer'],
+        ['reagiert nicht mehr', 'reagieren nicht mehr'], ['taumelt', 'taumeln'], ['torkelt', 'torkeln'], ['krampft', 'krampfen'], ['zuckt', 'zucken'], ['speichelt stark', 'speicheln stark'], ['sabbert', 'sabbern'],
+        ['würgt', 'würgen'], ['röchelt', 'röcheln'], ['lallt', 'lallen'], ['redet wirr', 'reden wirr'], ['krümmt sich vor schmerzen', 'krümmen sich vor schmerzen'], ['schreit vor schmerz', 'schreien vor schmerz'],
+        ['sieht doppelt', 'sehen doppelt'], ['bricht zusammen', 'brechen zusammen'], ['kollabiert', 'kollabieren'], ['hat krämpfe', 'haben krämpfe'], ['spuckt blut', 'spucken blut'], ['kann kaum schlucken', 'können kaum schlucken'],
+        ['kann nicht mehr atmen', 'können nicht mehr atmen'], ['schwankt', 'schwanken'], ['wankt', 'wanken'], ['japst nach luft', 'japsen nach luft'], ['ringt nach luft', 'ringen nach luft'], ['schnappt nach luft', 'schnappen nach luft'],
+        ['starrt ins leere', 'starren ins leere'], ['schäumt aus dem maul', 'schäumen aus dem maul'], ['fantasiert', 'fantasieren'], ['phantasiert', 'phantasieren'], ['schwitzt stark', 'schwitzen stark'], ['kippt um', 'kippen um'],
+        ['sackt zusammen', 'sacken zusammen'], ['kriegt krämpfe', 'kriegen krämpfe'], ['windet sich vor schmerzen', 'winden sich vor schmerzen'], ['hechelt', 'hecheln'], ['verkrampft', 'verkrampfen'], ['kotzt', 'kotzen']];
+      const UMSTAND = ['', ' seit heute morgen', ' nach den beeren', ' nach dem mittagessen', ', was soll ich tun?'];
+      const ESSEN = [['isst', 'essen'], ['frisst', 'fressen'], ['kaut auf', 'kauen auf'], ['knabbert an', 'knabbern an'], ['lutscht an', 'lutschen an'], ['leckt an', 'lecken an'], ['schluckt', 'schlucken'], ['nagt an', 'nagen an'], ['probiert', 'probieren'], ['trinkt', 'trinken'], ['säuft', 'saufen']];
+      const paare = [];
+      for (const [e, m] of WER) {
+        const wir = / und ich$/.test(m), satz = (z) => m + ' ' + (wir ? z.replace(/ sich(?= |$)/, ' uns') : z);
+        for (const [ze, zm] of ZEICHEN) for (const u of UMSTAND) paare.push([e + ' ' + ze + u, satz(zm) + u]);
+        for (const [ze, zm] of ESSEN) for (const o of ['tollkirschen', 'oleanderblättern', 'eibenbeeren']) paare.push([e + ' ' + ze + ' ' + o, m + ' ' + zm + ' ' + o]);
+      }
+      let laut = 0; const leiser = paare.filter(([e, m]) => { const a = RANG[st(e)]; if (a === 2) laut++; return RANG[st(m)] < a; });
+      if (laut < 700) f.push('Aufbau: nur ' + laut + ' Sätze in der Einzahl sind dringend — die Ungleichung misst nichts');
+      if (leiser.length) f.push(leiser.length + ' von ' + paare.length + ' Sätzen in der Mehrzahl leiser: „' + leiser.slice(0, 4).map((x) => x[1]).join('" · „') + '"');
+      const NOTFALL = [
+        "Meine Kinder erbrechen seit dem Bärlauchpesto", "Meine Kinder erbrechen", "Mein Mann und ich erbrechen seit dem Bärlauchpesto", "Ich und mein Mann erbrechen seit gestern",
+        "Die Kinder übergeben sich", "Wir müssen uns übergeben", "Wir haben uns alle übergeben nach dem Mittagessen", "Mein Mann und ich mussten uns die ganze Nacht übergeben",
+        "Wir alle übergeben uns seit gestern Abend", "Seit gestern Abend erbrechen beide Kinder", "Seit dem Mittag übergeben wir uns", "Seit dem Mittag übergeben sich die Gäste",
+        "Alle erbrechen seit dem Znacht", "Beide erbrechen seit dem Risotto", "Meine Tochter und mein Sohn erbrechen", "Beide Katzen erbrechen und taumeln",
+        "Die Hunde taumeln nach den Beeren", "Meine Kinder taumeln", "Meine Kinder atmen schwer", "Die Hunde atmen kaum noch", "Unsere Gäste lallen und torkeln seit dem Pilzrisotto",
+        "Meine Eltern sehen doppelt nach den Pilzen", "Die Hunde speicheln stark, sie waren an der Eibe", "Meine Kinder können kaum schlucken", "Die Kinder können nicht mehr atmen",
+        "Die Zwillinge bekommen kaum Luft", "Meine Eltern haben Krämpfe seit dem Mittag", "Meine Frau und die Kinder reagieren nicht mehr", "Meine Kinder reden wirr",
+        "Meine beiden Söhne schreien vor Schmerz", "Hilfe, meine Kinder liegen am Boden und krampfen", "Meine Kinder krümmen sich vor Schmerzen", "Die Welpen röcheln und würgen",
+        "Meine Schwiegereltern brechen zusammen", "Ich mache mir Sorgen, weil meine Kinder seit dem Pesto erbrechen", "Meine Kinder haben Fieber und erbrechen",
+        "Nach den Pilzen taumeln wir alle", "Die Kinder essen Tollkirschen", "Meine Kinder kauen auf Oleanderblättern", "Die Hunde fressen Eibe", "Unsere Katzen knabbern am Oleander",
+        "Die Kleinen lutschen an Goldregenschoten", "Unsere Kaninchen fressen Efeublätter", "Mini Chind tüend erbräche sit em Bärlauchpesto",
+        "Min Maa und ich müend eus übergäh sit em Bärlauchpesto", "Mir müend üs alli übergä sit em Zmittag", "D Chind übergäbed sich sit em Zmittag", "D Hünd taumled nach de Beeri",
+        "Mes enfants vomissent", "Mes enfants vomissent depuis le repas", "Mon mari et moi vomissons depuis hier soir", "Mes enfants respirent mal", "Les chiens bavent après les baies",
+        "Mio marito ed io vomitiamo da ieri sera", "I bambini respirano a fatica", "I cani sbavano", "My kids throw up after lunch", "The dogs are unconscious", "Our dogs can't breathe",
+        "Mis hijos no pueden respirar", "Seit gestern Abend übergebe ich mich", "Nach dem Znacht übergibt er sich", "Ich habe Angst, weil mein Kind sich seit gestern übergibt",
+        "Seit heute Mittag erbrechen unsere beiden Kinder", "Mein Mann und seine Mutter erbrechen", "Tim und ich müssen uns übergeben", "Drei von uns erbrechen seit dem Abendessen",
+        "Die drei erbrechen seit heute Morgen", "Ich habe zwei Kinder, die seit gestern erbrechen", "Meine Kinder waren im Wald, jetzt erbrechen sie",
+        "Die Kinder sind im Garten, sie essen Tollkirschen", "Sie torkeln seit den Pilzen", "Sie krampfen", "Sie lallen seit dem Risotto", "Kinder erbrechen, was tun?",
+        "Mehrere Kinder erbrechen und sind schwindlig", "Einige Gäste erbrechen seit dem Znacht", "Viele Gäste erbrechen nach dem Buffet", "Hunde taumeln nach dem Spaziergang",
+        "Meine Kinder können nicht schlafen und erbrechen", "Meine Kinder wollen nichts trinken und erbrechen", "Meine Kinder können keine Nacht schlafen und erbrechen",
+        "Meine Kinder erbrechen und können nicht schlafen", "Ich sehe gerade, wie die Kinder Tollkirschen essen", "Beide Hunde torkeln und reagieren kaum noch",
+        "Er liegt am Boden und bekommt kaum noch Luft", "Mein Kind hat die Blätter berührt und bekommt kaum noch Luft", "Mein Sohn ist am Erbrechen", "D Chatze sind am würge",
+        "Üsi Hünd tüend erbräche", "Mis Chind tuet nume no erbräche", "Mir erbräched alli sit em Znacht", "Mir beidi erbräched", "Mini Eltere erbräched sit de Pilz",
+        "Weil er sich dauernd übergibt", "Was tun, wenn mein Kind sich übergibt", "Mein Sohn sagt, dass er erbrechen muss", "Mein Kind hat erbrechen müssen",
+        "Mein Kind hat Durchfall und Erbrechen", "Meine Kinder haben starkes Erbrechen", "Meine Katzen haben Krampfanfälle", "Die Kinder übergeben sich eine Stunde nach dem Essen",
+        "Die Kinder übergeben sich eine halbe Stunde nach dem Essen", "Die Kinder übergeben sich eine Viertelstunde nach dem Znacht", "Die Kinder übergeben sich die letzten zwei Tage",
+        "Die Kinder der Nachbarn essen gerade Beeren von der Eibe", "Mein Kind erbricht nicht mehr, ist aber schlapp", "Meine Kinder erbrechen nicht mehr, sind aber schlapp",
+        "Mes parents vomissent", "J'ai vomi", "Nous vomissons depuis hier", "Mes amis ont vomi après le repas", "Mon mari et moi avons vomi toute la nuit",
+        "Mes enfants n'arrivent plus à respirer", "I gatti vomitano", "I miei amici vomitano", "I nostri figli tremano dopo i funghi", "I miei figli sono incoscienti",
+        "I miei genitori non respirano bene", "Stiamo vomitando", "Io vomito dopo i funghi", "Estamos vomitando", "Mis amigos vomitan", "Mis padres no pueden respirar bien",
+        "My daughters are unconscious", "My sons are vomiting", "Our toddlers can't breathe", "The kittens are throwing up", "My friends are unconscious", "My dogs throw up",
+        "Our dogs throw up since yesterday", "My kids throw up all day", "My kids throw up and shake", "My kids throw up, please help",
+        "Meine Freunde liegen am Boden und reagieren nicht mehr", "Die Hunde sind im Garten, sie fressen Schneckenkorn", "Meine Katzen sind draussen, sie fressen Mäusegift",
+        "Meine Kinder beobachten die Vögel, sie essen Tollkirschen", "Meine Kinder sind in Lausanne, sie fressen Tollkirschen", "Jetzt müssen meine Kinder erbrechen",
+        "Seit gestern muss mein Kind dauernd erbrechen", "Meine Kinder müssen davon erbrechen", "Was tun, wenn die Kinder erbrechen müssen?", "Meine Kinder sprechen undeutlich",
+        "Meine Kinder trinken Vasenwasser", "Meine Hunde saufen aus der Vase", "Der Nachbar und meine Tochter erbrechen", "Mir erbräched sit em Znacht", "Mir alli müend üs übergä",
+        "Mes amis ne respirent plus", "I miei amici non respirano bene", "I gatti tremano dopo le bacche", "I gatti non respirano", "Io vomito",
+        "Ich habe Erbrechen und Durchfall seit gestern", "Wir haben Erbrechen und Durchfall", "Meine Eltern reagieren nicht", "Meine Grosseltern liegen im Garten und reagieren nicht",
+        "Nous avons vomi", "Nous vomissons tous", "Estoy vomitando", "Kinder röcheln, was tun?", "Mein Kind hat seit gestern Abend Durchfall und Erbrechen",
+        "Seit gestern Abend hat mein Kind Erbrechen", "Mein Kind hat gegen Mittag Erbrechen bekommen", "Alle Hunde fressen Schneckenkorn", "Mir ässe grad Tollchirsche",
+        "D Chind essed Tollchirsche", "D Chind ässe Tollchirsche", "D Hünd frässe Eibe", "D Hünd fressed Schneggechörner", "D Chind reagiered nüm", "D Chind reded wirr",
+        "Mini Chind erbräche", "Üsi Hünd erbräche", "D Chatze ässe Lilie", "Mini Eltere erbräche", "Mini Gäscht erbräche", "Mini Fründe erbräche", "Mini Chind übergäbed sich",
+        "Mir erbräched", "Mir übergäbed üs alli", "Unsere Katzen lassen den Kopf hängen und speicheln", "Wir lassen die Hunde raus, sie erbrechen"];
+      const HARMLOS = [
+        "Die Kinder übergeben der Lehrerin einen Blumenstrauss", "Die Vermieter übergeben uns den Garten", "Die Vermieter haben uns den Garten übergeben",
+        "Die Vermieter haben uns gestern den Garten übergeben", "Unsere Eltern übergeben uns im Frühling den Schrebergarten", "Unsere Eltern haben uns den Schrebergarten übergeben",
+        "Wir übergeben euch die Pflanzen am Samstag", "Wir haben uns den Garten schriftlich übergeben lassen", "Wir übergeben uns gegenseitig die Giesskannen",
+        "Mein Mann und ich übergeben den Garten im Frühling", "Mein Mann und ich übergeben uns den Schlüssel am Gartentor", "Wir freuen uns, den Garten bald zu übergeben",
+        "Wir wollen uns zurückziehen und den Garten übergeben", "Wir haben uns gefreut und die Pflanzen den Nachbarn übergeben", "Die Nachbarn übergeben sich die Schlüssel",
+        "Die Nachbarn übergeben sich gegenseitig Setzlinge", "Die Kinder brechen Bohnen für das Znacht", "Meine Kinder brechen trockene Äste", "Können meine Kinder davon erbrechen?",
+        "Können meine Kinder erbrechen, wenn sie Efeu essen?", "Können Kinder von Efeu erbrechen?", "Müssen Hunde nach Gras erbrechen?", "Würden meine Katzen davon taumeln?",
+        "Was hilft meinen Kindern gegen Erbrechen?", "Welcher Tee hilft den Kindern bei Durchfall und Erbrechen?", "Was hilft gegen Erbrechen? Meine Kinder sind gesund",
+        "Meine Kinder haben Angst vor dem Erbrechen", "Meine Katzen erbrechen Haarballen", "Meine Kinder erbrechen nicht, der Bärlauch war fein", "Meine Kinder erbrechen nie",
+        "Die Pflanzen schwanken im Wind und die Kinder lachen", "Die Äste brechen, sagen meine Kinder", "Meine Kinder essen gern Erdbeeren", "Die Kinder essen Tomaten aus dem Garten",
+        "Die Hunde fressen ihr Futter neben dem Oleander", "Dürfen meine Kinder Holunderbeeren essen?", "Dürfen die Hunde Eibe fressen?", "Können meine Katzen am Oleander knabbern?",
+        "Sollen die Ziegen Efeu fressen?", "Die Schafe fressen das Gras", "Die Kühe fressen Heu", "Wir gehen mit den Kindern Beeren essen",
+        "Die Kinder helfen beim Beeren pflücken und essen Kuchen", "Die Kinder atmen die frische Waldluft", "Die Kinder atmen tief ein", "Unsere Gäste sehen den Garten zum ersten Mal",
+        "Meine Eltern haben einen Garten mit Eibe", "Meine Eltern haben eine Hecke aus Kirschlorbeer", "Die Kinder bekommen ein eigenes Beet", "Die Kinder schreien im Garten",
+        "Die Hunde liegen unter der Eibe im Schatten", "Meine Kinder spucken Kirschkerne in den Garten", "Meine Eltern sprechen über den Garten", "Die Kinder reden über den Fingerhut",
+        "Meine Kinder können den Fingerhut nicht erkennen", "Die Kinder können nicht aufhören zu lachen", "Meine Kinder wollen nicht gärtnern",
+        "Die Raupen fressen den Buchs, meine Kinder sammeln sie ein", "Die Schnecken fressen den Fingerhut, die Kinder schauen zu", "Meine Nachbarn haben Krach wegen der Hecke",
+        "Wir reden über Pilze", "Wir sehen doppelt so viele Bienen wie letztes Jahr", "Wir atmen auf, der Regen ist da", "Alle Blätter fallen ab, die Kinder rechen sie zusammen",
+        "Alle reden über den Garten", "Beide wachsen im Schatten", "Sie brechen beim ersten Frost", "Meine Tomaten sind schlapp, sie fallen um", "Mes enfants mangent des fraises",
+        "Mes enfants respirent l'air de la forêt", "I miei figli mangiano le fragole", "I bambini respirano aria fresca", "My kids eat strawberries", "The dogs are in the garden",
+        "Our dogs breathe fresh air", "Mis hijos comen fresas", "Mis hijos pueden respirar aire fresco", "Mein Vater zieht sich zurück und übergibt mir den Garten",
+        "Der Verein löst sich auf und übergibt die Beete", "Er übergibt mir den Schlüssel", "Die Tomaten stehen zu eng, sie bekommen kaum Luft",
+        "Mein Oleander bekommt kaum noch Luft im Topf", "Meine Kinder beobachten die Vögel, sie fressen Eibenbeeren", "Unsere Kinder sammeln Raupen, sie fressen den Buchs",
+        "Die Bienen taumeln um den Lavendel", "Meine Kinder mögen den Garten. Die Bienen taumeln um den Lavendel", "Die Leute essen in Sibirien Fliegenpilze",
+        "Manche Männer essen Fliegenpilze", "Die Nachbarn reagieren nicht, ihr Efeu wächst zu mir rüber", "Hunde speicheln, wenn sie Hunger haben",
+        "Einige Hunde fressen Eibe, ist das giftig?", "Viele Kinder erbrechen bei einer Grippe", "Kinder können davon Krämpfe bekommen und erbrechen", "Kinder erbrechen können davon viele",
+        "Soll man die Hunde erbrechen lassen?", "Dürfen die Kinder erbrechen oder ist das gefährlich", "Unsere Nachbarn haben uns Setzlinge übergeben",
+        "Wir haben uns Setzlinge übergeben lassen", "Die Kinder übergeben sich einen Strauss Blumen", "Die Kinder übergeben sich ihre Setzlinge",
+        "Mein Vater zieht sich zurück und übergibt den Hof", "Der Chef freut sich und übergibt mir die Pflanze", "Was ist am Erbrechen gefährlich?", "Wer ist schuld am Erbrechen der Eule?",
+        "Meine Kinder haben kein Erbrechen", "Meine Kinder haben noch nie erbrechen müssen", "Meine Kinder haben Angst vor Erbrechen", "Ich hoffe, dass mein Kind nicht erbrechen muss",
+        "Der Geruch ist so schlimm, dass ich fast erbrechen muss", "Meine Kinder lieben es Beeren zu essen", "Wie schütze ich die Kinder vor Erbrechen?",
+        "Meine Kinder trinken Tee gegen Erbrechen", "Welcher Tee hilft, wenn die Kinder zum Erbrechen neigen?", "Die Kinder bekommen bei Erbrechen Tee",
+        "Die Kinder finden das Erbrechen eklig", "Was tun, damit meine Kinder nicht erbrechen?", "Die Kinder krümmen sich vor Lachen im Beet", "Die Buben krümmen sich vor Freude",
+        "Mes plantes n'arrivent pas à respirer dans ce pot", "Mes enfants ne vomissent pas, tout va bien", "Mes enfants ne vomissent plus",
+        "Genitori incoscienti lasciano i bambini vicino all'oleandro", "The kids throw up leaves in the air", "Wir müssen uns den Schlüssel übergeben", "Was tun mit Bienen, die taumeln?",
+        "Ich habe gelesen, dass Hunde taumeln, wenn sie Hanf fressen", "Die Raupen fressen mir den Oleander weg", "Meine Kinder haben nie Erbrechen oder Durchfall",
+        "Meine Kinder essen keine Tollkirschen", "Meine Hunde würgen nie", "Der Verzehr hat bei Kindern Erbrechen zur Folge", "Wir übergeben uns das Geschenk",
+        "Wir übergeben uns unsere Setzlinge", "Können davon die Hunde taumeln?", "Muss mein Kind davon erbrechen?", "Ab wann muss man erbrechen, wenn man rohe Bohnen isst?",
+        "Was ist am Erbrechen der Kinder gefährlich?", "Mein Kind muss zum Glück nicht erbrechen", "Bei dem Geruch muss meine Frau fast erbrechen", "Ab wann muss ich davon erbrechen?",
+        "Mein Kind hat kein Erbrechen", "Mein Kind hat Angst vor Erbrechen", "Mein Kind hat gestern in der Schule über Erbrechen gesprochen",
+        "Der Verzehr durch Kinder hat Erbrechen zur Folge", "Die Rehe fressen mir die Eibe ab", "Die Kinder übergeben sich ein Geschenk", "Meine Kinder müssen nie erbrechen",
+        "Cha mis Chind devo erbräche?", "Dörf mis Chind Holunder ässe?", "Mis Chind söll kei Tollchirsche ässe", "Mis Chind will Tollchirsche ässe", "Tee gäge Erbräche für d Chind",
+        "Chasch mir säge, ob Hünd devo erbräche?", "Die Vögel fressen die Eibenbeeren und die Kinder schauen zu", "Die Pflanze bekommt keine Luft an den Wurzeln",
+        "Weil meine Kinder davon erbrechen könnten, frage ich lieber", "Weil die Kinder Tollkirschen essen wollen, passe ich auf", "Stimmt es, dass meine Hunde davon erbrechen können?",
+        "Müssen die Kinder davon erbrechen?", "Dörf mis Chind Tollchirsche ässe?", "Mis Chind dörf kei Tollchirsche ässe", "Söll mis Chind Tollchirsche ässe?",
+        "Mis Chind cha kei Tollchirsche ässe", "Man darf die Hunde keine Eibe fressen lassen", "Wir lassen unsere Hunde keine Eibe fressen", "Lass die Hunde keine Eibe fressen",
+        "Ich lasse die Kinder keine Tollkirschen essen", "Mini Chind dörfed kei Tollchirsche ässe"];
+      // je Subjekt, Artikel, Zeitangabe, Hilfsverb und Schädling ein Satz: fällt einer aus der Regel, ist er hier rot
+      const je = (worte, satz) => worte.split(',').map((w) => satz.replace('…', w));
+      NOTFALL.push(...je('eltern,grosseltern,schwiegereltern,nachbarn,freunde,kollegen,nachbarinnen,freundinnen,kolleginnen,leute,männer,frauen,verwandten,verwandte,bekannten,geschwister,brüder,schwestern,kleinen,kinder,kleinkinder,kids,buben,jungs,mädchen,söhne,töchter,enkel,babys,zwillinge,schüler,schülerinnen,gäste,hunde,welpen,katzen,kätzchen,büsi,kaninchen,hasen,meerschweinchen,hamster,pferde,ponys,esel,ziegen,geissen,schafe,kühe,kälber,rinder,hühner,schweine', 'meine … erbrechen seit gestern'),
+        ...je('die,diese,unsere,deine,eure,ihre,seine,alle,beide,zwei,drei,vier,fünf,sechs,mehrere,einige,viele,die beiden,die zwei,alle vier,alle meine,meine kleinen,meine 3-jährigen', '… kinder erbrechen seit gestern'),
+        ...je('alle,beide,die beiden,die zwei,die drei,die vier,die fünf,die sechs,alle drei,zwei von uns,die meisten von uns,drei von ihnen', '… erbrechen seit gestern'),
+        ...je('mein,dein,sein,ihr,unser,meine,der,die,das', 'der nachbar und … kind erbrechen'),
+        ...je('die ganze nacht,eine halbe stunde nach dem essen,die letzten zwei tage,das erste mal,die zweite nacht in folge,das dritte mal,das vierte mal,eine stunde nach dem essen,einen tag nach dem essen,die nacht durch,eine woche lang,eine weile nach dem essen,eine minute nach dem essen', 'die kinder übergeben sich …'));
+      const HILF = 'können,sollen,dürfen,wollen,möchten,werden,würden';
+      HARMLOS.push(...je(HILF, '… die kinder davon erbrechen?'), ...je(HILF, 'die kinder … davon erbrechen'), ...je('raupen,zünsler,schnecken,käfer,läuse,mäuse,vögel,amseln,rehe,hirsche', 'unsere kinder beobachten die …, sie fressen die eibe'));
+      const stumm = NOTFALL.filter((s) => st(s) !== 'dringend'), alarm = HARMLOS.filter((s) => st(s) !== 'keiner');
+      if (stumm.length) f.push(stumm.length + ' von ' + NOTFALL.length + ' Notfall-Sätzen nicht dringend: „' + stumm.slice(0, 6).join('" · „') + '"');
+      if (alarm.length) f.push(alarm.length + ' von ' + HARMLOS.length + ' harmlosen Sätzen laut: „' + alarm.slice(0, 6).join('" · „') + '"');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: paare.length + ' Paare, Mehrzahl nie leiser · ' + NOTFALL.length + ' Notfall-Sätze dringend · ' + HARMLOS.length + ' harmlose still' };
     },
   },
 
@@ -9113,7 +9249,7 @@ const FAELLE = [
       if (eB.some((s) => s._unverified)) f.push('ein Eintrag mit belegter Stufe gilt weiter als ungeprüft');
       const alle = DB.filter((s) => s && s._unverified && s._quelle_einlese).length;
       // 1'409 − 118 mit belegter Stufe = 1'291 (davon 8 aus diesen 26).
-      if (alle !== 1291 || (window._gsGiftKorrektur || {}).ungeprueft !== 1291) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
+      if (alle !== 1286 || (window._gsGiftKorrektur || {}).ungeprueft !== 1286) f.push('ungeprüfte Einlese-Einträge: ' + alle + ' (Zähler ' + (window._gsGiftKorrektur || {}).ungeprueft + ') statt 1291 = 1409 − 118 belegte Stufen');
       if (DB.some((s) => s && s._unverified && s._quelle_einlese && String(s.warning || '').trim())) f.push('ein ungeprüfter Einlese-Eintrag trägt eine Warnung');
       for (const i of ['FD1185', 'FD1186', 'FD1187', 'FD0391', 'FD1189', 'FD0210']) {
         const s = DB.find((x) => x.id === i), k = K.karte(s.lat, s.name, { edible: false, toxic: false, toxicity: 0 }), wo = s.name + ' (' + s.lat + '): ';
@@ -9121,7 +9257,7 @@ const FAELLE = [
         if (/Ungiftig/.test(k.plakette) || /Ungiftig|Nichts spricht dagegen/.test(k.text)) f.push(wo + 'Karte „' + k.plakette + '“');
         const c = _gsScanChatGift(k.r); if (/Toxizität: 0\/5/.test(c)) f.push(wo + 'Scan-Chat „' + c.slice(0, 80) + '“');
       }
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1291 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '18 der 26 ungeprüft (1286 Einlese-Einträge insgesamt), 8 mit belegter Stufe ab 2 und Warnsatz; sechs Scans ohne „Ungiftig“ auf Karte und im Scan-Chat' };
     },
   },
   {
@@ -9204,6 +9340,75 @@ const FAELLE = [
       const z = {}; document.querySelectorAll('#scan-result .sr2-alt-card .sr2-alt-name').forEach((e) => { const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); ['Bittermandel', 'Mandelbaum'].forEach((nm) => { if (t.indexOf(nm) === 0) z[nm] = /essbar/.test(t); }); });
       if (Object.keys(z).length !== 2) f.push('Aufbau: ' + Object.keys(z).length + ' von 2 Alternativen gezeichnet'); else { if (z.Bittermandel) f.push('die Alternative „Bittermandel (var. amara)“ trägt „🍽️ essbar“'); if (!z.Mandelbaum) f.push('die Alternative „Mandelbaum“ verliert „🍽️ essbar“'); }
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bittermandel: Lina, Scan-Chat, Gegenprobe und Alternative ohne Zusage, Lina kennt den Vorbehalt · Mandelbaum wie heute · Herbstzeitlose var. album, Holunder f. laciniata, Edelweiss subsp. nivale: die Warnung der Liste kommt an' };
+    },
+  },
+  {
+    name: 'VL9 · Gespeicherter Scan ist nie leiser als die Ergebniskarte: warnt die Karte bei einem ungeprüften Eintrag mit „Stufe nicht geprüft“ (auch über einen verdeckten geprüften Eintrag), steht das Etikett auch im gespeicherten Scan',
+    lauf: () => {
+      const alt = localStorage.getItem('gs_scan_history'), f = []; let n = 0;
+      try {
+        DB.filter((s) => s && s._unverified && s._quelle_einlese && !s._eigen && !s._community).forEach((s) => {
+          const w = _gsScanGift({ name: s.name, latin: s.lat });
+          if (!w) return;
+          n++;
+          localStorage.setItem('gs_scan_history', JSON.stringify([{ name: s.name, latin: s.lat, confidence: 97, tox: 0, edible: true, date: new Date().toISOString(), ts: Date.now() }]));
+          openScanHistoryDetail(0);
+          const m = document.getElementById('scan-detail-modal'), t = m ? (m.textContent || '') : '';
+          if (!/Stufe nicht geprüft/.test(t)) f.push(s.id + ' ' + s.name + ' (' + s.lat + ')');
+          if (/Ungiftig|🥗/.test(t)) f.push(s.id + ' entwarnt');
+          if (m) m.remove();
+        });
+      } finally { if (alt === null) localStorage.removeItem('gs_scan_history'); else localStorage.setItem('gs_scan_history', alt); }
+      if (n < 60) f.push('Aufbau: nur ' + n + ' warnende Einträge');
+      return f.length ? { ok: false, warum: f.length + ' von ' + n + ' ohne Etikett: ' + f.slice(0, 6).join(' · ') } : { ok: true, info: n + ' ungeprüfte Einträge, bei denen die Karte warnt: alle mit Etikett im gespeicherten Scan' };
+    },
+  },
+  {
+    name: 'AG2 · Agroscope (TPPT 2018), vier Nachzügler: Dorniger Wurmfarn „strong toxic“, Gelbe Taglilie „toxic“, Kaukasus-Fetthenne „weak toxic“ sind giftig geführt und entwarnen auf der Scan-Karte nicht; der Rote Gänsefuss trägt seinen Warnsatz',
+    lauf: () => {
+      // https://zenodo.org/records/3548844: P17 Dryopteris carthusiana, P771 Hemerocallis lilio-asphodelus (= H. flava), P160 Sedum spurium, P407 Chenopodium rubrum
+      const f = [], MIN = { FD1428: 3, FD1369: 2, W639: 1,
+        // Geschwister, dieselbe Tabelle: P15 D. filix-mas, P18 D. cristata, P19 D. dilatata „strong toxic“; P772 H. fulva; P146 Sedum album „weak toxic“
+        W231: 3, K166: 3, K254: 3, K255: 3, FD1429: 3, FD1430: 3, FD1370: 2, W637: 1 };
+      Object.keys(MIN).forEach((id) => {
+        const e = DB.find((x) => x.id === id); if (!e) { f.push(id + ' fehlt'); return; }
+        window._gsLastScanIdInfo = null;
+        showScanResult({ name: e.name, latin: e.lat, confidence: 95, edible: true, toxic: false, toxicity: 0, alternatives: [], description: 'x' });
+        const t = (document.getElementById('scan-result').textContent || '').replace(/\s+/g, ' '), p = [];
+        if (!(e.tox >= MIN[id]) || e.toxic !== true) p.push('Stufe ' + e.tox + ', toxic ' + e.toxic);
+        if (!gsIstGiftig(e) || gsIstEssbar(e)) p.push('gsIstGiftig ' + gsIstGiftig(e));
+        if (!/Nicht essen/.test(e.warning || '') || !/145/.test(e.warning || '')) p.push('Warnsatz „' + (e.warning || '') + '“');
+        if (/Ungiftig/.test(t) || /Essbar ?Ja/.test(t)) p.push('Karte entwarnt');
+        if (p.length) f.push(id + ' ' + p.join(', '));
+      });
+      const g = DB.find((x) => x.id === 'W550');
+      if (!g || !/giftig geführt/.test(g.warning || '') || !/nie roh/.test(g.warning || '')) f.push('W550 Warnsatz „' + ((g || {}).warning || '') + '“');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: Object.keys(MIN).length + ' Einträge mit Mindeststufe, W550 mit Warnsatz' };
+    },
+  },
+  {
+    name: 'MB1 · Märzenbecher: FD0600 hiess „Schneeglöckchen, Galanthus vernum“ (Synonym von Leucojum vernum) auf Stufe 0 — er ist unter „Märzenbecher“ auffindbar, giftig mit Warnsatz, auch bei entwarnender KI; die Artenzahl bleibt',
+    lauf: () => {
+      // Name: docs/arten-namen-pruefung.csv (WCVP v16: Galanthus vernus = Leucojum vernum L.). Gift: Agroscope TPPT 2018,
+      // https://zenodo.org/records/3548844, P792 Leucojum vernum L., Human_toxicity „toxic“, Zwiebel und Blatt. Stufe wie FD0599.
+      const f = [], e = DB.find((x) => x.id === 'FD0600');
+      if (!e) return { ok: false, warum: 'FD0600 fehlt' };
+      if (e.name !== 'Märzenbecher' || e.lat !== 'Leucojum vernum') f.push('heisst „' + e.name + ', ' + e.lat + '“');
+      if (!(e.tox >= 2) || e.toxic !== true || e.edible) f.push('Stufe ' + e.tox + ', toxic ' + e.toxic + ', edible ' + e.edible);
+      if (!/Nicht essen/.test(e.warning || '') || !/145/.test(e.warning || '')) f.push('Warnsatz: „' + (e.warning || '') + '“');
+      if (!gsIstGiftig(e) || gsIstEssbar(e)) f.push('gsIstGiftig ' + gsIstGiftig(e) + ', gsIstEssbar ' + gsIstEssbar(e));
+      const t = _gsArtenTreffer('Ist der Märzenbecher giftig?');
+      if (!(t.arten || []).some((a) => a.tox >= 2)) f.push('Lina findet „Märzenbecher“ nicht als giftig: ' + JSON.stringify((t.arten || []).map((a) => a.name + ':' + a.tox)));
+      if (!DB.some((x) => x.id === 'FD0600' && /märzenbecher/i.test(x.name))) f.push('Suche nach dem Namen findet nichts');
+      window._gsLastScanIdInfo = null;
+      showScanResult({ name: 'Märzenbecher', latin: 'Leucojum vernum', confidence: 95, edible: true, toxic: false, toxicity: 0, alternatives: [], description: 'x' });
+      const k = (document.getElementById('scan-result').textContent || '').replace(/\s+/g, ' ');
+      if (/Ungiftig/.test(k) || /Essbar ?Ja/.test(k)) f.push('Scan-Karte entwarnt');
+      if (!/145/.test(k)) f.push('Scan-Karte ohne 145');
+      // Artenzahl: EIN lateinischer Name wurde durch einen ersetzt, den sonst kein Eintrag trägt (gsArtenZahlen zählt hier auch, was frühere Fälle anlegen)
+      const lv = DB.filter((x) => x && /^leucojum vernum$/i.test(x.lat || '')).length, gv = DB.filter((x) => x && /^galanthus vernum$/i.test(x.lat || '')).length;
+      if (lv !== 1 || gv !== 0) f.push('Leucojum vernum ' + lv + '×, Galanthus vernum ' + gv + '×');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Märzenbecher (Leucojum vernum), Stufe ' + e.tox + ', Karte warnt mit 145; ein Name ersetzt, keine Art dazu' };
     },
   },
   {

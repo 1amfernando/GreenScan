@@ -564,6 +564,11 @@ Prüfstand: `sensor_check` „Lina 36“.
    die Pflanze („Hilfe!", „Ist das schlimm?"). Nur diese zwei Wörter; „übelriechend" und „Grundübel" warnen weiter, bis Fernando entscheidet. **Jedes Wort mehr macht Sätze leiser:** Wer
    eines ergänzt, schreibt zuerst den Notfall, in dem es vorkommt (`kuebel_notfall`, `kuebel_luecken` in `scripts/_notfall_saetze.json`). Die Wand der KI (`_gsNotfallNurFrage`) sperrt
    einen Satz mit Kübel nie.
+   **3a · Mehrere Betroffene** („N1n", seit v33.183): Die Regeln kennen ihre Verben in der Er-Form („erbricht“, „taumelt“, „frisst“). Auf v33.182 war derselbe Satz in der Mehrzahl 1'578-mal von 1'944
+   leiser, meist still („Meine Kinder erbrechen“). `_gsNotfallErForm(t)` setzt ihn darum in die Er-Form, dieselben Regeln lesen ihn noch einmal, und nur ein „dringend“ zählt: Eine neue Regel kommt in der
+   Einzahl dazu, nie doppelt. **Auf Deutsch sieht die Mehrzahl aus wie die Grundform** („Tee gegen Erbrechen“, „Können meine Kinder davon erbrechen?“): Ein Verb zählt nur mit einem Subjekt im selben
+   Teilsatz, nicht nach „können/sollen/würden“ und nicht als Hauptwort; „übergeben“ nur ohne eine Sache dabei („einen Strauss“; „eine Stunde nach dem Essen“ ist keine). Ein neues Zeichen kommt als Paar in
+   N1n („schwankt/schwanken“), ein neues Subjekt in die Reihe `je(…)`. Was in der Einzahl still ist, ist es auch in der Mehrzahl (brett 2026-12-31-0c6051e7).
    **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich
    allein ist nie dringend; dazu gehoert ein Zeichen fern vom Stich (Hals, Gesicht, Zunge, Luft, Kreislauf, Quaddeln), ein Stich IM Mund oder
    viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. Seit v33.155 zaehlt **ein Biss wie ein Stich**

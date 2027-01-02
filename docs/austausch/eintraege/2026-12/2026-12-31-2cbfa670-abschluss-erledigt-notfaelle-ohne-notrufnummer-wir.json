@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-31-2cbfa670",
+  "art": "abschluss",
+  "datum": "2026-12-31",
+  "zeit": "11:19:14",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.183",
+  "titel": "erledigt: Notfälle ohne Notrufnummer: „Wir erbrechen seit dem Bärlauchpesto“, „Unser Hund futtert Oleander“, „Engelstrompete geraucht“",
+  "ergebnis": "erledigt",
+  "wohin": "v33.183 (_gsNotfallErForm, scan_check N1n); die Sätze zu „futtern“, „geraucht“ und Zucchetti schon früher",
+  "geschwister": "gesucht: 1'944 Paare Einzahl gegen Mehrzahl, auf v33.182 waren 1'578 leiser, jetzt 0; alle Sätze dieses Befunds bringen die 145. Was schon bei EINEM Betroffenen still ist, steht in 2026-12-31-0c6051e7",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-29-ab250df8"
+    }
+  ]
+}
