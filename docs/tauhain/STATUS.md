@@ -6,7 +6,7 @@
 
 - 02.01.2027 · **M3**: Landschaften sind jetzt Daten (`spiel/src/inhalt/gebiete.js`); Kapitel 3 «Wald» mit 8 Pilz- und Moosarten aus dem Katalog, Totholz oder Laubhaufen, 4 Gästen, Pilzpfad; Ortswechsel zwischen Garten, Wiese und Wald. 22 Tests, Browser-Durchgang und Jahreslauf grün (Wiese fertig ab Tag 22, Wald ab Tag 53 bei 5×10).
 
-- 02.01.2027 · **Einbau in die App** (Fernandos Ja, 02.01.): Spielseite `assets/tauhain/1/`, Menü «Tauhain» und Menüsuche, Rückweg-Knopf, offline über `sw.js`, Spielstand übersteht Abmelden. `icons.webp` ist ersetzt durch eigene SVG-Symbole (`spiel/src/icons.js`). Herkunft des alten Bildes: **vermutlich von Codex erzeugt, nicht belegt**. Geprüft lokal: 22 Tests, `tests/durchgang.cjs`, `tests/einbau.cjs` (CSP aus `_headers`, offline, Abmelden). Versionssprung und PR folgen nach «push frei» des Koordinators (v33.186). **Danach Stopp bis 05.01., 09:00 UTC.**
+- 02.01.2027 · **Einbau in die App** (Fernandos Ja, 02.01.): Spielseite `assets/tauhain/1/`, Menü «Tauhain» und Menüsuche, Rückweg-Knopf, offline über `sw.js`, Spielstand übersteht Abmelden. `icons.webp` ist ersetzt durch eigene SVG-Symbole (`spiel/src/icons.js`). Herkunft aller Grafik: `HERKUNFT.md` (das alte Bild laut Codex KI-erzeugt; es wird nicht ausgeliefert). Geprüft lokal: 22 Tests, `tests/durchgang.cjs`, `tests/einbau.cjs` (CSP aus `_headers`, offline, Abmelden). Versionssprung und PR folgen nach «push frei» des Koordinators (v33.186). **Danach Stopp bis 05.01., 09:00 UTC.**
 
 ## Offen
 
