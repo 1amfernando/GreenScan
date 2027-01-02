@@ -1,5 +1,5 @@
 import {Camera,Volume2,VolumeX,Settings,Pencil,Plus,Minus,X,Crosshair,Box,Grid2X2,Check,Lock,Sun,Wind,CloudRain,Download,Upload,CircleHelp,House,Droplets,Fence,Leaf,Waves,Trees,Mountain,Flower2,ChevronRight,Maximize,Minimize} from 'lucide'
-import {crops,animals,routes,fresh,restore,tick,level,progress,capacity,stage,missions,weather,upgrade,yieldOf,act,growTime,visitors,chapter1,meadowTask,blooming,bloomGaps,wild,wildArten,guest} from './rules.js'
+import {XP,harvestXp,crops,animals,routes,fresh,restore,tick,level,progress,capacity,stage,missions,weather,upgrade,yieldOf,act,growTime,visitors,chapter1,meadowTask,blooming,bloomGaps,wild,wildArten,guest} from './rules.js'
 import {laden,KEYS} from './speicher.js'
 import {wiese,gaeste} from './inhalt/jahr1.js'
 import {felder,nistplatz,gastplatz,farbe} from './meadow.js'
@@ -108,7 +108,7 @@ function panel(type,arg){
  case 'water':return ['Giessen',1,card('Wasser · '+s.water+'/'+capacity(s),'Ein Tropfen verkürzt die Restzeit einmalig um 40 %. Auch ohne Giessen wächst alles weiter.')+rows('water')]
  case 'seeds':return ['Beet '+(i+1)+' bepflanzen',0,`<div class="spread">Saatgut wählen ${qty(8,s.coins)}</div>`+stack(Object.entries(crops).map(([id,c])=>{
  let locked=c.level>lv,v=visitors(s,i,id).map(x=>animals.find(a=>a.id===x).name)
- return row(art(c.icon),c.name,locked?'Ab Stufe '+c.level:[dur(growTime(s,id)),c.xp+' XP',...v].join(' · '),locked?'species/'+id:'sow/'+i+'/'+id,locked?svg(Lock,17):c.price?qty(8,c.price):'Gratis',v.length&&!locked?'discovered':'')
+ return row(art(c.icon),c.name,locked?'Ab Stufe '+c.level:[dur(growTime(s,id)),harvestXp(s,id)+' XP',...v].join(' · '),locked?'species/'+id:'sow/'+i+'/'+id,locked?svg(Lock,17):c.price?qty(8,c.price):'Gratis',v.length&&!locked?'discovered':'')
  }).join(''))+'<p>Grün markierte Arten locken einen neuen Gast an.</p>']
  case 'crop':{
  if(!b)return panel('seeds',i)
@@ -120,7 +120,7 @@ function panel(type,arg){
  return [n,ic,card({house:'Pro Stufe 20 % mehr XP bei der Ernte.',well:'Zwei zusätzliche Tropfen Kapazität und schnellere Regeneration.',hive:'Jede Stufe bringt 15 % mehr Münzen pro Ernte.',bed:'Ein weiteres Beet für neue Pflanzenpaare.'}[arg])+stack((u?`<div class="spread">Kosten ${qty(8,u.coins)} ${qty(10,u.wood)}</div><div class="spread">Vorrat ${qty(8,s.coins)} ${qty(10,s.wood)}</div>`+wide('buy/'+arg,arg==='bed'?'Beet freischalten':'Jetzt ausbauen'):'Vollständig ausgebaut')+button('build','Alle Bauprojekte','soft wide'))]}
  case 'quests':{
  let ms=missions(s),n=ms.filter(m=>m.claimed).length
- return ['Tagesaufträge',5,wx+ms.map(m=>`<div class="card"><div class="spread">${m.name} ${qty(8,m.reward)}</div>${bar(m.value/m.goal)}<div class="spread">${m.value}/${m.goal}${m.claimed?'Abgeholt':m.value>=m.goal?button('mission/'+m.id,'Abholen'):button(m.id==='water'?'water':'plant','Los','soft')}</div></div>`).join('')+`<div class="row discovered">${art(6)}${line('Tagestruhe','25 Münzen · 2 Holz')}${s.daily.chest?svg(Check):button('chest',n===3?'Öffnen':n+'/3','primary',n<3)}</div>`+button('tree','Dein Lebensbaum','soft wide')]}
+ return ['Tagesaufträge',5,wx+card('Ernte-Erfahrung heute: '+Object.values(s.daily.xp).reduce((a,b)=>a+b,0)+' / '+XP.tag+' XP','Jede Art bringt am Tag höchstens '+XP.art+' XP. Mischkultur lohnt sich.')+ms.map(m=>`<div class="card"><div class="spread">${m.name} ${qty(8,m.reward)}</div>${bar(m.value/m.goal)}<div class="spread">${m.value}/${m.goal}${m.claimed?'Abgeholt':m.value>=m.goal?button('mission/'+m.id,'Abholen'):button(m.id==='water'?'water':'plant','Los','soft')}</div></div>`).join('')+`<div class="row discovered">${art(6)}${line('Tagestruhe','25 Münzen · 2 Holz')}${s.daily.chest?svg(Check):button('chest',n===3?'Öffnen':n+'/3','primary',n<3)}</div>`+button('tree','Dein Lebensbaum','soft wide')]}
  case 'tree':return ['Dein Lebensbaum',0,card(s.stats.days+' Gartentag'+(s.stats.days===1?'':'e'),'Jede Tagestruhe zählt einmal. Pausen kosten dich keinen Fortschritt.')+stack(['Gartenbank','Nistkasten','Gartenlaternen','Wimpelkette'].map((n,i)=>{let d=[1,3,7,14][i];return `<div class="row">${svg(s.stats.days>=d?Check:Lock)}${line(n,s.stats.days>=d?'Im Garten':'Ab Gartentag '+d)}</div>`}).join('')+wide('quests','Tagesaufträge'))]
  case 'explore':{
  let r=routes.find(x=>x.id===s.trip?.id),done=r&&s.trip.end<=now()
@@ -157,7 +157,7 @@ function extraPanel(type,arg){
     case 'species':{
       const c=crops[arg],friends=animals.filter(a=>a.needs.includes(arg)),has=s.collection.includes(arg)
       return [c.name,c.icon,`<div class="hero">${art(c.icon)}<b><i>${c.latin}</i></b><small>${has?'Geerntet und im Artenbuch erfasst':level(s)<c.level?'Saatgut ab Stufe '+c.level:'Noch nicht geerntet'}</small></div>
-      <div class="card"><div class="spread"><span>Wachstumszeit heute</span><b>${dur(growTime(s,arg))}</b></div><div class="spread"><span>Saatgut</span>${qty(8,c.price)}</div><div class="spread"><span>Grundertrag</span><div class="line">${qty(8,c.coins)} +${c.xp} XP</div></div></div>
+      <div class="card"><div class="spread"><span>Wachstumszeit heute</span><b>${dur(growTime(s,arg))}</b></div><div class="spread"><span>Saatgut</span>${qty(8,c.price)}</div><div class="spread"><span>Grundertrag</span><div class="line">${qty(8,c.coins)} +${Math.min(c.xp,XP.art)} XP</div></div></div>
       ${friends.length?`<h3>Passende Nachbarn</h3><div class="stack">${friends.map(a=>row(art(a.id),crops[a.needs.find(k=>k!==arg)].name,'Lockt an · '+a.name,'visitors')).join('')}</div>`:''}
       <h3>Artenbuch</h3>${button('album','Alle Arten','soft wide')}`]
     }
