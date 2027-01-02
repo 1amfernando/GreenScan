@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.185.20270102">
+<meta name="app-version" content="33.186.20270102">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -8241,6 +8241,10 @@ html, body{ scroll-behavior: smooth; }
       <button class="menu-item" onclick="closeMainMenu();setTimeout(openLightMeter,30)" id="mi-light">
         <div class="menu-item-icon" style="background:#fffde7;">💡</div>
         <span class="menu-item-label" data-i18n="menu_licht" data-i18n-fallback="Licht">Licht</span>
+      </button>
+      <button class="menu-item" onclick="closeMainMenu();gsTauhainOeffnen()" id="mi-tauhain">
+        <div class="menu-item-icon" style="background:var(--bg-success-soft);">🏡</div>
+        <span class="menu-item-label">Tauhain</span>
       </button>
     </div>
 
@@ -67994,6 +67998,7 @@ function _gsMenuNotfallTrifft(q, tags, nurErste) {
 window._gsMenuNotfallTrifft = _gsMenuNotfallTrifft;
 
 const MENU_ITEMS = [
+  {label:'🏡 Tauhain', sub:'Das Gartenspiel', action:"closeMainMenu();gsTauhainOeffnen()", spiel:true, tags:['tauhain','spiel','game','gartenspiel']},
   // v33.60: der Notfall — `vorrang` heisst: eigene Trefferregel (_gsMenuNotfallTrifft), und bei einem Treffer zuerst.
   {label:'🆘 Notfall: Vergiftung', sub:'Tox Info Suisse 145 · rund um die Uhr', action:"closeMainMenu();gsNotfallOeffnen()", vorrang:true, tags:['notfall','notruf','vergiftung','vergiftet','vergiften','gift','giftnotruf','145','144','112','tox','tox info','toxinfo','gegessen','verschluckt','geschluckt','erbrechen','urgence','empoisonnement','intoxication','emergenza','avvelenamento','veleno','emergency','poison','poisoning','poisoned','emergencia','urgencia','envenenamiento','envenenado','veneno','intoxicación','intoxicacion']},
   // Navigation
@@ -68113,6 +68118,7 @@ function searchMenu(query, pauseVorbei) {
     const sub = (item.sub + ' ' + _tx(item.sub)).toLowerCase();
     const tags = item.tags || [];
     // v33.60: der Notfall-Eintrag — trifft er, steht er zuerst; trifft er nicht, steht er nicht da.
+    if (item.spiel && typeof gsAndroidHuelle === 'function' && gsAndroidHuelle()) return {item, score: 0};
     if (item.vorrang) { const trifft = _gsMenuNotfallTrifft(q, tags, !pauseVorbei); return {item: trifft ? _gsNotfallEintrag(q) : item, score: trifft ? 1000 : 0, dbMatch: []}; }
     
     if (label.includes(q)) score += 10;
@@ -93067,6 +93073,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.186', date: '02.01.2027',
+      headline: 'Neu: Tauhain, das Gartenspiel',
+      summary: 'Im Menü gibt es jetzt Tauhain: ein kleines Gartenspiel mit Garteninsel, Wildblumenwiese und Wald. Der Spielstand liegt nur auf deinem Gerät und bleibt beim Abmelden erhalten. Nach dem ersten Laden läuft es auch ohne Netz. In der Android-App fehlt es noch.',
+      user_summary: 'Ein Gartenspiel im Menü.',
+      user_items: [
+        {emoji:'🏡', bold:'Tauhain:', text:' im Menü; säen, ernten und Gäste anlocken.'},
+        {emoji:'🌼', bold:'Drei Kapitel:', text:' Garten, Wildblumenwiese und Wald.'},
+        {emoji:'💾', bold:'Spielstand:', text:' nur auf deinem Gerät, sichern in den Einstellungen des Spiels.'},
+      ]
+  },
+  {
     v: 'v33.185', date: '02.01.2027',
       headline: 'Foto bei jedem Rezept, Lichtmessung ehrlicher',
       summary: 'Jedes Rezept und Heilmittel bekommt ein eigenes Foto, das nur auf dem Gerät liegt. Die Lichtmessung zeigt das Kamerabild, sagt, wie grob ihre Zahl ist, und erfindet keine Tageszeiten mehr.',
@@ -93303,17 +93320,6 @@ window.GS_RELEASES = [
         {emoji:'🌲', bold:'Jetzt in der Natur:', text:' im Winter auch Hasel, Moose und Flechten zum Anschauen.'},
       ]
   },
-  {
-    v: 'v33.166', date: '24.12.2026',
-      headline: 'Beim zweiten Foto siehst du, was mitgeht',
-      summary: 'Nach „Zweites Foto“ bestimmt GreenScan das nächste Foto zusammen mit dem vorigen. Das stand bisher nur ein paar Sekunden da, galt aber drei Minuten. Wer in dieser Zeit eine andere Pflanze fotografierte, bekam eine Bestimmung aus beiden. Jetzt zeigt der Scanner das alte Foto, bis das neue gemacht ist. Mit „Andere Art“ nimmst du es heraus, und wenn du den Scanner verlässt, geht es auch nicht mehr mit.',
-      user_summary: 'Der Scanner zeigt, welches Foto mitgeht. „Andere Art“ nimmt es heraus.',
-      user_items: [
-        {emoji:'📷', bold:'Du siehst es:', text:' Nach „Zweites Foto“ steht das alte Foto im Scanner, bis du das neue gemacht hast.'},
-        {emoji:'🌿', bold:'Doch etwas anderes?', text:' „Andere Art“ nimmt das alte Foto heraus. Dann gilt die Bestimmung nur dem neuen.'},
-        {emoji:'🔒', bold:'Nach dem Abmelden:', text:' Im Scanner steht kein Foto der vorigen Person mehr.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93524,7 +93530,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.185';
+var GS_VERSION = 'v33.186';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -102170,7 +102176,9 @@ var GS_KEEP_ON_LOGOUT = [
 ];
 // Praefix-Familien, die bleiben. `gs_perm_<name>` ist eine Geraete-
 // Berechtigung, kein Nutzerdatum.
-var GS_KEEP_PREFIXES = ['gs_perm_'];
+// `greenscan.tauhain.` — Spielstand des Gartenspiels (docs/tauhain/): liegt nur auf dem Geraet,
+// gehoert keinem Konto und enthaelt ausser dem selbst gewaehlten Gartennamen nichts Persoenliches.
+var GS_KEEP_PREFIXES = ['gs_perm_', 'greenscan.tauhain.'];
 
 // v23.74: User-Data-Keys-Liste zentral (Login + Logout teilen sie)
 var GS_USER_KEYS = [
@@ -111757,6 +111765,16 @@ window.gsLaeuftAlsApp = gsLaeuftAlsApp;
 var GS_HUELLE_MARKE = 'GreenScanApp';
 
 // Liefert die Version der Huelle ('33.49') oder null, wenn wir im Browser sind.
+// Tauhain ist eine eigene Seite unter /assets (docs/tauhain/INTEGRATION.md). Die Android-Huelle
+// bringt sie noch nicht mit: dort wird der Eintrag ausgeblendet statt ins Leere zu fuehren.
+var GS_TAUHAIN_PFAD = '/assets/tauhain/1/';
+function gsTauhainOeffnen() { location.assign(GS_TAUHAIN_PFAD); }
+window.gsTauhainOeffnen = gsTauhainOeffnen;
+window.addEventListener('DOMContentLoaded', function () {
+  if (!gsAndroidHuelle()) return;
+  var k = document.getElementById('mi-tauhain'); if (k) k.remove();
+});
+
 function gsAndroidHuelle() {
   try {
     var m = String(navigator.userAgent || '').match(/GreenScanApp\/([0-9]+\.[0-9]+)/);

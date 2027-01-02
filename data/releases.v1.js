@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.166', date: '24.12.2026',
+      headline: 'Beim zweiten Foto siehst du, was mitgeht',
+      summary: 'Nach „Zweites Foto“ bestimmt GreenScan das nächste Foto zusammen mit dem vorigen. Das stand bisher nur ein paar Sekunden da, galt aber drei Minuten. Wer in dieser Zeit eine andere Pflanze fotografierte, bekam eine Bestimmung aus beiden. Jetzt zeigt der Scanner das alte Foto, bis das neue gemacht ist. Mit „Andere Art“ nimmst du es heraus, und wenn du den Scanner verlässt, geht es auch nicht mehr mit.',
+      user_summary: 'Der Scanner zeigt, welches Foto mitgeht. „Andere Art“ nimmt es heraus.',
+      user_items: [
+        {emoji:'📷', bold:'Du siehst es:', text:' Nach „Zweites Foto“ steht das alte Foto im Scanner, bis du das neue gemacht hast.'},
+        {emoji:'🌿', bold:'Doch etwas anderes?', text:' „Andere Art“ nimmt das alte Foto heraus. Dann gilt die Bestimmung nur dem neuen.'},
+        {emoji:'🔒', bold:'Nach dem Abmelden:', text:' Im Scanner steht kein Foto der vorigen Person mehr.'},
+      ]
+  },
+  {
     v: 'v33.165', date: '24.12.2026',
       headline: 'Das richtige Datum im Scanner, und der Standort-Hinweis steht nicht mehr im Weg',
       summary: 'Wer ein Foto aus der Galerie bestimmte und danach mit der Kamera fotografierte, bekam für das neue Foto das Datum und den Ort des alten. Die Prüfung sagte dann zum Beispiel „Passt zur Jahreszeit“, obwohl eine Verwechslung wahrscheinlicher ist. Jetzt gelten Datum und Ort nur noch für das Foto, aus dem sie stammen. Und wer den Standort nicht freigibt, sah auf jedem Bildschirm ein Band, im Scanner über dem Auslöser, bei Lina über dem Eingabefeld. Der Hinweis steht jetzt nur noch auf der Startseite und führt zur Ortswahl; mit ✕ bleibt er 30 Tage weg. Nach dem Standort fragt die App erst, wenn du die Startseite siehst, und höchstens einmal je Start.',

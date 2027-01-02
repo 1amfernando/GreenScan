@@ -117,7 +117,7 @@ function server(wunschPort) {
           'base64'));
         return;
       }
-      if (p === '/') p = '/index.html';
+      if (p.endsWith('/')) p += 'index.html';   // wie jeder Hoster: Ordner → index.html (Spielseite /assets/tauhain/1/)
       // Kein Ausbruch aus dem Repo — der Server steht nur fuer diesen Lauf.
       const datei = path.join(WURZEL, path.normalize(p).replace(/^([/\\])+/, ''));
       if (!datei.startsWith(WURZEL) || !fs.existsSync(datei) || fs.statSync(datei).isDirectory()) {
@@ -174,7 +174,7 @@ async function haertung(br, melde) {
       ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs', 'script', false],
     ].filter(([u, d, soll]) => sbx.__k(rq(u, d)) !== soll).map(([u]) => u);
     const nav = [
-      ['https://green-scan.ch/', '/'], ['https://green-scan.ch/?x=1', '/'], ['https://green-scan.ch/index.html?a', '/'],
+      ['https://green-scan.ch/', '/'], ['https://green-scan.ch/assets/tauhain/1/', '/assets/tauhain/1/'], ['https://green-scan.ch/assets/tauhain/1/index.html', '/assets/tauhain/1/'], ['https://green-scan.ch/?x=1', '/'], ['https://green-scan.ch/index.html?a', '/'],
       ['https://green-scan.ch/irgend/pfad-2', '/'], ['https://green-scan.ch/install', '/install.html'],
       ['https://green-scan.ch/datenschutz?x', '/privacy.html'], ['https://green-scan.ch/docs/X.md', null],
       ['https://green-scan.ch/assets/icons/preview', null], ['https://green-scan.ch/docs/', null],
