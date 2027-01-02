@@ -46234,9 +46234,13 @@ window.gsKorrekturSenden = gsKorrekturSenden;
 // Prüfstand: scripts/modell3d_check.js
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 var GS_M3D_BAUPLAN = {
-  laubbaum: 'Acer Quercus Populus Alnus Tilia Ulmus Malus Pyrus Pirus Sorbus Betula Fagus Fraxinus Morus Carpinus Juglans Castanea Platanus Aesculus Robinia Catalpa Paulownia Ailanthus Liriodendron Magnolia Celtis Liquidambar Davidia Parrotia Cercis Cercidiphyllum Gymnocladus Styphnolobium Phellodendron Negundo Olea Citrus Ceratonia Eriobotrya Mespilus Prunus',
-  strauch: 'Salix Corylus Cornus Euonymus Ribes Sambucus Rosa Rubus Ligustrum Viburnum Berberis Mahonia Rhamnus Frangula Syringa Hydrangea Amelanchier Crataegus Philadelphus Laburnum Chaenomeles Ilex Vaccinium Forsythia Spiraea Cotinus Deutzia Weigela Symphoricarpos Symphoricarpus Cydonia Elaeagnus Eleagnus Hippophae Rhododendron Ledum Daphne Punica Kolkwitzia Rhus Nerium Colutea Camellia Hamamelis Corylopsis Pyracantha Cotoneaster Photinia Skimmia Buxus Buddleja Caryopteris Andromeda Arctostaphylos Genista Cytisus Sarothamnus Calluna Erica Laurus',
-  nadelbaum: 'Pinus Picea Abies Larix Pseudotsuga Cedrus',
+  sommerwurz: 'Orobanche Phelipanche Lathraea', seide: 'Cuscuta', sonnentau: 'Drosera', wasserlinse: 'Lemna Spirodela', opuntie: 'Opuntia',
+  quirlwasser: 'Myriophyllum Elodea Egeria Hydrilla Ceratophyllum Hippuris', schopf: 'Dracaena Yucca Cordyline Beaucarnea',
+  blattrosette: 'Sansevieria Chlorophytum Phormium Guzmania Vriesea Neoregelia Tillandsia',
+  kletter: 'Clematis Hoya Wisteria Jasminum Passiflora Parthenocissus Humulus Hedera Vitis Campsis Actinidia',
+  laubbaum: 'Acer Quercus Populus Alnus Tilia Ulmus Malus Pyrus Pirus Sorbus Betula Fagus Fraxinus Morus Carpinus Juglans Castanea Platanus Aesculus Robinia Catalpa Paulownia Ailanthus Liriodendron Magnolia Celtis Liquidambar Davidia Parrotia Cercis Cercidiphyllum Gymnocladus Styphnolobium Phellodendron Negundo Olea Citrus Ceratonia Eriobotrya Mespilus Prunus Mangifera Eucalyptus Persea Diospyros Theobroma Asimina',
+  strauch: 'Salix Corylus Cornus Euonymus Ribes Sambucus Rosa Rubus Ligustrum Viburnum Berberis Mahonia Rhamnus Frangula Syringa Hydrangea Amelanchier Crataegus Philadelphus Laburnum Chaenomeles Ilex Vaccinium Forsythia Spiraea Cotinus Deutzia Weigela Symphoricarpos Symphoricarpus Cydonia Elaeagnus Eleagnus Hippophae Rhododendron Ledum Daphne Punica Kolkwitzia Rhus Nerium Colutea Camellia Hamamelis Corylopsis Pyracantha Cotoneaster Photinia Skimmia Buxus Buddleja Caryopteris Andromeda Arctostaphylos Genista Cytisus Sarothamnus Calluna Erica Laurus Ficus Lonicera Coffea Gardenia Hibiscus Aronia Ptelea Amorpha Lycium Myrica Tamarix Cistus Lantana Clerodendrum Perovskia Psidium',
+  nadelbaum: 'Pinus Picea Abies Larix Pseudotsuga Cedrus Sequoia Sequoiadendron Taxodium Cryptomeria Metasequoia',
   schuppenbaum: 'Thuja Chamaecyparis Cupressus Calocedrus',
   eibe: 'Taxus', wacholder: 'Juniperus',
   dolde: 'Aegopodium Aethusa Ammi Anethum Angelica Anthriscus Apium Berula Bunium Carum Chaerophyllum Cicuta Cnidium Conioselinum Conium Coriandrum Daucus Falcaria Foeniculum Helosciadium Heracleum Laserpitium Levisticum Ligusticum Meum Myrrhis Oenanthe Orlaya Pastinaca Petroselinum Peucedanum Pimpinella Selinum Silaum Siler Sium Trinia',
@@ -46248,20 +46252,20 @@ var GS_M3D_BAUPLAN = {
   schmetterling: 'Anthyllis Astragalus Coronilla Hippocrepis Lathyrus Lotus Lupinus Medicago Melilotus Onobrychis Ononis Ornithopus Phaseolus Pisum Securigera Trifolium Trigonella Vicia Glycyrrhiza',
   fuenf: 'Ranunculus Batrachium Caltha Geranium Erodium Potentilla Fragaria Geum Malva Alcea Althaea Hypericum Linum Saxifraga Silene Melandryum Lychnis Viscaria Dianthus Saponaria Agrostemma Stellaria Cerastium Arenaria Helianthemum Oxalis Helleborus Parnassia Agrimonia Alsine Spergularia Tunica Coronaria Vaccaria Malachium Myosoton',
   fuenf_verwachsen: 'Primula Myosotis Pulmonaria Symphytum Campanula Solanum Atropa Datura Hyoscyamus Nicotiana Nicandra Vinca Borago Anchusa Cynoglossum Verbascum Phlox Petunia Anagallis Lysimachia Convolvulus Calystegia Vincetoxicum',
-  zwiebel: 'Allium Lilium Tulipa Narcissus Galanthus Leucojum Muscari Scilla Hyacinthus Gagea Fritillaria Puschkinia Hippeastrum',
+  zwiebel: 'Allium Lilium Tulipa Narcissus Galanthus Leucojum Muscari Scilla Hyacinthus Gagea Fritillaria Puschkinia Hippeastrum Clivia Zephyranthes',
   knolle: 'Colchicum Crocus Gladiolus Crocosmia Freesia',
   rhizom: 'Convallaria Veratrum Iris Hemerocallis',
-  orchidee: 'Orchis Ophrys Dactylorhiza Anacamptis Gymnadenia Platanthera Cephalanthera Epipactis Cypripedium Pseudorchis Herminium Phalaenopsis Cymbidium Dendrobium Cattleya Oncidium Vanda Paphiopedilum Bletilla Ludisia Miltoniopsis Zygopetalum Brassia Phragmipedium',
-  kolben: 'Arum Calla Anthurium Spathiphyllum Monstera Philodendron Dieffenbachia Aglaonema Alocasia Caladium Zamioculcas Syngonium',
-  gras: 'Aira Alopecurus Anthoxanthum Apera Arrhenatherum Avena Briza Bromus Calamagrostis Cynosurus Dactylis Danthonia Deschampsia Elymus Festuca Glyceria Holcus Hordelymus Hordeum Koeleria Lolium Milium Miscanthus Molinia Nardus Panicum Phalaris Phleum Phragmites Poa Secale Setaria Sieglingia Triticum',
+  orchidee: 'Orchis Ophrys Dactylorhiza Anacamptis Gymnadenia Platanthera Cephalanthera Epipactis Cypripedium Pseudorchis Herminium Phalaenopsis Cymbidium Dendrobium Cattleya Oncidium Vanda Paphiopedilum Bletilla Ludisia Miltoniopsis Zygopetalum Brassia Phragmipedium Malaxis Masdevallia',
+  kolben: 'Arum Calla Anthurium Spathiphyllum Monstera Philodendron Dieffenbachia Aglaonema Alocasia Caladium Zamioculcas Syngonium Epipremnum Scindapsus Rhaphidophora Thaumatophyllum',
+  gras: 'Aira Alopecurus Anthoxanthum Apera Arrhenatherum Avena Briza Bromus Calamagrostis Cynosurus Dactylis Danthonia Deschampsia Elymus Festuca Glyceria Holcus Hordelymus Hordeum Koeleria Lolium Milium Miscanthus Molinia Nardus Panicum Phalaris Phleum Phragmites Poa Secale Setaria Sieglingia Triticum Tragus Gaudinia Lepturus Pennisetum Cenchrus Cortaderia',
   riedgras: 'Carex Scirpus Schoenoplectus Bolboschoenus Bulboschoenus Eleocharis Eriophorum Cyperus Juncus Luzula',
   rohrkolben: 'Typha', seerose: 'Nymphaea Nuphar',
-  farn: 'Dryopteris Athyrium Aspidium Asplenium Polypodium Cystopteris Matteuccia Osmunda Pteridium Blechnum Nephrolepis Adiantum Cyrtomium Davallia Dicksonia',
+  farn: 'Dryopteris Athyrium Aspidium Asplenium Polypodium Cystopteris Matteuccia Osmunda Pteridium Blechnum Nephrolepis Adiantum Cyrtomium Davallia Dicksonia Pellaea Microsorum',
   schachtelhalm: 'Equisetum',
   kaktus: 'Cereus Mammillaria Echinopsis Echinocactus Astrophytum Parodia Gymnocalycium Rebutia Cleistocactus Ferocactus Coryphantha Cephalocereus',
   rosette: 'Echeveria Sempervivum Aeonium Haworthia Haworthiopsis Aloe Agave Gasteria Graptoveria',
   palme_fieder: 'Howea Phoenix Dypsis Chamaedorea', palme_faecher: 'Trachycarpus Chamaerops Washingtonia',
-  allgemein: 'Aconitum Aquilegia Delphinium Consolida Anemone Hepatica Pulsatilla Trollius Thalictrum Actaea Paeonia Alchemilla Sanguisorba Filipendula Digitalis Linaria Antirrhinum Scrophularia Veronica Euphrasia Pedicularis Melampyrum Plantago Viola Papaver Chelidonium Fumaria Corydalis Gentiana Centaurium Menyanthes Galium Asperula Sherardia Rubia Rumex Polygonum Persicaria Bistorta Reynoutria Fagopyrum Rheum Chenopodium Atriplex Beta Spinacia Amaranthus Amarantus Urtica Parietaria Cannabis Epilobium Oenothera Lythrum Impatiens Tropaeolum Valeriana Valerianella Centranthus Knautia Scabiosa Succisa Dipsacus Echium Lithospermum Cerinthe Verbena Eryngium Astrantia Sanicula Paris Maianthemum Polygonatum Soldanella Begonia Pelargonium Phyteuma Globularia Bryonia Ruta Dictamnus Cucumis Cucurbita Capsicum Mercurialis Trientalis Alisma Pirola Pyrola Moneses Sedum Hylotelephium Nigella Portulaca Senecio Jacobaea Bidens Sagina Scleranthus Aruncus Sibbaldia Phytolacca',
+  allgemein: 'Aconitum Aquilegia Delphinium Consolida Anemone Hepatica Pulsatilla Trollius Thalictrum Actaea Paeonia Alchemilla Sanguisorba Filipendula Digitalis Linaria Antirrhinum Scrophularia Veronica Euphrasia Pedicularis Melampyrum Plantago Viola Papaver Chelidonium Fumaria Corydalis Gentiana Centaurium Menyanthes Galium Asperula Sherardia Rubia Rumex Polygonum Persicaria Bistorta Reynoutria Fagopyrum Rheum Chenopodium Atriplex Beta Spinacia Amaranthus Amarantus Urtica Parietaria Cannabis Epilobium Oenothera Lythrum Impatiens Tropaeolum Valeriana Valerianella Centranthus Knautia Scabiosa Succisa Dipsacus Echium Lithospermum Cerinthe Verbena Eryngium Astrantia Sanicula Paris Maianthemum Polygonatum Soldanella Begonia Pelargonium Phyteuma Globularia Bryonia Ruta Dictamnus Cucumis Cucurbita Capsicum Mercurialis Trientalis Alisma Pirola Pyrola Moneses Sedum Hylotelephium Nigella Portulaca Senecio Jacobaea Bidens Sagina Scleranthus Aruncus Sibbaldia Phytolacca Calathea Ctenanthe Maranta Fittonia Tradescantia Peperomia Pilea Zingiber Curcuma Elettaria Alpinia Hedychium Canna Herniaria Xanthium Moehringia Callitriche Elatine Gypsophila Penstemon Heliotropium Nemesia Madia Xeranthemum Cruciata Bupleurum Gratiola Mimulus Bartschia Samolus Lappula Asperugo Anarrhinum Misopates Buglossoides Corrigiola Salsola Thesium Cucubalus Eranthis Abelmoschus Lobelia',
   lamellen: 'Russula Lactarius Lactifluus Cortinarius Tricholoma Flammulina Marasmius Hypholoma Lepista Laccaria Mycena Pluteus Clitocybe Inocybe Galerina Calocybe Hebeloma Hygrophorus Hygrocybe Clitopilus Melanoleuca Gymnopus Entoloma Lyophyllum Paxillus Coprinellus Coprinopsis Psilocybe Gymnopilus Gomphidius Chroogomphus Cystoderma Cystodermella Omphalotus Hygrophoropsis Leucopaxillus Parasola Agrocybe Lentinula',
   lamellen_ring: 'Agaricus Macrolepiota Chlorophyllum Lepiota Armillaria Pholiota Kuehneromyces Stropharia Coprinus Cyclocybe',
   lamellen_volva: 'Amanita', lamellen_scheide: 'Volvariella',
@@ -46343,13 +46347,34 @@ function _gsM3dName(b) {
     lorchel: _gsSatz('Lorchel'), koralle: _gsSatz('Korallenpilz'), konsole: _gsSatz('Baumpilz (Konsole)'), seitling: _gsSatz('Seitlich wachsender Lamellenpilz'),
     staeubling: _gsSatz('Bauchpilz'), trueffel: _gsSatz('Trüffel'), becher: _gsSatz('Becherling'), stachelbart: _gsSatz('Stachelbart'), laubmoos: _gsSatz('Laubmoos'),
     torfmoos: _gsSatz('Torfmoos'), lebermoos: _gsSatz('Lebermoos mit Lager'), becherflechte: _gsSatz('Becher- oder Rentierflechte'), strauchflechte: _gsSatz('Strauchflechte'),
-    blattflechte: _gsSatz('Blattflechte'), krustenflechte: _gsSatz('Krustenflechte')
+    blattflechte: _gsSatz('Blattflechte'), krustenflechte: _gsSatz('Krustenflechte'),
+    sommerwurz: _gsSatz('Schmarotzerpflanze ohne Blattgrün'), seide: _gsSatz('Windender Schmarotzer'), sonnentau: _gsSatz('Sonnentau'),
+    wasserlinse: _gsSatz('Wasserlinse'), opuntie: _gsSatz('Kaktus mit flachen Gliedern'), quirlwasser: _gsSatz('Wasserpflanze mit Blattquirlen'),
+    schopf: _gsSatz('Schopfpflanze'), blattrosette: _gsSatz('Rosette aus langen Blättern'), kletter: _gsSatz('Kletterpflanze')
   }[b] || '';
 }
 // Ein Teil: n = Name · s = Sätze (allgemeine Botanik) · p = worauf achten · w = Wörter, unter denen die Artenliste ihn nennt.
 // Jeder Satz ist ein EIGENES _gsSatz-Literal unter 120 Zeichen: nur solche sammelt die Übersetzung ein.
 function _gsM3dTeil(k, bp) {
   var S = _gsSatz, W = {
+    schuppblatt: { n: S('Schuppenblätter am Stängel'), s: [S('Statt grüner Blätter sitzen nur bleiche oder bräunliche Schuppen am Stängel.'), S('Ohne Blattgrün kann die Pflanze keinen eigenen Zucker bilden.')], p: [S('Welche Pflanze wächst daneben? Sie kann der Wirt sein.')], w: 'schuppe|blatt|blätter' },
+    saugwurzel: { n: S('Anschluss an die Wirtswurzel'), s: [S('Ein Saugorgan zapft die Wurzel einer anderen Pflanze an und entnimmt Wasser und Nährstoffe.')], p: [S('Zum Bestimmen nicht ausgraben: viele Arten sind selten.')], w: 'wurzel|wirt' },
+    faden: { n: S('Windende Fäden'), s: [S('Die dünnen Stängel umschlingen andere Pflanzen. Grüne Blätter fehlen.')], p: [S('Welche Pflanze wird umwunden, und welche Farbe haben die Fäden?')], w: 'stängel|stengel|faden|fäden' },
+    saugorgan: { n: S('Saugwarzen'), s: [S('Wo ein Faden anliegt, dringen Saugorgane in die Wirtspflanze ein.')], p: [S('Die Verbindung zum Boden geht früh verloren.')], w: 'saug|wirt' },
+    wirt: { n: S('Wirtspflanze'), s: [S('Die Wirtspflanze liefert dem Schmarotzer Wasser und Nährstoffe.')], p: [S('Im Modell ist sie nur angedeutet.')], w: 'wirt' },
+    knaeuel: { n: S('Blütenknäuel'), s: [S('Viele kleine Blüten sitzen dicht in Knäueln an den Fäden.')], p: [S('Mit der Lupe: wie viele Zipfel hat die Krone?')], w: 'blüte|blüten' },
+    tentakel: { n: S('Fangblatt mit Drüsenhaaren'), s: [S('Die roten Haare tragen klebrige Tropfen, an denen kleine Insekten haften bleiben.'), S('So gewinnt die Pflanze Stickstoff, der im Moor fehlt.')], p: [S('Die Blattform trennt die Arten: rund, verkehrt-eiförmig oder lang und schmal.')], w: 'blatt|blätter|drüse|tentakel' },
+    bluetenstiel: { n: S('Blütenstiel'), s: [S('Die Blüten stehen hoch über den Fangblättern.')], p: [S('Steigt der Stiel aus der Mitte der Rosette auf oder biegt er seitlich ab?')], w: 'blüte|blüten|stiel|schaft' },
+    linse: { n: S('Schwimmende Glieder'), s: [S('Die flachen Glieder sind keine gewöhnlichen Blätter: Spross und Blatt sind hier eins.'), S('Meist vermehren sie sich durch Sprossung: aus einem Glied wächst das nächste.')], p: [S('Grösse, Zahl der Würzelchen und Farbe der Unterseite trennen die Arten.')], w: 'blatt|blätter|glied|spross' },
+    wuerzelchen: { n: S('Würzelchen'), s: [S('Die Wurzeln hängen frei im Wasser.')], p: [S('Zähle sie an einem Glied: eines oder mehrere?')], w: 'wurzel' },
+    flachspross: { n: S('Flacher Spross'), s: [S('Die „Blätter“ sind Sprosse: sie speichern Wasser und betreiben Fotosynthese.')], p: [S('Vorsicht: feine Borsten lösen sich leicht und stecken in der Haut.')], w: 'spross|glied|trieb' },
+    quirl: { n: S('Blätter im Quirl'), s: [S('Mehrere Blätter entspringen auf gleicher Höhe rund um den Stängel.'), S('Unter Wasser sind die Blätter oft fein zerteilt oder sehr zart.')], p: [S('Wie viele Blätter stehen im Quirl, und sind sie ganz, gezähnt oder gefiedert?')], w: 'blatt|blätter|quirl' },
+    wasserstaengel: { n: S('Stängel im Wasser'), s: [S('Das Wasser trägt den Stängel, er braucht wenig festes Gewebe.')], p: [S('Wurzelt die Pflanze im Grund oder treibt sie frei?')], w: 'stängel|stengel|spross' },
+    schopfstamm: { n: S('Stamm'), s: [S('Der Stamm trägt die Blätter als Schopf an der Spitze.')], p: [S('Verzweigt oder unverzweigt, am Grund verdickt oder gleich dick?')], w: 'stamm' },
+    schopfblatt: { n: S('Schwertförmige Blätter'), s: [S('Lange Blätter mit gleichlaufenden Adern stehen dicht an der Spitze.')], p: [S('Steif oder überhängend? Rand glatt, gezähnt oder mit Fasern?')], w: 'blatt|blätter|laub' },
+    rosettenblatt: { n: S('Blätter in der Rosette'), s: [S('Die Blätter entspringen dicht beieinander am Grund.')], p: [S('Zeichnung, Rand und Blattspitze genau ansehen.')], w: 'blatt|blätter|laub' },
+    kletterspross: { n: S('Kletternder Spross'), s: [S('Der Spross hält sich an Stützen fest und kommt so ans Licht, ohne dicken Stamm.')], p: [S('Womit klettert sie: durch Winden, Ranken oder Haftwurzeln? Im Modell windet sie.')], w: 'stängel|stengel|trieb|spross|ranke|kletter' },
+    stuetze: { n: S('Stütze'), s: [S('Kletterpflanzen brauchen Halt: einen Stab, ein Gitter oder einen anderen Stamm.')], p: [S('Die Stütze gehört nicht zur Pflanze.')], w: 'stütze|rankhilfe' },
     wurzel: { n: S('Wurzel'), s: [S('Verankert die Pflanze und nimmt Wasser und Nährsalze auf.'), S('Feine Wurzelhaare vergrössern die Oberfläche.')], p: [S('Zum Bestimmen lässt du die Wurzel im Boden — ausser ein Schlüssel fragt danach.')], w: 'wurzel' },
     stamm: { n: S('Stamm und Rinde'), s: [S('Der Stamm trägt die Krone und leitet Wasser nach oben und Zucker nach unten.'), S('Aussen schützt die Borke, darunter liegt das lebende Bastgewebe.')], p: [S('Rindenbild: glatt, rissig, schuppig oder abblätternd? Es ändert sich mit dem Alter.')], w: 'stamm|rinde|borke' },
     ast: { n: S('Äste und Knospen'), s: [S('Die Äste bringen die Blätter ans Licht.'), S('In den Knospen liegen die Blätter und Blüten des nächsten Jahres.')], p: [S('Stehen die Knospen gegenständig (paarweise) oder wechselständig? Das hilft auch im Winter.')], w: 'ast|äste|zweig|knospe' },
@@ -46465,12 +46490,12 @@ function _gsM3dFarbe(sp) {   // die ERSTE Farbe der Liste oder null — ohne Ang
   return (w && Object.prototype.hasOwnProperty.call(GS_M3D_FARBE, w)) ? GS_M3D_FARBE[w] : null;
 }
 // Teile, die die Farbe der Liste tragen (Blütenfarbe bei Pflanzen, Hut/Fruchtkörper bei Pilzen, Lager bei Flechten)
-var GS_M3D_FARBTEIL = 'bluete doldenbluete zungenbluete kreuzbluete lippenbluete schmetterlingsbluete sechsbluete orchideenbluete knospe hut hirnhut waben aeste_p konsole balg trueffel becher zotten flechtenlager podetien'.split(' ');
+var GS_M3D_FARBTEIL = 'knaeuel bluete doldenbluete zungenbluete kreuzbluete lippenbluete schmetterlingsbluete sechsbluete orchideenbluete knospe hut hirnhut waben aeste_p konsole balg trueffel becher zotten flechtenlager podetien'.split(' ');
 
 // ── Bauen ──────────────────────────────────────────────────────────────────────────────────────
 // B sammelt Meshes; jedes trägt userData.teil. `B.fokus[teil]` ist das Stück, auf das die Kamera fährt.
 function _gsM3dWerkzeug(T, farbe) {
-  var wurzelG = new T.Group(), B = { g: wurzelG, fokus: Object.create(null), mats: Object.create(null), teile: [] }, seed = 7;
+  var wurzelG = new T.Group(), B = { g: wurzelG, fokus: Object.create(null), mats: Object.create(null), teile: [] }, seed = 7, geos = Object.create(null);
   B.z = function (a, b) { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed / 2147483647); };   // fester Zufall: jedes Öffnen gleich
   B.mat = function (teil, hex, glatt) {
     var k = teil + '|' + hex;
@@ -46478,7 +46503,13 @@ function _gsM3dWerkzeug(T, farbe) {
     return B.mats[k];
   };
   B.add = function (teil, geo, hex, eltern, fokus, glatt) {
-    var m = new T.Mesh(geo, B.mat(teil, hex, glatt));
+    var mat = B.mat(teil, hex, glatt);
+    if (geo.attributes.color) {   // Flächen mit Farbe je Eckpunkt (Adern, Rippe) brauchen ein eigenes Material
+      var kv = teil + '|' + hex + '|v';
+      if (!B.mats[kv]) { B.mats[kv] = mat.clone(); B.mats[kv].vertexColors = true; B.mats[kv].roughness = 0.78; B.mats[kv].userData = { teil: teil }; }
+      mat = B.mats[kv];
+    }
+    var m = new T.Mesh(geo, mat);
     m.userData.teil = teil;
     (eltern || wurzelG).add(m);
     if (B.teile.indexOf(teil) < 0) B.teile.push(teil);
@@ -46489,25 +46520,58 @@ function _gsM3dWerkzeug(T, farbe) {
   B.setz = function (m, x, y, z, az, kipp, roll) { m.position.set(x || 0, y || 0, z || 0); m.rotation.order = 'YXZ'; m.rotation.set(kipp || 0, az || 0, roll || 0); return m; };
   B.gruppe = function (x, y, z, az, kipp, eltern) { var g = new T.Group(); B.setz(g, x, y, z, az, kipp); (eltern || wurzelG).add(g); return g; };
   B.rohr = function (teil, pts, r0, r1, hex, eltern, seg) {   // verjüngtes Rohr entlang von Punkten
-    var kurve = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); })), n = pts.length > 2 ? 18 : 6, rs = seg || 8;
+    var kurve = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); })), n = pts.length > 2 ? 18 : 6, rs = Math.max(seg || 8, r0 > 0.03 ? 16 : 8);
     var geo = new T.TubeGeometry(kurve, n, 1, rs, false), pos = geo.attributes.position, c = new T.Vector3(), v = new T.Vector3();
     for (var i = 0; i <= n; i++) { kurve.getPointAt(i / n, c); var r = r0 + (r1 - r0) * i / n; for (var j = 0; j <= rs; j++) { var ix = i * (rs + 1) + j; v.fromBufferAttribute(pos, ix).sub(c).multiplyScalar(r).add(c); pos.setXYZ(ix, v.x, v.y, v.z); } }
+    var col = new Float32Array(pos.count * 3);
+    for (var q = 0; q < pos.count; q++) { var jr = q % (rs + 1), fa = 0.9 + 0.1 * (((jr % rs) * 7 % 5) / 4); col[q * 3] = col[q * 3 + 1] = col[q * 3 + 2] = fa; }
+    geo.setAttribute('color', new T.BufferAttribute(col, 3));
     geo.computeVertexNormals();
     return B.add(teil, geo, hex, eltern);
   };
   // Blattfläche: wächst von (0,0,0) nach +Y; form(t) = halbe Breite 0..1; bieg = Krümmung nach hinten; falz = V-Form an der Mittelrippe
   B.blatt = function (l, b, form, bieg, falz) {
-    var geo = new T.PlaneGeometry(1, 1, 6, 16), p = geo.attributes.position;
+    var key = [l, b, form(0.3), form(0.8), form(0.55), bieg, falz].join(','); if (geos[key]) return geos[key];
+    var gross = l > 0.3, geo = new T.PlaneGeometry(1, 1, gross ? 10 : 6, gross ? 22 : 12), p = geo.attributes.position, col = new Float32Array(p.count * 3);
     for (var i = 0; i < p.count; i++) {
-      var u = p.getX(i) * 2, t = p.getY(i) + 0.5, w = Math.max(0.004, form(t)) * b / 2;
-      p.setXYZ(i, u * w, t * l * (1 - (bieg || 0) * t * 0.18), (bieg || 0) * l * t * t * 0.5 + Math.abs(u) * w * (falz == null ? 0.3 : falz));
+      var u = p.getX(i) * 2, au = Math.abs(u), t = p.getY(i) + 0.5, w = Math.max(0.004, form(t)) * b / 2;
+      p.setXYZ(i, u * w, t * l * (1 - (bieg || 0) * t * 0.18), (bieg || 0) * l * t * t * 0.5 + au * w * (falz == null ? 0.3 : falz));
+      var ader = Math.pow(Math.max(0, Math.cos((t - au * 0.2) * 44)), 6) * (au > 0.15 && au < 0.85 ? 1 : 0);
+      var k = (0.78 + 0.16 * t + 0.06 * au) + (au < 0.05 ? 0.14 : 0) + ader * 0.1;
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = Math.min(1, k);
     }
+    geo.setAttribute('color', new T.BufferAttribute(col, 3));
     geo.computeVertexNormals();
-    return geo;
+    return (geos[key] = geo);
+  };
+  // Gewölbte Blattfläche mit Mittelrippe, Seitenadern und gewelltem Rand (Farbe je Eckpunkt, ohne Textur).
+  B.blattNatur = function (teil, l, b, form, hex, o, eltern, fokus) {
+    var geo = new T.PlaneGeometry(1, 1, 12, 28), p = geo.attributes.position, col = new Float32Array(p.count * 3);
+    for (var i = 0; i < p.count; i++) {
+      var u = p.getX(i) * 2, t = p.getY(i) + 0.5, au = Math.abs(u), w = Math.max(0.002, form(t)) * b / 2;
+      var spitze = t > 0.82 ? Math.pow((t - 0.82) / 0.18, 2) * (o.spitze || 0.03) : 0;
+      p.setXYZ(i, u * w, t * l * (1 - Math.max(0, o.bogen) * t * 0.2), o.bogen * l * t * t * 0.55 + Math.pow(au, 1.6) * w * o.falz + Math.sin(t * 17 + u * 2) * au * au * o.welle + spitze);
+      var rippe = au < 0.09 ? 1 : 0, ader = Math.pow(Math.max(0, Math.cos((t - au * 0.2) * o.adern * 6.283)), 6) * (au > 0.09 && au < 0.85 ? 1 : 0);
+      var hellT = o.hell ? Math.min(1, 0.62 + t * 2.2) : 0.74 + 0.26 * t;
+      var k = o.hell ? hellT * (0.62 + 0.24 * au) - rippe * 0.12 - ader * 0.07 : hellT * (0.82 + 0.1 * au) + rippe * 0.55 + ader * 0.2;
+      col[i * 3] = k * (o.hell && t < 0.2 ? 0.8 + t : 1); col[i * 3 + 1] = k; col[i * 3 + 2] = k * (o.hell && t < 0.2 ? 0.55 + t * 2.2 : 1);
+    }
+    geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
+    return B.add(teil, geo, hex, eltern, fokus, true);
+  };
+  // Erdhügel statt durchsichtiger Scheibe: flach gewölbt, körnig, zum Rand hin auslaufend
+  B.erde = function (r) {
+    var geo = new T.CircleGeometry(r, 48, 0, 6.2832), p = geo.attributes.position, m;
+    for (var i = 0; i < p.count; i++) { var q = Math.hypot(p.getX(i), p.getY(i)) / r, ran = q > 0.5 ? B.z(0.965, 1.035) : 1; p.setXYZ(i, p.getX(i) * ran, p.getY(i) * ran, 0); }
+    geo.computeVertexNormals();
+    m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: new T.Color(0x7a5a3e).convertSRGBToLinear(), transparent: true, opacity: 0.5, roughness: 1, side: T.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; wurzelG.add(m);
+    var n = 220, kies = new T.InstancedMesh(new T.IcosahedronGeometry(0.014, 0), new T.MeshStandardMaterial({ color: new T.Color(0x7a5a3e).convertSRGBToLinear(), roughness: 1 }), n), o = new T.Object3D();
+    for (var j = 0; j < n; j++) { var w = j * 2.39996, d = r * 0.86 * Math.sqrt((j + 0.5) / n); o.position.set(Math.cos(w) * d, B.z(-0.006, 0.004), Math.sin(w) * d); o.scale.setScalar(B.z(0.4, 1.25)); o.rotation.set(B.z(0, 3), B.z(0, 3), 0); o.updateMatrix(); kies.setMatrixAt(j, o.matrix); }
+    wurzelG.add(kies);
   };
   B.dreh = function (profil, seg) { return new T.LatheGeometry(profil.map(function (q) { return new T.Vector2(Math.max(0.0001, q[0]), q[1]); }), seg || 40); };
   B.farbe = function (neutral) { return farbe == null ? (neutral == null ? 0xe9e4d6 : neutral) : farbe; };
-  B.boden = function (r, hex) { var m = new T.Mesh(new T.CircleGeometry(r || 1.1, 48), new T.MeshStandardMaterial({ color: hex || 0x7a5a3e, transparent: true, opacity: 0.32, roughness: 1, side: T.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; wurzelG.add(m); };
+  B.boden = function (r, hex) { if (!hex) return B.erde(r || 1.1); var m = new T.Mesh(new T.CircleGeometry(r || 1.1, 48), new T.MeshStandardMaterial({ color: hex || 0x7a5a3e, transparent: true, opacity: 0.32, roughness: 1, side: T.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; wurzelG.add(m); };
   B.wurzeln = function (teil, n, l, r, y) { for (var i = 0; i < n; i++) { var a = i / n * 6.283 + B.z(-0.2, 0.2), c = Math.cos(a), s = Math.sin(a), q = B.z(0.7, 1.1); B.rohr(teil, [[0, y || 0, 0], [c * l * 0.35 * q, (y || 0) - l * 0.3, s * l * 0.35 * q], [c * l * 0.7 * q, (y || 0) - l * B.z(0.55, 0.95), s * l * 0.7 * q]], r, r * 0.15, 0xb08a5e, null, 6); } };
   return B;
 }
@@ -46525,7 +46589,7 @@ var _gsM3dBauer = {
     if (o.wurzel !== false) { B.rohr('wurzel', [[0, 0, 0], [0.02, -0.25, 0], [0, -0.55, 0.03]], 0.055, 0.008, 0xb08a5e); B.wurzeln('wurzel', 6, 0.42, 0.018, -0.08); }
     if (o.kantig) { var st = B.add('vierkant', new T.CylinderGeometry(0.034, 0.045, h, 4), 0x6f9448); st.position.y = h / 2; st.geometry.computeVertexNormals(); }
     else B.rohr('staengel', [[0, 0, 0], [0.03, h * 0.5, 0.02], [0, h, 0]], 0.035, 0.02, 0x6f9448);
-    for (var i = 0; i < (o.n || 7); i++) {
+    for (var i = 0; !o.ohneBlatt && i < (o.n || 7); i++) {
       var y = 0.08 + i * (h * 0.68 / (o.n || 7)), q = 1 - i * 0.075, paar = o.gegen ? 2 : 1;
       for (var j = 0; j < paar; j++) {
         var az = o.gegen ? i * Math.PI / 2 + j * Math.PI : i * 2.4;
@@ -46600,7 +46664,10 @@ function _gsM3dBauen(T, bp, sp, farbe) {
       break;
     }
     case 'koerbchen': case 'koerbchen_zunge': case 'koerbchen_roehre': {
-      h = H.krautBasis(T, B, { n: 7, h: 1.55 });
+      // Löwenzahn, Ferkelkraut, Herbst-Löwenzahn: alle Blätter in der Grundrosette, der Schaft darüber ohne Laubblatt
+      var rosette = ['taraxacum', 'hypochaeris', 'scorzoneroides'].indexOf(_gsM3dBinom(sp && sp.lat).split(' ')[0]) >= 0;
+      h = H.krautBasis(T, B, { n: rosette ? 0.001 : 7, h: 1.55, ohneBlatt: rosette });
+      if (rosette) { var zahn = function (t) { return F.lanz(t) * (t > 0.86 ? 1 : 0.42 + 0.58 * ((t * 6) % 1)); }; for (i = 0; i < 13; i++) B.setz(B.add('blatt', B.blatt(0.66 - (i % 3) * 0.09, 0.19, zahn, 0.35, 0.25), GR), 0, 0.02 + (i % 3) * 0.015, 0, i * 2.39996, 1.3 - (i % 3) * 0.22); }
       g = B.gruppe(0, h, 0, 0, 0.35);
       var korb = B.add('huelle', B.dreh([[0.02, -0.12], [0.12, -0.1], [0.16, 0], [0.15, 0.03]], 24), 0x6b9444, g, g); korb.position.y = 0;
       for (i = 0; i < 26; i++) B.setz(B.add('huelle', B.blatt(0.11, 0.05, F.lanz, -0.3), 0x5f8a3e, g, g), Math.sin(i / 26 * 6.283) * 0.13, -0.08 + (i % 2) * 0.03, Math.cos(i / 26 * 6.283) * 0.13, i / 26 * 6.283, 0.25);
@@ -46651,10 +46718,27 @@ function _gsM3dBauen(T, bp, sp, farbe) {
       break;
     }
     case 'kolben': {
-      B.boden(); B.wurzeln('wurzel', 9, 0.42, 0.02);
-      for (i = 0; i < 6; i++) { a = i / 6 * 6.283; g = B.gruppe(0, 0, 0, a, 0.35); B.rohr('blatt', [[0, 0, 0], [0, 0.6, 0]], 0.017, 0.013, 0x6f9448, g, 6); B.setz(B.add('blatt', B.blatt(0.55, 0.34, function (t) { return t < 0.12 ? 0.6 + t * 3.3 : Math.pow(Math.cos((t - 0.12) / 0.88 * 1.57), 0.8); }, 0.5), GR, g, g), 0, 0.58, 0, 0, 0.6); }
-      B.rohr('staengel', [[0, 0, 0], [0, 0.5, 0], [0, 0.95, 0]], 0.022, 0.018, 0x7da052);
-      g = B.gruppe(0, 0.95, 0); B.setz(B.add('spatha', B.blatt(0.62, 0.42, F.ei, -0.25, -0.75), B.farbe(0xd8e2bf), g, g, true), 0, 0, -0.05, 0, -0.12); B.rohr('kolben', [[0, 0, 0], [0, 0.18, 0], [0, 0.38, 0.01]], 0.032, 0.022, 0xd9c26a, g, 12);
+      B.erde(0.62); var w3 = function (t) { return Math.pow(Math.sin(Math.PI * Math.min(0.985, 0.04 + 0.96 * Math.pow(t, 0.8))), 0.85) * (1 - 0.25 * t * t); };
+      // Schmale Blätter nur, wo die Gattung sie hat; die übrigen Aronstabgewächse behalten die breite Form mit breitem Grund.
+      var schmal = ['spathiphyllum', 'aglaonema', 'dieffenbachia'].indexOf(_gsM3dBinom(sp && sp.lat).split(' ')[0]) >= 0;
+      var breit = function (t) { return t < 0.12 ? 0.6 + t * 3.3 : Math.pow(Math.cos((t - 0.12) / 0.88 * 1.57), 0.8); };
+      for (i = 0; i < 13; i++) { a = i * 2.39996; var wl = B.z(0.3, 0.55), tief = B.z(0.18, 0.46), cx = Math.cos(a), cz = Math.sin(a);
+        B.rohr('wurzel', [[cx * 0.03, 0.01, cz * 0.03], [cx * wl * 0.45, -tief * 0.45, cz * wl * 0.45], [cx * wl * 0.7 + B.z(-0.06, 0.06), -tief * 0.85, cz * wl * 0.7 + B.z(-0.06, 0.06)], [cx * wl * 0.85, -tief - 0.07, cz * wl * 0.85]], 0.018, 0.003, i % 2 ? 0xc9a678 : 0xb8935f, null, 7); }
+      for (i = 0; i < 11; i++) {   // Blattschopf: innen jung, steil und hell, aussen gross und ausladend
+        var innen = i / 10, sh = 0.34 + 0.42 * (1 - Math.abs(innen - 0.45)) + B.z(-0.05, 0.05), aus = 0.36 - 0.24 * innen + B.z(-0.04, 0.04), bl2 = 0.74 - 0.26 * innen + B.z(-0.05, 0.05), gruen = innen > 0.75 ? 0x4f9a3c : (i % 2 ? 0x2f6e2e : 0x397c33);
+        g = B.gruppe(0, 0, 0, i * 2.39996, 0);
+        B.rohr('blatt', [[0, 0, 0.015], [0, sh * 0.55, aus * 0.3], [0, sh, aus]], 0.017, 0.008, 0x5f8f3e, g, 8);
+        B.setz(B.blattNatur('blatt', bl2 * (schmal ? 1 : 0.85), bl2 * (schmal ? 0.36 : 0.52), schmal ? w3 : breit, gruen, { bogen: 0.75 - 0.35 * innen, falz: 0.34, welle: 0.009, adern: 9 }, g), 0, sh - 0.012, aus - 0.004, 0, 0.78 - 0.55 * innen, B.z(-0.25, 0.25));
+      }
+      B.rohr('staengel', [[0, 0, 0], [0.015, 0.55, 0], [0, 1.14, -0.01]], 0.022, 0.015, 0x6f9c46, null, 10);
+      g = B.gruppe(0, 1.14, -0.01);
+      B.setz(B.blattNatur('spatha', 0.68, 0.4, w3, B.farbe(0xd8e2bf), { bogen: -0.16, falz: -0.55, welle: 0.008, adern: 6, hell: true, spitze: 0.07 }, g, g), 0, -0.02, -0.035, 0, -0.1);
+      B.rohr('kolben', [[0, 0, 0], [0, 0.06, 0.006], [0, 0.1, 0.01]], 0.011, 0.011, 0x8fae55, g, 8);
+      var kp = [[0.001, 0.09], [0.024, 0.1], [0.032, 0.15], [0.033, 0.24], [0.029, 0.33], [0.019, 0.39], [0.001, 0.41]], korn = B.dreh(kp, 18);
+      var km = B.add('kolben', korn, 0xe4d79a, g); km.position.z = 0.012;
+      var kn = new T.IcosahedronGeometry(0.0085, 0), ko3 = new T.Object3D(), im2 = new T.InstancedMesh(kn, B.mat('kolben', 0xefe6b8), 150);
+      for (i = 0; i < 150; i++) { var tk = (i + 0.5) / 150, rk = 0.033 * Math.pow(Math.sin(Math.PI * (0.1 + 0.83 * tk)), 0.55); a = i * 2.39996; ko3.position.set(Math.cos(a) * rk, 0.105 + tk * 0.29, 0.012 + Math.sin(a) * rk); ko3.updateMatrix(); im2.setMatrixAt(i, ko3.matrix); }
+      im2.userData = { teil: 'kolben', r: 0.22, punkt: [0, 1.39, 0] }; g.add(im2);
       break;
     }
     case 'gras': case 'riedgras': case 'rohrkolben': {
@@ -46789,6 +46873,95 @@ function _gsM3dBauen(T, bp, sp, farbe) {
       for (i = 0; i < 90; i++) { a = i * 2.39996; var rf = 0.52 * Math.sqrt(i / 90), yf = 0.31 - rf * rf * 0.42; m = B.add('flechtenlager', new T.CylinderGeometry(0.036, 0.042, 0.03, 6), B.farbe(0xb9bd8f)); m.position.set(Math.cos(a) * rf, yf, Math.sin(a) * rf); if (i % 6 === 2) { m = B.add('apothecien', new T.CylinderGeometry(0.02, 0.02, 0.04, 12), 0x2f2a28); m.position.set(Math.cos(a) * rf, yf + 0.004, Math.sin(a) * rf); } }
       break;
     }
+    case 'sommerwurz': {
+      B.boden(0.9); B.rohr('saugwurzel', [[-0.7, -0.18, 0.1], [-0.2, -0.14, 0], [0.5, -0.24, -0.1]], 0.04, 0.02, 0x8a6a48); kugel('saugwurzel', 0.085, 0x9a7a52, 0, -0.1, 0);
+      h = 1.5; B.rohr('staengel', [[0, -0.08, 0], [0.04, 0.7, 0.01], [0, h, 0]], 0.065, 0.035, 0xb08a5a);
+      for (i = 0; i < 22; i++) B.setz(B.add('schuppblatt', B.blatt(0.17 - i * 0.003, 0.06, F.lanz, -0.3, 0.3), 0x9a6a3a), 0.02, 0.05 + i * 0.04, 0, i * 2.39996, 0.55);
+      for (i = 0; i < 22; i++) { g = B.gruppe(0.01, 0.82 + i * 0.033, 0, i * 2.39996, 1.12 - i * 0.03); B.setz(B.add('schuppblatt', B.blatt(0.14, 0.035, F.lanz, 0.2), 0x9a6a3a, g, g), 0, 0, 0, 0, 0.35);
+        m = B.rohr('lippenbluete', [[0, 0, 0], [0, 0.07, 0.02], [0, 0.13, 0.07]], 0.02, 0.038, B.farbe(0xc9a680), g, 8); m.userData.fokus = g;
+        for (j = -1; j <= 1; j++) B.setz(B.add('lippenbluete', B.blatt(0.075, 0.048, F.petal, -0.5), B.farbe(0xc9a680), g, g, true), j * 0.028, 0.125, 0.07, 0, 1.75, -j * 0.35);
+        for (j = -1; j <= 1; j += 2) B.setz(B.add('lippenbluete', B.blatt(0.07, 0.052, F.petal, 0.4), B.farbe(0xc9a680), g, g, true), j * 0.02, 0.135, 0.07, 0, 0.45, -j * 0.25); }
+      break;
+    }
+    case 'seide': {
+      B.boden(0.9); B.rohr('wirt', [[0, -0.1, 0], [0.05, 0.9, 0], [0, 1.75, 0.03]], 0.045, 0.025, 0x5f8a44);
+      for (i = 0; i < 7; i++) B.setz(B.add('wirt', B.blatt(0.34, 0.17, F.ei, 0.4), 0x5d8f3c), 0, 0.3 + i * 0.22, 0, i * 2.4, 1.1);
+      for (j = 0; j < 3; j++) { var pf = [], rw = 0.085 + j * 0.022; for (i = 0; i <= 40; i++) { a = i * 0.72 + j * 2.1; pf.push([Math.cos(a) * (rw + B.z(-0.01, 0.015)), 0.12 + j * 0.13 + i * 0.033, Math.sin(a) * (rw + B.z(-0.01, 0.015))]); }
+        for (i = 0; i < 40; i += 8) B.rohr('faden', pf.slice(i, i + 9), 0.011, 0.01, 0xd9a03c, null, 6);
+        for (i = 4; i < 40; i += 4) kugel('saugorgan', 0.016, 0xb87a28, pf[i][0] * 0.72, pf[i][1], pf[i][2] * 0.72);
+        for (i = 6; i < 38; i += 9) { g = B.gruppe(pf[i][0] * 1.25, pf[i][1], pf[i][2] * 1.25, 0, 0); for (var k = 0; k < 14; k++) { var ku = kugel('knaeuel', 0.019, B.farbe(0xf1ddd0), Math.cos(k * 2.4) * 0.03 * Math.sqrt(k / 5), B.z(-0.03, 0.03), Math.sin(k * 2.4) * 0.03 * Math.sqrt(k / 5), g, g); ku.scale.y = 1.2; } } }
+      break;
+    }
+    case 'sonnentau': {
+      B.boden(0.85); B.wurzeln('wurzel', 6, 0.28, 0.009);
+      var kopfG = new T.SphereGeometry(0.014, 8, 6), stielG = new T.CylinderGeometry(0.0028, 0.004, 1, 5);
+      for (i = 0; i < 10; i++) { g = B.gruppe(0, 0.03 + (i % 3) * 0.015, 0, i * 2.39996, 1.3 - (i % 3) * 0.17);
+        B.rohr('tentakel', [[0, 0, 0], [0, 0.3, 0.012]], 0.015, 0.012, 0x8fae55, g, 6);
+        m = B.add('tentakel', new T.SphereGeometry(0.13, 24, 14), 0x9ab84e, g, g); m.scale.set(1, 1.08, 0.16); m.position.set(0, 0.43, 0.012);
+        for (j = 0; j < 46; j++) { var rand = j < 24, wa = rand ? j / 24 * 6.283 : j * 2.39996, rr = rand ? 0.13 : 0.1 * Math.sqrt((j - 24) / 22), lang = rand ? 0.085 : 0.04;
+          var tx = Math.cos(wa) * rr, ty = 0.43 + Math.sin(wa) * rr * 1.08, ax = new T.Vector3(rand ? Math.cos(wa) : 0, rand ? Math.sin(wa) : 0, rand ? 0.45 : 1).normalize();
+          m = B.add('tentakel', stielG, 0xc0392b, g, g); m.scale.y = lang; m.position.set(tx + ax.x * lang / 2, ty + ax.y * lang / 2, 0.03 + ax.z * lang / 2); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), ax);
+          m = B.add('tentakel', kopfG, 0xd8432f, g, g, true); m.position.set(tx + ax.x * lang, ty + ax.y * lang, 0.03 + ax.z * lang); } }
+      B.rohr('bluetenstiel', [[0, 0, 0], [0.05, 0.55, 0.02], [0.02, 1.05, 0], [0.14, 1.2, 0]], 0.014, 0.008, 0x8a7a45);
+      for (i = 0; i < 5; i++) { g = B.gruppe(0.02 + i * 0.033, 1.07 + i * 0.038, 0, 0, -0.2); if (i < 2) { H.strahl(B, g, 'bluete', 5, 0.07, 0.045, 1.0, B.farbe(0xf7f5ee)); H.kelch(B, g, 5, 0.04, 'bluete'); } else { m = kugel('knospe', 0.022, 0x9a8a50, 0, 0.02, 0, g, g); m.scale.y = 1.5; } }
+      break;
+    }
+    case 'wasserlinse': {
+      B.boden(1.0, 0x6fa3c4);
+      for (i = 0; i < 17; i++) { a = i * 2.39996; var rl = 0.78 * Math.sqrt((i + 0.4) / 17), lx = Math.cos(a) * rl, lz = Math.sin(a) * rl;
+        for (j = 0; j < 2 + (i % 3 === 0 ? 1 : 0); j++) { var dw = a + j * 2.3, gl = j ? 0.085 : 0.115, px = lx + (j ? Math.cos(dw) * 0.15 : 0), pz = lz + (j ? Math.sin(dw) * 0.15 : 0);
+          m = kugel('linse', gl, j ? 0x8fc24a : 0x6fae3e, px, 0.028, pz); m.scale.set(1.15, 0.24, 0.9); m.rotation.y = -dw;
+          B.rohr('linse', [[px - Math.cos(dw) * gl * 0.9, 0.05, pz - Math.sin(dw) * gl * 0.9], [px, 0.058, pz], [px + Math.cos(dw) * gl * 0.9, 0.05, pz + Math.sin(dw) * gl * 0.9]], 0.004, 0.003, 0x55902f, null, 4);
+          B.rohr('wuerzelchen', [[px, 0.02, pz], [px + 0.02, -0.2, pz], [px - 0.01, -0.42 - (i % 4) * 0.05, pz + 0.02]], 0.007, 0.004, 0xd8d2b4, null, 6); } }
+      break;
+    }
+    case 'opuntie': {
+      B.boden(0.9, 0xb9955f); B.wurzeln('wurzel', 9, 0.5, 0.018);
+      var glied = function (x, y, kipp, az, q, eltern, tiefe) {
+        var gg = B.gruppe(x, y, 0, az, 0, eltern); gg.rotation.z = kipp;
+        var sg = new T.SphereGeometry(0.3, 32, 22); var gm = B.add('flachspross', sg, 0x5f9357, gg, gg); gm.scale.set(0.82 * q, 1.12 * q, 0.22 * q); gm.position.y = 0.31 * q;
+        for (var n = 0; n < 26; n++) { var vx = Math.cos(n * 2.39996) * 0.21 * q * Math.sqrt((n + 0.5) / 26), vy = 0.31 * q + Math.sin(n * 2.39996) * 0.29 * q * Math.sqrt((n + 0.5) / 26);
+          var tief = 0.066 * q * Math.sqrt(Math.max(0.05, 1 - Math.pow(vx / (0.246 * q), 2) - Math.pow((vy - 0.31 * q) / (0.336 * q), 2)));
+          for (var vs = -1; vs <= 1; vs += 2) { kugel('dornen', 0.011, 0xe8dfc4, vx, vy, vs * tief, gg, gg); for (var d2 = 0; d2 < 3; d2++) { var dn = B.add('dornen', new T.ConeGeometry(0.003, 0.08, 4), 0xc9a86a, gg, gg); dn.position.set(vx + (d2 - 1) * 0.014, vy + 0.012, vs * (tief + 0.033)); dn.rotation.set(vs * 1.3, 0, (1 - d2) * 0.6); } } }
+        if (tiefe === 0) H.strahl(B, B.gruppe(0, 0.66 * q, 0, 0, 0, gg), 'bluete', 12, 0.17 * q, 0.07, 0.7, B.farbe(0xf2c81e));
+        if (tiefe > 0) { glied(-0.1 * q, 0.58 * q, 0.55, 0.3, q * 0.82, gg, tiefe - 1); glied(0.12 * q, 0.55 * q, -0.6, -0.35, q * 0.74, gg, tiefe - 1); }
+      };
+      glied(0, 0, 0, 0, 1, null, 2);
+      break;
+    }
+    case 'quirlwasser': {
+      B.boden(0.9);
+      [[0, 0, 1.75], [0.38, 0.12, 1.3], [-0.33, -0.18, 1.05]].forEach(function (q, nr) {
+        var x0 = q[0], z0 = q[1], hh = q[2];
+        B.wurzeln('wurzel', nr ? 0 : 7, 0.3, 0.008);
+        B.rohr('wasserstaengel', [[x0, 0, z0], [x0 + 0.06, hh * 0.5, z0], [x0, hh, z0 + 0.04]], 0.022, 0.014, 0x6f9a52);
+        var nq = Math.round(hh * 9);
+        for (var i2 = 0; i2 < nq; i2++) { var f2 = (i2 + 1) / (nq + 0.6); for (var k3 = 0; k3 < 7; k3++) B.setz(B.add('quirl', B.blatt(0.2 * (1.1 - f2 * 0.35), 0.026, F.lanz, -0.3, 0.2), 0x5f9a3c), x0 + Math.sin(f2 * 3.14) * 0.06, hh * f2, z0, k3 / 7 * 6.283 + i2 * 0.45, 1.25 - f2 * 0.35); }
+        for (var k4 = 0; k4 < 9; k4++) B.setz(B.add('quirl', B.blatt(0.14, 0.022, F.lanz, -0.4, 0.2), 0x86b34c), x0, hh - 0.01, z0 + 0.04, k4 * 2.4, 0.25 + k4 * 0.07);
+      });
+      break;
+    }
+    case 'schopf': {
+      B.boden(1.0); B.wurzeln('wurzel', 10, 0.45, 0.02);
+      B.add('schopfstamm', B.dreh([[0.17, 0], [0.11, 0.18], [0.085, 0.6], [0.075, 1.25], [0.02, 1.3]], 30), 0x8a7050);
+      for (i = 1; i < 16; i++) { m = B.add('schopfstamm', new T.TorusGeometry(0.087 - i * 0.0007, 0.006, 6, 28), 0x6f543a); m.rotation.x = Math.PI / 2; m.position.y = 0.2 + i * 0.066; }
+      for (i = 0; i < 64; i++) { var fo = i / 64; B.setz(B.add('schopfblatt', B.blatt(0.82 - fo * 0.25, 0.075, F.lanz, 0.55 - fo * 0.5, 0.4), fo > 0.6 ? 0x6fa348 : 0x4f8a42), 0, 1.22 + fo * 0.16, 0, i * 2.39996, 1.85 - fo * 1.7); }
+      break;
+    }
+    case 'blattrosette': {
+      B.boden(0.9); B.wurzeln('wurzel', 11, 0.4, 0.015);
+      for (i = 0; i < 17; i++) { var fb = i / 17; B.blattNatur('rosettenblatt', 1.05 - fb * 0.35 + (i % 3) * 0.08, 0.15, F.lanz, 0x4f8a48, { adern: 9, falz: 0.7, welle: 0.008, bogen: 0.42 - fb * 0.4 }, B.gruppe(0, 0.01 + fb * 0.05, 0, i * 2.39996, 1.0 - fb * 0.92)); }
+      break;
+    }
+    case 'kletter': {
+      B.boden(0.8); B.wurzeln('wurzel', 8, 0.4, 0.016);
+      B.rohr('stuetze', [[0, -0.1, 0], [0, 1.0, 0], [0, 2.05, 0]], 0.04, 0.038, 0x9a7a52);
+      var kp2 = []; for (i = 0; i <= 56; i++) { a = i * 0.46; kp2.push([Math.cos(a) * 0.085, i * 0.035, Math.sin(a) * 0.085]); }
+      for (i = 0; i < 56; i += 8) B.rohr('kletterspross', kp2.slice(i, i + 9), 0.022 - i * 0.0002, 0.022 - (i + 8) * 0.0002, 0x6f8a3c, null, 8);
+      for (i = 4; i < 56; i += 3) { a = i * 0.46 + (i % 2 ? 0.5 : -0.5); g = B.gruppe(kp2[i][0], kp2[i][1], kp2[i][2], Math.PI / 2 - a, 1.2); B.rohr('blatt', [[0, 0, 0], [0, 0.11, -0.01], [0, 0.18, 0.005]], 0.008, 0.005, 0x6f9448, g, 5);
+        B.blattNatur('blatt', 0.34 - i * 0.002, 0.25 - i * 0.0013, F.ei, 0x4f8c38, { adern: 6, falz: 0.25, welle: 0.008, bogen: 0.18, spitze: 0.03 }, B.gruppe(0, 0.17, 0, 0, 0, g)); }
+      break;
+    }
     default: return null;
   }
   return B;
@@ -46821,7 +46994,7 @@ function _gsM3dKarte(sp, bp, k) {   // die Infokarte eines Teils als HTML — al
     h += kopf('📋 ' + _gsSatz('Aus der Artenliste zu dieser Art')) + ul + (farbe && sp.color && sp.color !== '–' && !sp._eigen ? zeile(_gsSatz('Farbe laut Liste: {1}', sp.color)) : '') + li.map(zeile).join('') + '</ul>';
   } else h += kopf('📋 ' + _gsSatz('Aus der Artenliste zu dieser Art')) + '<div style="font-size:var(--fs-sm);color:var(--text2);">' + escHtml(_gsSatz('Zu diesem Teil steht dort nichts.')) + '</div>';
   h += kopf('📖 ' + _gsSatz('Allgemeine Botanik') + ' · ' + _gsM3dName(bp)) + ul + t.s.map(zeile).join('') + '</ul>';
-  if (k === 'blatt' && (bp === 'laubbaum' || bp === 'strauch') && !_gsM3dBlattform(sp)) h += '<div style="font-size:var(--fs-sm);color:var(--text2);margin-top:4px;">' + escHtml(_gsSatz('Die Blattform ist im Modell vereinfacht: für diese Art ist keine hinterlegt.')) + '</div>';
+  if (k === 'blatt' && (bp === 'kletter' || ((bp === 'laubbaum' || bp === 'strauch') && !_gsM3dBlattform(sp)))) h += '<div style="font-size:var(--fs-sm);color:var(--text2);margin-top:4px;">' + escHtml(_gsSatz('Die Blattform ist im Modell vereinfacht: für diese Art ist keine hinterlegt.')) + '</div>';
   h += kopf('🔎 ' + _gsSatz('Darauf achten')) + ul + t.p.map(zeile).join('') + '</ul>';
   return h;
 }
@@ -46829,21 +47002,51 @@ function _gsM3dStart(T, st, sp, bp) {
   var B = _gsM3dBauen(T, bp, sp, _gsM3dFarbe(sp)); if (!B) throw new Error('kein Bauplan');
   var szene = new T.Scene(), kam = new T.PerspectiveCamera(38, 1, 0.02, 60), ren = new T.WebGLRenderer({ canvas: st.canvas, antialias: true, alpha: true });
   ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ren.outputEncoding = T.sRGBEncoding;
-  szene.add(new T.HemisphereLight(0xffffff, 0x8a8f80, 0.85)); var so = new T.DirectionalLight(0xfff4e0, 0.75); so.position.set(3, 5, 4); szene.add(so); var ge = new T.DirectionalLight(0xdfe9ff, 0.35); ge.position.set(-3, -2, -4); szene.add(ge);
+  szene.add(new T.HemisphereLight(0xffffff, 0x7d7a66, 0.82)); var so = new T.DirectionalLight(0xfff4e0, 0.85); so.position.set(3, 5, 4); szene.add(so); var ge = new T.DirectionalLight(0xdfe9ff, 0.35); ge.position.set(-3, -2, -4); szene.add(ge);
   szene.add(B.g); B.g.updateMatrixWorld(true);
   var kasten = new T.Box3().setFromObject(B.g), mitte = kasten.getCenter(new T.Vector3()), groesse = kasten.getBoundingSphere(new T.Sphere()).radius;
   var ruhig = false; try { ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
-  var ganz = { x: mitte.x, y: mitte.y, z: mitte.z, d: groesse * 2.25, az: 0.6, po: 1.36 }, c = Object.assign({}, ganz), ziel = null, von = null, t0 = 0, drehen = !ruhig, raf = 0, dreck = true, tot = false;
+  var ganz = { x: mitte.x, y: mitte.y, z: mitte.z, d: groesse * 2.25, az: 0.6, po: 1.36 }, c = Object.assign({}, ganz), ziel = null, von = null, t0 = 0, drehen = !ruhig, raf = 0, dreck = true, tot = false, ruheSeit = 0, scharf = false;
+  var dpr = window.devicePixelRatio || 1, fein = Math.min(dpr, 3), flott = Math.min(dpr, 2);   // in Bewegung flott, im Stillstand gestochen scharf
   st.kamera = c; st.ganz = ganz; st.B = B; st.ren = ren;
   var mass = function () { var w = st.canvas.clientWidth || 320, h = st.canvas.clientHeight || 320; ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); dreck = true; };
   var frame = function (jetzt) {
     if (tot) return; raf = requestAnimationFrame(frame);
     if (ziel) { var u = ruhig ? 1 : Math.min(1, (jetzt - t0) / 700), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; ['x', 'y', 'z', 'd', 'az', 'po'].forEach(function (q) { c[q] = von[q] + (ziel[q] - von[q]) * e; }); if (u >= 1) ziel = null; dreck = true; }
     else if (drehen) { c.az += 0.0035; dreck = true; }
-    if (!dreck) return; dreck = false;
+    if (!dreck) { if (scharf || fein <= flott || jetzt - ruheSeit < 220) return; scharf = true; ren.setPixelRatio(fein); }
+    else { if (scharf) { scharf = false; ren.setPixelRatio(flott); } ruheSeit = jetzt; dreck = false; }
     var d = c.d * (kam.aspect < 1 ? Math.min(1.5, 1 / kam.aspect) : 1);
     kam.position.set(c.x + d * Math.sin(c.po) * Math.sin(c.az), c.y + d * Math.cos(c.po), c.z + d * Math.sin(c.po) * Math.cos(c.az)); kam.lookAt(c.x, c.y, c.z);
     ren.render(szene, kam);
+    beschrifte();
+  };
+  // Beschriftung am Modell: ein Schild je Teil, an dessen Mitte; ein Tipp darauf wählt das Teil
+  var schilder = null, punkte = null;
+  var beschrifte = function () {
+    if (!schilder) return; var w = st.canvas.clientWidth, h = st.canvas.clientHeight, v = new T.Vector3(), belegt = [];
+    schilder.forEach(function (el, i) {
+      v.copy(punkte[i]).project(kam); var x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, da = v.z < 1 && x > 0 && x < w && y > 0 && y < h;
+      el.style.display = da ? '' : 'none'; if (!da) return;
+      var bw = el.offsetWidth, bh = el.offsetHeight; x = Math.max(bw / 2 + 4, Math.min(w - bw / 2 - 4, x));
+      belegt.forEach(function (q) { if (Math.abs(q.x - x) < (q.w + bw) / 2 && Math.abs(q.y - y) < bh + 2) y = q.y + bh + 3; });
+      belegt.push({ x: x, y: y, w: bw }); el.style.left = (st.canvas.offsetLeft + x) + 'px'; el.style.top = (st.canvas.offsetTop + y) + 'px';
+    });
+  };
+  st.schilder = function (an) {
+    if (schilder) { schilder.forEach(function (el) { el.remove(); }); schilder = null; }
+    if (!an) return false;
+    var halter = st.canvas.parentNode; if (getComputedStyle(halter).position === 'static') halter.style.position = 'relative';
+    punkte = []; schilder = [];
+    B.teile.forEach(function (teil) {
+      var o = B.fokus[teil], t = _gsM3dTeil(teil, bp); if (!o || !t) return;
+      var p = o.isInstancedMesh && !o.userData.fokus ? new T.Vector3().fromArray(o.userData.punkt || [0, 1, 0]) : new T.Box3().setFromObject(o.userData.fokus || o).getCenter(new T.Vector3());
+      var el = document.createElement('button'); el.type = 'button'; el.className = 'gs-m3d-schild'; el.textContent = t.n;
+      el.style.cssText = 'position:absolute;transform:translate(-50%,-50%);padding:3px 10px;min-height:44px;border-radius:22px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:var(--fs-xs);font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18);';
+      el.addEventListener('click', function () { st.waehle(teil); });
+      halter.appendChild(el); schilder.push(el); punkte.push(p);
+    });
+    dreck = true; return true;
   };
   var fahre = function (z) { von = Object.assign({}, c); ziel = Object.assign({}, c, z); var da = (ziel.az - von.az) % 6.2832; if (da > 3.1416) da -= 6.2832; if (da < -3.1416) da += 6.2832; ziel.az = von.az + da; t0 = performance.now(); drehen = false; dreck = true; };
   // Welche Teile von UNTEN betrachtet werden (Lamellen, Röhren …): sonst zeigt die Kamera nur den Hut
@@ -46854,7 +47057,7 @@ function _gsM3dStart(T, st, sp, bp) {
     if (o.isInstancedMesh && !o.userData.fokus) { if (treffer) kug.center.copy(treffer.point); else kug.center.fromArray(o.userData.punkt || [0, 1, 0]); kug.radius = o.userData.r || 0.3; }
     else { new T.Box3().setFromObject(o.userData.fokus || o).getBoundingSphere(kug); if (o.userData.r) kug.radius = o.userData.r; }
     var richtung = Math.atan2(kug.center.x - mitte.x, kug.center.z - mitte.z), weit = Math.hypot(kug.center.x - mitte.x, kug.center.z - mitte.z) > 0.06;
-    fahre({ x: kug.center.x, y: kug.center.y, z: kug.center.z, d: Math.max(0.35, Math.min(ganz.d, kug.radius * 3.3)), az: (treffer || !weit) ? c.az : richtung, po: UNTEN[teil] || Math.min(1.5, Math.max(1.0, c.po)) });
+    fahre({ x: kug.center.x, y: kug.center.y, z: kug.center.z, d: Math.max(0.2, Math.min(ganz.d, kug.radius * 2.8)), az: (treffer || !weit) ? c.az : richtung, po: UNTEN[teil] || Math.min(1.5, Math.max(1.0, c.po)) });
     Object.keys(B.mats).forEach(function (q) { var mm = B.mats[q]; mm.emissive.setHex(mm.userData.teil === teil ? 0x161204 : 0); });
   };
   st.zurueck = function () { fahre(Object.assign({}, ganz, { az: c.az })); Object.keys(B.mats).forEach(function (q) { B.mats[q].emissive.setHex(0); }); };
@@ -46862,11 +47065,11 @@ function _gsM3dStart(T, st, sp, bp) {
   var ptr = {}, weg = 0, abst = 0, cv = st.canvas, liste = function () { return Object.keys(ptr).map(function (q) { return ptr[q]; }); };
   var ab = function (e) { ptr[e.pointerId] = { x: e.clientX, y: e.clientY }; if (liste().length === 1) weg = 0; drehen = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} };
   var zieh = function (e) { var p = ptr[e.pointerId]; if (!p) return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; weg += Math.abs(dx) + Math.abs(dy); var l = liste(); ziel = null; dreck = true;
-    if (l.length > 1) { var n = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y); if (abst) c.d = Math.max(0.25, Math.min(ganz.d * 1.6, c.d * abst / n)); abst = n; weg = 99; } else { c.az -= dx * 0.008; c.po = Math.max(0.15, Math.min(2.7, c.po - dy * 0.008)); } };
+    if (l.length > 1) { var n = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y); if (abst) c.d = Math.max(0.1, Math.min(ganz.d * 1.6, c.d * abst / n)); abst = n; weg = 99; } else { c.az -= dx * 0.008; c.po = Math.max(0.15, Math.min(2.7, c.po - dy * 0.008)); } };
   var auf = function (e) { var war = ptr[e.pointerId]; delete ptr[e.pointerId]; abst = 0; if (!war || e.type !== 'pointerup' || weg > 9) return;
     var r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, kam);
     var tr = rc.intersectObjects(B.g.children, true).filter(function (q) { return q.object.userData && q.object.userData.teil; })[0]; if (tr) st.waehle(tr.object.userData.teil, tr); };
-  var rad = function (e) { e.preventDefault(); drehen = false; ziel = null; c.d = Math.max(0.25, Math.min(ganz.d * 1.6, c.d * (e.deltaY > 0 ? 1.1 : 0.9))); dreck = true; };
+  var rad = function (e) { e.preventDefault(); drehen = false; ziel = null; c.d = Math.max(0.1, Math.min(ganz.d * 1.6, c.d * (e.deltaY > 0 ? 1.1 : 0.9))); dreck = true; };
   cv.addEventListener('pointerdown', ab); cv.addEventListener('pointermove', zieh); cv.addEventListener('pointerup', auf); cv.addEventListener('pointercancel', auf); cv.addEventListener('wheel', rad, { passive: false });
   window.addEventListener('resize', mass);
   var ro = null; try { ro = new ResizeObserver(mass); ro.observe(cv); } catch (_) {}
@@ -46887,12 +47090,13 @@ async function gsArt3dOeffnen(id) {
       '<div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:var(--fs-lg);color:var(--text);overflow-wrap:anywhere;">' + escHtml(sp.name) + '</div><div style="font-size:var(--fs-sm);color:var(--text2);"><em>' + escHtml(sp.lat || '') + '</em> · ' + escHtml(_gsM3dName(bp)) + '</div></div>' +
       '<button type="button" id="gs-m3d-ganz" style="flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">' + escHtml(_gsSatz('Ganz zeigen')) + '</button></div>' +
     '<div style="flex:1 1 55%;min-height:180px;position:relative;overflow:hidden;"><canvas id="gs-m3d-canvas" role="img" aria-label="' + escHtml(_gsSatz('Drehbares Modell. Die Teile stehen darunter auch als Knöpfe.')) + '" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;"></canvas>' +
-      '<div id="gs-m3d-status" role="status" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:var(--fs-md);color:var(--text2);pointer-events:none;">' + escHtml(_gsSatz('Modell wird aufgebaut …')) + '</div></div>' +
+      '<div id="gs-m3d-status" role="status" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:var(--fs-md);color:var(--text2);pointer-events:none;">' + escHtml(_gsSatz('Modell wird aufgebaut …')) + '</div>' +
+      '<button type="button" id="gs-m3d-namen" aria-pressed="false" hidden style="position:absolute;z-index:2;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">🏷️ ' + escHtml(_gsSatz('Beschriftung')) + '</button></div>' +
     '<div id="gs-m3d-teile" role="group" aria-label="' + escHtml(_gsSatz('Teile')) + '" style="flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--card);border-top:1px solid var(--border);-webkit-overflow-scrolling:touch;"></div>' +
     '<div id="gs-m3d-karte" aria-live="polite" tabindex="0" style="flex:0 1 auto;height:36%;max-height:36%;overflow:auto;overscroll-behavior:contain;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:var(--card);border-top:1px solid var(--border);"></div>';
   document.body.appendChild(w);
   var q = function (s) { return w.querySelector(s); }, karte = q('#gs-m3d-karte'), status = q('#gs-m3d-status'); st.canvas = q('#gs-m3d-canvas');
-  w.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; if (b.getAttribute('data-gs-close')) gsDismissOverlay(w); else if (b.id === 'gs-m3d-ganz') st.start(); else if (b.getAttribute('data-teil')) st.waehle(b.getAttribute('data-teil')); });
+  w.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; if (b.getAttribute('data-gs-close')) gsDismissOverlay(w); else if (b.id === 'gs-m3d-ganz') st.start(); else if (b.id === 'gs-m3d-namen' && st.schilder) b.setAttribute('aria-pressed', st.schilder(b.getAttribute('aria-pressed') !== 'true') ? 'true' : 'false'); else if (b.getAttribute('data-teil')) st.waehle(b.getAttribute('data-teil')); });
   gsRegisterOverlay(w, function () { try { if (st.dispose) st.dispose(); } catch (_) {} if (window._gsM3dState === st) window._gsM3dState = null; try { gsReleaseFocusTrap(w); } catch (_) {} });
   window._gsM3dState = st;
   try { gsTrapFocus(w); } catch (_) {}
@@ -46907,7 +47111,7 @@ async function gsArt3dOeffnen(id) {
   st.waehle = function (teil, treffer) { karte.innerHTML = _gsM3dKarte(sp, bp, teil); karte.scrollTop = 0; marke(teil); st.teil = teil; if (st.hin) st.hin(teil, treffer); };
   st.start();
   var teile = null;
-  try { await _gsLoadThree(); if (window._gsM3dState !== st) return false; teile = _gsM3dStart(THREE, st, sp, bp); status.style.display = 'none'; }
+  try { await _gsLoadThree(); if (window._gsM3dState !== st) return false; teile = _gsM3dStart(THREE, st, sp, bp); status.style.display = 'none'; q('#gs-m3d-namen').hidden = false; }
   catch (e) {
     if (window._gsM3dState !== st) return false;
     // Kein WebGL: die Teile stehen trotzdem fest — aus dem Bau ohne Bild.
