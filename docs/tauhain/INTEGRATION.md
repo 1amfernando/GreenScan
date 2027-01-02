@@ -4,7 +4,7 @@
 |---|---|
 | Spielseite, eine Datei, ein Jahr `immutable` | `assets/tauhain/1/index.html` (`bau.py` kopiert `assets/` schon ganz) |
 | Menü und Menüsuche | `index.html`: `#mi-tauhain`, `gsTauhainOeffnen`, `GS_TAUHAIN_PFAD` |
-| Offline-Start | `sw.js`: `NAV_SEITEN` und `SHELL_URLS` (rund 0,8 MB mehr beim Installieren) |
+| Offline-Start | `sw.js`: `NAV_SEITEN` und `SHELL_URLS` (rund 1,4 MB mehr beim Installieren) |
 | Abmelden | Präfix `greenscan.tauhain.` in `GS_KEEP_PREFIXES`: der Garten liegt nur auf dem Gerät und bleibt |
 | Prüfsumme | `scripts/robust_check.js`, Fall «Adressen ziehen mit» |
 | CSP | unverändert, mit den Kopfzeilen aus `_headers` geprüft |

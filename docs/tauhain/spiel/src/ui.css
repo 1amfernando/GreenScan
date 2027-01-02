@@ -6,7 +6,7 @@
 #loading{display:grid;place-content:center;background:#174735;color:#fff3ca;font-size:32px;font-weight:1000;text-align:center}
 button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;pointer-events:auto;display:inline-flex;justify-content:center;gap:6px;align-items:center;font-weight:950;line-height:1.14;touch-action:manipulation;transition:filter .14s,transform .14s}button:hover{filter:brightness(1.09)}button:active{transform:scale(.94)}button:disabled{opacity:.6;filter:grayscale(.7)}svg{flex:none;vertical-align:middle}
 .art,.emoji{width:var(--s,42px);height:var(--s,42px);flex:none;display:inline-grid;place-items:center;vertical-align:middle;filter:drop-shadow(0 2px 1px #371c1150)}.emoji{font-size:calc(var(--s,42px)*.82)}
-.art svg{width:100%;height:100%;overflow:visible}
+.art{background:url(data:image/webp;base64,SPRITES);background-size:400% 400%;background-position:calc(var(--x)*100% / 3) calc(var(--y)*100% / 3)}
 .glass{color:#fffbe1;background:linear-gradient(#255841f7,#113c30fa);border:2px solid #112f22;box-shadow:inset 0 0 0 1.5px #e6ffa550,inset 0 3px 1px #fffab644,0 3px 0 #183225c9,0 7px 15px #132f244a;text-shadow:0 2px 1px #173126}
 .profile,.system,.resources,.quest,.tools,.maptools,.marker{position:absolute}
 .profile{top:var(--top);left:calc(var(--edge) + 14px);height:63px;border-radius:20px;padding:5px 16px 7px 51px;min-width:187px}
@@ -47,7 +47,7 @@ input{width:0;min-width:0;flex:1;border:1px solid #ccd8af;border-radius:12px;pad
 @media(max-width:735px) and (orientation:portrait){.goal{top:calc(var(--top) + 135px)}.month{top:calc(var(--top) + 188px)}}
 @media(max-height:560px) and (orientation:landscape){.goal{top:56px}.month{top:106px}}
 /* Abnahme: Touchziele ab 44×44, auch auf kleinen Bildschirmen. */
-.close,.round,.zoom button,.maptools .round{width:44px;height:44px}.pin,.pin.gold{width:44px;height:44px;left:-22px}.pin.clock{width:64px;height:44px;left:-32px}.tabs button,.primary,.soft{min-height:44px}.switch{min-height:44px;background-clip:content-box;padding:7px 0;height:44px}.switch:after{top:10px}
+.close,.round,.zoom button,.maptools .round{width:44px;height:44px}.pin,.pin.gold{width:44px;height:44px;left:-22px}.pin.clock{width:64px;height:44px;left:-32px}.tabs button,.primary,.soft{min-height:44px}.switch:before{content:'';position:absolute;inset:-8px 0}
 @media(max-width:735px) and (orientation:portrait){.month{top:auto;bottom:calc(var(--bot) + 96px);right:auto;left:var(--edge)}}
 .travel{position:absolute;right:var(--edge);bottom:calc(var(--bot) + 118px)}
 @media(max-width:735px) and (orientation:portrait){.travel{bottom:calc(var(--bot) + 214px)}}

@@ -2,7 +2,6 @@ import {ArrowLeft,Camera,Volume2,VolumeX,Settings,Pencil,Plus,Minus,X,Crosshair,
 import {XP,harvestXp,crops,animals,routes,fresh,restore,tick,level,progress,capacity,stage,missions,weather,upgrade,yieldOf,act,growTime,visitors,opening,task,gaps,wild,wildArten,guest,gebiet,gebiete} from './rules.js'
 import {laden,KEYS} from './speicher.js'
 import {felder,bauplatz,gastplatz,farbe} from './landschaft.js'
-import {symbole} from './icons.js'
 import {garden} from './view.js'
 import {plots} from './world.js'
 import {clamp} from './art.js'
@@ -13,7 +12,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const emoji={poppy:'🌺',pumpkin:'🎃',mushroom:'🍄‍🟫',blueberry:'🫐',edelweiss:'🌼',butterfly:'🦋',bee:'🐝',bumblebee:'🐝',wildbee:'🐝',beetle:'🪲',ladybug:'🐞',hedgehog:'🦔',bird:'🐦',snail:'🐌'}
 function svg(icon,n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon.map(([tag,attrs])=>`<${tag} ${Object.entries(attrs).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`}
 const assel=`<svg class="emoji" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="17" rx="13" ry="9" fill="#9a9ea8" stroke="#3a3d45" stroke-width="1.5"/><path d="M9 9.5v15M13 8.2v17.6M17 8v18M21 8.6v16.8M25 11v12M4 14l-3-4M4 20l-3 4" fill="none" stroke="#3a3d45" stroke-width="1.3"/></svg>`
-const art=i=>i==='assel'?assel:typeof i==='number'?`<i class="art"><svg viewBox="0 0 48 48" aria-hidden="true">${symbole[i]}</svg></i>`:`<span class="emoji">${emoji[i]}</span>`
+const art=i=>i==='assel'?assel:typeof i==='number'?`<i class="art" style="--x:${i%4};--y:${Math.floor(i/4)}"></i>`:`<span class="emoji">${emoji[i]}</span>`
 const qty=(i,n)=>`<span class="qty">${art(i)}${n}</span>`
 const dur=t=>{let n=Math.ceil(t/1000);return n>=3600&&n%3600===0?n/3600+' Std.':n>=60?Math.floor(n/60)+' Min. '+(n%60?n%60+' Sek.':''):n+' Sek.'}
 const countdown=end=>{let t=Math.max(0,Math.ceil((end-now())/1000));return !t?'Bereit':(t>=3600?Math.floor(t/3600)+':':'')+String(Math.floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}

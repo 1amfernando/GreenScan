@@ -6,7 +6,9 @@
 
 - 02.01.2027 · **M3**: Landschaften sind jetzt Daten (`spiel/src/inhalt/gebiete.js`); Kapitel 3 «Wald» mit 8 Pilz- und Moosarten aus dem Katalog, Totholz oder Laubhaufen, 4 Gästen, Pilzpfad; Ortswechsel zwischen Garten, Wiese und Wald. 22 Tests, Browser-Durchgang und Jahreslauf grün (Wiese fertig ab Tag 22, Wald ab Tag 53 bei 5×10).
 
-- 02.01.2027 · **Einbau in die App** (Fernandos Ja, 02.01.): Spielseite `assets/tauhain/1/`, Menü «Tauhain» und Menüsuche, Rückweg-Knopf, offline über `sw.js`, Spielstand übersteht Abmelden. `icons.webp` ist ersetzt durch eigene SVG-Symbole (`spiel/src/icons.js`). Herkunft aller Grafik: `HERKUNFT.md` (das alte Bild laut Codex KI-erzeugt; es wird nicht ausgeliefert). Geprüft lokal: 22 Tests, `tests/durchgang.cjs`, `tests/einbau.cjs` (CSP aus `_headers`, offline, Abmelden). Versionssprung und PR folgen nach «push frei» des Koordinators (v33.186). **Danach Stopp bis 05.01., 09:00 UTC.**
+- 02.01.2027 · **Einbau in die App** (Fernandos Ja, 02.01.): Spielseite `assets/tauhain/1/`, Menü «Tauhain» und Menüsuche, Rückweg-Knopf, offline über `sw.js`, Spielstand übersteht Abmelden. Herkunft aller Grafik: `HERKUNFT.md` . Geprüft lokal: 22 Tests, `tests/durchgang.cjs`, `tests/einbau.cjs` (CSP aus `_headers`, offline, Abmelden). Versionssprung und PR folgen nach «push frei» des Koordinators (v33.186). **Danach Stopp bis 05.01., 09:00 UTC.**
+
+- 02.01.2027 · **Aussehen von Codex** (Fernando: «Arbeite mit astra»): die gemalten Symbole aus dem Paket sind wieder drin, die Ersatz-SVG gelöscht; Vorher-Nachher bei 390 × 844 gegen das Paket verglichen. Spielseite jetzt 1,4 MB. Was an Grafik fehlt: `GRAFIK-WUNSCH.md`.
 
 ## Offen
 
@@ -17,4 +19,4 @@
 - Leerlauf rund 35 % der 30-Sekunden-Schritte: der Aufgabenpool und die Wochenprojekte fehlen noch.
 - Danach: Kapitel 4 bis 12, die zwei Ereignisse je Landschaft, Katalog (150 Freischaltungen, 250 Arten, 60 Tiere …) mit maschinellem Katalogbericht, Aufgabenpool, Wochenprojekt, Offline/Einbau.
 - Nicht geprüft: echte Geräte, iOS Safari, Bildrate, Speicher, Flugmodus, CSP von GreenScan.
-- Grafik ist eigener Code und SVG; Gäste-Marker sind System-Emoji.
+- Fehlende Grafik: siehe `GRAFIK-WUNSCH.md`; Gäste-Marker sind System-Emoji.
