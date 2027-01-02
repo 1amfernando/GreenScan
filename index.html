@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.184.20261231">
+<meta name="app-version" content="33.185.20270102">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -8703,7 +8703,7 @@ html, body{ scroll-behavior: smooth; }
         <ul style="margin:0 0 0 18px;padding:0;font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">
           <li>📓 <b>Tagebuch repariert:</b> Notizen sind jetzt immer sichtbar (Cache-Fix + Delete-Bug behoben) · Widget zeigt Heute/Gesamt live · iOS-Notes-ähnliches Verhalten</li>
           <li>🔥 <b>Streak-Synchronisation:</b> komplett neuer Algorithmus mit ISO-Datum (YYYY-MM-DD), timezone-sicher · Home und Menü zeigen immer denselben Wert · Auto-Render bei jedem Tab-Wechsel</li>
-          <li>🎯 <b>10-Punkte-Pro-Lichtmessung:</b> misst 10 gezielte Raum-Koordinaten (Fenster, Mitte, N/O/S/W, Decke, Boden) · berechnet Morgen/Tag/Abend/Nachtlicht via Solar-Modell</li>
+          <li>🎯 <b>10-Punkte-Lichtmessung:</b> zeigt, wie sich das Licht im Raum verteilt (Fenster, Mitte, Wände, Decke, Boden)</li>
           <li>📷 <b>Scanner aufgeräumt:</b> alte Laser-Linie entfernt · nur noch eine moderne Animation · Kamera startet/stoppt automatisch inkl. Hintergrund-Erkennung (visibilitychange) und Page-Unload</li>
           <li>📚 <b>Gartenwissen-Upgrade:</b> neuer Tipp-des-Tages (40+ rotierend) · Volltext-Suche über alle Kapitel · neues Lexikon mit 20 Fachbegriffen · Lese-Fortschritt mit XP-Belohnung</li>
           <li>🧹 <b>Programm-weiter Refactor:</b> doppelte CSS entfernt · Algorithmen stabilisiert · Tagebuch + Streak + Widgets als Single-Source-of-Truth</li>
@@ -49870,7 +49870,9 @@ function gsBuildMyPlantLuxMatchHtml(lux) {
   '</div>';
 }
 
-function displayLuxResult(lux, warnText) {
+// Die Achse von Marke UND Strichen: 10 bis 50'000 Lux, logarithmisch.
+function _gsLuxAchse(n) { return (Math.log10(Math.min(50000, Math.max(10, n))) - 1) / (Math.log10(50000) - 1) * 100; }
+function displayLuxResult(lux, warnText, art) {
   var result = document.getElementById('light-result');
   var valEl  = document.getElementById('lux-value');
   var catEl  = document.getElementById('lux-cat');
@@ -49906,7 +49908,8 @@ function displayLuxResult(lux, warnText) {
     var warnHtml = warnText ? '<div style="font-size:var(--fs-sm);color:var(--c-danger);margin-bottom:6px;font-weight:600;">⚠️' + warnText + '</div>' : '';
     var myPlantsHtml = '';
     try { myPlantsHtml = gsBuildMyPlantLuxMatchHtml(lux) || ''; } catch(e) { myPlantsHtml = ''; }
-    plants.innerHTML = warnHtml +
+    var artHtml = art ? '<div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;">' + escHtml(_gsLuxArtSatz(art)) + '</div>' : '';
+    plants.innerHTML = warnHtml + artHtml +
       '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">' + s.label + '</div>' +
       s.list.map(function(p){ return '<div style="padding:4px 0;">' + p + '</div>'; }).join('') +
       myPlantsHtml +
@@ -49918,8 +49921,7 @@ function displayLuxResult(lux, warnText) {
   
   if (marker) {
     marker.style.display = 'block';
-    var pct = Math.min(100, Math.max(0, (Math.log10(Math.max(10, lux)) / Math.log10(50000)) * 100));
-    marker.style.left = pct + '%';
+    marker.style.left = _gsLuxAchse(lux) + '%';
   }
   
   gsHaptic && gsHaptic('success');
@@ -49945,12 +49947,15 @@ function gsLuxSaveCalibPoints(pts) {
 
 // Piecewise-linear Interpolation im log-space (log10 Lux)
 // Außerhalb der Stützpunkte: skaliert mit dem nächsten Faktor
-function gsLuxApplyCalibration(rawLux) {
+function gsLuxApplyCalibration(rawLux, art) {
   if (!isFinite(rawLux) || rawLux < 0) return rawLux;
-  var pts = gsLuxCalibPoints();
+  art = art || (function () { try { return sessionStorage.getItem('gs_lux_last_art') || 'bild'; } catch (_) { return 'bild'; } })();
+  // Ein Punkt, der gegen die Tabelle gesetzt wurde, passt nicht zur Belichtungs-Rechnung (und umgekehrt).
+  var pts = gsLuxCalibPoints().filter(function (p) { return (p.art || 'bild') === art; });
 
   // Legacy-Unterstützung: alter single-factor in gs_lux_calib
   if (pts.length === 0) {
+    if (art !== 'bild') return rawLux;
     try {
       var legacy = parseFloat(localStorage.getItem('gs_lux_calib') || '1.0');
       if (isFinite(legacy) && legacy > 0.1 && legacy < 10) return rawLux * legacy;
@@ -50150,7 +50155,8 @@ function gsLuxAddCalibPoint(rawLux, targetLux, source, label) {
   var pts = gsLuxCalibPoints();
   // Nahe Duplikate ersetzen (Raw-Wert im gleichen 10%-Bereich)
   pts = pts.filter(function(p){ return Math.abs(Math.log10(p.raw) - Math.log10(rawLux)) > 0.1; });
-  pts.push({ raw: rawLux, target: targetLux, source: source || 'manual', label: label || '', ts: Date.now() });
+  var art = 'bild'; try { art = sessionStorage.getItem('gs_lux_last_art') || 'bild'; } catch (_) {}
+  pts.push({ raw: rawLux, target: targetLux, source: source || 'manual', label: label || '', art: art, ts: Date.now() });
   // max 12 Punkte behalten (neueste zuerst)
   if (pts.length > 12) pts = pts.sort(function(a,b){ return (b.ts||0)-(a.ts||0); }).slice(0,12);
   gsLuxSaveCalibPoints(pts);
@@ -50197,6 +50203,37 @@ function gsTryAmbientLightSensor() {
   return false;
 }
 
+// Aufgabe 10: eine Kamera misst keine geeichten Lux. Ihre Bildhelligkeit allein sagt wenig, weil sie selbst nachregelt; nennt das
+// Geraet Belichtungszeit (Einheit 100 µs) und ISO, geht beides in die Rechnung ein (Blende als 1,8 angenommen, Faktor 250 wie ein
+// Belichtungsmesser). Sonst bleibt die alte Tabelle, und der Bildschirm sagt „sehr grob“. `hell` = mittlere Bildhelligkeit 0–255.
+function _gsLuxAusBild(hell, set) {
+  var t = set && Number(set.exposureTime) * 1e-4, iso = set && Number(set.iso);
+  if (t > 0 && iso > 0) return { lux: Math.round(250 * 1.8 * 1.8 / (t * iso) * (Math.pow(hell / 255, 2.2) / 0.18)), art: 'belichtung' };
+  var lux;
+  if (hell < 3) lux = 0;
+  else if (hell < 10) lux = hell * 3;
+  else if (hell < 40) lux = 30 + (hell - 10) * 9;
+  else if (hell < 120) lux = 300 + (hell - 40) * 21;
+  else if (hell < 200) lux = 2000 + (hell - 120) * 163;
+  else lux = 15000 + Math.pow((hell - 200) / 55, 2.2) * 85000;
+  return { lux: Math.round(lux), art: 'bild' };
+}
+// Zwei Stellen Genauigkeit: mehr gibt keine Kamera her.
+function _gsLuxRund(n) { if (!(n > 0)) return 0; var f = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / f) * f; }
+function _gsLuxArtSatz(art) {
+  return art === 'belichtung'
+    ? _gsSatz('Schätzung aus Kamera-Belichtung — Abweichung bis zum Doppelten möglich.')
+    : _gsSatz('Sehr grob: dein Gerät nennt keine Belichtungsdaten, die Kamera regelt selbst nach. Nur zum Vergleichen.');
+}
+// Kamerabild waehrend der Messung: man sieht, wohin man misst.
+function _gsLuxVorschau(vid, ziel) {
+  if (!ziel) return;
+  vid.style.cssText = 'display:block;width:100%;max-height:220px;object-fit:cover;border-radius:var(--r-md);margin-bottom:10px;background:#000;';
+  vid.setAttribute('aria-label', _gsSatz('Kamerabild'));
+  ziel.appendChild(vid);
+}
+function _gsLuxVorschauWeg() { document.querySelectorAll('#light-vorschau video,#p10-vorschau video').forEach(function (v) { try { v.srcObject = null; } catch (_) {} v.remove(); }); }
+
 async function startLightMeasurement() {
   if (measuring) return;
   measuring = true;
@@ -50224,48 +50261,15 @@ async function startLightMeasurement() {
     cameraPermGranted = true;
     try { localStorage.setItem('gs_cam_perm', 'granted'); } catch(e){}
 
-    // Kamera-Einstellungen: Exposure auf fix stellen (wo möglich)
+    // Die Belichtung bleibt automatisch: eine fest gestellte Mitte (z. B. 0,5 s) saettigte das Bild. Gelesen wird, was die Kamera gerade tut.
     const track = stream.getVideoTracks()[0];
-    let hasExposureLock = false;
-    let trackSettings = {};
-    try {
-      if (track && typeof track.getCapabilities === 'function') {
-        const caps = track.getCapabilities();
-        const constraints = {};
-        // Exposure-Mode auf manuell
-        if (caps.exposureMode && caps.exposureMode.includes('manual')) {
-          constraints.exposureMode = 'manual';
-          hasExposureLock = true;
-          // Exposure-Time mittelstellung (wenn verfügbar)
-          if (caps.exposureTime) {
-            const mid = (caps.exposureTime.min + caps.exposureTime.max) / 2;
-            constraints.exposureTime = mid;
-          }
-          // ISO mittel
-          if (caps.iso) {
-            constraints.iso = Math.round((caps.iso.min + caps.iso.max) / 2);
-          }
-        }
-        if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual')) {
-          constraints.whiteBalanceMode = 'manual';
-        }
-        if (caps.focusMode && caps.focusMode.includes('manual')) {
-          constraints.focusMode = 'manual';
-        }
-        if (Object.keys(constraints).length > 0) {
-          try { await track.applyConstraints({ advanced: [constraints] }); } catch(e){}
-        }
-      }
-      if (track && typeof track.getSettings === 'function') {
-        trackSettings = track.getSettings() || {};
-      }
-    } catch(e) {}
 
     const vid = document.createElement('video');
     vid.autoplay = true;
     vid.playsInline = true;
     vid.muted = true;
     vid.srcObject = stream;
+    _gsLuxVorschau(vid, document.getElementById('light-vorschau'));
 
     await new Promise(function(resolve, reject){
       vid.onloadeddata = resolve;
@@ -50276,8 +50280,8 @@ async function startLightMeasurement() {
 
     if (catEl) catEl.textContent = '⏳ Messe Helligkeit…';
 
-    // Auto-Exposure Stabilisation: länger warten wenn kein Manual-Exposure
-    await new Promise(function(r){ setTimeout(r, hasExposureLock ? 700 : 1400); });
+    // Die Automatik einschwingen lassen
+    await new Promise(function(r){ setTimeout(r, 1400); });
 
     // 5 Samples mit 150ms Abstand
     const canvas = document.createElement('canvas');
@@ -50335,37 +50339,17 @@ async function startLightMeasurement() {
     const zoneMax = Math.max.apply(null, zoneValues);
     const allDark = zoneMax < 12;
 
-    // Lux-Schätzung mit 3-Zonen-Formel (piecewise) — ROH, vor Kalibrierung
-    // brightness (0-255) → lux
-    let rawLux;
-    if (allDark && brightness < 5) {
-      // Kamera abgedeckt oder pitch black
-      rawLux = 0;
-    } else if (brightness < 3) {
-      rawLux = 0;
-    } else if (brightness < 10) {
-      // Sehr dunkel: 0-30 Lux linear
-      rawLux = Math.round(brightness * 3);
-    } else if (brightness < 40) {
-      // Dunkel-mittel: 30-300 Lux
-      rawLux = Math.round(30 + (brightness - 10) * 9);
-    } else if (brightness < 120) {
-      // Normal Innenraum: 300-2000 Lux
-      rawLux = Math.round(300 + (brightness - 40) * 21);
-    } else if (brightness < 200) {
-      // Hell: 2000-15000 Lux
-      rawLux = Math.round(2000 + (brightness - 120) * 163);
-    } else {
-      // Sehr hell / Sonne: 15000-100000+ Lux (exponentiell)
-      const excess = brightness - 200;
-      rawLux = Math.round(15000 + Math.pow(excess / 55, 2.2) * 85000);
-    }
+    // Lux-Schaetzung — ROH, vor Kalibrierung
+    let set = {};
+    try { set = (track && track.getSettings && track.getSettings()) || {}; } catch (e) {}
+    const est = _gsLuxAusBild(brightness, set);
+    const rawLux = (allDark && brightness < 5) ? 0 : est.lux;
 
     // Roh-Wert für Kalibrierung-Dialog merken
-    try { sessionStorage.setItem('gs_lux_last_raw', String(rawLux)); } catch(e) {}
+    try { sessionStorage.setItem('gs_lux_last_raw', String(rawLux)); sessionStorage.setItem('gs_lux_last_art', est.art); } catch(e) {}
 
     // Multi-Punkt-Kalibrierung anwenden (log-space piecewise-linear)
-    let lux = (typeof gsLuxApplyCalibration === 'function') ? gsLuxApplyCalibration(rawLux) : rawLux;
+    let lux = gsLuxApplyCalibration(rawLux, est.art);
 
     // Hardware-Sensor-Fusion: wenn Ambient Light Sensor vorhanden & plausibel, gewichten
     try {
@@ -50382,8 +50366,10 @@ async function startLightMeasurement() {
     } catch(e) {}
 
     // Stream stoppen
+    _gsLuxVorschauWeg();
     try { stream.getTracks().forEach(function(t){t.stop();}); } catch(e){}
     lightStream = null;
+    lux = _gsLuxRund(lux);
 
     // Varianz-Warnung
     let varianceWarn = '';
@@ -50394,20 +50380,18 @@ async function startLightMeasurement() {
         varianceWarn = ' (ungleichmässig beleuchtet)';
       }
     }
-    if (!hasExposureLock && !allDark) {
-      varianceWarn += ' · ohne Exposure-Lock ±30%';
-    }
 
     try {
       sessionStorage.setItem('gs_lux_last_calibrated', String(Math.round(lux)));
       sessionStorage.setItem('gs_lux_last_ts', String(Date.now()));
     } catch(e) {}
-    if (typeof displayLuxResult === 'function') displayLuxResult(lux, varianceWarn);
+    if (typeof displayLuxResult === 'function') displayLuxResult(lux, varianceWarn, est.art);
     measuring = false;
     if (btn) { btn.textContent = '💡 Erneut messen'; btn.disabled = false; }
 
   } catch(err) {
     measuring = false;
+    _gsLuxVorschauWeg();
     if (lightStream) {
       try { lightStream.getTracks().forEach(function(t){t.stop();}); } catch(e){}
       lightStream = null;
@@ -50420,19 +50404,10 @@ async function startLightMeasurement() {
   }
 }
 
-// ══ v23.55: 10-PUNKTE-PRO-LICHTMESSUNG ═══════════════════════════════
-// Zielt auf ~98% Genauigkeit durch:
-// 1) Kompass-Orientierung (N/O/S/W bekannt) via DeviceOrientation oder manuelle Eingabe
-// 2) 10 gezielte Messpunkte im Raum (Nord, Ost, Süd, West, Decke, Boden, Fenster, Mitte, 2 Zonen)
-// 3) Multi-Kalibrierung (Session-Kalibration pro Punkt via piecewise-linear log-space)
-// 4) Solar-Modell: Aus Tageszeit + Jahreszeit + Ausrichtung → Morgen/Tag/Abend/Nachtlicht
-// 5) Fusion: Median + Ambient-Light-Sensor wenn vorhanden
+// ══ 10-PUNKTE-LICHTMESSUNG: wie verteilt sich das Licht im Raum, jetzt ═══
 var _p10 = {
-  step: 0,                  // 0 = Kompass, 1..10 = Messungen, 11 = Ergebnis
-  compassDeg: null,         // 0=N, 90=O, 180=S, 270=W
-  orientationHint: null,    // "N"/"O"/"S"/"W" — Richtung des Hauptfensters
-  points: [],               // [{pos, lux, raw, ts}]
-  deviceOrientListener: null
+  step: 1,                  // 1..10 = Messungen, 11 = Ergebnis
+  points: []                // [{pos, lux, raw, ts}] — Lücken sind übersprungene Punkte
 };
 var P10_STEPS = [
   // 10 Messpunkte — Raum-Koordinaten in Relation zur Fenster-Ausrichtung
@@ -50442,75 +50417,36 @@ var P10_STEPS = [
   {key:'opposite', name:'Gegenüberliegende Wand', emoji:'🧱', hint:'Gehe zur Wand gegenüber vom Fenster. Kamera zur Fensterseite.'},
   {key:'ceiling',  name:'Decke',                  emoji:'☝️', hint:'Richte die Kamera senkrecht nach oben zur Decke.'},
   {key:'floor',    name:'Boden',                  emoji:'👇', hint:'Richte die Kamera senkrecht nach unten zum Boden.'},
-  {key:'north',    name:'Nord-Wand',              emoji:'⬆️N', hint:'Richte die Kamera Richtung Norden (Kompass nutzen falls unsicher).'},
+  {key:'north',    name:'Nord-Wand',              emoji:'⬆️N', hint:'Richte die Kamera Richtung Norden.'},
   {key:'east',     name:'Ost-Wand',               emoji:'➡️O', hint:'Richte die Kamera Richtung Osten.'},
   {key:'south',    name:'Süd-Wand',               emoji:'⬇️S', hint:'Richte die Kamera Richtung Süden.'},
   {key:'west',     name:'West-Wand',              emoji:'⬅️W', hint:'Richte die Kamera Richtung Westen.'}
 ];
 function gsLightPro10Open() {
-  _p10.step = 0;
+  _p10.step = 1;
   _p10.points = [];
-  _p10.compassDeg = null;
-  _p10.orientationHint = null;
+  _p10.result = null;
   var m = document.getElementById('modal-light-pro10');
   if (!m) return;
   m.style.display = 'flex';
   document.body.style.overflow = 'hidden';
-  // Sofort Kompass versuchen
-  gsLightPro10TryCompass();
   gsLightPro10Render();
 }
 function gsLightPro10Close() {
   var m = document.getElementById('modal-light-pro10');
   if (m) m.style.display = 'none';
   document.body.style.overflow = '';
-  gsLightPro10StopCompass();
+  _gsLuxVorschauWeg();
   // Kamera-Stream freigeben
   try { if (typeof lightStream !== 'undefined' && lightStream) { lightStream.getTracks().forEach(function(t){t.stop();}); lightStream = null; } } catch(e){}
   if (typeof measuring !== 'undefined') measuring = false;
-}
-function gsLightPro10TryCompass() {
-  try {
-    if (typeof DeviceOrientationEvent === 'undefined') return;
-    // iOS 13+ braucht Permission
-    var startListener = function() {
-      _p10.deviceOrientListener = function(ev){
-        var deg = null;
-        if (ev.webkitCompassHeading !== undefined) deg = ev.webkitCompassHeading;
-        else if (ev.alpha !== undefined && ev.alpha !== null) deg = (360 - ev.alpha) % 360;
-        if (deg !== null && !isNaN(deg)) {
-          _p10.compassDeg = deg;
-          var el = document.getElementById('p10-compass-deg');
-          if (el) el.textContent = Math.round(deg);
-          var live = document.getElementById('p10-compass-live');
-          if (live) live.style.display = 'block';
-        }
-      };
-      window.addEventListener('deviceorientation', _p10.deviceOrientListener);
-    };
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-      DeviceOrientationEvent.requestPermission().then(function(state){
-        if (state === 'granted') startListener();
-      }).catch(function(){});
-    } else {
-      startListener();
-    }
-  } catch(e){}
-}
-function gsLightPro10StopCompass() {
-  try {
-    if (_p10.deviceOrientListener) {
-      window.removeEventListener('deviceorientation', _p10.deviceOrientListener);
-      _p10.deviceOrientListener = null;
-    }
-  } catch(e){}
 }
 function gsLightPro10Render() {
   // Progress-Dots
   var dots = document.getElementById('p10-dots');
   if (dots) {
     var html = '';
-    for (var i = 0; i <= 10; i++) {
+    for (var i = 1; i <= 10; i++) {
       var c = (i < _p10.step) ? '#6a1b9a' : (i === _p10.step ? '#283593' : 'var(--surface2)');
       var w = (i === _p10.step) ? 22 : 8;
       html += '<div style="width:'+w+'px;height:8px;border-radius:var(--r-xs);background:'+c+';transition:var(--dur-slow);"></div>';
@@ -50529,26 +50465,7 @@ function gsLightPro10Render() {
   if (resultEl) resultEl.style.display = 'none';
   if (resultEl) resultEl.innerHTML = '';
 
-  if (_p10.step === 0) {
-    // Kompass-Setup
-    if (titleEl) titleEl.textContent = 'Schritt 0/10 · Kompass';
-    if (emojiEl) emojiEl.textContent = '🧭';
-    if (nameEl)  nameEl.textContent = 'Wo ist dein Hauptfenster?';
-    if (hintEl)  hintEl.textContent = 'Diese Info bestimmt Morgen-/Tag-/Abendlicht-Muster.';
-    if (inputEl) {
-      inputEl.innerHTML =
-        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">' +
-        ['N','O','S','W'].map(function(d){
-          var sel = (_p10.orientationHint === d) ? 'background:linear-gradient(135deg,#6a1b9a,#283593);color:#fff;border-color:transparent;' : 'background:var(--surface2);color:var(--text);border:1px solid var(--border);';
-          var full = {N:'Norden',O:'Osten',S:'Süden',W:'Westen'}[d];
-          return '<button onclick="gsLightPro10SetOrientation(\''+_gsOcStr(d)+'\')" style="padding:10px 4px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;'+sel+'">'+full+'</button>';
-        }).join('') +
-        '</div>' +
-        '<button onclick="gsLightPro10TryCompass()" style="width:100%;padding:9px;background:var(--surface2);border:1px dashed var(--border);border-radius:var(--r-sm);color:var(--text);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">🧭 Automatisch erkennen (Gyroskop)</button>';
-    }
-    if (backBtn) backBtn.style.visibility = 'hidden';
-    if (nextBtn) nextBtn.textContent = _p10.orientationHint ? 'Starten →' : 'Richtung wählen';
-  } else if (_p10.step >= 1 && _p10.step <= 10) {
+  if (_p10.step >= 1 && _p10.step <= 10) {
     var stp = P10_STEPS[_p10.step - 1];
     if (titleEl) titleEl.textContent = 'Schritt ' + _p10.step + '/10 · ' + stp.name;
     if (emojiEl) emojiEl.textContent = stp.emoji;
@@ -50561,15 +50478,15 @@ function gsLightPro10Render() {
         '<button onclick="gsLightPro10Measure()" style="width:100%;padding:14px;background:linear-gradient(135deg,#6a1b9a,#283593);border:none;border-radius:var(--r-md);color:#fff;font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--elev-3);">📸 Messen (' + _p10.step + '/10)</button>' +
         '<div id="p10-measure-status" style="margin-top:8px;font-size:var(--fs-sm);color:var(--muted);text-align:center;">' + lastTxt + 'Positioniere das Gerät und drücke Messen</div>';
     }
-    if (backBtn) backBtn.style.visibility = 'visible';
-    if (nextBtn) nextBtn.textContent = _p10.points[_p10.step - 1] ? 'Weiter →' : 'Bitte erst messen';
+    if (backBtn) backBtn.style.visibility = _p10.step > 1 ? 'visible' : 'hidden';
+    if (nextBtn) nextBtn.textContent = _p10.points[_p10.step - 1] ? 'Weiter →' : (_p10.step === 1 ? 'Erst messen' : 'Überspringen →');
   } else if (_p10.step === 11) {
     // Ergebnis
     gsLightPro10ComputeResult();
-    if (titleEl) titleEl.textContent = 'Fertig · Dein Lichtprofil';
+    if (titleEl) titleEl.textContent = 'Fertig · Licht im Raum';
     if (emojiEl) emojiEl.textContent = '✅';
-    if (nameEl)  nameEl.textContent  = 'Analyse abgeschlossen';
-    if (hintEl)  hintEl.textContent  = 'Tagesprofil, aus deinen Messungen hochgerechnet — eine Schätzung.';
+    if (nameEl)  nameEl.textContent  = 'Messung abgeschlossen';
+    if (hintEl)  hintEl.textContent  = 'So ist das Licht jetzt. Zu einer anderen Tageszeit sieht es anders aus.';
     if (inputEl) inputEl.innerHTML = '';
     if (backBtn) backBtn.style.visibility = 'visible';
     if (nextBtn) nextBtn.textContent = '💾 Speichern & Schliessen';
@@ -50580,8 +50497,8 @@ function gsLightPro10Render() {
       doneEl.innerHTML = '';
     } else {
       doneEl.innerHTML = '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Gemessene Punkte</div>' +
-        _p10.points.filter(function(p){return !!p;}).map(function(p,i){
-          var s = P10_STEPS[i];
+        _p10.points.filter(function(p){return !!p;}).map(function(p){
+          var s = P10_STEPS.filter(function (x) { return x.key === p.pos; })[0];
           return '<div style="display:flex;align-items:center;gap:7px;padding:5px 9px;background:var(--surface2);border-radius:var(--r-sm);margin-bottom:4px;font-size:var(--fs-sm);">' +
             '<span style="font-size:var(--fs-lg);">'+s.emoji+'</span>' +
             '<span style="flex:1;color:var(--text);">'+s.name+'</span>' +
@@ -50591,24 +50508,14 @@ function gsLightPro10Render() {
     }
   }
 }
-function gsLightPro10SetOrientation(dir) {
-  _p10.orientationHint = dir;
-  gsLightPro10Render();
-}
 function gsLightPro10Back() {
-  if (_p10.step > 0) { _p10.step--; gsLightPro10Render(); }
+  if (_p10.step > 1) { _p10.step--; gsLightPro10Render(); }
 }
 function gsLightPro10Next() {
-  if (_p10.step === 0) {
-    if (!_p10.orientationHint) {
-      if (typeof showProfileToast === 'function') showProfileToast('Bitte erst Fensterrichtung wählen', 'warning');
-      return;
-    }
-    _p10.step = 1;
-    gsLightPro10Render();
-  } else if (_p10.step >= 1 && _p10.step <= 10) {
-    if (!_p10.points[_p10.step - 1]) {
-      if (typeof showProfileToast === 'function') showProfileToast('Bitte diesen Punkt erst messen', 'warning');
+  if (_p10.step >= 1 && _p10.step <= 10) {
+    // Nur der Fensterpunkt ist noetig: er ist der Wert, mit dem Planer und Pflanzen rechnen.
+    if (_p10.step === 1 && !_p10.points[0]) {
+      if (typeof showProfileToast === 'function') showProfileToast('Bitte zuerst am Fenster messen', 'warning');
       return;
     }
     _p10.step++;
@@ -50630,9 +50537,11 @@ async function gsLightPro10Measure() {
     try { cameraPermGranted = true; localStorage.setItem('gs_cam_perm','granted'); } catch(e){}
     var vid = document.createElement('video');
     vid.autoplay = true; vid.playsInline = true; vid.muted = true; vid.srcObject = stream;
+    _gsLuxVorschauWeg();
+    _gsLuxVorschau(vid, document.getElementById('p10-vorschau'));
     await new Promise(function(r,j){ vid.onloadeddata = r; vid.onerror = j; setTimeout(j, 5000); });
     try { await vid.play(); } catch(e){}
-    await new Promise(function(r){ setTimeout(r, 900); });
+    await new Promise(function(r){ setTimeout(r, 1400); });
     var canvas = document.createElement('canvas');
     canvas.width  = vid.videoWidth  || 320;
     canvas.height = vid.videoHeight || 240;
@@ -50658,15 +50567,12 @@ async function gsLightPro10Measure() {
     }
     samples.sort(function(a,b){return a-b;});
     var bright = samples[2]; // Median
-    // Brightness → RawLux
-    var rawLux;
-    if (bright < 3) rawLux = 0;
-    else if (bright < 10) rawLux = Math.round(bright * 3);
-    else if (bright < 40) rawLux = Math.round(30 + (bright - 10) * 9);
-    else if (bright < 120) rawLux = Math.round(300 + (bright - 40) * 21);
-    else if (bright < 200) rawLux = Math.round(2000 + (bright - 120) * 163);
-    else rawLux = Math.round(15000 + Math.pow((bright - 200) / 55, 2.2) * 85000);
-    var calLux = (typeof gsLuxApplyCalibration === 'function') ? gsLuxApplyCalibration(rawLux) : rawLux;
+    var set = {};
+    try { set = stream.getVideoTracks()[0].getSettings() || {}; } catch (e) {}
+    var est = _gsLuxAusBild(bright, set);
+    var rawLux = est.lux;
+    try { sessionStorage.setItem('gs_lux_last_art', est.art); } catch (e) {}
+    var calLux = gsLuxApplyCalibration(rawLux, est.art);
     // Fusion mit Ambient Light Sensor wenn vorhanden
     try {
       if (typeof window._gsLastAmbientLux === 'number' && window._gsLastAmbientLux > 0) {
@@ -50676,90 +50582,53 @@ async function gsLightPro10Measure() {
         if (Math.abs(lc - lh) < 0.5) calLux = Math.round(Math.pow(10, 0.4*lc + 0.6*lh));
       }
     } catch(e){}
-    _p10.points[_p10.step - 1] = { pos: P10_STEPS[_p10.step - 1].key, lux: Math.round(calLux), raw: rawLux, ts: Date.now() };
+    calLux = _gsLuxRund(calLux);
+    _p10.points[_p10.step - 1] = { pos: P10_STEPS[_p10.step - 1].key, lux: calLux, raw: rawLux, art: est.art, ts: Date.now() };
+    _gsLuxVorschauWeg();
     try { stream.getTracks().forEach(function(t){t.stop();}); } catch(e){}
     lightStream = null;
-    if (statusEl) statusEl.innerHTML = '<b style="color:var(--g-main);">✓ Gemessen: ' + calLux.toLocaleString(gsLocale()) + ' Lux</b>';
     if (typeof gsHaptic === 'function') gsHaptic('tick');
     gsLightPro10Render();
   } catch(err) {
+    _gsLuxVorschauWeg();
     if (statusEl) statusEl.innerHTML = '<span style="color:var(--c-danger);">❌ ' + escHtml(_gsKamGrund(err).titel) + '</span>';
     try { if (lightStream) { lightStream.getTracks().forEach(function(t){t.stop();}); lightStream = null; } } catch(e){}
   }
 }
 function gsLightPro10ComputeResult() {
-  // Gewichtete Kombination aller 10 Punkte + Solar-Modell für Tageszeiten
+  // Nur Gemessenes: der Wert am Fenster, Mittel, Spanne. Keine Tageszeiten — die wurden nie gemessen.
   var pts = _p10.points.filter(function(p){return p && p.lux >= 0;});
-  if (pts.length === 0) return;
+  if (!pts.length || !_p10.points[0]) return;
   var luxArr = pts.map(function(p){return p.lux;}).slice().sort(function(a,b){return a-b;});
-  var median = luxArr[Math.floor(luxArr.length/2)];
-  var mean = luxArr.reduce(function(a,b){return a+b;},0) / luxArr.length;
-  var max = Math.max.apply(null, luxArr);
-  var min = Math.min.apply(null, luxArr);
-  // Solar-Modell: Basierend auf Fenster-Ausrichtung und Tageszeit
-  // Annahme: volle Sonne ~100k Lux, bedeckt ~20k, Sonnenaufgang/-untergang ~5k
-  // Fensterrichtung bestimmt welche Tageszeit am hellsten ist
-  var orient = _p10.orientationHint || 'S';
-  // Peak-Faktor pro Tageszeit × Fensterrichtung
-  // (Schweiz, 47°N, Jahresmittel)
-  var model = {
-    'N': { morning: 0.45, day: 0.55, evening: 0.45, night: 0.05 },
-    'O': { morning: 1.00, day: 0.65, evening: 0.30, night: 0.05 },
-    'S': { morning: 0.70, day: 1.00, evening: 0.70, night: 0.05 },
-    'W': { morning: 0.30, day: 0.65, evening: 1.00, night: 0.05 }
-  };
-  var m = model[orient] || model['S'];
-  // Basis-Intensität: Fensterpunkt (_p10.points[0]) ist die direkte Lichtquelle
-  var windowLux = (_p10.points[0] && _p10.points[0].lux) || mean;
-  // Raummitte = Basis für Nachtlicht (künstlich dunkler)
-  var midLux = (_p10.points[2] && _p10.points[2].lux) || median;
   var result = {
-    mean: Math.round(mean),
-    median: Math.round(median),
-    min: Math.round(min),
-    max: Math.round(max),
-    spread: Math.round(max - min),
-    uniformity: Math.round((1 - (max - min) / Math.max(1, max)) * 100),
-    morning: Math.round(windowLux * m.morning),
-    day:     Math.round(windowLux * m.day),
-    evening: Math.round(windowLux * m.evening),
-    night:   Math.round(Math.min(midLux, 20) * m.night + 2),
-    orientation: orient,
-    points: _p10.points.slice(),
-    confidence: Math.min(98, 75 + pts.length * 2) // 10 Pkt → 95, +3 für gute Konsistenz
+    day: _p10.points[0].lux,   // Fensterpunkt: damit rechnen Planer und Lichtbedarf
+    mean: _gsLuxRund(luxArr.reduce(function(a,b){return a+b;},0) / luxArr.length),
+    median: luxArr[Math.floor(luxArr.length/2)],
+    min: luxArr[0],
+    max: luxArr[luxArr.length - 1],
+    art: _p10.points[0].art,
+    points: _p10.points.slice()
   };
-  // Confidence-Boost wenn Werte konsistent sind
-  if (max / Math.max(1, min) < 50) result.confidence = Math.min(98, result.confidence + 3);
   _p10.result = result;
-  // Result HTML
   var resEl = document.getElementById('p10-result');
   if (!resEl) return;
   resEl.style.display = 'block';
   var fmt = function(n){ return n.toLocaleString(gsLocale()); };
+  var zelle = function (name, wert) { return '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 4px;text-align:center;"><div style="font-size:var(--fs-xs);font-weight:700;color:var(--muted);">' + escHtml(name) + '</div><div style="font-size:var(--fs-md);font-weight:900;color:var(--g-dark);">' + fmt(wert) + ' lx</div></div>'; };
   resEl.innerHTML =
-    '<div style="background:linear-gradient(135deg,rgba(106,27,154,.1),rgba(40,53,147,.04));border:1.5px solid rgba(106,27,154,.3);border-radius:var(--r-lg);padding:14px;">'
-    + '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">'
-      + '<div style="font-size:var(--fs-md);font-weight:800;color:var(--text);">🎯 Tagesprofil · ' + orient + '-Fenster</div>'
-      + '<div style="font-size:var(--fs-sm);color:var(--g-main);font-weight:800;">Schätzung aus ' + pts.length + ' Messpunkten</div>'
+    '<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;">'
+    + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;">'
+      + '<div style="font-size:var(--fs-md);font-weight:800;color:var(--text);">' + escHtml(_gsSatz('Licht im Raum')) + '</div>'
+      + '<div style="font-size:var(--fs-sm);color:var(--muted);">' + escHtml(pts.length === 1 ? _gsSatz('1 Messpunkt') : _gsSatz('{1} Messpunkte', pts.length)) + '</div>'
     + '</div>'
-    + '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">'
-      + ['morning','day','evening','night'].map(function(k, i){
-          var label = ['🌅 Morgen','☀️ Tag','🌇 Abend','🌙 Nacht'][i];
-          return '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 4px;text-align:center;">'
-            + '<div style="font-size:var(--fs-xs);font-weight:700;color:var(--muted);margin-bottom:2px;">'+label+'</div>'
-            + '<div style="font-size:var(--fs-md);font-weight:900;color:var(--g-dark);">'+fmt(result[k])+'</div>'
-            + '<div style="font-size:var(--fs-xs);color:var(--muted);">lx</div>'
-          + '</div>';
-        }).join('')
+    + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;">'
+      + zelle(_gsSatz('Am Fenster'), result.day) + zelle(_gsSatz('Mittel'), result.mean)
+      + zelle(_gsSatz('Dunkelster Punkt'), result.min) + zelle(_gsSatz('Hellster Punkt'), result.max)
     + '</div>'
-    + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:var(--fs-sm);color:var(--text2);">'
-      + '<div style="text-align:center;"><b>Mittel</b><br>'+fmt(result.mean)+' lx</div>'
-      + '<div style="text-align:center;"><b>Min</b><br>'+fmt(result.min)+' lx</div>'
-      + '<div style="text-align:center;"><b>Max</b><br>'+fmt(result.max)+' lx</div>'
+    + '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'
+      + escHtml(result.day > 5000 ? _gsSatz('Am Fenster: gut für Sonnenliebhaber.') : result.day > 1500 ? _gsSatz('Am Fenster: gut für Halbschatten-Pflanzen.') : _gsSatz('Am Fenster: eher für schattentolerante Arten.'))
     + '</div>'
-    + '<div style="margin-top:10px;padding:8px 10px;background:rgba(45,138,45,.08);border-left:2px solid var(--g-main);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'
-      + '<b>Gleichmässigkeit:</b> ' + result.uniformity + '% · <b>Empfehlung:</b> ' + (result.day > 5000 ? 'Ideal für Sonnenliebhaber' : result.day > 1500 ? 'Perfekt für Halbschatten-Pflanzen' : 'Gut für schattentolerante Arten')
-    + '</div>'
+    + '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:8px;line-height:1.5;">' + escHtml(_gsLuxArtSatz(result.art)) + '</div>'
   + '</div>';
 }
 function gsLightPro10Save() {
@@ -50770,8 +50639,8 @@ function gsLightPro10Save() {
         result: _p10.result
       }));
       // Als "letzte Messung" im Haupt-UI anzeigen
-      try { sessionStorage.setItem('gs_lux_last_calibrated', String(_p10.result.day)); } catch(e){}
-      if (typeof displayLuxResult === 'function') displayLuxResult(_p10.result.day, ' · 10-Punkte-Pro');
+      try { sessionStorage.setItem('gs_lux_last_calibrated', String(_p10.result.day)); sessionStorage.setItem('gs_lux_last_ts', String(Date.now())); } catch(e){}
+      if (typeof displayLuxResult === 'function') displayLuxResult(_p10.result.day, '', _p10.result.art);
       if (typeof showProfileToast === 'function') showProfileToast('🎯 10-Punkte-Messung gespeichert', 'success');
       // XP-Bonus
       try { if (typeof gsAddXP === 'function') gsAddXP(20, 'Pro-Lichtmessung'); } catch(e){}
@@ -63727,6 +63596,7 @@ function openRecipeDetail(id) {
         '</div></div>' +
       '</div>' +
       _photoHtml +
+      '<div id="recipe-own-photos" data-rid="' + escHtml(r.id) + '"></div>' +
       _gsRecipePlantLinksHtml(r) + // GS_RECIPE_LINKS v1
       // Heilwirkung (nur für Heilmittel)
       (isRemedy && r.wirkung ? '<div style="background:var(--bg-info-soft);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;"><div style="font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;color:var(--c-info);margin-bottom:4px;">' + _t('remedy_effect_heading','💊 Wirkung & Anwendung') + '</div><div style="font-size:var(--fs-md);color:var(--c-info);line-height:1.55;">' + escHtml(r.wirkung) + '</div></div>' : '') +
@@ -63758,8 +63628,8 @@ function openRecipeDetail(id) {
       (gsIsAdmin() ? '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
         '<button onclick="editRecipe(\'' + _gsOcStr(r.id) + '\')" style="flex:1;padding:10px;background:var(--surface2);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--g-dark);font-family:inherit;">' + _t('btn_edit','✏️ Bearbeiten') + '</button>' +
         '<button onclick="deleteRecipe(\'' + _gsOcStr(r.id) + '\')" style="flex:1;padding:10px;background:var(--bg-danger-soft);border:1.5px solid #ffcdd2;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--c-danger);font-family:inherit;">' + _t('btn_delete','🗑️ Löschen') + '</button>' +
-      '</div>' +
-      '<button onclick="gsRecipePhotoUpload(\'' + _gsOcStr(r.id) + '\')" style="width:100%;padding:10px;background:var(--bg-indigo-soft);border:1.5px solid #c5cae9;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--c-indigo);font-family:inherit;margin-bottom:10px;">' + _t('btn_add_photo','📷 Foto hinzufügen') + '</button>' : '') +
+      '</div>' : '') +
+      '<button onclick="gsRecipePhotoUpload(\'' + _gsOcStr(r.id) + '\')" style="width:100%;padding:10px;background:var(--bg-indigo-soft);border:1.5px solid #c5cae9;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--c-indigo);font-family:inherit;margin-bottom:10px;">' + _t('btn_add_photo','📷 Foto hinzufügen') + '</button>' +
     '</div>';
 
   var isFav = typeof isRecipeFav==='function' && isRecipeFav(r.id);
@@ -63775,14 +63645,90 @@ function openRecipeDetail(id) {
   // zuletzt geoeffneten Fensters („🛡️ Admin-Panel" ueber einem Pesto).
   gsSetModalTitel('modal-recipe-detail', '');
   openModal('modal-recipe-detail');
+  gsRezeptFotosZeigen(r.id);
+}
+
+// Eigene Rezeptfotos: bei JEDEM Rezept, auf dem Geraet (IndexedDB gs_rezeptfotos), ohne Metadaten. Jedes Foto traegt das Konto,
+// das es gemacht hat (ohne Anmeldung ''); gezeigt wird es nur diesem Konto — ein Foto ohne Konto jedem. Nur ein Admin bei einem
+// Cloud-Eintrag laedt wie bisher in den oeffentlichen Speicher hoch. Max. 5 Fotos je Rezept und Konto.
+function _gsRezeptFotoDb() {
+  return new Promise(function (ok, nein) {
+    var q = indexedDB.open('gs_rezeptfotos', 1);
+    q.onupgradeneeded = function () { q.result.createObjectStore('f', { keyPath: 'id', autoIncrement: true }); };
+    q.onsuccess = function () { ok(q.result); };
+    q.onerror = function () { nein(q.error); };
+  });
+}
+function _gsRezeptFotoTun(modus, tun) {
+  return _gsRezeptFotoDb().then(function (db) {
+    return new Promise(function (ok, nein) {
+      var tx = db.transaction('f', modus), r = tun(tx.objectStore('f'));
+      tx.oncomplete = function () { db.close(); ok(r && r.result); };
+      tx.onerror = tx.onabort = function () { db.close(); nein(tx.error || new Error('abort')); };
+    });
+  });
+}
+function gsRezeptFotos(rid) {
+  var wer = _gsPerson() || '';
+  return _gsRezeptFotoTun('readonly', function (st) { return st.getAll(); }).then(function (alle) {
+    return (alle || []).filter(function (x) { return x && x.rid === rid && (!x.uid || x.uid === wer); });
+  });
+}
+function gsRezeptFotosLeeren() { return _gsRezeptFotoTun('readwrite', function (st) { return st.clear(); }).catch(function () {}); }
+window.gsRezeptFotosLeeren = gsRezeptFotosLeeren;
+async function gsRezeptFotosZeigen(rid) {
+  var feld = document.getElementById('recipe-own-photos');
+  if (!feld || feld.getAttribute('data-rid') !== rid) return;
+  var liste;
+  try { liste = await gsRezeptFotos(rid); } catch (_) { return; }
+  feld = document.getElementById('recipe-own-photos');
+  if (!feld || feld.getAttribute('data-rid') !== rid) return;
+  var nm = escHtml(_gsSatz('Foto vergrössern'));
+  feld.innerHTML = !liste.length ? '' :
+    '<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch;">' +
+    liste.map(function (x) {
+      var su = _gsSafeUrl(x.bild);
+      return !su ? '' : '<span style="position:relative;flex:0 0 auto;"><img src="' + su + '" onclick="gsFotoAnsicht(this.src)" style="height:130px;border-radius:var(--r-md);object-fit:cover;cursor:zoom-in;box-shadow:var(--shadow-sm);" alt="' + nm + '" aria-label="' + nm + '">' +
+        '<button onclick="gsRezeptFotoEntfernen(' + Number(x.id) + ',\'' + _gsOcStr(rid) + '\')" aria-label="' + escHtml(_gsSatz('Foto entfernen')) + '" style="position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:var(--fs-lg);cursor:pointer;">×</button></span>';
+    }).join('') +
+    '</div><div style="font-size:var(--fs-xs);color:var(--muted);padding:0 0 10px;">' + escHtml(_gsSatz('Nur auf diesem Gerät gespeichert.')) + '</div>';
+}
+async function gsRezeptFotoEntfernen(id, rid) {
+  if (!(await gsConfirmModal('Dieses Foto entfernen?', { ok: 'Entfernen', kind: 'danger' }))) return;
+  try { await _gsRezeptFotoTun('readwrite', function (st) { return st.delete(id); }); }
+  catch (_) { gsToast(_gsSatz('Das Foto liess sich nicht entfernen.'), 'error'); }
+  gsRezeptFotosZeigen(rid);
+}
+window.gsRezeptFotoEntfernen = gsRezeptFotoEntfernen;
+async function _gsRezeptFotoAufGeraet(rid, file) {
+  var wer = _gsPerson() || '';
+  // Zuerst verkleinern, dann durch dasselbe Tor wie jedes Foto (ohne EXIF/GPS); laesst es sich nicht lesen, wird nichts gespeichert.
+  var klein = null;
+  try { klein = await gsCompressImage(file, { maxDim: 1280, quality: 0.82 }); } catch (_) {}
+  var rein = await _gsBildOhneMeta((klein && klein.b64) || file, { maxDim: 1280, quality: 0.82 });
+  if (!rein) { gsToast(_gsSatz('Dieses Foto liess sich nicht lesen. Bitte ein anderes (JPEG oder PNG) wählen.'), 'warning'); return; }
+  if ((_gsPerson() || '') !== wer) return;
+  try {
+    var schon = (await gsRezeptFotos(rid)).length;
+    if (schon >= 5) { gsToast(_gsSatz('Max. 5 Fotos pro Eintrag.'), 'warning'); return; }
+    await _gsRezeptFotoTun('readwrite', function (st) { return st.add({ rid: rid, uid: wer, bild: 'data:' + rein.mt + ';base64,' + rein.b64, ts: Date.now() }); });
+  } catch (_) { gsToast(_gsSatz('Das Foto liess sich nicht speichern — vermutlich ist der Speicher voll.'), 'error'); return; }
+  gsHaptic && gsHaptic('success');
+  gsRezeptFotosZeigen(rid);
 }
 
 // v28.10 B-009: Admin-Foto-Upload für Rezepte/Heilmittel (Storage 'recipe-photos' + PATCH photo_urls).
 // Nur Admin (RLS: recipes/remedies admin_write, Storage admin-write via is_admin_user). Max 5 Fotos.
 async function gsRecipePhotoUpload(localId){
-  if (typeof gsIsAdmin !== 'function' || !gsIsAdmin()) { if(typeof gsToast==='function') gsToast('Nur für Admin.','warning'); return; }
   var r = (recipesData.find(function(x){return x.id===localId;})) || (remediesData.find(function(x){return x.id===localId;}));
-  if (!r || !r._cloud_id) { if(typeof gsToast==='function') gsToast('Nur Cloud-Einträge können Fotos erhalten.','warning'); return; }
+  if (!r) return;
+  if (!(r._cloud_id && typeof gsIsAdmin === 'function' && gsIsAdmin())) {
+    var wahl = document.createElement('input');
+    wahl.type = 'file'; wahl.accept = 'image/jpeg,image/png,image/webp';
+    wahl.onchange = function(){ var f = wahl.files && wahl.files[0]; if (f) _gsRezeptFotoAufGeraet(r.id, f); };
+    wahl.click();
+    return;
+  }
   if (Array.isArray(r.photo_urls) && r.photo_urls.length >= 5) { if(typeof gsToast==='function') gsToast('Max. 5 Fotos pro Eintrag.','warning'); return; }
   var tbl = r._table || 'recipes';
   var input = document.createElement('input');
@@ -63905,6 +63851,7 @@ async function deleteRecipe(id) {
   recipesData  = recipesData.filter(r => r.id !== id);
   remediesData = remediesData.filter(r => r.id !== id);
   saveRecipesData();
+  _gsRezeptFotoTun('readwrite', function (st) { var q = st.getAll(); q.onsuccess = function () { (q.result || []).forEach(function (x) { if (x.rid === id) st.delete(x.id); }); }; return q; }).catch(function () {});
   closeModal('modal-recipe-detail');
   renderRecipes();
   renderRemedies();
@@ -93126,6 +93073,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.185', date: '02.01.2027',
+      headline: 'Foto bei jedem Rezept, Lichtmessung ehrlicher',
+      summary: 'Jedes Rezept und Heilmittel bekommt ein eigenes Foto, das nur auf dem Gerät liegt. Die Lichtmessung zeigt das Kamerabild, sagt, wie grob ihre Zahl ist, und erfindet keine Tageszeiten mehr.',
+      user_summary: 'Eigene Fotos bei Rezepten, Lichtmessung klarer.',
+      user_items: [
+        {emoji:'📷', bold:'Rezeptfoto:', text:' bei jedem Rezept, ohne Standortdaten, nur auf deinem Gerät.'},
+        {emoji:'💡', bold:'Lichtmessung:', text:' mit Kamerabild; die Zahl ist als Schätzung gekennzeichnet.'},
+        {emoji:'🎯', bold:'10 Punkte:', text:' nur Gemessenes, Punkte lassen sich überspringen.'},
+      ]
+  },
+  {
     v: 'v33.184', date: '31.12.2026',
       headline: 'Märzenbecher, Wurmfarn, Taglilie: vorsichtiger bei Gift',
       summary: 'Der Märzenbecher stand in der Artenliste unter einem falschen Namen und ohne Warnung. Er ist jetzt unter „Märzenbecher“ zu finden und als giftig geführt. Zwölf weitere Einträge sind nach der Giftpflanzen-Liste von Agroscope strenger eingestuft: die Wurmfarne als stark giftig, zwei Taglilien als giftig, zwei Fetthennen als schwach giftig, und der Rote Gänsefuss trägt einen deutlicheren Hinweis. Dazu zeigt ein gespeicherter Scan dieselbe Warnung „Stufe nicht geprüft“ wie die Ergebniskarte. Nichts wird milder.',
@@ -93362,18 +93320,6 @@ window.GS_RELEASES = [
         {emoji:'🔒', bold:'Nach dem Abmelden:', text:' Im Scanner steht kein Foto der vorigen Person mehr.'},
       ]
   },
-  {
-    v: 'v33.165', date: '24.12.2026',
-      headline: 'Das richtige Datum im Scanner, und der Standort-Hinweis steht nicht mehr im Weg',
-      summary: 'Wer ein Foto aus der Galerie bestimmte und danach mit der Kamera fotografierte, bekam für das neue Foto das Datum und den Ort des alten. Die Prüfung sagte dann zum Beispiel „Passt zur Jahreszeit“, obwohl eine Verwechslung wahrscheinlicher ist. Jetzt gelten Datum und Ort nur noch für das Foto, aus dem sie stammen. Und wer den Standort nicht freigibt, sah auf jedem Bildschirm ein Band, im Scanner über dem Auslöser, bei Lina über dem Eingabefeld. Der Hinweis steht jetzt nur noch auf der Startseite und führt zur Ortswahl; mit ✕ bleibt er 30 Tage weg. Nach dem Standort fragt die App erst, wenn du die Startseite siehst, und höchstens einmal je Start.',
-      user_summary: 'Nach einem Galeriefoto rechnet die Kamera wieder mit heute, und der Standort-Hinweis verdeckt nichts mehr.',
-      user_items: [
-        {emoji:'📅', bold:'Der richtige Tag:', text:' Datum und Ort aus einem Galeriefoto gelten nur für dieses Foto.'},
-        {emoji:'⚠️', bold:'Die Warnung kommt wieder:', text:' Ausserhalb der Saison sagt der Scanner, dass eine Verwechslung wahrscheinlicher ist.'},
-        {emoji:'📍', bold:'Ort wählen:', text:' Ein Tipp auf den Hinweis öffnet die Ortswahl, auch ohne Standort-Freigabe.'},
-        {emoji:'📷', bold:'Freie Sicht:', text:' Auslöser, Galerie und Linas Eingabefeld sind nicht mehr verdeckt.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93584,7 +93530,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.184';
+var GS_VERSION = 'v33.185';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -97895,6 +97841,7 @@ function gsRegisterServiceWorker() {
   // sind ebenfalls Nutzerdaten. Und sie fragt NICHT nach dem Eigentümer —
   // wer diesen Knopf drückt, will das Gerät leer haben, nicht nur sein Konto.
   window.gsQueueLeeren = async function(){
+    try { if (typeof gsRezeptFotosLeeren === 'function') await gsRezeptFotosLeeren(); } catch(_){}
     try {
       var db = await _open();
       for (var i = 0; i < STORES.length; i++) {
@@ -118811,28 +118758,30 @@ if (typeof window.gsGoBack !== 'function') {
     </div>
     <div style="padding:16px 20px 22px;">
       <div style="background:var(--bg-indigo-soft);border-radius:var(--r-md);padding:11px 13px;margin-bottom:14px;font-size:var(--fs-sm);color:var(--c-indigo);line-height:1.5;">
-        📸 <strong>So funktioniert's:</strong> Richte die Kamera auf den Pflanzen-Standort. Die App misst Helligkeit (Lux) und empfiehlt passende Pflanzen.
+        📸 <strong>So funktioniert's:</strong> Halte das Telefon am Standort der Pflanze Richtung Fenster oder Himmel und miss. Die Zahl ist eine Schätzung, kein geeichter Luxmeter-Wert.
       </div>
+      <div id="light-vorschau"></div>
       <div id="light-result" style="display:none;text-align:center;margin-bottom:14px;">
         <div id="lux-value" style="font-size:48px;font-weight:900;color:var(--g-dark);line-height:1;margin-bottom:4px;">0</div>
-        <div style="font-size:var(--fs-md);color:var(--muted);font-weight:700;margin-bottom:10px;">Lux</div>
+        <div style="font-size:var(--fs-md);color:var(--muted);font-weight:700;margin-bottom:10px;">Lux (Schätzung)</div>
         <div id="lux-cat" style="display:inline-block;padding:7px 15px;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;background:var(--surface2);color:var(--text);margin-bottom:10px;">Messung startet…</div>
         <div id="lux-plants" style="font-size:var(--fs-sm);color:var(--text2);line-height:1.55;text-align:left;padding:11px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);margin-top:10px;"></div>
       </div>
       <div style="background:linear-gradient(90deg,#1a237e,#1565c0,#fbc02d,#fff);height:12px;border-radius:var(--r-sm);margin:14px 0 6px;position:relative;overflow:visible;">
         <div id="lux-marker" style="position:absolute;top:-4px;width:4px;height:20px;background:#e53935;border-radius:var(--r-xs);left:50%;transition:left var(--dur-slow);box-shadow:0 0 0 2px #fff;display:none;"></div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--muted);font-weight:700;margin-bottom:14px;">
-        <span>Dunkel<br><span style="opacity:.6;">&lt;100</span></span>
-        <span>Halbschatten<br><span style="opacity:.6;">500</span></span>
-        <span>Hell<br><span style="opacity:.6;">2'000</span></span>
-        <span>Sonne<br><span style="opacity:.6;">&gt;10'000</span></span>
+      <div style="position:relative;height:30px;font-size:var(--fs-xs);color:var(--muted);font-weight:700;margin-bottom:14px;">
+        <span style="position:absolute;left:0;top:14px;">Dunkel</span><span style="position:absolute;right:0;top:14px;">Sonne</span>
+        <span data-lux-strich="100" style="position:absolute;left:27.03%;transform:translateX(-50%);white-space:nowrap;">100</span>
+        <span data-lux-strich="500" style="position:absolute;left:45.93%;transform:translateX(-50%);white-space:nowrap;">500</span>
+        <span data-lux-strich="2000" style="position:absolute;left:62.21%;transform:translateX(-50%);white-space:nowrap;">2'000</span>
+        <span data-lux-strich="10000" style="position:absolute;left:81.10%;transform:translateX(-50%);white-space:nowrap;">10'000</span>
       </div>
       <button id="light-btn" onclick="startLightMeasurement()" style="width:100%;padding:13px;background:linear-gradient(135deg,#3949ab,#1a237e);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">💡 Messung starten</button>
       <!-- v23.55: 10-Punkte Pro-Messung -->
       <button id="light-pro10-btn" onclick="gsLightPro10Open()" style="margin-top:8px;width:100%;padding:12px;background:linear-gradient(135deg,#6a1b9a,#283593);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;box-shadow:var(--elev-3);">🎯 10-Punkte Pro-Messung</button>
       <div style="margin-top:8px;padding:8px 11px;background:rgba(106,27,154,.08);border-left:2px solid #6a1b9a;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">
-        <b>Pro-Modus:</b> Miss 10 gezielte Raum-Koordinaten (Nord, Ost, Süd, West, Decke, Boden, Fenster, Mitte). Ergebnis: Morgen-, Tag-, Abend- und Nachtlicht mit mathematischer Interpolation.
+        <b>Pro-Modus:</b> Miss bis zu 10 Punkte im Raum, zuerst am Fenster; die anderen kannst du überspringen. Du siehst, wie sich das Licht verteilt — für diesen Zeitpunkt. Für Morgen oder Abend misst du dann noch einmal.
       </div>
     </div>
   </div>
@@ -118845,7 +118794,7 @@ if (typeof window.gsGoBack !== 'function') {
       <div style="font-size:var(--fs-3xl);">🎯</div>
       <div style="flex:1;">
         <div style="font-size:var(--fs-lg);font-weight:800;font-family:'Playfair Display',serif;">10-Punkte Pro-Messung</div>
-        <div id="p10-step-title" style="font-size:var(--fs-sm);opacity:.9;margin-top:2px;">Schritt 0/10 · Kompass kalibrieren</div>
+        <div id="p10-step-title" style="font-size:var(--fs-sm);opacity:.9;margin-top:2px;">Schritt 1/10</div>
       </div>
       <button onclick="gsLightPro10Close()" aria-label="Schliessen" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);border:none;color:#fff;font-size:var(--fs-xl);cursor:pointer;">×</button>
     </div>
@@ -118854,11 +118803,11 @@ if (typeof window.gsGoBack !== 'function') {
       <div id="p10-dots" style="display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;"></div>
       <!-- Current-Step-Hero -->
       <div id="p10-stage" style="background:linear-gradient(135deg,rgba(106,27,154,.14),rgba(40,53,147,.08));border:1px solid rgba(106,27,154,.3);border-radius:var(--r-md);padding:14px;margin-bottom:12px;">
-        <div id="p10-step-emoji" style="font-size:38px;text-align:center;margin-bottom:6px;">🧭</div>
-        <div id="p10-step-name" style="font-size:var(--fs-lg);font-weight:800;text-align:center;margin-bottom:4px;">Kompass kalibrieren</div>
-        <div id="p10-step-hint" style="font-size:var(--fs-sm);color:var(--text2);text-align:center;line-height:1.5;">Gib an, wo dein Fenster steht — oder lass das Telefon automatisch erkennen.</div>
-        <div id="p10-compass-live" style="display:none;margin-top:10px;padding:8px 12px;background:var(--surface2);border-radius:var(--r-md);text-align:center;font-size:var(--fs-sm);color:var(--text);"><b>Live-Kompass:</b> <span id="p10-compass-deg">—</span>°</div>
+        <div id="p10-step-emoji" style="font-size:38px;text-align:center;margin-bottom:6px;">🪟</div>
+        <div id="p10-step-name" style="font-size:var(--fs-lg);font-weight:800;text-align:center;margin-bottom:4px;">Direkt am Fenster</div>
+        <div id="p10-step-hint" style="font-size:var(--fs-sm);color:var(--text2);text-align:center;line-height:1.5;"></div>
       </div>
+      <div id="p10-vorschau"></div>
       <!-- Eingabe-Bereich (dynamisch) -->
       <div id="p10-input-area" style="margin-bottom:12px;"></div>
       <!-- Done-Liste -->

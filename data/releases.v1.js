@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.165', date: '24.12.2026',
+      headline: 'Das richtige Datum im Scanner, und der Standort-Hinweis steht nicht mehr im Weg',
+      summary: 'Wer ein Foto aus der Galerie bestimmte und danach mit der Kamera fotografierte, bekam für das neue Foto das Datum und den Ort des alten. Die Prüfung sagte dann zum Beispiel „Passt zur Jahreszeit“, obwohl eine Verwechslung wahrscheinlicher ist. Jetzt gelten Datum und Ort nur noch für das Foto, aus dem sie stammen. Und wer den Standort nicht freigibt, sah auf jedem Bildschirm ein Band, im Scanner über dem Auslöser, bei Lina über dem Eingabefeld. Der Hinweis steht jetzt nur noch auf der Startseite und führt zur Ortswahl; mit ✕ bleibt er 30 Tage weg. Nach dem Standort fragt die App erst, wenn du die Startseite siehst, und höchstens einmal je Start.',
+      user_summary: 'Nach einem Galeriefoto rechnet die Kamera wieder mit heute, und der Standort-Hinweis verdeckt nichts mehr.',
+      user_items: [
+        {emoji:'📅', bold:'Der richtige Tag:', text:' Datum und Ort aus einem Galeriefoto gelten nur für dieses Foto.'},
+        {emoji:'⚠️', bold:'Die Warnung kommt wieder:', text:' Ausserhalb der Saison sagt der Scanner, dass eine Verwechslung wahrscheinlicher ist.'},
+        {emoji:'📍', bold:'Ort wählen:', text:' Ein Tipp auf den Hinweis öffnet die Ortswahl, auch ohne Standort-Freigabe.'},
+        {emoji:'📷', bold:'Freie Sicht:', text:' Auslöser, Galerie und Linas Eingabefeld sind nicht mehr verdeckt.'},
+      ]
+  },
+  {
     v: 'v33.164', date: '24.12.2026',
       headline: 'Keine falsche Warnung mehr auf der Startseite',
       summary: 'Auf der Startseite stand „Änderungen sind seit über 24 Stunden nicht gesichert“, obwohl alles gesichert war: bei jedem neuen Konto kurz nach dem ersten Start und bei allen, die nach mehr als einem Tag wiederkamen. Jetzt steht die Warnung nur noch da, wenn eine Änderung wirklich so lange wartet und der Server sie nicht annimmt. Sobald alles gesichert ist, verschwindet sie von selbst.',
