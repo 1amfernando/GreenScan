@@ -50,7 +50,7 @@ function sollListe() {
 // Gibt es zu einer lokalen Adresse eine Datei in `basis`? Saubere Adressen (/privacy → privacy.html) wie beim Hoster.
 function gibt(basis, adresse) {
   let p = adresse.split('#')[0].split('?')[0].replace(/^\.?\//, '');
-  if (p === '') p = 'index.html';
+  if (p === '' || p.endsWith('/')) p += 'index.html';   // Ordner-Adresse wie beim Hoster (/assets/tauhain/1/)
   return [p, p + '.html'].some(k => fs.existsSync(path.join(basis, k)) && fs.statSync(path.join(basis, k)).isFile());
 }
 
