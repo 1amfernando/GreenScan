@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.184.20261231">
+<meta name="app-version" content="33.185.20270102">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -93067,6 +93067,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.185', date: '02.01.2027',
+      headline: 'Foto bei jedem Rezept, Lichtmessung ehrlicher',
+      summary: 'Jedes Rezept und Heilmittel bekommt ein eigenes Foto, das nur auf dem Gerät liegt. Die Lichtmessung zeigt das Kamerabild, sagt, wie grob ihre Zahl ist, und erfindet keine Tageszeiten mehr.',
+      user_summary: 'Eigene Fotos bei Rezepten, Lichtmessung klarer.',
+      user_items: [
+        {emoji:'📷', bold:'Rezeptfoto:', text:' bei jedem Rezept, ohne Standortdaten, nur auf deinem Gerät.'},
+        {emoji:'💡', bold:'Lichtmessung:', text:' mit Kamerabild; die Zahl ist als Schätzung gekennzeichnet.'},
+        {emoji:'🎯', bold:'10 Punkte:', text:' nur Gemessenes, Punkte lassen sich überspringen.'},
+      ]
+  },
+  {
     v: 'v33.184', date: '31.12.2026',
       headline: 'Märzenbecher, Wurmfarn, Taglilie: vorsichtiger bei Gift',
       summary: 'Der Märzenbecher stand in der Artenliste unter einem falschen Namen und ohne Warnung. Er ist jetzt unter „Märzenbecher“ zu finden und als giftig geführt. Zwölf weitere Einträge sind nach der Giftpflanzen-Liste von Agroscope strenger eingestuft: die Wurmfarne als stark giftig, zwei Taglilien als giftig, zwei Fetthennen als schwach giftig, und der Rote Gänsefuss trägt einen deutlicheren Hinweis. Dazu zeigt ein gespeicherter Scan dieselbe Warnung „Stufe nicht geprüft“ wie die Ergebniskarte. Nichts wird milder.',
@@ -93303,18 +93314,6 @@ window.GS_RELEASES = [
         {emoji:'🔒', bold:'Nach dem Abmelden:', text:' Im Scanner steht kein Foto der vorigen Person mehr.'},
       ]
   },
-  {
-    v: 'v33.165', date: '24.12.2026',
-      headline: 'Das richtige Datum im Scanner, und der Standort-Hinweis steht nicht mehr im Weg',
-      summary: 'Wer ein Foto aus der Galerie bestimmte und danach mit der Kamera fotografierte, bekam für das neue Foto das Datum und den Ort des alten. Die Prüfung sagte dann zum Beispiel „Passt zur Jahreszeit“, obwohl eine Verwechslung wahrscheinlicher ist. Jetzt gelten Datum und Ort nur noch für das Foto, aus dem sie stammen. Und wer den Standort nicht freigibt, sah auf jedem Bildschirm ein Band, im Scanner über dem Auslöser, bei Lina über dem Eingabefeld. Der Hinweis steht jetzt nur noch auf der Startseite und führt zur Ortswahl; mit ✕ bleibt er 30 Tage weg. Nach dem Standort fragt die App erst, wenn du die Startseite siehst, und höchstens einmal je Start.',
-      user_summary: 'Nach einem Galeriefoto rechnet die Kamera wieder mit heute, und der Standort-Hinweis verdeckt nichts mehr.',
-      user_items: [
-        {emoji:'📅', bold:'Der richtige Tag:', text:' Datum und Ort aus einem Galeriefoto gelten nur für dieses Foto.'},
-        {emoji:'⚠️', bold:'Die Warnung kommt wieder:', text:' Ausserhalb der Saison sagt der Scanner, dass eine Verwechslung wahrscheinlicher ist.'},
-        {emoji:'📍', bold:'Ort wählen:', text:' Ein Tipp auf den Hinweis öffnet die Ortswahl, auch ohne Standort-Freigabe.'},
-        {emoji:'📷', bold:'Freie Sicht:', text:' Auslöser, Galerie und Linas Eingabefeld sind nicht mehr verdeckt.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -93525,7 +93524,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.184';
+var GS_VERSION = 'v33.185';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
