@@ -1,21 +1,22 @@
-# Tauhain · Einbau in GreenScan (Vorschlag, nicht umgesetzt)
+# Tauhain · Einbau in GreenScan (umgesetzt am 02.01.2027 mit Fernandos Ja)
 
-Nichts davon ist gebaut. Es braucht Fernandos Ja, weil es `index.html`, `scripts/bau.py`, `sw.js` und `_headers` berührt.
+| Was | Wo |
+|---|---|
+| Spielseite, eine Datei, ein Jahr `immutable` | `assets/tauhain/1/index.html` (`bau.py` kopiert `assets/` schon ganz) |
+| Menü und Menüsuche | `index.html`: `#mi-tauhain`, `gsTauhainOeffnen`, `GS_TAUHAIN_PFAD` |
+| Offline-Start | `sw.js`: `NAV_SEITEN` und `SHELL_URLS` (rund 0,8 MB mehr beim Installieren) |
+| Abmelden | Präfix `greenscan.tauhain.` in `GS_KEEP_PREFIXES`: der Garten liegt nur auf dem Gerät und bleibt |
+| Prüfsumme | `scripts/robust_check.js`, Fall «Adressen ziehen mit» |
+| CSP | unverändert, mit den Kopfzeilen aus `_headers` geprüft |
 
-1. **Pfad mit Version:** `spielbar/index.html` nach `assets/tauhain/<version>/index.html`, in `scripts/bau.py` und den
-   Fall «Web-Root» eintragen. `/assets/*` ist ein Jahr `immutable`: jede Änderung bekommt einen neuen Ordner.
-   Folge für das Spiel: «Zu GreenScan» erkennt heute nur `/assets/tauhain/` am Pfadanfang; das passt auch mit Version.
-2. **Menü:** ein Link im selben Tab auf den versionierten Pfad.
-3. **CSP:** Die Seite hat ein Inline-Skript und einen Inline-Stil; `_headers` erlaubt das für die App bereits. Nach dem
-   Einbau im Browser mit den echten Kopfzeilen prüfen (nicht geprüft).
-4. **Offline:** Seite in `sw.js` als eigene Navigationsseite führen und vorladen, sonst kommt im Flugmodus die App.
-5. **Abmelden (offene Entscheidung):** Der Spielstand liegt nur auf dem Gerät und gehört keinem Konto.
-   Vorschlag: Er bleibt beim Abmelden (wie ein Gerätespiel), namentlich in `GS_KEEP_ON_LOGOUT` mit Grund
-   «enthält keine Personendaten ausser dem selbst gewählten Gartennamen». Alternative: je Konto ein eigener Schlüssel.
-6. **Vor jeder Auslieferung:** Herkunft von `src/icons.webp` klären (im Paket nicht belegt).
+Nicht dabei: die Android-App (Menüpunkt dort ausgeblendet). «Konto löschen» räumt wie bisher den ganzen
+Gerätespeicher, also auch den Garten.
+
+## Spielstand
+
+`greenscan.tauhain.v2` (Feld `version: 2`). `greenscan.tauhain.v1` wird nie beschrieben. Ein neues Kapitel ergänzt
+sein Gebiet beim Laden (`restore`), ein Stand aus einer neueren Fassung bleibt unangetastet.
 
 ## Rückrollen
 
-Die alte Fassung liest nur `greenscan.tauhain.v1`, und dieser Schlüssel wird nie beschrieben. Alte `index.html`
-zurücklegen genügt: Der Garten steht dort wie vor dem Umzug. Fortschritt seit dem Umzug sieht die alte Fassung nicht.
-Dieselbe Datei lässt sich in den Einstellungen unter «Alten Garten sichern» herunterladen.
+Menüeintrag, die zwei Zeilen in `sw.js` und den Ordner entfernen, Version erhöhen. Der Spielstand bleibt auf dem Gerät.

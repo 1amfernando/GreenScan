@@ -6,12 +6,15 @@
 
 - 02.01.2027 · **M3**: Landschaften sind jetzt Daten (`spiel/src/inhalt/gebiete.js`); Kapitel 3 «Wald» mit 8 Pilz- und Moosarten aus dem Katalog, Totholz oder Laubhaufen, 4 Gästen, Pilzpfad; Ortswechsel zwischen Garten, Wiese und Wald. 22 Tests, Browser-Durchgang und Jahreslauf grün (Wiese fertig ab Tag 22, Wald ab Tag 53 bei 5×10).
 
+- 02.01.2027 · **Einbau in die App** (Fernandos Ja, 02.01.): Spielseite `assets/tauhain/1/`, Menü «Tauhain» und Menüsuche, Rückweg-Knopf, offline über `sw.js`, Spielstand übersteht Abmelden. `icons.webp` ist ersetzt durch eigene SVG-Symbole (`spiel/src/icons.js`). Herkunft des alten Bildes: **vermutlich von Codex erzeugt, nicht belegt**. Geprüft lokal: 22 Tests, `tests/durchgang.cjs`, `tests/einbau.cjs` (CSP aus `_headers`, offline, Abmelden). Versionssprung und PR folgen nach «push frei» des Koordinators (v33.186). **Danach Stopp bis 05.01., 09:00 UTC.**
+
 ## Offen
 
-- Nächster Schritt **M4**: Kapitel 4 (Gewächshaus, Licht und Belüftung) und 5 (Obstgarten, Veredelung). Beide brauchen je eine eigene Mechanik, nicht nur einen neuen Dateneintrag.
+- Ab **05.01.** (eigener Auftrag): Kapitel 4 und weiter; bei jeder Änderung am Spiel neuer Ordner `assets/tauhain/<n>/` (`werkzeug/ausliefern.mjs`, `index.html`, `sw.js`, Tafel in `robust_check`).
+- Android-App: der Menüpunkt ist dort ausgeblendet, `android/build.sh` packt die Spielseite noch nicht ein.
 - Tiergäste tragen nur Gruppennamen (Biene, Assel …): für Tierarten gibt es im Repo keine Quelle. Für die 60 Tiere braucht es eine oder Gruppennamen.
 - Beim Gelegenheitsspieler liegt Stufe 90 nach einem Jahr; alles bleibt erreichbar, dauert aber gut anderthalb Jahre.
 - Leerlauf rund 35 % der 30-Sekunden-Schritte: der Aufgabenpool und die Wochenprojekte fehlen noch.
 - Danach: Kapitel 4 bis 12, die zwei Ereignisse je Landschaft, Katalog (150 Freischaltungen, 250 Arten, 60 Tiere …) mit maschinellem Katalogbericht, Aufgabenpool, Wochenprojekt, Offline/Einbau.
 - Nicht geprüft: echte Geräte, iOS Safari, Bildrate, Speicher, Flugmodus, CSP von GreenScan.
-- Risiko: Herkunft `icons.webp` unbelegt. Neue Grafik ist eigener Code, Blumensymbole SVG; Gäste-Marker sind System-Emoji.
+- Grafik ist eigener Code und SVG; Gäste-Marker sind System-Emoji.

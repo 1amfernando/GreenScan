@@ -70,7 +70,8 @@ const SHELL_URLS = [
   '/assets/fonts/dm-sans-latin-700-normal.woff2',
   '/assets/fonts/playfair-display-latin-700-normal.woff2',
   '/assets/fonts/playfair-display-latin-800-normal.woff2',
-  '/assets/fonts/playfair-display-latin-900-normal.woff2'
+  '/assets/fonts/playfair-display-latin-900-normal.woff2',
+  '/assets/tauhain/1/'
   // v32.79: pdf.js NICHT mehr vorgeladen — 1,5 MB bei jedem Install für ein
   // Admin-Werkzeug (Book-Ingest). Die App holt es beim ersten PDF
   // (_gsPdfjsLaden) — seit v33.59 vom eigenen Ursprung (assets/pdfjs/), danach im
@@ -321,6 +322,8 @@ function isHTMLNav(req) {
 // index.html (SPA-Fallback) — sie gehoert unter `/`; die drei eigenen Seiten unter
 // ihren Pfad; eine echte Datei (`/docs/x.md`) gar nicht in den Shell-Cache.
 const NAV_SEITEN = {
+  // Das Gartenspiel ist eine eigene Seite unter /assets: ohne diese Zeilen kaeme offline die App.
+  '/assets/tauhain/1/': '/assets/tauhain/1/', '/assets/tauhain/1/index.html': '/assets/tauhain/1/',
   '/install': '/install.html', '/install.html': '/install.html',
   '/offline': '/offline.html', '/offline.html': '/offline.html',
   // v33.126: direkt geoeffnet kommt die Fehlerseite mit Status 200 — sonst laege sie danach unter `/` als App-Start
